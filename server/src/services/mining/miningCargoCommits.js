@@ -88,7 +88,10 @@ function readLiveCorpExtractionHold(entity, { slot, proof }) {
   return { success: true, rows, provenByCargoID: new Map([[result.cargoID, before]]) };
 }
 
-function completedMiningHolds(corporationID, opID) {
+// includeDropped (the ops15-16 release and its general form): a hold whose every slot closed as a dropped
+// (cancelled) extraction is also returned, so ore of its EARLIER completed cycles that still sits in the
+// retained hull cargo rows is credited instead of stranded. Without it a dropped slot is simply skipped.
+function completedMiningHolds(corporationID, opID, { includeDropped = false } = {}) {
   const scope = readPaidScope(opID);
   if (!scope.success) return scope;
   const finished = new Map();
@@ -104,7 +107,10 @@ function completedMiningHolds(corporationID, opID) {
       const proof = readCompletedCorpExtraction(record);
       if (!proof) {
         // A stale-dropped extraction closed as extracted has no ore to deliver.
-        if (readDroppedCorpExtraction(record)) continue;
+        if (readDroppedCorpExtraction(record)) {
+          if (includeDropped && !finished.has(key)) finished.set(key, { slot: record, extracts: new Map() });
+          continue;
+        }
         if (record.phase === "extracted") return fail("PAID_MINING_COMPLETION_UNCONFIRMED");
         blocked.add(key);
         continue;
@@ -132,7 +138,7 @@ function completedMiningHolds(corporationID, opID) {
     }
     const provenByCargoID = provenPriorCargoQuantities(rows, extracts);
     holds.push({ corpOp: { corporationID, opID, characterID: slot.characterID, issuedHullItemID: slot.issuedHullID },
-      holdingID: slot.issuedHullID, rows, provenByCargoID });
+      holdingID: slot.issuedHullID, rows, provenByCargoID, allDropped: extracts.size === 0 });
   }
   return { success: true, data: holds };
 }
@@ -471,6 +477,53 @@ function readPriorCorpMining(opID) {
   return { success: true, data: previous.filter(slot => !readCompletedCorpExtraction(slot)) };
 }
 
+// Closes every slot a PREVIOUS boot left 'paid' with no completion proof. A paid slot is one laser cycle whose
+// capacitor was charged but whose ore was not granted and whose rock was not debited (both happen at the cycle's
+// extraction commit), so closing it loses no mined ore: the journal's own cancelled tombstone is written (the shape
+// dropStaleIntent uses) and finishPaidCorpMining then closes the slot as extracted, exactly as for a stale drop.
+// A completed receipt is never touched; a pending or unexpected one stops the close (nothing is invented).
+function closePriorPaidCorpMining(opID, { reason = "close" } = {}) {
+  if (rearmRollbacks.has(opID)) return fail("PAID_MINING_REARM_PENDING");
+  const scope = readPaidScope(opID);
+  if (!scope.success) return scope;
+  if (rearmRollbacks.has(opID)) return fail("PAID_MINING_REARM_PENDING");
+  const previous = Object.values(scope.data).filter(slot => slot?.phase === "paid" &&
+    slot.ownerInstanceID !== native.miningCargoOwnerInstanceID);
+  if (previous.length && !bootCargoReconciled) {
+    const reconciled = reconcile();
+    if (!reconciled.success) return reconciled;
+  }
+  const closed = [];
+  for (const slot of previous) {
+    if (readCompletedCorpExtraction(slot)) continue;
+    const key = slot.extractionRowKey || slot.extractionKey;
+    const receipt = readPaidExtraction(slot);
+    // From a module's 2nd cycle on, every slot shares ONE receipt row (extractionRowKey); this cycle's intent is only written at
+    // its end, so a mid-cycle slot finds the PREVIOUS cycle's terminal receipt there. That receipt proves nothing for this slot
+    // (the earlier slot was replaced): it is overwritten with the tombstone, as commit() does when a cycle ends.
+    const earlierCycle = Boolean(slot.extractionRowKey) && (receipt?.status === "completed" || receipt?.status === "cancelled") &&
+      receipt.commandID !== slot.extractionKey;
+    if (receipt && !earlierCycle && (receipt.status !== "cancelled" || receipt.commandID !== slot.extractionKey)) {
+      return fail(receipt.status === "pending" ? "PAID_MINING_RECEIPT_PENDING" : "PAID_MINING_RECEIPT_UNEXPECTED");
+    }
+    if (!receipt || earlierCycle) {
+      const tombstone = write(key, { status: "cancelled", commandID: slot.extractionKey, actorID: slot.entityID,
+        resourceID: slot.targetID, systemID: slot.systemID });
+      if (!tombstone.success) return tombstone;
+    }
+    finishPaidCorpMining({ saved: slot, pth: `${paidScopePath(opID)}/${slot.issuedModuleID}` });
+    const after = readPaidScope(opID);
+    const now = after.success ? after.data[slot.issuedModuleID] : null;
+    if (now?.phase !== "extracted" || now.remainingMs !== 0) return fail("PAID_MINING_CLOSE_PENDING");
+    log.warn(`[Mining] ${reason}: paid slot closed without ore: op ${opID} character ${slot.characterID} hull ${slot.issuedHullID} ` +
+      `module ${slot.issuedModuleID} system ${slot.systemID} target ${slot.targetID} ` +
+      `elapsed ${Math.round(slot.elapsedMs || 0)}/${slot.durationMs} ms; no ore granted, no rock debited`);
+    closed.push({ characterID: slot.characterID, issuedHullID: slot.issuedHullID, issuedModuleID: slot.issuedModuleID,
+      systemID: slot.systemID, targetID: slot.targetID, elapsedMs: slot.elapsedMs, durationMs: slot.durationMs });
+  }
+  return { success: true, data: closed };
+}
+
 function hasUnfinishedPriorCorpMining(opID) {
   const prior = readPriorCorpMining(opID);
   return !prior.success || prior.data.length > 0;
@@ -577,4 +630,4 @@ function extractPlayer(input) {
     intent: settled.data, committedMiningDelta: settled.data } };
 }
 module.exports = { commit, extractPlayer, reconcile, reconcileActor, reconcileResource, listRecords: records,
-  readLiveCorpExtractionHold, commitPaidCorpRearm, rebindPaidMiningHold, readRetainedPaidMiningHolds, completedMiningHolds, admitPaidCorpMining, checkpointPaidCorpMining, hasUnfinishedPriorCorpMining, readPriorCorpMining, finishPaidCorpMining };
+  readLiveCorpExtractionHold, commitPaidCorpRearm, rebindPaidMiningHold, readRetainedPaidMiningHolds, completedMiningHolds, admitPaidCorpMining, checkpointPaidCorpMining, hasUnfinishedPriorCorpMining, closePriorPaidCorpMining, readPriorCorpMining, finishPaidCorpMining };

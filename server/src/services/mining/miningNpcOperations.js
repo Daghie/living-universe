@@ -12430,6 +12430,33 @@ module.exports = {
     }
     return { success: true, completed };
   },
+  // The ops15-16 release (and the general fix for a returning op that holds a prior-boot paid slot): close the
+  // slots with the journal's own tombstone, then deliver the retained hull ore of every hold through the existing
+  // cold handoff (recoverCompletedCorpHold -> the op's credit). Returns what it closed and the ore it credited.
+  closePriorPaidCorpMining(corporationID, opID, nowMs, credit, options = {}) {
+    ensureOreCustodyRestored(nowMs);
+    if (!oreCustodyRestored && config.miningNpcCustodyPersistenceEnabled !== false) {
+      return { success: false, pending: true, errorMsg: "CORP_MINING_CUSTODY_UNAVAILABLE" };
+    }
+    const journal = require("./miningCargoCommits");
+    const closed = journal.closePriorPaidCorpMining(opID, options);
+    if (!closed.success) return closed;
+    const sealed = oreCustody.recoverCorpHandoffs(corporationID, opID, nowMs, credit);
+    if (!sealed.success) return { ...sealed, closed: closed.data };
+    const terminal = journal.completedMiningHolds(corporationID, opID, { includeDropped: true });
+    if (!terminal.success) return { ...terminal, closed: closed.data };
+    const holds = [];
+    let completed = sealed.completed;
+    for (const hold of terminal.data) {
+      const rows = hold.rows.map(row => ({ typeID: row.typeID, quantity: row.quantity }));
+      const result = oreCustody.recoverCompletedCorpHold(hold, nowMs, credit, { custodyExcess: options.custodyExcess });
+      if (!result.success) return { ...result, closed: closed.data, holds };
+      completed += result.completed;
+      // A custody credit reports the credited custody figure (rows + excess), so the release logs the real amount.
+      holds.push({ characterID: hold.corpOp.characterID, issuedHullItemID: hold.holdingID, rows: result.credited || rows });
+    }
+    return { success: true, closed: closed.data, holds, completed };
+  },
   readPriorCorpMining(opID, systemID) {
     const found = require("./miningCargoCommits").readPriorCorpMining(opID);
     if (!found.success || !found.data.length) return found;
