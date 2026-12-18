@@ -1,0 +1,18 @@
+{
+  "page": "members",
+  "tab": "history",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "detail",
+      "blocks": [
+        {"type": "members_history_kinds"},
+        {"type": "members_history_recorded"},
+        {"type": "members_history_events"},
+        {"type": "members_history_nothing"},
+        {"type": "members_history_rollup"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,584 @@
+{
+ "corp": {
+  "isCEO": true,
+  "taxRate": 0,
+  "members": [
+   {
+    "characterID": 101,
+    "name": "S op",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "nextWindowInSeconds": 600,
+     "lastWindow": null
+    },
+    "op": {
+     "opID": "op1"
+    }
+   },
+   {
+    "characterID": 102,
+    "name": "S relocating",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "relocating",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "nextWindowInSeconds": 600,
+     "lastWindow": null
+    },
+    "movement": {
+     "kind": "relocate",
+     "arrivesInSeconds": 600
+    }
+   },
+   {
+    "characterID": 103,
+    "name": "S podded",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "podded",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "nextWindowInSeconds": 600,
+     "lastWindow": null
+    },
+    "movement": {
+     "kind": "pod",
+     "arrivesInSeconds": 300
+    }
+   },
+   {
+    "characterID": 104,
+    "name": "S fetching",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": null,
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "Fetching its ship from Jita hub",
+     "fetching": true
+    },
+    "idle": {
+     "nextWindowInSeconds": 600,
+     "lastWindow": null
+    }
+   },
+   {
+    "characterID": 105,
+    "name": "S noship",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": null,
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "nextWindowInSeconds": 600,
+     "lastWindow": null
+    }
+   },
+   {
+    "characterID": 106,
+    "name": "S offline",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "nextWindowInSeconds": 600,
+     "lastWindow": null
+    },
+    "schedule": {
+     "state": "offline"
+    }
+   },
+   {
+    "characterID": 107,
+    "name": "S break",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "nextWindowInSeconds": 600,
+     "lastWindow": null
+    },
+    "schedule": {
+     "state": "break"
+    }
+   },
+   {
+    "characterID": 108,
+    "name": "S flying",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": {
+      "stage": "planned",
+      "activity": "mining"
+     },
+     "planned": {
+      "activity": "mining",
+      "systemName": "Obe",
+      "note": null
+     },
+     "flight": {
+      "phase": "mission_travel",
+      "systemName": "Jita",
+      "inSeconds": 125
+     },
+     "nextWindowInSeconds": 900,
+     "lastWindow": null
+    }
+   },
+   {
+    "characterID": 109,
+    "name": "S jumping",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": {
+      "stage": "planned",
+      "activity": "mining"
+     },
+     "planned": {
+      "activity": "mining",
+      "systemName": "Obe",
+      "note": null
+     },
+     "flight": {
+      "phase": "mission_transit",
+      "systemName": "Jita",
+      "inSeconds": 20
+     },
+     "nextWindowInSeconds": 900,
+     "lastWindow": null
+    }
+   },
+   {
+    "characterID": 110,
+    "name": "S onsite",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": {
+      "stage": "planned",
+      "activity": "mining"
+     },
+     "planned": {
+      "activity": "mining",
+      "systemName": "Obe",
+      "note": null
+     },
+     "flight": {
+      "phase": "mission_holding",
+      "systemName": "Obe",
+      "inSeconds": null
+     },
+     "nextWindowInSeconds": 900,
+     "lastWindow": {
+      "activity": "mining",
+      "systemID": 2,
+      "systemName": "Obe",
+      "siteKind": "belt",
+      "siteName": "Obe IV - Asteroid Belt 2",
+      "ore": [
+       {
+        "typeID": 1230,
+        "quantity": 1000,
+        "name": "Veldspar"
+       }
+      ],
+      "endedSecondsAgo": 300
+     }
+    }
+   },
+   {
+    "characterID": 111,
+    "name": "S undocking",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": {
+      "stage": "planned",
+      "activity": "mining"
+     },
+     "planned": {
+      "activity": "mining",
+      "systemName": "Obe",
+      "note": null
+     },
+     "flight": {
+      "phase": "docked",
+      "systemName": "Obe",
+      "inSeconds": null
+     },
+     "nextWindowInSeconds": 900,
+     "lastWindow": null
+    }
+   },
+   {
+    "characterID": 112,
+    "name": "S windowopen",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": {
+      "stage": "planned",
+      "activity": "mining"
+     },
+     "planned": null,
+     "flight": null,
+     "nextWindowInSeconds": 900,
+     "lastWindow": null
+    }
+   },
+   {
+    "characterID": 113,
+    "name": "S plannone",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": {
+      "stage": "planned",
+      "activity": "none"
+     },
+     "planned": {
+      "activity": "none",
+      "systemName": null,
+      "note": "every belt in range had a pilot in it"
+     },
+     "flight": null,
+     "nextWindowInSeconds": 900,
+     "lastWindow": null
+    }
+   },
+   {
+    "characterID": 114,
+    "name": "S lastnone",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": null,
+     "planned": null,
+     "flight": null,
+     "nextWindowInSeconds": 900,
+     "lastWindow": {
+      "activity": "none",
+      "note": "no ore left in range",
+      "endedSecondsAgo": 120
+     }
+    }
+   },
+   {
+    "characterID": 115,
+    "name": "S lost",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": null,
+     "planned": null,
+     "flight": null,
+     "nextWindowInSeconds": 900,
+     "lastWindow": {
+      "activity": "mining",
+      "systemID": 2,
+      "systemName": "Obe",
+      "siteKind": "belt",
+      "siteName": "Obe IV - Asteroid Belt 2",
+      "ore": [
+       {
+        "typeID": 1230,
+        "quantity": 1000,
+        "name": "Veldspar"
+       }
+      ],
+      "endedSecondsAgo": 60,
+      "lost": true
+     }
+    }
+   },
+   {
+    "characterID": 116,
+    "name": "S between",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": null,
+     "planned": null,
+     "flight": null,
+     "nextWindowInSeconds": 900,
+     "lastWindow": {
+      "activity": "mining",
+      "systemID": 2,
+      "systemName": "Obe",
+      "siteKind": "belt",
+      "siteName": "Obe IV - Asteroid Belt 2",
+      "ore": [
+       {
+        "typeID": 1230,
+        "quantity": 1000,
+        "name": "Veldspar"
+       }
+      ],
+      "endedSecondsAgo": 300
+     }
+    }
+   },
+   {
+    "characterID": 117,
+    "name": "S first",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": null,
+     "planned": null,
+     "flight": null,
+     "nextWindowInSeconds": null,
+     "lastWindow": null
+    }
+   },
+   {
+    "characterID": 118,
+    "name": "S nosim",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": null
+   },
+   {
+    "characterID": 119,
+    "name": "S dockedmover",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": null,
+     "planned": null,
+     "flight": {
+      "phase": "docked",
+      "dir": "arrived",
+      "systemName": "Obe",
+      "inSeconds": null
+     },
+     "nextWindowInSeconds": 900,
+     "lastWindow": {
+      "activity": "mining",
+      "systemID": 2,
+      "systemName": "Obe",
+      "siteKind": "belt",
+      "siteName": "Obe IV - Asteroid Belt 2",
+      "ore": [
+       {
+        "typeID": 1230,
+        "quantity": 1000,
+        "name": "Veldspar"
+       }
+      ],
+      "endedSecondsAgo": 300
+     }
+    }
+   },
+   {
+    "characterID": 120,
+    "name": "S flyinghome",
+    "careerRole": "miner",
+    "careerTitle": "Miner",
+    "state": "docked",
+    "ship": {
+     "name": "Venture"
+    },
+    "base": {
+     "stationName": "Obe VII",
+     "reason": "HQ.",
+     "waiting": false
+    },
+    "idle": {
+     "inProgress": null,
+     "planned": null,
+     "flight": {
+      "phase": "mission_travel",
+      "dir": "returning",
+      "systemName": "Jita",
+      "inSeconds": 40
+     },
+     "nextWindowInSeconds": 900,
+     "lastWindow": {
+      "activity": "mining",
+      "systemID": 2,
+      "systemName": "Obe",
+      "siteKind": "belt",
+      "siteName": "Obe IV - Asteroid Belt 2",
+      "ore": [
+       {
+        "typeID": 1230,
+        "quantity": 1000,
+        "name": "Veldspar"
+       }
+      ],
+      "endedSecondsAgo": 300
+     }
+    }
+   }
+  ],
+  "ops": {
+   "ops": [
+    {
+     "opID": "op1",
+     "name": "Rock Run",
+     "type": "mining",
+     "status": "running"
+    }
+   ]
+  },
+  "plans": null
+ }
+}

@@ -1,0 +1,3917 @@
+{
+  "version": 1,
+  "source": {
+    "provider": "CCP public static-data JSONL",
+    "authority": "eve-online-static-data-3396210-jsonl",
+    "buildNumber": 3396210,
+    "sdeUrl": "https://developers.eveonline.com/static-data/tranquility/eve-online-static-data-3396210-jsonl.zip",
+    "releaseDate": "2026-06-16T12:43:42Z",
+    "generatedBy": "tools/DatabaseCreator",
+    "convertedBlueprintsSHA256": "829ec83caf649a4be1da0f261b816b39a84916995447b091477da92ce5da075f"
+  },
+  "valuation": "Native ingredient value at LU anchors then SDE basePrice; preserve physical NET quantities, replace the remaining value with 60/25/15 minerals. Empty corvette bills use the existing 82% fabrication fallback.",
+  "mix": [
+    {
+      "typeID": 34,
+      "share": 0.6
+    },
+    {
+      "typeID": 35,
+      "share": 0.25
+    },
+    {
+      "typeID": 36,
+      "share": 0.15
+    }
+  ],
+  "prices": {
+    "34": {
+      "name": "Tritanium",
+      "valueISK": 4.25,
+      "source": "LU static anchor"
+    },
+    "35": {
+      "name": "Pyerite",
+      "valueISK": 21,
+      "source": "LU static anchor"
+    },
+    "36": {
+      "name": "Mexallon",
+      "valueISK": 76,
+      "source": "LU static anchor"
+    }
+  },
+  "entries": {
+    "615": {
+      "name": "Immolator",
+      "blueprintTypeID": 962,
+      "outputPerRun": 1,
+      "rule": "fabrication-fallback-empty-native-bill",
+      "priceAnchorISK": 5000000,
+      "eveMaterials": [],
+      "eveValueISK": 0,
+      "physicalValueISK": 0,
+      "mineralValueISK": 4099999.9999999995,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 578824
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 48810
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 8093
+        }
+      ]
+    },
+    "617": {
+      "name": "Echo",
+      "blueprintTypeID": 964,
+      "outputPerRun": 1,
+      "rule": "fabrication-fallback-empty-native-bill",
+      "priceAnchorISK": 5000000,
+      "eveMaterials": [],
+      "eveValueISK": 0,
+      "physicalValueISK": 0,
+      "mineralValueISK": 4099999.9999999995,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 578824
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 48810
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 8093
+        }
+      ]
+    },
+    "17619": {
+      "name": "Caldari Navy Hookbill",
+      "blueprintTypeID": 17620,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 2100000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 5,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 10,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 10,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 20,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 500,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 2500,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 6000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 32000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 847600,
+      "physicalValueISK": 0,
+      "mineralValueISK": 847600,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 119662
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 10091
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1673
+        }
+      ]
+    },
+    "17634": {
+      "name": "Caracal Navy Issue",
+      "blueprintTypeID": 17635,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 25600000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 25,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 50,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 500,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1500,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 10000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 36000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 180000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 540000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 17101000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 17101000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2414259
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 203584
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 33752
+        }
+      ]
+    },
+    "17636": {
+      "name": "Raven Navy Issue",
+      "blueprintTypeID": 17637,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 219800000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 100,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 200,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4000,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 8000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 400000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 600000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4000000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 8000000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 342760000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 342760000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 48389648
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4080477
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 676500
+        }
+      ]
+    },
+    "17703": {
+      "name": "Imperial Navy Slicer",
+      "blueprintTypeID": 17704,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 2100000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 5,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 10,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 10,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 20,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 500,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 2500,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 6000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 32000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 847600,
+      "physicalValueISK": 0,
+      "mineralValueISK": 847600,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 119662
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 10091
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1673
+        }
+      ]
+    },
+    "17709": {
+      "name": "Omen Navy Issue",
+      "blueprintTypeID": 17710,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 25600000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 25,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 50,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 500,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1500,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 10000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 36000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 180000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 540000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 17101000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 17101000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2414259
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 203584
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 33752
+        }
+      ]
+    },
+    "17713": {
+      "name": "Stabber Fleet Issue",
+      "blueprintTypeID": 17714,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 25600000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 25,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 50,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 500,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1500,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 10000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 36000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 180000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 540000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 17101000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 17101000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2414259
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 203584
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 33752
+        }
+      ]
+    },
+    "17715": {
+      "name": "Gila",
+      "blueprintTypeID": 17716,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 220000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 30,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 60,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83469,
+          "name": "Guristas NET Resonator",
+          "quantity": 60,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 600,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1200,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1800,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 12000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 43200,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 216000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 648000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 50521200,
+      "physicalValueISK": 30000000,
+      "mineralValueISK": 20521200,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2897111
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 244300
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 40503
+        },
+        {
+          "typeID": 83469,
+          "typeName": "Guristas NET Resonator",
+          "quantityPerRun": 60
+        }
+      ]
+    },
+    "17718": {
+      "name": "Phantasm",
+      "blueprintTypeID": 17719,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 220000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 30,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 60,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83471,
+          "name": "Sansha NET Resonator",
+          "quantity": 60,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 600,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1200,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1800,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 12000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 43200,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 216000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 648000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 50521200,
+      "physicalValueISK": 30000000,
+      "mineralValueISK": 20521200,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2897111
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 244300
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 40503
+        },
+        {
+          "typeID": 83471,
+          "typeName": "Sansha NET Resonator",
+          "quantityPerRun": 60
+        }
+      ]
+    },
+    "17720": {
+      "name": "Cynabal",
+      "blueprintTypeID": 17721,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 220000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 30,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 60,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83467,
+          "name": "Angel NET Resonator",
+          "quantity": 60,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 600,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1200,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1800,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 12000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 43200,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 216000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 648000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 50521200,
+      "physicalValueISK": 30000000,
+      "mineralValueISK": 20521200,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2897111
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 244300
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 40503
+        },
+        {
+          "typeID": 83467,
+          "typeName": "Angel NET Resonator",
+          "quantityPerRun": 60
+        }
+      ]
+    },
+    "17722": {
+      "name": "Vigilant",
+      "blueprintTypeID": 17723,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 220000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 30,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 60,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83472,
+          "name": "Serpentis NET Resonator",
+          "quantity": 60,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 600,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1200,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1800,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 12000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 43200,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 216000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 648000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 50521200,
+      "physicalValueISK": 30000000,
+      "mineralValueISK": 20521200,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2897111
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 244300
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 40503
+        },
+        {
+          "typeID": 83472,
+          "typeName": "Serpentis NET Resonator",
+          "quantityPerRun": 60
+        }
+      ]
+    },
+    "17726": {
+      "name": "Apocalypse Navy Issue",
+      "blueprintTypeID": 17727,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 219800000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 100,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 200,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4000,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 8000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 400000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 600000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4000000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 8000000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 342760000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 342760000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 48389648
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4080477
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 676500
+        }
+      ]
+    },
+    "17728": {
+      "name": "Megathron Navy Issue",
+      "blueprintTypeID": 17729,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 219800000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 100,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 200,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4000,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 8000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 400000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 600000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4000000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 8000000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 342760000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 342760000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 48389648
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4080477
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 676500
+        }
+      ]
+    },
+    "17736": {
+      "name": "Nightmare",
+      "blueprintTypeID": 17737,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 900000000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 120,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83471,
+          "name": "Sansha NET Resonator",
+          "quantity": 160,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 240,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4800,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 9600,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 480000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 720000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4800000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 9600000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 491212000,
+      "physicalValueISK": 80000000,
+      "mineralValueISK": 411212000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 58053459
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4895381
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 811603
+        },
+        {
+          "typeID": 83471,
+          "typeName": "Sansha NET Resonator",
+          "quantityPerRun": 160
+        }
+      ]
+    },
+    "17738": {
+      "name": "Machariel",
+      "blueprintTypeID": 17739,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 900000000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 120,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83467,
+          "name": "Angel NET Resonator",
+          "quantity": 160,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 240,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4800,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 9600,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 480000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 720000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4800000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 9600000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 491212000,
+      "physicalValueISK": 80000000,
+      "mineralValueISK": 411212000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 58053459
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4895381
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 811603
+        },
+        {
+          "typeID": 83467,
+          "typeName": "Angel NET Resonator",
+          "quantityPerRun": 160
+        }
+      ]
+    },
+    "17740": {
+      "name": "Vindicator",
+      "blueprintTypeID": 17741,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 900000000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 120,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83472,
+          "name": "Serpentis NET Resonator",
+          "quantity": 160,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 240,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4800,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 9600,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 480000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 720000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4800000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 9600000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 491212000,
+      "physicalValueISK": 80000000,
+      "mineralValueISK": 411212000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 58053459
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4895381
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 811603
+        },
+        {
+          "typeID": 83472,
+          "typeName": "Serpentis NET Resonator",
+          "quantityPerRun": 160
+        }
+      ]
+    },
+    "17812": {
+      "name": "Republic Fleet Firetail",
+      "blueprintTypeID": 17813,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 2100000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 5,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 10,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 10,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 20,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 500,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 2500,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 6000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 32000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 847600,
+      "physicalValueISK": 0,
+      "mineralValueISK": 847600,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 119662
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 10091
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1673
+        }
+      ]
+    },
+    "17841": {
+      "name": "Federation Navy Comet",
+      "blueprintTypeID": 17842,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 2100000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 5,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 10,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 10,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 20,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 500,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 2500,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 6000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 32000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 847600,
+      "physicalValueISK": 0,
+      "mineralValueISK": 847600,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 119662
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 10091
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1673
+        }
+      ]
+    },
+    "17843": {
+      "name": "Vexor Navy Issue",
+      "blueprintTypeID": 17844,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 25600000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 25,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 50,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 500,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1500,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 10000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 36000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 180000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 540000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 17101000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 17101000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2414259
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 203584
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 33752
+        }
+      ]
+    },
+    "17918": {
+      "name": "Rattlesnake",
+      "blueprintTypeID": 17919,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 900000000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 120,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83469,
+          "name": "Guristas NET Resonator",
+          "quantity": 160,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 240,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4800,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 9600,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 480000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 720000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4800000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 9600000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 491212000,
+      "physicalValueISK": 80000000,
+      "mineralValueISK": 411212000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 58053459
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4895381
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 811603
+        },
+        {
+          "typeID": 83469,
+          "typeName": "Guristas NET Resonator",
+          "quantityPerRun": 160
+        }
+      ]
+    },
+    "17920": {
+      "name": "Bhaalgorn",
+      "blueprintTypeID": 17921,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 900000000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 120,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83468,
+          "name": "Blood Raider NET Resonator",
+          "quantity": 160,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 240,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4800,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 9600,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 480000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 720000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4800000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 9600000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 491212000,
+      "physicalValueISK": 80000000,
+      "mineralValueISK": 411212000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 58053459
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4895381
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 811603
+        },
+        {
+          "typeID": 83468,
+          "typeName": "Blood Raider NET Resonator",
+          "quantityPerRun": 160
+        }
+      ]
+    },
+    "17922": {
+      "name": "Ashimmu",
+      "blueprintTypeID": 17923,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 220000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 30,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 60,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83468,
+          "name": "Blood Raider NET Resonator",
+          "quantity": 60,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 600,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 1200,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 1800,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 12000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 43200,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 216000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 648000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 50521200,
+      "physicalValueISK": 30000000,
+      "mineralValueISK": 20521200,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 2897111
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 244300
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 40503
+        },
+        {
+          "typeID": 83468,
+          "typeName": "Blood Raider NET Resonator",
+          "quantityPerRun": 60
+        }
+      ]
+    },
+    "17924": {
+      "name": "Succubus",
+      "blueprintTypeID": 17925,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 70000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 6,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 12,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 12,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83471,
+          "name": "Sansha NET Resonator",
+          "quantity": 20,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 24,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 600,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 3000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 7200,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 38400,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 11017120,
+      "physicalValueISK": 10000000,
+      "mineralValueISK": 1017120,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 143594
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 12109
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 2008
+        },
+        {
+          "typeID": 83471,
+          "typeName": "Sansha NET Resonator",
+          "quantityPerRun": 20
+        }
+      ]
+    },
+    "17926": {
+      "name": "Cruor",
+      "blueprintTypeID": 17927,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 70000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 5,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 9,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 9,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 18,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 83468,
+          "name": "Blood Raider NET Resonator",
+          "quantity": 20,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 27,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 450,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 2250,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 5400,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 28800,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 10767840,
+      "physicalValueISK": 10000000,
+      "mineralValueISK": 767840,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 108401
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 9141
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1516
+        },
+        {
+          "typeID": 83468,
+          "typeName": "Blood Raider NET Resonator",
+          "quantityPerRun": 20
+        }
+      ]
+    },
+    "17928": {
+      "name": "Daredevil",
+      "blueprintTypeID": 17929,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 70000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 6,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 12,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 12,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83472,
+          "name": "Serpentis NET Resonator",
+          "quantity": 20,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 24,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 600,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 3000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 7200,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 38400,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 11017120,
+      "physicalValueISK": 10000000,
+      "mineralValueISK": 1017120,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 143594
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 12109
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 2008
+        },
+        {
+          "typeID": 83472,
+          "typeName": "Serpentis NET Resonator",
+          "quantityPerRun": 20
+        }
+      ]
+    },
+    "17930": {
+      "name": "Worm",
+      "blueprintTypeID": 17931,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 70000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 6,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 12,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 12,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83469,
+          "name": "Guristas NET Resonator",
+          "quantity": 20,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 24,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 600,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 3000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 7200,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 38400,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 11017120,
+      "physicalValueISK": 10000000,
+      "mineralValueISK": 1017120,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 143594
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 12109
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 2008
+        },
+        {
+          "typeID": 83469,
+          "typeName": "Guristas NET Resonator",
+          "quantityPerRun": 20
+        }
+      ]
+    },
+    "17932": {
+      "name": "Dramiel",
+      "blueprintTypeID": 17933,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 70000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 6,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 12,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 12,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83467,
+          "name": "Angel NET Resonator",
+          "quantity": 20,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 24,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 36,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 600,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 3000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 7200,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 38400,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 11017120,
+      "physicalValueISK": 10000000,
+      "mineralValueISK": 1017120,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 143594
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 12109
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 2008
+        },
+        {
+          "typeID": 83467,
+          "typeName": "Angel NET Resonator",
+          "quantityPerRun": 20
+        }
+      ]
+    },
+    "32311": {
+      "name": "Typhoon Fleet Issue",
+      "blueprintTypeID": 32312,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 219800000,
+      "eveMaterials": [
+        {
+          "typeID": 57479,
+          "name": "Core Temperature Regulator",
+          "quantity": 1,
+          "unitValueISK": 500000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 100,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 200,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 4000,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 8000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 400000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 600000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 4000000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 8000000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 342760000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 342760000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 48389648
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4080477
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 676500
+        }
+      ]
+    },
+    "33081": {
+      "name": "Taipan",
+      "blueprintTypeID": 33082,
+      "outputPerRun": 1,
+      "rule": "fabrication-fallback-empty-native-bill",
+      "priceAnchorISK": 5000000,
+      "eveMaterials": [],
+      "eveValueISK": 0,
+      "physicalValueISK": 0,
+      "mineralValueISK": 4099999.9999999995,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 578824
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 48810
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 8093
+        }
+      ]
+    },
+    "33151": {
+      "name": "Brutix Navy Issue",
+      "blueprintTypeID": 33152,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 78000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 50,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 100,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 2000,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 4000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 10000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 20000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 180000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 1000000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 2800000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 75080000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 75080000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 10599530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 893810
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 148185
+        }
+      ]
+    },
+    "33153": {
+      "name": "Drake Navy Issue",
+      "blueprintTypeID": 33154,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 78000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 50,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 100,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 2000,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 4000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 10000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 20000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 180000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 1000000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 2800000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 75080000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 75080000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 10599530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 893810
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 148185
+        }
+      ]
+    },
+    "33155": {
+      "name": "Harbinger Navy Issue",
+      "blueprintTypeID": 33156,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 78000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 50,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 100,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 2000,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 4000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 10000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 20000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 180000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 1000000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 2800000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 75080000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 75080000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 10599530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 893810
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 148185
+        }
+      ]
+    },
+    "33157": {
+      "name": "Hurricane Fleet Issue",
+      "blueprintTypeID": 33158,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 78000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 50,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 100,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 2000,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 4000,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 10000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 20000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 180000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 1000000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 2800000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 75080000,
+      "physicalValueISK": 0,
+      "mineralValueISK": 75080000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 10599530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 893810
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 148185
+        }
+      ]
+    },
+    "73789": {
+      "name": "Coercer Navy Issue",
+      "blueprintTypeID": 73973,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 800000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 5,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 10,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 10,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 20,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 1000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 5000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 15000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 80000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 1588600,
+      "physicalValueISK": 0,
+      "mineralValueISK": 1588600,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 224273
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 18912
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 3136
+        }
+      ]
+    },
+    "73796": {
+      "name": "Catalyst Navy Issue",
+      "blueprintTypeID": 73972,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 800000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 5,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 10,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 10,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 20,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 1000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 5000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 15000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 80000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 1588600,
+      "physicalValueISK": 0,
+      "mineralValueISK": 1588600,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 224273
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 18912
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 3136
+        }
+      ]
+    },
+    "78333": {
+      "name": "Mekubal",
+      "blueprintTypeID": 78360,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 800000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 12,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 24,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 24,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83467,
+          "name": "Angel NET Resonator",
+          "quantity": 30,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 48,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 72,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 1200,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 6000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 18000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 96000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 17191440,
+      "physicalValueISK": 15000000,
+      "mineralValueISK": 2191440,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 309380
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 26089
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 4326
+        },
+        {
+          "typeID": 83467,
+          "typeName": "Angel NET Resonator",
+          "quantityPerRun": 30
+        }
+      ]
+    },
+    "78366": {
+      "name": "Alligator",
+      "blueprintTypeID": 78368,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 450000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 60,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83469,
+          "name": "Guristas NET Resonator",
+          "quantity": 100,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 120,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 2400,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 4800,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 12000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 24000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 216000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 1200000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 3360000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 140096000,
+      "physicalValueISK": 50000000,
+      "mineralValueISK": 90096000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 12719436
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 1072572
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 177822
+        },
+        {
+          "typeID": 83469,
+          "typeName": "Guristas NET Resonator",
+          "quantityPerRun": 100
+        }
+      ]
+    },
+    "78367": {
+      "name": "Mamba",
+      "blueprintTypeID": 78393,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 800000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 12,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 24,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 24,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83469,
+          "name": "Guristas NET Resonator",
+          "quantity": 30,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 48,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 72,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 1200,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 6000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 18000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 96000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 17191440,
+      "physicalValueISK": 15000000,
+      "mineralValueISK": 2191440,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 309380
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 26089
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 4326
+        },
+        {
+          "typeID": 83469,
+          "typeName": "Guristas NET Resonator",
+          "quantityPerRun": 30
+        }
+      ]
+    },
+    "78369": {
+      "name": "Khizriel",
+      "blueprintTypeID": 78370,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 450000000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 60,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 83467,
+          "name": "Angel NET Resonator",
+          "quantity": 100,
+          "unitValueISK": 500000,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 120,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 2400,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 4800,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 12000,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 24000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 216000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 1200000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 3360000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 140096000,
+      "physicalValueISK": 50000000,
+      "mineralValueISK": 90096000,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 12719436
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 1072572
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 177822
+        },
+        {
+          "typeID": 83467,
+          "typeName": "Angel NET Resonator",
+          "quantityPerRun": 100
+        }
+      ]
+    },
+    "91775": {
+      "name": "Dragoon Navy Issue",
+      "blueprintTypeID": 91859,
+      "outputPerRun": 1,
+      "rule": "native-ingredient-value",
+      "priceAnchorISK": 800000,
+      "eveMaterials": [
+        {
+          "typeID": 57486,
+          "name": "Life Support Backup Unit",
+          "quantity": 5,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 40,
+          "name": "Megacyte",
+          "quantity": 10,
+          "unitValueISK": 3140,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 57478,
+          "name": "Auto-Integrity Preservation Seal",
+          "quantity": 10,
+          "unitValueISK": 10000,
+          "priceSource": "SDE basePrice"
+        },
+        {
+          "typeID": 39,
+          "name": "Zydrine",
+          "quantity": 20,
+          "unitValueISK": 1625,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 38,
+          "name": "Nocxium",
+          "quantity": 30,
+          "unitValueISK": 790,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 37,
+          "name": "Isogen",
+          "quantity": 1000,
+          "unitValueISK": 316,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 36,
+          "name": "Mexallon",
+          "quantity": 5000,
+          "unitValueISK": 76,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 35,
+          "name": "Pyerite",
+          "quantity": 15000,
+          "unitValueISK": 21,
+          "priceSource": "LU static anchor"
+        },
+        {
+          "typeID": 34,
+          "name": "Tritanium",
+          "quantity": 80000,
+          "unitValueISK": 4.25,
+          "priceSource": "LU static anchor"
+        }
+      ],
+      "eveValueISK": 1588600,
+      "physicalValueISK": 0,
+      "mineralValueISK": 1588600,
+      "materials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 224273
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 18912
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 3136
+        }
+      ]
+    }
+  }
+}

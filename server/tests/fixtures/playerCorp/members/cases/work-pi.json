@@ -1,0 +1,36 @@
+{
+  "pi": {
+    "planets": [
+      {
+        "built": false,
+        "flying": false,
+        "full": false,
+        "kind": "factory",
+        "last": null,
+        "name": "Planet 0",
+        "nextPickupAt": null,
+        "perWeek": 1680,
+        "planetID": 40900001,
+        "product": 2398,
+        "systemID": 30000142
+      }
+    ],
+    "ship": "Occator",
+    "trip": null,
+    "waiting": 1
+  },
+  "stats": {
+    "eventCount": 0,
+    "events": [],
+    "offset": 0,
+    "since": 1794000000000,
+    "totals": {
+      "day": "2026-11-12",
+      "earned": 394000,
+      "oreUnits": {
+        "1230": 520
+      },
+      "windows": 1
+    }
+  }
+}

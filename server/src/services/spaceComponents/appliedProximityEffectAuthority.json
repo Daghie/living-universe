@@ -1,0 +1,22 @@
+{
+  "source": {
+    "clientBuild": 3724492,
+    "resourceSha256": "5a01b17d433aaae047576b0cf8a8d3c2bc0c666a8caf7ba752c1c718edfcfc87",
+    "selectedOutputSha256": "092a5eb38308d1148fbafa1151efca3f3b8c9a144c390a8e88903dc5bee582cf",
+    "dbuffResourceSha256": "818ee0b8532e6ba092eb2139e4ee752641370acf056a45e0742226992ece44cd",
+    "dbuffOutputSha256": "eaccaf7d03cd2991a74e9dd87020fb17a3d7f4531ba453a1f944b713c7dacfcf",
+    "typeResourceSha256": "af505c6c6567072d34187bbaddb16cd94847645850ca8ea6c82d4e1422bd4f08",
+    "typeOutputSha256": "44efcae0c56f37b87a4f75a52f059b1032410adecf42f77a48b1eaa13169a1ff",
+    "selection": "AIR mining operation 2674; zero-delay native component; existing authored dungeon 9245"
+  },
+  "types": {
+    "62447": {
+      "delaySeconds": 0,
+      "radius": 500000,
+      "effects": { "2155": -90 },
+      "ballRadius": 1,
+      "binding": { "templateID": "evejs.air-tutorial:9245", "objectID": 1116373, "roomKey": "room:27922" },
+      "dbuff": { "collectionID": 2155, "aggregateMode": "Maximum", "operationName": "PostPercent", "locationRequiredSkillModifiers": [{ "dogmaAttributeID": 77, "skillID": 3386 }] }
+    }
+  }
+}

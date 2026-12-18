@@ -1,0 +1,61 @@
+{
+  "page": "production",
+  "tab": "goals",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "kpis",
+      "items": [
+        {"caption": "Goals", "value": "{len(plans.goals)}", "width": 0.25},
+        {"caption": "Ready", "value": "{count(plans.goals, 'status', 'ready')}",
+         "tone": "{if(count(plans.goals, 'status', 'ready'), 'good')}", "width": 0.25},
+        {"caption": "Short or blocked", "value": "{count_any(plans.goals, 'status', ['short', 'blocked'])}",
+         "tone": "{if(count_any(plans.goals, 'status', ['short', 'blocked']), 'warn')}", "width": 0.25},
+        {"caption": "Needs the CEO", "value": "{len(ceo_blockers(plans))}",
+         "tone": "{if(len(ceo_blockers(plans)), 'bad')}", "width": 0.25, "padRight": 0}
+      ]
+    },
+    {
+      "type": "scroll",
+      "key": "plans:{tab}",
+      "blocks": [
+        {"type": "hint", "when": "plans.notice", "value": "{plans.notice}", "padTop": 0, "padBottom": 12},
+        {"type": "line", "when": "bottleneck(corp)", "style": "warn", "value": "{bottleneck(corp)}",
+         "padBottom": 12},
+        {"type": "ship_orders", "when": "plans.shipOrders", "data": "plans.shipOrders",
+         "title": "Ship orders", "more": "{waiting} without a ship", "more_empty": "planned before projects",
+         "expanded": [
+           {"type": "goal_card", "blocks": [
+             {"type": "goal_head"},
+             {"type": "goal_summary"},
+             {"type": "goal_reason"},
+             {"type": "goal_ceo_waits"},
+             {"type": "goal_blockers"},
+             {"type": "requirements", "title": "Requirements", "columns": ["Short", "In stock", "Needed"],
+              "cut": "Showing the first {rows} rows: close a branch to see the rest."},
+             {"type": "bill", "title": "Bill of materials", "columns": ["Short", "In stock", "Needed"],
+              "link_all": "show all {total}", "link_short": "short only",
+              "empty": "Everything on the bill is in stock."}
+           ]}
+         ]},
+        {"type": "empty", "unless": "plans.goals", "title": "No production goals",
+         "sub": "Projects that deliver or build items show their plans here."},
+        {"type": "repeat", "in": "plans.goals", "as": "goal", "blocks": [
+          {"type": "goal_card", "blocks": [
+            {"type": "goal_head"},
+            {"type": "goal_summary"},
+            {"type": "goal_reason"},
+            {"type": "goal_ceo_waits"},
+            {"type": "goal_blockers"},
+            {"type": "requirements", "title": "Requirements", "columns": ["Short", "In stock", "Needed"],
+             "cut": "Showing the first {rows} rows: close a branch to see the rest."},
+            {"type": "bill", "title": "Bill of materials", "columns": ["Short", "In stock", "Needed"],
+             "link_all": "show all {total}", "link_short": "short only",
+             "empty": "Everything on the bill is in stock."}
+          ]}
+        ]},
+        {"type": "materials_needed"}
+      ]
+    }
+  ]
+}

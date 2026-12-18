@@ -1,0 +1,58 @@
+# This tree has mixed line endings, sometimes within one file, and they are load-bearing.
+# Git must never convert them: core.autocrlf is not cloned and defaults to true on Windows,
+# which is how a copy of this tree quietly stops being byte-exact.
+# Must stay above the eol=lf rules below, which deliberately override it.
+* -text
+
+# Linux container entrypoints and build definitions must keep LF endings even
+# when the repository is checked out on Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+SetupEveJSGui.bat text eol=crlf
+
+# Entries are appended under a handful of section headings, so two branches both adding a line
+# write to the same few lines. An ordinary conflict here offers two competing blocks with no
+# ordering information, and the cheap resolution keeps one, which loses a shipped change
+# permanently and silently. Union keeps both.
+#
+# Verified on 2026-08-29 against the two changelogs this file replaced, because `* -text` above
+# exists for a reason: two branches each adding an entry merged clean, both entries survived, no
+# conflict markers, and the result was byte-identical LF -- 0 CR, 512 LF. The changelog is pure LF,
+# so the mixed-ending case the driver was suspected of flattening does not arise here. Re-check
+# with `node tools/eol-guard.js --check` if that ever stops being true.
+#
+# Union concatenates without understanding, so it will happily duplicate a section heading or keep
+# both of two branches' guesses at a section name. tools/changelog-sweep.js catches both in the
+# fast lane.
+CHANGELOG.md merge=union
+# Reward calibration pins these input/output bytes across platforms.
+server/src/config/securityMissionOfferObservations.json text eol=lf
+server/src/config/securityMissionRewardBaseline.json text eol=lf
+tools/TQMissionLogDecoder/fixtures/securityMissionRewardObservations.json text eol=lf
+server/src/config/securityMissionStandingBaseline.json text eol=lf
+tools/TQMissionLogDecoder/observations/securityCompletionStandings.json text eol=lf
+server/src/config/securityMissionDeclineBaseline.json text eol=lf
+server/src/config/securityMissionDeclineMeasured.json text eol=lf
+server/src/config/securityMissionCorporationStanding.json text eol=lf
+tools/TQMissionLogDecoder/observations/securityCorporationStandingShares.json text eol=lf
+server/src/config/securityMissionStandingMeasured.json text eol=lf
+
+
+server/src/config/securityMissionDestinations.json text eol=lf
+server/src/config/securityMissionDestinationMeasured.json text eol=lf
+server/src/config/securityMissionChains.json text eol=lf
+
+# Preserve the hashes of published Security mission packs and reports.
+/content-packs/evejs-security-missions-level-*.json text eol=lf linguist-generated=true
+/doc/security-missions/*.json text eol=lf
+
+# Keep the captured epic phase's deterministic JSON outputs stable on checkout.
+/content-packs/evejs-blood-stained-stars-*.json text eol=lf linguist-generated=true
+/tools/BloodStainedStars/*.json text eol=lf linguist-generated=true
+/tools/BloodStainedStars/remaining/*.json text eol=lf linguist-generated=true
+/server/src/services/agent/bloodStainedStars.data.json text eol=lf linguist-generated=true
+/server/src/services/agent/bloodStainedStarsRemaining.data.json text eol=lf linguist-generated=true
+
+# In-space agent scope tests pin the public SDE roster's source hash.
+/server/tests/fixtures/agentsInSpace-3698585.jsonl text eol=lf

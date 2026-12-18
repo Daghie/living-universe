@@ -1,0 +1,330 @@
+{
+  "schema": "evejs.content-pack.v1",
+  "manifest": {
+    "id": "evejs.gallente-depots",
+    "version": "1.0.0",
+    "title": "Gallente Election Drone Iteration Depots",
+    "description": "Event-gated data signatures with documented containers and authored replay layouts and loot distribution.",
+    "contentApi": 1,
+    "engine": {
+      "minVersion": "0.12.7",
+      "maxVersionExclusive": "0.13.0"
+    },
+    "capabilities": [
+      "dungeon.template-security-bands",
+      "dungeon.content-pack-template-selection"
+    ],
+    "builtAgainst": {
+      "serverSdeBuild": 3396210
+    },
+    "counts": {
+      "dungeonTemplates": 2,
+      "spawnProfiles": 1
+    },
+    "provenance": {
+      "builder": "scripts/ContentPacks/build-gallente-depots-pack.js",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Gallente_Election_YC128#Drone_Iteration_Depot"
+      ]
+    },
+    "payloadSha256": "c0d46b7c5b08e10aca5ecb0d4c4189172c27dfb0fbbbc1b90c42a816b24e10b4"
+  },
+  "payload": {
+    "dungeon": {
+      "templatesByID": {
+        "evejs-election:iteration-depot:highsec": {
+          "templateID": "evejs-election:iteration-depot:highsec",
+          "source": "authored",
+          "sourcePriority": 200,
+          "sourceConfidence": {
+            "label": "Documented rules with authored replay layout",
+            "score": 50
+          },
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "siteOrigin": "universe_dungeon",
+          "spawnFamilyKey": "gallente_iteration_depot",
+          "resolvedName": "Drone Iteration Depot",
+          "dungeonNameID": 1035579,
+          "descriptionID": 1035946,
+          "archetypeID": 45,
+          "entryObjectTypeID": 19728,
+          "difficulty": 2,
+          "securityBands": [
+            "highsec"
+          ],
+          "wormholeClasses": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "entryRoomKey": "room:entry",
+          "rooms": [
+            {
+              "roomKey": "room:entry",
+              "label": "Drone Iteration Depot",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "stage": "entry",
+              "initialState": "active"
+            }
+          ],
+          "connections": {},
+          "populationHints": {
+            "source": "authored_election_replay",
+            "siteFamily": "data",
+            "siteKind": "signature",
+            "encounters": [],
+            "entityAnchors": [],
+            "hazards": [],
+            "environmentProps": [],
+            "containers": [
+              {
+                "role": "data",
+                "count": 1,
+                "analyzer": "data",
+                "typeID": 92144,
+                "label": "Iteration Databank",
+                "dunObjectID": 1,
+                "positionOffset": {
+                  "x": 6000,
+                  "y": 0,
+                  "z": 0
+                },
+                "hackingDifficulty": "7",
+                "lootProfile": "election_iteration_databank"
+              },
+              {
+                "role": "data",
+                "count": 1,
+                "analyzer": "data",
+                "typeID": 92144,
+                "label": "Iteration Databank",
+                "dunObjectID": 2,
+                "positionOffset": {
+                  "x": -4000,
+                  "y": 0,
+                  "z": 6000
+                },
+                "hackingDifficulty": "7",
+                "lootProfile": "election_iteration_databank"
+              },
+              {
+                "role": "data",
+                "count": 1,
+                "analyzer": "data",
+                "typeID": 92144,
+                "label": "Iteration Databank",
+                "dunObjectID": 3,
+                "positionOffset": {
+                  "x": -4000,
+                  "y": 0,
+                  "z": -6000
+                },
+                "hackingDifficulty": "7",
+                "lootProfile": "election_iteration_databank"
+              }
+            ]
+          },
+          "provenance": {
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Gallente_Election_YC128#Drone_Iteration_Depot"
+            ],
+            "sourceDungeonID": 13978,
+            "assumptions": [
+              "Three containers and their positions are authored, not recovered retail geometry.",
+              "Deterministic uniform loot within reported ranges; original probabilities unavailable.",
+              "Existing simplified hacking board, with documented 70/90 core coherence."
+            ]
+          }
+        },
+        "evejs-election:iteration-depot:vault": {
+          "templateID": "evejs-election:iteration-depot:vault",
+          "source": "authored",
+          "sourcePriority": 200,
+          "sourceConfidence": {
+            "label": "Documented rules with authored replay layout",
+            "score": 50
+          },
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "siteOrigin": "universe_dungeon",
+          "spawnFamilyKey": "gallente_iteration_depot",
+          "resolvedName": "Drone Iteration Depot",
+          "dungeonNameID": 1035579,
+          "descriptionID": 1035946,
+          "archetypeID": 45,
+          "entryObjectTypeID": 19728,
+          "difficulty": 3,
+          "securityBands": [
+            "lowsec",
+            "nullsec",
+            "wormhole"
+          ],
+          "wormholeClasses": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "entryRoomKey": "room:entry",
+          "rooms": [
+            {
+              "roomKey": "room:entry",
+              "label": "Drone Iteration Depot",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "stage": "entry",
+              "initialState": "active"
+            }
+          ],
+          "connections": {},
+          "populationHints": {
+            "source": "authored_election_replay",
+            "siteFamily": "data",
+            "siteKind": "signature",
+            "encounters": [],
+            "entityAnchors": [],
+            "hazards": [],
+            "environmentProps": [],
+            "containers": [
+              {
+                "role": "data",
+                "count": 1,
+                "analyzer": "data",
+                "typeID": 92145,
+                "label": "Iteration Vault",
+                "dunObjectID": 1,
+                "positionOffset": {
+                  "x": 6000,
+                  "y": 0,
+                  "z": 0
+                },
+                "hackingDifficulty": "9",
+                "lootProfile": "election_iteration_vault"
+              },
+              {
+                "role": "data",
+                "count": 1,
+                "analyzer": "data",
+                "typeID": 92145,
+                "label": "Iteration Vault",
+                "dunObjectID": 2,
+                "positionOffset": {
+                  "x": -4000,
+                  "y": 0,
+                  "z": 6000
+                },
+                "hackingDifficulty": "9",
+                "lootProfile": "election_iteration_vault"
+              },
+              {
+                "role": "data",
+                "count": 1,
+                "analyzer": "data",
+                "typeID": 92145,
+                "label": "Iteration Vault",
+                "dunObjectID": 3,
+                "positionOffset": {
+                  "x": -4000,
+                  "y": 0,
+                  "z": -6000
+                },
+                "hackingDifficulty": "9",
+                "lootProfile": "election_iteration_vault"
+              }
+            ]
+          },
+          "provenance": {
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Gallente_Election_YC128#Drone_Iteration_Depot"
+            ],
+            "sourceDungeonID": 13978,
+            "assumptions": [
+              "Three containers and their positions are authored, not recovered retail geometry.",
+              "Deterministic uniform loot within reported ranges; original probabilities unavailable.",
+              "Existing simplified hacking board, with documented 70/90 core coherence."
+            ]
+          }
+        }
+      },
+      "spawnProfilesByFamily": {
+        "gallente_iteration_depot": {
+          "version": 1,
+          "enabled": true,
+          "selectionAuthority": "content_pack_templates",
+          "templateIDs": [
+            "evejs-election:iteration-depot:highsec",
+            "evejs-election:iteration-depot:vault"
+          ],
+          "bands": [
+            "highsec",
+            "lowsec",
+            "nullsec",
+            "wormhole"
+          ],
+          "siteLifetimeMinutes": 1440,
+          "siteOrigin": "universe_dungeon",
+          "systemSpawnChance": 0.1,
+          "bandTuning": {
+            "highsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "lowsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "nullsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "wormhole": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            }
+          },
+          "templateFilters": {
+            "siteFamilies": [
+              "data"
+            ],
+            "siteKinds": [
+              "signature"
+            ],
+            "nameIncludesAny": [],
+            "nameExcludesAny": []
+          },
+          "provenance": {
+            "kind": "authored",
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Gallente_Election_YC128#Drone_Iteration_Depot"
+            ],
+            "assumptions": [
+              "One slot in a deterministic 10% of eligible systems; 24-hour lifetime and engine clear/rotation lifecycle are replay choices.",
+              "Enabled only while campaignTrailEnabled is true. No Pochven or Zarzakh placements."
+            ]
+          }
+        }
+      }
+    }
+  }
+}

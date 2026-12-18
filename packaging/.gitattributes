@@ -1,0 +1,15 @@
+# Living Universe's own .gitattributes opened with * text=auto. That rule is deliberately
+# NOT carried here: this repository normalizes nothing anywhere, because a tree whose line
+# endings git is free to rewrite is a tree that stops being byte-exact. The root
+# .gitattributes sets * -text for everything, including this directory.
+#
+# What remains are the mod's protective rules, which say the same thing more loudly for the
+# content that is hashed. xeve-patch verifies these files byte-for-byte against
+# manifest.json; whitespace=-trailing-space stops a well-meaning cleanup from breaking a
+# SHA-256 that has to match a stock EveJS file exactly.
+patches/files/** -text whitespace=-trailing-space
+patches/docker-overlay/** -text whitespace=-trailing-space
+patches/manifest.json -text whitespace=-trailing-space
+
+# Legacy v0.2.3 release data (monolithic patch + manifests) is hash-verified too.
+legacy/patches/** -text whitespace=-trailing-space

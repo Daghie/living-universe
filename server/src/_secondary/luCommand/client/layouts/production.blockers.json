@@ -1,0 +1,17 @@
+{
+  "page": "production",
+  "tab": "blockers",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "columns",
+      "share": 0.6,
+      "left": [
+        {"type": "production_blockers_left"}
+      ],
+      "right": [
+        {"type": "production_blockers_aside"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "description": "C4 T3 (combat-w2): range by weapon, short-range half. The damage ships orbit at 0.75 x their guns' reach (band = 0.75 x shortest weapon reach: Merlin 125mm rail ~6 km, Rupture AC ~4 km), not the fixed 9 km responder orbit: median distance <= 8 km (fit-derived band + 2 km) and the wing never drifts past 40 km. HONEST LIMIT: on W1 FINAL d9675436 the fit-derived orbit already existed for these Merlins, so this row CANNOT be red there; it guards against the 9 km fallback coming back. The kiting half (a long-range fit keeps its distance, 0.75 x reach >= 20 km) needs a sniper wing (e.g. a rail doctrine) that is not in the standard police wings: world test fightFlyingWorld 'range by weapon' covers it in code, a gridcheck row waits for such a wing. Checked with vendored Gridcheck e4a0278 (run --check). UNRUN: Test Orch 8e591a4a runs it (red on W1 FINAL d9675436, green x3 on the W2 FINAL head). Code lanes stand on 3cb4da0f. LOWSEC ANCHOR SETUP (internal-docs/reviewers/testing/tasks/SPEC-c4-c1-lowsec-anchor-setup-20261031.md; Yrmori is highsec, CONCORD kills the shooter): the installer fills {placeholders} from /fleets?all=1: {{POLICE_FLIGHT}} = a police/combat a flight HOLDING (not crossing) in a LOWSEC system (security < 0.45) with positionAnchor set, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize --go (moves the pilot to the system) -> warpTo the anchor 10 km -> ARRIVE (INVALID if it never comes). Expectations unchanged. PICK RULE: a Merlin or Rupture single wing only; laser/missile/other hulls = INVALID pick. The pilot sits still (stop), so the wing's own band is what the median measures. Judging: if the observed median is far ABOVE the wing's own first MODE ORBIT distance -> FAIL -> CPL.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation",
+    "every": 0.5,
+    "ranges": true
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT}}",
+      "go": true,
+      "as": "police",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "warpTo": "{{ANCHOR_ITEMID}}",
+      "range": 10000
+    },
+    {
+      "waitFor": "ARRIVE flightID=$police",
+      "timeout": 60
+    }
+  ],
+  "during": [
+    {
+      "lock": "flight=$police",
+      "as": "mark",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark"
+    },
+    "stop",
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 2,
+      "note": "keep the ship alive through the fight"
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self",
+      "DESTROYED flightID=$police"
+    ],
+    "timeout": 420,
+    "grace": 45
+  },
+  "expect": [
+    {
+      "match": "RANGE flightID=$police targetLabel=self",
+      "after": "MODE flightID=$police to=ORBIT",
+      "stat": "median rangeMeters <= 8000",
+      "note": "fit-derived band + 2 km: Merlin 125mm rail band ~6 km (MODE ORBIT ~6.0 km), Rupture AC ~4 km; the 9 km fallback would sit at ~9 km"
+    },
+    {
+      "match": "RANGE flightID=$police targetLabel=self",
+      "stat": "max rangeMeters <= 40000"
+    }
+  ],
+  "recipe": "starter"
+}

@@ -1,0 +1,5332 @@
+{
+  "rows": [
+    {
+      "file": "persistenceOwnerShutdownReclaim.test.js",
+      "ms": 9987.4326,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionStartingStockSqlite.test.js",
+      "ms": 9545.8172,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingPirateManufacturerWorkplaces.test.js",
+      "ms": 5693.7408,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "nativeWreckRestartEquivalence.test.js",
+      "ms": 5617.6266,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingSafeReturnPersistence.test.js",
+      "ms": 5206.0942,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "persistenceHelperRestart.test.js",
+      "ms": 4995.514,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyRefineryPersistence.test.js",
+      "ms": 4368.0933,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "manufacturerTransportPersistence.test.js",
+      "ms": 4287.9253,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "capsuleerOutcomeRetention.test.js",
+      "ms": 4122.4549,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsUsableBills.test.js",
+      "ms": 3737.7578,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcDoctrineFitIntegrity.test.js",
+      "ms": 3653.474,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "curseMiningSites.test.js",
+      "ms": 3359.2501,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "sqliteWriteDiagnostics.test.js",
+      "ms": 3218.1241,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionStartingSalvageSqlite.test.js",
+      "ms": 3108.5952,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "doctrineAuthoring.test.js",
+      "ms": 3031.6254,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningMissionStartupOwner.test.js",
+      "ms": 2982.6094,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "moonBeltBusyFlush.test.js",
+      "ms": 2891.4382,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyIndustryProjection.test.js",
+      "ms": 2836.7665,
+      "pass": 22,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "multiRoleMiningBargesFaction.test.js",
+      "ms": 2675.3484,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceCoverage.test.js",
+      "ms": 2568.8657,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsReadyBankPersistence.test.js",
+      "ms": 2490.4289,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcModuleLanes.test.js",
+      "ms": 2482.3773,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "managedNpcDroneRuntime.test.js",
+      "ms": 2449.6028,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fleetSpacingMetrics.test.js",
+      "ms": 2438.922,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcEngagementRange.test.js",
+      "ms": 2418.5221,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fleetMovementDoctrine.test.js",
+      "ms": 2362.9417,
+      "pass": 21,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "verifyRunnerReporting.test.js",
+      "ms": 2341.281,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningFleetCycles.test.js",
+      "ms": 2157.6207,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "launcherReadiness.test.js",
+      "ms": 2150.9861,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "packageDoctrineCatalog.test.js",
+      "ms": 2144.3055,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceKillCredit.test.js",
+      "ms": 2060.9233,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "multiRoleMiningDoctrines.test.js",
+      "ms": 2058.1033,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningDutyMaterialization.test.js",
+      "ms": 1992.573,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "imperialProcession.test.js",
+      "ms": 1982.0981,
+      "pass": 21,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceEligibility.test.js",
+      "ms": 1831.9904,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionShipBlueprintCopies.test.js",
+      "ms": 1794.5992,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingPriorityInputReservations.test.js",
+      "ms": 1749.5906,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "verificationQueue.test.js",
+      "ms": 1749.16,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionProductionSupply.test.js",
+      "ms": 1747.786,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "miningHullCapacityAudit.test.js",
+      "ms": 1747.1456,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "memoryWatch.test.js",
+      "ms": 1739.4101,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcShipLivery.test.js",
+      "ms": 1737.44,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingDeploymentNamedFit.test.js",
+      "ms": 1685.6925,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "nativeWreckCopyCost.test.js",
+      "ms": 1605.5643,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "doctrineCatalogCache.test.js",
+      "ms": 1591.799,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planetaryOperatorsPersistence.test.js",
+      "ms": 1518.5996,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "contentPackGasLegacy.test.js",
+      "ms": 1501.1263,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "freightBayPlacement.test.js",
+      "ms": 1482.5778,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "roleTaxonomy.test.js",
+      "ms": 1468.8103,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingIndustryReserveProjection.test.js",
+      "ms": 1457.0711,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pilotFitRecovery.test.js",
+      "ms": 1393.082,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningDutyRate.test.js",
+      "ms": 1379.6074,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "doctrineFitSnapshot.test.js",
+      "ms": 1332.6816,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsPersistence.test.js",
+      "ms": 1331.2225,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingPirateIndustryStations.test.js",
+      "ms": 1328.1181,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateMiningEconomy.test.js",
+      "ms": 1326.9125,
+      "pass": 39,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "doctrineFallbacks.test.js",
+      "ms": 1319.1156,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyIndustryStarts.test.js",
+      "ms": 1283.6763,
+      "pass": 50,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsReference.test.js",
+      "ms": 1270.4731,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsCopyPaymentsPersistence.test.js",
+      "ms": 1255.8566,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionHaulerMix.test.js",
+      "ms": 1247.0413,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingPopulationCensus.test.js",
+      "ms": 1191.6326,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveReceiptRetention.test.js",
+      "ms": 1156.7198,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningNpcHoldCeiling.test.js",
+      "ms": 1126.5361,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "serenityColossusSpringboard.test.js",
+      "ms": 1121.7679,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingReplacementHullCoverage.test.js",
+      "ms": 1079.9385,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "manufacturerResearchSkillPolicy.test.js",
+      "ms": 1029.6127,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "planetaryPlanningWork.test.js",
+      "ms": 1020.244,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceDestructionPersistence.test.js",
+      "ms": 998.0818,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "manufacturerTransportFits.test.js",
+      "ms": 940.8818,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "pirateAdvancedBills.test.js",
+      "ms": 928.0634,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "miningMissionAuthority.test.js",
+      "ms": 925.885,
+      "pass": 77,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactionPersistence.test.js",
+      "ms": 918.2534,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "mercoxitSettlement.test.js",
+      "ms": 910.9973,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionPilotProductionUsage.test.js",
+      "ms": 910.57,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningOffGridAgreement.test.js",
+      "ms": 896.5506,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStatusWalkWork.test.js",
+      "ms": 895.7424,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseMinerHold.test.js",
+      "ms": 892.1634,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStockProductionInputs.test.js",
+      "ms": 878.1225,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseFlightScheduler.test.js",
+      "ms": 872.1373,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningOreDutyClock.test.js",
+      "ms": 870.8249,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseMinerRelocation.test.js",
+      "ms": 862.4288,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "livingHostilityPromotion.test.js",
+      "ms": 861.914,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "mapDemandPerformance.test.js",
+      "ms": 859.2166,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "bountyKillEquivalence.test.js",
+      "ms": 858.8929,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planningLookupWork.test.js",
+      "ms": 858.4993,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseInspect.test.js",
+      "ms": 855.604,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 7,
+      "status": 0
+    },
+    {
+      "file": "livingStockRowFairness.test.js",
+      "ms": 849.2886,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseCombatPin.test.js",
+      "ms": 837.033,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fittingAttributeReads.test.js",
+      "ms": 835.9337,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseTrafficDrones.test.js",
+      "ms": 831.887,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCapsuleerConflict.test.js",
+      "ms": 830.555,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingConflictRecoveryWiring.test.js",
+      "ms": 828.7826,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingConflictLegacyLane.test.js",
+      "ms": 827.9186,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningReturnWork.test.js",
+      "ms": 827.9128,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRoamingCombatPin.test.js",
+      "ms": 826.9788,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcDefensiveModules.test.js",
+      "ms": 825.9328,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcWarpPresentation.test.js",
+      "ms": 815.5149,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 6,
+      "status": 0
+    },
+    {
+      "file": "livingClampReaders.test.js",
+      "ms": 811.772,
+      "pass": 53,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningDutyRouteIndex.test.js",
+      "ms": 811.731,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingHunterPursuit.test.js",
+      "ms": 811.5768,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningDutyArrival.test.js",
+      "ms": 810.4438,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRuntimeFactories.test.js",
+      "ms": 809.9804,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningDutyAdmission.test.js",
+      "ms": 805.7684,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseSurvivors.test.js",
+      "ms": 796.1684,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseMinerBeltSpread.test.js",
+      "ms": 795.5451,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 8,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyCustodyDelivery.test.js",
+      "ms": 786.6834,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingIndustryHistoryPersistence.test.js",
+      "ms": 785.3041,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStationCollection.test.js",
+      "ms": 771.5227,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningFleetTackleSplit.test.js",
+      "ms": 769.2897,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningBeltOccupancyWorld.test.js",
+      "ms": 751.3261,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 7,
+      "status": 0
+    },
+    {
+      "file": "manufacturerMissingModulesPriority.test.js",
+      "ms": 739.0623,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseCoverage.test.js",
+      "ms": 734.6074,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionStartingSalvage.test.js",
+      "ms": 728.8032,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSiteJourneyWorld.test.js",
+      "ms": 725.3176,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "livingProcurementPersistence.test.js",
+      "ms": 724.3608,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRetirementLifecycle.test.js",
+      "ms": 721.3833,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 12,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyMiningRefine.test.js",
+      "ms": 715.1436,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionResourceUsage.test.js",
+      "ms": 713.5187,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsPremiumSpare.test.js",
+      "ms": 710.6182,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "scratchStoreWrapper.test.js",
+      "ms": 708.132,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingMissionTravel.test.js",
+      "ms": 703.887,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingManufacturingWorkers.test.js",
+      "ms": 702.5953,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "modApi.test.js",
+      "ms": 687.6549,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingSafeReturns.test.js",
+      "ms": 679.9589,
+      "pass": 44,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsInventAhead.test.js",
+      "ms": 674.0627,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactoryBatchPlan.test.js",
+      "ms": 670.2152,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningBeltStartupReset.test.js",
+      "ms": 655.072,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStationTradingPersistence.test.js",
+      "ms": 640.1178,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gameStoreTransientRows.test.js",
+      "ms": 639.5095,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "eolRepair.test.js",
+      "ms": 639.0434,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyPulseFailure.test.js",
+      "ms": 636.4343,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyCatalog.test.js",
+      "ms": 632.4118,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planetaryOperatorsJobMigration.test.js",
+      "ms": 624.3143,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcPirateCrewAggro.test.js",
+      "ms": 621.9118,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseInspector.test.js",
+      "ms": 605.6873,
+      "pass": 95,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "runtimeStoreSqlite.test.js",
+      "ms": 596.9597,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "ambientTrafficTypes.test.js",
+      "ms": 595.4417,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "sqliteCheckpoint.test.js",
+      "ms": 583.5667,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsAccrual.test.js",
+      "ms": 579.9293,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveFlushPath.test.js",
+      "ms": 573.4833,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "empireMiningRendezvous.test.js",
+      "ms": 570.6213,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "webCallAuthorization.test.js",
+      "ms": 566.2046,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingMarketFreightCarriers.test.js",
+      "ms": 563.018,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCapsuleerGroupResume.test.js",
+      "ms": 562.05,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionTreasury.test.js",
+      "ms": 558.7807,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "allianceFcFleet.test.js",
+      "ms": 557.1561,
+      "pass": 72,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyPulseStages.test.js",
+      "ms": 547.1942,
+      "pass": 21,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyRefineryRecovery.test.js",
+      "ms": 542.9279,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsT1AccessGrant.test.js",
+      "ms": 538.462,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "persistenceWorkerStartup.test.js",
+      "ms": 535.7753,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "marketStationTrading.test.js",
+      "ms": 531.0446,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "manufacturerIndustryIdentityBridge.test.js",
+      "ms": 530.3068,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "runtimeStartup.test.js",
+      "ms": 525.6998,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingPilotActivity.test.js",
+      "ms": 522.7862,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyTelemetry.test.js",
+      "ms": 520.7958,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planetaryOperatorsOwnerDecisions.test.js",
+      "ms": 519.6588,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "capsuleerNativePersistence.test.js",
+      "ms": 519.0526,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcEngagementPolicy.test.js",
+      "ms": 517.0679,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsInventionCopies.test.js",
+      "ms": 516.6793,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCombatFormations.test.js",
+      "ms": 516.5068,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "isolatedPortVerification.test.js",
+      "ms": 516.2488,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "marketProcurementRecovery.test.js",
+      "ms": 513.1913,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionWalletOwnerAnswers.test.js",
+      "ms": 508.7953,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "worldResetBackupStore.test.js",
+      "ms": 508.6454,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "multiRoleMiningBarges.test.js",
+      "ms": 508.2774,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyActorCargo.test.js",
+      "ms": 507.4529,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningStationKeeping.test.js",
+      "ms": 506.9677,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "solarTeleportAnchor.test.js",
+      "ms": 506.2612,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 6,
+      "status": 0
+    },
+    {
+      "file": "multiRoleMiningPersistence.test.js",
+      "ms": 498.074,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "killmailIndexWarmup.test.js",
+      "ms": 494.5661,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "killmailStateSince.test.js",
+      "ms": 494.1227,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "industrialEscortEngagement.test.js",
+      "ms": 493.5848,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "industrialCrewDeparture.test.js",
+      "ms": 490.7958,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRealHaulersOnly.test.js",
+      "ms": 490.219,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsReadyStock.test.js",
+      "ms": 487.057,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "nativeNpcStoreOwnerRows.test.js",
+      "ms": 486.4622,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "allianceSkirmish.test.js",
+      "ms": 485.3865,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningFleetDroneDefense.test.js",
+      "ms": 485.2653,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsInvention.test.js",
+      "ms": 478.184,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCapsuleerRecovery.test.js",
+      "ms": 470.8297,
+      "pass": 64,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingReplacementLendableInputs.test.js",
+      "ms": 468.0639,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingDeploymentPersistence.test.js",
+      "ms": 466.5295,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "manufacturerResearchIndustry.test.js",
+      "ms": 466.0645,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningHaulArrival.test.js",
+      "ms": 465.9945,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomySourceJournal.test.js",
+      "ms": 465.3663,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "commandBurstNpcActor.test.js",
+      "ms": 464.9345,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "carbonOrbitPlane.test.js",
+      "ms": 463.1741,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcCombatDormancy.test.js",
+      "ms": 461.2073,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactionIndustryRequests.test.js",
+      "ms": 453.7427,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingSubsystemGates.test.js",
+      "ms": 452.8868,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsOwnerDecisions.test.js",
+      "ms": 452.0058,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fleetPurpose.test.js",
+      "ms": 451.3791,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planetaryOperatorsService.test.js",
+      "ms": 450.8216,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionShelfRequirements.test.js",
+      "ms": 446.0712,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionMarketSources.test.js",
+      "ms": 442.0822,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gasReceiptRetention.test.js",
+      "ms": 435.7206,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "characterPurgeCommands.test.js",
+      "ms": 430.333,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "structureStateReaderRole.test.js",
+      "ms": 427.894,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingWorkingMineralFreight.test.js",
+      "ms": 418.7456,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyBlueprintOwnershipGate.test.js",
+      "ms": 412.6319,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "empireEmployers.test.js",
+      "ms": 408.741,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "skillTierHullLadder.test.js",
+      "ms": 398.5386,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsPremiumStock.test.js",
+      "ms": 396.1364,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planetaryOperators.test.js",
+      "ms": 394.9174,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "rawStoreMutationGuard.test.js",
+      "ms": 392.6834,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRefineForFactory.test.js",
+      "ms": 389.4136,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planetaryOperatorsVerification.test.js",
+      "ms": 384.2842,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingShipFetch.test.js",
+      "ms": 371.7454,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "packageDoctrineOverrides.test.js",
+      "ms": 367.6367,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateMineralSupply.test.js",
+      "ms": 366.1835,
+      "pass": 36,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "shuttleHaulerPopulation.test.js",
+      "ms": 361.0905,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "testEnvHarness.test.js",
+      "ms": 360.309,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planetaryPickupCollection.test.js",
+      "ms": 356.7894,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningRefitRequests.test.js",
+      "ms": 352.9559,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "moduleOverloadCycle.test.js",
+      "ms": 352.4586,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFullFreightLoads.test.js",
+      "ms": 349.3428,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCapsuleerLossBatch.test.js",
+      "ms": 334.712,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "ambientTrafficRuntime.test.js",
+      "ms": 332.5139,
+      "pass": 21,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "livingFactionLogistics.test.js",
+      "ms": 327.3552,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "luMonitorRuntimeReads.test.js",
+      "ms": 327.3128,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "persistenceJournalParseOnce.test.js",
+      "ms": 326.383,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingGroundedPilotFreight.test.js",
+      "ms": 325.8247,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "haulerMoveupDelivery.test.js",
+      "ms": 325.7497,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSiteSearch.test.js",
+      "ms": 322.9848,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyInspector.test.js",
+      "ms": 318.7061,
+      "pass": 72,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactoryFreight.test.js",
+      "ms": 318.1313,
+      "pass": 24,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFreightDispatch.test.js",
+      "ms": 315.6194,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingPirateFacilities.test.js",
+      "ms": 313.5641,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningMissionTravelRegression.test.js",
+      "ms": 304.3896,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "logisticsTrace.test.js",
+      "ms": 300.3035,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingShipmentEscortTravel.test.js",
+      "ms": 299.4807,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "flightFamilies.test.js",
+      "ms": 298.1078,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningAsteroidBaselineCoverage.test.js",
+      "ms": 295.4777,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "hardKillHelper.test.js",
+      "ms": 295.2016,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "empireTerritory.test.js",
+      "ms": 294.0631,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingTerritorialActivity.test.js",
+      "ms": 287.6886,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "configManagerInternals.test.js",
+      "ms": 287.3839,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniversePilotDirectory.test.js",
+      "ms": 286.0092,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecResourcePolicy.test.js",
+      "ms": 285.5321,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingIndustryHistoryProjection.test.js",
+      "ms": 282.1555,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingConflictTravel.test.js",
+      "ms": 280.1433,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gamestoreRowsMirror.test.js",
+      "ms": 278.8196,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCapsuleerGroups.test.js",
+      "ms": 277.8646,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCorporateTerritories.test.js",
+      "ms": 271.8563,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "bountyPayoutEligibility.test.js",
+      "ms": 270.7659,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningRouteAdmission.test.js",
+      "ms": 269.1256,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateHuntRetaliation.test.js",
+      "ms": 267.9186,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "dungeonDestroyLookupCost.test.js",
+      "ms": 262.8455,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "moonBeltDeposits.test.js",
+      "ms": 257.8375,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsSupply.test.js",
+      "ms": 255.8207,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningBaselineFlushHandoff.test.js",
+      "ms": 255.7978,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "persistenceWorkerExitTimeout.test.js",
+      "ms": 252.7728,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "syntheticPilotAuthority.test.js",
+      "ms": 251.7859,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcOrders.test.js",
+      "ms": 251.0515,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcMovementGoto.test.js",
+      "ms": 249.3372,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateMiningSources.test.js",
+      "ms": 248.2668,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "allianceBadgeArt.test.js",
+      "ms": 247.6162,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "bountyProxyRequestedIds.test.js",
+      "ms": 247.0603,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcMovementAnchor.test.js",
+      "ms": 246.684,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcOrbitPlane.test.js",
+      "ms": 246.375,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "killmailLivingUniverseVictim.test.js",
+      "ms": 246.0156,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRoleWorkContracts.test.js",
+      "ms": 245.5681,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gasSites.test.js",
+      "ms": 244.6906,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyDamagedSnapshot.test.js",
+      "ms": 243.4651,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyBlueprintGenesis.test.js",
+      "ms": 239.1212,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 6,
+      "status": 0
+    },
+    {
+      "file": "livingEmployerRosterMigration.test.js",
+      "ms": 233.5595,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "worldLane.test.js",
+      "ms": 232.393,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionHostilityRuntime.test.js",
+      "ms": 231.8209,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseGenesis.test.js",
+      "ms": 227.1605,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 28,
+      "status": 0
+    },
+    {
+      "file": "pirateRoamingDistribution.test.js",
+      "ms": 226.2592,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "industryHistory.test.js",
+      "ms": 225.5216,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "nativeSafeReturnRemovalCost.test.js",
+      "ms": 225.1698,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateHomeDeposits.test.js",
+      "ms": 222.906,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFreightPickupLoads.test.js",
+      "ms": 222.3747,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gameStoreFlushBlockLedger.test.js",
+      "ms": 220.7582,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "moonBeltSurvey.test.js",
+      "ms": 219.8392,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "configRetiredKeys.test.js",
+      "ms": 214.2874,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "manufacturerIdleState.test.js",
+      "ms": 213.2968,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecMiningDemand.test.js",
+      "ms": 212.707,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "fleetDoctrineOrders.test.js",
+      "ms": 212.435,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyMiningDemand.test.js",
+      "ms": 212.1739,
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateIceRefining.test.js",
+      "ms": 211.7124,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "capsuleerRecovery.test.js",
+      "ms": 209.0544,
+      "pass": 36,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "persistenceStallRecovery.test.js",
+      "ms": 208.9967,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fastLane.test.js",
+      "ms": 208.2798,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningResourceIntelligenceEffective.test.js",
+      "ms": 207.8595,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "testLanes.test.js",
+      "ms": 207.2714,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "nativeControllerLookupCost.test.js",
+      "ms": 206.8386,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningBeltDispatch.test.js",
+      "ms": 205.5042,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "wormholeLifetimeAndMass.test.js",
+      "ms": 204.3179,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStationTradingReview.test.js",
+      "ms": 202.3044,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "allianceLogoGeneration.test.js",
+      "ms": 201.6856,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingShipmentProtection.test.js",
+      "ms": 201.591,
+      "pass": 21,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gasHarvestingDemand.test.js",
+      "ms": 200.2521,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEstateDispatchBlocker.test.js",
+      "ms": 199.7181,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveRuntime.test.js",
+      "ms": 198.8898,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecExpeditions.test.js",
+      "ms": 198.0682,
+      "pass": 34,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionMarketReviewWork.test.js",
+      "ms": 198.0046,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactionResources.test.js",
+      "ms": 197.5951,
+      "pass": 34,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactionDeliveryQueue.test.js",
+      "ms": 196.4168,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceRecoveryProcess.test.js",
+      "ms": 195.9894,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pilotTierDistribution.test.js",
+      "ms": 195.968,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "territoryIndustryPerformance.test.js",
+      "ms": 194.6323,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStationTradingFunding.test.js",
+      "ms": 194.6019,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactoryReserveFreight.test.js",
+      "ms": 194.3519,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyOreReprocessing.test.js",
+      "ms": 193.8397,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyMiningDemandBackoff.test.js",
+      "ms": 193.804,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "industrialCombatCrews.test.js",
+      "ms": 193.4902,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "deploymentFitResolverMemo.test.js",
+      "ms": 193.2372,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "industrialHirelingNavigation.test.js",
+      "ms": 192.8047,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniversePopulationPasses.test.js",
+      "ms": 191.4253,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "allianceInitialization.test.js",
+      "ms": 189.7541,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "industrialHirelingCargoCustody.test.js",
+      "ms": 189.7235,
+      "pass": 31,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "capsuleerDestructionOutcomes.test.js",
+      "ms": 188.7969,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcCombatTargetAdmission.test.js",
+      "ms": 188.4325,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecCorridorsAuthored.test.js",
+      "ms": 187.1637,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingMissionHullState.test.js",
+      "ms": 186.6037,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "ensureOnReadLeavesStoreUntouched.test.js",
+      "ms": 186.3269,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingProtection.test.js",
+      "ms": 185.8803,
+      "pass": 24,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "replacementPlannerOwnPilotsPermit.test.js",
+      "ms": 185.7983,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyRouteGeometry.test.js",
+      "ms": 185.1853,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 6,
+      "status": 0
+    },
+    {
+      "file": "gatedResultAssertions.test.js",
+      "ms": 185.0236,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateMiningDiagnostics.test.js",
+      "ms": 182.6304,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingShipmentMiningCustody.test.js",
+      "ms": 182.3099,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyOwnership.test.js",
+      "ms": 181.1109,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "salvageFleetSupply.test.js",
+      "ms": 180.8517,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStationExchange.test.js",
+      "ms": 180.7015,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gameStoreMutationDetector.test.js",
+      "ms": 179.3755,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "doctrineAuthoringNoRegistry.test.js",
+      "ms": 177.4539,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningCustodyStore.test.js",
+      "ms": 175.86,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gameStoreLargeJsonPreload.test.js",
+      "ms": 175.6391,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceDiscovery.test.js",
+      "ms": 175.617,
+      "pass": 31,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gasHarvestingCycles.test.js",
+      "ms": 175.2649,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFlightLossRecovery.test.js",
+      "ms": 174.6305,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateMiningSkins.test.js",
+      "ms": 174.1897,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingConflictRuntime.test.js",
+      "ms": 173.638,
+      "pass": 24,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningOreTripClock.test.js",
+      "ms": 173.5407,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningRemainderCapacity.test.js",
+      "ms": 172.9666,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "rareOreStockTargets.test.js",
+      "ms": 172.8564,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "tickStallWatch.test.js",
+      "ms": 172.5496,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gameStoreSameReferenceWrite.test.js",
+      "ms": 172.1704,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStationTradingWorld.test.js",
+      "ms": 170.9618,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "miningIceTripClock.test.js",
+      "ms": 170.8103,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "tableOwnershipGuard.test.js",
+      "ms": 170.4856,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "procurementEmergencyReserve.test.js",
+      "ms": 170.4088,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "familyEstateState.test.js",
+      "ms": 170.3844,
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionExpiryIndependent.test.js",
+      "ms": 169.8491,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsPremiumStarters.test.js",
+      "ms": 169.7361,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "mineralReservePolicy.test.js",
+      "ms": 168.4869,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyPlanning.test.js",
+      "ms": 168.2425,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fittedShipProfile.test.js",
+      "ms": 167.8103,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 10,
+      "status": 0
+    },
+    {
+      "file": "livingCorporationStock.test.js",
+      "ms": 167.7432,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingConflictOwnFaction.test.js",
+      "ms": 167.6997,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "liveEventRuntime.test.js",
+      "ms": 167.3174,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecExpeditionPlanCache.test.js",
+      "ms": 166.3005,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveLedger.test.js",
+      "ms": 164.2684,
+      "pass": 49,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "oreAnomalySecurityAuthority.test.js",
+      "ms": 163.9739,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "securityStandbyRecovery.test.js",
+      "ms": 163.1951,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "worktreeLinks.test.js",
+      "ms": 162.9643,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCorporationStockSingleton.test.js",
+      "ms": 162.4006,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactionAccess.test.js",
+      "ms": 161.3971,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "routeGeometryCache.test.js",
+      "ms": 161.2182,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveEventReconciliation.test.js",
+      "ms": 160.1762,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gasHarvesting.test.js",
+      "ms": 159.5612,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateHuntModule.test.js",
+      "ms": 159.4444,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningDestinationAccess.test.js",
+      "ms": 159.1569,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactionCooperation.test.js",
+      "ms": 158.9161,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecExpeditionSourceWork.test.js",
+      "ms": 158.7184,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingProcurementSettlement.test.js",
+      "ms": 158.4089,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingDeploymentStock.test.js",
+      "ms": 157.7819,
+      "pass": 33,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateIcePriority.test.js",
+      "ms": 157.7107,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEmpireOutposts.test.js",
+      "ms": 156.3844,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStationValuation.test.js",
+      "ms": 156.3352,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingReplacementHandout.test.js",
+      "ms": 155.0139,
+      "pass": 21,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "haulerMoveupStock.test.js",
+      "ms": 154.7543,
+      "pass": 32,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "empireOutpostsAuthored.test.js",
+      "ms": 154.445,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseFallbackSwap.test.js",
+      "ms": 154.3842,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "wreckTypeResolution.test.js",
+      "ms": 154.1395,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 12,
+      "status": 0
+    },
+    {
+      "file": "mineralReservePurchases.test.js",
+      "ms": 153.9382,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateHuntMovement.test.js",
+      "ms": 153.4367,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "webCallDispatch.test.js",
+      "ms": 153.2603,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveEventBridge.test.js",
+      "ms": 153.2058,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingMiningValue.test.js",
+      "ms": 153.182,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecCorridors.test.js",
+      "ms": 151.3218,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "secondaryServiceLoader.test.js",
+      "ms": 151.1065,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionCustodyRollup.test.js",
+      "ms": 150.7836,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingTerritoryHosting.test.js",
+      "ms": 149.9154,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "largeJsonArrayTableReader.test.js",
+      "ms": 149.3609,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcStationTrading.test.js",
+      "ms": 149.062,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionMaterialCleanup.test.js",
+      "ms": 148.2459,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingStationTransfer.test.js",
+      "ms": 147.537,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fightLossRecord.test.js",
+      "ms": 147.0075,
+      "pass": 24,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "runtimeContext.test.js",
+      "ms": 146.9704,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "empireTerritoryAuthored.test.js",
+      "ms": 146.3964,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "capsuleerGroups.test.js",
+      "ms": 145.884,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "coreServiceLoader.test.js",
+      "ms": 145.3679,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSiteSearchTrips.test.js",
+      "ms": 145.356,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "manufacturerResearchCollection.test.js",
+      "ms": 145.3213,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingClampDeclarations.test.js",
+      "ms": 145.3102,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningReturnWorld.test.js",
+      "ms": 144.9742,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingSafeReturnRecoveryWorld.test.js",
+      "ms": 144.6216,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 13,
+      "status": 0
+    },
+    {
+      "file": "miningIceBooking.test.js",
+      "ms": 143.8294,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "splitStorage.test.js",
+      "ms": 142.5262,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingPirateProtection.test.js",
+      "ms": 142.2645,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "ordinaryOrePresence.test.js",
+      "ms": 142.2393,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateHuntWorld.test.js",
+      "ms": 142.1211,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 14,
+      "status": 0
+    },
+    {
+      "file": "miningOreCustody.test.js",
+      "ms": 142.067,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "worldResetWizard.test.js",
+      "ms": 141.795,
+      "pass": 27,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "curseIceFieldsWorld.test.js",
+      "ms": 141.7401,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "moonBeltClock.test.js",
+      "ms": 141.3058,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRetirementPersistence.test.js",
+      "ms": 140.4626,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingSafeReturnQueue.test.js",
+      "ms": 140.355,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyGuristasWorld.test.js",
+      "ms": 140.2173,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "iceProductSurplus.test.js",
+      "ms": 139.6835,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveState.test.js",
+      "ms": 139.6059,
+      "pass": 38,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingSavedWorldGuard.test.js",
+      "ms": 139.3743,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "worldResetBackupFreshness.test.js",
+      "ms": 139.2993,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "loggerBrokenPipe.test.js",
+      "ms": 139.1584,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCapsuleerRouteTasks.test.js",
+      "ms": 139.1465,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingSafeReturnLossSettlement.test.js",
+      "ms": 138.9948,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingDeploymentRearm.test.js",
+      "ms": 138.9806,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "coreServiceLoaderTree.test.js",
+      "ms": 138.8911,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "manufacturerTransportExchange.test.js",
+      "ms": 138.6145,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateOreReserveSettlement.test.js",
+      "ms": 138.4913,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "hunterIntel.test.js",
+      "ms": 137.9349,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "runtimeStorePersistence.test.js",
+      "ms": 136.8816,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCombatTransition.test.js",
+      "ms": 136.8665,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "allianceFcFleetOnGrid.test.js",
+      "ms": 136.5158,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 6,
+      "status": 0
+    },
+    {
+      "file": "pilotFactionTierGenesis.test.js",
+      "ms": 136.419,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "persistenceKeeperStall.test.js",
+      "ms": 135.4887,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingSafeReturnLossReplay.test.js",
+      "ms": 135.0715,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionSurplusSales.test.js",
+      "ms": 134.7812,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningResourceIntelligence.test.js",
+      "ms": 134.2441,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveLoadGovernor.test.js",
+      "ms": 133.9455,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "referenceDataTables.test.js",
+      "ms": 133.3875,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyBloodWorld.test.js",
+      "ms": 133.3433,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningBeltSurveyWorld.test.js",
+      "ms": 133.1825,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "miningBeltSurvey.test.js",
+      "ms": 132.7362,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "nativeCapsuleerDestructionRetry.test.js",
+      "ms": 132.6164,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecResourcePolicyWorld.test.js",
+      "ms": 132.4523,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "allianceAiMaterialization.test.js",
+      "ms": 131.9252,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "factionStartingAmmo.test.js",
+      "ms": 131.7243,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "economyFailureIsolation.test.js",
+      "ms": 131.7071,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingWorldReset.test.js",
+      "ms": 131.4122,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "mineralReservePersistence.test.js",
+      "ms": 131.0832,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSiteContinuation.test.js",
+      "ms": 130.7348,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateHuntCoordinator.test.js",
+      "ms": 130.1365,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcArrivalSpacing.test.js",
+      "ms": 129.8297,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingModuleRegistryDiagnostics.test.js",
+      "ms": 129.7355,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyMobilization.test.js",
+      "ms": 129.6934,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "virtualPirateHuntWorld.test.js",
+      "ms": 129.6384,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "livingCorporationStockRuntime.test.js",
+      "ms": 128.9014,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 8,
+      "status": 0
+    },
+    {
+      "file": "lowsecCorridorsWorld.test.js",
+      "ms": 128.8957,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "deploymentFitReadPass.test.js",
+      "ms": 128.5278,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "tickProfilerNesting.test.js",
+      "ms": 128.3162,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "xEveObservation.test.js",
+      "ms": 128.2744,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "manufacturerResearchJourneyWorld.test.js",
+      "ms": 128.1377,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "gasHarvestingWorld.test.js",
+      "ms": 128.0301,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "syntheticPilotResearchAuthority.test.js",
+      "ms": 127.6889,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "capsuleerFreightCustody.test.js",
+      "ms": 127.5073,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsCopyInstallationWorld.test.js",
+      "ms": 127.4956,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "livingKnownSpaceIceExpeditions.test.js",
+      "ms": 127.4697,
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "familyEstateStore.test.js",
+      "ms": 127.2156,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningResourceIntelligenceScopeWorld.test.js",
+      "ms": 126.882,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingCorporationStockGrounding.test.js",
+      "ms": 126.6319,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 7,
+      "status": 0
+    },
+    {
+      "file": "sdeDirectory.test.js",
+      "ms": 126.6108,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "pirateHomeMiningReplayWorld.test.js",
+      "ms": 126.5959,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "targetLockSweepRange.test.js",
+      "ms": 126.3357,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 10,
+      "status": 0
+    },
+    {
+      "file": "livingSavedRosterReconciliation.test.js",
+      "ms": 126.2717,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "pirateFactoryMaterialsWorld.test.js",
+      "ms": 126.2187,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceDestruction.test.js",
+      "ms": 126.126,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingShipFetchRestartWorld.test.js",
+      "ms": 125.9662,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "pirateIceDemand.test.js",
+      "ms": 125.92,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "managedCrewDefensePolicy.test.js",
+      "ms": 125.8818,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "changelog.test.js",
+      "ms": 125.7013,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecConflictZoneWorld.test.js",
+      "ms": 125.6602,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningRefitResearchWorld.test.js",
+      "ms": 125.4739,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseStartupStock.test.js",
+      "ms": 125.359,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 9,
+      "status": 0
+    },
+    {
+      "file": "livingShipFetchDemandWorld.test.js",
+      "ms": 125.3531,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "virtualMiningFlushHandoff.test.js",
+      "ms": 125.1052,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsSpareWorld.test.js",
+      "ms": 124.9822,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "allianceDefence.test.js",
+      "ms": 124.8833,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingShipFetchWorld.test.js",
+      "ms": 124.6398,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyNextStopWorld.test.js",
+      "ms": 124.5192,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "replacementNeedsProjection.test.js",
+      "ms": 124.328,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateMiningCadence.test.js",
+      "ms": 124.2433,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateScouts.test.js",
+      "ms": 124.2339,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "virtualHunterIntel.test.js",
+      "ms": 124.2298,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "curseMiningSitesWorld.test.js",
+      "ms": 124.1467,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 7,
+      "status": 0
+    },
+    {
+      "file": "luMiningSiteNamesWorld.test.js",
+      "ms": 124.0239,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "npcCombatExecution.test.js",
+      "ms": 123.9654,
+      "pass": 32,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRouteDriftReconcile.test.js",
+      "ms": 123.8872,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "empireTerritoryWorld.test.js",
+      "ms": 123.5171,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "fleetRoster.test.js",
+      "ms": 123.3863,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingShipmentProtectionWorld.test.js",
+      "ms": 122.8088,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "multiRoleMiningRefits.test.js",
+      "ms": 122.7681,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "verifyClassifier.test.js",
+      "ms": 122.3482,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingRoamingKernel.test.js",
+      "ms": 122.3361,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSiteGasWorld.test.js",
+      "ms": 122.0554,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "fleetVsFleetScenario.test.js",
+      "ms": 121.8438,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateIceAngelJourneyWorld.test.js",
+      "ms": 121.8257,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningSiteAuditRegression.test.js",
+      "ms": 121.7992,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "curseNaturalOreWorld.test.js",
+      "ms": 121.5088,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingShuttleHaulersWorld.test.js",
+      "ms": 121.4988,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "gasSitesWorld.test.js",
+      "ms": 121.2631,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "miningSiteFence.test.js",
+      "ms": 121.0683,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "haulerTripPlan.test.js",
+      "ms": 121.0595,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fastLaneProfile.test.js",
+      "ms": 121.0012,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingMissionJourney.test.js",
+      "ms": 120.9658,
+      "pass": 22,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingUniverseActorOwnership.test.js",
+      "ms": 120.7896,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyBlueprintAuthority.test.js",
+      "ms": 120.7596,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "allianceDefenceWorld.test.js",
+      "ms": 120.7224,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "lowsecExpeditionsWorld.test.js",
+      "ms": 120.4609,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "pirateReserveFreightWorld.test.js",
+      "ms": 120.4221,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "runtimeStoreDeclarations.test.js",
+      "ms": 120.3211,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateIceRefiningWorld.test.js",
+      "ms": 120.2443,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "pirateMineralAcceptanceWorld.test.js",
+      "ms": 120.2337,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "repairLedger.test.js",
+      "ms": 120.1414,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyPirateBlueprintGenesis.test.js",
+      "ms": 120.1263,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "capsuleerRecoveryDiagnostics.test.js",
+      "ms": 119.9699,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyGallenteWorld.test.js",
+      "ms": 119.9503,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "deadlineQueue.test.js",
+      "ms": 119.88,
+      "pass": 27,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningStationDock.test.js",
+      "ms": 119.6568,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "liveEventCatalog.test.js",
+      "ms": 119.628,
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingShipFetchNativeWorld.test.js",
+      "ms": 119.584,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "liveEventState.test.js",
+      "ms": 119.5159,
+      "pass": 27,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "pirateIceDemandWorld.test.js",
+      "ms": 119.4422,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "pirateMineralSupplyWorld.test.js",
+      "ms": 119.3094,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "miningDutyStopWorld.test.js",
+      "ms": 119.2299,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingStockDeficitReporting.test.js",
+      "ms": 118.6113,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "livingDeterminism.test.js",
+      "ms": 118.5627,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningHostedBaseWorld.test.js",
+      "ms": 118.2432,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsUsableBillsWorld.test.js",
+      "ms": 118.1764,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyMinmatarWorld.test.js",
+      "ms": 118.1411,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "tableRepository.test.js",
+      "ms": 117.9109,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "redshiftEdgeRequests.test.js",
+      "ms": 117.5775,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "planetaryOperatorsWorld.test.js",
+      "ms": 117.573,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "authoredMap.test.js",
+      "ms": 117.399,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "securityStandbyRearmWorld.test.js",
+      "ms": 117.2059,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 7,
+      "status": 0
+    },
+    {
+      "file": "contentPackRuntimeSnapshot.test.js",
+      "ms": 117.167,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcScenePort.test.js",
+      "ms": 116.9684,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "actorLoadout.test.js",
+      "ms": 116.8985,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcFightScenariosWorld.test.js",
+      "ms": 116.8152,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 9,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceEligibilityWork.test.js",
+      "ms": 116.7349,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "manufacturerResearchPlanner.test.js",
+      "ms": 116.7185,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingOrphanIssueReturn.test.js",
+      "ms": 116.7038,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "miningSupplySanshaWorld.test.js",
+      "ms": 116.6275,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "gasHarvestingClock.test.js",
+      "ms": 116.5951,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcFightScenarios.test.js",
+      "ms": 116.4435,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "allianceAiBrain.test.js",
+      "ms": 116.4308,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyAngelWorld.test.js",
+      "ms": 116.3802,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingFactionLogisticsWorld.test.js",
+      "ms": 116.288,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 6,
+      "status": 0
+    },
+    {
+      "file": "empireEmployersWorld.test.js",
+      "ms": 115.9162,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIcePlanningWork.test.js",
+      "ms": 115.7571,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "factionStartingSalvageConservationWorld.test.js",
+      "ms": 115.7275,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "shipFetchFreightLoss.test.js",
+      "ms": 115.6218,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "iceProductSurplusWorld.test.js",
+      "ms": 115.6009,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingModuleHost.test.js",
+      "ms": 115.3727,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "sourceTextHelper.test.js",
+      "ms": 114.6991,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "gasHarvestingNativeWorld.test.js",
+      "ms": 114.5848,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingHaulerRangeWorld.test.js",
+      "ms": 114.5022,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "configContract.test.js",
+      "ms": 114.3687,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyArchive.test.js",
+      "ms": 114.2293,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "moonMaterialValuation.test.js",
+      "ms": 114.072,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionBlueprintLists.test.js",
+      "ms": 113.926,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "moonBeltWorld.test.js",
+      "ms": 113.8892,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "livingProtectionCombat.test.js",
+      "ms": 113.7209,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsPremiumStartersWorld.test.js",
+      "ms": 113.5192,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "modEngineIntegration.test.js",
+      "ms": 113.4287,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "livingProcurementJournal.test.js",
+      "ms": 113.1894,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingGroundedPilotFreightWorld.test.js",
+      "ms": 113.0241,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "factionHaulerMixWorld.test.js",
+      "ms": 112.9363,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingReplacementHandoutWorld.test.js",
+      "ms": 112.5894,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "livingDomesticFreightWorld.test.js",
+      "ms": 112.4906,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "empireReserveJourneyWorld.test.js",
+      "ms": 112.351,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "npcScenarioDriver.test.js",
+      "ms": 112.32,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingPirateHunts.test.js",
+      "ms": 112.2662,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsGroundedReview.test.js",
+      "ms": 112.1035,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "miningRequiredIceAccess.test.js",
+      "ms": 111.9958,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fleetBattleLine.test.js",
+      "ms": 111.8976,
+      "pass": 24,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "interactionScopeFastPath.test.js",
+      "ms": 111.8861,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionStartingSalvageWorld.test.js",
+      "ms": 111.8684,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceNativeDestruction.test.js",
+      "ms": 111.7863,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fleetTelemetry.test.js",
+      "ms": 111.7795,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fleetTrajectory.test.js",
+      "ms": 111.6163,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "runtimeObservation.test.js",
+      "ms": 111.4771,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "haulerMoveupWorld.test.js",
+      "ms": 110.8856,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 9,
+      "status": 0
+    },
+    {
+      "file": "gasHarvestingCargo.test.js",
+      "ms": 110.8605,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsWorld.test.js",
+      "ms": 110.7839,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsGroundedBills.test.js",
+      "ms": 110.4865,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "durableRootStore.test.js",
+      "ms": 110.4551,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionStartingStockWorld.test.js",
+      "ms": 110.3338,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "npcThreatMemory.test.js",
+      "ms": 110.3102,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingConflictOwnFactionNativeWorld.test.js",
+      "ms": 110.1875,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "npcOrderDispatch.test.js",
+      "ms": 110.0611,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingHaulerTripWorld.test.js",
+      "ms": 110.0327,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 10,
+      "status": 0
+    },
+    {
+      "file": "miningSupplySerpentisWorld.test.js",
+      "ms": 110.0231,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningFleetWorld.test.js",
+      "ms": 110.0069,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "livingConflictOwnFactionWorld.test.js",
+      "ms": 110.0015,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4,
+      "status": 0
+    },
+    {
+      "file": "factionCostBasis.test.js",
+      "ms": 109.8519,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingCorporateTerritoriesWorld.test.js",
+      "ms": 109.7715,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 10,
+      "status": 0
+    },
+    {
+      "file": "livingConflictOwnFactionRestartWorld.test.js",
+      "ms": 109.6147,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "fleetLogiTargeting.test.js",
+      "ms": 109.6099,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "npcSpawnReturnShape.test.js",
+      "ms": 109.6048,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "gasHarvestingSettlement.test.js",
+      "ms": 109.3932,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "corporationHeraldry.test.js",
+      "ms": 109.354,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyBlueprintHoldings.test.js",
+      "ms": 109.3433,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 14,
+      "status": 0
+    },
+    {
+      "file": "knownSpaceIceRuntimeJourneyWorld.test.js",
+      "ms": 109.0186,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "factionMarketPricing.test.js",
+      "ms": 109.0085,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "empireHostingRuleWorld.test.js",
+      "ms": 108.9849,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "livingMissionJourneyWorld.test.js",
+      "ms": 108.9742,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 10,
+      "status": 0
+    },
+    {
+      "file": "chatSocketAuthorityBridge.test.js",
+      "ms": 108.9708,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "empireMiningRendezvousWorld.test.js",
+      "ms": 108.9586,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingPirateIndustryFreight.test.js",
+      "ms": 108.6819,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "livingDomesticFreightRestartWorld.test.js",
+      "ms": 108.5763,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "gasHarvestingNative.test.js",
+      "ms": 108.4255,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "factionStartingStockCapsuleerWorld.test.js",
+      "ms": 108.3711,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingGenesisHomeStock.test.js",
+      "ms": 108.2712,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsCopyInstallation.test.js",
+      "ms": 108.226,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fleetTackleClaims.test.js",
+      "ms": 108.1418,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "ownFactionReplacementProduction.test.js",
+      "ms": 108.0106,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "ordinaryOrePresenceWorld.test.js",
+      "ms": 107.9685,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "hunterReportRelay.test.js",
+      "ms": 107.7937,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingHuntTravel.test.js",
+      "ms": 107.7311,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "dungeonAuthorityCacheOwnership.test.js",
+      "ms": 107.7025,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFreightSourcesWorld.test.js",
+      "ms": 107.698,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "gameRuntimeLifecycle.test.js",
+      "ms": 107.5278,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "freightBayPlacementWorld.test.js",
+      "ms": 107.1294,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "curseSiteExpiryWingWorld.test.js",
+      "ms": 107.1251,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "factionFreightTravel.test.js",
+      "ms": 106.99,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFullFreightRestartWorld.test.js",
+      "ms": 106.5095,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "fleetBrawlerWings.test.js",
+      "ms": 106.469,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "fleetArrangementBand.test.js",
+      "ms": 106.3586,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactionCooperationWorld.test.js",
+      "ms": 106.3384,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "fleetTargetValue.test.js",
+      "ms": 106.2593,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFactionIndustryWorld.test.js",
+      "ms": 106.1443,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "livingManufacturingStationView.test.js",
+      "ms": 105.9323,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "status": 0
+    },
+    {
+      "file": "livingReplacementHandoutPersistence.test.js",
+      "ms": 105.8253,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "industrialCrewContactBook.test.js",
+      "ms": 105.6438,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "haulerBlueprintRestartWorld.test.js",
+      "ms": 105.6377,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "multiRoleMiningWorld.test.js",
+      "ms": 105.5773,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingFreightSourcesRestartWorld.test.js",
+      "ms": 105.4947,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "multiRoleMiningExpeditionWorld.test.js",
+      "ms": 105.461,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingRetirementCustody.test.js",
+      "ms": 105.4375,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFreightPickupLoadsWorld.test.js",
+      "ms": 105.3063,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 6,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyCaldariWorld.test.js",
+      "ms": 105.2145,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "miningSupplyAmarrWorld.test.js",
+      "ms": 105.204,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "industryHistoryRows.test.js",
+      "ms": 105.0436,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFlightAuthority.test.js",
+      "ms": 104.9993,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "lowsecRoamingContactWorld.test.js",
+      "ms": 104.9112,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingIndustryRequestsRuntime.test.js",
+      "ms": 104.8817,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingFactionAccounts.test.js",
+      "ms": 104.5105,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsT1AccessGrantWorld.test.js",
+      "ms": 104.4247,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingEconomyStockAdjustmentIdentity.test.js",
+      "ms": 103.9953,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingManufacturingProductionWorld.test.js",
+      "ms": 103.9939,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 5,
+      "status": 0
+    },
+    {
+      "file": "exoticMaterialsMiningModulesWorld.test.js",
+      "ms": 103.9284,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "tickProfilerAccounting.test.js",
+      "ms": 103.4762,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "mineralReserveWorld.test.js",
+      "ms": 103.1921,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2,
+      "status": 0
+    },
+    {
+      "file": "livingFactoryBatchRestartWorld.test.js",
+      "ms": 102.99,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "livingProtectionWorld.test.js",
+      "ms": 102.5805,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "status": 0
+    },
+    {
+      "file": "fleetLeadership.test.js",
+      "ms": 99.4299,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "capsuleerScope.test.js",
+      "ms": 99.1861,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    {
+      "file": "livingFlightAssignments.test.js",
+      "ms": 99.0689,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    }
+  ],
+  "summary": {
+    "files": 669,
+    "totalMs": 331229.16749999963,
+    "slowest": {
+      "file": "persistenceOwnerShutdownReclaim.test.js",
+      "ms": 9987.4326,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "status": 0
+    },
+    "top10Ms": 57562.4567,
+    "top20Ms": 87888.5537,
+    "medianMs": 175.6391,
+    "failing": []
+  }
+}

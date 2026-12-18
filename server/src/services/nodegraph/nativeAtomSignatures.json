@@ -1,0 +1,75 @@
+{
+  "source": {
+    "clientBuild": 3724492,
+    "resource": "res:/staticdata/atoms.fsdbinary",
+    "sha256": "62fa0b483717d70ab2240db7112ce963898cc885265ca9d70cfeecf9e2c86c34",
+    "extractedRowsSha256": "58ccc1fdf5084847842f71c9a77a6ffb3c5eb986380ceab7c7671b4ba9118658",
+    "generator": "scripts/DataSync/generate-nodegraph-atom-signatures.js",
+    "selection": "Only newly implemented getters. editorRequired is an editor hint; native GetValue explicitly permits None and returns its default."
+  },
+  "atomsByID": {
+    "333": {
+      "name": "Get Value",
+      "atomType": 4,
+      "inputs": {
+        "key": {
+          "type": "stringType",
+          "editorRequired": true
+        },
+        "object": {
+          "type": "objectType",
+          "editorRequired": false
+        },
+        "default_value": {
+          "type": "stringType",
+          "editorRequired": false
+        }
+      },
+      "outputs": [
+        "value"
+      ]
+    },
+    "600": {
+      "name": "Get Solar System Info",
+      "atomType": 4,
+      "inputs": {
+        "solar_system_id": {
+          "type": "solarSystemIdType",
+          "editorRequired": false
+        }
+      },
+      "outputs": [
+        "faction_id",
+        "region_id",
+        "constellation_id",
+        "security_level"
+      ]
+    },
+    "754": {
+      "name": "Get Current Date",
+      "atomType": 4,
+      "inputs": {
+        "include_time": {
+          "type": "boolType",
+          "editorRequired": false
+        }
+      },
+      "outputs": [
+        "current_date"
+      ]
+    },
+    "756": {
+      "name": "Get Seconds Until Date",
+      "atomType": 4,
+      "inputs": {
+        "date": {
+          "type": "stringType",
+          "editorRequired": false
+        }
+      },
+      "outputs": [
+        "seconds"
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "description": "G3 (go1q-30 gridcheck pilots, S2a): the police/CONCORD reaction path still answers a high-sec attack after the hostile-wings change, and police NEVER use the player-hunt roll. Yrmori (0.6, the C1 high-sec system): stage one empire hauler beside a celestial, approach, lock and fire ONE volley - a criminal act - then wait. Crimewatch spawns the CONCORD response wing (concord_crimewatch_response: Police Captain x2 + Police Commander, crimewatchState.js:128) and it destroys the player. There is no dedicated CONCORD log line: the rows are the response hulls arriving plus the player's destruction, and the ABSENCE of any gank roll for the player. PASS: ARRIVE typeName~Police + DESTROYED self + both absence rows. A run where no police hull arrives is red (crimewatch off/changed), not INVALID. Model: h4-hunt-through-gates staging (draft for the LU extended dialect: run --check first).",
+  "up": {
+    "env": {
+      "EVEJS_CRIMEWATCH_LIVING_PILOT_CRIMINAL": "true"
+    }
+  },
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "hostile wing|gank |LivingPilot|Crimewatch",
+    "every": 0.5
+  },
+  "recipe": "starter",
+  "setup": [
+    "undock",
+    {
+      "teleport": "Yrmori",
+      "note": "0.6 high sec: CONCORD responds to a criminal act (the C1 high-sec system)"
+    },
+    {
+      "waitFor": "GRID systemName=Yrmori",
+      "timeout": 30
+    },
+    {
+      "slash": "/population stage gate 1 120 celestial faction=empire family=hauler",
+      "note": "one LU hauler held beside a celestial, >= 20 km from gates/stations: the victim"
+    },
+    {
+      "wait": 8,
+      "note": "let the stage hook's placement land"
+    },
+    {
+      "approach": "npc family=hauler within=16km",
+      "as": "mark",
+      "retry": {
+        "every": 2,
+        "for": 20
+      }
+    },
+    "stop",
+    {
+      "lock": "$mark",
+      "timeout": 30,
+      "retry": {
+        "every": 1,
+        "for": 15
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "once": true,
+      "note": "ONE volley: the criminal act that starts the CONCORD response"
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self"
+    ],
+    "timeout": 180,
+    "grace": 20
+  },
+  "expect": [
+    {
+      "match": "ARRIVE typeName~Police",
+      "after": "ACTION action=activate",
+      "note": "the CONCORD response wing arrives on the player's grid"
+    },
+    {
+      "match": "DESTROYED self",
+      "after": "ACTION action=activate",
+      "note": "the response destroys the offending ship"
+    },
+    {
+      "match": "LOG text~\"hostile wing\" text~\"rolled on character\"",
+      "absent": true,
+      "note": "police do not hunt players through the hostile-wing roll: they answer through crimewatch"
+    },
+    {
+      "match": "LOG text~\"gank no roll\"",
+      "absent": true
+    }
+  ]
+}

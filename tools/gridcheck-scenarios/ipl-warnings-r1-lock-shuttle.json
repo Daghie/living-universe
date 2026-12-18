@@ -1,0 +1,67 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "R1c / S3 (owner Idea 11): lock an LU shuttle in HIGH sec: it leaves AT ONCE (~2 s align + a tick). INSTALLER PRE-STEP: bridge GET /fleets?all=1 -> pick a flight in the state below (record /fleet?id=<flightID>), copy this file and replace living_flight_REPLACE with its flightID in the `trigger materialize` step (no trigger fleet: a claimed flight flies at normal pace and never arrives). Precondition rows that never match = INVALID (not a code fail). RED-FIRST on b13a22a2 (no warnings): the same setup must show NO WARP/LEAVE; green on the final ipl-warnings head (local/ipl-warnings-20261029 @ 93c1e6be). Reason names are final: lock|landing|local (state ->alerted), orcaLeaveCall, salvageDeferred, salvageAbort, ladder reason=warp. PICK: a SHUTTLE flight (family shuttle) in a HIGH-sec system at a station / idle (one that would otherwise stay).",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: living_flight_REPLACE = the flight picked by the pre-step"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 10000,
+      "try": true,
+      "note": "closes to the flight if it is on another grid"
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt",
+      "timeout": 60,
+      "note": "precondition: the flight is on the grid"
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "the BOUND flight, not 'nearest npc'. ONLY the lock"
+    }
+  ],
+  "until": {
+    "any": [
+      "MODE flightID=$flt to=WARP"
+    ],
+    "timeout": 60,
+    "grace": 5
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=lock",
+      "count": 1,
+      "after": "ACTION action=lock"
+    },
+    {
+      "match": "MODE flightID=$flt to=WARP",
+      "after": "LOG text~reason=lock",
+      "within": "4s",
+      "note": "X2: ~2 s align + a tick"
+    }
+  ]
+}

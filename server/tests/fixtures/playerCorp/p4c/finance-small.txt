@@ -1,0 +1,168 @@
+Widget @0,0 800x560 align=TOPLEFT
+  Container @0,0 800x58 align=TOTOP
+    Container @0,57 800x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 744x57 align=TOALL
+      Widget @56,10 744x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 744x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 9 members \u00b7 0 \u00b7 +34.46M 24h"
+  Container @0,58 44x502 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 44x408 align=TOTOP
+      Container @0,64 44x10 align=TOTOP
+      Widget @0,74 44x30 align=TOTOP bg=#000000
+        Sprite @14,81 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,79 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,105 44x30 align=TOTOP bg=#000000
+        Sprite @14,112 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,110 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,136 44x30 align=TOTOP bg=#000000
+        Sprite @14,143 16x16 align=CENTER color=#5e6b7a
+      Widget @0,167 44x30 align=TOTOP bg=#000000
+        Sprite @14,174 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,172 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,198 44x30 align=TOTOP bg=#000000
+        Sprite @14,205 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,203 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,229 44x30 align=TOTOP bg=#000000
+        Sprite @14,236 16x16 align=CENTER color=#5e6b7a
+      Container @0,260 44x10 align=TOTOP
+      Widget @0,270 44x30 align=TOTOP bg=#000000
+        Sprite @14,277 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,275 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,301 44x30 align=TOTOP bg=#000000
+        Sprite @14,308 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,306 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,332 44x30 align=TOTOP bg=#000000
+        Sprite @14,339 16x16 align=CENTER color=#5e6b7a
+      Container @0,363 44x10 align=TOTOP
+      Widget @0,373 44x30 align=TOTOP bg=#59c7ff
+        Container @0,373 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @14,380 16x16 align=CENTER color=#59c7ff
+      Widget @0,404 44x30 align=TOTOP bg=#000000
+        Sprite @14,411 16x16 align=CENTER color=#5e6b7a
+      Widget @0,435 44x30 align=TOTOP bg=#000000
+        Sprite @14,442 16x16 align=CENTER color=#5e6b7a
+    Container @0,530 44x30 align=TOBOTTOM
+      Sprite @19,542 44x6 align=TOPLEFT color=#5e6b7a
+    Widget @0,500 44x30 align=TOBOTTOM
+      Widget @19,507 6x16 align=CENTER color=#8fa0b1 text="\u2192"
+    Widget @0,469 44x30 align=TOBOTTOM bg=#000000
+      Sprite @14,476 16x16 align=CENTER color=#5e6b7a
+  Container @44,58 1x502 align=TOLEFT bg=#ffffff
+  Container @45,58 755x502 align=TOALL
+    Container @61,72 723x48 align=TOTOP
+      Container @61,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @61,72 145x48 align=TOALL color=#ffffff
+        Widget @71,78 145x16 align=TOTOP color=#8fa0b1 text="MEMBERS EARNED 24H"
+        Widget @71,95 145x16 align=TOTOP color=#8fa0b1 text="34.46M  0 windows"
+      Container @212,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @212,72 145x48 align=TOALL color=#ffb26b
+        Widget @222,78 145x16 align=TOTOP color=#8fa0b1 text="TAX COLLECTED 24H"
+        Widget @222,95 145x16 align=TOTOP color=#ffb36b text="0  rate 0%"
+      Container @362,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @362,72 145x48 align=TOALL color=#ffffff
+        Widget @372,78 145x16 align=TOTOP color=#8fa0b1 text="WALLETS"
+        Widget @372,95 145x16 align=TOTOP color=#8fa0b1 text="0  0 of 0 in use"
+      Container @513,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @513,72 145x48 align=TOALL color=#ffffff
+        Widget @523,78 145x16 align=TOTOP color=#8fa0b1 text="KILLS / LOSSES"
+        Widget @523,95 145x16 align=TOTOP color=#8fa0b1 text="0 / 0  this week"
+      Container @663,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @663,72 145x48 align=TOALL color=#ffffff
+        Widget @673,78 145x16 align=TOTOP color=#8fa0b1 text="NEXT WINDOW"
+        Widget @673,95 145x16 align=TOTOP color=#8fa0b1 text="-  0 members"
+    ScrollContainer @61,134 723x422 align=TOALL
+      ContainerAutoSize @61,134 723x292 align=TOTOP
+        ContainerAutoSize @61,134 723x108 align=TOTOP bg=#121a23
+          Frame @61,134 723x108 align=TOALL color=#ffffff
+          ContainerAutoSize @61,134 723x108 align=TOTOP
+            Container @75,146 695x22 align=TOTOP
+              Widget @75,150 90x18 align=TOLEFT color=#8fa0b1 text="EARNED PER HOUR"
+              Container @652,146 118x22 align=TORIGHT
+                Container @652,145 118x24 align=CENTERRIGHT bg=#0b1117
+                  Frame @652,145 118x24 align=TOALL color=#ffffff
+                  Container @652,145 32x24 align=TOLEFT bg=#59c7ff
+                    Frame @654,147 30x20 align=TOALL color=#59c7ff
+                    Widget @663,149 12x16 align=CENTER color=#59c7ff text="6h"
+                  Widget @684,145 38x24 align=TOLEFT bg=#000000
+                    Widget @695,149 18x16 align=CENTER color=#8fa0b1 text="12h"
+                  Widget @722,145 38x24 align=TOLEFT bg=#000000
+                    Widget @733,149 18x16 align=CENTER color=#8fa0b1 text="24h"
+            ContainerAutoSize @75,186 695x34 align=TOTOP
+              Widget @79,186 695x16 align=TOTOP text="No income yet"
+              Widget @79,204 695x16 align=TOTOP color=#8fa0b1 text="Members with a ship earn every 15 to 30 minutes."
+        ContainerAutoSize @61,254 723x160 align=TOTOP bg=#121a23
+          Frame @61,254 723x160 align=TOALL color=#ffffff
+          ContainerAutoSize @61,254 723x160 align=TOTOP
+            Container @75,266 695x22 align=TOTOP
+              Widget @650,266 120x22 align=TORIGHT color=#8fa0b1 text="since the corp began"
+              Widget @75,270 66x18 align=TOLEFT color=#8fa0b1 text="BY ACTIVITY"
+            ContainerAutoSize @75,306 695x34 align=TOTOP
+              Widget @79,306 695x16 align=TOTOP text="No income yet"
+              Widget @79,324 695x16 align=TOTOP color=#8fa0b1 text="Miners with a ship earn every 15 to 30 minutes."
+            Container @75,360 695x20 align=TOTOP
+              Widget @75,360 162x20 align=TOLEFT color=#8fa0b1 text="Wallet divisions: all empty"
+            Widget @75,386 695x16 align=TOTOP color=#5d6b7b text="One Master Wallet tax journal entry per member window."
+      ContainerAutoSize @61,426 723x496 align=TOTOP
+        ContainerAutoSize @61,426 723x276 align=TOTOP bg=#121a23
+          Frame @61,426 723x276 align=TOALL color=#ffffff
+          ContainerAutoSize @61,426 723x276 align=TOTOP
+            Container @75,438 695x22 align=TOTOP
+              Widget @650,438 120x22 align=TORIGHT color=#8fa0b1 text="since the corp began"
+              Widget @75,442 54x18 align=TOLEFT color=#8fa0b1 text="BY MEMBER"
+            Container @75,468 695x20 align=TOTOP
+              Container @75,487 695x1 align=TOBOTTOM bg=#ffffff
+              Container @700,468 70x19 align=TORIGHT
+                Widget @752,470 18x16 align=CENTERRIGHT color=#5d6b7b text="TAX"
+              Container @620,468 80x19 align=TORIGHT
+                Widget @652,470 48x16 align=CENTERRIGHT color=#59c7ff text="EARNED \u2193"
+              Container @550,468 70x19 align=TORIGHT
+                Widget @578,470 42x16 align=CENTERRIGHT color=#5d6b7b text="WINDOWS"
+              Container @75,468 170x19 align=TOLEFT
+                Widget @75,470 36x16 align=CENTERLEFT color=#5d6b7b text="MEMBER"
+              Container @245,468 305x19 align=TOALL
+                Widget @245,470 36x16 align=CENTERLEFT color=#5d6b7b text="MOSTLY"
+            Container @75,488 695x36 align=TOTOP
+              Container @700,488 70x36 align=TORIGHT
+                Widget @764,498 6x16 align=CENTERRIGHT color=#5d6b7b text="0"
+              Container @620,488 80x36 align=TORIGHT
+                Widget @664,498 36x16 align=CENTERRIGHT text="21.32M"
+              Container @550,488 70x36 align=TORIGHT
+                Widget @608,498 12x16 align=CENTERRIGHT text="37"
+              Container @75,488 170x36 align=TOLEFT
+                Widget @75,494 170x16 align=TOTOP text="None"
+              Container @245,488 305x36 align=TOALL
+            Widget @75,532 695x16 align=TOTOP color=#5d6b7b text="Nobody has paid tax: the rate is 0%."
+            Widget @75,562 695x16 align=TOTOP color=#8fa0b1 text="LATEST WINDOWS"
+            Widget @75,584 695x16 align=TOTOP color=#8fa0b1 text="None  394k ISK  0m ago"
+            Widget @75,602 695x16 align=TOTOP color=#8fa0b1 text="None  394k ISK  0m ago"
+            Widget @75,620 695x16 align=TOTOP color=#8fa0b1 text="None  394k ISK  0m ago"
+            Widget @75,638 695x16 align=TOTOP color=#8fa0b1 text="None  394k ISK  0m ago"
+            Widget @75,656 695x16 align=TOTOP color=#8fa0b1 text="None  394k ISK  0m ago"
+            Widget @75,674 695x16 align=TOTOP color=#8fa0b1 text="None  394k ISK  0m ago"
+        ContainerAutoSize @61,726 723x184 align=TOTOP bg=#121a23
+          Frame @61,726 723x184 align=TOALL color=#ffffff
+          ContainerAutoSize @61,726 723x184 align=TOTOP
+            Container @75,738 695x22 align=TOTOP
+              Widget @75,742 66x18 align=TOLEFT color=#8fa0b1 text="MEMBER DEBT"
+            Container @75,768 695x26 align=TOTOP
+              Container @75,768 695x1 align=TOTOP bg=#ffffff
+              Widget @75,774 24x16 align=CENTERLEFT color=#8fa0b1 text="Owed"
+              Widget @680,774 90x16 align=CENTERRIGHT text="8.30M, 1 member"
+            Container @75,794 695x26 align=TOTOP
+              Container @75,794 695x1 align=TOTOP bg=#ffffff
+              Widget @75,800 102x16 align=CENTERLEFT color=#8fa0b1 text="Paid back, 7 days"
+              Widget @746,800 24x16 align=CENTERRIGHT text="120k"
+            Container @75,820 695x26 align=TOTOP
+              Container @75,820 695x1 align=TOTOP bg=#ffffff
+              Widget @75,826 66x16 align=CENTERLEFT color=#8fa0b1 text="Written off"
+              Widget @764,826 6x16 align=CENTERRIGHT text="0"
+            Container @75,846 695x26 align=TOTOP
+              Container @75,846 695x1 align=TOTOP bg=#ffffff
+              Widget @75,852 138x16 align=CENTERLEFT color=#8fa0b1 text="Member payments, 7 days"
+              Widget @740,852 30x16 align=CENTERRIGHT text="4.12M"
+            Container @75,872 695x26 align=TOTOP
+              Container @75,872 695x1 align=TOTOP bg=#ffffff
+              Widget @75,878 126x16 align=CENTERLEFT color=#8fa0b1 text="Members at wallet cap"
+              Widget @764,878 6x16 align=CENTERRIGHT text="1"

@@ -1,0 +1,53 @@
+{
+  "about": "Schema for the LU Corp window layout files (server/src/_secondary/luCommand/client/layouts/<page>.<tab>.json) and theme.json. Read by tools/lu-command/lu-ui-check.js. Field kinds: template = a string that may hold {expressions}; expr = one expression string (when, unless, in); text = plain string; number; blocks = a list of blocks; strings = a list of strings; items = a list of kpi item objects.",
+  "functions": ["len", "count", "count_any", "if", "bottleneck", "ceo_blockers", "present", "missing"],
+  "common": {
+    "when": "expr",
+    "unless": "expr"
+  },
+  "blocks": {
+    "scroll": {"fields": {"key": "template", "blocks": "blocks"}, "required": ["key", "blocks"]},
+    "repeat": {"fields": {"in": "expr", "as": "text", "blocks": "blocks"}, "required": ["in", "blocks"]},
+    "card": {"fields": {"title": "template", "badge": "template", "badge_tone": "text", "blocks": "blocks"}, "required": ["blocks"]},
+    "columns": {"fields": {"left": "blocks", "right": "blocks", "share": "fraction"}, "required": ["left", "right"]},
+    "hint": {"fields": {"value": "template", "padTop": "number", "padBottom": "number"}, "required": ["value"]},
+    "line": {"fields": {"value": "template", "style": ["warn", "dim", "faint"], "align": "text", "padTop": "number", "padBottom": "number", "maxLines": "number", "left": "number", "top": "number"}, "required": ["value"]},
+    "empty": {"fields": {"title": "template", "sub": "template"}, "required": ["title"]},
+    "kpis": {"fields": {"items": "items"}, "required": ["items"]},
+    "ship_orders": {"fields": {"data": "expr", "title": "template", "more": "template", "more_empty": "template", "expanded": "blocks"}, "required": ["data"]},
+    "goal_card": {"fields": {"blocks": "blocks"}, "required": ["blocks"]},
+    "requirements": {"fields": {"title": "template", "columns": "strings", "cut": "template"}, "required": []},
+    "bill": {"fields": {"title": "template", "columns": "strings", "link_all": "template", "link_short": "template", "empty": "template"}, "required": []},
+    "materials_needed": {},
+    "production_ammo": {"fields": {"data": "expr", "title": "template", "more": "template"}, "required": []},
+    "queue_card": {"fields": {"blocks": "blocks"}, "required": ["blocks"]},
+    "ladders_body": {"fields": {"blocks": "blocks"}, "required": ["blocks"]},
+    "ladders_left": {"fields": {"blocks": "blocks"}, "required": ["blocks"]},
+    "ladders_right": {"fields": {"blocks": "blocks"}, "required": ["blocks"]},
+    "goal_head": {}, "goal_summary": {}, "goal_reason": {}, "goal_ceo_waits": {}, "goal_blockers": {},
+    "center_add": {}, "center_distribution": {}, "center_floors": {}, "center_member_note": {},
+    "center_proposals": {}, "center_ranges": {}, "center_row": {}, "center_shortfall": {}, "center_waiting": {},
+    "copy_center": {}, "copy_note": {},
+    "finance_activity": {}, "finance_debt": {}, "finance_earned": {}, "finance_flow": {}, "finance_kpis": {}, "finance_ledger": {},
+    "ladders_all": {}, "ladders_pi": {}, "ladders_bar": {}, "ladders_help": {}, "ladders_pick": {}, "ladders_problems": {}, "ladders_steps": {},
+    "market_card": {}, "market_kpis": {},
+    "miners_group": {}, "miners_note": {},
+    "overview_needs": {}, "overview_recent": {}, "overview_tiles": {},
+    "production_blockers_aside": {}, "production_blockers_left": {}, "production_couriers": {},
+    "production_jobs_aside": {}, "production_jobs_left": {}, "production_offices": {},
+    "production_research": {}, "production_stock_hulls": {},
+    "program_buyback": {}, "program_claims": {}, "program_srp": {},
+    "queue_filters": {}, "queue_pager": {}, "queue_rows": {},
+    "recruit_applications": {}, "recruit_bonus": {}, "recruit_campaigns": {}, "recruit_reputation": {},
+    "settings_empty": {}, "settings_floor_sales": {}, "settings_head": {}, "settings_member_note": {},
+    "settings_row": {}, "settings_side": {},
+    "members_body": {"fields": {"blocks": "blocks"}, "required": ["blocks"]},
+    "members_fits_card": {}, "members_head": {}, "members_history_events": {}, "members_history_kinds": {}, "members_history_nothing": {}, "members_history_recorded": {}, "members_history_rollup": {}, "members_rows": {}, "members_ships_card": {}, "members_skills_ladder": {}, "members_skills_needed": {}, "members_skills_note": {}, "members_skills_status": {}, "members_skills_training": {}, "members_summary_attention": {}, "members_summary_earned": {}, "members_summary_hours": {}, "members_summary_ladder": {}, "members_summary_now": {}, "members_toolbar": {}, "members_work_earning": {}, "members_work_planets": {}, "members_work_range": {}, "members_work_recorded": {}, "members_work_sections": {}, "members_work_site": {},
+    "operations_none": {}, "operations_op": {}, "operations_report": {}, "operations_side": {},
+    "banner_keys": {}, "banner_mode": {}, "banner_what": {}, "card_head": {}, "card_hulls": {}, "card_meter": {}, "card_orders": {}, "card_side": {}, "drawer_head": {}, "drawer_list": {}, "feed_head": {}, "feed_more": {}, "feed_rows": {}, "overview_head": {}, "overview_note": {}, "overview_others": {}, "overview_rocks": {}, "overview_ships": {}, "readout_head": {}, "readout_line": {}, "roster_filters": {}, "roster_foot": {}, "roster_head": {}, "roster_hostiles": {}, "roster_list": {}, "roster_reserve": {}, "topbar_crumbs": {}, "topbar_search": {}, "topbar_zoom": {}
+  },
+  "kpiItem": {
+    "fields": {"caption": "template", "value": "template", "tone": "template", "small": "template", "width": "fraction", "padRight": "number"},
+    "required": ["caption", "value"]
+  }
+}

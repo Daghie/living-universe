@@ -1,0 +1,3684 @@
+{
+ "armed_goto": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": [
+     "GO TO",
+     "Click a system to send the op there",
+     "\u00b7",
+     "Esc",
+     "cancel"
+    ]
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Open LU Corp",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "doctrine",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "line",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "brawl",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "ReinforceOp",
+        {
+         "opID": "op1"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Call more members to the op",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Every squad of the op stands by",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation: every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation (H): every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Go to system (N), then click a system: the op moves there and its members travel with it",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "OPERATION",
+     "Corp",
+     "Rock Op",
+     "Running",
+     "Squads",
+     "DPS 2",
+     "So far",
+     "4,200 m3 mined",
+     "Formation",
+     "Z",
+     "Doctrine",
+     "Line",
+     "Brawl",
+     "Reinforce",
+     "Stand all by",
+     "Recall op",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "M1 DPS",
+     "Rock Op \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "SQUAD ORDERS",
+     "Right-click a system on the map for the obvious order",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Recall op",
+     "W",
+     "W",
+     "Withdraw",
+     "N",
+     "N",
+     "Go to",
+     "Escort me Mining crews cannot escort Withdraw Not an order for this crew"
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 op \u00b7 1 squad \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Rock Op",
+     "Running",
+     "4.2k m3",
+     "2 ships",
+     "M1 DPS",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "armed_mine": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": [
+     "MINE",
+     "Click a system or a belt",
+     "\u00b7",
+     "Esc",
+     "cancel"
+    ]
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [
+       [
+        "Dismiss",
+        {
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hold for a second to dismiss #1",
+      "press": "on_done"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Mine (M), then click a system or a belt. Right-clicking one does it in one go.",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "escort",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Escort me (E)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Go home (H)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "withdraw",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Withdraw (W)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "CONTRACT",
+     "Payroll",
+     "1.20M ISK/h",
+     "Ends in",
+     "1h 00m",
+     "Home",
+     "Sys30000142",
+     "Today",
+     "4,200 m3",
+     "Dismiss hold 1s",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "1 Crew 1",
+     "Standard \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "CREW ORDERS",
+     "Right-click a belt on the map to send them there",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Go home",
+     "W",
+     "W",
+     "Withdraw"
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 crew \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Hired crews",
+     "1 crew",
+     "1",
+     "2 ships",
+     "1 Crew 1",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "armed_ship": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": [
+     "ORBIT",
+     "Click a ship or a rock to orbit (5 km) for 2 ships",
+     "\u00b7",
+     "Shift",
+     "queue",
+     "\u00b7",
+     "Esc",
+     "cancel"
+    ]
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Open LU Corp",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "doctrine",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "line",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "brawl",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "ReinforceOp",
+        {
+         "opID": "op1"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Call more members to the op",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Every squad of the op stands by",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation: every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation (H): every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Go to system (N), then click a system: the op moves there and its members travel with it",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "OPERATION",
+     "Corp",
+     "Rock Op",
+     "Running",
+     "Squads",
+     "DPS 2",
+     "So far",
+     "4,200 m3 mined",
+     "Formation",
+     "Z",
+     "Doctrine",
+     "Line",
+     "Brawl",
+     "Reinforce",
+     "Stand all by",
+     "Recall op",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "M1 DPS",
+     "Rock Op \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "SQUAD ORDERS",
+     "Right-click a system on the map for the obvious order",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Recall op",
+     "W",
+     "W",
+     "Withdraw",
+     "N",
+     "N",
+     "Go to",
+     "Escort me Mining crews cannot escort Withdraw Not an order for this crew"
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 op \u00b7 1 squad \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Rock Op",
+     "Running",
+     "4.2k m3",
+     "2 ships",
+     "M1 DPS",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "combat_hostiles": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Open LU Corp",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "doctrine",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "line",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "brawl",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "ReinforceOp",
+        {
+         "opID": "op1"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Call more members to the op",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Every squad of the op stands by",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation: every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation (H): every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Go to system (N), then click a system: the op moves there and its members travel with it",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "OPERATION",
+     "Corp",
+     "Rock Op",
+     "Engaged",
+     "Squads",
+     "DPS 2",
+     "So far",
+     "4,200 m3 mined",
+     "Formation",
+     "Z",
+     "Doctrine",
+     "Line",
+     "Brawl",
+     "Reinforce",
+     "Stand all by",
+     "Recall op",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "M1 DPS",
+     "Rock Op \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "SQUAD ORDERS",
+     "Right-click a system on the map for the obvious order",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Recall op",
+     "W",
+     "W",
+     "Withdraw",
+     "N",
+     "N",
+     "Go to",
+     "Escort me Mining crews cannot escort Withdraw Not an order for this crew"
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 op \u00b7 1 squad \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Rock Op",
+     "Engaged",
+     "4.2k m3",
+     "2/2",
+     "M1 DPS",
+     "2 hostiles \u00b7 Mining in Sys30000142",
+     "Health",
+     "80%",
+     "HOSTILES",
+     "3",
+     "Raider",
+     "8.2 km",
+     "P",
+     "Cruiser",
+     "12.0 km",
+     "S",
+     "Thug",
+     "30.5 km"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "combat_op": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Open LU Corp",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "doctrine",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "line",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "FleetOrder",
+        {
+         "formation": "brawl",
+         "order": "formation",
+         "serial": 3011
+        }
+       ]
+      ],
+      "hint": "The whole op flies in this formation (Z cycles)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "ReinforceOp",
+        {
+         "opID": "op1"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Call more members to the op",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Every squad of the op stands by",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation: every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3011
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation (H): every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Go to system (N), then click a system: the op moves there and its members travel with it",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "OPERATION",
+     "Corp",
+     "Rock Op",
+     "Running",
+     "Squads",
+     "DPS 2",
+     "So far",
+     "4,200 m3 mined",
+     "Formation",
+     "Z",
+     "Doctrine",
+     "Line",
+     "Brawl",
+     "Reinforce",
+     "Stand all by",
+     "Recall op",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "M1 DPS",
+     "Rock Op \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "SQUAD ORDERS",
+     "Right-click a system on the map for the obvious order",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Recall op",
+     "W",
+     "W",
+     "Withdraw",
+     "N",
+     "N",
+     "Go to",
+     "Escort me Mining crews cannot escort Withdraw Not an order for this crew"
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 op \u00b7 1 squad \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Rock Op",
+     "Running",
+     "4.2k m3",
+     "2 ships",
+     "M1 DPS",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "drawer_docked_many": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [
+       [
+        "Dismiss",
+        {
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hold for a second to dismiss #1",
+      "press": "on_done"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Mine (M), then click a system or a belt. Right-clicking one does it in one go.",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "escort",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Escort me (E)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Go home (H)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "withdraw",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Withdraw (W)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "CONTRACT",
+     "Payroll",
+     "1.20M ISK/h",
+     "Ends in",
+     "1h 00m",
+     "Home",
+     "Sys30000142",
+     "Today",
+     "4,200 m3",
+     "Dismiss hold 1s",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "1 Crew 1",
+     "Standard \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "CREW ORDERS",
+     "Right-click a belt on the map to send them there",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Go home",
+     "W",
+     "W",
+     "Withdraw"
+    ]
+   },
+   "drawer": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Hire",
+        {
+         "crewTypeID": "venture_crew"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hire Venture crew",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Hire",
+        {
+         "crewTypeID": "escort_crew"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hire Escort wing",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Hire",
+        {
+         "crewTypeID": "hauler_crew"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hire Hauler crew",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "Hire a crew",
+     "Docked at Sys60003760, which becomes home",
+     "x",
+     "Hire",
+     "5.00M ISK",
+     "payroll 1.20M/h",
+     "\u25c6 Venture crew Standard",
+     "2 x Venture",
+     "Hire",
+     "5.00M ISK",
+     "payroll 1.20M/h",
+     "\u25c6 Escort wing Standard",
+     "2 x Venture",
+     "Hire",
+     "9.00M ISK",
+     "payroll 1.20M/h",
+     "\u25c6 Hauler crew Premium",
+     "2 x Venture"
+    ]
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 crew \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Docked",
+     "\u25bc",
+     "Hired crews",
+     "1 crew",
+     "1",
+     "2 ships",
+     "1 Crew 1",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "drawer_docked_none": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [
+       [
+        "Dismiss",
+        {
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hold for a second to dismiss #1",
+      "press": "on_done"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Mine (M), then click a system or a belt. Right-clicking one does it in one go.",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "escort",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Escort me (E)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Go home (H)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "withdraw",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Withdraw (W)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "CONTRACT",
+     "Payroll",
+     "1.20M ISK/h",
+     "Ends in",
+     "1h 00m",
+     "Home",
+     "Sys30000142",
+     "Today",
+     "4,200 m3",
+     "Dismiss hold 1s",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "1 Crew 1",
+     "Standard \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "CREW ORDERS",
+     "Right-click a belt on the map to send them there",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Go home",
+     "W",
+     "W",
+     "Withdraw"
+    ]
+   },
+   "drawer": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "Hire a crew",
+     "Docked at Sys60003760, which becomes home",
+     "x"
+    ]
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 crew \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Docked",
+     "\u25bc",
+     "Hired crews",
+     "1 crew",
+     "1",
+     "2 ships",
+     "1 Crew 1",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "drawer_undocked": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [
+       [
+        "Dismiss",
+        {
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hold for a second to dismiss #1",
+      "press": "on_done"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Mine (M), then click a system or a belt. Right-clicking one does it in one go.",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "escort",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Escort me (E)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Go home (H)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "withdraw",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Withdraw (W)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "CONTRACT",
+     "Payroll",
+     "1.20M ISK/h",
+     "Ends in",
+     "1h 00m",
+     "Home",
+     "Sys30000142",
+     "Today",
+     "4,200 m3",
+     "Dismiss hold 1s",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "1 Crew 1",
+     "Standard \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "CREW ORDERS",
+     "Right-click a belt on the map to send them there",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Go home",
+     "W",
+     "W",
+     "Withdraw"
+    ]
+   },
+   "drawer": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "Hire a crew",
+     "Dock to hire: the station becomes its home",
+     "x",
+     "Hire",
+     "5.00M ISK",
+     "payroll 1.20M/h",
+     "\u25c6 Venture crew Standard",
+     "2 x Venture"
+    ]
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 crew \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Hired crews",
+     "1 crew",
+     "1",
+     "2 ships",
+     "1 Crew 1",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "empty": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [],
+    "text": [
+     "Nothing selected",
+     "Click a squad in the forces rail, press 1-9, or . for the next idle crew. Then right-click a system or a belt to order it."
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "0 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "No crews or op squads yet. Call an op in LU Corp, or hire a crew."
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole system",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "grid_clear": {
+  "parts": {
+   "grid_overview": {
+    "presses": [],
+    "text": [
+     "On grid Sys30000142",
+     "OTHERS, BY THREAT",
+     "Nothing else on grid",
+     "\u25c6 1 asteroid in range",
+     "CREW SHIPS S / A / H",
+     "\u25c6 Miner Alpha 1"
+    ]
+   },
+   "grid_readout": {
+    "presses": [],
+    "text": [
+     "#1 Crew 1 \u00b7 what the pilots see",
+     "LIVE \u00b7 on grid",
+     "Grid clear. The crew is mining, 1 rock in range, holds 42% full."
+    ]
+   }
+  },
+  "problems": []
+ },
+ "grid_empty": {
+  "parts": {
+   "grid_overview": {
+    "presses": [],
+    "text": [
+     "On grid Sys30000142",
+     "OTHERS, BY THREAT",
+     "Nothing else on grid",
+     "\u25c6 0 asteroids in range",
+     "CREW SHIPS S / A / H"
+    ]
+   },
+   "grid_readout": {
+    "presses": [],
+    "text": [
+     "#1 Crew 1 \u00b7 what the pilots see",
+     "LIVE \u00b7 on grid",
+     "Grid clear. The crew is holding, 0 rocks in range."
+    ]
+   }
+  },
+  "problems": []
+ },
+ "grid_hostile": {
+  "parts": {
+   "grid_overview": {
+    "presses": [],
+    "text": [
+     "On grid Sys30000142",
+     "OTHERS, BY THREAT",
+     "\u25bc Guristas Raider",
+     "12.5 km",
+     "Frigate \u00b7 500 m/s",
+     "\u25bc Guristas Thug",
+     "48.0 km",
+     "Cruiser",
+     "\u25c7 You",
+     "5.0 km",
+     "Capsule",
+     "\u25c7 Stray Pilot",
+     "30.0 km",
+     "Venture",
+     "\u25c6 1 asteroid in range",
+     "CREW SHIPS S / A / H",
+     "\u25c6 Miner Alpha 1",
+     "\u25c6 Miner Alpha 2"
+    ]
+   },
+   "grid_readout": {
+    "presses": [],
+    "text": [
+     "#1 Crew 1 \u00b7 what the pilots see",
+     "LIVE \u00b7 on grid",
+     "Pilots see 2 hostiles, nearest 12.5 km. They retreat to a safe spot when a pirate comes within 100 km, unless you or an escort wing is near."
+    ]
+   }
+  },
+  "problems": []
+ },
+ "grid_level": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [
+       [
+        "Dismiss",
+        {
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hold for a second to dismiss #1",
+      "press": "on_done"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Mine (M), then click a system or a belt. Right-clicking one does it in one go.",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "escort",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Escort me (E)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Go home (H)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "withdraw",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Withdraw (W)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "CONTRACT",
+     "Payroll",
+     "1.20M ISK/h",
+     "Ends in",
+     "1h 00m",
+     "Home",
+     "Sys30000142",
+     "Today",
+     "4,200 m3",
+     "Dismiss hold 1s",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "1 Crew 1",
+     "Standard \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "CREW ORDERS",
+     "Right-click a belt on the map to send them there",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Go home",
+     "W",
+     "W",
+     "Withdraw"
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "Nothing yet: fights, arrivals, full holds and deliveries show here."
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 crew \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Hired crews",
+     "1 crew",
+     "1",
+     "2 ships",
+     "1 Crew 1",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Simulated",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "grid_simulated": {
+  "parts": {
+   "grid_overview": {
+    "presses": [],
+    "text": [
+     "On grid Sys30000142",
+     "OTHERS, BY THREAT",
+     "\u25c7 Flight 7",
+     "20.0 km",
+     "Neutral",
+     "\u25c6 0 asteroids in range",
+     "CREW SHIPS S / A / H",
+     "Simulated. Go to Sys30000142 to see the real grid."
+    ]
+   },
+   "grid_readout": {
+    "presses": [],
+    "text": [
+     "#1 Crew 1 \u00b7 what the pilots see",
+     "SIMULATED \u00b7 virtual crew",
+     "#1 is virtual: nobody is in Sys30000142, so it has no grid and does not mine. Shown: the 3 Living Universe flights in the system, placed by a seed. Positions are not real."
+    ]
+   }
+  },
+  "problems": []
+ },
+ "many": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [
+       [
+        "Dismiss",
+        {
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hold for a second to dismiss #1",
+      "press": "on_done"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Mine (M), then click a system or a belt. Right-clicking one does it in one go.",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "escort",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Escort me (E)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Go home (H)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "withdraw",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Withdraw (W)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "CONTRACT",
+     "Payroll",
+     "1.20M ISK/h",
+     "Ends in",
+     "1h 00m",
+     "Home",
+     "Sys30000142",
+     "Today",
+     "4,200 m3",
+     "Dismiss hold 1s",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "1 Crew 1",
+     "Standard \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "CREW ORDERS",
+     "Right-click a belt on the map to send them there",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Go home",
+     "W",
+     "W",
+     "Withdraw"
+    ]
+   },
+   "drawer": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Hire",
+        {
+         "crewTypeID": "venture_crew"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hire Venture crew",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "Hire a crew",
+     "Docked at Sys60003760, which becomes home",
+     "x",
+     "Hire",
+     "5.00M ISK",
+     "payroll 1.20M/h",
+     "\u25c6 Venture crew Standard",
+     "2 x Venture"
+    ]
+   },
+   "feed": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Select and frame",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Select and frame",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Select and frame",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Select and frame",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Select and frame",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Select and frame",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "now",
+     "Alert 1",
+     "sub 1",
+     "2m",
+     "Alert 5",
+     "sub 5",
+     "now",
+     "\u00d72",
+     "Alert 0",
+     "sub 0",
+     "20s",
+     "Alert 2",
+     "sub 2",
+     "45s",
+     "Alert 3",
+     "sub 3",
+     "1m",
+     "Alert 4",
+     "sub 4",
+     "1 older",
+     "Ctrl+M",
+     "Mute info"
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 op \u00b7 1 squad \u00b7 3 crews \u00b7 8 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Docked",
+     "\u25bc",
+     "Rock Op",
+     "Running",
+     "4.2k m3",
+     "2 ships",
+     "M1 Miners",
+     "Mining in Sys30000142",
+     "\u25bc",
+     "Hired crews",
+     "3 crews",
+     "1",
+     "2 ships",
+     "1 Crew 1",
+     "Mining in Sys30000142",
+     "2",
+     "2 ships",
+     "2 Crew 2",
+     "Standing by in Sys30000142",
+     "3",
+     "2 ships",
+     "3 Crew 3",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "one_miner": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [
+       [
+        "Dismiss",
+        {
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Hold for a second to dismiss #1",
+      "press": "on_done"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Mine (M), then click a system or a belt. Right-clicking one does it in one go.",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "escort",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Escort me (E)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Go home (H)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "withdraw",
+         "serial": 1
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Withdraw (W)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "CONTRACT",
+     "Payroll",
+     "1.20M ISK/h",
+     "Ends in",
+     "1h 00m",
+     "Home",
+     "Sys30000142",
+     "Today",
+     "4,200 m3",
+     "Dismiss hold 1s",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "1 Crew 1",
+     "Standard \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "CREW ORDERS",
+     "Right-click a belt on the map to send them there",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Go home",
+     "W",
+     "W",
+     "Withdraw"
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Select and frame",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "now",
+     "Alert 0",
+     "sub 0",
+     "Ctrl+M",
+     "Mute info"
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 crew \u00b7 2 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Hired crews",
+     "1 crew",
+     "1",
+     "2 ships",
+     "1 Crew 1",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ },
+ "op_squad": {
+  "parts": {
+   "banner": {
+    "presses": [],
+    "text": []
+   },
+   "card": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Open LU Corp",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "ReinforceOp",
+        {
+         "opID": "op1"
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Call more members to the op",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3001
+        }
+       ],
+       [
+        "GetState",
+        null
+       ],
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3002
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Every squad of the op stands by",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3001
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation: every squad flies home",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the pilots see (G). The squad is virtual, so the grid is simulated.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Frame the squad (F, or press its number twice)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "Mine (M), then click a system or a belt. Right-clicking one does it in one go.",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "standby",
+         "serial": 3001
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Stand by (S)",
+      "press": "on_click"
+     },
+     {
+      "calls": [
+       [
+        "Order",
+        {
+         "order": "home",
+         "serial": 3001
+        }
+       ],
+       [
+        "GetState",
+        null
+       ]
+      ],
+      "hint": "Recall the whole operation (H): every squad flies home",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "OPERATION",
+     "Corp",
+     "Rock Op",
+     "Running",
+     "Squads",
+     "Miners 2 \u00b7 Haulers 2",
+     "So far",
+     "8,400 m3 mined",
+     "Reinforce",
+     "Stand all by",
+     "Recall op",
+     "Grid",
+     "G",
+     "Frame",
+     "F",
+     "M1 Miners",
+     "Rock Op \u00b7 2 ships \u00b7 Sys30000142",
+     "Home: Sys30000142",
+     "Ship",
+     "Pilot A",
+     "Ship",
+     "Pilot B",
+     "SQUAD ORDERS",
+     "Right-click a belt on the map to send them there",
+     "CURRENT",
+     "M",
+     "M",
+     "Mine",
+     "E",
+     "E",
+     "Escort me",
+     "S",
+     "S",
+     "Stand by",
+     "H",
+     "H",
+     "Recall op",
+     "W",
+     "W",
+     "Withdraw",
+     "Escort me Mining crews cannot escort Withdraw Not an order for this crew"
+    ]
+   },
+   "drawer": {
+    "presses": [],
+    "text": []
+   },
+   "feed": {
+    "presses": [],
+    "text": [
+     "EVENTS",
+     "click to frame",
+     "now",
+     "Alert 1",
+     "sub 1",
+     "now",
+     "Alert 0",
+     "sub 0",
+     "Ctrl+M",
+     "Mute info"
+    ]
+   },
+   "roster": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Hire a crew. You must be docked; that station becomes its home.",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "FORCES",
+     "1 op \u00b7 2 squads \u00b7 4 ships",
+     "All",
+     "Mining",
+     "Combat",
+     "Idle",
+     "1-9",
+     "select",
+     "2x",
+     "frame",
+     "Ctrl+#",
+     "group",
+     "Tab",
+     "cycle",
+     "Draft op",
+     "Hire crew",
+     "Reserve",
+     "\u25bc",
+     "Rock Op",
+     "Running",
+     "8.4k m3",
+     "2 ships",
+     "M1 Miners",
+     "Mining in Sys30000142",
+     "2 ships",
+     "H1 Haulers",
+     "Mining in Sys30000142"
+    ]
+   },
+   "topbar": {
+    "presses": [
+     {
+      "calls": [],
+      "hint": "Esc",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "All of New Eden",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The whole region",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "The squad's system (Enter)",
+      "press": "on_click"
+     },
+     {
+      "calls": [],
+      "hint": "What the squad's pilots see (G)",
+      "press": "on_click"
+     }
+    ],
+    "text": [
+     "New Eden",
+     "\u203a",
+     "Sys30000142",
+     "Universe",
+     "Region",
+     "System",
+     "\u21b5",
+     "Grid",
+     "G",
+     "System, squad or pilot",
+     "/"
+    ]
+   }
+  },
+  "problems": []
+ }
+}

@@ -1,0 +1,256 @@
+{
+  "chat/chatRuntime.js": [
+    "../../abyssal",
+    "../../services/account/accountRoleProfiles",
+    "../../services/achievement/achievementRuntime",
+    "../../services/chat/channelRules",
+    "../../services/chat/sessionRegistry",
+    "../../services/corporation/corporationRoleChecks",
+    "../../services/corporation/corporationRuntimeState"
+  ],
+  "chat/chatStore.js": [
+    "../../gameStore",
+    "../../gameStore/tableRepository",
+    "../../services/chat/xmppConfig"
+  ],
+  "chat/server.js": [
+    "../../gameStore",
+    "../../services/chat/xmppConfig",
+    "../../services/chat/xmppStubServer"
+  ],
+  "express/evejsWebGatewayRuntime.js": [
+    "../../gameStore",
+    "../../services/_shared/godmaMultiEvent",
+    "../../services/_shared/identityAllocator",
+    "../../services/_shared/sessionDisconnect",
+    "../../services/account/accountRoleProfiles",
+    "../../services/character/characterState",
+    "../../services/chat/sessionRegistry",
+    "../../services/drone/droneRuntime",
+    "../../services/exploration/probes/probeRuntimeState",
+    "../../services/fitting/liveFittingState",
+    "../../services/fitting/liveFittingState",
+    "../../services/inventory/itemStore",
+    "../../services/login/accountStore",
+    "../../services/market/marketDaemonClient",
+    "../../services/mining/miningRuntimeState",
+    "../../services/moduleGrouping/moduleGroupingState",
+    "../../services/online/characterCommandRuntime",
+    "../../services/online/characterControlRuntime",
+    "../../services/online/characterEventRuntime",
+    "../../services/online/onlineStatusRuntime",
+    "../../services/planet/planetRuntimeStore",
+    "../../services/skills/training/skillQueueRuntime",
+    "../../services/skills/training/skillTrainingMath",
+    "../../services/tale/taleSessionNotices",
+    "../../space/combat/damage",
+    "../../space/runtime",
+    "../../space/runtime"
+  ],
+  "express/gatewayServices/achievementGatewayService.js": [
+    "../../../services/_shared/clientCdnUrl",
+    "../../../services/account/accountRoleProfiles",
+    "../../../services/achievement/achievementAuthority",
+    "../../../services/achievement/achievementGatewayProto",
+    "../../../services/achievement/achievementState",
+    "../../../services/chat/sessionRegistry"
+  ],
+  "express/gatewayServices/auraGuidanceGatewayService.js": [
+    "../../../services/character/characterState",
+    "../../../services/login/accountStore"
+  ],
+  "express/gatewayServices/corpColorsGatewayService.js": [
+    "../../../services/corporation/corpColorsState"
+  ],
+  "express/gatewayServices/corpGoalsGatewayService.js": [
+    "../../../services/corporation/corpGoalFunding",
+    "../../../services/corporation/corpGoalNotices",
+    "../../../services/corporation/corpGoalsState"
+  ],
+  "express/gatewayServices/corpSkillPlanGatewayService.js": [
+    "../../../services/corporation/corpColorsState",
+    "../../../services/corporation/corporationRuntimeState",
+    "../../../services/skills/plans/corpSkillPlanState",
+    "../../../services/skills/plans/skillPlanState"
+  ],
+  "express/gatewayServices/dailyGoalsGatewayService.js": [
+    "../../../services/dailyGoals/dailyGoalsCatalog",
+    "../../../services/dailyGoals/dailyGoalsProto",
+    "../../../services/dailyGoals/dailyGoalsState"
+  ],
+  "express/gatewayServices/evermarksGatewayService.js": [
+    "../../../services/account/accountRoleProfiles",
+    "../../../services/chat/sessionRegistry",
+    "../../../services/evermarks/evermarksConstants",
+    "../../../services/evermarks/evermarksEntitlements",
+    "../../../services/evermarks/evermarksGatewayProto",
+    "../../../services/evermarks/evermarksNotices"
+  ],
+  "express/gatewayServices/freelanceGatewayService.js": [
+    "../../../services/character/characterState",
+    "../../../services/character/characterState",
+    "../../../services/chat/sessionRegistry",
+    "../../../services/freelance/freelanceProjectState",
+    "../../../services/inventory/corporationOfficeInventoryObservers"
+  ],
+  "express/gatewayServices/fwAdvantageGatewayService.js": [
+    "../../../services/faction/factionWarfareAuthority"
+  ],
+  "express/gatewayServices/localChatGatewayService.js": [
+    "../../../services/account/accountRoleProfiles",
+    "../../../services/chat/sessionRegistry"
+  ],
+  "express/gatewayServices/mapTagsGatewayService.js": [
+    "../../../services/map/mapTagsAuthority"
+  ],
+  "express/gatewayServices/mercenaryDenGatewayService.js": [
+    "../../../services/sovereignty/mercenaryDenState",
+    "../../../services/sovereignty/sovGatewayProto"
+  ],
+  "express/gatewayServices/newEdenStoreGatewayService.js": [
+    "../../../services/chat/sessionRegistry",
+    "../../../services/newEdenStore/storeFulfillment",
+    "../../../services/newEdenStore/storeGatewayProto",
+    "../../../services/newEdenStore/storeState"
+  ],
+  "express/gatewayServices/plexVaultGatewayService.js": [
+    "../../../services/account/plexVaultLogState"
+  ],
+  "express/gatewayServices/shipLogoGatewayService.js": [
+    "../../../services/_shared/serviceHelpers",
+    "../../../services/chat/sessionRegistry",
+    "../../../services/evermarks/evermarksConstants",
+    "../../../services/ship/shipLogoFittingState",
+    "../../../services/ship/shipLogoGatewayProto",
+    "../../../space/runtime"
+  ],
+  "express/gatewayServices/shipSkinComponentLicenseGatewayService.js": [
+    "../../../services/raffles/raffleInventory",
+    "../../../services/ship/shipSkinComponentAuthority",
+    "../../../services/ship/shipSkinComponentRuntime"
+  ],
+  "express/gatewayServices/shipSkinDraftGatewayService.js": [
+    "../../../services/ship/shipSkinDraftRuntime",
+    "../../../services/ship/shipSkinSequencingRuntime",
+    "../../../services/ship/shipSkinState"
+  ],
+  "express/gatewayServices/shipSkinGatewayHelpers.js": [
+    "../../../services/character/characterState"
+  ],
+  "express/gatewayServices/shipSkinMarketGatewayService.js": [
+    "../../../services/character/characterState",
+    "../../../services/corporation/corporationState",
+    "../../../services/ship/shipSkinComponentAuthority",
+    "../../../services/ship/shipSkinDraftRuntime",
+    "../../../services/ship/shipSkinMarketAuthority",
+    "../../../services/ship/shipSkinState",
+    "../../../services/ship/shipSkinThirdPartyRuntime"
+  ],
+  "express/gatewayServices/shipSkinSequencingGatewayService.js": [
+    "../../../services/ship/shipSkinDraftRuntime",
+    "../../../services/ship/shipSkinSequencingAuthority",
+    "../../../services/ship/shipSkinSequencingRuntime",
+    "../../../services/ship/shipSkinSkillPolicy",
+    "../../../services/ship/shipSkinThirdPartyRuntime"
+  ],
+  "express/gatewayServices/shipSkinThirdPartyGatewayService.js": [
+    "../../../services/ship/shipSkinThirdPartyRuntime"
+  ],
+  "express/gatewayServices/skillPlanGatewayService.js": [
+    "../../../services/skills/plans/skillPlanState"
+  ],
+  "express/gatewayServices/sovereigntyGatewayService.js": [
+    "../../../services/chat/sessionRegistry",
+    "../../../services/corporation/corporationAuthority",
+    "../../../services/dungeon/dungeonSiteSpawnPolicy",
+    "../../../services/sovereignty/sovGatewayProto",
+    "../../../services/sovereignty/sovModernState",
+    "../../../services/sovereignty/sovStaticData",
+    "../../../space/runtime"
+  ],
+  "express/gatewayServices/structurePaintworkGatewayService.js": [
+    "../../../services/character/characterState",
+    "../../../services/chat/sessionRegistry",
+    "../../../services/structure/structurePaintworkState"
+  ],
+  "express/gatewayServices/userLicenseGatewayService.js": [
+    "../../../services/newEdenStore/licenseLifecycle",
+    "../../../services/newEdenStore/licenseLifecycleRuntime"
+  ],
+  "express/playerConnectEndpoints.js": [
+    "../../services/chat/xmppConfig"
+  ],
+  "express/publicGatewayLocal.js": [
+    "../../services/account/walletState",
+    "../../services/character/characterState",
+    "../../services/chat/sessionRegistry",
+    "../../services/corporation/corporationAuthority",
+    "../../services/inventory/itemStore",
+    "../../services/inventory/itemStore",
+    "../../services/login/accountStore",
+    "../../services/newEdenStore/storeState",
+    "../../services/ship/shipCosmeticsState",
+    "../../services/ship/shipSkinThirdPartyRuntime",
+    "../../services/structure/structurePaintworkState",
+    "../../services/structure/structureState",
+    "../../space/runtime"
+  ],
+  "express/server.js": [
+    "../../gameStore",
+    "../../services/character/projectDiscoverySamples",
+    "../../services/market/marketTransactionTax"
+  ],
+  "fitting/assumedActiveFittingEffects.js": [
+    "../../services/fitting/liveFittingState",
+    "../../space/modules/commandBurstRuntime",
+    "../../space/modules/liveModuleAttributes"
+  ],
+  "fitting/fittingBrainBuilder.js": [
+    "../../services/dogma/evaluator/operations",
+    "../../services/fitting/liveFittingState",
+    "../../services/skills/skillState"
+  ],
+  "fitting/fittingRuntime.js": [
+    "../../services/character/dogmaInvalidationVersion",
+    "../../services/fitting/liveFittingState",
+    "../../services/inventory/itemStore",
+    "../../services/skills/expertSystems/expertSystemState",
+    "../../services/skills/skillState"
+  ],
+  "fitting/fittingSnapshotBuilder.js": [
+    "../../services/dogma/implants/activeImplantModifiers",
+    "../../services/fitting/liveFittingState",
+    "../../services/inventory/itemStore",
+    "../../services/inventory/itemTypeRegistry",
+    "../../services/structure/structureFullPowerDogma"
+  ],
+  "fitting/fittingStore.js": [
+    "../../gameStore/tableRepository",
+    "../../services/_shared/serviceHelpers",
+    "../../services/character/characterState",
+    "../../services/corporation/corporationAuthority",
+    "../../services/corporation/corporationState",
+    "../../services/fitting/liveFittingState",
+    "../../services/inventory/itemStore",
+    "../../services/inventory/itemTypeRegistry"
+  ],
+  "healthMonitor/server.js": [
+    "../../gameStore"
+  ],
+  "image/imageRequestResolver.js": [
+    "../../services/character/portraitImageStore",
+    "../../services/corporation/allianceImageStore",
+    "../../services/faction/factionImageStore",
+    "../../space/npc/ambientTraffic/livingUniversePilotDirectory"
+  ],
+  "image/server.js": [
+    "../../gameStore"
+  ],
+  "redshift/server.js": [
+    "../../abyssal",
+    "../../gameStore",
+    "../../services/chat/sessionRegistry",
+    "../../space/runtimeObservation",
+    "../../space/worldData"
+  ]
+}

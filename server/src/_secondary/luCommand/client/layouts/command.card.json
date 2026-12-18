@@ -1,0 +1,12 @@
+{
+  "page": "command",
+  "tab": "card",
+  "version": 1,
+  "blocks": [
+    {"type": "card_head"},
+    {"type": "card_meter"},
+    {"type": "card_hulls"},
+    {"type": "card_orders"},
+    {"type": "card_side"}
+  ]
+}

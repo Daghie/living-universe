@@ -1,0 +1,1092 @@
+{
+  "source": "Owner-approved MATRIX-draft.csv, phase 3, 29 October 2026",
+  "hulls": [
+    {
+      "name": "Alligator",
+      "lineage": "pirate:Guristas Pirates",
+      "added": false,
+      "factions": [
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Apocalypse",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Apocalypse Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Amarr Empire"
+      ]
+    },
+    {
+      "name": "Ares",
+      "lineage": "empire-T2",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Ashimmu",
+      "lineage": "pirate:Blood Raider Covenant",
+      "added": false,
+      "factions": [
+        "Blood Raider Covenant"
+      ]
+    },
+    {
+      "name": "Atron",
+      "lineage": "empire-T1",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Augoror",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Bantam",
+      "lineage": "empire-T1",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Basilisk",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Bestower",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Bhaalgorn",
+      "lineage": "pirate:Blood Raider Covenant",
+      "added": false,
+      "factions": [
+        "Blood Raider Covenant"
+      ]
+    },
+    {
+      "name": "Brutix",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Brutix Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Burst",
+      "lineage": "empire-T1",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Caldari Navy Hookbill",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Caracal",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Caracal Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Catalyst",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Catalyst Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Cerberus",
+      "lineage": "empire-T2",
+      "added": false,
+      "factions": [
+        "Caldari State"
+      ]
+    },
+    {
+      "name": "Claw",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Coercer",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Coercer Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Condor",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Corax",
+      "lineage": "empire-T1",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Cormorant",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Covetor",
+      "lineage": "ORE",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Crow",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Cruor",
+      "lineage": "pirate:Blood Raider Covenant",
+      "added": false,
+      "factions": [
+        "Blood Raider Covenant"
+      ]
+    },
+    {
+      "name": "Crusader",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Cynabal",
+      "lineage": "pirate:Angel Cartel",
+      "added": false,
+      "factions": [
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Daredevil",
+      "lineage": "pirate:Serpentis",
+      "added": false,
+      "factions": [
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Deacon",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Deimos",
+      "lineage": "empire-T2",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Dragoon Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Drake",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Drake Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Dramiel",
+      "lineage": "pirate:Angel Cartel",
+      "added": false,
+      "factions": [
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Echo",
+      "lineage": "pirate:Angel Cartel",
+      "added": true,
+      "factions": [
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Executioner",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Exequror",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Federation Navy Comet",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Gila",
+      "lineage": "pirate:Guristas Pirates",
+      "added": false,
+      "factions": [
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Golem",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Guardian",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Harbinger",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Harbinger Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Heron",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Hulk",
+      "lineage": "ORE",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Hurricane",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Hurricane Fleet Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Imicus",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Immolator",
+      "lineage": "pirate:Sansha's Nation",
+      "added": true,
+      "factions": [
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Imperial Navy Slicer",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Incursus",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Inquisitor",
+      "lineage": "empire-T1",
+      "added": true,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Iteron Mark V",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Kestrel",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Khizriel",
+      "lineage": "pirate:Angel Cartel",
+      "added": false,
+      "factions": [
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Kirin",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Kronos",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Machariel",
+      "lineage": "pirate:Angel Cartel",
+      "added": false,
+      "factions": [
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Mackinaw",
+      "lineage": "ORE",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Magnate",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Malediction",
+      "lineage": "empire-T2",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Mamba",
+      "lineage": "pirate:Guristas Pirates",
+      "added": true,
+      "factions": [
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Mammoth",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Megathron",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Megathron Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Gallente Federation"
+      ]
+    },
+    {
+      "name": "Mekubal",
+      "lineage": "pirate:Angel Cartel",
+      "added": true,
+      "factions": [
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Navitas",
+      "lineage": "empire-T1",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Nightmare",
+      "lineage": "pirate:Sansha's Nation",
+      "added": false,
+      "factions": [
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Omen",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Omen Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Oneiros",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Orca",
+      "lineage": "ORE",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Osprey",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Paladin",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Phantasm",
+      "lineage": "pirate:Sansha's Nation",
+      "added": false,
+      "factions": [
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Porpoise",
+      "lineage": "ORE",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Probe",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Procurer",
+      "lineage": "ORE",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Punisher",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Raptor",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Rattlesnake",
+      "lineage": "pirate:Guristas Pirates",
+      "added": false,
+      "factions": [
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Raven",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Raven Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Caldari State"
+      ]
+    },
+    {
+      "name": "Republic Fleet Firetail",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Retriever",
+      "lineage": "ORE",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Rifter",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Rupture",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Scalpel",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Scimitar",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Scythe",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Skiff",
+      "lineage": "ORE",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Slasher",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Stabber Fleet Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Stiletto",
+      "lineage": "empire-T2",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Succubus",
+      "lineage": "pirate:Sansha's Nation",
+      "added": false,
+      "factions": [
+        "Sansha's Nation"
+      ]
+    },
+    {
+      "name": "Taipan",
+      "lineage": "pirate:Guristas Pirates",
+      "added": true,
+      "factions": [
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Taranis",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Tayra",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Thalia",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Thorax",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Thrasher",
+      "lineage": "empire-T1",
+      "added": false,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Typhoon",
+      "lineage": "empire-T1",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Typhoon Fleet Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Minmatar Republic"
+      ]
+    },
+    {
+      "name": "Vagabond",
+      "lineage": "empire-T2",
+      "added": false,
+      "factions": [
+        "Minmatar Republic"
+      ]
+    },
+    {
+      "name": "Vargur",
+      "lineage": "empire-T2",
+      "added": true,
+      "factions": [
+        "Minmatar Republic",
+        "Angel Cartel"
+      ]
+    },
+    {
+      "name": "Venture",
+      "lineage": "ORE",
+      "added": false,
+      "factions": [
+        "Caldari State",
+        "Minmatar Republic",
+        "Amarr Empire",
+        "Gallente Federation",
+        "Guristas Pirates",
+        "Angel Cartel",
+        "Blood Raider Covenant",
+        "Sansha's Nation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Vexor Navy Issue",
+      "lineage": "navy-issue",
+      "added": true,
+      "factions": [
+        "Gallente Federation",
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Vigilant",
+      "lineage": "pirate:Serpentis",
+      "added": false,
+      "factions": [
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Vindicator",
+      "lineage": "pirate:Serpentis",
+      "added": false,
+      "factions": [
+        "Serpentis"
+      ]
+    },
+    {
+      "name": "Worm",
+      "lineage": "pirate:Guristas Pirates",
+      "added": false,
+      "factions": [
+        "Guristas Pirates"
+      ]
+    },
+    {
+      "name": "Zealot",
+      "lineage": "empire-T2",
+      "added": false,
+      "factions": [
+        "Amarr Empire",
+        "Blood Raider Covenant",
+        "Sansha's Nation"
+      ]
+    }
+  ]
+}

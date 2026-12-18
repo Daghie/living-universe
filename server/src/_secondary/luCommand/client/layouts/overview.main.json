@@ -1,0 +1,18 @@
+{
+  "page": "overview",
+  "tab": "main",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "columns",
+      "share": 0.56,
+      "left": [
+        {"type": "overview_needs"}
+      ],
+      "right": [
+        {"type": "overview_tiles"},
+        {"type": "overview_recent"}
+      ]
+    }
+  ]
+}

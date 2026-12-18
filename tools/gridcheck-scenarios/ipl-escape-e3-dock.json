@@ -1,0 +1,59 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "E3: a hauler shot near its station docks (reason=dock). SETUP: `/population stage station 1 120` (local/escape-setup-20261031 hook) parks ONE hauler undocked (station departure phase) <= 10 km off the station nearest the pilot (not warping, held >= 90 s); the hook also puts the pilot 12 km from the parked hauler (its berth may not be the pilot's station); the slash reply names the flight id + distance. The setup waits for the hauler within 10 km of a station, locks it and shoots inside the hold; if that never comes the run is INVALID (not a code fail). No /fleets pick, no REPLACE flight id. Head: ipl-escape 6392e166 + stage-celestial + escape-setup.",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/population stage station 1 120",
+      "note": "ONE hauler parked undocked beside the nearest station, held 120 s; the reply names the flight id + distance"
+    },
+    {
+      "lock": "npc family=hauler within=16km",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "binds the staged hauler (the only hauler beside the pilot's station)"
+    },
+    {
+      "activate": "weapons",
+      "target": "$prey",
+      "once": true,
+      "note": "ONE volley: the hit"
+    }
+  ],
+  "until": {
+    "any": [
+      "LEAVE members.itemID=$prey"
+    ],
+    "timeout": 90,
+    "grace": 5
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=dock",
+      "count": 1,
+      "note": "escape-dock (carries flight=; one line)",
+      "after": "ACTION action=activate"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "after": "LOG text~reason=dock",
+      "within": "20s"
+    },
+    {
+      "match": "DESTROYED",
+      "absent": true
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "E3: a hauler shot near its station docks (reason=dock). Setup (b): `trigger fleet hauler --to self` picks a flight, `trigger materialize --go` stands it up where it is and moves the pilot there; no waiting for traffic. Needs a head with the trigger plugin only (no server hook). If the flight is not in its station dwell the ladder may choose jump/warp instead: the scenario then fails on reason=dock, which is the finding. FINAL-HEAD variant (bundle-17 head WITH ipl-warnings, log vocabulary of ipl-warnings 430d4a99, not final: landing/local/lock reasons may change). The b13a22a2 scenario of the same number is the shot case. HIGHSEC (precondition: the picked flight's system is security >= 0.5, else INVALID): the hit comes from > 30 km first (no leave before the shot), then the pilot closes in and fires.",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "fleet",
+      "family": "hauler",
+      "to": "self",
+      "count": 1,
+      "as": "flt",
+      "retry": {
+        "every": 15,
+        "for": 120
+      },
+      "note": "PICKS and binds the nearest ready hauler flight only; it is not waited for (5-12 jumps at normal pace)"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "$flt",
+      "go": true,
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "pins the flight, stands its hulls up where it is, /solar's the pilot there (spec option B)"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 35000,
+      "try": true,
+      "note": "land 35 km away: warnings only PREPARE beyond 30 km (stop mining, align); it must not leave yet"
+    },
+    {
+      "wait": 8
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt",
+      "timeout": 60,
+      "note": "its hulls are on the pilot's grid"
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "the BOUND flight, not 'nearest npc'"
+    },
+    {
+      "approach": "$prey",
+      "note": "close to blaster range after the far lock"
+    },
+    {
+      "wait": 8
+    },
+    {
+      "activate": "weapons",
+      "target": "$prey",
+      "once": true,
+      "note": "ONE volley: the hit"
+    }
+  ],
+  "until": {
+    "any": [
+      "LEAVE members.itemID=$prey"
+    ],
+    "timeout": 90,
+    "grace": 5
+  },
+  "expect": [
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "absent": true,
+      "before": "DAMAGE itemID=$prey",
+      "note": "no leave before the shot (warnings only prepare beyond 30 km)"
+    },
+    {
+      "match": "LOG text~LivingPilot text~reason=dock",
+      "count": 1,
+      "note": "escape-dock (carries flight=; one line)"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "after": "LOG text~reason=dock",
+      "within": "20s"
+    },
+    {
+      "match": "DESTROYED",
+      "absent": true
+    }
+  ]
+}

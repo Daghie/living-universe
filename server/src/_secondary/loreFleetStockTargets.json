@@ -1,0 +1,2228 @@
+{
+  "schema": "lore-fleet-wing-stock-targets/1",
+  "population": 5000,
+  "pilots": 4746,
+  "wings": 1244,
+  "spareFits": 2,
+  "ammoReloads": 2,
+  "includes": [
+    "selected fit",
+    "tier-below fit",
+    "mining alternates",
+    "unpopulated matrix cells"
+  ],
+  "items": [
+    {
+      "typeID": 183,
+      "name": "Fusion S",
+      "kind": "charge",
+      "wingUnits": 1700,
+      "targetQuantity": 3400
+    },
+    {
+      "typeID": 191,
+      "name": "Fusion M",
+      "kind": "charge",
+      "wingUnits": 1400,
+      "targetQuantity": 2800
+    },
+    {
+      "typeID": 203,
+      "name": "Scourge Cruise Missile",
+      "kind": "charge",
+      "wingUnits": 120,
+      "targetQuantity": 240
+    },
+    {
+      "typeID": 205,
+      "name": "Nova Cruise Missile",
+      "kind": "charge",
+      "wingUnits": 600,
+      "targetQuantity": 1200
+    },
+    {
+      "typeID": 209,
+      "name": "Scourge Heavy Missile",
+      "kind": "charge",
+      "wingUnits": 640,
+      "targetQuantity": 1280
+    },
+    {
+      "typeID": 210,
+      "name": "Scourge Light Missile",
+      "kind": "charge",
+      "wingUnits": 840,
+      "targetQuantity": 1680
+    },
+    {
+      "typeID": 222,
+      "name": "Antimatter Charge S",
+      "kind": "charge",
+      "wingUnits": 2520,
+      "targetQuantity": 5040
+    },
+    {
+      "typeID": 230,
+      "name": "Antimatter Charge M",
+      "kind": "charge",
+      "wingUnits": 1920,
+      "targetQuantity": 3840
+    },
+    {
+      "typeID": 238,
+      "name": "Antimatter Charge L",
+      "kind": "charge",
+      "wingUnits": 840,
+      "targetQuantity": 1680
+    },
+    {
+      "typeID": 246,
+      "name": "Multifrequency S",
+      "kind": "charge",
+      "wingUnits": 21,
+      "targetQuantity": 42
+    },
+    {
+      "typeID": 254,
+      "name": "Multifrequency M",
+      "kind": "charge",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 262,
+      "name": "Multifrequency L",
+      "kind": "charge",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 377,
+      "name": "Small Shield Extender I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 380,
+      "name": "Small Shield Extender II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 399,
+      "name": "Small Shield Booster I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 438,
+      "name": "1MN Afterburner II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 439,
+      "name": "1MN Afterburner I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 447,
+      "name": "Warp Scrambler I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 448,
+      "name": "Warp Scrambler II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 450,
+      "name": "Gatling Pulse Laser I",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 451,
+      "name": "Dual Light Pulse Laser I",
+      "kind": "module",
+      "wingUnits": 21,
+      "targetQuantity": 42
+    },
+    {
+      "typeID": 453,
+      "name": "Small Focused Pulse Laser I",
+      "kind": "module",
+      "wingUnits": 10,
+      "targetQuantity": 20
+    },
+    {
+      "typeID": 458,
+      "name": "Heavy Pulse Laser I",
+      "kind": "module",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 462,
+      "name": "Mega Pulse Laser I",
+      "kind": "module",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 483,
+      "name": "Miner I",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 485,
+      "name": "150mm Light AutoCannon I",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 486,
+      "name": "200mm AutoCannon I",
+      "kind": "module",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 490,
+      "name": "220mm Vulcan AutoCannon I",
+      "kind": "module",
+      "wingUnits": 13,
+      "targetQuantity": 26
+    },
+    {
+      "typeID": 491,
+      "name": "425mm AutoCannon I",
+      "kind": "module",
+      "wingUnits": 10,
+      "targetQuantity": 20
+    },
+    {
+      "typeID": 499,
+      "name": "Light Missile Launcher I",
+      "kind": "module",
+      "wingUnits": 21,
+      "targetQuantity": 42
+    },
+    {
+      "typeID": 501,
+      "name": "Heavy Missile Launcher I",
+      "kind": "module",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 519,
+      "name": "Gyrostabilizer II",
+      "kind": "module",
+      "wingUnits": 9,
+      "targetQuantity": 18
+    },
+    {
+      "typeID": 520,
+      "name": "Gyrostabilizer I",
+      "kind": "module",
+      "wingUnits": 7,
+      "targetQuantity": 14
+    },
+    {
+      "typeID": 523,
+      "name": "Small Armor Repairer I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 526,
+      "name": "Stasis Webifier I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 527,
+      "name": "Stasis Webifier II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 530,
+      "name": "Small Energy Nosferatu I",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 533,
+      "name": "Small Energy Neutralizer I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 562,
+      "name": "Light Electron Blaster I",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 563,
+      "name": "Light Ion Blaster I",
+      "kind": "module",
+      "wingUnits": 21,
+      "targetQuantity": 42
+    },
+    {
+      "typeID": 564,
+      "name": "Light Neutron Blaster I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 568,
+      "name": "Heavy Neutron Blaster I",
+      "kind": "module",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 573,
+      "name": "Neutron Blaster Cannon I",
+      "kind": "module",
+      "wingUnits": 7,
+      "targetQuantity": 14
+    },
+    {
+      "typeID": 578,
+      "name": "Multispectrum Shield Hardener I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 582,
+      "name": "Bantam",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 583,
+      "name": "Condor",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 585,
+      "name": "Slasher",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 586,
+      "name": "Probe",
+      "kind": "hull",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 587,
+      "name": "Rifter",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 589,
+      "name": "Executioner",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 590,
+      "name": "Inquisitor",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 592,
+      "name": "Navitas",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 594,
+      "name": "Incursus",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 597,
+      "name": "Punisher",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 599,
+      "name": "Burst",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 602,
+      "name": "Kestrel",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 605,
+      "name": "Heron",
+      "kind": "hull",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 607,
+      "name": "Imicus",
+      "kind": "hull",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 608,
+      "name": "Atron",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 615,
+      "name": "Immolator",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 617,
+      "name": "Echo",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 620,
+      "name": "Osprey",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 621,
+      "name": "Caracal",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 625,
+      "name": "Augoror",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 627,
+      "name": "Thorax",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 629,
+      "name": "Rupture",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 631,
+      "name": "Scythe",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 634,
+      "name": "Exequror",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 638,
+      "name": "Raven",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 641,
+      "name": "Megathron",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 642,
+      "name": "Apocalypse",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 644,
+      "name": "Typhoon",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 649,
+      "name": "Tayra",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 652,
+      "name": "Mammoth",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 657,
+      "name": "Iteron Mark V",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 1183,
+      "name": "Small Armor Repairer II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 1195,
+      "name": "Cap Recharger I",
+      "kind": "module",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 1236,
+      "name": "Overdrive Injector System II",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 1244,
+      "name": "Overdrive Injector System I",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 1304,
+      "name": "Multispectrum Coating I",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 1306,
+      "name": "Multispectrum Coating II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 1317,
+      "name": "Expanded Cargohold I",
+      "kind": "module",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 1319,
+      "name": "Expanded Cargohold II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 1355,
+      "name": "Reactor Control Unit II",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 1403,
+      "name": "Inertial Stabilizers I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 1445,
+      "name": "Capacitor Power Relay I",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 1447,
+      "name": "Capacitor Power Relay II",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 1539,
+      "name": "Power Diagnostic System I",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 1541,
+      "name": "Power Diagnostic System II",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 1808,
+      "name": "EM Shield Amplifier I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 1944,
+      "name": "Bestower",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 1978,
+      "name": "Tracking Computer II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 1998,
+      "name": "Tracking Enhancer I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 1999,
+      "name": "Tracking Enhancer II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 2006,
+      "name": "Omen",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 2018,
+      "name": "Medium Cap Battery I",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 2020,
+      "name": "Large Cap Battery I",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 2032,
+      "name": "Cap Recharger II",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 2046,
+      "name": "Damage Control I",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 2048,
+      "name": "Damage Control II",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 2183,
+      "name": "Hammerhead I",
+      "kind": "drone",
+      "wingUnits": 15,
+      "targetQuantity": 30
+    },
+    {
+      "typeID": 2185,
+      "name": "Hammerhead II",
+      "kind": "drone",
+      "wingUnits": 15,
+      "targetQuantity": 30
+    },
+    {
+      "typeID": 2203,
+      "name": "Acolyte I",
+      "kind": "drone",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 2281,
+      "name": "Multispectrum Shield Hardener II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 2333,
+      "name": "Mining Survey Chipset II",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 2363,
+      "name": "Heat Sink I",
+      "kind": "module",
+      "wingUnits": 7,
+      "targetQuantity": 14
+    },
+    {
+      "typeID": 2364,
+      "name": "Heat Sink II",
+      "kind": "module",
+      "wingUnits": 10,
+      "targetQuantity": 20
+    },
+    {
+      "typeID": 2410,
+      "name": "Heavy Missile Launcher II",
+      "kind": "module",
+      "wingUnits": 19,
+      "targetQuantity": 38
+    },
+    {
+      "typeID": 2444,
+      "name": "Ogre I",
+      "kind": "drone",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 2446,
+      "name": "Ogre II",
+      "kind": "drone",
+      "wingUnits": 10,
+      "targetQuantity": 20
+    },
+    {
+      "typeID": 2454,
+      "name": "Hobgoblin I",
+      "kind": "drone",
+      "wingUnits": 20,
+      "targetQuantity": 40
+    },
+    {
+      "typeID": 2456,
+      "name": "Hobgoblin II",
+      "kind": "drone",
+      "wingUnits": 15,
+      "targetQuantity": 30
+    },
+    {
+      "typeID": 2464,
+      "name": "Hornet I",
+      "kind": "drone",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 2466,
+      "name": "Hornet II",
+      "kind": "drone",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 2486,
+      "name": "Warrior I",
+      "kind": "drone",
+      "wingUnits": 19,
+      "targetQuantity": 38
+    },
+    {
+      "typeID": 2488,
+      "name": "Warrior II",
+      "kind": "drone",
+      "wingUnits": 15,
+      "targetQuantity": 30
+    },
+    {
+      "typeID": 2537,
+      "name": "Thermal Shield Amplifier I",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 2553,
+      "name": "EM Shield Amplifier II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 2603,
+      "name": "Nanofiber Internal Structure I",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 2605,
+      "name": "Nanofiber Internal Structure II",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 2629,
+      "name": "Scourge Fury Heavy Missile",
+      "kind": "charge",
+      "wingUnits": 760,
+      "targetQuantity": 1520
+    },
+    {
+      "typeID": 2889,
+      "name": "200mm AutoCannon II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 2897,
+      "name": "220mm Vulcan AutoCannon II",
+      "kind": "module",
+      "wingUnits": 10,
+      "targetQuantity": 20
+    },
+    {
+      "typeID": 2913,
+      "name": "425mm AutoCannon II",
+      "kind": "module",
+      "wingUnits": 18,
+      "targetQuantity": 36
+    },
+    {
+      "typeID": 2929,
+      "name": "800mm Repeating Cannon II",
+      "kind": "module",
+      "wingUnits": 14,
+      "targetQuantity": 28
+    },
+    {
+      "typeID": 3001,
+      "name": "Dual Light Pulse Laser II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 3057,
+      "name": "Mega Pulse Laser II",
+      "kind": "module",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 3146,
+      "name": "Heavy Neutron Blaster II",
+      "kind": "module",
+      "wingUnits": 18,
+      "targetQuantity": 36
+    },
+    {
+      "typeID": 3170,
+      "name": "Light Ion Blaster II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3186,
+      "name": "Neutron Blaster Cannon II",
+      "kind": "module",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 3242,
+      "name": "Warp Disruptor I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3244,
+      "name": "Warp Disruptor II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3496,
+      "name": "Medium Cap Battery II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3504,
+      "name": "Large Cap Battery II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3520,
+      "name": "Heavy Pulse Laser II",
+      "kind": "module",
+      "wingUnits": 18,
+      "targetQuantity": 36
+    },
+    {
+      "typeID": 3528,
+      "name": "Medium Armor Repairer I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 3530,
+      "name": "Medium Armor Repairer II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3538,
+      "name": "Large Armor Repairer I",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 3540,
+      "name": "Large Armor Repairer II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3586,
+      "name": "Small Remote Shield Booster I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3588,
+      "name": "Small Remote Shield Booster II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 3596,
+      "name": "Medium Remote Shield Booster I",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 3608,
+      "name": "Large Remote Shield Booster II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 3829,
+      "name": "Medium Shield Extender I",
+      "kind": "module",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 3831,
+      "name": "Medium Shield Extender II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 3839,
+      "name": "Large Shield Extender I",
+      "kind": "module",
+      "wingUnits": 7,
+      "targetQuantity": 14
+    },
+    {
+      "typeID": 3841,
+      "name": "Large Shield Extender II",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 3888,
+      "name": "Co-Processor II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 4250,
+      "name": "Small Tractor Beam II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 4393,
+      "name": "Drone Damage Amplifier I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 4405,
+      "name": "Drone Damage Amplifier II",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 9944,
+      "name": "Magnetic Field Stabilizer I",
+      "kind": "module",
+      "wingUnits": 7,
+      "targetQuantity": 14
+    },
+    {
+      "typeID": 10190,
+      "name": "Magnetic Field Stabilizer II",
+      "kind": "module",
+      "wingUnits": 7,
+      "targetQuantity": 14
+    },
+    {
+      "typeID": 10246,
+      "name": "Mining Drone I",
+      "kind": "drone",
+      "wingUnits": 20,
+      "targetQuantity": 40
+    },
+    {
+      "typeID": 10250,
+      "name": "Mining Drone II",
+      "kind": "drone",
+      "wingUnits": 15,
+      "targetQuantity": 30
+    },
+    {
+      "typeID": 10631,
+      "name": "Rocket Launcher II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 10850,
+      "name": "Medium Shield Booster II",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11176,
+      "name": "Crow",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11178,
+      "name": "Raptor",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11184,
+      "name": "Crusader",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11186,
+      "name": "Malediction",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11196,
+      "name": "Claw",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11198,
+      "name": "Stiletto",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11200,
+      "name": "Taranis",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11202,
+      "name": "Ares",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11267,
+      "name": "Multispectrum Energized Membrane I",
+      "kind": "module",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 11269,
+      "name": "Multispectrum Energized Membrane II",
+      "kind": "module",
+      "wingUnits": 9,
+      "targetQuantity": 18
+    },
+    {
+      "typeID": 11355,
+      "name": "Small Remote Armor Repairer I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 11357,
+      "name": "Medium Remote Armor Repairer I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 11978,
+      "name": "Scimitar",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11985,
+      "name": "Basilisk",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11987,
+      "name": "Guardian",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11989,
+      "name": "Oneiros",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11993,
+      "name": "Cerberus",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 11999,
+      "name": "Vagabond",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 12003,
+      "name": "Zealot",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 12023,
+      "name": "Deimos",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 12056,
+      "name": "10MN Afterburner I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 12058,
+      "name": "10MN Afterburner II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 12066,
+      "name": "100MN Afterburner I",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 12068,
+      "name": "100MN Afterburner II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 12102,
+      "name": "Large Remote Capacitor Transmitter II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 12217,
+      "name": "Medium Remote Capacitor Transmitter I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 12257,
+      "name": "Medium Energy Nosferatu I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 12259,
+      "name": "Medium Energy Nosferatu II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 12263,
+      "name": "Heavy Energy Nosferatu II",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 12267,
+      "name": "Medium Energy Neutralizer II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 12274,
+      "name": "Ballistic Control System I",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 12563,
+      "name": "Scorch S",
+      "kind": "charge",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 12608,
+      "name": "Hail S",
+      "kind": "charge",
+      "wingUnits": 300,
+      "targetQuantity": 600
+    },
+    {
+      "typeID": 12612,
+      "name": "Void S",
+      "kind": "charge",
+      "wingUnits": 360,
+      "targetQuantity": 720
+    },
+    {
+      "typeID": 12777,
+      "name": "Hail M",
+      "kind": "charge",
+      "wingUnits": 1800,
+      "targetQuantity": 3600
+    },
+    {
+      "typeID": 12779,
+      "name": "Hail L",
+      "kind": "charge",
+      "wingUnits": 1400,
+      "targetQuantity": 2800
+    },
+    {
+      "typeID": 12789,
+      "name": "Void M",
+      "kind": "charge",
+      "wingUnits": 2160,
+      "targetQuantity": 4320
+    },
+    {
+      "typeID": 12791,
+      "name": "Void L",
+      "kind": "charge",
+      "wingUnits": 1920,
+      "targetQuantity": 3840
+    },
+    {
+      "typeID": 12814,
+      "name": "Conflagration M",
+      "kind": "charge",
+      "wingUnits": 18,
+      "targetQuantity": 36
+    },
+    {
+      "typeID": 12816,
+      "name": "Conflagration L",
+      "kind": "charge",
+      "wingUnits": 16,
+      "targetQuantity": 32
+    },
+    {
+      "typeID": 13320,
+      "name": "Cruise Missile Launcher I",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 16229,
+      "name": "Brutix",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 16236,
+      "name": "Coercer",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 16238,
+      "name": "Cormorant",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 16240,
+      "name": "Catalyst",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 16242,
+      "name": "Thrasher",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 16278,
+      "name": "Ice Harvester I",
+      "kind": "module",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 17476,
+      "name": "Covetor",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17478,
+      "name": "Retriever",
+      "kind": "hull",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 17480,
+      "name": "Procurer",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 17482,
+      "name": "Strip Miner I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 17619,
+      "name": "Caldari Navy Hookbill",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 17634,
+      "name": "Caracal Navy Issue",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17636,
+      "name": "Raven Navy Issue",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 17703,
+      "name": "Imperial Navy Slicer",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 17709,
+      "name": "Omen Navy Issue",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17713,
+      "name": "Stabber Fleet Issue",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17715,
+      "name": "Gila",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17718,
+      "name": "Phantasm",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17720,
+      "name": "Cynabal",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17722,
+      "name": "Vigilant",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17726,
+      "name": "Apocalypse Navy Issue",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 17728,
+      "name": "Megathron Navy Issue",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 17736,
+      "name": "Nightmare",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17738,
+      "name": "Machariel",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17740,
+      "name": "Vindicator",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17812,
+      "name": "Republic Fleet Firetail",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 17841,
+      "name": "Federation Navy Comet",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 17843,
+      "name": "Vexor Navy Issue",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17912,
+      "name": "Modulated Strip Miner II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17918,
+      "name": "Rattlesnake",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17920,
+      "name": "Bhaalgorn",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 17922,
+      "name": "Ashimmu",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17924,
+      "name": "Succubus",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17926,
+      "name": "Cruor",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17928,
+      "name": "Daredevil",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17930,
+      "name": "Worm",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 17932,
+      "name": "Dramiel",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 19739,
+      "name": "Cruise Missile Launcher II",
+      "kind": "module",
+      "wingUnits": 15,
+      "targetQuantity": 30
+    },
+    {
+      "typeID": 20353,
+      "name": "1600mm Steel Plates II",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 22229,
+      "name": "Ice Harvester II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 22291,
+      "name": "Ballistic Control System II",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 22542,
+      "name": "Mining Laser Upgrade I",
+      "kind": "module",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 22544,
+      "name": "Hulk",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 22546,
+      "name": "Skiff",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 22548,
+      "name": "Mackinaw",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 22576,
+      "name": "Ice Harvester Upgrade I",
+      "kind": "module",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 23711,
+      "name": "Light Armor Maintenance Bot I",
+      "kind": "drone",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 24305,
+      "name": "Modulated Deep Core Strip Miner II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 24348,
+      "name": "Small Tractor Beam I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 24443,
+      "name": "Shield Boost Amplifier II",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 24471,
+      "name": "Scourge Rage Rocket",
+      "kind": "charge",
+      "wingUnits": 160,
+      "targetQuantity": 320
+    },
+    {
+      "typeID": 24531,
+      "name": "Nova Fury Cruise Missile",
+      "kind": "charge",
+      "wingUnits": 1200,
+      "targetQuantity": 2400
+    },
+    {
+      "typeID": 24533,
+      "name": "Scourge Fury Cruise Missile",
+      "kind": "charge",
+      "wingUnits": 300,
+      "targetQuantity": 600
+    },
+    {
+      "typeID": 24696,
+      "name": "Harbinger",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 24698,
+      "name": "Drake",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 24702,
+      "name": "Hurricane",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 25266,
+      "name": "Gas Cloud Scoop I",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 25861,
+      "name": "Salvager I",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 25894,
+      "name": "Large Trimark Armor Pump I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 25948,
+      "name": "Large Capacitor Control Circuit I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 26088,
+      "name": "Large Core Defense Field Extender I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 26302,
+      "name": "Large Trimark Armor Pump II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 26448,
+      "name": "Large Core Defense Field Extender II",
+      "kind": "module",
+      "wingUnits": 9,
+      "targetQuantity": 18
+    },
+    {
+      "typeID": 26912,
+      "name": "Small Remote Armor Repairer II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 26914,
+      "name": "Large Remote Armor Repairer II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 28201,
+      "name": "Light Armor Maintenance Bot II",
+      "kind": "drone",
+      "wingUnits": 5,
+      "targetQuantity": 10
+    },
+    {
+      "typeID": 28576,
+      "name": "Mining Laser Upgrade II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 28578,
+      "name": "Ice Harvester Upgrade II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 28606,
+      "name": "Orca",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 28659,
+      "name": "Paladin",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 28661,
+      "name": "Kronos",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 28665,
+      "name": "Vargur",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 28710,
+      "name": "Golem",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 29248,
+      "name": "Magnate",
+      "kind": "hull",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 30836,
+      "name": "Salvager II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 30987,
+      "name": "Small Trimark Armor Pump I",
+      "kind": "module",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 31055,
+      "name": "Medium Trimark Armor Pump I",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 31057,
+      "name": "Small Trimark Armor Pump II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 31059,
+      "name": "Medium Trimark Armor Pump II",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 31083,
+      "name": "Small Salvage Tackle I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 31117,
+      "name": "Small Cargohold Optimization I",
+      "kind": "module",
+      "wingUnits": 12,
+      "targetQuantity": 24
+    },
+    {
+      "typeID": 31119,
+      "name": "Medium Cargohold Optimization I",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 31366,
+      "name": "Medium Ancillary Current Router II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 31370,
+      "name": "Small Capacitor Control Circuit I",
+      "kind": "module",
+      "wingUnits": 12,
+      "targetQuantity": 24
+    },
+    {
+      "typeID": 31372,
+      "name": "Medium Capacitor Control Circuit I",
+      "kind": "module",
+      "wingUnits": 12,
+      "targetQuantity": 24
+    },
+    {
+      "typeID": 31376,
+      "name": "Small Capacitor Control Circuit II",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 31378,
+      "name": "Medium Capacitor Control Circuit II",
+      "kind": "module",
+      "wingUnits": 6,
+      "targetQuantity": 12
+    },
+    {
+      "typeID": 31788,
+      "name": "Small Core Defense Field Extender I",
+      "kind": "module",
+      "wingUnits": 9,
+      "targetQuantity": 18
+    },
+    {
+      "typeID": 31790,
+      "name": "Medium Core Defense Field Extender I",
+      "kind": "module",
+      "wingUnits": 9,
+      "targetQuantity": 18
+    },
+    {
+      "typeID": 31796,
+      "name": "Medium Core Defense Field Extender II",
+      "kind": "module",
+      "wingUnits": 9,
+      "targetQuantity": 18
+    },
+    {
+      "typeID": 32311,
+      "name": "Typhoon Fleet Issue",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 32876,
+      "name": "Corax",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 32880,
+      "name": "Venture",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 33081,
+      "name": "Taipan",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 33151,
+      "name": "Brutix Navy Issue",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 33153,
+      "name": "Drake Navy Issue",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 33155,
+      "name": "Harbinger Navy Issue",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 33157,
+      "name": "Hurricane Fleet Issue",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 33400,
+      "name": "Bastion Module I",
+      "kind": "module",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 37457,
+      "name": "Deacon",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 37458,
+      "name": "Kirin",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 37459,
+      "name": "Thalia",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 37460,
+      "name": "Scalpel",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 42244,
+      "name": "Porpoise",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 42528,
+      "name": "Mining Foreman Burst I",
+      "kind": "module",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 42830,
+      "name": "Mining Laser Optimization Charge",
+      "kind": "charge",
+      "wingUnits": 180,
+      "targetQuantity": 360
+    },
+    {
+      "typeID": 43551,
+      "name": "Mining Foreman Burst II",
+      "kind": "module",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 60276,
+      "name": "Simple Asteroid Mining Crystal Type A I",
+      "kind": "charge",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 60281,
+      "name": "Simple Asteroid Mining Crystal Type A II",
+      "kind": "charge",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 60313,
+      "name": "Gas Cloud Harvester I",
+      "kind": "module",
+      "wingUnits": 8,
+      "targetQuantity": 16
+    },
+    {
+      "typeID": 60314,
+      "name": "Gas Cloud Harvester II",
+      "kind": "module",
+      "wingUnits": 4,
+      "targetQuantity": 8
+    },
+    {
+      "typeID": 73789,
+      "name": "Coercer Navy Issue",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 73796,
+      "name": "Catalyst Navy Issue",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 78333,
+      "name": "Mekubal",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 78366,
+      "name": "Alligator",
+      "kind": "hull",
+      "wingUnits": 2,
+      "targetQuantity": 4
+    },
+    {
+      "typeID": 78367,
+      "name": "Mamba",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    },
+    {
+      "typeID": 78369,
+      "name": "Khizriel",
+      "kind": "hull",
+      "wingUnits": 1,
+      "targetQuantity": 2
+    },
+    {
+      "typeID": 91775,
+      "name": "Dragoon Navy Issue",
+      "kind": "hull",
+      "wingUnits": 3,
+      "targetQuantity": 6
+    }
+  ]
+}

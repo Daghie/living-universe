@@ -1,0 +1,111 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "E7 (final head): a mining-expedition wing in holding at a LOW/NULL belt LEAVES when the pilot arrives (ipl-warnings landing/local), with NO shot fired; ore flat while hidden, one accrual-resumed pausedMs per pause end, credited once (bridge reads as in E7). FINAL-HEAD variant (bundle-17 head WITH ipl-warnings, log vocabulary of ipl-warnings 430d4a99, not final: landing/local/lock reasons may change). The b13a22a2 scenario of the same number is the shot case.",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER PRE-STEP: replace living_flight_REPLACE (sed on a copy) with a flightID read from bridge /fleets?all=1 whose lowsecExpedition.status=mining (ice/gas: knownSpaceIceExpedition/gasExpedition) AND missionJourney.status=arrived AND missionJourney.stage=holding; that row is the precondition, else the run is INVALID"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 10000,
+      "try": true,
+      "note": "closes to the flight if it is on another grid"
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt",
+      "timeout": 60,
+      "note": "its hulls are on the pilot's grid"
+    },
+    {
+      "warpTo": "name~Asteroid",
+      "range": 10000,
+      "try": true,
+      "note": "the belt, if the wing is not already on grid (retry the lock after)"
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      }
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~reason=accrual-resumed"
+    ],
+    "timeout": 240,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=(landing|local|lock)",
+      "note": "the warning that makes it leave (carries flight= and src=)"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "after": "LOG text~LivingPilot text~reason=(landing|local|lock)",
+      "within": "30s"
+    },
+    {
+      "match": "DAMAGE itemID=$prey",
+      "absent": true,
+      "note": "never shot"
+    },
+    {
+      "match": "DESTROYED",
+      "absent": true
+    },
+    {
+      "match": "LOG text~LivingPilot text~reason=accrual-resumed text~pausedMs",
+      "count": 1
+    },
+    {
+      "match": "LOG text~escort-lost",
+      "absent": true
+    }
+  ],
+  "during": [
+    {
+      "waitFor": "LEAVE members.itemID=$prey",
+      "timeout": 60
+    },
+    {
+      "wait": 5
+    },
+    {
+      "teleport": "Siseide",
+      "note": "the pilot leaves: the wake event"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "clock": "advance",
+      "by": "5m"
+    },
+    {
+      "wait": 20
+    }
+  ]
+}

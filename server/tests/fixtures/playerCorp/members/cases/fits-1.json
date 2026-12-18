@@ -1,0 +1,16 @@
+{
+  "fits": [
+    {
+      "fit": "Miner 1",
+      "hull": "Venture",
+      "label": "Miner 1 (Venture)",
+      "missing": [],
+      "modules": [
+        "Miner I"
+      ],
+      "rungID": "miner_1",
+      "state": "flying",
+      "step": 1
+    }
+  ]
+}

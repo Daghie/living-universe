@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="caldariReticle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#0369A1" />
+    </linearGradient>
+    <mask id="sheetCutout">
+      <rect width="64" height="64" fill="#FFFFFF" />
+      <rect x="36" y="33" width="21" height="26" rx="3" fill="#000000" />
+    </mask>
+  </defs>
+
+  
+  <g mask="url(#sheetCutout)">
+    
+    <circle cx="29" cy="29" r="17" stroke="url(#caldariReticle)" stroke-width="2.6" />
+    
+    <circle cx="29" cy="29" r="7.5" stroke="#38BDF8" stroke-width="1.4" stroke-opacity="0.7" />
+    
+    <circle cx="29" cy="29" r="2.2" fill="#0284C7" />
+
+    
+    <line x1="29" y1="7" x2="29" y2="17" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="29" y1="41" x2="29" y2="51" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="7" y1="29" x2="17" y2="29" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="41" y1="29" x2="51" y2="29" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round" />
+  </g>
+
+  
+  <path d="M39 36 H50 L54 40 V55 C54 55.6, 53.6 56, 53 56 H39 C38.4 56, 38 55.6, 38 55 V37 C38 36.4, 38.4 36, 39 36 Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="2" stroke-linejoin="round" />
+
+  
+  <path d="M50 36 V40 H54" stroke="#0284C7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <line x1="41.5" y1="44" x2="50.5" y2="44" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" />
+  <line x1="41.5" y1="48" x2="50.5" y2="48" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round" />
+  <line x1="41.5" y1="52" x2="47" y2="52" stroke="#0369A1" stroke-width="1.8" stroke-linecap="round" />
+</svg>

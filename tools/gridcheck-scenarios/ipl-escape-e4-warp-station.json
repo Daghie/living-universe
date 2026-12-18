@@ -1,0 +1,82 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "E4: a hauler shot in open space warps to a station (reason=warp, target=station) after its real align time. Staged mid-crossing so it is in space, not at a gate. Align window = hull class (BASE table); X2 within. Setup: teleport Siseide + `/population stage crossing 1 45s` (base-fix2 hook). WHERE IT IS WHEN SHOT: landed beside a celestial (stage ... celestial): >= 20 km from every gate, >= 15 km from every station, the only NPC within 10 km, held 120 s in its own trip (not in warp); the slash reply names the flight id and its distances. SHOOT INSIDE THE HOLD: the flight is held 120 s (>= 90 s) in phase gate_arrival (landed, not at a gate), then plans its next warp; the setup (ARRIVE wait, lock, volley) must finish inside the hold. Head: integration head with base-fix3 + local/stage-celestial-20261031. PICK RULE (N2): the system S must have a station NOT owned by an opponent of the victim's faction (empire haulers do not warp to or dock at an opponent's station); no such station -> the fleeing-docked row is INVALID for that run, not FAIL. [stage: faction=empire family=hauler (406498a6)]",
+  "setup": [
+    "undock",
+    {
+      "teleport": "Siseide",
+      "note": "a system with network traffic"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/population stage gate 1 120 celestial faction=empire family=hauler",
+      "note": "one LU hauler parked 120 s beside a planet/belt/moon >= 20 km from every gate, >= 15 km from any station and >= 10 km from other NPCs; the pilot is put 15 km from it. Needs the stage-celestial hook (local/stage-celestial-20261031 on top of base-fix3)"
+    },
+    {
+      "lock": "npc family=hauler within=16km",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 30
+      },
+      "note": "binds the staged hauler (10 km clearance around it; the pilot is 15 km away, so 16 km cannot reach another NPC beyond it)"
+    },
+    {
+      "activate": "weapons",
+      "target": "$prey",
+      "once": true,
+      "note": "ONE volley: the hit"
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~LivingFlee text~reason=fleeing-docked"
+    ],
+    "timeout": 150,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=warp",
+      "note": "escape-warp-station; exactly 1 for the victim's flight = Installer readout by flight id; the wake-fix proof is the bound MODE rows",
+      "count": ">=1",
+      "after": "ACTION action=lock"
+    },
+    {
+      "match": "LOG text~LivingFlee text~decision=warp-station",
+      "count": ">=1",
+      "after": "ACTION action=lock",
+      "note": "one warp decision, no re-decide (the wake fix); installer readout: this line and the fleeing-docked line name the same station target of S; exactly 1 for the victim's flight = Installer readout by flight id; the wake-fix proof is the bound MODE rows"
+    },
+    {
+      "match": "MODE itemID=$prey from=GOTO to=STOP",
+      "absent": true,
+      "after": "ACTION action=lock",
+      "note": "the behaviour loop no longer STOPs the fleeing hull"
+    },
+    {
+      "match": "MODE itemID=$prey to=WARP",
+      "after": "LOG text~LivingFlee text~decision=warp-station",
+      "within": "15s",
+      "note": "after its align (X2 window); anchored on the single warp decision (the wake fix)"
+    },
+    {
+      "match": "LOG text~LivingFlee text~reason=fleeing-docked",
+      "after": "LOG text~LivingFlee text~decision=warp-station",
+      "within": "120s",
+      "note": "lands at the station and docks (N3; decision=dock reason=fleeing-docked on landing)"
+    }
+  ]
+}

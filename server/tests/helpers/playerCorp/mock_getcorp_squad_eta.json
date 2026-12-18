@@ -1,0 +1,172 @@
+{
+ "corp": {
+  "isCEO": true,
+  "corporationID": 98000001,
+  "taxRate": 0,
+  "members": [],
+  "ops": {
+   "ops": [
+    {
+     "opID": "op1",
+     "name": "Rock Run",
+     "type": "mining",
+     "status": "running",
+     "serial": 1,
+     "staging": {
+      "solarSystemID": 2,
+      "systemName": "Obe",
+      "beltID": null
+     },
+     "slots": [
+      {
+       "slot": "miner",
+       "label": "Miners",
+       "size": 6,
+       "used": 5
+      }
+     ],
+     "jumpRange": 3,
+     "scheduledInSeconds": null,
+     "runningSeconds": 300,
+     "nextChunkSeconds": null,
+     "waitingForOrder": false,
+     "waitingTimeoutSeconds": null,
+     "ceoAtStaging": false,
+     "attendees": [
+      {
+       "characterID": 201,
+       "name": "Pilot Flying",
+       "fleetRole": "miner",
+       "slot": "miner",
+       "squadID": "miner",
+       "shipName": "Venture",
+       "state": "travelling",
+       "arrivesInSeconds": null,
+       "homeInSeconds": null,
+       "trip": null,
+       "minedM3": 0,
+       "kills": 0,
+       "escapes": 0,
+       "eta": {
+        "kind": "travelling",
+        "seconds": 200,
+        "source": "flight"
+       }
+      },
+      {
+       "characterID": 202,
+       "name": "Pilot Waiting",
+       "fleetRole": "miner",
+       "slot": "miner",
+       "squadID": "miner",
+       "shipName": "Venture",
+       "state": "travelling",
+       "arrivesInSeconds": null,
+       "homeInSeconds": null,
+       "trip": null,
+       "minedM3": 0,
+       "kills": 0,
+       "escapes": 0,
+       "eta": {
+        "kind": "unknown",
+        "seconds": null,
+        "leavesInSeconds": 600,
+        "why": "it is finishing its current work first, then flies to the rally"
+       }
+      },
+      {
+       "characterID": 203,
+       "name": "Pilot Here",
+       "fleetRole": "miner",
+       "slot": "miner",
+       "squadID": "miner",
+       "shipName": "Venture",
+       "state": "staged",
+       "arrivesInSeconds": null,
+       "homeInSeconds": null,
+       "trip": null,
+       "minedM3": 0,
+       "kills": 0,
+       "escapes": 0,
+       "eta": {
+        "kind": "arrived",
+        "seconds": 0,
+        "source": "op"
+       }
+      },
+      {
+       "characterID": 204,
+       "name": "Pilot NoFlights",
+       "fleetRole": "miner",
+       "slot": "miner",
+       "squadID": "miner",
+       "shipName": "Venture",
+       "state": "travelling",
+       "arrivesInSeconds": null,
+       "homeInSeconds": null,
+       "trip": null,
+       "minedM3": 0,
+       "kills": 0,
+       "escapes": 0,
+       "eta": {
+        "kind": "unknown",
+        "seconds": null,
+        "why": "corp flights are off, so there is no real travel to read (the op only keeps a clock)"
+       }
+      },
+      {
+       "characterID": 205,
+       "name": "Pilot Home",
+       "fleetRole": "miner",
+       "slot": "miner",
+       "squadID": "miner",
+       "shipName": "Venture",
+       "state": "returning",
+       "arrivesInSeconds": null,
+       "homeInSeconds": null,
+       "trip": null,
+       "minedM3": 0,
+       "kills": 0,
+       "escapes": 0,
+       "eta": {
+        "kind": "returning",
+        "seconds": 45,
+        "source": "flight"
+       }
+      }
+     ],
+     "squads": [
+      {
+       "squadID": "miner",
+       "label": "Miners",
+       "slot": "miner",
+       "order": {
+        "kind": "standby"
+       },
+       "members": [
+        201,
+        202,
+        203,
+        204,
+        205
+       ]
+      }
+     ],
+     "ore": [],
+     "oreM3": 0,
+     "events": [],
+     "live": null,
+     "currentSystemID": 2
+    }
+   ],
+   "reports": [],
+   "limits": {
+    "maxOpen": 5,
+    "openUsed": 1,
+    "maxSlot": 20,
+    "maxJumpRange": 10
+   }
+  },
+  "plans": null
+ }
+}

@@ -1,0 +1,14 @@
+# LU's ordinary image-local inventory view. The daemon still uses
+# docker/market-server.toml and the same volume through /var/lib/evejs.
+[network]
+port = 40110
+
+[rpc]
+enabled = true
+port = 40111
+
+[storage]
+database_path = "/app/_local/market/market.sqlite"
+
+[logging]
+log_level = "info"

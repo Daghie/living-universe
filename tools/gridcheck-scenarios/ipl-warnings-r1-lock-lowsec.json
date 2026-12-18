@@ -1,0 +1,87 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "R1 (IPL warnings): lock an LU hauler in LOW sec and never shoot. INSTALLER PRE-STEP: bridge GET /fleets?all=1 -> pick a flight in the state below (record /fleet?id=<flightID>), copy this file and replace living_flight_REPLACE with its flightID in the `trigger materialize` step (no trigger fleet: a claimed flight flies at normal pace and never arrives). Precondition rows that never match = INVALID (not a code fail). RED-FIRST on b13a22a2 (no warnings): the same setup must show NO WARP/LEAVE; green on the final ipl-warnings head (local/ipl-warnings-20261029 @ 93c1e6be). Reason names are final: lock|landing|local (state ->alerted), orcaLeaveCall, salvageDeferred, salvageAbort, ladder reason=warp. PICK: a HAULER in station dwell / docked at a station in a LOW-sec system (phase STATION_DWELL), i.e. one that would otherwise STAY. LOG reason=lock (->alerted), then the escape ladder; MODE WARP / LEAVE within its align time; no DAMAGE/DESTROYED. A hauler on its own trip is NOT a valid pick (it warps/jumps anyway: false pass).",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: living_flight_REPLACE = the flight picked by the pre-step"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 10000,
+      "try": true,
+      "note": "closes to the flight if it is on another grid"
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt station.distanceMeters<=10000",
+      "timeout": 60,
+      "note": "precondition: at/near its station (it would stay there), else INVALID"
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "the BOUND flight, not 'nearest npc'. ONLY the lock: no volley"
+    }
+  ],
+  "until": {
+    "any": [
+      "MODE flightID=$flt to=WARP",
+      "LEAVE members.itemID=$prey"
+    ],
+    "timeout": 60,
+    "grace": 5
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=lock",
+      "count": 1,
+      "after": "ACTION action=lock",
+      "note": "the lock warns it before any shot (carries flight=)"
+    },
+    {
+      "match": "LOG text~LivingPilot text~reason=lock text~->alerted",
+      "count": 1,
+      "after": "ACTION action=lock",
+      "note": "state alerted"
+    },
+    {
+      "match": "LOG text~LivingPilot text~reason=(dock|warp)",
+      "count": 1,
+      "after": "ACTION action=lock",
+      "within": "20s",
+      "note": "at its station the ladder writes reason=dock (reason=warp if it was not landed)"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "after": "ACTION action=lock",
+      "note": "the flight leaves the grid"
+    },
+    {
+      "match": "DAMAGE itemID=$prey",
+      "absent": true,
+      "note": "never shot"
+    },
+    "no DESTROYED itemID=$prey"
+  ]
+}

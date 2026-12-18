@@ -1,0 +1,97 @@
+{
+  "schema": "evejs.ghost-sites-native-binding-upgrade.v1",
+  "previous": {
+    "id": "evejs.ghost-sites",
+    "version": "1.1.0",
+    "packSha256": "7925b411cc6a7b83862d072350f65ca3d752ff2a8ae21a2c1d22169096d52bb9",
+    "payloadSha256": "1e3a41a3b68cc1e0cdd877fb7a14790f9b3fff13d249ed80d89202cc711ccdd0"
+  },
+  "next": {
+    "id": "evejs.ghost-sites",
+    "version": "1.2.0",
+    "packSha256": "11222a73c1222f6a14101545bc8f4614bcccc7f43ef18ed31a6636788fad9ce3",
+    "payloadSha256": "04b375520ddb7aa750187fab32177cc6d89b11a9ae75d037974cce9a08ea7690"
+  },
+  "hashesByTemplateID": {
+    "client-dungeon:5533": [
+      2494759132,
+      1485920371
+    ],
+    "client-dungeon:5534": [
+      4056088134,
+      2312008061
+    ],
+    "client-dungeon:5535": [
+      1068802622,
+      2137535647
+    ],
+    "client-dungeon:5536": [
+      2384075631,
+      821540049
+    ],
+    "client-dungeon:5537": [
+      2319089803,
+      1772480110
+    ],
+    "client-dungeon:5538": [
+      3533627437,
+      2417779976
+    ],
+    "client-dungeon:5539": [
+      2154897806,
+      441296492
+    ],
+    "client-dungeon:5540": [
+      1326118398,
+      271111108
+    ],
+    "client-dungeon:5541": [
+      3361565357,
+      1432398352
+    ],
+    "client-dungeon:5542": [
+      2428820622,
+      3844525501
+    ],
+    "client-dungeon:5543": [
+      3388259231,
+      2138287681
+    ],
+    "client-dungeon:5544": [
+      2449058163,
+      526555885
+    ],
+    "client-dungeon:5545": [
+      1731199021,
+      1366621887
+    ],
+    "client-dungeon:5546": [
+      755790269,
+      2739879750
+    ],
+    "client-dungeon:5547": [
+      4205185419,
+      824107239
+    ],
+    "client-dungeon:5548": [
+      2542302488,
+      735733995
+    ],
+    "client-dungeon:5549": [
+      2005294007,
+      1893122660
+    ],
+    "client-dungeon:5550": [
+      2335305590,
+      3843088563
+    ],
+    "client-dungeon:5551": [
+      1226788198,
+      1748712424
+    ],
+    "client-dungeon:5552": [
+      2203538021,
+      1721187654
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "page": "production",
+  "tab": "stock",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "plans:{tab}",
+      "blocks": [
+        {"type": "hint", "when": "plans.notice", "value": "{plans.notice}", "padTop": 0, "padBottom": 12},
+        {"type": "production_stock_hulls"},
+        {"type": "production_ammo", "when": "present(plans, 'ammo')", "data": "plans.ammo",
+         "title": "Ammo stock", "more": "last 7 days of use"},
+        {"type": "production_ammo", "when": "present(plans, 'fuel')", "data": "plans.fuel",
+         "title": "Fuel blocks", "more": "structures"},
+        {"type": "production_ammo", "when": "present(plans, 'cargo')", "data": "plans.cargo",
+         "title": "Spare charges", "more": "spare kits"}
+      ]
+    }
+  ]
+}

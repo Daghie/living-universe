@@ -1,0 +1,10 @@
+{
+  "page": "command",
+  "tab": "topbar",
+  "version": 1,
+  "blocks": [
+    {"type": "topbar_crumbs"},
+    {"type": "topbar_zoom"},
+    {"type": "topbar_search"}
+  ]
+}

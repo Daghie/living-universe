@@ -1,0 +1,77 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "S1 (owner Idea 11): lock one miner of an LU mining fleet that has an Orca/Porpoise in LOW sec: LOG reason=orcaLeaveCall (ship = the support ship), the WHOLE fleet warps, the support ship (longest align) starts first; after the fleet returns to the belt the support ship BOOSTS again (maintainMiningSupportBursts). INSTALLER PRE-STEP: bridge GET /fleets?all=1 -> pick a flight in the state below (record /fleet?id=<flightID>), copy this file and replace living_flight_REPLACE with its flightID in the `trigger materialize` step (no trigger fleet: a claimed flight flies at normal pace and never arrives). Precondition rows that never match = INVALID (not a code fail). RED-FIRST on b13a22a2 (no warnings): the same setup must show NO WARP/LEAVE; green on the final ipl-warnings head (local/ipl-warnings-20261029 @ 93c1e6be). Reason names are final: lock|landing|local (state ->alerted), orcaLeaveCall, salvageDeferred, salvageAbort, ladder reason=warp. PICK: a MINER flight in a LOW-sec system mining at a belt WITH a support ship (/fleet?id=<flight>: a member typeName Orca|Porpoise).",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: living_flight_REPLACE = the flight picked by the pre-step"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 10000,
+      "try": true
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt members.typeName~\"Orca|Porpoise\"",
+      "timeout": 60,
+      "note": "precondition: the flight has a support ship, else INVALID"
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "the BOUND flight, not 'nearest npc'. lock a miner, not the support ship"
+    }
+  ],
+  "until": {
+    "any": [
+      "MODE groupKey=flight:$flt to=WARP"
+    ],
+    "timeout": 90,
+    "grace": 15
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=orcaLeaveCall",
+      "count": 1,
+      "after": "ACTION action=lock",
+      "note": "the support ship gives the LEAVE call (one line per episode)"
+    },
+    {
+      "match": "MODE groupKey=flight:$flt to=WARP",
+      "count": ">=2",
+      "note": "the whole fleet warps (X9 counts)"
+    },
+    {
+      "match": "MODE groupKey=flight:$flt to=WARP",
+      "absent": true,
+      "before": "MODE label~\"Orca|Porpoise\" to=WARP",
+      "note": "support ship starts first (longest align): no other member warps before the support hull does. label~ is the hull's name in the MODE line; Installer: adjust to the live label if it differs"
+    },
+    {
+      "match": "MODULE label~\"Orca|Porpoise\" effectName~[Bb]urst on",
+      "after": "LOG text~reason=resume",
+      "note": "BOOST-AGAIN row (server-side MODULE line, headless): after the sheltered fleet resumed and returned to the belt the support ship fires a command burst again (maintainMiningSupportBursts). Needs the run to last past the episode end + return: raise until.timeout on a live run"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{"case": "member-running-mining", "view": "operations", "controls": [
+{"enabled": true, "index": 0, "kind": "Clickable", "label": "Running", "presses": [{"changed": true, "sent": [], "state": {"busy": false, "op_selected": "op-mining-running", "role_choice": {}, "who_open": []}}]},
+{"enabled": true, "index": 1, "kind": "Button", "label": "Show in LU Command", "presses": [{"changed": false, "sent": [], "state": {"busy": false, "op_selected": null, "role_choice": {}, "who_open": []}}]},
+{"enabled": false, "index": 2, "kind": "Combo", "label": "", "presses": []},
+{"enabled": false, "index": 3, "kind": "SingleLineEditInteger", "label": "", "presses": []}
+]}

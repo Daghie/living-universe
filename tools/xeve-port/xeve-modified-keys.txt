@@ -1,0 +1,4 @@
+miningNpcMinerCargoCapacityM3
+miningNpcHaulerCargoCapacityM3
+miningNpcStartupFleetProfileOrPool
+miningNpcStartupHaulerProfileOrPool

@@ -1,0 +1,19 @@
+{
+  "page": "members",
+  "tab": "work",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "detail",
+      "blocks": [
+        {"type": "members_work_earning"},
+        {"type": "members_work_site"},
+        {"type": "members_work_planets"},
+        {"type": "members_work_range"},
+        {"type": "members_work_sections"},
+        {"type": "members_work_recorded"}
+      ]
+    }
+  ]
+}

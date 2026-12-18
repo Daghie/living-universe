@@ -1,0 +1,89 @@
+{
+  "corp": {
+    "isCEO": true,
+    "taxRate": 0,
+    "members": [
+      {
+        "characterID": 1,
+        "name": "Pilot 0",
+        "careerRole": "miner",
+        "careerTitle": "Miner",
+        "state": "docked",
+        "ship": {"name": "Venture"},
+        "base": {"stationName": "Obe VII", "reason": "Lowest-security mining base.", "waiting": false},
+        "idle": {
+          "nextWindowInSeconds": 600,
+          "lastWindow": {
+            "activity": "mining",
+            "systemID": 2,
+            "systemName": "Obe",
+            "beltID": 40009001,
+            "siteID": null,
+            "siteKind": "belt",
+            "siteName": "Obe IV - Asteroid Belt 2",
+            "ore": [{"typeID": 1230, "quantity": 1000, "name": "Veldspar"}],
+            "gross": 394000,
+            "endedSecondsAgo": 300
+          }
+        }
+      },
+      {
+        "characterID": 2,
+        "name": "Pilot 1",
+        "careerRole": "miner",
+        "careerTitle": "Miner",
+        "state": "docked",
+        "ship": {"name": "Retriever"},
+        "base": {"stationName": "Jita IV - Moon 4", "reason": "HQ.", "waiting": false},
+        "idle": {
+          "nextWindowInSeconds": 900,
+          "lastWindow": {
+            "activity": "mining",
+            "systemID": 3,
+            "systemName": "Saisio",
+            "beltID": 40009002,
+            "siteID": 40009002,
+            "siteKind": "anomaly",
+            "siteName": "Asteroid Belt Remnants",
+            "ore": [{"typeID": 22, "quantity": 250, "name": "Arkonor"}],
+            "gross": 512000,
+            "endedSecondsAgo": 5400
+          }
+        }
+      },
+      {
+        "characterID": 3,
+        "name": "Pilot 2",
+        "careerRole": "miner",
+        "careerTitle": "Miner",
+        "state": "docked",
+        "ship": {"name": "Venture"},
+        "base": {"stationName": "Obe VII", "reason": "Lowest-security mining base.", "waiting": false},
+        "idle": {"nextWindowInSeconds": 120, "lastWindow": null}
+      },
+      {
+        "characterID": 4,
+        "name": "Pilot 3",
+        "careerRole": "combat",
+        "careerTitle": "Combat pilot",
+        "state": "docked",
+        "ship": {"name": "Rifter"},
+        "base": {"stationName": "Jita IV - Moon 4", "reason": "HQ.", "waiting": false},
+        "idle": {
+          "nextWindowInSeconds": 600,
+          "lastWindow": {
+            "activity": "ratting",
+            "systemID": 1,
+            "systemName": "Jita",
+            "siteKind": "none",
+            "siteName": null,
+            "ore": [],
+            "gross": 120000,
+            "endedSecondsAgo": 60
+          }
+        }
+      }
+    ],
+    "plans": {"ceoBlockers": [], "centers": null}
+  }
+}

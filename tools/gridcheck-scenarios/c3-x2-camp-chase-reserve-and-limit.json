@@ -1,0 +1,101 @@
+{
+  "description": "C3 X2 (owner Q-C3a, TQ way): you jump out of the camp: the RESERVE tackler (a tackle ship that never fired, no weapons timer) follows ALONE at once through the BASE detached-chaser facade and scrams you on the far side; the tackler and shooters follow as a whole-flight jump after their 60 s timer; at most 3 jumps, only inside the pirate area, never into highsec, then back to camp. RED ROW: 'state=camp->chase reason=reserve-follow' (absent on d9675436). INSTALLER PRE-STEP (Test Orch review 31 Oct): pick from /fleets?all=1 a pirate flight in state camp (gate camp: gate G in system S; belt camp: its belt) and write an installer copy with literal ids replacing {{CAMP_SYSTEM}} (S), {{CAMP_FLIGHT}} (flight id), {{NEIGHBOUR}} (system on the far side of G), {{CAMP_FLIGHT}} (flight id, bound as $camp), {{GATE_NAME}} (name~ of G). SYNTAX UNVERIFIED: the rows follow the Test Orch review (object rows with before/count/absent); run --check on vendored gridcheck e4a0278f in a /tmp tree before use. Needs gridcheck-ext (MODULE/before/count). RED: run each on W1 FINAL d9675436 (no W4) - the named red row must fail there.",
+  "recipe": "starter",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingGateTravel|LivingArrival",
+    "every": 0.5,
+    "ranges": true
+  },
+  "setup": [
+    "undock",
+    {
+      "teleport": "{{NEIGHBOUR}}"
+    },
+    {
+      "waitFor": "GRID systemName={{NEIGHBOUR}}",
+      "timeout": 30
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{CAMP_FLIGHT}}",
+      "as": "camp",
+      "note": "binds $camp to the picked camp/gang flight (NO go: the pilot is not moved)"
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    }
+  ],
+  "during": [
+    {
+      "jump": "kind=stargate name~{{GATE_NAME}}",
+      "note": "real arrival into the camp's system: it is observed, the camp is physical"
+    },
+    {
+      "wait": 8,
+      "note": "the camp pointed us"
+    },
+    {
+      "jump": "kind=stargate name~{{BACK_GATE_NAME}}",
+      "note": "burn back to the gate we came by and jump (the scram must be off or the camp must have a disruptor-only tackler: Installer decides)"
+    },
+    {
+      "wait": 90
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self"
+    ],
+    "timeout": 300,
+    "grace": 30
+  },
+  "expect": [
+    {
+      "match": "LOG text~state=camp->chase text~reason=reserve-follow",
+      "count": 1,
+      "after": "SYSTEM",
+      "within": "10s",
+      "note": "RED ROW: the reserve follows at once"
+    },
+    {
+      "match": "ARRIVE flightID=$camp gate.distanceMeters>=11km gate.distanceMeters<=14km",
+      "after": "LOG text~reason=reserve-follow",
+      "within": "15s",
+      "note": "alone, under the jump cloak, 11-14 km off the gate"
+    },
+    {
+      "match": "MODULE moduleType=scram on",
+      "after": "ARRIVE flightID=$camp",
+      "note": "it scrams us on the far side"
+    },
+    {
+      "match": "LOG text~state=camp->chase text~reason=prey-jumped",
+      "after": "LOG text~reason=reserve-follow",
+      "within": "90s",
+      "note": "the wing follows after its timers"
+    },
+    {
+      "match": "LOG text~state=chase->camp",
+      "note": "the reserve goes home when the chase ends"
+    },
+    {
+      "match": "LOG text~state=camp->chase text~reason=prey-jumped",
+      "count": 1,
+      "note": "one wing chase"
+    },
+    {
+      "match": "LOG text~highsec text~refus",
+      "absent": true,
+      "note": "never into highsec (the chase refusal line must NOT appear as a follow; --check decides the exact row)"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "owner": "Local SKINR economy",
+  "purpose": "Existing sequencing prices, durations, early-completion prices and reconstructed market fees approved by the owner as versioned server economy policy on 2026-11-17. These values are authored policy, not a retail-capture dependency. Client records supply tiers, skill rules and component geometry.",
+  "version": 1,
+  "sequencing": {
+    "savedDesignBase": 5,
+    "discounts": {
+      "pricingPercent": 0,
+      "durationPercent": 0
+    },
+    "pricesPlexByTier": [
+      25,
+      30,
+      35,
+      40,
+      50,
+      60,
+      75,
+      90,
+      110,
+      130,
+      160,
+      200,
+      250,
+      310,
+      380,
+      470,
+      580,
+      720,
+      900,
+      1120
+    ],
+    "durationsSecondsByTier": [
+      10800,
+      25200,
+      43200,
+      68400,
+      100800,
+      144000,
+      201600,
+      270000,
+      349200,
+      435600,
+      540000,
+      662400,
+      806400,
+      975600,
+      1170000,
+      1389600,
+      1638000,
+      1915200,
+      2221200,
+      2552400
+    ],
+    "earlyCompletionPricing": [
+      {
+        "remainingGreaterSeconds": -1,
+        "remainingLesserOrEqualSeconds": 3600,
+        "plex": 5
+      },
+      {
+        "remainingGreaterSeconds": 3600,
+        "remainingLesserOrEqualSeconds": 21600,
+        "plex": 10
+      },
+      {
+        "remainingGreaterSeconds": 21600,
+        "remainingLesserOrEqualSeconds": 86400,
+        "plex": 20
+      },
+      {
+        "remainingGreaterSeconds": 86400,
+        "remainingLesserOrEqualSeconds": 259200,
+        "plex": 35
+      },
+      {
+        "remainingGreaterSeconds": 259200,
+        "remainingLesserOrEqualSeconds": 604800,
+        "plex": 50
+      },
+      {
+        "remainingGreaterSeconds": 604800,
+        "remainingLesserOrEqualSeconds": 1209600,
+        "plex": 75
+      },
+      {
+        "remainingGreaterSeconds": 1209600,
+        "remainingLesserOrEqualSeconds": -1,
+        "plex": 100
+      }
+    ]
+  },
+  "market": {
+    "buyerFeesVersion": "elysian-v24.01-2026.08.15",
+    "evermarkIssuerCorporationID": 1000419,
+    "baseTaxPercent": 20,
+    "minimumTaxPercent": 0,
+    "listingDurationsSeconds": [
+      86400,
+      259200,
+      604800,
+      1209600,
+      2592000,
+      7776000
+    ],
+    "brokerFeeIskPerDay": 200000,
+    "price": {
+      "minimumWholeAmount": 1,
+      "maximumWholeAmount": 9007199254740991
+    },
+    "quantity": {
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "buyerFees": {
+      "defaultEvermarks": 0,
+      "firstTierBrandedEvermarks": 2200,
+      "brandedIncrementPerTier": 1200
+    }
+  }
+}

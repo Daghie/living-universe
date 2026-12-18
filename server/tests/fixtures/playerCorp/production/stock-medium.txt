@@ -1,0 +1,119 @@
+Widget @0,0 1000x660 align=TOPLEFT
+  Container @0,0 1000x58 align=TOTOP
+    Container @0,57 1000x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 944x57 align=TOALL
+      Widget @56,10 944x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 944x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 Members 9 (of 100) \u00b7 Wallet 0 \u00b7 Earned 24h 34.46M (tax 0%) \u00b7 Reputation 41 (Known)"
+  Container @0,58 176x602 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 176x474 align=TOTOP
+      Widget @20,76 160x16 align=TOTOP color=#8fa0b1 text="CORP"
+      Widget @8,96 160x30 align=TOTOP bg=#000000
+        Sprite @20,104 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @140,102 20x18 align=CENTERRIGHT bg=#ff8a80
+          Widget @147,103 6x16 align=CENTERLEFT color=#ff8a80 text="4"
+        Widget @44,103 90x16 align=CENTERLEFT color=#8fa0b1 text="Overview"
+      Widget @8,127 160x30 align=TOTOP bg=#000000
+        Sprite @20,134 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @140,133 20x18 align=CENTERRIGHT bg=#1c2834
+          Widget @147,134 6x16 align=CENTERLEFT color=#8fa0b1 text="9"
+        Widget @44,134 90x16 align=CENTERLEFT color=#8fa0b1 text="Members"
+      Widget @8,158 160x30 align=TOTOP bg=#000000
+        Sprite @20,166 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,165 54x16 align=CENTERLEFT color=#8fa0b1 text="My miners"
+      Widget @8,189 160x30 align=TOTOP bg=#000000
+        Sprite @20,196 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @140,195 20x18 align=CENTERRIGHT bg=#ff8a80
+          Widget @147,196 6x16 align=CENTERLEFT color=#ff8a80 text="1"
+        Widget @44,196 90x16 align=CENTERLEFT color=#8fa0b1 text="Centers"
+      Widget @8,220 160x30 align=TOTOP bg=#000000
+        Sprite @20,228 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @140,226 20x18 align=CENTERRIGHT bg=#ff8a80
+          Widget @147,227 6x16 align=CENTERLEFT color=#ff8a80 text="6"
+        Widget @44,227 90x16 align=CENTERLEFT color=#8fa0b1 text="Ladders"
+      Widget @8,251 160x30 align=TOTOP bg=#000000
+        Sprite @20,258 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,258 66x16 align=CENTERLEFT color=#8fa0b1 text="Recruitment"
+      Widget @20,294 160x16 align=TOTOP color=#8fa0b1 text="WORK"
+      Widget @8,314 160x30 align=TOTOP bg=#59c7ff
+        Container @8,314 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @20,322 15x15 align=CENTERLEFT color=#59c7ff
+        Container @140,320 20x18 align=CENTERRIGHT bg=#ff8a80
+          Widget @147,321 6x16 align=CENTERLEFT color=#ff8a80 text="1"
+        Widget @44,321 90x16 align=CENTERLEFT text="Production"
+      Widget @8,345 160x30 align=TOTOP bg=#000000
+        Sprite @20,352 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @140,351 20x18 align=CENTERRIGHT bg=#1c2834
+          Widget @147,352 6x16 align=CENTERLEFT color=#8fa0b1 text="2"
+        Widget @44,352 90x16 align=CENTERLEFT color=#8fa0b1 text="Work Queue"
+      Widget @8,376 160x30 align=TOTOP bg=#000000
+        Sprite @20,384 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,383 60x16 align=CENTERLEFT color=#8fa0b1 text="Operations"
+      Widget @20,419 160x16 align=TOTOP color=#8fa0b1 text="MONEY"
+      Widget @8,439 160x30 align=TOTOP bg=#000000
+        Sprite @20,446 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,446 42x16 align=CENTERLEFT color=#8fa0b1 text="Finance"
+      Widget @8,470 160x30 align=TOTOP bg=#000000
+        Sprite @20,478 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,477 36x16 align=CENTERLEFT color=#8fa0b1 text="Market"
+      Widget @8,501 160x30 align=TOTOP bg=#000000
+        Sprite @20,508 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,508 48x16 align=CENTERLEFT color=#8fa0b1 text="Programs"
+    Container @0,630 176x30 align=TOBOTTOM
+      Sprite @18,642 176x6 align=TOPLEFT color=#5e6b7a
+      Widget @30,656 176x16 align=TOPLEFT color=#5d6b7b text="Loading..."
+    Widget @8,600 176x30 align=TOBOTTOM
+      Widget @20,607 102x16 align=CENTERLEFT color=#8fa0b1 text="Open LU Command \u2192"
+    Widget @8,569 176x30 align=TOBOTTOM bg=#000000
+      Sprite @20,576 15x15 align=CENTERLEFT color=#5e6b7a
+      Widget @44,576 48x16 align=CENTERLEFT color=#8fa0b1 text="Settings"
+  Container @176,58 1x602 align=TOLEFT bg=#ffffff
+  Container @177,58 823x602 align=TOALL
+    Container @193,72 791x28 align=TOTOP
+      Widget @193,72 76x28 align=TOLEFT bg=#000000
+        Widget @203,78 30x16 align=CENTERLEFT color=#8fa0b1 text="Goals"
+        Container @239,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @246,78 6x16 align=CENTERLEFT color=#8fa0b1 text="1"
+      Widget @273,72 100x28 align=TOLEFT bg=#000000
+        Widget @283,78 48x16 align=CENTERLEFT color=#8fa0b1 text="Blockers"
+        Container @337,77 26x18 align=CENTERLEFT bg=#ff8a80
+          Widget @344,78 12x16 align=CENTERLEFT color=#ff8a80 text="28"
+      Widget @377,72 70x28 align=TOLEFT bg=#000000
+        Widget @387,78 24x16 align=CENTERLEFT color=#8fa0b1 text="Jobs"
+        Container @417,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @424,78 6x16 align=CENTERLEFT color=#8fa0b1 text="4"
+      Container @451,72 116x28 align=TOLEFT bg=#1c2834
+        Widget @461,78 96x16 align=CENTERLEFT text="Hulls & ammo"
+      Widget @571,72 124x28 align=TOLEFT bg=#000000
+        Widget @581,78 78x16 align=CENTERLEFT color=#8fa0b1 text="Other offices"
+        Container @665,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @672,78 6x16 align=CENTERLEFT color=#8fa0b1 text="3"
+      Widget @699,72 152x28 align=TOLEFT bg=#000000
+        Widget @709,78 132x16 align=CENTERLEFT color=#8fa0b1 text="Couriers & R&D"
+    ScrollContainer @193,110 791x546 align=TOALL
+      ContainerAutoSize @193,110 791x76 align=TOTOP bg=#121a23
+        Frame @193,110 791x76 align=TOALL color=#ffffff
+        ContainerAutoSize @193,110 791x76 align=TOTOP
+          Container @207,122 763x22 align=TOTOP
+            Widget @910,122 60x22 align=TORIGHT color=#8fa0b1 text="1 per step"
+            Widget @207,126 66x18 align=TOLEFT color=#8fa0b1 text="SPARE HULLS"
+          Widget @207,152 763x22 align=TOTOP
+            Container @914,152 56x22 align=TORIGHT
+              Container @914,154 56x18 align=CENTERRIGHT bg=#ff8a80
+                Widget @921,155 42x16 align=CENTERLEFT color=#ff8a80 text="Blocked"
+            Widget @876,156 30x18 align=TORIGHT text="0 / 1"
+            Widget @207,156 102x18 align=TOLEFT color=#59c7ff text="+ Kryos  Hauler 1"
+      ContainerAutoSize @193,198 791x74 align=TOTOP bg=#121a23
+        Frame @193,198 791x74 align=TOALL color=#ffffff
+        ContainerAutoSize @193,198 791x74 align=TOTOP
+          Container @207,210 763x22 align=TOTOP
+            Widget @862,210 108x22 align=TORIGHT color=#8fa0b1 text="last 7 days of use"
+            Widget @207,214 60x18 align=TOLEFT color=#8fa0b1 text="AMMO STOCK"
+          Container @207,240 763x20 align=TOTOP
+            Container @926,240 44x20 align=TORIGHT
+              Container @926,241 44x18 align=CENTERRIGHT bg=#ffb26b
+                Widget @933,242 30x16 align=CENTERLEFT color=#ffb36b text="Short"
+            Widget @870,242 48x18 align=TORIGHT text="20 / 100"
+            Widget @207,242 126x18 align=TOLEFT text="Scourge Light Missile"

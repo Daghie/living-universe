@@ -1,0 +1,2 @@
+# Run at --test-concurrency=1 after the main group (cold-process deadlines are load-sensitive: pdc7 solo green, r7pre conc 2 + neighbour red).
+pendingDurabilityCommit.test.js

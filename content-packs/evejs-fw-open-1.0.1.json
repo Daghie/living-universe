@@ -1,0 +1,296 @@
+{
+  "schema": "evejs.content-pack.v1",
+  "manifest": {
+    "id": "evejs.fw-open",
+    "version": "1.0.1",
+    "title": "FW Open Complex replay",
+    "description": "One capture/defence flow in two authored placements, using the occupier's native capture objects and a 10km beacon offset.",
+    "contentApi": 1,
+    "engine": {
+      "minVersion": "0.12.7",
+      "maxVersionExclusive": "0.13.0"
+    },
+    "capabilities": [
+      "dungeon.template-security-bands",
+      "dungeon.content-pack-template-selection"
+    ],
+    "builtAgainst": {
+      "serverSdeBuild": 3396210
+    },
+    "counts": {
+      "dungeonTemplates": 2,
+      "spawnProfiles": 2
+    },
+    "provenance": {
+      "builder": "scripts/ContentPacks/build-fw-open-pack.js",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Faction_warfare",
+        "https://www.eveonline.com/news/view/patch-notes-version-23-02",
+        "https://www.eveonline.com/news/view/patch-notes-version-20-10"
+      ]
+    },
+    "payloadSha256": "5df22c5c9f04285e19993122d3b26e59c15c79c58fa376890bad2076982dfa00"
+  },
+  "payload": {
+    "dungeon": {
+      "templatesByID": {
+        "evejs-fw:open:gallente": {
+          "templateID": "evejs-fw:open:gallente",
+          "source": "authored",
+          "sourcePriority": 200,
+          "sourceConfidence": {
+            "label": "Documented capture rules; authored replay placement and NPC roster",
+            "score": 50
+          },
+          "siteFamily": "combat",
+          "siteKind": "anomaly",
+          "siteOrigin": "universe_dungeon",
+          "spawnFamilyKey": "gallente_fw_open",
+          "resolvedName": "Gallente Open Complex",
+          "dungeonNameID": 625007,
+          "archetypeID": 36,
+          "entryObjectTypeID": 28356,
+          "difficulty": 1,
+          "securityBands": [
+            "lowsec"
+          ],
+          "entryRoomKey": "entry",
+          "rooms": [
+            {
+              "roomKey": "entry",
+              "label": "Gallente Open Complex",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "stage": "entry",
+              "initialState": "active"
+            }
+          ],
+          "connections": {},
+          "populationHints": {
+            "source": "authored_fw_open_replay",
+            "siteFamily": "combat",
+            "siteKind": "anomaly",
+            "encounters": [],
+            "containers": [],
+            "hazards": [],
+            "environmentProps": [
+              {
+                "key": "fw-capture-point",
+                "typeID": 29422,
+                "label": "Gallente Capture Point",
+                "exact": true,
+                "suppressSlimName": false,
+                "positionOffset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "key": "fw-warp-beacon",
+                "typeID": 10124,
+                "label": "Gallente Open Complex Beacon",
+                "exact": true,
+                "suppressSlimName": false,
+                "positionOffset": {
+                  "x": 10000,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          "provenance": {
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Faction_warfare",
+              "https://www.eveonline.com/news/view/patch-notes-version-23-02",
+              "https://www.eveonline.com/news/view/patch-notes-version-20-10"
+            ],
+            "sourceDungeonID": 9667,
+            "assumptions": [
+              "Authored Command Operations reward multiplier.",
+              "Two battlecruisers per faction with 180-second replacement; authored geometry and spawn cadence."
+            ]
+          }
+        },
+        "evejs-fw:open:caldari": {
+          "templateID": "evejs-fw:open:caldari",
+          "source": "authored",
+          "sourcePriority": 200,
+          "sourceConfidence": {
+            "label": "Documented capture rules; authored replay placement and NPC roster",
+            "score": 50
+          },
+          "siteFamily": "combat",
+          "siteKind": "anomaly",
+          "siteOrigin": "universe_dungeon",
+          "spawnFamilyKey": "caldari_fw_open",
+          "resolvedName": "Caldari Open Complex",
+          "dungeonNameID": 625000,
+          "archetypeID": 36,
+          "entryObjectTypeID": 28356,
+          "difficulty": 1,
+          "securityBands": [
+            "lowsec"
+          ],
+          "entryRoomKey": "entry",
+          "rooms": [
+            {
+              "roomKey": "entry",
+              "label": "Caldari Open Complex",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "stage": "entry",
+              "initialState": "active"
+            }
+          ],
+          "connections": {},
+          "populationHints": {
+            "source": "authored_fw_open_replay",
+            "siteFamily": "combat",
+            "siteKind": "anomaly",
+            "encounters": [],
+            "containers": [],
+            "hazards": [],
+            "environmentProps": [
+              {
+                "key": "fw-capture-point",
+                "typeID": 29421,
+                "label": "Caldari Capture Point",
+                "exact": true,
+                "suppressSlimName": false,
+                "positionOffset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "key": "fw-warp-beacon",
+                "typeID": 10124,
+                "label": "Caldari Open Complex Beacon",
+                "exact": true,
+                "suppressSlimName": false,
+                "positionOffset": {
+                  "x": 10000,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          "provenance": {
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Faction_warfare",
+              "https://www.eveonline.com/news/view/patch-notes-version-23-02",
+              "https://www.eveonline.com/news/view/patch-notes-version-20-10"
+            ],
+            "sourceDungeonID": 9665,
+            "assumptions": [
+              "Authored Command Operations reward multiplier.",
+              "Two battlecruisers per faction with 180-second replacement; authored geometry and spawn cadence."
+            ]
+          }
+        }
+      },
+      "spawnProfilesByFamily": {
+        "gallente_fw_open": {
+          "version": 1,
+          "enabled": true,
+          "selectionAuthority": "content_pack_templates",
+          "templateIDs": [
+            "evejs-fw:open:gallente"
+          ],
+          "systemIDs": [
+            30004979,
+            30004980
+          ],
+          "bands": [
+            "lowsec"
+          ],
+          "siteLifetimeMinutes": 1440,
+          "siteOrigin": "universe_dungeon",
+          "systemSpawnChance": 1,
+          "bandTuning": {
+            "lowsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            }
+          },
+          "templateFilters": {
+            "siteFamilies": [
+              "combat"
+            ],
+            "siteKinds": [
+              "anomaly"
+            ]
+          },
+          "provenance": {
+            "kind": "authored",
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Faction_warfare",
+              "https://www.eveonline.com/news/view/patch-notes-version-23-02",
+              "https://www.eveonline.com/news/view/patch-notes-version-20-10"
+            ],
+            "assumptions": [
+              "One Open Complex per authored system, selected by current occupier."
+            ]
+          }
+        },
+        "caldari_fw_open": {
+          "version": 1,
+          "enabled": true,
+          "selectionAuthority": "content_pack_templates",
+          "templateIDs": [
+            "evejs-fw:open:caldari"
+          ],
+          "systemIDs": [
+            30004979,
+            30004980
+          ],
+          "bands": [
+            "lowsec"
+          ],
+          "siteLifetimeMinutes": 1440,
+          "siteOrigin": "universe_dungeon",
+          "systemSpawnChance": 1,
+          "bandTuning": {
+            "lowsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            }
+          },
+          "templateFilters": {
+            "siteFamilies": [
+              "combat"
+            ],
+            "siteKinds": [
+              "anomaly"
+            ]
+          },
+          "provenance": {
+            "kind": "authored",
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Faction_warfare",
+              "https://www.eveonline.com/news/view/patch-notes-version-23-02",
+              "https://www.eveonline.com/news/view/patch-notes-version-20-10"
+            ],
+            "assumptions": [
+              "One Open Complex per authored system, selected by current occupier."
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+Widget @0,0 800x560 align=TOPLEFT
+  Container @0,0 800x58 align=TOTOP
+    Container @0,57 800x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 744x57 align=TOALL
+      Widget @56,10 744x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 744x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 9 members \u00b7 0 \u00b7 +34.46M 24h"
+  Container @0,58 44x502 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 44x408 align=TOTOP
+      Container @0,64 44x10 align=TOTOP
+      Widget @0,74 44x30 align=TOTOP bg=#000000
+        Sprite @14,81 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,79 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,105 44x30 align=TOTOP bg=#000000
+        Sprite @14,112 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,110 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,136 44x30 align=TOTOP bg=#000000
+        Sprite @14,143 16x16 align=CENTER color=#5e6b7a
+      Widget @0,167 44x30 align=TOTOP bg=#000000
+        Sprite @14,174 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,172 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,198 44x30 align=TOTOP bg=#000000
+        Sprite @14,205 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,203 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,229 44x30 align=TOTOP bg=#000000
+        Sprite @14,236 16x16 align=CENTER color=#5e6b7a
+      Container @0,260 44x10 align=TOTOP
+      Widget @0,270 44x30 align=TOTOP bg=#59c7ff
+        Container @0,270 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @14,277 16x16 align=CENTER color=#59c7ff
+        Sprite @28,275 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,301 44x30 align=TOTOP bg=#000000
+        Sprite @14,308 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,306 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,332 44x30 align=TOTOP bg=#000000
+        Sprite @14,339 16x16 align=CENTER color=#5e6b7a
+      Container @0,363 44x10 align=TOTOP
+      Widget @0,373 44x30 align=TOTOP bg=#000000
+        Sprite @14,380 16x16 align=CENTER color=#5e6b7a
+      Widget @0,404 44x30 align=TOTOP bg=#000000
+        Sprite @14,411 16x16 align=CENTER color=#5e6b7a
+      Widget @0,435 44x30 align=TOTOP bg=#000000
+        Sprite @14,442 16x16 align=CENTER color=#5e6b7a
+    Container @0,530 44x30 align=TOBOTTOM
+      Sprite @19,542 44x6 align=TOPLEFT color=#5e6b7a
+    Widget @0,500 44x30 align=TOBOTTOM
+      Widget @19,507 6x16 align=CENTER color=#8fa0b1 text="\u2192"
+    Widget @0,469 44x30 align=TOBOTTOM bg=#000000
+      Sprite @14,476 16x16 align=CENTER color=#5e6b7a
+  Container @44,58 1x502 align=TOLEFT bg=#ffffff
+  Container @45,58 755x502 align=TOALL
+    Container @61,72 723x28 align=TOTOP
+      Widget @61,72 76x28 align=TOLEFT bg=#000000
+        Widget @71,78 30x16 align=CENTERLEFT color=#8fa0b1 text="Goals"
+        Container @107,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @114,78 6x16 align=CENTERLEFT color=#8fa0b1 text="1"
+      Widget @141,72 100x28 align=TOLEFT bg=#000000
+        Widget @151,78 48x16 align=CENTERLEFT color=#8fa0b1 text="Blockers"
+        Container @205,77 26x18 align=CENTERLEFT bg=#ff8a80
+          Widget @212,78 12x16 align=CENTERLEFT color=#ff8a80 text="28"
+      Widget @245,72 70x28 align=TOLEFT bg=#000000
+        Widget @255,78 24x16 align=CENTERLEFT color=#8fa0b1 text="Jobs"
+        Container @285,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @292,78 6x16 align=CENTERLEFT color=#8fa0b1 text="4"
+      Widget @319,72 116x28 align=TOLEFT bg=#000000
+        Widget @329,78 96x16 align=CENTERLEFT color=#8fa0b1 text="Hulls & ammo"
+      Widget @439,72 124x28 align=TOLEFT bg=#000000
+        Widget @449,78 78x16 align=CENTERLEFT color=#8fa0b1 text="Other offices"
+        Container @533,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @540,78 6x16 align=CENTERLEFT color=#8fa0b1 text="3"
+      Container @567,72 152x28 align=TOLEFT bg=#1c2834
+        Widget @577,78 132x16 align=CENTERLEFT text="Couriers & R&D"
+    ScrollContainer @61,110 723x446 align=TOALL
+      ContainerAutoSize @61,110 723x70 align=TOTOP bg=#121a23
+        Frame @61,110 723x70 align=TOALL color=#ffffff
+        ContainerAutoSize @61,110 723x70 align=TOTOP
+          Container @75,122 695x22 align=TOTOP
+            Widget @590,122 180x22 align=TORIGHT color=#8fa0b1 text="contracts assigned to the corp"
+            Widget @75,126 48x18 align=TOLEFT color=#8fa0b1 text="COURIERS"
+          Widget @75,152 695x16 align=TOTOP color=#8fa0b1 text="No corp courier contracts. Haulers take them when available."
+      ContainerAutoSize @61,192 723x90 align=TOTOP bg=#121a23
+        Frame @61,192 723x90 align=TOALL color=#ffffff
+        ContainerAutoSize @61,192 723x90 align=TOTOP
+          Container @75,204 695x22 align=TOTOP
+            Widget @596,204 174x22 align=TORIGHT color=#8fa0b1 text="industrialists with Science V"
+            Widget @75,208 84x18 align=TOLEFT color=#8fa0b1 text="R&D AGENTS"
+          Widget @75,234 695x16 align=TOTOP color=#8fa0b1 text="No research yet. With Science V and a science skill, industrialists use the nearest compatible agent."
+          Widget @75,254 695x16 align=TOTOP color=#5d6b7b text="Members pay 10,000 ISK per datacore. Industry gets them and traders sell spares."

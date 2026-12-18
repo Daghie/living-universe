@@ -1,0 +1,139 @@
+{
+  "description": "FRESH-BOOT / LU-clock offset-0 world only (restored worlds skew the LU clock vs scene time: a run there is INVALID for this scenario, not red). C1 H1 (combat-w1-fix; target head 94874262 = W1 + hunt-end hook, option A chosen by 860f03ab): a pirate hunt's scout shot by a much stronger ship BEFORE any backup is staged takes the normal fight-or-leave check and gives up: LOG reason=hunt-no-backup, the hunt is ended ([PirateHunt] reason=hopeless-no-backup), the scout stops shooting/pointing, holds ~50-60 s (the return journey's normal dwell) and then warps/docks off the grid. The player flies a battleship and fires ONE volley straight after the hunt trigger (before the 2 s hunt tick reserves support). Preconditions are anchored BEFORE the verdict: no support-reserved HUNT line before it - a run where support was reserved first is INVALID (not red, not green; report the run ID and rerun). Verdict rows are counted (count 1) because the LivingPilot line carries flight=<living_flight_N> and Gridcheck cannot interpolate $scout into text~. Leave rows are anchored AFTER the verdict, because the scout's own warp-in during setup also matches MODE to=WARP.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation|PirateHunt",
+    "every": 1
+  },
+  "setup": [
+    "undock",
+    {
+      "loadout": {
+        "ship": "Apocalypse",
+        "modules": [
+          "Mega Pulse Laser II x7"
+        ],
+        "charges": [
+          "Multifrequency L"
+        ]
+      },
+      "note": "a battleship: sqrt(mass/1e6) ~ 10, far more than a scout frigate"
+    },
+    {
+      "teleport": "Sendaya",
+      "note": "Sendaya (30000015) is an Angel Cartel hunting ground one jump from their home (corridor cost 1): a scout is certain to reach it. Amamake, the starter dock, is a hunting ground too but ~21 jumps out (scouts must be within 25 systems and free); 31 Oct live: 'No scout can go to 30002537', 8 of 8 runs"
+    },
+    {
+      "trigger": "scout",
+      "as": "scout",
+      "retry": {
+        "every": 15,
+        "for": 300
+      },
+      "note": "retry: a fresh world may have no free scout for the first minutes (cause of the 31 Oct failure not proven; Amamake IS an admitted hunting ground, so distance/availability is the suspect)"
+    },
+    {
+      "waitFor": "ENTER flightID=$scout",
+      "timeout": 300,
+      "note": "the scout reaches the pilot's system"
+    },
+    {
+      "wait": 20,
+      "note": "it settles at its hold"
+    },
+    {
+      "warpTo": "flight=$scout",
+      "range": 10000,
+      "try": true,
+      "note": "onto the scout's grid (fallback: warpTo its nearestAnchor from /fleet?id=<scout>)"
+    },
+    {
+      "waitFor": "HUNT self reason~scout-discovery",
+      "timeout": 300,
+      "note": "the scout sent to the pilot's system starts a REAL hunt on the pilot (host-slot head: hunt tick ~2 s); discovery expected ~2-14 s after the pilot LANDS on the scout's grid"
+    },
+    {
+      "waitFor": "HUNT self reason~support-declined-or-home-defense",
+      "timeout": 30,
+      "note": "no backup is coming (support declined / home defense): this run is an H1 run; if support-reserved comes instead the run is INVALID for H1 (use as an H2 run or rerun)"
+    },
+    {
+      "lock": "flight=$scout",
+      "as": "mark",
+      "retry": {
+        "every": 2,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "once": true,
+      "note": "ONE volley is the first hit"
+    }
+  ],
+  "until": {
+    "any": [
+      "LEAVE flightID=$scout",
+      "DOCKED",
+      "DESTROYED self"
+    ],
+    "timeout": 240,
+    "grace": 20
+  },
+  "expect": [
+    {
+      "match": "HUNT self reason~scout-discovery",
+      "note": "the hunt started on the player"
+    },
+    {
+      "match": "HUNT self reason~support-reserved",
+      "absent": true,
+      "before": "LOG text~\"reason=hunt-no-backup\"",
+      "note": "PRECONDITION (before the verdict): no backup staged before the shot, else the run is INVALID"
+    },
+    {
+      "match": "LOG text~\"reason=hunt-no-backup\"",
+      "count": 1,
+      "after": "ACTION action=activate",
+      "note": "the owner rule: no backup coming -> normal check, leave verdict (once)"
+    },
+    {
+      "match": "LOG text~\"state=idle->leave\"",
+      "count": 1,
+      "after": "ACTION action=activate",
+      "note": "C1 verdict: own= hostile= n="
+    },
+    {
+      "match": "LOG text~\"reason=hunt-exempt\"",
+      "absent": true,
+      "after": "ACTION action=activate"
+    },
+    {
+      "match": "HUNT self reason~hopeless-no-backup",
+      "after": "LOG text~\"reason=hunt-no-backup\"",
+      "within": "30s",
+      "note": "the hunt is called off (phase returning) by the next hunt tick"
+    },
+    {
+      "match": "MODE flightID=$scout to=WARP",
+      "after": "LOG text~\"reason=hunt-no-backup\"",
+      "within": "120s",
+      "note": "PHYSICAL LEAVE after the dwell (return journey); a gate jump / dock ends the run through LEAVE / DOCKED instead"
+    },
+    {
+      "match": "LEAVE flightID=$scout",
+      "after": "LOG text~\"reason=hunt-no-backup\"",
+      "within": "180s",
+      "note": "the scout is off the grid (alternative to the MODE row for a gate jump)"
+    },
+    {
+      "match": "DAMAGE self",
+      "absent": true,
+      "after": "ACTION action=activate",
+      "note": "the scout never shoots back"
+    }
+  ],
+  "recipe": "starter"
+}

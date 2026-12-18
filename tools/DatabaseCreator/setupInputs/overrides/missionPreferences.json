@@ -1,0 +1,24 @@
+{
+  "owner": "Agent mission selection",
+  "purpose": "Retain the existing preferred mission for each supported template family.",
+  "preferredMissionIDs": {
+    "basicEncounter": 1062,
+    "basicCourier": 13473,
+    "basicTrade": 4740,
+    "basicMining": 13472,
+    "researchCourier": 2804,
+    "researchTrade": 2792,
+    "storylineEncounter": 13846,
+    "storylineCourier": 13879,
+    "storylineTrade": 13871,
+    "genericStorylineEncounter": 1259,
+    "genericStorylineCourier": 1280,
+    "genericStorylineTrade": 15552,
+    "epicArcEncounter": 14117,
+    "epicArcCourier": 14134,
+    "epicArcTrade": 14601,
+    "epicArcAgentInteraction": 14141,
+    "epicArcTalkToAgent": 14118,
+    "heraldry": 17013
+  }
+}

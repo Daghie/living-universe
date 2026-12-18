@@ -1,0 +1,18 @@
+{
+  "page": "members",
+  "tab": "skills",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "detail",
+      "blocks": [
+        {"type": "members_skills_training"},
+        {"type": "members_skills_needed"},
+        {"type": "members_skills_status"},
+        {"type": "members_skills_ladder"},
+        {"type": "members_skills_note"}
+      ]
+    }
+  ]
+}

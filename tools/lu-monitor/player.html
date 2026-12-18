@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!-- b23 O6: the player Monitor. What the panel serves at / until somebody presses Debug mode: the
+     market, killmails, the star map and the sandbox options, and nothing about what factions or
+     AI pilots are doing. A page of its own rather than the operator page with parts hidden, because
+     every operator module reads faction data. Behaviour: app/player.js.
+     Layout A (#561, owner 18 Nov): top tabs like Debug, a status line under them, a labelled Debug
+     button in the header that asks first; each view fills the window and scrolls inside its panels. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LU Monitor</title>
+<link rel="stylesheet" href="app/playerTheme.css">
+<link rel="stylesheet" href="app/player.css">
+<link rel="stylesheet" href="app/playerKillmail.css">
+<link rel="stylesheet" href="app/playerHome.css">
+<script type="module" src="app/player.js"></script>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <h1 class="brand"><button type="button" class="homebtn" id="homebtn" title="Home">LU Monitor</button></h1>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-market" data-view="market" aria-selected="true">Market</button>
+    <button role="tab" id="tab-kills" data-view="kills" aria-selected="false">Killmails</button>
+    <button role="tab" id="tab-atlas" data-view="atlas" aria-selected="false">Atlas</button>
+    <button role="tab" id="tab-sandbox" data-view="sandbox" aria-selected="false">Sandbox options</button>
+  </nav>
+  <span class="spacer"></span>
+  <span class="pill" id="status" role="status"><span class="dot wait"></span>Connecting...</span>
+  <!-- The way to Debug (#533): labelled, and it asks first (owner 14 and 18 Nov). -->
+  <button id="debugbtn" class="btn" type="button">Debug mode</button>
+</header>
+
+<!-- The status line: what the open view shows, how often it updates, and a way to read it now. -->
+<div class="ctx" id="ctx">
+  <b id="ctxtitle">Market</b><span id="ctxinfo"></span>
+  <span class="spacer"></span>
+  <span id="ctxpoll"></span>
+  <button id="refresh" class="btn small" type="button">Refresh now</button>
+</div>
+
+<main class="main">
+<!-- The landing page (Figma draft): the station, and one door each to the Market, Atlas and Killmails. -->
+<section id="view-home" class="view home">
+  <div class="home-bg" aria-hidden="true"></div>
+  <h2 class="home-title">LU Monitor</h2>
+  <nav class="home-nav" id="homenav" aria-label="Start">
+    <button type="button" class="door" data-view="market">Market<img src="app/playerIconMarket.svg" alt=""></button>
+    <button type="button" class="door mid" data-view="atlas">Atlas<img src="app/playerIconAtlas.svg" alt=""></button>
+    <button type="button" class="door" data-view="kills">Killmail<img src="app/playerIconKills.svg" alt=""></button>
+  </nav>
+  <div class="home-corner">
+    <button type="button" class="btn small" id="homedebug">Debug mode</button>
+    <div class="mapstatus"><span id="homestatus" role="status"></span><span id="homeage"></span></div>
+  </div>
+</section>
+
+<section id="view-market" class="view market" hidden>
+  <!-- The game's Regional Market window (Figma draft, 15 Dec 2026). Behaviour: app/playerMarket.js. -->
+  <header class="mk-head">
+    <h2 class="mk-title"><button type="button" id="mregionbtn" class="mk-regionbtn" aria-haspopup="true" aria-expanded="false"><span id="mregionname">...</span></button><span id="mtitlerest">REGIONAL MARKET</span></h2>
+    <div class="mk-menu" id="mregionmenu" hidden>
+      <input id="mregionq" type="search" placeholder="Find a region..." autocomplete="off" aria-label="Find a region">
+      <div id="mregionlist"></div>
+    </div>
+    <!-- Kept hidden for any script that picks the region by this id (the server gate of 18 Nov); the title is the control. -->
+    <select id="mregion" hidden aria-hidden="true" tabindex="-1"></select>
+    <div class="mk-hint" id="mhintregion" role="note">Click To Change</div>
+    <div class="mk-services" id="mservices">
+      <span class="mk-servicelist" id="mservicelist">
+        <button type="button" data-mservice="station" title="Every sell and buy order at one station">Station View</button>
+        <button type="button" data-mservice="orders" title="Open trade orders">My Orders</button>
+        <button type="button" data-mservice="pricer" title="Best place to offload your ship/station's cargo">Inventory Pricer</button>
+        <button type="button" data-mservice="fit" title="Finds the best place to get your fit">Fit Finder</button>
+      </span>
+      <button type="button" id="mservicesbtn" class="mk-morebtn" aria-expanded="false" aria-controls="mservicelist" aria-label="More Services" title="Various misc services, e.g. Fit Finder and Inventory Pricer"><span class="mk-morelabel">More Services</span><span class="mk-chev" aria-hidden="true"></span></button>
+    </div>
+    <div class="mk-refresh"><button type="button" id="mrefresh">REFRESH MARKET</button><span id="mrefreshage"></span></div>
+  </header>
+  <div class="mk-body">
+    <aside class="mk-list">
+      <div class="mk-listtabs" id="mlisttabs" role="tablist" aria-label="Item list"></div>
+      <label class="mk-search"><input id="mq" type="search" placeholder="Search..." autocomplete="off" aria-label="Search items"></label>
+      <div class="mk-tree" id="mlist" role="tree" aria-label="Items on the market"></div>
+    </aside>
+    <section class="mk-itempanel">
+      <div class="mk-itemtop">
+        <div class="mk-itemtabs" id="mitemtabs" role="tablist" aria-label="Item"></div>
+        <label class="mk-origin"><span>Origin System:</span>
+          <input id="mfrom" list="mfromlist" placeholder="Input System..." autocomplete="off"></label>
+        <datalist id="mfromlist"></datalist>
+        <div class="mk-hint" id="mhintsystem" role="note">Change System</div>
+      </div>
+      <div class="mk-pane" id="mpane-details"><div class="mk-itemhead" id="mitemhead" hidden></div><div class="mk-books" id="mbooks"></div></div>
+      <div class="mk-pane scrolly" id="mpane-groups" hidden><div id="mgroups"></div></div>
+    </section>
+  </div>
+  <!-- Station View, Inventory Pricer and Fit Finder: a window of their own, in place of everything above. -->
+  <section class="mk-servicepage" id="mservicepage" hidden>
+    <header class="mk-head mk-servicehead">
+      <h2 class="mk-title" id="mservicetitle"></h2>
+      <button type="button" id="mserviceback" class="mk-serviceback" data-mtabclose="1">Back to Market</button>
+    </header>
+    <div class="mk-servicebody">
+      <div class="mk-pane scrolly" id="mpane-station" hidden>
+        <div class="filters" id="stationform"></div><div id="stationview"></div>
+      </div>
+      <div class="mk-pane scrolly" id="mpane-orders" hidden><div id="myorders"></div></div>
+      <div class="mk-pane scrolly" id="mpane-pricer" hidden></div>
+      <div class="mk-pane scrolly" id="mpane-fit" hidden></div>
+    </div>
+  </section>
+</section>
+
+<section id="view-kills" class="view" hidden>
+  <header class="mk-head" id="killhead"><h2 class="mk-title">Most Valuable Kills - 7 Days</h2>
+    <div class="mk-refresh"><button type="button" id="krefresh">REFRESH KILLMAILS</button><span id="krefreshage"></span></div></header>
+  <div id="killlist" class="kills">
+    <div class="ktop" id="killtop"></div>
+    <!-- The search box is fixed markup, never redrawn, so a refresh cannot take its caret (b29 review). -->
+    <div class="tools" id="killtools">
+      <h2 class="mk-title">Most Recent Kills</h2>
+      <label class="search">Search Killmail: <input id="ksearch" type="search" placeholder="Search... (Name/Corporation)" autocomplete="off" aria-label="Search killmails"></label>
+    </div>
+    <div class="notes" id="killnotes"></div>
+    <div id="killtable" class="panel"></div>
+  </div>
+  <!-- b26 #532: one killmail, opened from a row (playerKillmail.js). -->
+  <div id="killdetail" class="kmpanel" hidden></div>
+</section>
+
+<section id="view-atlas" class="view" hidden>
+  <div class="atlas-wrap">
+    <canvas id="atlas" aria-label="Star map"></canvas>
+    <div class="atlas-card" id="atlascard" hidden></div>
+    <div class="maphint" id="maphint">Drag to Move, Scroll to Zoom</div>
+    <div class="mapstats" id="mapstats">
+      <button type="button" id="statsbtn" aria-expanded="false" aria-controls="statsbody">
+        <span class="stitle">Statistics</span><img src="app/playerChevron.svg" alt="">
+      </button>
+      <div class="sbody" id="statsbody"><div><dl id="statslist"></dl></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="view-sandbox" class="view scrolly" hidden>
+  <header class="mk-head" id="sandboxhead"><h2 class="mk-title">Sandbox options</h2></header>
+  <div class="sbbody">
+  <p class="callout">These settings change the running server for <b>everyone on it</b>, and are saved across restarts.</p>
+  <div class="sbgrid">
+    <div>
+      <h3>Server rates</h3>
+      <div id="settings" class="cards"></div>
+      <div class="notes" id="settingsnotes"></div>
+    </div>
+    <div>
+      <!-- b26 #530: the outside-PR features' settings (playerFeatures.js), each saying when a change applies. -->
+      <h3>LU features</h3>
+      <div id="features" class="panel features"></div>
+    </div>
+  </div>
+  </div>
+</section>
+</main>
+    <!-- The Atlas and the Market have no header: this menu is theirs (collapsed on the Atlas, open on the Market). -->
+    <nav class="mapnav" id="mapnav" aria-label="Views">
+      <button type="button" class="logo" data-view="home" title="Home"><img src="app/playerLogo.svg" alt="LU Monitor home"></button>
+      <span class="links">
+        <button type="button" data-view="atlas" aria-current="page">Atlas</button>
+        <button type="button" data-view="market">Market</button>
+        <button type="button" data-view="kills">Killmails</button>
+        <button type="button" class="gearbtn" data-view="sandbox" title="Sandbox options" aria-label="Sandbox options"><svg class="gear" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.7L2 13.7v-3.4l2.6-.5.7-1.7-1.5-2.2 2.4-2.4 2.2 1.5 1.7-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg></button>
+      </span>
+    </nav>
+    <div class="charbox" id="charbox" hidden>
+      <div class="chartext"><div id="charname"></div><div id="charwallet"></div></div>
+      <img id="charportrait" alt="" width="64" height="64">
+    </div>
+    <div class="mapstatus global"><span id="mapstatus" role="status"></span><span id="mapage"></span></div>
+</div>
+
+<!-- The Inventory Pricer's route. -->
+<div class="modal" id="troute" role="dialog" aria-modal="true" aria-labelledby="trouteTitle" hidden>
+  <div class="box routebox">
+    <div class="routehead"><h3 id="trouteTitle">Route</h3><button type="button" id="trouteClose" class="tl-link" aria-label="Close">&times;</button></div>
+    <div id="trouteBody"></div>
+  </div>
+</div>
+
+<!-- Debug mode asks first. -->
+<div class="modal" id="debugask" role="dialog" aria-modal="true" aria-labelledby="debugasktitle" hidden>
+  <div class="box">
+    <h3 id="debugasktitle">Switch to Debug mode?</h3>
+    <p>Debug shows everything the Living Universe is doing, including factions and AI pilots.
+      You can come back with Player view.</p>
+    <div class="row">
+      <button id="debugno" class="btn" type="button">Stay here</button>
+      <button id="debugyes" class="btn primary" type="button">Switch to Debug</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

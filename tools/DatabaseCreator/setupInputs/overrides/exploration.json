@@ -1,0 +1,10 @@
+{
+  "owner": "Exploration runtime",
+  "purpose": "Register the supported live signature family and local GM command aliases.",
+  "liveSignatureFamilies": ["wormhole"],
+  "gmAliases": {
+    "sigscan": "resolveAllSystemSignaturesForSession",
+    "sigs": "listCurrentSystemScannableSites",
+    "wormholes": "listTrackedWormholes"
+  }
+}

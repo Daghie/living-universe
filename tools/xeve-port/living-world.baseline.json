@@ -1,0 +1,3792 @@
+{
+ "schemaVersion": 1,
+ "populationRevision": 19,
+ "families": [
+  {
+   "key": "shuttle",
+   "planOrder": 60,
+   "emitOrder": 10,
+   "shipsPerFlight": 1,
+   "assignment": "courier",
+   "campaignAssignment": null,
+   "roamingAssignment": null,
+   "bands": [
+    {
+     "upTo": null,
+     "group": "shuttle"
+    }
+   ],
+   "hostileTo": [],
+   "roams": false,
+   "roamingSide": null,
+   "aggressiveSpawn": false,
+   "usesPirateFaction": false,
+   "logisticsRouted": true,
+   "dutyAnchored": false,
+   "hasRoutePool": false
+  },
+  {
+   "key": "hauler",
+   "planOrder": 50,
+   "emitOrder": 20,
+   "shipsPerFlight": 3,
+   "assignment": "hauler",
+   "campaignAssignment": null,
+   "roamingAssignment": null,
+   "bands": [
+    {
+     "upTo": 55,
+     "group": "haulerCivilian"
+    },
+    {
+     "upTo": 82,
+     "group": "haulerStandard"
+    },
+    {
+     "upTo": 94,
+     "group": "haulerBulk"
+    },
+    {
+     "upTo": 99,
+     "group": "haulerSecure"
+    },
+    {
+     "upTo": null,
+     "group": "haulerTrunk"
+    }
+   ],
+   "hostileTo": [],
+   "roams": false,
+   "roamingSide": null,
+   "aggressiveSpawn": false,
+   "usesPirateFaction": false,
+   "logisticsRouted": true,
+   "dutyAnchored": false,
+   "hasRoutePool": false
+  },
+  {
+   "key": "convoy",
+   "planOrder": 40,
+   "emitOrder": 30,
+   "shipsPerFlight": 3,
+   "assignment": "escort",
+   "campaignAssignment": null,
+   "roamingAssignment": null,
+   "bands": [
+    {
+     "upTo": null,
+     "group": "convoySecure"
+    }
+   ],
+   "hostileTo": [],
+   "roams": false,
+   "roamingSide": null,
+   "aggressiveSpawn": false,
+   "usesPirateFaction": false,
+   "logisticsRouted": true,
+   "dutyAnchored": false,
+   "hasRoutePool": false
+  },
+  {
+   "key": "police",
+   "planOrder": 30,
+   "emitOrder": 40,
+   "shipsPerFlight": 3,
+   "assignment": "patrol",
+   "campaignAssignment": null,
+   "roamingAssignment": "counter_roam",
+   "bands": [
+    {
+     "upTo": 90,
+     "group": "policeStandard"
+    },
+    {
+     "upTo": 98,
+     "group": "policeElite"
+    },
+    {
+     "upTo": null,
+     "group": "policeCommand"
+    }
+   ],
+   "hostileTo": [
+    "pirate"
+   ],
+   "roams": true,
+   "roamingSide": "responder",
+   "aggressiveSpawn": false,
+   "usesPirateFaction": false,
+   "logisticsRouted": false,
+   "dutyAnchored": false,
+   "hasRoutePool": true
+  },
+  {
+   "key": "defence",
+   "planOrder": 31,
+   "emitOrder": 41,
+   "shipsPerFlight": 3,
+   "assignment": "defence_reserve",
+   "campaignAssignment": null,
+   "roamingAssignment": null,
+   "bands": [
+    {
+     "upTo": 90,
+     "group": "policeStandard"
+    },
+    {
+     "upTo": 98,
+     "group": "policeElite"
+    },
+    {
+     "upTo": null,
+     "group": "policeCommand"
+    }
+   ],
+   "hostileTo": [
+    "pirate"
+   ],
+   "roams": false,
+   "roamingSide": null,
+   "aggressiveSpawn": false,
+   "usesPirateFaction": false,
+   "logisticsRouted": false,
+   "dutyAnchored": false,
+   "hasRoutePool": true
+  },
+  {
+   "key": "escort",
+   "planOrder": 32,
+   "emitOrder": 42,
+   "shipsPerFlight": 3,
+   "assignment": "escort_reserve",
+   "campaignAssignment": null,
+   "roamingAssignment": null,
+   "bands": [
+    {
+     "upTo": 90,
+     "group": "policeStandard"
+    },
+    {
+     "upTo": 98,
+     "group": "policeElite"
+    },
+    {
+     "upTo": null,
+     "group": "policeCommand"
+    }
+   ],
+   "hostileTo": [
+    "pirate"
+   ],
+   "roams": false,
+   "roamingSide": null,
+   "aggressiveSpawn": false,
+   "usesPirateFaction": false,
+   "logisticsRouted": false,
+   "dutyAnchored": false,
+   "hasRoutePool": true
+  },
+  {
+   "key": "miner",
+   "planOrder": 20,
+   "emitOrder": 50,
+   "shipsPerFlight": 4,
+   "assignment": "mining",
+   "campaignAssignment": null,
+   "roamingAssignment": null,
+   "bands": [
+    {
+     "upTo": 47,
+     "group": "minerStandard"
+    },
+    {
+     "upTo": 67,
+     "group": "minerVeteran"
+    },
+    {
+     "upTo": 80,
+     "group": "minerCorporate"
+    },
+    {
+     "upTo": 87,
+     "group": "minerLowsec"
+    },
+    {
+     "upTo": 94,
+     "group": "minerIce"
+    },
+    {
+     "upTo": null,
+     "group": "minerElite"
+    }
+   ],
+   "hostileTo": [],
+   "roams": false,
+   "roamingSide": null,
+   "aggressiveSpawn": false,
+   "usesPirateFaction": false,
+   "logisticsRouted": false,
+   "dutyAnchored": true,
+   "hasRoutePool": true
+  },
+  {
+   "key": "pirate",
+   "planOrder": 10,
+   "emitOrder": 60,
+   "shipsPerFlight": 4,
+   "assignment": "raiding",
+   "campaignAssignment": "combat",
+   "roamingAssignment": null,
+   "bands": [
+    {
+     "upTo": 62,
+     "group": "pirateStandard"
+    },
+    {
+     "upTo": 87,
+     "group": "pirateVeteran"
+    },
+    {
+     "upTo": 98,
+     "group": "pirateElite"
+    },
+    {
+     "upTo": null,
+     "group": "pirateCommand"
+    }
+   ],
+   "hostileTo": [
+    "police"
+   ],
+   "roams": true,
+   "roamingSide": "aggressor",
+   "aggressiveSpawn": true,
+   "usesPirateFaction": true,
+   "logisticsRouted": false,
+   "dutyAnchored": false,
+   "hasRoutePool": true
+  }
+ ],
+ "emitOrder": [
+  "shuttle",
+  "hauler",
+  "convoy",
+  "police",
+  "defence",
+  "escort",
+  "miner",
+  "pirate"
+ ],
+ "planOrder": [
+  "pirate",
+  "miner",
+  "police",
+  "defence",
+  "escort",
+  "convoy",
+  "hauler",
+  "shuttle"
+ ],
+ "populationPlans": {
+  "1": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 0,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 0,
+    "size": 4
+   }
+  ],
+  "7": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 2,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 0,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 0,
+    "size": 4
+   }
+  ],
+  "25": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 4,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 1,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 1,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 1,
+    "size": 4
+   }
+  ],
+  "50": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 8,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 2,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 3,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 2,
+    "size": 4
+   }
+  ],
+  "100": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 14,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 1,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 5,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 6,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 4,
+    "size": 4
+   }
+  ],
+  "200": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 26,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 2,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 10,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 12,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 9,
+    "size": 4
+   }
+  ],
+  "400": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 52,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 4,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 20,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 24,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 19,
+    "size": 4
+   }
+  ],
+  "800": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 104,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 8,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 40,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 48,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 38,
+    "size": 4
+   }
+  ],
+  "1200": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 156,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 12,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 60,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 72,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 57,
+    "size": 4
+   }
+  ],
+  "2000": [
+   {
+    "family": "shuttle",
+    "count": 0,
+    "size": 1
+   },
+   {
+    "family": "hauler",
+    "count": 260,
+    "size": 3
+   },
+   {
+    "family": "convoy",
+    "count": 20,
+    "size": 3
+   },
+   {
+    "family": "police",
+    "count": 100,
+    "size": 3
+   },
+   {
+    "family": "defence",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "escort",
+    "count": 0,
+    "size": 3
+   },
+   {
+    "family": "miner",
+    "count": 120,
+    "size": 4
+   },
+   {
+    "family": "pirate",
+    "count": 95,
+    "size": 4
+   }
+  ]
+ },
+ "spawnGroupBands": {
+  "shuttle": [
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian",
+   "living_jita_shuttle_civilian"
+  ],
+  "hauler": [
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_civilian",
+   "living_jita_hauler_standard",
+   "living_jita_hauler_standard",
+   "living_jita_hauler_standard",
+   "living_jita_hauler_standard",
+   "living_jita_hauler_standard",
+   "living_jita_hauler_bulk",
+   "living_jita_hauler_bulk",
+   "living_jita_hauler_bulk",
+   "living_jita_hauler_secure"
+  ],
+  "convoy": [
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier",
+   "living_jita_convoy_secure_frontier"
+  ],
+  "police": [
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_elite",
+   "living_jita_police_patrol_elite"
+  ],
+  "defence": [
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_elite",
+   "living_jita_police_patrol_elite"
+  ],
+  "escort": [
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_standard",
+   "living_jita_police_patrol_elite",
+   "living_jita_police_patrol_elite"
+  ],
+  "miner": [
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_standard",
+   "living_jita_miner_wing_veteran",
+   "living_jita_miner_wing_veteran",
+   "living_jita_miner_wing_veteran",
+   "living_jita_miner_wing_veteran",
+   "living_jita_miner_wing_corporate",
+   "living_jita_miner_wing_corporate",
+   "living_jita_miner_wing_corporate",
+   "living_jita_miner_wing_lowsec",
+   "living_jita_miner_wing_ice",
+   "living_jita_miner_wing_ice",
+   "living_jita_miner_wing_elite"
+  ],
+  "pirate": [
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_standard",
+   "living_jita_pirate_gang_veteran",
+   "living_jita_pirate_gang_veteran",
+   "living_jita_pirate_gang_veteran",
+   "living_jita_pirate_gang_veteran",
+   "living_jita_pirate_gang_veteran",
+   "living_jita_pirate_gang_elite",
+   "living_jita_pirate_gang_elite",
+   "living_jita_pirate_gang_elite"
+  ]
+ },
+ "routePools": {
+  "shuttle": {
+   "none": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "feeder": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "regional": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "trunk": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lowsecAccess": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "oreHighsec": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "oreLowsec": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "iceHighsec": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "hauler": {
+   "none": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "feeder": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "regional": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "trunk": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lowsecAccess": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "oreHighsec": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "oreLowsec": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "iceHighsec": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "convoy": {
+   "none": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "feeder": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "regional": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "trunk": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "lowsecAccess": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "oreHighsec": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "oreLowsec": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "iceHighsec": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "police": {
+   "none": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "feeder": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "regional": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "trunk": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "lowsecAccess": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "oreHighsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "oreLowsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "iceHighsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ]
+  },
+  "defence": {
+   "none": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "feeder": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "regional": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "trunk": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "lowsecAccess": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "oreHighsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "oreLowsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "iceHighsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ]
+  },
+  "escort": {
+   "none": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "feeder": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "regional": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "trunk": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "lowsecAccess": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "oreHighsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "oreLowsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "iceHighsec": [
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-feeder-hi",
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ]
+  },
+  "miner": {
+   "none": [
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ]
+   ],
+   "feeder": [
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ]
+   ],
+   "regional": [
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ]
+   ],
+   "trunk": [
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ]
+   ],
+   "lowsecAccess": [
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ]
+   ],
+   "oreHighsec": [
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ],
+    [
+     "d-ore-hi"
+    ]
+   ],
+   "oreLowsec": [
+    [
+     "d-ore-lo"
+    ],
+    [
+     "d-ore-lo"
+    ],
+    [
+     "d-ore-lo"
+    ],
+    [
+     "d-ore-lo"
+    ]
+   ],
+   "iceHighsec": [
+    [
+     "d-ice-hi"
+    ],
+    [
+     "d-ice-hi"
+    ],
+    [
+     "d-ice-hi"
+    ],
+    [
+     "d-ice-hi"
+    ]
+   ]
+  },
+  "pirate": {
+   "none": [
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "feeder": [
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "regional": [
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "trunk": [
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "lowsecAccess": [
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "oreHighsec": [
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "oreLowsec": [
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ],
+   "iceHighsec": [
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ],
+    [
+     "r-regional-hi",
+     "r-bulk-hi",
+     "r-trunk-hi",
+     "r-feeder-lo",
+     "r-trunk-lo"
+    ]
+   ]
+  }
+ },
+ "hostility": [
+  "police:pirate",
+  "defence:pirate",
+  "escort:pirate",
+  "pirate:police",
+  "pirate:defence",
+  "pirate:escort"
+ ],
+ "roamingSides": {
+  "aggressor": "pirate",
+  "responder": "police"
+ },
+ "roles": {
+  "shuttle": {
+   "capabilities": [
+    "shuttle",
+    "courier",
+    "trade"
+   ],
+   "shipDisplaySuffix": "Shuttle",
+   "armedResponder": false
+  },
+  "hauler": {
+   "capabilities": [
+    "freight",
+    "courier",
+    "trade",
+    "shuttle"
+   ],
+   "shipDisplaySuffix": "Freight Vessel",
+   "armedResponder": false
+  },
+  "escort": {
+   "capabilities": [
+    "escort",
+    "patrol",
+    "security_response",
+    "courier"
+   ],
+   "shipDisplaySuffix": "Escort",
+   "armedResponder": true
+  },
+  "police": {
+   "capabilities": [
+    "patrol",
+    "security_response",
+    "escort"
+   ],
+   "shipDisplaySuffix": "Patrol",
+   "armedResponder": true
+  },
+  "miner": {
+   "capabilities": [
+    "mining",
+    "resource_survey",
+    "industrial_haul",
+    "shuttle"
+   ],
+   "shipDisplaySuffix": "Mining Vessel",
+   "armedResponder": false
+  },
+  "mining_support": {
+   "capabilities": [
+    "mining_support",
+    "industrial_haul",
+    "fleet_boost",
+    "shuttle"
+   ],
+   "shipDisplaySuffix": "Mining Support",
+   "armedResponder": false
+  },
+  "highsec_pirate": {
+   "capabilities": [
+    "raiding",
+    "combat",
+    "smuggling",
+    "scouting"
+   ],
+   "shipDisplaySuffix": "Roamer",
+   "armedResponder": false
+  },
+  "traffic": {
+   "capabilities": [
+    "traffic"
+   ],
+   "shipDisplaySuffix": "Shuttle",
+   "armedResponder": false
+  },
+  "cartographer": {
+   "capabilities": [
+    "cartographer"
+   ],
+   "shipDisplaySuffix": "Shuttle",
+   "armedResponder": false
+  }
+ },
+ "spawnGroups": {
+  "shuttle": "living_jita_shuttle_civilian",
+  "haulerCivilian": "living_jita_hauler_civilian",
+  "haulerStandard": "living_jita_hauler_standard",
+  "haulerBulk": "living_jita_hauler_bulk",
+  "haulerSecure": "living_jita_hauler_secure",
+  "haulerTrunk": "living_jita_hauler_trunk",
+  "convoyStandard": "living_jita_convoy_standard",
+  "convoyVeteran": "living_jita_convoy_veteran",
+  "convoySecure": "living_jita_convoy_secure_frontier",
+  "minerStandard": "living_jita_miner_wing_standard",
+  "minerVeteran": "living_jita_miner_wing_veteran",
+  "minerElite": "living_jita_miner_wing_elite",
+  "minerCorporate": "living_jita_miner_wing_corporate",
+  "minerLowsec": "living_jita_miner_wing_lowsec",
+  "minerIce": "living_jita_miner_wing_ice",
+  "policeStandard": "living_jita_police_patrol_standard",
+  "policeElite": "living_jita_police_patrol_elite",
+  "policeCommand": "living_jita_police_patrol_command",
+  "pirateStandard": "living_jita_pirate_gang_standard",
+  "pirateVeteran": "living_jita_pirate_gang_veteran",
+  "pirateElite": "living_jita_pirate_gang_elite",
+  "pirateCommand": "living_jita_pirate_gang_command"
+ },
+ "affiliationRows": [
+  {
+   "family": "hauler",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "hauler",
+   "place": "caldari",
+   "seed": "0:2",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "hauler",
+   "place": "caldari",
+   "seed": "17:340",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "hauler",
+   "place": "caldari",
+   "seed": "99:1000",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "hauler",
+   "place": "caldari",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "hauler",
+   "place": "minmatar",
+   "seed": "0:1",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "hauler",
+   "place": "minmatar",
+   "seed": "0:2",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "hauler",
+   "place": "minmatar",
+   "seed": "17:340",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "hauler",
+   "place": "minmatar",
+   "seed": "99:1000",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "hauler",
+   "place": "minmatar",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "hauler",
+   "place": "amarr",
+   "seed": "0:1",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "hauler",
+   "place": "amarr",
+   "seed": "0:2",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "hauler",
+   "place": "amarr",
+   "seed": "17:340",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "hauler",
+   "place": "amarr",
+   "seed": "99:1000",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "hauler",
+   "place": "amarr",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "hauler",
+   "place": "gallente",
+   "seed": "0:1",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "hauler",
+   "place": "gallente",
+   "seed": "0:2",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "hauler",
+   "place": "gallente",
+   "seed": "17:340",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "hauler",
+   "place": "gallente",
+   "seed": "99:1000",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "hauler",
+   "place": "gallente",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "convoy",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "convoy",
+   "place": "caldari",
+   "seed": "0:2",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "convoy",
+   "place": "caldari",
+   "seed": "17:340",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "convoy",
+   "place": "caldari",
+   "seed": "99:1000",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "convoy",
+   "place": "caldari",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190102,
+   "corporationName": "Caldari Industrial Company",
+   "factionID": 500001,
+   "profession": "industry",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "convoy",
+   "place": "minmatar",
+   "seed": "0:1",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "convoy",
+   "place": "minmatar",
+   "seed": "0:2",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "convoy",
+   "place": "minmatar",
+   "seed": "17:340",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "convoy",
+   "place": "minmatar",
+   "seed": "99:1000",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "convoy",
+   "place": "minmatar",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190202,
+   "corporationName": "Minmatar Industrial Company",
+   "factionID": 500002,
+   "profession": "industry",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "convoy",
+   "place": "amarr",
+   "seed": "0:1",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "convoy",
+   "place": "amarr",
+   "seed": "0:2",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "convoy",
+   "place": "amarr",
+   "seed": "17:340",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "convoy",
+   "place": "amarr",
+   "seed": "99:1000",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "convoy",
+   "place": "amarr",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190302,
+   "corporationName": "Amarr Industrial Company",
+   "factionID": 500003,
+   "profession": "industry",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "convoy",
+   "place": "gallente",
+   "seed": "0:1",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "convoy",
+   "place": "gallente",
+   "seed": "0:2",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "convoy",
+   "place": "gallente",
+   "seed": "17:340",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "convoy",
+   "place": "gallente",
+   "seed": "99:1000",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "convoy",
+   "place": "gallente",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190402,
+   "corporationName": "Gallente Industrial Company",
+   "factionID": 500004,
+   "profession": "industry",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "police",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 98190105,
+   "corporationName": "Caldari Patrol Corps",
+   "factionID": 500001,
+   "profession": "patrol",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "police",
+   "place": "caldari",
+   "seed": "0:2",
+   "corporationID": 98190105,
+   "corporationName": "Caldari Patrol Corps",
+   "factionID": 500001,
+   "profession": "patrol",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "police",
+   "place": "caldari",
+   "seed": "17:340",
+   "corporationID": 98190105,
+   "corporationName": "Caldari Patrol Corps",
+   "factionID": 500001,
+   "profession": "patrol",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "police",
+   "place": "caldari",
+   "seed": "99:1000",
+   "corporationID": 98190105,
+   "corporationName": "Caldari Patrol Corps",
+   "factionID": 500001,
+   "profession": "patrol",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "police",
+   "place": "caldari",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190105,
+   "corporationName": "Caldari Patrol Corps",
+   "factionID": 500001,
+   "profession": "patrol",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "police",
+   "place": "minmatar",
+   "seed": "0:1",
+   "corporationID": 98190205,
+   "corporationName": "Minmatar Patrol Corps",
+   "factionID": 500002,
+   "profession": "patrol",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "police",
+   "place": "minmatar",
+   "seed": "0:2",
+   "corporationID": 98190205,
+   "corporationName": "Minmatar Patrol Corps",
+   "factionID": 500002,
+   "profession": "patrol",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "police",
+   "place": "minmatar",
+   "seed": "17:340",
+   "corporationID": 98190205,
+   "corporationName": "Minmatar Patrol Corps",
+   "factionID": 500002,
+   "profession": "patrol",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "police",
+   "place": "minmatar",
+   "seed": "99:1000",
+   "corporationID": 98190205,
+   "corporationName": "Minmatar Patrol Corps",
+   "factionID": 500002,
+   "profession": "patrol",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "police",
+   "place": "minmatar",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190205,
+   "corporationName": "Minmatar Patrol Corps",
+   "factionID": 500002,
+   "profession": "patrol",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "police",
+   "place": "amarr",
+   "seed": "0:1",
+   "corporationID": 98190305,
+   "corporationName": "Amarr Patrol Corps",
+   "factionID": 500003,
+   "profession": "patrol",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "police",
+   "place": "amarr",
+   "seed": "0:2",
+   "corporationID": 98190305,
+   "corporationName": "Amarr Patrol Corps",
+   "factionID": 500003,
+   "profession": "patrol",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "police",
+   "place": "amarr",
+   "seed": "17:340",
+   "corporationID": 98190305,
+   "corporationName": "Amarr Patrol Corps",
+   "factionID": 500003,
+   "profession": "patrol",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "police",
+   "place": "amarr",
+   "seed": "99:1000",
+   "corporationID": 98190305,
+   "corporationName": "Amarr Patrol Corps",
+   "factionID": 500003,
+   "profession": "patrol",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "police",
+   "place": "amarr",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190305,
+   "corporationName": "Amarr Patrol Corps",
+   "factionID": 500003,
+   "profession": "patrol",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "police",
+   "place": "gallente",
+   "seed": "0:1",
+   "corporationID": 98190405,
+   "corporationName": "Gallente Patrol Corps",
+   "factionID": 500004,
+   "profession": "patrol",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "police",
+   "place": "gallente",
+   "seed": "0:2",
+   "corporationID": 98190405,
+   "corporationName": "Gallente Patrol Corps",
+   "factionID": 500004,
+   "profession": "patrol",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "police",
+   "place": "gallente",
+   "seed": "17:340",
+   "corporationID": 98190405,
+   "corporationName": "Gallente Patrol Corps",
+   "factionID": 500004,
+   "profession": "patrol",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "police",
+   "place": "gallente",
+   "seed": "99:1000",
+   "corporationID": 98190405,
+   "corporationName": "Gallente Patrol Corps",
+   "factionID": 500004,
+   "profession": "patrol",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "police",
+   "place": "gallente",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190405,
+   "corporationName": "Gallente Patrol Corps",
+   "factionID": 500004,
+   "profession": "patrol",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "defence",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 98190103,
+   "corporationName": "Caldari Defence Navy",
+   "factionID": 500001,
+   "profession": "defence",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "defence",
+   "place": "caldari",
+   "seed": "0:2",
+   "corporationID": 98190103,
+   "corporationName": "Caldari Defence Navy",
+   "factionID": 500001,
+   "profession": "defence",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "defence",
+   "place": "caldari",
+   "seed": "17:340",
+   "corporationID": 98190103,
+   "corporationName": "Caldari Defence Navy",
+   "factionID": 500001,
+   "profession": "defence",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "defence",
+   "place": "caldari",
+   "seed": "99:1000",
+   "corporationID": 98190103,
+   "corporationName": "Caldari Defence Navy",
+   "factionID": 500001,
+   "profession": "defence",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "defence",
+   "place": "caldari",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190103,
+   "corporationName": "Caldari Defence Navy",
+   "factionID": 500001,
+   "profession": "defence",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "defence",
+   "place": "minmatar",
+   "seed": "0:1",
+   "corporationID": 98190203,
+   "corporationName": "Minmatar Defence Navy",
+   "factionID": 500002,
+   "profession": "defence",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "defence",
+   "place": "minmatar",
+   "seed": "0:2",
+   "corporationID": 98190203,
+   "corporationName": "Minmatar Defence Navy",
+   "factionID": 500002,
+   "profession": "defence",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "defence",
+   "place": "minmatar",
+   "seed": "17:340",
+   "corporationID": 98190203,
+   "corporationName": "Minmatar Defence Navy",
+   "factionID": 500002,
+   "profession": "defence",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "defence",
+   "place": "minmatar",
+   "seed": "99:1000",
+   "corporationID": 98190203,
+   "corporationName": "Minmatar Defence Navy",
+   "factionID": 500002,
+   "profession": "defence",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "defence",
+   "place": "minmatar",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190203,
+   "corporationName": "Minmatar Defence Navy",
+   "factionID": 500002,
+   "profession": "defence",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "defence",
+   "place": "amarr",
+   "seed": "0:1",
+   "corporationID": 98190303,
+   "corporationName": "Amarr Defence Navy",
+   "factionID": 500003,
+   "profession": "defence",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "defence",
+   "place": "amarr",
+   "seed": "0:2",
+   "corporationID": 98190303,
+   "corporationName": "Amarr Defence Navy",
+   "factionID": 500003,
+   "profession": "defence",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "defence",
+   "place": "amarr",
+   "seed": "17:340",
+   "corporationID": 98190303,
+   "corporationName": "Amarr Defence Navy",
+   "factionID": 500003,
+   "profession": "defence",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "defence",
+   "place": "amarr",
+   "seed": "99:1000",
+   "corporationID": 98190303,
+   "corporationName": "Amarr Defence Navy",
+   "factionID": 500003,
+   "profession": "defence",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "defence",
+   "place": "amarr",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190303,
+   "corporationName": "Amarr Defence Navy",
+   "factionID": 500003,
+   "profession": "defence",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "defence",
+   "place": "gallente",
+   "seed": "0:1",
+   "corporationID": 98190403,
+   "corporationName": "Gallente Defence Navy",
+   "factionID": 500004,
+   "profession": "defence",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "defence",
+   "place": "gallente",
+   "seed": "0:2",
+   "corporationID": 98190403,
+   "corporationName": "Gallente Defence Navy",
+   "factionID": 500004,
+   "profession": "defence",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "defence",
+   "place": "gallente",
+   "seed": "17:340",
+   "corporationID": 98190403,
+   "corporationName": "Gallente Defence Navy",
+   "factionID": 500004,
+   "profession": "defence",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "defence",
+   "place": "gallente",
+   "seed": "99:1000",
+   "corporationID": 98190403,
+   "corporationName": "Gallente Defence Navy",
+   "factionID": 500004,
+   "profession": "defence",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "defence",
+   "place": "gallente",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190403,
+   "corporationName": "Gallente Defence Navy",
+   "factionID": 500004,
+   "profession": "defence",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "escort",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 98190104,
+   "corporationName": "Caldari Escort Corps",
+   "factionID": 500001,
+   "profession": "escort",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "escort",
+   "place": "caldari",
+   "seed": "0:2",
+   "corporationID": 98190104,
+   "corporationName": "Caldari Escort Corps",
+   "factionID": 500001,
+   "profession": "escort",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "escort",
+   "place": "caldari",
+   "seed": "17:340",
+   "corporationID": 98190104,
+   "corporationName": "Caldari Escort Corps",
+   "factionID": 500001,
+   "profession": "escort",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "escort",
+   "place": "caldari",
+   "seed": "99:1000",
+   "corporationID": 98190104,
+   "corporationName": "Caldari Escort Corps",
+   "factionID": 500001,
+   "profession": "escort",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "escort",
+   "place": "caldari",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190104,
+   "corporationName": "Caldari Escort Corps",
+   "factionID": 500001,
+   "profession": "escort",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "escort",
+   "place": "minmatar",
+   "seed": "0:1",
+   "corporationID": 98190204,
+   "corporationName": "Minmatar Escort Corps",
+   "factionID": 500002,
+   "profession": "escort",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "escort",
+   "place": "minmatar",
+   "seed": "0:2",
+   "corporationID": 98190204,
+   "corporationName": "Minmatar Escort Corps",
+   "factionID": 500002,
+   "profession": "escort",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "escort",
+   "place": "minmatar",
+   "seed": "17:340",
+   "corporationID": 98190204,
+   "corporationName": "Minmatar Escort Corps",
+   "factionID": 500002,
+   "profession": "escort",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "escort",
+   "place": "minmatar",
+   "seed": "99:1000",
+   "corporationID": 98190204,
+   "corporationName": "Minmatar Escort Corps",
+   "factionID": 500002,
+   "profession": "escort",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "escort",
+   "place": "minmatar",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190204,
+   "corporationName": "Minmatar Escort Corps",
+   "factionID": 500002,
+   "profession": "escort",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "escort",
+   "place": "amarr",
+   "seed": "0:1",
+   "corporationID": 98190304,
+   "corporationName": "Amarr Escort Corps",
+   "factionID": 500003,
+   "profession": "escort",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "escort",
+   "place": "amarr",
+   "seed": "0:2",
+   "corporationID": 98190304,
+   "corporationName": "Amarr Escort Corps",
+   "factionID": 500003,
+   "profession": "escort",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "escort",
+   "place": "amarr",
+   "seed": "17:340",
+   "corporationID": 98190304,
+   "corporationName": "Amarr Escort Corps",
+   "factionID": 500003,
+   "profession": "escort",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "escort",
+   "place": "amarr",
+   "seed": "99:1000",
+   "corporationID": 98190304,
+   "corporationName": "Amarr Escort Corps",
+   "factionID": 500003,
+   "profession": "escort",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "escort",
+   "place": "amarr",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190304,
+   "corporationName": "Amarr Escort Corps",
+   "factionID": 500003,
+   "profession": "escort",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "escort",
+   "place": "gallente",
+   "seed": "0:1",
+   "corporationID": 98190404,
+   "corporationName": "Gallente Escort Corps",
+   "factionID": 500004,
+   "profession": "escort",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "escort",
+   "place": "gallente",
+   "seed": "0:2",
+   "corporationID": 98190404,
+   "corporationName": "Gallente Escort Corps",
+   "factionID": 500004,
+   "profession": "escort",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "escort",
+   "place": "gallente",
+   "seed": "17:340",
+   "corporationID": 98190404,
+   "corporationName": "Gallente Escort Corps",
+   "factionID": 500004,
+   "profession": "escort",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "escort",
+   "place": "gallente",
+   "seed": "99:1000",
+   "corporationID": 98190404,
+   "corporationName": "Gallente Escort Corps",
+   "factionID": 500004,
+   "profession": "escort",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "escort",
+   "place": "gallente",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190404,
+   "corporationName": "Gallente Escort Corps",
+   "factionID": 500004,
+   "profession": "escort",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "miner",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 98190101,
+   "corporationName": "Caldari Mining Company",
+   "factionID": 500001,
+   "profession": "mining",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "miner",
+   "place": "caldari",
+   "seed": "0:2",
+   "corporationID": 98190101,
+   "corporationName": "Caldari Mining Company",
+   "factionID": 500001,
+   "profession": "mining",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "miner",
+   "place": "caldari",
+   "seed": "17:340",
+   "corporationID": 98190101,
+   "corporationName": "Caldari Mining Company",
+   "factionID": 500001,
+   "profession": "mining",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "miner",
+   "place": "caldari",
+   "seed": "99:1000",
+   "corporationID": 98190101,
+   "corporationName": "Caldari Mining Company",
+   "factionID": 500001,
+   "profession": "mining",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "miner",
+   "place": "caldari",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190101,
+   "corporationName": "Caldari Mining Company",
+   "factionID": 500001,
+   "profession": "mining",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "miner",
+   "place": "minmatar",
+   "seed": "0:1",
+   "corporationID": 98190201,
+   "corporationName": "Minmatar Mining Company",
+   "factionID": 500002,
+   "profession": "mining",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "miner",
+   "place": "minmatar",
+   "seed": "0:2",
+   "corporationID": 98190201,
+   "corporationName": "Minmatar Mining Company",
+   "factionID": 500002,
+   "profession": "mining",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "miner",
+   "place": "minmatar",
+   "seed": "17:340",
+   "corporationID": 98190201,
+   "corporationName": "Minmatar Mining Company",
+   "factionID": 500002,
+   "profession": "mining",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "miner",
+   "place": "minmatar",
+   "seed": "99:1000",
+   "corporationID": 98190201,
+   "corporationName": "Minmatar Mining Company",
+   "factionID": 500002,
+   "profession": "mining",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "miner",
+   "place": "minmatar",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190201,
+   "corporationName": "Minmatar Mining Company",
+   "factionID": 500002,
+   "profession": "mining",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "miner",
+   "place": "amarr",
+   "seed": "0:1",
+   "corporationID": 98190301,
+   "corporationName": "Amarr Mining Company",
+   "factionID": 500003,
+   "profession": "mining",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "miner",
+   "place": "amarr",
+   "seed": "0:2",
+   "corporationID": 98190301,
+   "corporationName": "Amarr Mining Company",
+   "factionID": 500003,
+   "profession": "mining",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "miner",
+   "place": "amarr",
+   "seed": "17:340",
+   "corporationID": 98190301,
+   "corporationName": "Amarr Mining Company",
+   "factionID": 500003,
+   "profession": "mining",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "miner",
+   "place": "amarr",
+   "seed": "99:1000",
+   "corporationID": 98190301,
+   "corporationName": "Amarr Mining Company",
+   "factionID": 500003,
+   "profession": "mining",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "miner",
+   "place": "amarr",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190301,
+   "corporationName": "Amarr Mining Company",
+   "factionID": 500003,
+   "profession": "mining",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "miner",
+   "place": "gallente",
+   "seed": "0:1",
+   "corporationID": 98190401,
+   "corporationName": "Gallente Mining Company",
+   "factionID": 500004,
+   "profession": "mining",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "miner",
+   "place": "gallente",
+   "seed": "0:2",
+   "corporationID": 98190401,
+   "corporationName": "Gallente Mining Company",
+   "factionID": 500004,
+   "profession": "mining",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "miner",
+   "place": "gallente",
+   "seed": "17:340",
+   "corporationID": 98190401,
+   "corporationName": "Gallente Mining Company",
+   "factionID": 500004,
+   "profession": "mining",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "miner",
+   "place": "gallente",
+   "seed": "99:1000",
+   "corporationID": 98190401,
+   "corporationName": "Gallente Mining Company",
+   "factionID": 500004,
+   "profession": "mining",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "miner",
+   "place": "gallente",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 98190401,
+   "corporationName": "Gallente Mining Company",
+   "factionID": 500004,
+   "profession": "mining",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "pirate",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate",
+   "place": "caldari",
+   "seed": "0:2",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate",
+   "place": "caldari",
+   "seed": "17:340",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate",
+   "place": "caldari",
+   "seed": "99:1000",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate",
+   "place": "caldari",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate",
+   "place": "minmatar",
+   "seed": "0:1",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "pirate",
+   "place": "minmatar",
+   "seed": "0:2",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "pirate",
+   "place": "minmatar",
+   "seed": "17:340",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "pirate",
+   "place": "minmatar",
+   "seed": "99:1000",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "pirate",
+   "place": "minmatar",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000056
+  },
+  {
+   "family": "pirate",
+   "place": "amarr",
+   "seed": "0:1",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "pirate",
+   "place": "amarr",
+   "seed": "0:2",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "pirate",
+   "place": "amarr",
+   "seed": "17:340",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "pirate",
+   "place": "amarr",
+   "seed": "99:1000",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "pirate",
+   "place": "amarr",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000063
+  },
+  {
+   "family": "pirate",
+   "place": "gallente",
+   "seed": "0:1",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "pirate",
+   "place": "gallente",
+   "seed": "0:2",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "pirate",
+   "place": "gallente",
+   "seed": "17:340",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "pirate",
+   "place": "gallente",
+   "seed": "99:1000",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "pirate",
+   "place": "gallente",
+   "seed": "1787000000000:living_flight_0007",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000101
+  },
+  {
+   "family": "pirate:guristas",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 1000127,
+   "corporationName": "Guristas",
+   "factionID": 500010,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate:angels",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 1000138,
+   "corporationName": "Dominations",
+   "factionID": 500011,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate:blood",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 1000134,
+   "corporationName": "Blood Raiders",
+   "factionID": 500012,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate:sanshas",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 1000162,
+   "corporationName": "True Power",
+   "factionID": 500019,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  },
+  {
+   "family": "pirate:serpentis",
+   "place": "caldari",
+   "seed": "0:1",
+   "corporationID": 1000135,
+   "corporationName": "Serpentis Corporation",
+   "factionID": 500020,
+   "profession": "pirate",
+   "stationCorporationID": 1000014
+  }
+ ]
+}

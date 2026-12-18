@@ -1,0 +1,178 @@
+Widget @0,0 800x560 align=TOPLEFT
+  Container @0,0 800x58 align=TOTOP
+    Container @0,57 800x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 744x57 align=TOALL
+      Widget @56,10 744x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 744x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 9 members \u00b7 0 \u00b7 +34.46M 24h"
+  Container @0,58 44x502 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 44x408 align=TOTOP
+      Container @0,64 44x10 align=TOTOP
+      Widget @0,74 44x30 align=TOTOP bg=#000000
+        Sprite @14,81 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,79 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,105 44x30 align=TOTOP bg=#000000
+        Sprite @14,112 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,110 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,136 44x30 align=TOTOP bg=#000000
+        Sprite @14,143 16x16 align=CENTER color=#5e6b7a
+      Widget @0,167 44x30 align=TOTOP bg=#000000
+        Sprite @14,174 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,172 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,198 44x30 align=TOTOP bg=#000000
+        Sprite @14,205 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,203 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,229 44x30 align=TOTOP bg=#000000
+        Sprite @14,236 16x16 align=CENTER color=#5e6b7a
+      Container @0,260 44x10 align=TOTOP
+      Widget @0,270 44x30 align=TOTOP bg=#000000
+        Sprite @14,277 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,275 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,301 44x30 align=TOTOP bg=#000000
+        Sprite @14,308 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,306 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,332 44x30 align=TOTOP bg=#000000
+        Sprite @14,339 16x16 align=CENTER color=#5e6b7a
+      Container @0,363 44x10 align=TOTOP
+      Widget @0,373 44x30 align=TOTOP bg=#000000
+        Sprite @14,380 16x16 align=CENTER color=#5e6b7a
+      Widget @0,404 44x30 align=TOTOP bg=#000000
+        Sprite @14,411 16x16 align=CENTER color=#5e6b7a
+      Widget @0,435 44x30 align=TOTOP bg=#59c7ff
+        Container @0,435 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @14,442 16x16 align=CENTER color=#59c7ff
+    Container @0,530 44x30 align=TOBOTTOM
+      Sprite @19,542 44x6 align=TOPLEFT color=#5e6b7a
+    Widget @0,500 44x30 align=TOBOTTOM
+      Widget @19,507 6x16 align=CENTER color=#8fa0b1 text="\u2192"
+    Widget @0,469 44x30 align=TOBOTTOM bg=#000000
+      Sprite @14,476 16x16 align=CENTER color=#5e6b7a
+  Container @44,58 1x502 align=TOLEFT bg=#ffffff
+  Container @45,58 755x502 align=TOALL
+    ScrollContainer @61,72 723x484 align=TOALL
+      ContainerAutoSize @61,72 723x442 align=TOTOP
+        ContainerAutoSize @61,72 723x208 align=TOTOP bg=#121a23
+          Frame @61,72 723x208 align=TOALL color=#ffffff
+          ContainerAutoSize @61,72 723x208 align=TOTOP
+            ContainerAutoSize @75,84 695x34 align=TOTOP
+              Container @684,84 86x34 align=TORIGHT
+                Container @728,92 34x18 align=CENTERRIGHT bg=#80e0a6
+                  Widget @735,93 12x16 align=CENTERLEFT color=#7fe0a6 text="On"
+              Widget @75,84 695x16 align=TOTOP text="Ore buyback"
+              Widget @75,102 695x16 align=TOTOP color=#5d6b7b text="The corp buys members' ore into its home hangar."
+            ContainerAutoSize @75,128 695x16 align=TOTOP bg=#59c7ff
+              Frame @75,128 695x16 align=TOALL color=#59c7ff
+              Widget @75,128 695x16 align=TOTOP color=#8fa0b1 text="All idle-mined ore sells to the corp at this price."
+            Container @75,150 695x42 align=TOTOP
+              Container @75,150 695x1 align=TOTOP bg=#ffffff
+              Container @75,151 158x41 align=TOLEFT
+                Widget @75,156 158x16 align=TOTOP text="Price"
+                Widget @75,172 158x16 align=TOTOP color=#5d6b7b text="of the ore's regional value"
+              Container @241,157 529x30 align=TOALL
+                Container @676,157 94x30 align=TORIGHT
+                  Widget @742,163 28x24 align=TORIGHT color=#5d6b7b text="%"
+                  SingleLineEditInteger @676,172 60x0 align=CENTERLEFT
+                Slider @241,163 423x24 align=TOALL
+            Container @75,192 695x38 align=TOTOP
+              Container @75,192 695x1 align=TOTOP bg=#ffffff
+              Container @75,193 158x37 align=TOLEFT
+                Widget @75,198 158x16 align=TOTOP text="Paid from"
+                Widget @75,214 158x16 align=TOTOP color=#5d6b7b text="wallet division"
+              Container @241,199 529x26 align=TOALL
+                Widget @241,204 132x16 align=CENTERLEFT text="Division 1 \u00b7 3.48B ISK"
+            Container @75,230 695x38 align=TOTOP
+              Container @75,230 695x1 align=TOTOP bg=#ffffff
+              Container @75,231 158x37 align=TOLEFT
+                Widget @75,242 158x16 align=TOTOP text="This week"
+              Container @241,237 529x26 align=TOALL
+                Widget @241,242 390x16 align=CENTERLEFT color=#5d6b7b text="3 windows \u00b7 164,650 units \u00b7 paid 34.46M ISK for 38.00M ISK of ore"
+        Container @61,292 723x24 align=TOTOP
+          Button @61,292 723x24 align=TOLEFT
+        Container @61,316 723x12 align=TOTOP
+        ContainerAutoSize @61,328 723x174 align=TOTOP bg=#121a23
+          Frame @61,328 723x174 align=TOALL color=#ffffff
+          ContainerAutoSize @61,328 723x174 align=TOTOP
+            Container @75,340 695x22 align=TOTOP
+              Widget @530,340 240x22 align=TORIGHT color=#8fa0b1 text="this week: 1 paid \u00b7 0 denied \u00b7 0 overdue"
+              Widget @75,344 60x18 align=TOLEFT color=#8fa0b1 text="SRP CLAIMS"
+            Container @75,370 695x42 align=TOTOP
+              Container @75,411 695x1 align=TOBOTTOM bg=#ffffff
+              Container @744,370 26x41 align=TORIGHT
+                Container @744,378 26x24 align=CENTERRIGHT
+                  Button @744,378 26x24 align=TORIGHT
+                  Button @712,378 26x24 align=TORIGHT
+              Widget @75,374 695x16 align=TOTOP color=#8fa0b1 text="None  None lost"
+              Widget @75,390 695x16 align=TOTOP color=#8fa0b1 text="500k ISK of 0  waiting 0m"
+            Widget @75,426 695x16 align=TOTOP color=#8fa0b1 text="RECENT"
+            Widget @75,448 695x16 align=TOTOP color=#8fa0b1 text="None  Venture lost  500k ISK of 0  paid  0m ago"
+            Widget @75,474 695x16 align=TOTOP color=#5d6b7b text="Paying SRP claims and buying ore above market raise recruitment reputation."
+      ContainerAutoSize @61,514 723x304 align=TOTOP
+        ContainerAutoSize @61,514 723x256 align=TOTOP bg=#121a23
+          Frame @61,514 723x256 align=TOALL color=#ffffff
+          ContainerAutoSize @61,514 723x256 align=TOTOP
+            ContainerAutoSize @75,526 695x34 align=TOTOP
+              Container @684,526 86x34 align=TORIGHT
+                Widget @736,534 34x18 align=CENTERRIGHT bg=#80e0a6
+                  Container @754,536 34x14 align=TOPLEFT bg=#05140a
+                Container @686,534 34x18 align=CENTERRIGHT bg=#80e0a6
+                  Widget @693,535 12x16 align=CENTERLEFT color=#7fe0a6 text="On"
+              Widget @75,526 695x16 align=TOTOP text="Ship replacement (SRP)"
+              Widget @75,544 695x16 align=TOTOP color=#5d6b7b text="SRP pays members for hull losses. They hold less cash and fly bigger hulls sooner."
+            Container @75,560 695x8 align=TOTOP
+            Container @75,568 695x38 align=TOTOP
+              Container @75,568 695x1 align=TOTOP bg=#ffffff
+              Container @75,569 158x37 align=TOLEFT
+                Widget @75,580 158x16 align=TOTOP text="Pays"
+              Container @241,575 529x26 align=TOALL
+                Container @241,575 228x26 align=TOLEFT bg=#0b1117
+                  Frame @241,575 228x26 align=TOALL color=#ffffff
+                  Container @241,575 110x26 align=TOLEFT bg=#59c7ff
+                    Frame @243,577 108x22 align=TOALL color=#59c7ff
+                    Widget @252,580 90x16 align=CENTER color=#59c7ff text="% of hull value"
+                  Widget @351,575 110x26 align=TOLEFT bg=#000000
+                    Widget @362,580 90x16 align=CENTER color=#8fa0b1 text="Fixed per class"
+            Container @75,606 695x38 align=TOTOP
+              Container @75,606 695x1 align=TOTOP bg=#ffffff
+              Container @75,607 158x37 align=TOLEFT
+                Widget @75,618 158x16 align=TOTOP text="Share of value"
+              Container @241,613 529x26 align=TOALL
+                Container @241,613 170x26 align=TOLEFT bg=#0b1117
+                  Frame @241,613 170x26 align=TOALL color=#ffffff
+                  Widget @241,613 38x26 align=TOLEFT bg=#000000
+                    Widget @252,618 18x16 align=CENTER color=#8fa0b1 text="50%"
+                  Widget @279,613 38x26 align=TOLEFT bg=#000000
+                    Widget @290,618 18x16 align=CENTER color=#8fa0b1 text="75%"
+                  Widget @317,613 38x26 align=TOLEFT bg=#000000
+                    Widget @328,618 18x16 align=CENTER color=#8fa0b1 text="90%"
+                  Container @355,613 44x26 align=TOLEFT bg=#59c7ff
+                    Frame @357,615 42x22 align=TOALL color=#59c7ff
+                    Widget @366,618 24x16 align=CENTER color=#59c7ff text="100%"
+            Container @75,644 695x38 align=TOTOP
+              Container @75,644 695x1 align=TOTOP bg=#ffffff
+              Container @75,645 158x37 align=TOLEFT
+                Widget @75,650 158x16 align=TOTOP text="Cover idle losses"
+                Widget @75,666 158x16 align=TOTOP color=#5d6b7b text="op losses are always covered"
+              Container @241,651 529x26 align=TOALL
+                Widget @241,655 34x18 align=CENTERLEFT bg=#26313d
+                  Container @243,657 34x14 align=TOPLEFT bg=#8c99a8
+            Container @75,682 695x38 align=TOTOP
+              Container @75,682 695x1 align=TOTOP bg=#ffffff
+              Container @75,683 158x37 align=TOLEFT
+                Widget @75,688 158x16 align=TOTOP text="Auto-approve up to"
+                Widget @75,704 158x16 align=TOTOP color=#5d6b7b text="bigger claims wait for you"
+              Container @241,689 529x26 align=TOALL
+                Container @241,689 164x26 align=TOLEFT
+                  Widget @377,695 28x20 align=TORIGHT color=#5d6b7b text="ISK"
+                  SingleLineEditInteger @241,702 130x0 align=CENTERLEFT
+            Container @75,720 695x38 align=TOTOP
+              Container @75,720 695x1 align=TOTOP bg=#ffffff
+              Container @75,721 158x37 align=TOLEFT
+                Widget @75,726 158x16 align=TOTOP text="Paid from"
+                Widget @75,742 158x16 align=TOTOP color=#5d6b7b text="wallet division"
+              Container @241,727 529x26 align=TOALL
+                Widget @241,732 144x16 align=CENTERLEFT text="Division 2 \u00b7 100.00M ISK"
+        Container @61,782 723x24 align=TOTOP
+          Button @61,782 723x24 align=TOLEFT
+        Container @61,806 723x12 align=TOTOP

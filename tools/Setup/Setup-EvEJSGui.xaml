@@ -1,0 +1,171 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="EVE.js Setup" Width="980" Height="710" MinWidth="860" MinHeight="650"
+        WindowStartupLocation="CenterScreen" Background="#101823"
+        FontFamily="Segoe UI" FontSize="14" Foreground="#ECF2F8">
+  <Window.Resources>
+    <Style TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Muted" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="Foreground" Value="#A8B8C8"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,14,0,5"/>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#273A4D"/>
+      <Setter Property="Foreground" Value="#F3F7FA"/>
+      <Setter Property="BorderBrush" Value="#3E566E"/>
+      <Setter Property="Padding" Value="13,7"/>
+      <Setter Property="MinHeight" Value="35"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" CornerRadius="5" BorderThickness="1"
+                    BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Surface" Property="Opacity" Value="0.82"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Surface" Property="BorderBrush" Value="White"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Surface" Property="Opacity" Value="0.40"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#81DBD0"/>
+      <Setter Property="BorderBrush" Value="#81DBD0"/>
+      <Setter Property="Foreground" Value="#10282D"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Padding" Value="7,5"/>
+      <Setter Property="MinHeight" Value="32"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="26,20,26,20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <StackPanel Margin="0,0,0,17">
+      <TextBlock Text="EVE.js Setup" FontSize="30" FontWeight="SemiBold"/>
+      <TextBlock x:Name="BuildText" Style="{StaticResource Muted}" Margin="0,3,0,0"/>
+    </StackPanel>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="304"/>
+        <ColumnDefinition Width="14"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border Background="#182534" BorderBrush="#2B4053" BorderThickness="1" CornerRadius="9" Padding="17">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="Options">
+            <TextBlock Text="Installation" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="Backend" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="Backend" SelectedIndex="0" AutomationProperties.Name="Backend">
+              <ComboBoxItem Tag="docker">Docker (recommended)</ComboBoxItem>
+              <ComboBoxItem Tag="native">Native Windows</ComboBoxItem>
+            </ComboBox>
+            <TextBlock Text="Use this installation for" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="Purpose" SelectedIndex="0" AutomationProperties.Name="Installation purpose">
+              <ComboBoxItem Tag="play">Play on this PC</ComboBoxItem>
+              <ComboBoxItem Tag="backend">Backend only (localhost)</ComboBoxItem>
+            </ComboBox>
+            <StackPanel x:Name="ClientOptions">
+              <TextBlock Text="Separate copy of the full EVE shared cache" Style="{StaticResource Label}"/>
+              <DockPanel>
+                <Button x:Name="Browse" Content="Browse..." DockPanel.Dock="Right" Margin="6,0,0,0"/>
+                <TextBox x:Name="ClientPath" Padding="5" VerticalContentAlignment="Center"
+                         Background="#101823" Foreground="#ECF2F8" BorderBrush="#476379"
+                         AutomationProperties.Name="Copied EVE shared cache folder"/>
+              </DockPanel>
+              <CheckBox x:Name="Firewall" Content="Add recommended firewall rules" Foreground="#ECF2F8" Margin="0,10,0,0"/>
+            </StackPanel>
+            <TextBlock Text="Market" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="DockerMarket" SelectedIndex="0" AutomationProperties.Name="Docker market seed">
+              <ComboBoxItem Tag="v1">v1 Synthetic starter</ComboBoxItem>
+              <ComboBoxItem Tag="v2">v2 Tranquility snapshot</ComboBoxItem>
+              <ComboBoxItem Tag="v3">v3 Cost-priced Jita</ComboBoxItem>
+              <ComboBoxItem Tag="v4">v4 Iron Man</ComboBoxItem>
+            </ComboBox>
+            <ComboBox x:Name="NativeMarket" SelectedIndex="0" Visibility="Collapsed" AutomationProperties.Name="Native market seed">
+              <ComboBoxItem Tag="none">No standalone market</ComboBoxItem>
+              <ComboBoxItem Tag="v1">v1 Synthetic starter</ComboBoxItem>
+              <ComboBoxItem Tag="v2">v2 Tranquility snapshot</ComboBoxItem>
+              <ComboBoxItem Tag="v3">v3 Cost-priced Jita</ComboBoxItem>
+              <ComboBoxItem Tag="v4">v4 Iron Man</ComboBoxItem>
+            </ComboBox>
+            <TextBlock x:Name="MarketHelp" Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+      <Border Grid.Column="2" Background="#182534" BorderBrush="#2B4053" BorderThickness="1" CornerRadius="9" Padding="17">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="2*"/>
+            <RowDefinition Height="3*"/>
+          </Grid.RowDefinitions>
+          <TextBlock x:Name="StageTitle" Text="Check this PC" FontSize="21" FontWeight="SemiBold"/>
+          <TextBlock x:Name="StageDetail" Grid.Row="1" Style="{StaticResource Muted}" Margin="0,5,0,10"/>
+          <ProgressBar x:Name="Activity" Grid.Row="2" Height="4" Margin="0,2,0,9"
+                       Foreground="#81DBD0" Visibility="Collapsed"/>
+          <ListBox x:Name="Results" Grid.Row="3" Background="Transparent" BorderThickness="0"
+                   Foreground="#ECF2F8" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   HorizontalContentAlignment="Stretch" AutomationProperties.Name="Setup checks and steps">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,4,0,5">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="73"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding State}" Foreground="{Binding Tone}" FontSize="12" FontWeight="SemiBold"/>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Detail}" Foreground="#B5C5D2" FontSize="12"/>
+                    <Button Content="{Binding ActionLabel}" Tag="{Binding Action}"
+                            Visibility="{Binding ActionVisibility}" HorizontalAlignment="Left"
+                            Margin="0,5,0,2" MinHeight="29" Padding="9,4"/>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBox x:Name="Output" Grid.Row="4" Margin="0,10,0,0" Padding="8" IsReadOnly="True"
+                   FontFamily="Consolas" FontSize="12" Background="#101823" Foreground="#DBE6EE"
+                   BorderBrush="#2B4053" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                   TextWrapping="Wrap" AutomationProperties.Name="Setup output"/>
+        </Grid>
+      </Border>
+    </Grid>
+    <DockPanel Grid.Row="2" LastChildFill="False" Margin="0,15,0,0">
+      <WrapPanel DockPanel.Dock="Left">
+        <Button x:Name="Check" Content="_Check this PC" Style="{StaticResource Primary}"/>
+        <Button x:Name="Install" Content="_Install" IsEnabled="False" Style="{StaticResource Primary}"/>
+        <Button x:Name="Update" Content="_Update from ZIP"/>
+        <Button x:Name="Stop" Content="Stop after this step" Visibility="Collapsed"/>
+        <Button x:Name="StartMarket" Content="Start market" Visibility="Collapsed"/>
+        <Button x:Name="StartServer" Content="Start server" Visibility="Collapsed"/>
+        <Button x:Name="Play" Content="Play" Visibility="Collapsed" Style="{StaticResource Primary}"/>
+      </WrapPanel>
+      <WrapPanel DockPanel.Dock="Right">
+        <Button x:Name="OpenLog" Content="Open log" IsEnabled="False"/>
+        <Button x:Name="Close" Content="Close" Margin="0"/>
+      </WrapPanel>
+    </DockPanel>
+  </Grid>
+</Window>

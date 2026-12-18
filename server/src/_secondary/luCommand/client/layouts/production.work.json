@@ -1,0 +1,17 @@
+{
+  "page": "production",
+  "tab": "work",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "plans:{tab}",
+      "blocks": [
+        {"type": "hint", "when": "plans.notice", "value": "{plans.notice}", "padTop": 0, "padBottom": 12},
+        {"type": "hint", "when": "missing(plans, 'work')", "value": "Couriers and R&D are not running on this server.", "padTop": 0, "padBottom": 0},
+        {"type": "production_couriers", "when": "present(plans, 'work')"},
+        {"type": "production_research", "when": "present(plans, 'work')"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+Widget @0,0 800x560 align=TOPLEFT
+  Container @0,0 800x58 align=TOTOP
+    Container @0,57 800x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 744x57 align=TOALL
+      Widget @56,10 744x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 744x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 9 members \u00b7 0 \u00b7 +34.46M 24h"
+  Container @0,58 44x502 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 44x408 align=TOTOP
+      Container @0,64 44x10 align=TOTOP
+      Widget @0,74 44x30 align=TOTOP bg=#000000
+        Sprite @14,81 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,79 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,105 44x30 align=TOTOP bg=#59c7ff
+        Container @0,105 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @14,112 16x16 align=CENTER color=#59c7ff
+        Sprite @28,110 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,136 44x30 align=TOTOP bg=#000000
+        Sprite @14,143 16x16 align=CENTER color=#5e6b7a
+      Widget @0,167 44x30 align=TOTOP bg=#000000
+        Sprite @14,174 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,172 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,198 44x30 align=TOTOP bg=#000000
+        Sprite @14,205 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,203 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,229 44x30 align=TOTOP bg=#000000
+        Sprite @14,236 16x16 align=CENTER color=#5e6b7a
+      Container @0,260 44x10 align=TOTOP
+      Widget @0,270 44x30 align=TOTOP bg=#000000
+        Sprite @14,277 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,275 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,301 44x30 align=TOTOP bg=#000000
+        Sprite @14,308 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,306 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,332 44x30 align=TOTOP bg=#000000
+        Sprite @14,339 16x16 align=CENTER color=#5e6b7a
+      Container @0,363 44x10 align=TOTOP
+      Widget @0,373 44x30 align=TOTOP bg=#000000
+        Sprite @14,380 16x16 align=CENTER color=#5e6b7a
+      Widget @0,404 44x30 align=TOTOP bg=#000000
+        Sprite @14,411 16x16 align=CENTER color=#5e6b7a
+      Widget @0,435 44x30 align=TOTOP bg=#000000
+        Sprite @14,442 16x16 align=CENTER color=#5e6b7a
+    Container @0,530 44x30 align=TOBOTTOM
+      Sprite @19,542 44x6 align=TOPLEFT color=#5e6b7a
+    Widget @0,500 44x30 align=TOBOTTOM
+      Widget @19,507 6x16 align=CENTER color=#8fa0b1 text="\u2192"
+    Widget @0,469 44x30 align=TOBOTTOM bg=#000000
+      Sprite @14,476 16x16 align=CENTER color=#5e6b7a
+  Container @44,58 1x502 align=TOLEFT bg=#ffffff
+  Container @45,58 755x502 align=TOALL
+    Container @61,72 723x26 align=TOTOP
+      Widget @61,72 104x26 align=TOLEFT
+        Widget @61,77 102x16 align=CENTERLEFT color=#59c7ff text="\u2039 Back to members"
+    Container @61,104 723x452 align=TOALL
+      Container @61,104 723x46 align=TOTOP
+        Container @61,105 44x44 align=TOLEFT bg=#463611
+          Frame @61,105 44x44 align=TOALL color=#e8b238
+          Widget @77,119 12x16 align=CENTER text="M0"
+        Container @117,104 667x46 align=TOALL
+          Widget @117,104 667x16 align=TOTOP text="M0"
+          Container @117,123 667x18 align=TOTOP
+            Container @117,123 46x18 align=TOLEFT
+              Container @117,128 8x8 align=CENTERLEFT bg=#e8b238
+              Widget @131,124 30x16 align=CENTERLEFT text="miner"
+            Container @171,123 118x18 align=TOLEFT bg=#ffb26b
+              Widget @178,124 96x16 align=CENTERLEFT color=#ffb36b text="At cap: pay held"
+            Widget @297,125 487x16 align=TOALL color=#8fa0b1 text="Veteran \u00b7 docked at home"
+      Container @61,160 723x46 align=TOTOP
+        Container @61,160 241x46 align=TOLEFT_PROP bg=#121a23
+          Frame @61,160 241x46 align=TOALL color=#ffffff
+          Widget @71,166 241x16 align=TOTOP color=#8fa0b1 text="WALLET"
+          Widget @71,183 241x16 align=TOTOP text="0"
+        Container @308,160 241x46 align=TOLEFT_PROP bg=#121a23
+          Frame @308,160 241x46 align=TOALL color=#ffb26b
+          Widget @318,166 241x16 align=TOTOP color=#8fa0b1 text="WALLET CAP"
+          Widget @318,183 241x16 align=TOTOP color=#ffb36b text="24.60M"
+        Container @555,160 241x46 align=TOLEFT_PROP bg=#121a23
+          Frame @555,160 241x46 align=TOALL color=#ffb26b
+          Widget @565,166 241x16 align=TOTOP color=#8fa0b1 text="OWES THE CORP"
+          Widget @565,183 241x16 align=TOTOP color=#ffb36b text="8.30M"
+      Container @61,212 723x46 align=TOTOP
+        Container @61,212 241x46 align=TOLEFT_PROP bg=#121a23
+          Frame @61,212 241x46 align=TOALL color=#ffffff
+          Widget @71,218 241x16 align=TOTOP color=#8fa0b1 text="EARNED FOR CORP"
+          Widget @71,235 241x16 align=TOTOP text="21.32M"
+        Container @308,212 241x46 align=TOLEFT_PROP bg=#121a23
+          Frame @308,212 241x46 align=TOALL color=#ff8a80
+          Widget @318,218 241x16 align=TOTOP color=#8fa0b1 text="LOSSES"
+          Widget @318,235 241x16 align=TOTOP color=#ff8a80 text="1"
+      Container @61,268 723x30 align=TOTOP
+        Container @61,297 723x1 align=TOBOTTOM bg=#ffffff
+        Widget @61,268 66x29 align=TOLEFT
+          Widget @73,274 42x16 align=CENTER color=#8fa0b1 text="Summary"
+        Widget @127,268 120x29 align=TOLEFT
+          Widget @139,274 96x16 align=CENTER color=#8fa0b1 text="Fits & ships"
+        Widget @247,268 60x29 align=TOLEFT
+          Widget @259,274 36x16 align=CENTER color=#8fa0b1 text="Skills"
+        Widget @307,268 48x29 align=TOLEFT
+          Widget @319,274 24x16 align=CENTER color=#8fa0b1 text="Work"
+        Widget @355,268 66x29 align=TOLEFT
+          Widget @367,274 42x16 align=CENTER text="History"
+          Container @355,295 66x2 align=TOBOTTOM bg=#59c7ff
+      Container @61,310 723x246 align=TOALL
+        ScrollContainer @61,310 723x246 align=TOALL
+          Container @61,310 723x26 align=TOTOP
+            Container @61,310 252x26 align=TOLEFT bg=#0b1117
+              Frame @61,310 252x26 align=TOALL color=#ffffff
+              Container @61,310 38x26 align=TOLEFT bg=#59c7ff
+                Frame @63,312 36x22 align=TOALL color=#59c7ff
+                Widget @72,315 18x16 align=CENTER color=#59c7ff text="All"
+              Widget @99,310 56x26 align=TOLEFT bg=#000000
+                Widget @110,315 36x16 align=CENTER color=#8fa0b1 text="Career"
+              Widget @155,310 50x26 align=TOLEFT bg=#000000
+                Widget @166,315 30x16 align=CENTER color=#8fa0b1 text="Ships"
+              Widget @205,310 50x26 align=TOLEFT bg=#000000
+                Widget @216,315 30x16 align=CENTER color=#8fa0b1 text="Money"
+              Widget @255,310 44x26 align=TOLEFT bg=#000000
+                Widget @266,315 24x16 align=CENTER color=#8fa0b1 text="Work"
+          Widget @61,350 723x16 align=TOTOP color=#5d6b7b text="Recorded from 06 Nov."
+          ContainerAutoSize @61,374 723x852 align=TOTOP bg=#121a23
+            Frame @61,374 723x852 align=TOALL color=#ffffff
+            ContainerAutoSize @61,374 723x852 align=TOTOP
+              Widget @75,394 695x16 align=TOTOP color=#8fa0b1 text="11 NOV"
+              Container @75,410 695x26 align=TOTOP
+                Container @75,410 695x1 align=TOTOP bg=#ffffff
+                Widget @75,416 30x16 align=CENTERLEFT color=#8fa0b1 text="14:26"
+                Widget @674,416 96x16 align=CENTERRIGHT text="0 mining windows"
+              Container @75,436 695x26 align=TOTOP
+                Container @75,436 695x1 align=TOTOP bg=#ffffff
+                Widget @75,442 30x16 align=CENTERLEFT color=#8fa0b1 text="13:26"
+                Widget @626,442 144x16 align=CENTERRIGHT color=#8fa0b1 text="1 mining windows  1k ISK"
+              Container @75,462 695x26 align=TOTOP
+                Container @75,462 695x1 align=TOTOP bg=#ffffff
+                Widget @75,468 30x16 align=CENTERLEFT color=#8fa0b1 text="12:26"
+                Widget @626,468 144x16 align=CENTERRIGHT color=#8fa0b1 text="2 mining windows  2k ISK"
+              Container @75,488 695x26 align=TOTOP
+                Container @75,488 695x1 align=TOTOP bg=#ffffff
+                Widget @75,494 30x16 align=CENTERLEFT color=#8fa0b1 text="11:26"
+                Widget @626,494 144x16 align=CENTERRIGHT color=#8fa0b1 text="3 mining windows  3k ISK"
+              Container @75,514 695x26 align=TOTOP
+                Container @75,514 695x1 align=TOTOP bg=#ffffff
+                Widget @75,520 30x16 align=CENTERLEFT color=#8fa0b1 text="10:26"
+                Widget @626,520 144x16 align=CENTERRIGHT color=#8fa0b1 text="4 mining windows  4k ISK"
+              Container @75,540 695x26 align=TOTOP
+                Container @75,540 695x1 align=TOTOP bg=#ffffff
+                Widget @75,546 30x16 align=CENTERLEFT color=#8fa0b1 text="09:26"
+                Widget @626,546 144x16 align=CENTERRIGHT color=#8fa0b1 text="5 mining windows  5k ISK"
+              Container @75,566 695x26 align=TOTOP
+                Container @75,566 695x1 align=TOTOP bg=#ffffff
+                Widget @75,572 30x16 align=CENTERLEFT color=#8fa0b1 text="08:26"
+                Widget @626,572 144x16 align=CENTERRIGHT color=#8fa0b1 text="6 mining windows  6k ISK"
+              Container @75,592 695x26 align=TOTOP
+                Container @75,592 695x1 align=TOTOP bg=#ffffff
+                Widget @75,598 30x16 align=CENTERLEFT color=#8fa0b1 text="07:26"
+                Widget @626,598 144x16 align=CENTERRIGHT color=#8fa0b1 text="7 mining windows  7k ISK"
+              Container @75,618 695x26 align=TOTOP
+                Container @75,618 695x1 align=TOTOP bg=#ffffff
+                Widget @75,624 30x16 align=CENTERLEFT color=#8fa0b1 text="06:26"
+                Widget @626,624 144x16 align=CENTERRIGHT color=#8fa0b1 text="8 mining windows  8k ISK"
+              Container @75,644 695x26 align=TOTOP
+                Container @75,644 695x1 align=TOTOP bg=#ffffff
+                Widget @75,650 30x16 align=CENTERLEFT color=#8fa0b1 text="05:26"
+                Widget @626,650 144x16 align=CENTERRIGHT color=#8fa0b1 text="9 mining windows  9k ISK"
+              Container @75,670 695x26 align=TOTOP
+                Container @75,670 695x1 align=TOTOP bg=#ffffff
+                Widget @75,676 30x16 align=CENTERLEFT color=#8fa0b1 text="04:26"
+                Widget @614,676 156x16 align=CENTERRIGHT color=#8fa0b1 text="10 mining windows  10k ISK"
+              Container @75,696 695x26 align=TOTOP
+                Container @75,696 695x1 align=TOTOP bg=#ffffff
+                Widget @75,702 30x16 align=CENTERLEFT color=#8fa0b1 text="03:26"
+                Widget @614,702 156x16 align=CENTERRIGHT color=#8fa0b1 text="11 mining windows  11k ISK"
+              Container @75,722 695x26 align=TOTOP
+                Container @75,722 695x1 align=TOTOP bg=#ffffff
+                Widget @75,728 30x16 align=CENTERLEFT color=#8fa0b1 text="02:26"
+                Widget @614,728 156x16 align=CENTERRIGHT color=#8fa0b1 text="12 mining windows  12k ISK"
+              Container @75,748 695x26 align=TOTOP
+                Container @75,748 695x1 align=TOTOP bg=#ffffff
+                Widget @75,754 30x16 align=CENTERLEFT color=#8fa0b1 text="01:26"
+                Widget @614,754 156x16 align=CENTERRIGHT color=#8fa0b1 text="13 mining windows  13k ISK"
+              Container @75,774 695x26 align=TOTOP
+                Container @75,774 695x1 align=TOTOP bg=#ffffff
+                Widget @75,780 30x16 align=CENTERLEFT color=#8fa0b1 text="00:26"
+                Widget @614,780 156x16 align=CENTERRIGHT color=#8fa0b1 text="14 mining windows  14k ISK"
+              Widget @75,808 695x16 align=TOTOP color=#8fa0b1 text="10 NOV"
+              Container @75,824 695x26 align=TOTOP
+                Container @75,824 695x1 align=TOTOP bg=#ffffff
+                Widget @75,830 30x16 align=CENTERLEFT color=#8fa0b1 text="23:26"
+                Widget @614,830 156x16 align=CENTERRIGHT color=#8fa0b1 text="15 mining windows  15k ISK"
+              Container @75,850 695x26 align=TOTOP
+                Container @75,850 695x1 align=TOTOP bg=#ffffff
+                Widget @75,856 30x16 align=CENTERLEFT color=#8fa0b1 text="22:26"
+                Widget @614,856 156x16 align=CENTERRIGHT color=#8fa0b1 text="16 mining windows  16k ISK"
+              Container @75,876 695x26 align=TOTOP
+                Container @75,876 695x1 align=TOTOP bg=#ffffff
+                Widget @75,882 30x16 align=CENTERLEFT color=#8fa0b1 text="21:26"
+                Widget @614,882 156x16 align=CENTERRIGHT color=#8fa0b1 text="17 mining windows  17k ISK"
+              Container @75,902 695x26 align=TOTOP
+                Container @75,902 695x1 align=TOTOP bg=#ffffff
+                Widget @75,908 30x16 align=CENTERLEFT color=#8fa0b1 text="20:26"
+                Widget @614,908 156x16 align=CENTERRIGHT color=#8fa0b1 text="18 mining windows  18k ISK"
+              Container @75,928 695x26 align=TOTOP
+                Container @75,928 695x1 align=TOTOP bg=#ffffff
+                Widget @75,934 30x16 align=CENTERLEFT color=#8fa0b1 text="19:26"
+                Widget @614,934 156x16 align=CENTERRIGHT color=#8fa0b1 text="19 mining windows  19k ISK"
+              Container @75,954 695x26 align=TOTOP
+                Container @75,954 695x1 align=TOTOP bg=#ffffff
+                Widget @75,960 30x16 align=CENTERLEFT color=#8fa0b1 text="18:26"
+                Widget @614,960 156x16 align=CENTERRIGHT color=#8fa0b1 text="20 mining windows  20k ISK"
+              Container @75,980 695x26 align=TOTOP
+                Container @75,980 695x1 align=TOTOP bg=#ffffff
+                Widget @75,986 30x16 align=CENTERLEFT color=#8fa0b1 text="17:26"
+                Widget @614,986 156x16 align=CENTERRIGHT color=#8fa0b1 text="21 mining windows  21k ISK"
+              Container @75,1006 695x26 align=TOTOP
+                Container @75,1006 695x1 align=TOTOP bg=#ffffff
+                Widget @75,1012 30x16 align=CENTERLEFT color=#8fa0b1 text="16:26"
+                Widget @614,1012 156x16 align=CENTERRIGHT color=#8fa0b1 text="22 mining windows  22k ISK"
+              Container @75,1032 695x26 align=TOTOP
+                Container @75,1032 695x1 align=TOTOP bg=#ffffff
+                Widget @75,1038 30x16 align=CENTERLEFT color=#8fa0b1 text="15:26"
+                Widget @614,1038 156x16 align=CENTERRIGHT color=#8fa0b1 text="23 mining windows  23k ISK"
+              Container @75,1058 695x26 align=TOTOP
+                Container @75,1058 695x1 align=TOTOP bg=#ffffff
+                Widget @75,1064 30x16 align=CENTERLEFT color=#8fa0b1 text="14:26"
+                Widget @614,1064 156x16 align=CENTERRIGHT color=#8fa0b1 text="24 mining windows  24k ISK"
+              Container @75,1084 695x26 align=TOTOP
+                Container @75,1084 695x1 align=TOTOP bg=#ffffff
+                Widget @75,1090 30x16 align=CENTERLEFT color=#8fa0b1 text="13:26"
+                Widget @614,1090 156x16 align=CENTERRIGHT color=#8fa0b1 text="25 mining windows  25k ISK"
+              Container @75,1110 695x26 align=TOTOP
+                Container @75,1110 695x1 align=TOTOP bg=#ffffff
+                Widget @75,1116 30x16 align=CENTERLEFT color=#8fa0b1 text="12:26"
+                Widget @614,1116 156x16 align=CENTERRIGHT color=#8fa0b1 text="26 mining windows  26k ISK"
+              Container @75,1136 695x26 align=TOTOP
+                Container @75,1136 695x1 align=TOTOP bg=#ffffff
+                Widget @75,1142 30x16 align=CENTERLEFT color=#8fa0b1 text="11:26"
+                Widget @614,1142 156x16 align=CENTERRIGHT color=#8fa0b1 text="27 mining windows  27k ISK"
+              Container @75,1162 695x26 align=TOTOP
+                Container @75,1162 695x1 align=TOTOP bg=#ffffff
+                Widget @75,1168 30x16 align=CENTERLEFT color=#8fa0b1 text="10:26"
+                Widget @614,1168 156x16 align=CENTERRIGHT color=#8fa0b1 text="28 mining windows  28k ISK"
+              Container @75,1188 695x26 align=TOTOP
+                Container @75,1188 695x1 align=TOTOP bg=#ffffff
+                Widget @75,1194 30x16 align=CENTERLEFT color=#8fa0b1 text="09:26"
+                Widget @614,1194 156x16 align=CENTERRIGHT color=#8fa0b1 text="29 mining windows  29k ISK"
+          Container @61,1238 723x24 align=TOTOP
+            Widget @752,1238 32x24 align=TORIGHT
+              Widget @752,1242 30x16 align=CENTERLEFT color=#59c7ff text="Older"

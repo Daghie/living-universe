@@ -1,0 +1,86 @@
+# Closing keywords, made to work on a repository that does not land work on its default branch.
+#
+# GitHub's own `Fixes #N` handling only fires when a pull request merges into the *default* branch.
+# Ours is `main`, and every PR targets `dev`, so the keyword has always been dead text here: PRs
+# #100, #112 and #120 each carried one, and five issues stayed open behind them until an audit
+# found them. This job does what GitHub would have done if `dev` were the default.
+#
+# It is a backstop, not the process. An item is closed when its implementation is pushed, by the
+# session that did the work, through `lu-item.js close` -- which also moves the card on the board.
+# This job only catches the ones that slipped, so it never reopens or reclassifies anything, and a
+# an already-closed issue is left exactly as it is.
+
+name: close linked issues
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [dev]
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Close issues named by a closing keyword
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const body = pr.body || '';
+            const pattern = /\b(?:close[sd]?|fixe?[sd]?|resolve[sd]?)\s+#(\d+)\b/gi;
+            const numbers = [...new Set([...body.matchAll(pattern)].map((m) => Number(m[1])))];
+
+            if (numbers.length === 0) {
+              core.info(`PR #${pr.number} names no issue to close.`);
+              return;
+            }
+
+            for (const issue_number of numbers) {
+              let issue;
+              try {
+                ({ data: issue } = await github.rest.issues.get({
+                  ...context.repo,
+                  issue_number,
+                }));
+              } catch (error) {
+                core.warning(`#${issue_number}: ${error.message}`);
+                continue;
+              }
+
+              // A pull request is an issue as far as this endpoint is concerned, and "Fixes #112"
+              // pointing at another PR is a rebase artefact rather than an item to close.
+              if (issue.pull_request) {
+                core.info(`#${issue_number} is a pull request, not an item.`);
+                continue;
+              }
+
+              if (issue.state === 'closed') {
+                core.info(`#${issue_number} is already closed.`);
+                continue;
+              }
+
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number,
+                body:
+                  `Closed by PR #${pr.number}, merged into \`${pr.base.ref}\` as ` +
+                  `${pr.merge_commit_sha}. GitHub does not fire closing keywords for merges ` +
+                  `outside the default branch, so this workflow does it.\n\n` +
+                  `If the board still shows this card in progress, its Status field was not ` +
+                  `moved -- the tracker CLI is maintainer-local and cannot run here.`,
+              });
+
+              await github.rest.issues.update({
+                ...context.repo,
+                issue_number,
+                state: 'closed',
+                state_reason: 'completed',
+              });
+
+              core.info(`#${issue_number} closed.`);
+            }

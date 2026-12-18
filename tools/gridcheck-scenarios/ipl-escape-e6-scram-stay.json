@@ -1,0 +1,99 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5,
+    "ranges": true
+  },
+  "description": "E6: a scrambled hauler stays (reason=stay), never warps or jumps, never fires back (no DAMAGE to the player), and files exactly one help call (X9 counts). Setup: teleport Siseide + `/population stage crossing 1 45s` (base-fix2 hook). WHERE IT IS WHEN SHOT: landed beside a celestial (stage ... celestial): >= 20 km from every gate, >= 15 km from every station, the only NPC within 10 km, held 120 s in its own trip (not in warp); the slash reply names the flight id and its distances. SHOOT INSIDE THE HOLD: the flight is held 120 s (>= 90 s) in phase gate_arrival (landed, not at a gate), then plans its next warp; the setup (ARRIVE wait, lock, volley) must finish inside the hold. Head: integration head with base-fix3 + local/stage-celestial-20261031. [stage: faction=empire family=hauler (406498a6)]",
+  "setup": [
+    "undock",
+    {
+      "teleport": "Siseide",
+      "note": "a system with network traffic"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/population stage gate 1 120 celestial faction=empire family=hauler",
+      "note": "one LU hauler parked 120 s beside a planet/belt/moon >= 20 km from every gate, >= 15 km from any station and >= 10 km from other NPCs; the pilot is put 15 km from it. Needs the stage-celestial hook (local/stage-celestial-20261031 on top of base-fix3)"
+    },
+    {
+      "wait": 8,
+      "note": "let the stage hook's pilot move land before the approach (the move cancels an earlier approach)"
+    },
+    {
+      "approach": "npc family=hauler within=16km",
+      "as": "prey",
+      "retry": {
+        "every": 2,
+        "for": 20
+      }
+    },
+    {
+      "waitFor": "RANGE targetID=$prey rangeMeters<=8km",
+      "timeout": 40,
+      "note": "Warp Scrambler II = 9 km: the scram is activated at <= 8 km"
+    },
+    "stop",
+    {
+      "lock": "$prey",
+      "timeout": 30,
+      "retry": {
+        "every": 1,
+        "for": 15
+      }
+    },
+    {
+      "activate": "name~Scrambler",
+      "target": "$prey"
+    },
+    {
+      "activate": "weapons",
+      "target": "$prey",
+      "once": true,
+      "note": "ONE volley: the hit"
+    },
+    {
+      "wait": 20
+    }
+  ],
+  "until": {
+    "timeout": 70,
+    "grace": 5
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=stay",
+      "count": 1,
+      "after": "ACTION action=lock"
+    },
+    {
+      "match": "MODE itemID=$prey to=WARP",
+      "absent": true,
+      "note": "it never warps"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "absent": true,
+      "note": "it never leaves"
+    },
+    {
+      "match": "TARGET self locked",
+      "absent": true,
+      "note": "it never locks or fires back at the pilot"
+    },
+    {
+      "match": "LOG text~reason=helpCall",
+      "count": 1,
+      "note": "exactly one help call",
+      "after": "ACTION action=lock"
+    }
+  ]
+}

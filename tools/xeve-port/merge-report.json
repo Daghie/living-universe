@@ -1,0 +1,11 @@
+[
+ {
+  "rel": "externalservices/market-server/src/state.rs",
+  "status": "CONFLICT",
+  "conflicts": 2,
+  "identical": false,
+  "eol": "LF",
+  "lines": 4544,
+  "module": "livingEconomy"
+ }
+]

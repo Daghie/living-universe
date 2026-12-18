@@ -1,0 +1,662 @@
+{
+  "schema": "evejs.gas-site-encounters.v1",
+  "version": 1,
+  "source": {
+    "kind": "retained_server_authoring",
+    "packID": "evejs.gas-sites",
+    "packVersion": "1.0.0",
+    "payloadSha256": "5c4b87a1e0175f395fc31a718d976b0007f19a0fe0115e0f7250f84a8e0d34c3",
+    "notes": [
+      "Preserves existing server encounter, hazard, loot and objective authoring.",
+      "No claim of exact retail NPC composition or timing. Native layout and resource facts come from the selected client export."
+    ]
+  },
+  "encountersByDungeonID": {
+    "3555": {
+      "encounters": [
+        {
+          "key": "perimeter_sleepers",
+          "label": "Perimeter Sleepers",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 5,
+          "deadspace": false,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "perimeter_sleepers",
+        "label": "Perimeter Sleepers",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 5,
+        "deadspace": false,
+        "trigger": "on_load",
+        "countdownSeconds": null,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    },
+    "3556": {
+      "encounters": [
+        {
+          "key": "perimeter_sleepers",
+          "label": "Perimeter Sleepers",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 3,
+          "deadspace": false,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "perimeter_sleepers",
+        "label": "Perimeter Sleepers",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 3,
+        "deadspace": false,
+        "trigger": "on_load",
+        "countdownSeconds": null,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    },
+    "3557": {
+      "encounters": [
+        {
+          "key": "perimeter_sleepers",
+          "label": "Perimeter Sleepers",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 2,
+          "deadspace": false,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "perimeter_sleepers",
+        "label": "Perimeter Sleepers",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 2,
+        "deadspace": false,
+        "trigger": "on_load",
+        "countdownSeconds": null,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    },
+    "3558": {
+      "encounters": [
+        {
+          "key": "perimeter_sleepers",
+          "label": "Perimeter Sleepers",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 4,
+          "deadspace": false,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "perimeter_sleepers",
+        "label": "Perimeter Sleepers",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 4,
+        "deadspace": false,
+        "trigger": "on_load",
+        "countdownSeconds": null,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    },
+    "3559": {
+      "encounters": [
+        {
+          "key": "perimeter_sleepers",
+          "label": "Perimeter Sleepers",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 3,
+          "deadspace": false,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "perimeter_sleepers",
+        "label": "Perimeter Sleepers",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 3,
+        "deadspace": false,
+        "trigger": "on_load",
+        "countdownSeconds": null,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    },
+    "3560": {
+      "encounters": [
+        {
+          "key": "frontier_initial_sleepers",
+          "label": "Initial Sleepers",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 5,
+          "deadspace": false,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        },
+        {
+          "key": "frontier_second_sleepers",
+          "label": "Second Wave",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 5,
+          "deadspace": false,
+          "trigger": "wave_cleared",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 2,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "frontier_initial_sleepers",
+        "label": "Initial Sleepers",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 5,
+        "deadspace": false,
+        "trigger": "on_load",
+        "countdownSeconds": null,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    },
+    "3561": {
+      "encounters": [
+        {
+          "key": "frontier_initial_sleepers",
+          "label": "Initial Sleepers",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 5,
+          "deadspace": false,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        },
+        {
+          "key": "frontier_second_sleepers",
+          "label": "Second Wave",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 5,
+          "deadspace": false,
+          "trigger": "wave_cleared",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 2,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "frontier_initial_sleepers",
+        "label": "Initial Sleepers",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 5,
+        "deadspace": false,
+        "trigger": "on_load",
+        "countdownSeconds": null,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    },
+    "3562": {
+      "encounters": [
+        {
+          "key": "instrumental_core_sleepers",
+          "label": "Sleeper Guardians",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 4,
+          "deadspace": false,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "instrumental_core_sleepers",
+        "label": "Sleeper Guardians",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 4,
+        "deadspace": false,
+        "trigger": "on_load",
+        "countdownSeconds": null,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    },
+    "3563": {
+      "encounters": [
+        {
+          "key": "vital_core_delayed_sleepers",
+          "label": "Delayed Sleeper Response",
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 8,
+          "deadspace": false,
+          "trigger": "visible_countdown",
+          "countdownSeconds": 900,
+          "lootProfile": "sleeper_blue_loot",
+          "lootTags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        }
+      ],
+      "encounter": {
+        "key": "vital_core_delayed_sleepers",
+        "label": "Delayed Sleeper Response",
+        "supported": true,
+        "spawnQuery": "npc_deadspace_hostiles",
+        "amount": 8,
+        "deadspace": false,
+        "trigger": "visible_countdown",
+        "countdownSeconds": 900,
+        "lootProfile": "sleeper_blue_loot",
+        "lootTags": [
+          "blue_loot",
+          "salvage"
+        ],
+        "notes": [],
+        "waveIndex": 1,
+        "roomKey": null
+      },
+      "hazards": [
+        {
+          "kind": "reservoir_sleeper_response_timer",
+          "label": "Vital Core Sleeper Response Timer",
+          "visibleCountdownSeconds": 900
+        }
+      ],
+      "lootProfiles": [
+        {
+          "key": "sleeper_blue_loot",
+          "label": "Sleeper Blue Loot",
+          "tags": [
+            "blue_loot",
+            "salvage"
+          ],
+          "notes": []
+        }
+      ],
+      "objectiveMarkers": [
+        {
+          "role": "objective",
+          "label": "Harvest gas clouds",
+          "key": "harvest_gas_clouds",
+          "icon": null,
+          "analyzer": null
+        },
+        {
+          "role": "task",
+          "label": "Neutralize site defenders",
+          "key": "neutralize_site_defenders",
+          "icon": null,
+          "analyzer": null
+        }
+      ]
+    }
+  }
+}

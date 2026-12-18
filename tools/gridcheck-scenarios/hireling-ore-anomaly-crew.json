@@ -1,0 +1,28 @@
+{
+  "description": "A hired Venture crew ordered onto an ore anomaly by its site ID flies to the anomaly and works its rocks. The crew is hired docked in H-ADOC (an ore anomaly system in the starter world) and ordered with /hireling order 1 mine <siteID>. The player undocks, so the system is observed and the crew departs, and is then moved onto one of the anomaly's rocks. Expect the crew's three Ventures to come to rest on that grid and its Miasmos to land there. The site and rock IDs are the starter world's first H-ADOC ore anomaly. By hand, /npcminerstatus shows the crew's cargo growing (seen: 1686 then 2509 m3 45 s later).",
+  "recipe": "starter",
+  "up": {
+    "env": {
+      "EVEJS_LIVING_UNIVERSE_ENABLED": "true",
+      "EVEJS_INDUSTRIAL_HIRELINGS_ENABLED": "true",
+      "EVEJS_INDUSTRIAL_MINING_CREWS_ENABLED": "true",
+      "EVEJS_INDUSTRIAL_HIRELINGS_MINING_ENABLED": "true",
+      "EVEJS_INDUSTRIAL_HIRELINGS_REMOTE_SITES_ENABLED": "true",
+      "EVEJS_INDUSTRIAL_HIRELINGS_TRAVEL_TO_ORDER_ENABLED": "true"
+    }
+  },
+  "setup": [
+    { "slash": "/tr me 60012187", "note": "dock in H-ADOC, the crew's home" },
+    { "slash": "/hireling hire crew venture_crew" },
+    { "slash": "/hireling order 1 mine 9800000000", "note": "the first ore anomaly in H-ADOC" },
+    "undock",
+    { "wait": 15, "note": "the observed scene deploys the crew, which warps off to the anomaly" },
+    { "slash": "/tr me 16400000000044", "note": "onto the anomaly: one of its rocks, a stable site content ID in the starter world" }
+  ],
+  "until": { "any": ["ARRIVE typeName=Miasmos distanceMeters<=15km"], "timeout": 120, "grace": 15 },
+  "expect": [
+    { "match": "ARRIVE typeName=Venture mode=STOP distanceMeters<=15km", "note": "the crew's Ventures land among the anomaly's rocks" },
+    { "match": "ARRIVE typeName=Miasmos distanceMeters<=15km", "note": "its ore hauler lands on the anomaly too" },
+    { "match": "no DESTROYED self" }
+  ]
+}

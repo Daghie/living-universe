@@ -1,0 +1,3477 @@
+{
+  "schemaVersion": 3,
+  "_generated": "GENERATED FILE -- DO NOT EDIT. Rebuilt by `node tools/overlay/build-overlay.js` as a diff of the shipped branch against the baseline tag; hand edits are overwritten. It describes the branch named by `sourceRef` in tools/overlay/overlay.config.json (prod by default), which may lag the tree you are reading it from. See packaging/patches/README.md.",
+  "release": {
+    "version": "0.3.0",
+    "evejs": "0.12.6",
+    "archiveName": "EveJS-v0.12.6.zip",
+    "archiveSha256": "AB7710CEC8A1F75B0F24DF203CC6E20F71F96CD42ECA961CDA19472893E8EC4C"
+  },
+  "files": [
+    {
+      "path": ".dockerignore",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "docker-overlay",
+      "baseline": {
+        "sha256": "B2A3CF8CB427FBB4A9DC131B209BE92D63F16A0786DA41124C21E5522C422FA7",
+        "size": 1599
+      },
+      "installed": {
+        "sha256": "A316B92A888C9B484D1AB51F266DC8FC569AB454D21A4081138AA434DF7AE529",
+        "size": 1655
+      },
+      "module": "core"
+    },
+    {
+      "path": "Play.bat",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "1E8487367CFC759C9C79E21567CAB786E9A03CFBF220E4F73AEAFBEB42460143",
+        "size": 27275
+      },
+      "installed": {
+        "sha256": "57323AD63E5DB1B76D50319531E57179230DB3FD9F5A9FDCBBFA78E10F708B65",
+        "size": 28807
+      },
+      "module": "core"
+    },
+    {
+      "path": "README.md",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "B6457475E9D95DA77AE0437AAB52DF228936AE378157CD8EC59555EF9E472FE1",
+        "size": 32198
+      },
+      "installed": {
+        "sha256": "32D54A08A5C7EFD34941348829763DBDCCC74781BE8B00886D83D15C89483A3E",
+        "size": 32260
+      },
+      "module": "core"
+    },
+    {
+      "path": "StartMarketServer.bat",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "AD7283A3ECC302F2BE3890AAABACADD59DF3059B22CEBC733B868D3AD75F7E62",
+        "size": 9280
+      },
+      "installed": {
+        "sha256": "1EBC38B63617818E93D608535507FE1BB719DCE4AA638302F350F8073C78216C",
+        "size": 9567
+      },
+      "module": "core"
+    },
+    {
+      "path": "StartServer.bat",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "EFC2291B11F54F95DA1CAE46D87D7AA6529824E2DAAAAF9A4293CBE1F85895EA",
+        "size": 7899
+      },
+      "installed": {
+        "sha256": "6C2E7453ACC1E6514B7B84822560B2D4A9F4D50AA7CDBF1603062949C58745C0",
+        "size": 9127
+      },
+      "module": "core"
+    },
+    {
+      "path": "config/mining.json",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "55B787E78734CDDA80FCE605E638AD6985C71BD7699F027202BBE6CE4A67DA77",
+        "size": 2708
+      },
+      "installed": {
+        "sha256": "43DFD2D75378A082E08D3A00DFFD19F29799CAA27988631E02F4B6A66045DFAB",
+        "size": 2726
+      },
+      "module": "core"
+    },
+    {
+      "path": "config/xeve.json",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "FDAE764221137841EAC38EE2BACF37E4CA3691C71842E711109FBF132D7BCE51",
+        "size": 7021
+      },
+      "module": "core"
+    },
+    {
+      "path": "docker/entrypoint.sh",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "docker-overlay",
+      "baseline": {
+        "sha256": "D65790FD5DDDDB92F176EBF8D5E0E8C55282FF5281FB66AEC6A60371B76F9C0A",
+        "size": 17377
+      },
+      "installed": {
+        "sha256": "314C8A6FD45E8AB9BC5BC9EB2D37CDAF794504D7BFCA97FA6A640FBD8986EBD6",
+        "size": 17875
+      },
+      "module": "core"
+    },
+    {
+      "path": "evejs.config.x-eve.json",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A7FAEC12DD87A8EDC125B237A21DFE72A45A03A6E42F5A2E9653FC490FC84F35",
+        "size": 1094
+      },
+      "module": "core"
+    },
+    {
+      "path": "externalservices/market-server/crates/market-common/src/lib.rs",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "1E4A9C3FB2DF29D4F2006DEF81EA9A06A4FE82A7765373645B4DDC8E088AE0E5",
+        "size": 19624
+      },
+      "installed": {
+        "sha256": "3FA8857D0C9D7CA35C53E2B9CB4509A1566736BB01C9A37737EEB91A8FD6643D",
+        "size": 20931
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "externalservices/market-server/src/rpc.rs",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "49BAB7A7A5DF24BFF9334747ED5AB1EDD6468C8E167DD1C46FF213296AE918A0",
+        "size": 11388
+      },
+      "installed": {
+        "sha256": "F4892EC8D94D40B3BA07B52A55B663B700ADFE4FBBF856B093A35F5CF6D8A096",
+        "size": 11756
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "externalservices/market-server/src/state.rs",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "6910B24E95CFDEDD00692B0D311868D6119340AFF520248DC673B93C80F060ED",
+        "size": 137261
+      },
+      "installed": {
+        "sha256": "631042FD245B58CB208501B9E70E47D6B8348800F3C7090F81896250A9059CC7",
+        "size": 159689
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/index.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "D99C67F56E640C3E23039863C84A569B93D297D1863858EE39D9A67311597891",
+        "size": 10681
+      },
+      "installed": {
+        "sha256": "ACDFE2FFFA3FCD211276F18444CB5A42767F48B028B55E350A6E25BF9B3E9995",
+        "size": 13356
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/scripts/analyzeDestructionReplacementStress.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "99099A88F6A085E86FFD1F7495411AFD43D7F1FF036ADFC3E0BD360C55D1D282",
+        "size": 35637
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/auditLivingEconomyTransit.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "7B0C8D4A3794D9B0BD33EAB85FBA242F5442D32ED79A385CB84AF3F5D5410357",
+        "size": 2806
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/bootstrapLivingEconomyMarket.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "8C46A3E3C7657638ECEFA00E35BAF9717DA22AF33817A36664AD85240033E7B3",
+        "size": 16018
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/captureXEveStressSample.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "3F4441AF88DE3B7C057FC5AB390C3BEB30BAA6C36375F44ED192924911381E95",
+        "size": 35004
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/scripts/characterizeSpaceRuntimeHooks.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "79C0CC0B884B199F800DE38460AAB99C37F63C70474AC48E64A67727EF120BDB",
+        "size": 7646
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/scripts/inspectLivingEconomy.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "168EAE7924E614C001AD93CF74047CB92BB8CCBBBE344B76FC41B2573692126E",
+        "size": 6022
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/inspectLivingEconomyRepositions.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "386F292E9F56BDB3731E44F8244CF8305028F6395EA2E561AC59886A0323F112",
+        "size": 2070
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/migrateIndustrialHirelingsToCrews.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "2066661B5B867F9920AB41B701250F179F3E240F51D4BFD1AFC36D66A2FD8EDD",
+        "size": 5292
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/scripts/recoverLivingEconomyIndustryJobs.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "CEEEDFF2E1F8D1421E87A6F4A3AFE92F4F2FE4D10495144EBA7DC8EB18996A2E",
+        "size": 14147
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/repairLivingEconomyIndustryReplay.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "08172BBE19A1229A4AA5B554EC9CD1DA63E641AE563B8D712CFE462EC48F19D8",
+        "size": 11839
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/reportLivingEconomyTelemetry.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "FB0FC67F04F1F5F95D9971010E4B48AAEA8E9C91724A3B0121B975F7D2433325",
+        "size": 8428
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/syncLivingEconomyMarketTopology.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "6618C8B22966BA75D17FF735DAE7BA8BA4A35A6CCE94DAE12809C54F53F3208A",
+        "size": 8650
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/syncLivingUniversePortraits.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "52970329D66210B50D4F3EE9809281A44C45A9022094AF846FA0029D43D1A036",
+        "size": 3941
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyAmbientTrafficPilot.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "AC152C2BA6A428C421D92C190C76378006B74848EF8BA2AD60C5F75ACCD7CA1F",
+        "size": 6721
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyCorporationSyntheticEmployeeProjection.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "C7B2796428D51ACFDC6ADA0CCB637B66A3AAEA1B24C41ECB09AF692A6EAF7F37",
+        "size": 15980
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/scripts/verifyDeadlineQueue.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "4A7D77F04B67B73B548BF9B4D35CA5252B27DD76684077F57175178A496CF2F9",
+        "size": 1931
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/scripts/verifyDestructionReplacementTelemetry.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "DD538FAB8EE8303D415CAC045CF3E588F81C2339111B794FBEDA93BCB9D1C97E",
+        "size": 18691
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/verifyExtensionHost.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "C204CECC5EE1CBA8FBA3C5847DBD909123AF09047FEE5CC31A4AB96164092492",
+        "size": 4317
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/scripts/verifyFamilyEstate.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "76F07350939AA45B37252CD3EF21A1952F11ED81BB6AC6D6B035950EBBC4CF57",
+        "size": 5188
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/scripts/verifyFamilyEstateClaim.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "8C50DEEC4F5F857CD689FCE38CB6E97554662854DA61329EA6F016AA33C7BB41",
+        "size": 7604
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/scripts/verifyFamilyEstateLogistics.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "092B9D5D669E61D86F12661AB2C85C0E7A52A67A7E1913824B5B4BAB1CB599A3",
+        "size": 27208
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/scripts/verifyFamilyEstateProjects.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "02C6B3292CA7B8241E3EED39E40B885D678AC86172EE84C339D1EC8A489EB936",
+        "size": 8173
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/scripts/verifyFamilyEstatePrologue.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "9859BE43100EBEFDFC32862BCEB668AB36C4FFBD82530339C697AA48E4B81F0C",
+        "size": 8505
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/scripts/verifyFamilyEstateWormholeSignatures.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "99185C580896936EFF198769F0CA6D76A3DB764DCCF4FDEBC13920A3CBA23A29",
+        "size": 8470
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/scripts/verifyIndustrialCrewPresenceLifecycle.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "6774F710C031C6B2A5012219E1403FBA8379CD7E0E78A4E5757A4A84D23EAB76",
+        "size": 10510
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/scripts/verifyIndustrialHirelingBookmarks.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "13538A69D6C8DF08AD5A144E43A3E9C32279F5B1ED93BD7F78198976BE4771EC",
+        "size": 17699
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/scripts/verifyIndustrialHirelingContracts.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "89F02E35D836C626F06BD2FA310DD2550150477134A8C7BCA309AF334877BB04",
+        "size": 48894
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/scripts/verifyIndustrialMiningCrewPartialRepair.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "4C26DD919784FDB58D26D9AF2DED20DF7D11955099651E183F7F1015C011909C",
+        "size": 14652
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/scripts/verifyLiveEventOperator.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "C72561EA2F9DD5F845A70AFE743EA13022D3C87E4872A25A8D982F47CBD3CCAF",
+        "size": 3766
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/scripts/verifyLiveEventsCore.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "BFB1161E9CD2AA45AFB28AE764B5F28CFC9C989E271A068E4E8938DCF415513D",
+        "size": 11236
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/scripts/verifyLivingConflictEconomy.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "8881AFE3D6C7B0546F26F69F6EDE253DB9711B02616337C8C5089BA0E7CD25FF",
+        "size": 6440
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/verifyLivingConflictIncidents.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "E36BD865B76838B29D314C91C9DC0EEFAB0673F0841E54E20D9D9051F0DD6F05",
+        "size": 3693
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/verifyLivingConflictMaterialization.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "B28DE027FD850AA01BE95E4B828FD9CE8F98CA0B8601CE395B236D8EEC27E1A2",
+        "size": 6216
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomy.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "B7E9316E942805A4381EBECA79758017A94C461C8451E11B2663404545E3A4EF",
+        "size": 8186
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyAdjustmentReplay.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "1A18D53D6851EB3644B38271C8BC9A0BDC0102392D00A8D273B59C61BE1326DD",
+        "size": 5585
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyAutomaticRegionalStock.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "DA44A56AF207BBC5CB30209FA9838A731909DBB0B187443B2DA6E9F85C198EE3",
+        "size": 8050
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyCampaignAdjustmentReplay.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "95644597D2730FCDF7252C6085DC9DA8FCF22E77A29B091EB797CCACBFF9B262",
+        "size": 16549
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyHaulerRepositioning.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "09FDC975F1D442FFE9A512FFAE402AD600F59FC1E83EA3C310FA58422F4D6A18",
+        "size": 10408
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyIncrementalHullDemand.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "7F4A7398F5EAC8F05DF9B3FA5880C9A940E371AEDCE9AD4EC6CEB81B066DAD02",
+        "size": 8156
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyIndustryReplay.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A8F75B372F4B7B0719A4E91511EED85945AD55EA671D33900CA16457E2348C87",
+        "size": 16332
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyMarketTopology.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "519D14541B48B877CCBC3BAC642CCC3A75692CD3E2AF38C2D7970A04AAB2F854",
+        "size": 6122
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyMobilization.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "BD7808D61E350D2EACFFFF32F96CBDAE3BFD4073BFBC4F71AAF412DC35272CE4",
+        "size": 10189
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyPriorityDemand.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "F342C99354D7B05E429B125C143B6437089856B82F6A0FF0E9B467445CAED9AF",
+        "size": 4042
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyProductionInputFocus.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "E650683828F7133A4275B0E5C07DB4905C5E183BB2BB929F9EC2856A5E190D17",
+        "size": 5849
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyRegionalCache.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "02F29249F5BBFC03E39738DC66873B90EF2C98CD9ED2D9333358A4A019F2FEBA",
+        "size": 5718
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyReplacementInputReservation.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "6D5FF6598659C0FE40F70CAAC30087C241C84171EF1140BC1C8A56DF205A3492",
+        "size": 6281
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyReplacementLogistics.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "E31175274C362AA1CAA773B7B0FA7450CEF7BD26C549E37E5ABA411B0672339D",
+        "size": 19011
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyStaleFreightInvalidation.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "ED1E1801BFF81178EE2BA058BFAC83C60D926696B92EC23874D57E326E556697",
+        "size": 3484
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyStaleFreightRecovery.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "9964BBA1FCDC526BD915A951DF6701A0992F577B05B62AE3EFD013099FED9F69",
+        "size": 11048
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingEconomyTelemetry.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "1DEB087BB02E42A24AD577193E23E0EB8D6DD47E82EB81C546E89059E296AE7E",
+        "size": 8119
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/scripts/verifyLivingFactionHostility.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "8FBDAAEA779481E503A44FCFDF7E64F5AF511BB9B1CF1F4AA632BAD11189D70F",
+        "size": 19784
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/verifyLivingReplacementCoverage.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "F7339DF1CA518A5FA0862A436DAD1B56165172A6F597FBE82BD2326A05645680",
+        "size": 3466
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/verifyLivingRoamingIntegration.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "3F1FE212F5BFA37337E9142C53C763B57D89E8BA29B731E1AE14E87019D9DF80",
+        "size": 6223
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/verifyLivingRoamingKernel.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "18BEA1C167230349EF0EED206C23A376924C4C003261B95A113FEB0D81EB0D49",
+        "size": 13567
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniverseIncrementalPersistence.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "B4620B342810786A9EE44000A351C9ADBC59CF7BB086849BA3EB3B347AB13688",
+        "size": 12090
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniversePhysicalBehavior.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "450D0CB59B0AF9357BBE143A275DE524E9583EC802658B025FA079537417E7F1",
+        "size": 21030
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniversePilotSyncBudget.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "826EBEEA165F7381DDEA32BA83910FC256C6FA387B19D11DB90A986C08D25A18",
+        "size": 1928
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniversePilots.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "89F2848B4F82A2FF9139622B962B6E823EA3F79CD2FE406E123D112495CB00B7",
+        "size": 9801
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniversePopulation.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "4D6A4BE0C895CE6931F478E1E716DB5A28B696D6349905A9B6696A987367F7BD",
+        "size": 24259
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniversePortraits.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "50BB57D970C9D8FFAAC89C01E7CF6786F774B25A5DF9397F1FB768C1BC407001",
+        "size": 4612
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniverseReplacementSchedulerPriority.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "CDCBE422738156272B3BF85A9F065E60B8117CD62C51499A0A0285A684920575",
+        "size": 10894
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniverseStressAcceleration.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "CCB22C6BC37C0F7F73111037213A059D594E40B863C84DE0C8E482F30F50E479",
+        "size": 2409
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyLivingUniverseTransitTiming.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "BEDC3704088DC8A213BEE6599635127B0D048DE4BECD16F2DA290A30394606F8",
+        "size": 5251
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyManagedIndustrialCrewDefense.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "0D92C950BB1B1DFE4E6193A94623B7420808044EC9ADE3F689AD811F1D04301C",
+        "size": 6571
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/scripts/verifySyntheticChatPresence.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "8F74A5FD05145E84700290742477F8EC4AA5989D59D922435FA2427E252AB541",
+        "size": 7624
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/scripts/verifyXEveCore.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "01077B6B4BDD823324C26E0BE373962B82669F9F6DE94594B7C327E932CB9854",
+        "size": 79511
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/scripts/verifyXEveEventCircuit.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "7DAEC652343CEBCB55BAA4F93FEB509C2A4716DDFF204B55B233509AAF9294F5",
+        "size": 16067
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/src/_secondary/chat/chatRuntime.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "4F671FFE62BD0ECDE456435DFEF12F39AB573B087C776B254AE5FA0BBC5CE39F",
+        "size": 65081
+      },
+      "installed": {
+        "sha256": "54553BCBE26882C1AC9F3A660DC0AA6283CE177E2D58B467AA2F7B728CAD2C2A",
+        "size": 86468
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/_secondary/crewPanel/server.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "2D033861A63CD2C4DEC557A6C2EF4C51E04C5D4252CB01FED863F60D65964467",
+        "size": 18022
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/_secondary/express/gatewayServices/webChatGatewayService.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "2BACD869C0D42A4811F6B2AE64C141AF4118261426C65B18762F411746AB002A",
+        "size": 12141
+      },
+      "installed": {
+        "sha256": "4B393878A1DE9A6C870821C20F829E65A81A2D8D006E97403132D0EC1FCD4180",
+        "size": 12656
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/_secondary/image/imageRequestResolver.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "FBA65C889B4BD43C09D4BBBEF52C1E2694077E6521CB21402A5730D59F306DA5",
+        "size": 9351
+      },
+      "installed": {
+        "sha256": "2F7A237FB0AA07640DD68CD30BC5D04CDDC820E5C2B8A957C297F1AA4847A444",
+        "size": 9792
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/config/manager.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "17FFF5D2D1000660E871BDB713EC851B2855ED9AECF28FD14C837CA592B4285F",
+        "size": 40991
+      },
+      "installed": {
+        "sha256": "6EA60C15B2076772BC2510981B7541A9933F0CB82D4781C741414D5870C004C7",
+        "size": 43066
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/config/schema/index.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "6EA5844CC76AB6DE1C8C295CA53B4DEF4CEE7BDCDE9B3E1BA193BDF59356D8E1",
+        "size": 192
+      },
+      "installed": {
+        "sha256": "72F72EB141B8259E4C3D245DC084C0AC4B2AA855AED25D8234A99B8DDCD66C8E",
+        "size": 216
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/config/schema/mining.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "BFB63A9D75325FDA3BF6269DB5AD288B0B30456554F8950B81319F988F101009",
+        "size": 26250
+      },
+      "installed": {
+        "sha256": "8D5EFA1E8C271518AD262B5628645FA36F03E351B86F6E3F8480393B87E92427",
+        "size": 26312
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/config/schema/xeve.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "03D213234D366E899EA4AEB818DC3378534227A2BB4CD6F4EF0E69189165C2B0",
+        "size": 67942
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/extensions/host.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "E00290790FB42D263D35A5BC32D695B67202520B6B939CBCE6A502C3F9D47A17",
+        "size": 2457
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/extensions/index.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "82EF5C1ADF4235394F0207A369578A6EC90DFBE17882895B29AEC8620FB70DEC",
+        "size": 428
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/extensions/points.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "74F155210F1687964E80649389B93D8C323653530C8A7220BE38257B9FD1833A",
+        "size": 772
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/gameStore/data/liveEventDefinitions/data.json",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "1C9D372B1E50402B59AEC02401AB16459752A80E4F427DF58C57635459814FF9",
+        "size": 2237
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/src/gameStore/index.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "C2FE849DE6DED7E89CF9ADB3F858B24A322933B18F8D7C2573F992F1A6B15DC0",
+        "size": 74904
+      },
+      "installed": {
+        "sha256": "113A273CA904F3F11CFECC65FA9B12DD0942115929594ECA45AE3AC95DB2C318",
+        "size": 84024
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/gameStore/sqliteStore.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "docker-overlay",
+      "baseline": {
+        "sha256": "9FE99DB7ACC0C9D96993F114F7628727F740FC6973B0DD783FB1E1FA66942B55",
+        "size": 54755
+      },
+      "installed": {
+        "sha256": "179D1A9AE7232BA330812BF2917043AF9F759BFCD1CA95567DFC47A8B8BF4FE7",
+        "size": 56718
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/gameStore/tableOwnership.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "90239CFE8619840EB8E4BECC5E9E8EFD298D58701FCE05EE6A11DCE9F8F12A16",
+        "size": 18294
+      },
+      "installed": {
+        "sha256": "A2B1E4CDFB8457DFD86AE7CC3C541B9E7B674AF8485C9173C84C8AA3193C5D3E",
+        "size": 19205
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/gameStore/tableRepository.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "16FF29D0F32CF669581106A9745531C65EB3E03914E45EE09DC7D06BB65B474C",
+        "size": 7563
+      },
+      "installed": {
+        "sha256": "3F99639B01724AF95479AAC41798F0D667F5F5FF9D44B5898E864423C7F47B4A",
+        "size": 8417
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/network/tcp/index.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "4F469620185F988E9AA71E37AA9E066DE898B389ED77A0B83DC03AEA3443CCD8",
+        "size": 21177
+      },
+      "installed": {
+        "sha256": "EC0EC3A9D3876A1D94F02D66A5C641D7FF68AE3B88D2BDAEDF2E94507859416D",
+        "size": 22128
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/runtimeContext.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "EE1A5DE4303C9B58E1960D324065507C9388A49F9F647338B28630C8CF0A128A",
+        "size": 568
+      },
+      "installed": {
+        "sha256": "DE806E6F1D64CA0C5F687A8AEBA42105FB8B40DC862057CD54ECA159C9C025A5",
+        "size": 787
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/character/charMgrService.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "5E14F2D9A45B28BEC1A89100C3C48115B165857552C643B48CC48435D43C3DC6",
+        "size": 35891
+      },
+      "installed": {
+        "sha256": "E8744C8519131CD5478EAA898A09292D11A0CE13641FB2971A5062293BE64466",
+        "size": 39333
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/services/character/characterState.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "383CA253D1A2F67A085F541B4FBA91C6BACBD7FA04223333993EBCDF55013070",
+        "size": 159123
+      },
+      "installed": {
+        "sha256": "AD04CC8B79092D1F3C10427629343CEB8DCE88E71C23C443275950FE5B2EA0EB",
+        "size": 159965
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/services/character/factionHostilityRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "BF997BABD3CE547FD104D15F2640B55421F95805E5309A64D0D0202312E36CC2",
+        "size": 9876
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/services/character/factionKillStandingRuntime.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "FE88484881D6286FE9723960E9193BEFFB77BD8F0C0BCE576017379B365BE44D",
+        "size": 6067
+      },
+      "installed": {
+        "sha256": "9F24D471E032C20EFDEA960D9CDBEA6DA1DE3D45BAD2084D4EEE78CF6A4085D8",
+        "size": 12070
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/services/chat/chatCommands.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "515C988C869345700B1B9EE350730F6B5EB6A535E8D0660D27263104EA64204B",
+        "size": 398166
+      },
+      "installed": {
+        "sha256": "2BCC400373EAC43CD4049F92806060DEAED32762E82AB6090A2112DA129914BA",
+        "size": 407584
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/chat/sessionRegistry.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "70AE15EE49507BD2034701517AFA01A4271F6ED608176BC128E598F9BB797C0B",
+        "size": 6333
+      },
+      "installed": {
+        "sha256": "47119332D54AED5A4A81394243CF080C511B5FF6A68F8E00C1DD77D68A17285E",
+        "size": 6596
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/chat/wormhole/index.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "C6C781C1DF361164BE59008DBBBE00E3CE6FEC6C0DA1B0AE1BA95467317529F2",
+        "size": 543
+      },
+      "installed": {
+        "sha256": "174C73DECC69D3CE76FAB353E0FC33672894A4F22E6E715C6BC2D8F9F49093C6",
+        "size": 728
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/chat/wormhole/wormholeCommandHandlers.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "3A174C13BAA52D8F83CBB8E976A3F24DD6A8709847644DBE393D4F48B2BF3596",
+        "size": 14466
+      },
+      "installed": {
+        "sha256": "B41F810C69CA6F64DF2E9F5C36AEF4A3ECC959A81594110FBA2C11A33D3BCA76",
+        "size": 35896
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/chat/xmppStubServer.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "B9A70F68E99A1DA15945E3FF704C597CC2C5DAE2D23C889ECCDFC754D8D04E9D",
+        "size": 103257
+      },
+      "installed": {
+        "sha256": "57BA53581BAE18F291366E39D2655867A478F62DD0C55B62FCCC0D46C4BAD058",
+        "size": 104703
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/config/configService.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "09BF81D2855DBE2C6CA2AE19BD0E4DDFD3D96B3904099741EDEE6CC9EE0D26DE",
+        "size": 20409
+      },
+      "installed": {
+        "sha256": "C177F99120B6EDEBF2CDA981C1F63F97D429828EBE8D2E075D0B153595952B19",
+        "size": 21007
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/corporation/corpMemberQueryState.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "912AC5B9BF7610C5107F83B8DCA62505D6861B4DD813DF0639468143B70D84BE",
+        "size": 12994
+      },
+      "installed": {
+        "sha256": "C96462308DBE6C427A557C00D9F25DB5BCB8D32136D2B4F1BC5FED8D771B33FC",
+        "size": 13630
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/corporation/corpReadOnlyEmployeeProjection.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "CCE5D1B7A8BD81535D4A2FBA193E1655D93CDC7DDEB250FD55C2E91A6F49AB6E",
+        "size": 8942
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/corporation/corpRegistryRuntime.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "E01E9E5969432775466B3B5135BAB4ECE58BA139AE21FC32AB97C26793242133",
+        "size": 127610
+      },
+      "installed": {
+        "sha256": "48887A527A82F345C55D40C4FE71EF9D64FAA1E37FE7ED6F09F255DDE664C3E7",
+        "size": 130102
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/corporation/corpWalletState.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "7C42265E2906CF8550CB3E492FEBEF2DFEEC0E64737032D3073F641DEE43B31E",
+        "size": 34792
+      },
+      "installed": {
+        "sha256": "233DDEA8806D09417437054080CE86C1789BA66887626F7EDADB44571F99821B",
+        "size": 41023
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/corporation/corporationRuntimeState.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "BE9D39871FEDD26BE40249333CAFC88C7FD446BF5B88430A65FEC866AEB3CA70",
+        "size": 63253
+      },
+      "installed": {
+        "sha256": "6A8937018F7B991ABA596941F66A6F32F1ACB2BA5AA59ECF54F7AFAD2904FAA1",
+        "size": 63569
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/drone/droneDogma.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "C26BFB5ECB51711906C6FA705EF28E3AD5B86F725C25AE09913453266B450B57",
+        "size": 37524
+      },
+      "installed": {
+        "sha256": "73E0284595B4172544569451D8250E745C63F329D549996891E372F52532CFC3",
+        "size": 38339
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/drone/droneRuntime.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "E84172ADE85F80B5C6215E4B8FADFC230ED392E016350BEFD60B96D905ED2388",
+        "size": 236998
+      },
+      "installed": {
+        "sha256": "39E608BB7714950C4113D59D7B516B782740A2FACCC52BA17F09D2940AA87924",
+        "size": 243128
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/estate/familyEstateClaimState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "1BE294FA601232DDAD340186AD3D6CE8EC2D26B91A1AFE81A855030F10AB0CDC",
+        "size": 7195
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/estate/familyEstateProfile.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A8268DAC899813C9FDCFF700F4F8C3091846A6277B3811E68979F512E973A6FC",
+        "size": 5864
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/estate/familyEstateProjectState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "E5D77FCAF86AEA07FC85C6F9CC791AF24964FC12599F508FC4C9A57ACB5BE55D",
+        "size": 16118
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/estate/familyEstateProjectsRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "00BAF18BBB152D5507BA1B42191250E05A4E08F3184BF04BDF1ACF127B59AE77",
+        "size": 67058
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/estate/familyEstatePrologueRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "3D210F32568178F06342AF120323CD8B5B609CE135A262E9D8226FF5AB9987BF",
+        "size": 25416
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/estate/familyEstatePrologueState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "2B2445563A09076B6819BEFA2534303DE6B868FDE824CED03553CDB10995E296",
+        "size": 4944
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/estate/familyEstateRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "B3C05745A6BE4FCC756F1EBC9518496ED1FC3576D427EA37E4594A447F7BF781",
+        "size": 22786
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/exploration/signatures/providers/wormholeSignatureProvider.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "B8BCFA4FE817971C21CA7AB3A01EEFE38D7FAEE716FE1C2F50225271735E29FE",
+        "size": 6454
+      },
+      "installed": {
+        "sha256": "D2F159DB422CDF07AE7B494FD5EB9D40F2A90B406EF6A02466F5C00BA056BC65",
+        "size": 6525
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/exploration/wormholes/wormholeMgrService.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "6522D66164779FD386E87D78BD86F6B7025AAB6847418FA8041CDB6D6EADEE5C",
+        "size": 10066
+      },
+      "installed": {
+        "sha256": "4480650B8803243DF6D54122A0434E68E9E7860A654F5B76883DD05B01933FBB",
+        "size": 10481
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/exploration/wormholes/wormholeRuntime.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "4EE1F8E33965A99B5437399EA34C0DD3C49CEF38EEA8AE739D9188E67C1AFB75",
+        "size": 92710
+      },
+      "installed": {
+        "sha256": "4B8176CC5A57D1E0D3528366AAC89ACD619EC922929C8A987596B37A12F58048",
+        "size": 111718
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/exploration/wormholes/wormholeRuntimeState.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "8969B2A0D520CEC1593A39DF124E314580F7616E1F980E80B5007C9BD11CE799",
+        "size": 27299
+      },
+      "installed": {
+        "sha256": "770C377956DB37C2084BB00FEF9E78F02FD050F9124EBBF78A12BC752A2120AD",
+        "size": 27886
+      },
+      "module": "familyEstate"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingBookmarkLifecycle.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "7190C441C9376983BD3B84FB270F9A98DE2DE90130BBD89F96AE738AA30557AE",
+        "size": 3463
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingBookmarks.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "46FB95AC7E5BA26506A8F0F929E2F8F7201CBE2F64A7EB17D1100CE1071EB820",
+        "size": 23305
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingCargoCustody.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "D1830F6D3DA99DE687D4143A4D9D3E3BCB9C8288F1C6D5B7E93FAD1A88B0DD20",
+        "size": 20902
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingCommand.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "C456FEE36C9867BEB74495F4EF33B4211A94342EBED8836474454D99E1B7A090",
+        "size": 23709
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingContracts.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "515405CE1577E9333ED3A655AF89C37523E6790B78AD51428D16F8683C233422",
+        "size": 72170
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingIdentity.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "9775F3D5FD25F5FBAAAFDAA34E4FB975F79872B2D9A021CE2AA02CFA021AACB3",
+        "size": 23742
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingNavigation.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "8BAE2BAADEB0203467635BF12BC4A8C1D24DE52BC30B021BD173BD9169D90ED8",
+        "size": 13867
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "2BEBE3BFCE966534505E437A823FEDA8E7188D997DC5D1A8E50486E63DE2F72F",
+        "size": 86826
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingSceneLifecycle.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "E72EBCBB751326CA98873C5DDFCC7B62858F52B79A8402CA57C83CA071E33460",
+        "size": 5755
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingScheduler.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "164081E3D22BC65CFA0FDA5CF7E0202D554375606BBF81F873C59C7404AFE636",
+        "size": 6689
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingSites.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "1F960B748E293C8A61C30D37B7BB75B0C551672F78610AFE2FD2BFC752E75520",
+        "size": 6686
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialHirelingState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "2A818156FEF4EE42B112B9899643DD2C26FB7797E862EA071FFF9657A6B57653",
+        "size": 10736
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/industrialHirelings/industrialMiningCrewCatalog.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "0177DF60ECFD209243D75CAE777F173A93D3D7943A41AF52CCA7980E5E9950B2",
+        "size": 13584
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/services/market/marketDaemonClient.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "D21C39BA1EF12A185FC84EE7E3DDB006B9131FEB87B98501E84E6A030B08D3F7",
+        "size": 13257
+      },
+      "installed": {
+        "sha256": "D3A477528AEC3EF93368776DA0E1C389D7B26C406341676FFD5F999DB6C86790",
+        "size": 14342
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/services/market/marketProxyService.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "2D2DCF23BFCC62C1BC9F68F965858A8AB9DDAF865EF8533DCCCFC05213DDB7E6",
+        "size": 216351
+      },
+      "installed": {
+        "sha256": "32653BD9D2334E692282CD8A66BCC3CF7BCA4ED75ABCE8914F9194A556F5BF6B",
+        "size": 220617
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/services/market/marketTopology.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "68444D35FF29BBC904699DEB0958A49B43BF92D642232A194ABD778859376FE5",
+        "size": 8010
+      },
+      "installed": {
+        "sha256": "C8786A6A3FDE12946600481EE7E5F378DFFAFB2AAAE6554C5199AF9B645012D5",
+        "size": 9810
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/services/mining/miningNpcOperations.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "335BB9AB8A0393FCE573FE9D60D658994C34B7599B91CADC74991071DC068776",
+        "size": 104779
+      },
+      "installed": {
+        "sha256": "9AEA50E96B70B71F33A95A2BBFA99D2FEFAFBB3A5BFBA54445F31EAB81B54EDE",
+        "size": 263567
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/services/mining/miningRuntimeState.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "16C4256790DB93083277855DF9BA25D3F5BD76CA98DBABFE05D2F65B35B7A105",
+        "size": 53910
+      },
+      "installed": {
+        "sha256": "B880A0703D7BC881B008D18195EB6B82604E00CE3E88636DE3AD2FB2C0F125CC",
+        "size": 63609
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/services/mining/virtualMiningTransactions.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "96C5A73E7A73D6258F696022F5AF1B31DF92275529644F91C62142A33790B1E8",
+        "size": 12255
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/services/ship/devCommandShipRuntime.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "ECD2A819E380D26402EF52ADDD93AD6DCBA2197C735B87A09AECF8AF9B1C410E",
+        "size": 40806
+      },
+      "installed": {
+        "sha256": "B66DE54B9BE8A4E25A48F2961D58D8F274D354F5DBA1E3E44E63AF03AB931472",
+        "size": 40863
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/services/xEve/xEveEventBridge.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "322EAC77FB618CCB22EB3CE5CC44BA7BCE5E30B583EA5F16E43A70C7869480E0",
+        "size": 32637
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/src/services/xEve/xEveLedger.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "678585F9AED3E660DF6DCB4289C02BBC64296276C78564A42AFBE1CC658FBF45",
+        "size": 36196
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/src/services/xEve/xEveLoadGovernor.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "01FB15BEA335BF43821474A339A5CF6809CD07A5208BC3188BC533C8D63E78A3",
+        "size": 8083
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/src/services/xEve/xEveObservation.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "232B0FCEDB9007E559AC521AC3FBDF0E8A5D2E8B536D722CB7E22F037977CDA2",
+        "size": 14259
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/src/services/xEve/xEveRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "F34BC2AB53E7CBBBD9A87E46850D22D585FC80AE2B278A696B507EC37CE654E6",
+        "size": 88559
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/src/services/xEve/xEveState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "5270DECA48557A19357B9F98688EE952C928AF44708FFEEF860C2EBF604C62B3",
+        "size": 16090
+      },
+      "module": "xEve"
+    },
+    {
+      "path": "server/src/space/asteroids/asteroidService.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "644DDDC64873803F890A3E17DAB9B8D2777E95EB16891383D0C5459798FF13EA",
+        "size": 37378
+      },
+      "installed": {
+        "sha256": "38727CF1680BDD04EB13058E978055642B165D1B41E9FE1CCF0503E58E4592B5",
+        "size": 39236
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/combat/killmailTracker.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "54401EC7F0F9097545F891ECB82F40B7397D1DA91136F49A3CE53243897D1B9C",
+        "size": 35355
+      },
+      "installed": {
+        "sha256": "5CB2D2F1B9DF4495CFE65045F71BF128B03B726EE95CA427E1273EC43FB296F5",
+        "size": 38005
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/space/combat/weaponDogma.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "F32DF6FEEF3F84B4EDB0432BB7D6891F884CEEDFD1D4361F8AA5787A32FE7F5B",
+        "size": 57620
+      },
+      "installed": {
+        "sha256": "5AA865B195EA8314D0508A6CFFFACC9BD209A10E4C456C19C8002BF5EC58EA12",
+        "size": 59457
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/space/destiny/index.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "5284B8195A04E910E1EE975BCBD0C870C107A724B9FA5283042B3C4F11B8D337",
+        "size": 32341
+      },
+      "installed": {
+        "sha256": "2B823DBD902F9C1FE1D3045FE445F2D307AB55EE2366884771290C090A1A8ED9",
+        "size": 32591
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/destiny/presentation/specialFxPayloads.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "03591EDDA6D017CD3E7692EEF55267F9D4AF049D41114802C694E04F7F8046A0",
+        "size": 10524
+      },
+      "installed": {
+        "sha256": "229D61C01BC335890CE545D1A9A97A43C83DF9065CD254792E6A23403A9A95D1",
+        "size": 11172
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/liveEvents/deadlineQueue.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "650E5480A91F2E4D92A40AF329ABA620BEA746F3F56A42943A25AFFD4E069291",
+        "size": 3921
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/src/space/liveEvents/industrialMiningEventHandler.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "304EF944D5857D83EEB2088707F32020955578752F8247999EB8DF7C554D856A",
+        "size": 23598
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/src/space/liveEvents/liveEventCatalog.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "DEB16C4BADFB5220D5809D9B94AF95A3F729B91D31C096A1BD70D7AC860F33F5",
+        "size": 4894
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/src/space/liveEvents/liveEventOperator.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "BA5395C0B3A49CAE8BED574EB1618FB485D72B117B28F4F521AC2B43402850AA",
+        "size": 8435
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/src/space/liveEvents/liveEventRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "63C04990CF4BCC3A7CE2DD5EEBDA5552DB70F8E02B8D9601583FD5DD434F5A55",
+        "size": 27139
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/src/space/liveEvents/liveEventState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "60C0C8DC1DD69245456A6F90FF80C3E285C101D303ADB4D02D64A462BD82724B",
+        "size": 6108
+      },
+      "module": "liveEvents"
+    },
+    {
+      "path": "server/src/space/modules/salvagerRuntime.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "A09BD11B557FF67E8FFDADDB27C2FE5AD451B3B52F08951FD636E84C8B6E344C",
+        "size": 56822
+      },
+      "installed": {
+        "sha256": "021DB6AF6DE96C5E0FD2F66A3547B5AA38C55DB71FB948872D52FCD99213416C",
+        "size": 56852
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/ambientTrafficNpcCatalog.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A8FB5A418A9406D0B331069C77BC57FD855CB33495432D0C25E6EBA1997E2399",
+        "size": 16977
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/ambientTrafficRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A5E9A304000DB6C58C9489F6B01696F698438CA77F0534BFBF337F9AD31D4617",
+        "size": 44474
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/ambientTrafficState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "93D98A8A670B1300655814F2795C19C0A826179CA4C95469FF2AD5ABB9D9EEEC",
+        "size": 2400
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingConflictCampaignCatalog.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "358716A158130A990487047A5915F4C9CE88D177CF4C921C20044B3108CF5FAE",
+        "size": 2476
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingConflictRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "CA2C04C06D9E80EA7453489BACC3F70BCF497D694676D6140B5B544AFF1EE29A",
+        "size": 37243
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyCatalog.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A8340D5537AD25099B00AFD4B887919D23AC9E6D469809E7D1DCBB42EA2D74BD",
+        "size": 68427
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyDemandCoverage.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "F23AEBB7B822A825D8175BBCFAF148D7A9635E925D159502A19D78F396256B81",
+        "size": 16110
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyIndustrialWorkforce.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "7E3EA169D89AC331C5F23EBE78ED1C5779FA95AB9AA3F853547A9F8F25EE23B8",
+        "size": 10800
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyIndustry.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "39FFE6A981BF2745DBB668C240D2CF11C9BBFAD7F38A854DBBB81FB48EF1C2D8",
+        "size": 75478
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyMobilization.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "0A6EAFD91642698F8CB04AA684DDC0E648038F5A5F2E5D2B711BDB4CC92D6C7F",
+        "size": 12487
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyProcurement.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "6F4BF1EF41D44FBDBECDD3F6183807944DF6CB7BC3E7F1DDE262DDA417A4EE27",
+        "size": 28119
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyRoutePlanner.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "9004A5211789C409FD9143EF779D5E0F65B36EB1CCB9D958A37BEAEC6AE5F239",
+        "size": 28914
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "86FCA2C2C86A55156320E7246C52A0CD8B43C87EACE2D428BF51886C9C2DDBC8",
+        "size": 249355
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomySalvage.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "50518FD8C064E95164AECB0BA50E4D623BCF43455FD1FFF5B4D25812D0419D4B",
+        "size": 18364
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "D6628481D75092BE6C82F200D6151C3A46AC9AD9C498FD2BBF74150CF94F4838",
+        "size": 22407
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyTelemetry.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "ED28023D6189B5C1F1CD37682CC29EA9D4BC7C5C31DF98730CE05D77C0EACD7A",
+        "size": 31376
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingEconomyWorkBudget.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "4608F50D4F0F7EDDA1EA08C9E1C91E34E110190AA8AA1EA7AC0A83088A8EE653",
+        "size": 4134
+      },
+      "module": "livingEconomy"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingKillCreditLedger.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "553ED19CF938BE0EABEBF09FC719AD3D6B82BBFDC1D0C643DE447788DCC098E2",
+        "size": 3227
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingRoamingKernel.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "92649B114D0AE3189458982D067501AC442F2A3D0E4C7DA5FF37E353A7FCC2AD",
+        "size": 43081
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingUniverseAffiliations.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A49273CF20B5E8D17B3E178CEB806238D651730D99DDC53F76030D14352A96BB",
+        "size": 13020
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingUniversePilotDirectory.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "B63B9162641837F45E074A311D20DD3BAEE47357618B328AB6834B6C049780A2",
+        "size": 23760
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "3D6643E2214E5651B6ACB9A2F25D9A3C0BC44EADE115CCA69F2F8F83787E9CD3",
+        "size": 278279
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/ambientTraffic/livingUniverseState.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "DF87A76F4FF8C2AC5C880EFA0050586C5EBC4FC9EDB5C028023A2B4974E00B8D",
+        "size": 26493
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/empireSecurity/empireSecurityNpcCatalog.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "7E41D2E62350EB5B5EDA44451C7E6C5F8B1B2CFD0D0C5C8CAF3334BCF11FA63A",
+        "size": 4075
+      },
+      "installed": {
+        "sha256": "93320FF9CE03C7A25F2472C0F2DE098D399AD07841280B676B3DA9DC7A7A9E40",
+        "size": 4423
+      },
+      "module": "livingConflict"
+    },
+    {
+      "path": "server/src/space/npc/governance/industrialCrewDoctrineCatalog.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "C81C60E3C44A46AFAF5755C11C9940743A6311BA627305922975E49B5FF64760",
+        "size": 38187
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "server/src/space/npc/governance/npcDoctrineGovernance.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "48031E87AF1D476B60BCE096F876290E4FD684E93DAD4CD44941DA0841EF2504",
+        "size": 38031
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/governance/regionalTrafficDoctrineCatalog.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "7259B0FFC72402CA42FD9ED7A3B2F6A0EFF2C96500D69361AE5964164FF270D1",
+        "size": 25138
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/governance/trafficDoctrineCatalog.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "38BFE0414D676CDC81C08E1AE720969A6D615489D07A3F64A7E09729243F5E69",
+        "size": 37324
+      },
+      "module": "livingUniverse"
+    },
+    {
+      "path": "server/src/space/npc/nativeNpcService.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "556934463A25DECC164CFF071E8C26A0509D9312452E4F54F49EF5D60C11D1B5",
+        "size": 83567
+      },
+      "installed": {
+        "sha256": "70A79A7F09996679E94FABB10DC119706F060CF306176154BEC29D43F784ABA9",
+        "size": 94924
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/nativeNpcStore.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "5F33004D7511A6BC71BA92C72D2968821C4EA0D066FB065916A951E2F97035A1",
+        "size": 32647
+      },
+      "installed": {
+        "sha256": "2E247F5280A7B794228118D48D258D4A42540AD1F6A391D39AE67759F85702BF",
+        "size": 35203
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/npcBehaviorLoop.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "12EF07F0CC86063587A3C385AC068AFE8AF3817B9234EA0E01750FB50A3225F8",
+        "size": 165341
+      },
+      "installed": {
+        "sha256": "CD3AE2A136C9EFEB449FACC2EA275AFA8B2F2710B6D439B6E58B6CECD920F6BF",
+        "size": 166830
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/npcCapabilityResolver.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "1740173FF324A78C709C72CEE317F50121DCBB2036F9626ED84F107563517169",
+        "size": 2720
+      },
+      "installed": {
+        "sha256": "CC0C855E97E472661DF0C4F19A1DA827DE43ED0B791AFC2EA4B45F16A76A3BDC",
+        "size": 2951
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/npcCombatDormancy.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "6677F6F4EA27D7B3DA657F5555061897DD386988A7A53C328C0854B588277F97",
+        "size": 11519
+      },
+      "installed": {
+        "sha256": "3949ECD29064CC5188BD385833818FF3A30D7CAC8DC6923E3B23A1111ACDC119",
+        "size": 12114
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/npcData.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "A4BFDB373616846B2DCEDF11F596EA47F97CCAD2F4B1F31565FB3E9F73FC7B2F",
+        "size": 16751
+      },
+      "installed": {
+        "sha256": "6C02F4660248CDD341F70A82EEE81AA407A42857DFEACBB7DF271C7860014057",
+        "size": 17477
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/npcEquipment.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "29DBCA06200D8721BF652EC7AFCDB4AB83B3CA8E454F7D076DF9E7FBA6DB3075",
+        "size": 53518
+      },
+      "installed": {
+        "sha256": "AC6DF55BAB0BF7C260F2EDFBB51369B25FAC4D3F49BFF4FEB615C54FB59A6B0A",
+        "size": 54669
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/npcPhysicalBudget.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "0EA0CD778D09E39353D5D3EDB39E56248933B4AAD250149D8EC37A793301591A",
+        "size": 8080
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/npcPresentation.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "84D155877AB76F8E00A253892DA3932DC6B60B0CA5EC80B2D9BEADD5AE34658F",
+        "size": 9923
+      },
+      "installed": {
+        "sha256": "6476C675B5B8F084FA8685F918647873355AEC6AA386331E410F896FECCE5491",
+        "size": 11111
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/npc/npcService.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "30E4753EBF900625B0A9EC3532BFD38340AFBBFEF50EA09537F338758EA3B439",
+        "size": 66976
+      },
+      "installed": {
+        "sha256": "15DBE6B605D880B99AE52E8F1C5300BA783E84B72FD3CE7BC09CC39345C79ECE",
+        "size": 72751
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/runtime.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "64ECDF508001B5D4B5A6D4BDE6965A33C1720767396631001E29B428319290A5",
+        "size": 1880676
+      },
+      "installed": {
+        "sha256": "B7FD062659A15B269210186BE552BA54067074762E86AA45468303E25A86F13B",
+        "size": 1908874
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/runtimePerformanceTelemetry.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "C02F23919BAF70B1A17DA1B8663826BE2667253B3093E93860E61B4C9DF4D846",
+        "size": 21140
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/transitions.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "364F08B3297FEA76C2E9C1823F6F62B7CC9972F168F9DC4B9933ECBF8C296731",
+        "size": 152796
+      },
+      "installed": {
+        "sha256": "2B7D2A975D0CEB6483C72E54EAFA6E5F850D02AB1E59A3CC6040D5C8CE4AA4A7",
+        "size": 153224
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/src/space/worldData.js",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "AB78A01D2C3A0DB24E5F090620798DF3A1F006AC50E7C8C9A5A23C1BE89319C5",
+        "size": 7078
+      },
+      "installed": {
+        "sha256": "0CFA3B743A68AF28BFA7017347290730BE4F9973B6FFFC13F8C9BD567757040C",
+        "size": 7140
+      },
+      "module": "core"
+    },
+    {
+      "path": "server/tests/industrialHirelingNavigation.test.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "822176B1E457E62B80E5DBC94DA5261070271C393066F5BFAC2050144A004276",
+        "size": 29298
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/ServerStack/EnsureMarketServer.ps1",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A1A6E5BE5EA6CA8F64115D5FFFFDDA01D0F6BC6A04C01DB914311102A85D47AB",
+        "size": 8697
+      },
+      "module": "core"
+    },
+    {
+      "path": "tools/ServerStack/TestLivingUniverseReady.ps1",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "653B844685C5024BA00CAECC3A6E98BA83C7CD9EFF670468FA5F124C8F497234",
+        "size": 5499
+      },
+      "module": "core"
+    },
+    {
+      "path": "tools/ServerStack/VerifyEnsureMarketServer.ps1",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "5CFF3C96A401104F6E529A07D7EFF62EC79983D79D278F7DDD9BCAC38DB43A16",
+        "size": 3025
+      },
+      "module": "core"
+    },
+    {
+      "path": "tools/ServerStack/VerifyPlayServerAvailability.ps1",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "EEA10185448911518BBF03A05C5DBE78FEDB270224C9BFDFF8E4EA1928FA4BA2",
+        "size": 5817
+      },
+      "module": "core"
+    },
+    {
+      "path": "tools/crew-panel/.gitignore",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A4459F249C062ED2C2DCB7E329DEE419977DBEB551C0DC720CEF41E6CDBB0206",
+        "size": 124
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/CrewPanel.bat",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "BBEFAFE250FEF3A3DB9F1C8E11CB56ED0A2143A95BE88C213D85AEFB0AB3F111",
+        "size": 1461
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/README.md",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "0E5897362C38A4B3C765979D73C55E3CF5CF2CF2B320DBA4886BABE5D3CF38D8",
+        "size": 21349
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/bots.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "29D2ACFBF532EDF16FA58B831ADD1619AF742BCF716046D480530AFDE20A553E",
+        "size": 27394
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/bridge.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "ECAC408DEADCD0183F804E94385B69EBD98E5B70A79AEB9FF3976FF1F972756F",
+        "size": 7491
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/build_names.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "17792D38BF73EA7E9E7276CEFB0931008922B6EA4F75729B596774A045FA9D43",
+        "size": 6258
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/fixture.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "DB1CFA62CD68CFEFDC1813103ED422FE1F79A5A28B21C94D5ACFBF4347F7ADEF",
+        "size": 5676
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/fixture_contracts.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "D3119D7F3D3042ABC283DEA09DCC81D21D597457BF0521F2BA5AB34D0FBE86C2",
+        "size": 9119
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/fixture_population.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "3B9877315D7B6D5AA89D5AFA53524A17BDA9B7744695C14123BD9366D43B7131",
+        "size": 13809
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/gamestore_rows.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "1B0EC065EAD83A0C69B32FEE3CE2E5F1EDEE720D1512CFDA4E78585D19A69DF0",
+        "size": 2920
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/names.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "DED3C63BCA58E3312DC8453324A4F06D7E5028C51AEEB16E242FBF92426ADBEE",
+        "size": 4954
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/panel.html",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "A6EB70D02A3A873E4E876138CC143C6F527C6F54C5B67A06CAE468CB9C7E0F41",
+        "size": 46111
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/panel.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "157C26A79B9DC2AC6D062CC73933527E478592A09A4ABC8419F23C9DD84C1713",
+        "size": 11099
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/reader.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "69ABEB59487ECA75B58521FF17D069A9126C238341AE205D1BBA850AE00CDF1D",
+        "size": 14738
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/store.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "92F7C02F9FD3B6F71FE3CA4112143B9AA4E11B2F490D8BAE07F8E245FC242B95",
+        "size": 991
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/test_bots.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "D102D9E5C96C106FB20C160D3B43102FB59ABE86F862FFBEDD29A3226563F391",
+        "size": 21824
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/test_bridge.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "53D1758A590DB7CD066933381EAE793D79E34A993D6E7E0517C9A36222CAE266",
+        "size": 13972
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/test_bridge_service.js",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "D8171A02776D1FA6C596B864864D2792FE3E4F217154F8F1B0A32E4ED03DA9A8",
+        "size": 16057
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/crew-panel/test_reader.py",
+      "operation": "overlay",
+      "kind": "added",
+      "source": "patch",
+      "baseline": {
+        "sha256": "",
+        "size": 0
+      },
+      "installed": {
+        "sha256": "0270A7DA7E6215B1762F4367D32365615B908DD18E6C041C4C801139E340B9C9",
+        "size": 10743
+      },
+      "module": "industrialHirelings"
+    },
+    {
+      "path": "tools/market-seed/src/main.rs",
+      "operation": "overlay",
+      "kind": "modified",
+      "source": "patch",
+      "baseline": {
+        "sha256": "D592090614D3F38231C2152B951D2C0178C5769EB20021E4B920DDBE222A1DCE",
+        "size": 81412
+      },
+      "installed": {
+        "sha256": "C43B61318BBCC0C2B4C2ED037A06C2E9225FF0D328B761AFCBC70A6B590A2D12",
+        "size": 90329
+      },
+      "module": "livingEconomy"
+    }
+  ]
+}

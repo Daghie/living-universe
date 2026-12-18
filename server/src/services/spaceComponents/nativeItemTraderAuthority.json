@@ -1,0 +1,28 @@
+{
+  "source": {
+    "build": 3724492,
+    "generator": "scripts/DataSync/generate-native-item-trader.js",
+    "recipeResourceSHA256": "23e96faccfc71b07ab1a7b3560d36cea1f1834919234ebf0b1c8b4ecf51e4df8",
+    "componentResourceSHA256": "5a01b17d433aaae047576b0cf8a8d3c2bc0c666a8caf7ba752c1c718edfcfc87",
+    "scope": "One reviewed recipe, only while the existing captured authored prop is admitted. No seasonal activation or other native recipes."
+  },
+  "typeID": 93547,
+  "interactionRange": 10000,
+  "admittedSystems": [
+    30002187,
+    30002974
+  ],
+  "dungeonObjectID": 1492060,
+  "recipe": {
+    "inputItems": {
+      "93592": 250
+    },
+    "_key": 405,
+    "internalName": "Augoror Navy Issue Capsuleer Day XXIII SKIN",
+    "inputIsk": 0,
+    "outputItems": {
+      "93729": 1
+    },
+    "groupID": "SKINS"
+  }
+}

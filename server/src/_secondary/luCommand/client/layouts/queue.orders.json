@@ -1,0 +1,19 @@
+{
+  "page": "queue",
+  "tab": "orders",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "queue",
+      "blocks": [
+        {"type": "hint", "value": "{rule}", "padTop": 0, "padBottom": 12},
+        {"type": "queue_filters"},
+        {"type": "queue_card", "blocks": [
+          {"type": "queue_rows"},
+          {"type": "queue_pager"}
+        ]}
+      ]
+    }
+  ]
+}

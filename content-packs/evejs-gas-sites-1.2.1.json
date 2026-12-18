@@ -1,0 +1,3176 @@
+{
+  "schema": "evejs.content-pack.v1",
+  "manifest": {
+    "id": "evejs.gas-sites",
+    "version": "1.2.1",
+    "title": "EvEJS Gas Sites",
+    "description": "The gas cosmic signatures compiled from EVE client build 3724492: the known-space Mykoserocin and Cytoserocin nebulae and the wormhole fullerite reservoirs, with the universe spawn profiles that own the gas_nebula and wormhole_gas families and place each site in the bands and wormhole classes its gas belongs to.",
+    "contentApi": 1,
+    "engine": {
+      "minVersion": "0.12.7",
+      "maxVersionExclusive": "0.13.0"
+    },
+    "capabilities": [
+      "dungeon.generated-resource-bindings.v1",
+      "dungeon.generated-gas-type-names.v1",
+      "dungeon.templates.gas-site",
+      "dungeon.spawn-profile.gas_nebula",
+      "dungeon.spawn-profile.wormhole_gas",
+      "dungeon.template-security-bands",
+      "dungeon.spawn-profile.wormhole-classes",
+      "dungeon.spawn-profile.faction-scope-anywhere",
+      "dungeon.spawn-profile.wormhole-faction-scope",
+      "dungeon.content-pack-template-selection"
+    ],
+    "builtAgainst": {
+      "serverSdeBuild": 3724492,
+      "clientDungeonBuild": 3724492
+    },
+    "counts": {
+      "dungeonTemplates": 74,
+      "spawnProfiles": 2
+    },
+    "provenance": {
+      "builder": "scripts/ContentPacks/build-gas-sites-pack.js",
+      "families": [
+        "gas_nebula",
+        "wormhole_gas"
+      ],
+      "clientOverlaySha256": "e474e864d24f588ec9bc5cc3a89f43c602d4d5c3bfabd6523f3a7e5baa8fa171",
+      "encounterPolicySha256": "01baef2c5b7fcef0453ac16ff39fa0139642c53ef8c00866fee653bb62e9a2ce",
+      "authoredDefenderTemplateCount": 9,
+      "previousPack": "evejs.gas-sites@1.2.0",
+      "previousPackSha256": "9366cbb225128c2a6576f27b261a30a03c503d004a0d1ae48659090ef293135c",
+      "templateSetChange": {
+        "addedTemplateIDs": [],
+        "removedTemplateIDs": []
+      },
+      "nativeLayouts": "resolved_from_generated_setup_data_at_load",
+      "templateCountByGasKind": {
+        "mykoserocin": 16,
+        "cytoserocin": 49,
+        "fullerite": 9
+      },
+      "spawnProfileVersion": 1
+    },
+    "payloadSha256": "fb835e3ea0fded0e0677df61b6e2455afa0a94683a842730da072d74ae1a4bd5"
+  },
+  "payload": {
+    "dungeon": {
+      "templatesByID": {
+        "client-dungeon:1351": {
+          "templateID": "client-dungeon:1351",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1351,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1352": {
+          "templateID": "client-dungeon:1352",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1352,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1353": {
+          "templateID": "client-dungeon:1353",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1353,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1354": {
+          "templateID": "client-dungeon:1354",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1354,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1355": {
+          "templateID": "client-dungeon:1355",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1355,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1356": {
+          "templateID": "client-dungeon:1356",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1356,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1357": {
+          "templateID": "client-dungeon:1357",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1357,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1358": {
+          "templateID": "client-dungeon:1358",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1358,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1359": {
+          "templateID": "client-dungeon:1359",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1359,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1360": {
+          "templateID": "client-dungeon:1360",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1360,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1361": {
+          "templateID": "client-dungeon:1361",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1361,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1362": {
+          "templateID": "client-dungeon:1362",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1362,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1363": {
+          "templateID": "client-dungeon:1363",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1363,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1364": {
+          "templateID": "client-dungeon:1364",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1364,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1365": {
+          "templateID": "client-dungeon:1365",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1365,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1366": {
+          "templateID": "client-dungeon:1366",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1366,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1367": {
+          "templateID": "client-dungeon:1367",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1367,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1368": {
+          "templateID": "client-dungeon:1368",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1368,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1369": {
+          "templateID": "client-dungeon:1369",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1369,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1370": {
+          "templateID": "client-dungeon:1370",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1370,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1371": {
+          "templateID": "client-dungeon:1371",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1371,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1372": {
+          "templateID": "client-dungeon:1372",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1372,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1373": {
+          "templateID": "client-dungeon:1373",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1373,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1374": {
+          "templateID": "client-dungeon:1374",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1374,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1414": {
+          "templateID": "client-dungeon:1414",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1414,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1415": {
+          "templateID": "client-dungeon:1415",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1415,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1416": {
+          "templateID": "client-dungeon:1416",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1416,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1417": {
+          "templateID": "client-dungeon:1417",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1417,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1418": {
+          "templateID": "client-dungeon:1418",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1418,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1419": {
+          "templateID": "client-dungeon:1419",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1419,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1420": {
+          "templateID": "client-dungeon:1420",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1420,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1421": {
+          "templateID": "client-dungeon:1421",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1421,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1427": {
+          "templateID": "client-dungeon:1427",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1427,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1440": {
+          "templateID": "client-dungeon:1440",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1440,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1441": {
+          "templateID": "client-dungeon:1441",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1441,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1442": {
+          "templateID": "client-dungeon:1442",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1442,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1444": {
+          "templateID": "client-dungeon:1444",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1444,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1445": {
+          "templateID": "client-dungeon:1445",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1445,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1446": {
+          "templateID": "client-dungeon:1446",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1446,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1447": {
+          "templateID": "client-dungeon:1447",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1447,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:1569": {
+          "templateID": "client-dungeon:1569",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 1569,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2527": {
+          "templateID": "client-dungeon:2527",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2527,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2528": {
+          "templateID": "client-dungeon:2528",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2528,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2529": {
+          "templateID": "client-dungeon:2529",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2529,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2530": {
+          "templateID": "client-dungeon:2530",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2530,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2531": {
+          "templateID": "client-dungeon:2531",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2531,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2532": {
+          "templateID": "client-dungeon:2532",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2532,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2533": {
+          "templateID": "client-dungeon:2533",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2533,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2534": {
+          "templateID": "client-dungeon:2534",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2534,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2535": {
+          "templateID": "client-dungeon:2535",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2535,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2536": {
+          "templateID": "client-dungeon:2536",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2536,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2537": {
+          "templateID": "client-dungeon:2537",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2537,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2538": {
+          "templateID": "client-dungeon:2538",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2538,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2539": {
+          "templateID": "client-dungeon:2539",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2539,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2540": {
+          "templateID": "client-dungeon:2540",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2540,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2541": {
+          "templateID": "client-dungeon:2541",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2541,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:2542": {
+          "templateID": "client-dungeon:2542",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 2542,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "mykoserocin",
+          "unstableGasCloud": false,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3394": {
+          "templateID": "client-dungeon:3394",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3394,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3395": {
+          "templateID": "client-dungeon:3395",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3395,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3396": {
+          "templateID": "client-dungeon:3396",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3396,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3397": {
+          "templateID": "client-dungeon:3397",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3397,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3398": {
+          "templateID": "client-dungeon:3398",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3398,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3399": {
+          "templateID": "client-dungeon:3399",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3399,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3403": {
+          "templateID": "client-dungeon:3403",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3403,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3404": {
+          "templateID": "client-dungeon:3404",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3404,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature"
+          },
+          "securityBands": [
+            "lowsec",
+            "nullsec"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "cytoserocin",
+          "unstableGasCloud": true,
+          "spawnFamilyKey": "gas_nebula",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3555": {
+          "templateID": "client-dungeon:3555",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3555,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "perimeter_sleepers",
+                "label": "Perimeter Sleepers",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 5,
+                "deadspace": false,
+                "trigger": "on_load",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "perimeter_sleepers",
+              "label": "Perimeter Sleepers",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 5,
+              "deadspace": false,
+              "trigger": "on_load",
+              "countdownSeconds": null,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "perimeter",
+          "wormholeClasses": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3556": {
+          "templateID": "client-dungeon:3556",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3556,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "perimeter_sleepers",
+                "label": "Perimeter Sleepers",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 3,
+                "deadspace": false,
+                "trigger": "on_load",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "perimeter_sleepers",
+              "label": "Perimeter Sleepers",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 3,
+              "deadspace": false,
+              "trigger": "on_load",
+              "countdownSeconds": null,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "perimeter",
+          "wormholeClasses": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3557": {
+          "templateID": "client-dungeon:3557",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3557,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "perimeter_sleepers",
+                "label": "Perimeter Sleepers",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 2,
+                "deadspace": false,
+                "trigger": "on_load",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "perimeter_sleepers",
+              "label": "Perimeter Sleepers",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 2,
+              "deadspace": false,
+              "trigger": "on_load",
+              "countdownSeconds": null,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "perimeter",
+          "wormholeClasses": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3558": {
+          "templateID": "client-dungeon:3558",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3558,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "perimeter_sleepers",
+                "label": "Perimeter Sleepers",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 4,
+                "deadspace": false,
+                "trigger": "on_load",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "perimeter_sleepers",
+              "label": "Perimeter Sleepers",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 4,
+              "deadspace": false,
+              "trigger": "on_load",
+              "countdownSeconds": null,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "perimeter",
+          "wormholeClasses": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3559": {
+          "templateID": "client-dungeon:3559",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3559,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "perimeter_sleepers",
+                "label": "Perimeter Sleepers",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 3,
+                "deadspace": false,
+                "trigger": "on_load",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "perimeter_sleepers",
+              "label": "Perimeter Sleepers",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 3,
+              "deadspace": false,
+              "trigger": "on_load",
+              "countdownSeconds": null,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "perimeter",
+          "wormholeClasses": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3560": {
+          "templateID": "client-dungeon:3560",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3560,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "frontier_initial_sleepers",
+                "label": "Initial Sleepers",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 5,
+                "deadspace": false,
+                "trigger": "on_load",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              },
+              {
+                "key": "frontier_second_sleepers",
+                "label": "Second Wave",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 5,
+                "deadspace": false,
+                "trigger": "wave_cleared",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 2,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "frontier_initial_sleepers",
+              "label": "Initial Sleepers",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 5,
+              "deadspace": false,
+              "trigger": "on_load",
+              "countdownSeconds": null,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "frontier",
+          "wormholeClasses": [
+            3,
+            4,
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3561": {
+          "templateID": "client-dungeon:3561",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3561,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "frontier_initial_sleepers",
+                "label": "Initial Sleepers",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 5,
+                "deadspace": false,
+                "trigger": "on_load",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              },
+              {
+                "key": "frontier_second_sleepers",
+                "label": "Second Wave",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 5,
+                "deadspace": false,
+                "trigger": "wave_cleared",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 2,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "frontier_initial_sleepers",
+              "label": "Initial Sleepers",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 5,
+              "deadspace": false,
+              "trigger": "on_load",
+              "countdownSeconds": null,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "frontier",
+          "wormholeClasses": [
+            3,
+            4,
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3562": {
+          "templateID": "client-dungeon:3562",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3562,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "instrumental_core_sleepers",
+                "label": "Sleeper Guardians",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 4,
+                "deadspace": false,
+                "trigger": "on_load",
+                "countdownSeconds": null,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "instrumental_core_sleepers",
+              "label": "Sleeper Guardians",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 4,
+              "deadspace": false,
+              "trigger": "on_load",
+              "countdownSeconds": null,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "core",
+          "wormholeClasses": [
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        },
+        "client-dungeon:3563": {
+          "templateID": "client-dungeon:3563",
+          "source": "client",
+          "sourcePriority": 100,
+          "mergeExistingRegardlessOfPriority": true,
+          "siteFamily": "gas",
+          "siteKind": "signature",
+          "siteOrigin": "client_dungeon",
+          "sourceDungeonID": 3563,
+          "populationHints": {
+            "siteFamily": "gas",
+            "siteKind": "signature",
+            "encounters": [
+              {
+                "key": "vital_core_delayed_sleepers",
+                "label": "Delayed Sleeper Response",
+                "supported": true,
+                "spawnQuery": "npc_deadspace_hostiles",
+                "amount": 8,
+                "deadspace": false,
+                "trigger": "visible_countdown",
+                "countdownSeconds": 900,
+                "lootProfile": "sleeper_blue_loot",
+                "lootTags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": [],
+                "waveIndex": 1,
+                "roomKey": null
+              }
+            ],
+            "encounter": {
+              "key": "vital_core_delayed_sleepers",
+              "label": "Delayed Sleeper Response",
+              "supported": true,
+              "spawnQuery": "npc_deadspace_hostiles",
+              "amount": 8,
+              "deadspace": false,
+              "trigger": "visible_countdown",
+              "countdownSeconds": 900,
+              "lootProfile": "sleeper_blue_loot",
+              "lootTags": [
+                "blue_loot",
+                "salvage"
+              ],
+              "notes": [],
+              "waveIndex": 1,
+              "roomKey": null
+            },
+            "hazards": [
+              {
+                "kind": "reservoir_sleeper_response_timer",
+                "label": "Vital Core Sleeper Response Timer",
+                "visibleCountdownSeconds": 900
+              }
+            ],
+            "lootProfiles": [
+              {
+                "key": "sleeper_blue_loot",
+                "label": "Sleeper Blue Loot",
+                "tags": [
+                  "blue_loot",
+                  "salvage"
+                ],
+                "notes": []
+              }
+            ],
+            "objectiveMarkers": [
+              {
+                "role": "objective",
+                "label": "Harvest gas clouds",
+                "key": "harvest_gas_clouds",
+                "icon": null,
+                "analyzer": null
+              },
+              {
+                "role": "task",
+                "label": "Neutralize site defenders",
+                "key": "neutralize_site_defenders",
+                "icon": null,
+                "analyzer": null
+              }
+            ]
+          },
+          "provenance": {
+            "encounters": "retained_server_authoring"
+          },
+          "securityBands": [
+            "wormhole"
+          ],
+          "securityBandSourceRefs": [
+            "eveUniGasCloudHarvesting",
+            "eveUniWormholeSites",
+            "clientGasTypeIDs"
+          ],
+          "gasKind": "fullerite",
+          "unstableGasCloud": false,
+          "reservoirTier": "core",
+          "wormholeClasses": [
+            5,
+            6,
+            13
+          ],
+          "wormholeShatteredAlso": true,
+          "spawnFamilyKey": "wormhole_gas",
+          "nativeResourceBinding": {
+            "resourceFamily": "gas"
+          }
+        }
+      },
+      "spawnProfilesByFamily": {
+        "gas_nebula": {
+          "version": 1,
+          "enabled": true,
+          "selectionAuthority": "content_pack_templates",
+          "requireConcreteLocalPirateFaction": false,
+          "factionScope": "anywhere",
+          "templateIDs": [
+            "client-dungeon:1351",
+            "client-dungeon:1352",
+            "client-dungeon:1353",
+            "client-dungeon:1354",
+            "client-dungeon:1355",
+            "client-dungeon:1356",
+            "client-dungeon:1357",
+            "client-dungeon:1358",
+            "client-dungeon:1359",
+            "client-dungeon:1360",
+            "client-dungeon:1361",
+            "client-dungeon:1362",
+            "client-dungeon:1363",
+            "client-dungeon:1364",
+            "client-dungeon:1365",
+            "client-dungeon:1366",
+            "client-dungeon:1367",
+            "client-dungeon:1368",
+            "client-dungeon:1369",
+            "client-dungeon:1370",
+            "client-dungeon:1371",
+            "client-dungeon:1372",
+            "client-dungeon:1373",
+            "client-dungeon:1374",
+            "client-dungeon:1414",
+            "client-dungeon:1415",
+            "client-dungeon:1416",
+            "client-dungeon:1417",
+            "client-dungeon:1418",
+            "client-dungeon:1419",
+            "client-dungeon:1420",
+            "client-dungeon:1421",
+            "client-dungeon:1427",
+            "client-dungeon:1440",
+            "client-dungeon:1441",
+            "client-dungeon:1442",
+            "client-dungeon:1444",
+            "client-dungeon:1445",
+            "client-dungeon:1446",
+            "client-dungeon:1447",
+            "client-dungeon:1569",
+            "client-dungeon:2527",
+            "client-dungeon:2528",
+            "client-dungeon:2529",
+            "client-dungeon:2530",
+            "client-dungeon:2531",
+            "client-dungeon:2532",
+            "client-dungeon:2533",
+            "client-dungeon:2534",
+            "client-dungeon:2535",
+            "client-dungeon:2536",
+            "client-dungeon:2537",
+            "client-dungeon:2538",
+            "client-dungeon:2539",
+            "client-dungeon:2540",
+            "client-dungeon:2541",
+            "client-dungeon:2542",
+            "client-dungeon:3394",
+            "client-dungeon:3395",
+            "client-dungeon:3396",
+            "client-dungeon:3397",
+            "client-dungeon:3398",
+            "client-dungeon:3399",
+            "client-dungeon:3403",
+            "client-dungeon:3404"
+          ],
+          "bands": [
+            "highsec",
+            "lowsec",
+            "nullsec"
+          ],
+          "siteLifetimeMinutes": 1440,
+          "siteOrigin": "universe_dungeon",
+          "bandTuning": {
+            "highsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "lowsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "nullsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            }
+          },
+          "templateFilters": {
+            "siteFamilies": [
+              "gas"
+            ],
+            "siteKinds": [
+              "signature"
+            ],
+            "nameIncludesAny": [],
+            "nameExcludesAny": []
+          },
+          "completionRespawnMode": "depleted_resource",
+          "provenance": {
+            "kind": "authored",
+            "owner": "evejs.gas-sites",
+            "family": "gas_nebula",
+            "sourceRefs": [
+              {
+                "key": "eveUniGasCloudHarvesting",
+                "title": "EVE University: Gas cloud harvesting (Mykoserocin in high/low/null and unguarded; Cytoserocin low and null; fullerite reservoirs by wormhole class)",
+                "url": "https://wiki.eveuniversity.org/Gas_cloud_harvesting"
+              },
+              {
+                "key": "eveUniWormholeSites",
+                "title": "EVE University: Wormhole sites (groups the reservoirs as Perimeter, Frontier and Core)",
+                "url": "https://wiki.eveuniversity.org/Wormhole_sites"
+              },
+              {
+                "key": "clientGasTypeIDs",
+                "title": "Client build 3475087 gastypesbydungeonid.jsonl (the exact gas each site holds)",
+                "url": null
+              }
+            ],
+            "assumptions": [
+              "A gas site's band follows the gas it holds, which is exact client data: Mykoserocin sites reach high-sec, low-sec and null-sec, Cytoserocin sites low-sec and null-sec only, and fullerite reservoirs only wormhole space.",
+              "Perimeter reservoirs spawn in every wormhole class, Frontier reservoirs in classes 3 to 6, and Core reservoirs in classes 5 and 6; all three also reach shattered systems of any class and the small-ship shattered systems. The Gas cloud harvesting page and the community class tables agree on this; the Wormhole sites page groups Perimeter as classes 1 to 4, which is a simplification this pack does not follow.",
+              "The pack asserts no region or constellation list. The wiki's own nebula geography is self-declared non-exhaustive, so the engine places a site by band and the region's local faction rule instead of pinning names to regions.",
+              "Mykoserocin sites are never guarded and never deadspace. Guarded Cytoserocin sites keep whatever the client record carries; nothing is added.",
+              "Cytoserocin clouds damage the harvesting ship on a cycle in retail; the sources give the damage but never the probability, so the pack records the site as unstable and leaves the mechanic to the engine.",
+              "Reservoirs are undefended on warp-in and Sleepers arrive about 15 to 20 minutes later; the client record's own defenders are kept as-is and the delay is not modelled here."
+            ]
+          }
+        },
+        "wormhole_gas": {
+          "version": 1,
+          "enabled": true,
+          "selectionAuthority": "content_pack_templates",
+          "requireConcreteLocalPirateFaction": false,
+          "factionScope": "anywhere",
+          "templateIDs": [
+            "client-dungeon:3555",
+            "client-dungeon:3556",
+            "client-dungeon:3557",
+            "client-dungeon:3558",
+            "client-dungeon:3559",
+            "client-dungeon:3560",
+            "client-dungeon:3561",
+            "client-dungeon:3562",
+            "client-dungeon:3563"
+          ],
+          "bands": [
+            "wormhole"
+          ],
+          "siteLifetimeMinutes": 1440,
+          "siteOrigin": "universe_dungeon",
+          "bandTuning": {
+            "wormhole": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            }
+          },
+          "templateFilters": {
+            "siteFamilies": [
+              "gas"
+            ],
+            "siteKinds": [
+              "signature"
+            ],
+            "nameIncludesAny": [],
+            "nameExcludesAny": []
+          },
+          "wormholeFactionScope": "any",
+          "completionRespawnMode": "depleted_resource",
+          "provenance": {
+            "kind": "authored",
+            "owner": "evejs.gas-sites",
+            "family": "wormhole_gas",
+            "sourceRefs": [
+              {
+                "key": "eveUniGasCloudHarvesting",
+                "title": "EVE University: Gas cloud harvesting (Mykoserocin in high/low/null and unguarded; Cytoserocin low and null; fullerite reservoirs by wormhole class)",
+                "url": "https://wiki.eveuniversity.org/Gas_cloud_harvesting"
+              },
+              {
+                "key": "eveUniWormholeSites",
+                "title": "EVE University: Wormhole sites (groups the reservoirs as Perimeter, Frontier and Core)",
+                "url": "https://wiki.eveuniversity.org/Wormhole_sites"
+              },
+              {
+                "key": "clientGasTypeIDs",
+                "title": "Client build 3475087 gastypesbydungeonid.jsonl (the exact gas each site holds)",
+                "url": null
+              }
+            ],
+            "assumptions": [
+              "A gas site's band follows the gas it holds, which is exact client data: Mykoserocin sites reach high-sec, low-sec and null-sec, Cytoserocin sites low-sec and null-sec only, and fullerite reservoirs only wormhole space.",
+              "Perimeter reservoirs spawn in every wormhole class, Frontier reservoirs in classes 3 to 6, and Core reservoirs in classes 5 and 6; all three also reach shattered systems of any class and the small-ship shattered systems. The Gas cloud harvesting page and the community class tables agree on this; the Wormhole sites page groups Perimeter as classes 1 to 4, which is a simplification this pack does not follow.",
+              "The pack asserts no region or constellation list. The wiki's own nebula geography is self-declared non-exhaustive, so the engine places a site by band and the region's local faction rule instead of pinning names to regions.",
+              "Mykoserocin sites are never guarded and never deadspace. Guarded Cytoserocin sites keep whatever the client record carries; nothing is added.",
+              "Cytoserocin clouds damage the harvesting ship on a cycle in retail; the sources give the damage but never the probability, so the pack records the site as unstable and leaves the mechanic to the engine.",
+              "Reservoirs are undefended on warp-in and Sleepers arrive about 15 to 20 minutes later; the client record's own defenders are kept as-is and the delay is not modelled here."
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+Widget @0,0 800x560 align=TOPLEFT
+  Container @0,0 800x58 align=TOTOP
+    Container @0,57 800x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 744x57 align=TOALL
+      Widget @56,10 744x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 744x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 9 members \u00b7 0 \u00b7 +34.46M 24h"
+  Container @0,58 44x502 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 44x408 align=TOTOP
+      Container @0,64 44x10 align=TOTOP
+      Widget @0,74 44x30 align=TOTOP bg=#000000
+        Sprite @14,81 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,79 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,105 44x30 align=TOTOP bg=#000000
+        Sprite @14,112 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,110 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,136 44x30 align=TOTOP bg=#000000
+        Sprite @14,143 16x16 align=CENTER color=#5e6b7a
+      Widget @0,167 44x30 align=TOTOP bg=#000000
+        Sprite @14,174 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,172 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,198 44x30 align=TOTOP bg=#000000
+        Sprite @14,205 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,203 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,229 44x30 align=TOTOP bg=#000000
+        Sprite @14,236 16x16 align=CENTER color=#5e6b7a
+      Container @0,260 44x10 align=TOTOP
+      Widget @0,270 44x30 align=TOTOP bg=#59c7ff
+        Container @0,270 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @14,277 16x16 align=CENTER color=#59c7ff
+        Sprite @28,275 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,301 44x30 align=TOTOP bg=#000000
+        Sprite @14,308 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,306 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,332 44x30 align=TOTOP bg=#000000
+        Sprite @14,339 16x16 align=CENTER color=#5e6b7a
+      Container @0,363 44x10 align=TOTOP
+      Widget @0,373 44x30 align=TOTOP bg=#000000
+        Sprite @14,380 16x16 align=CENTER color=#5e6b7a
+      Widget @0,404 44x30 align=TOTOP bg=#000000
+        Sprite @14,411 16x16 align=CENTER color=#5e6b7a
+      Widget @0,435 44x30 align=TOTOP bg=#000000
+        Sprite @14,442 16x16 align=CENTER color=#5e6b7a
+    Container @0,530 44x30 align=TOBOTTOM
+      Sprite @19,542 44x6 align=TOPLEFT color=#5e6b7a
+    Widget @0,500 44x30 align=TOBOTTOM
+      Widget @19,507 6x16 align=CENTER color=#8fa0b1 text="\u2192"
+    Widget @0,469 44x30 align=TOBOTTOM bg=#000000
+      Sprite @14,476 16x16 align=CENTER color=#5e6b7a
+  Container @44,58 1x502 align=TOLEFT bg=#ffffff
+  Container @45,58 755x502 align=TOALL
+    Container @61,72 723x28 align=TOTOP
+      Widget @61,72 76x28 align=TOLEFT bg=#000000
+        Widget @71,78 30x16 align=CENTERLEFT color=#8fa0b1 text="Goals"
+        Container @107,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @114,78 6x16 align=CENTERLEFT color=#8fa0b1 text="1"
+      Widget @141,72 100x28 align=TOLEFT bg=#000000
+        Widget @151,78 48x16 align=CENTERLEFT color=#8fa0b1 text="Blockers"
+        Container @205,77 26x18 align=CENTERLEFT bg=#ff8a80
+          Widget @212,78 12x16 align=CENTERLEFT color=#ff8a80 text="28"
+      Widget @245,72 70x28 align=TOLEFT bg=#000000
+        Widget @255,78 24x16 align=CENTERLEFT color=#8fa0b1 text="Jobs"
+        Container @285,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @292,78 6x16 align=CENTERLEFT color=#8fa0b1 text="4"
+      Widget @319,72 116x28 align=TOLEFT bg=#000000
+        Widget @329,78 96x16 align=CENTERLEFT color=#8fa0b1 text="Hulls & ammo"
+      Container @439,72 124x28 align=TOLEFT bg=#1c2834
+        Widget @449,78 78x16 align=CENTERLEFT text="Other offices"
+        Container @533,77 20x18 align=CENTERLEFT bg=#59c7ff
+          Widget @540,78 6x16 align=CENTERLEFT color=#59c7ff text="3"
+      Widget @567,72 152x28 align=TOLEFT bg=#000000
+        Widget @577,78 132x16 align=CENTERLEFT color=#8fa0b1 text="Couriers & R&D"
+    ScrollContainer @61,110 723x446 align=TOALL
+      ContainerAutoSize @61,110 723x122 align=TOTOP bg=#121a23
+        Frame @61,110 723x122 align=TOALL color=#ffffff
+        ContainerAutoSize @61,110 723x122 align=TOTOP
+          Container @75,122 695x24 align=TOTOP
+            Widget @75,124 687x22 align=TOALL text="Hek II"
+          Widget @75,146 695x16 align=TOTOP color=#8fa0b1 text="Hek 0.5"
+          Widget @75,164 695x16 align=TOTOP color=#8fa0b1 text="Ore  3 stacks, 90 m3 1 on the way"
+          Widget @75,182 695x16 align=TOTOP color=#8fa0b1 text="Items  1 stack, 10 m3 "
+          Widget @75,204 695x16 align=TOTOP color=#5d6b7b text="2 deliveries waiting, 1 flying"
+      ContainerAutoSize @61,244 723x104 align=TOTOP bg=#121a23
+        Frame @61,244 723x104 align=TOALL color=#ffffff
+        ContainerAutoSize @61,244 723x104 align=TOTOP
+          Container @75,256 695x24 align=TOTOP
+            Container @702,256 68x24 align=TORIGHT
+              Container @702,259 68x18 align=CENTERRIGHT bg=#5e6b7a
+                Widget @709,260 54x16 align=CENTERLEFT color=#8fa0b1 text="No center"
+            Widget @75,258 619x22 align=TOALL text="Rens VI"
+          Widget @75,280 695x16 align=TOTOP color=#8fa0b1 text="Rens 0.9"
+          Widget @75,298 695x16 align=TOTOP color=#8fa0b1 text="Minerals  1 stack, 1 m3 "
+          Widget @75,320 695x16 align=TOTOP color=#5d6b7b text="0 deliveries waiting, 0 flying"
+      ContainerAutoSize @61,360 723x104 align=TOTOP bg=#121a23
+        Frame @61,360 723x104 align=TOALL color=#ffffff
+        ContainerAutoSize @61,360 723x104 align=TOTOP
+          Container @75,372 695x24 align=TOTOP
+            Container @672,372 98x24 align=TORIGHT
+              Container @672,375 98x18 align=CENTERRIGHT bg=#5e6b7a
+                Widget @679,376 84x16 align=CENTERLEFT color=#8fa0b1 text="Decommissioned"
+            Widget @75,374 589x22 align=TOALL text="Old Base"
+          Widget @75,396 695x16 align=TOTOP color=#8fa0b1 text="Old -0.2"
+          Widget @75,414 695x16 align=TOTOP color=#8fa0b1 text="Salvage  2 stacks, 4 m3 "
+          Widget @75,436 695x16 align=TOTOP color=#5d6b7b text="1 delivery waiting, 0 flying"

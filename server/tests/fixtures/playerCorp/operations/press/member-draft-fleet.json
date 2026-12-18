@@ -1,0 +1,13 @@
+{"case": "member-draft-fleet", "view": "operations", "controls": [
+{"enabled": true, "index": 0, "kind": "Clickable", "label": "Draft", "presses": [{"changed": true, "sent": [], "state": {"busy": false, "op_selected": "op-fleet-draft", "role_choice": {}, "who_open": []}}]},
+{"enabled": false, "index": 1, "kind": "SingleLineEditInteger", "label": "", "presses": []},
+{"enabled": false, "index": 2, "kind": "Combo", "label": "", "presses": []},
+{"enabled": false, "index": 3, "kind": "SingleLineEditInteger", "label": "", "presses": []},
+{"enabled": false, "index": 4, "kind": "SingleLineEditInteger", "label": "", "presses": []},
+{"enabled": false, "index": 5, "kind": "SingleLineEditInteger", "label": "", "presses": []},
+{"enabled": false, "index": 6, "kind": "SingleLineEditInteger", "label": "", "presses": []},
+{"enabled": false, "index": 7, "kind": "SingleLineEditInteger", "label": "", "presses": []},
+{"enabled": false, "index": 8, "kind": "Combo", "label": "", "presses": []},
+{"enabled": false, "index": 9, "kind": "Combo", "label": "", "presses": []},
+{"enabled": true, "index": 10, "kind": "Clickable", "label": "Show all 6, and set their roles", "presses": [{"changed": true, "sent": [], "state": {"busy": false, "op_selected": null, "role_choice": {}, "who_open": ["op-fleet-draft"]}}]}
+]}

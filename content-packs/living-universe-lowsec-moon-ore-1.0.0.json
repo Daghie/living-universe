@@ -1,0 +1,2039 @@
+{
+ "schema": "evejs.content-pack.v1",
+ "manifest": {
+  "id": "living-universe.lowsec-moon-ore",
+  "version": "1.0.0",
+  "title": "Living Universe Lowsec Moon Ore Fields",
+  "description": "Retired artificial moon ore templates retained for existing fields; new moon ore appears in finite asteroid belts.",
+  "contentApi": 1,
+  "engine": {
+   "minVersion": "0.12.8",
+   "maxVersionExclusive": "0.13.0"
+  },
+  "capabilities": [
+   "dungeon.templates.moon-ore-anomaly",
+   "dungeon.spawn-profile.moon_ore",
+   "dungeon.spawn-profile.system-spawn-chance",
+   "dungeon.template-security-bands"
+  ],
+  "builtAgainst": {
+   "serverSdeBuild": 3396210,
+   "lowsecResourcePolicyVersion": 3
+  },
+  "counts": {
+   "dungeonTemplates": 5,
+   "spawnProfiles": 1
+  },
+  "provenance": {
+   "design": "Delta0070 moon-ore anomaly patch, repackaged as MoonOreAnomalies v0.12.8-v1 (SHA-256 68E7AA676CFC93472476DCC3DDB944BC2C18B458307D9A149FA636C5C241227E)",
+   "adaptation": "Rules and identities re-authored in server/src/services/mining/lowsecResourcePolicy.js; no client dungeon is repurposed.",
+   "builder": "tools/build-lowsec-moon-ore-pack.js",
+   "typeNamesResolved": true
+  },
+  "payloadSha256": "5d8c6ba58935ce9bc603d379724dd0531442a64e9900d73f2415ceba4b9da0ae"
+ },
+ "payload": {
+  "dungeon": {
+   "templatesByID": {
+    "living-universe:moon-ore:r4:v1": {
+     "templateID": "living-universe:moon-ore:r4:v1",
+     "source": "living-universe",
+     "sourcePriority": 100,
+     "sourceConfidence": {
+      "label": "Living Universe authored moon ore field",
+      "score": 100
+     },
+     "siteFamily": "ore",
+     "siteKind": "anomaly",
+     "siteOrigin": "living_universe_authored",
+     "resolvedName": "R4 Moon Ore Field",
+     "title": "R4 Moon Ore Field",
+     "archetypeID": 27,
+     "dungeonNameID": null,
+     "descriptionID": null,
+     "factionID": null,
+     "difficulty": 3,
+     "entryObjectTypeID": 28356,
+     "missionBriefingID": null,
+     "objectivesID": null,
+     "useDefaultSpaceMusic": false,
+     "connections": [],
+     "gates": [],
+     "archetype": {
+      "descriptionID": 660912,
+      "contentTags": [
+       "activity_mining",
+       "career_path_industrialist",
+       "feature_ore_anomalies"
+      ],
+      "location": "",
+      "titleID": 660913
+     },
+     "securityBands": [
+      "lowsec"
+     ],
+     "securityBandSourceRefs": [
+      "livingUniverseLowsecResourcePolicy"
+     ],
+     "moonOreTier": "R4",
+     "spawnFamilyKey": "moon_ore",
+     "rooms": [
+      {
+       "roomId": "entry",
+       "title": "Moon Ore Field",
+       "source": "living_universe_lowsec_resource_policy",
+       "groups": [],
+       "spawnEntries": []
+      }
+     ],
+     "entryRoomKey": "room:entry",
+     "resourceComposition": {
+      "oreTypeIDs": [
+       45490,
+       45491,
+       45492,
+       45493
+      ],
+      "gasTypeIDs": [],
+      "iceTypeIDs": [],
+      "hasAnyResources": true
+     },
+     "resourceFamily": "ore",
+     "resourceYieldKind": "ore",
+     "populationHints": {
+      "source": "living_universe_lowsec_resource_policy",
+      "siteFamily": "ore",
+      "siteKind": "anomaly",
+      "encounter": null,
+      "encounters": [],
+      "completion": {
+       "mode": "resource_depletion",
+       "fallback": "extract_available_resources"
+      },
+      "containers": [],
+      "hazards": [],
+      "environmentProps": [],
+      "lootProfiles": [],
+      "resources": {
+       "oreTypeIDs": [
+        45490,
+        45491,
+        45492,
+        45493
+       ],
+       "gasTypeIDs": [],
+       "iceTypeIDs": [],
+       "hasAnyResources": true
+      },
+      "dangerousWarpIn": false,
+      "safeFromNpc": true,
+      "objectiveMarkers": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       },
+       {
+        "role": "task",
+        "label": "Extract mineable resources",
+        "key": "extract_mineable_resources"
+       }
+      ],
+      "exactClientContent": false,
+      "resourceFamily": "ore",
+      "resourceYieldKind": "ore",
+      "miningRocks": [
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:1",
+        "typeID": 45490,
+        "oreTypeID": 45490,
+        "kind": "ore",
+        "label": "Zeolites",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 18000,
+         "y": -1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:2",
+        "typeID": 45490,
+        "oreTypeID": 45490,
+        "kind": "ore",
+        "label": "Zeolites",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:3",
+        "typeID": 45490,
+        "oreTypeID": 45490,
+        "kind": "ore",
+        "label": "Zeolites",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:4",
+        "typeID": 45490,
+        "oreTypeID": 45490,
+        "kind": "ore",
+        "label": "Zeolites",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 6888,
+         "y": -1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:5",
+        "typeID": 45491,
+        "oreTypeID": 45491,
+        "kind": "ore",
+        "label": "Sylvite",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:6",
+        "typeID": 45491,
+        "oreTypeID": 45491,
+        "kind": "ore",
+        "label": "Sylvite",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:7",
+        "typeID": 45491,
+        "oreTypeID": 45491,
+        "kind": "ore",
+        "label": "Sylvite",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": -12728,
+         "y": -1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:8",
+        "typeID": 45491,
+        "oreTypeID": 45491,
+        "kind": "ore",
+        "label": "Sylvite",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": -16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:9",
+        "typeID": 45492,
+        "oreTypeID": 45492,
+        "kind": "ore",
+        "label": "Bitumens",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": -18000,
+         "y": 1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:10",
+        "typeID": 45492,
+        "oreTypeID": 45492,
+        "kind": "ore",
+        "label": "Bitumens",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": -16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:11",
+        "typeID": 45492,
+        "oreTypeID": 45492,
+        "kind": "ore",
+        "label": "Bitumens",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": -12728,
+         "y": 0,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:12",
+        "typeID": 45492,
+        "oreTypeID": 45492,
+        "kind": "ore",
+        "label": "Bitumens",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:13",
+        "typeID": 45493,
+        "oreTypeID": 45493,
+        "kind": "ore",
+        "label": "Coesite",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 0,
+         "y": -1440,
+         "z": -18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:14",
+        "typeID": 45493,
+        "oreTypeID": 45493,
+        "kind": "ore",
+        "label": "Coesite",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 6888,
+         "y": 0,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:15",
+        "typeID": 45493,
+        "oreTypeID": 45493,
+        "kind": "ore",
+        "label": "Coesite",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r4:v1:rock:16",
+        "typeID": 45493,
+        "oreTypeID": 45493,
+        "kind": "ore",
+        "label": "Coesite",
+        "count": 1,
+        "quantity": 4000,
+        "positionOffset": {
+         "x": 16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       }
+      ],
+      "playability": {
+       "playable": true,
+       "grade": "authored_resource_layout",
+       "strategy": "spawn_mineable_resource_rocks",
+       "source": "living_universe_lowsec_resource_policy",
+       "gaps": []
+      }
+     },
+     "siteSceneProfile": {
+      "source": "living_universe_lowsec_resource_policy",
+      "confidence": {
+       "label": "Authored",
+       "score": 100
+      },
+      "evidence": [
+       "docs/LOWSEC-RESOURCE-POLICY.md"
+      ],
+      "roomProfiles": [
+       {
+        "roomKey": "room:entry",
+        "label": "Moon Ore Field",
+        "source": "living_universe_lowsec_resource_policy",
+        "initialState": "active"
+       }
+      ],
+      "gateProfiles": [],
+      "structureProfiles": [],
+      "objectiveVisualProfiles": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       }
+      ]
+     },
+     "resourceHints": {
+      "oreTypesByDungeonIDAvailable": true,
+      "gasTypesByDungeonIDAvailable": false,
+      "iceTypesByDungeonIDAvailable": false
+     },
+     "provenance": {
+      "designedBy": "Delta0070 (moon-ore anomaly concept)",
+      "repackagedAs": "MoonOreAnomalies v0.12.8-v1",
+      "adaptedBy": "Living Universe lowsec resource policy",
+      "note": "Identity and content are Living Universe's own; no client dungeon is repurposed."
+     }
+    },
+    "living-universe:moon-ore:r8:v1": {
+     "templateID": "living-universe:moon-ore:r8:v1",
+     "source": "living-universe",
+     "sourcePriority": 100,
+     "sourceConfidence": {
+      "label": "Living Universe authored moon ore field",
+      "score": 100
+     },
+     "siteFamily": "ore",
+     "siteKind": "anomaly",
+     "siteOrigin": "living_universe_authored",
+     "resolvedName": "R8 Moon Ore Field",
+     "title": "R8 Moon Ore Field",
+     "archetypeID": 27,
+     "dungeonNameID": null,
+     "descriptionID": null,
+     "factionID": null,
+     "difficulty": 3,
+     "entryObjectTypeID": 28356,
+     "missionBriefingID": null,
+     "objectivesID": null,
+     "useDefaultSpaceMusic": false,
+     "connections": [],
+     "gates": [],
+     "archetype": {
+      "descriptionID": 660912,
+      "contentTags": [
+       "activity_mining",
+       "career_path_industrialist",
+       "feature_ore_anomalies"
+      ],
+      "location": "",
+      "titleID": 660913
+     },
+     "securityBands": [
+      "lowsec"
+     ],
+     "securityBandSourceRefs": [
+      "livingUniverseLowsecResourcePolicy"
+     ],
+     "moonOreTier": "R8",
+     "spawnFamilyKey": "moon_ore",
+     "rooms": [
+      {
+       "roomId": "entry",
+       "title": "Moon Ore Field",
+       "source": "living_universe_lowsec_resource_policy",
+       "groups": [],
+       "spawnEntries": []
+      }
+     ],
+     "entryRoomKey": "room:entry",
+     "resourceComposition": {
+      "oreTypeIDs": [
+       45494,
+       45495,
+       45496,
+       45497
+      ],
+      "gasTypeIDs": [],
+      "iceTypeIDs": [],
+      "hasAnyResources": true
+     },
+     "resourceFamily": "ore",
+     "resourceYieldKind": "ore",
+     "populationHints": {
+      "source": "living_universe_lowsec_resource_policy",
+      "siteFamily": "ore",
+      "siteKind": "anomaly",
+      "encounter": null,
+      "encounters": [],
+      "completion": {
+       "mode": "resource_depletion",
+       "fallback": "extract_available_resources"
+      },
+      "containers": [],
+      "hazards": [],
+      "environmentProps": [],
+      "lootProfiles": [],
+      "resources": {
+       "oreTypeIDs": [
+        45494,
+        45495,
+        45496,
+        45497
+       ],
+       "gasTypeIDs": [],
+       "iceTypeIDs": [],
+       "hasAnyResources": true
+      },
+      "dangerousWarpIn": false,
+      "safeFromNpc": true,
+      "objectiveMarkers": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       },
+       {
+        "role": "task",
+        "label": "Extract mineable resources",
+        "key": "extract_mineable_resources"
+       }
+      ],
+      "exactClientContent": false,
+      "resourceFamily": "ore",
+      "resourceYieldKind": "ore",
+      "miningRocks": [
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:1",
+        "typeID": 45494,
+        "oreTypeID": 45494,
+        "kind": "ore",
+        "label": "Cobaltite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 18000,
+         "y": -1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:2",
+        "typeID": 45494,
+        "oreTypeID": 45494,
+        "kind": "ore",
+        "label": "Cobaltite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:3",
+        "typeID": 45494,
+        "oreTypeID": 45494,
+        "kind": "ore",
+        "label": "Cobaltite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:4",
+        "typeID": 45494,
+        "oreTypeID": 45494,
+        "kind": "ore",
+        "label": "Cobaltite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 6888,
+         "y": -1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:5",
+        "typeID": 45495,
+        "oreTypeID": 45495,
+        "kind": "ore",
+        "label": "Euxenite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:6",
+        "typeID": 45495,
+        "oreTypeID": 45495,
+        "kind": "ore",
+        "label": "Euxenite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:7",
+        "typeID": 45495,
+        "oreTypeID": 45495,
+        "kind": "ore",
+        "label": "Euxenite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": -12728,
+         "y": -1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:8",
+        "typeID": 45495,
+        "oreTypeID": 45495,
+        "kind": "ore",
+        "label": "Euxenite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": -16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:9",
+        "typeID": 45496,
+        "oreTypeID": 45496,
+        "kind": "ore",
+        "label": "Titanite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": -18000,
+         "y": 1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:10",
+        "typeID": 45496,
+        "oreTypeID": 45496,
+        "kind": "ore",
+        "label": "Titanite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": -16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:11",
+        "typeID": 45496,
+        "oreTypeID": 45496,
+        "kind": "ore",
+        "label": "Titanite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": -12728,
+         "y": 0,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:12",
+        "typeID": 45496,
+        "oreTypeID": 45496,
+        "kind": "ore",
+        "label": "Titanite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:13",
+        "typeID": 45497,
+        "oreTypeID": 45497,
+        "kind": "ore",
+        "label": "Scheelite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 0,
+         "y": -1440,
+         "z": -18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:14",
+        "typeID": 45497,
+        "oreTypeID": 45497,
+        "kind": "ore",
+        "label": "Scheelite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 6888,
+         "y": 0,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:15",
+        "typeID": 45497,
+        "oreTypeID": 45497,
+        "kind": "ore",
+        "label": "Scheelite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r8:v1:rock:16",
+        "typeID": 45497,
+        "oreTypeID": 45497,
+        "kind": "ore",
+        "label": "Scheelite",
+        "count": 1,
+        "quantity": 3500,
+        "positionOffset": {
+         "x": 16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       }
+      ],
+      "playability": {
+       "playable": true,
+       "grade": "authored_resource_layout",
+       "strategy": "spawn_mineable_resource_rocks",
+       "source": "living_universe_lowsec_resource_policy",
+       "gaps": []
+      }
+     },
+     "siteSceneProfile": {
+      "source": "living_universe_lowsec_resource_policy",
+      "confidence": {
+       "label": "Authored",
+       "score": 100
+      },
+      "evidence": [
+       "docs/LOWSEC-RESOURCE-POLICY.md"
+      ],
+      "roomProfiles": [
+       {
+        "roomKey": "room:entry",
+        "label": "Moon Ore Field",
+        "source": "living_universe_lowsec_resource_policy",
+        "initialState": "active"
+       }
+      ],
+      "gateProfiles": [],
+      "structureProfiles": [],
+      "objectiveVisualProfiles": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       }
+      ]
+     },
+     "resourceHints": {
+      "oreTypesByDungeonIDAvailable": true,
+      "gasTypesByDungeonIDAvailable": false,
+      "iceTypesByDungeonIDAvailable": false
+     },
+     "provenance": {
+      "designedBy": "Delta0070 (moon-ore anomaly concept)",
+      "repackagedAs": "MoonOreAnomalies v0.12.8-v1",
+      "adaptedBy": "Living Universe lowsec resource policy",
+      "note": "Identity and content are Living Universe's own; no client dungeon is repurposed."
+     }
+    },
+    "living-universe:moon-ore:r16:v1": {
+     "templateID": "living-universe:moon-ore:r16:v1",
+     "source": "living-universe",
+     "sourcePriority": 100,
+     "sourceConfidence": {
+      "label": "Living Universe authored moon ore field",
+      "score": 100
+     },
+     "siteFamily": "ore",
+     "siteKind": "anomaly",
+     "siteOrigin": "living_universe_authored",
+     "resolvedName": "R16 Moon Ore Field",
+     "title": "R16 Moon Ore Field",
+     "archetypeID": 27,
+     "dungeonNameID": null,
+     "descriptionID": null,
+     "factionID": null,
+     "difficulty": 4,
+     "entryObjectTypeID": 28356,
+     "missionBriefingID": null,
+     "objectivesID": null,
+     "useDefaultSpaceMusic": false,
+     "connections": [],
+     "gates": [],
+     "archetype": {
+      "descriptionID": 660912,
+      "contentTags": [
+       "activity_mining",
+       "career_path_industrialist",
+       "feature_ore_anomalies"
+      ],
+      "location": "",
+      "titleID": 660913
+     },
+     "securityBands": [
+      "lowsec"
+     ],
+     "securityBandSourceRefs": [
+      "livingUniverseLowsecResourcePolicy"
+     ],
+     "moonOreTier": "R16",
+     "spawnFamilyKey": "moon_ore",
+     "rooms": [
+      {
+       "roomId": "entry",
+       "title": "Moon Ore Field",
+       "source": "living_universe_lowsec_resource_policy",
+       "groups": [],
+       "spawnEntries": []
+      }
+     ],
+     "entryRoomKey": "room:entry",
+     "resourceComposition": {
+      "oreTypeIDs": [
+       45498,
+       45499,
+       45500,
+       45501
+      ],
+      "gasTypeIDs": [],
+      "iceTypeIDs": [],
+      "hasAnyResources": true
+     },
+     "resourceFamily": "ore",
+     "resourceYieldKind": "ore",
+     "populationHints": {
+      "source": "living_universe_lowsec_resource_policy",
+      "siteFamily": "ore",
+      "siteKind": "anomaly",
+      "encounter": null,
+      "encounters": [],
+      "completion": {
+       "mode": "resource_depletion",
+       "fallback": "extract_available_resources"
+      },
+      "containers": [],
+      "hazards": [],
+      "environmentProps": [],
+      "lootProfiles": [],
+      "resources": {
+       "oreTypeIDs": [
+        45498,
+        45499,
+        45500,
+        45501
+       ],
+       "gasTypeIDs": [],
+       "iceTypeIDs": [],
+       "hasAnyResources": true
+      },
+      "dangerousWarpIn": false,
+      "safeFromNpc": true,
+      "objectiveMarkers": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       },
+       {
+        "role": "task",
+        "label": "Extract mineable resources",
+        "key": "extract_mineable_resources"
+       }
+      ],
+      "exactClientContent": false,
+      "resourceFamily": "ore",
+      "resourceYieldKind": "ore",
+      "miningRocks": [
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:1",
+        "typeID": 45498,
+        "oreTypeID": 45498,
+        "kind": "ore",
+        "label": "Otavite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 18000,
+         "y": -1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:2",
+        "typeID": 45498,
+        "oreTypeID": 45498,
+        "kind": "ore",
+        "label": "Otavite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:3",
+        "typeID": 45498,
+        "oreTypeID": 45498,
+        "kind": "ore",
+        "label": "Otavite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:4",
+        "typeID": 45498,
+        "oreTypeID": 45498,
+        "kind": "ore",
+        "label": "Otavite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 6888,
+         "y": -1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:5",
+        "typeID": 45499,
+        "oreTypeID": 45499,
+        "kind": "ore",
+        "label": "Sperrylite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:6",
+        "typeID": 45499,
+        "oreTypeID": 45499,
+        "kind": "ore",
+        "label": "Sperrylite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:7",
+        "typeID": 45499,
+        "oreTypeID": 45499,
+        "kind": "ore",
+        "label": "Sperrylite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": -12728,
+         "y": -1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:8",
+        "typeID": 45499,
+        "oreTypeID": 45499,
+        "kind": "ore",
+        "label": "Sperrylite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": -16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:9",
+        "typeID": 45500,
+        "oreTypeID": 45500,
+        "kind": "ore",
+        "label": "Vanadinite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": -18000,
+         "y": 1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:10",
+        "typeID": 45500,
+        "oreTypeID": 45500,
+        "kind": "ore",
+        "label": "Vanadinite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": -16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:11",
+        "typeID": 45500,
+        "oreTypeID": 45500,
+        "kind": "ore",
+        "label": "Vanadinite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": -12728,
+         "y": 0,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:12",
+        "typeID": 45500,
+        "oreTypeID": 45500,
+        "kind": "ore",
+        "label": "Vanadinite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:13",
+        "typeID": 45501,
+        "oreTypeID": 45501,
+        "kind": "ore",
+        "label": "Chromite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 0,
+         "y": -1440,
+         "z": -18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:14",
+        "typeID": 45501,
+        "oreTypeID": 45501,
+        "kind": "ore",
+        "label": "Chromite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 6888,
+         "y": 0,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:15",
+        "typeID": 45501,
+        "oreTypeID": 45501,
+        "kind": "ore",
+        "label": "Chromite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r16:v1:rock:16",
+        "typeID": 45501,
+        "oreTypeID": 45501,
+        "kind": "ore",
+        "label": "Chromite",
+        "count": 1,
+        "quantity": 3000,
+        "positionOffset": {
+         "x": 16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       }
+      ],
+      "playability": {
+       "playable": true,
+       "grade": "authored_resource_layout",
+       "strategy": "spawn_mineable_resource_rocks",
+       "source": "living_universe_lowsec_resource_policy",
+       "gaps": []
+      }
+     },
+     "siteSceneProfile": {
+      "source": "living_universe_lowsec_resource_policy",
+      "confidence": {
+       "label": "Authored",
+       "score": 100
+      },
+      "evidence": [
+       "docs/LOWSEC-RESOURCE-POLICY.md"
+      ],
+      "roomProfiles": [
+       {
+        "roomKey": "room:entry",
+        "label": "Moon Ore Field",
+        "source": "living_universe_lowsec_resource_policy",
+        "initialState": "active"
+       }
+      ],
+      "gateProfiles": [],
+      "structureProfiles": [],
+      "objectiveVisualProfiles": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       }
+      ]
+     },
+     "resourceHints": {
+      "oreTypesByDungeonIDAvailable": true,
+      "gasTypesByDungeonIDAvailable": false,
+      "iceTypesByDungeonIDAvailable": false
+     },
+     "provenance": {
+      "designedBy": "Delta0070 (moon-ore anomaly concept)",
+      "repackagedAs": "MoonOreAnomalies v0.12.8-v1",
+      "adaptedBy": "Living Universe lowsec resource policy",
+      "note": "Identity and content are Living Universe's own; no client dungeon is repurposed."
+     }
+    },
+    "living-universe:moon-ore:r32:v1": {
+     "templateID": "living-universe:moon-ore:r32:v1",
+     "source": "living-universe",
+     "sourcePriority": 100,
+     "sourceConfidence": {
+      "label": "Living Universe authored moon ore field",
+      "score": 100
+     },
+     "siteFamily": "ore",
+     "siteKind": "anomaly",
+     "siteOrigin": "living_universe_authored",
+     "resolvedName": "R32 Moon Ore Field",
+     "title": "R32 Moon Ore Field",
+     "archetypeID": 27,
+     "dungeonNameID": null,
+     "descriptionID": null,
+     "factionID": null,
+     "difficulty": 4,
+     "entryObjectTypeID": 28356,
+     "missionBriefingID": null,
+     "objectivesID": null,
+     "useDefaultSpaceMusic": false,
+     "connections": [],
+     "gates": [],
+     "archetype": {
+      "descriptionID": 660912,
+      "contentTags": [
+       "activity_mining",
+       "career_path_industrialist",
+       "feature_ore_anomalies"
+      ],
+      "location": "",
+      "titleID": 660913
+     },
+     "securityBands": [
+      "lowsec"
+     ],
+     "securityBandSourceRefs": [
+      "livingUniverseLowsecResourcePolicy"
+     ],
+     "moonOreTier": "R32",
+     "spawnFamilyKey": "moon_ore",
+     "rooms": [
+      {
+       "roomId": "entry",
+       "title": "Moon Ore Field",
+       "source": "living_universe_lowsec_resource_policy",
+       "groups": [],
+       "spawnEntries": []
+      }
+     ],
+     "entryRoomKey": "room:entry",
+     "resourceComposition": {
+      "oreTypeIDs": [
+       45502,
+       45503,
+       45504,
+       45506
+      ],
+      "gasTypeIDs": [],
+      "iceTypeIDs": [],
+      "hasAnyResources": true
+     },
+     "resourceFamily": "ore",
+     "resourceYieldKind": "ore",
+     "populationHints": {
+      "source": "living_universe_lowsec_resource_policy",
+      "siteFamily": "ore",
+      "siteKind": "anomaly",
+      "encounter": null,
+      "encounters": [],
+      "completion": {
+       "mode": "resource_depletion",
+       "fallback": "extract_available_resources"
+      },
+      "containers": [],
+      "hazards": [],
+      "environmentProps": [],
+      "lootProfiles": [],
+      "resources": {
+       "oreTypeIDs": [
+        45502,
+        45503,
+        45504,
+        45506
+       ],
+       "gasTypeIDs": [],
+       "iceTypeIDs": [],
+       "hasAnyResources": true
+      },
+      "dangerousWarpIn": false,
+      "safeFromNpc": true,
+      "objectiveMarkers": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       },
+       {
+        "role": "task",
+        "label": "Extract mineable resources",
+        "key": "extract_mineable_resources"
+       }
+      ],
+      "exactClientContent": false,
+      "resourceFamily": "ore",
+      "resourceYieldKind": "ore",
+      "miningRocks": [
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:1",
+        "typeID": 45502,
+        "oreTypeID": 45502,
+        "kind": "ore",
+        "label": "Carnotite",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 18000,
+         "y": -1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:2",
+        "typeID": 45502,
+        "oreTypeID": 45502,
+        "kind": "ore",
+        "label": "Carnotite",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:3",
+        "typeID": 45502,
+        "oreTypeID": 45502,
+        "kind": "ore",
+        "label": "Carnotite",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:4",
+        "typeID": 45502,
+        "oreTypeID": 45502,
+        "kind": "ore",
+        "label": "Carnotite",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 6888,
+         "y": -1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:5",
+        "typeID": 45503,
+        "oreTypeID": 45503,
+        "kind": "ore",
+        "label": "Zircon",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:6",
+        "typeID": 45503,
+        "oreTypeID": 45503,
+        "kind": "ore",
+        "label": "Zircon",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:7",
+        "typeID": 45503,
+        "oreTypeID": 45503,
+        "kind": "ore",
+        "label": "Zircon",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": -12728,
+         "y": -1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:8",
+        "typeID": 45503,
+        "oreTypeID": 45503,
+        "kind": "ore",
+        "label": "Zircon",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": -16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:9",
+        "typeID": 45504,
+        "oreTypeID": 45504,
+        "kind": "ore",
+        "label": "Pollucite",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": -18000,
+         "y": 1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:10",
+        "typeID": 45504,
+        "oreTypeID": 45504,
+        "kind": "ore",
+        "label": "Pollucite",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": -16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:11",
+        "typeID": 45504,
+        "oreTypeID": 45504,
+        "kind": "ore",
+        "label": "Pollucite",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": -12728,
+         "y": 0,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:12",
+        "typeID": 45504,
+        "oreTypeID": 45504,
+        "kind": "ore",
+        "label": "Pollucite",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:13",
+        "typeID": 45506,
+        "oreTypeID": 45506,
+        "kind": "ore",
+        "label": "Cinnabar",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 0,
+         "y": -1440,
+         "z": -18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:14",
+        "typeID": 45506,
+        "oreTypeID": 45506,
+        "kind": "ore",
+        "label": "Cinnabar",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 6888,
+         "y": 0,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:15",
+        "typeID": 45506,
+        "oreTypeID": 45506,
+        "kind": "ore",
+        "label": "Cinnabar",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r32:v1:rock:16",
+        "typeID": 45506,
+        "oreTypeID": 45506,
+        "kind": "ore",
+        "label": "Cinnabar",
+        "count": 1,
+        "quantity": 2500,
+        "positionOffset": {
+         "x": 16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       }
+      ],
+      "playability": {
+       "playable": true,
+       "grade": "authored_resource_layout",
+       "strategy": "spawn_mineable_resource_rocks",
+       "source": "living_universe_lowsec_resource_policy",
+       "gaps": []
+      }
+     },
+     "siteSceneProfile": {
+      "source": "living_universe_lowsec_resource_policy",
+      "confidence": {
+       "label": "Authored",
+       "score": 100
+      },
+      "evidence": [
+       "docs/LOWSEC-RESOURCE-POLICY.md"
+      ],
+      "roomProfiles": [
+       {
+        "roomKey": "room:entry",
+        "label": "Moon Ore Field",
+        "source": "living_universe_lowsec_resource_policy",
+        "initialState": "active"
+       }
+      ],
+      "gateProfiles": [],
+      "structureProfiles": [],
+      "objectiveVisualProfiles": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       }
+      ]
+     },
+     "resourceHints": {
+      "oreTypesByDungeonIDAvailable": true,
+      "gasTypesByDungeonIDAvailable": false,
+      "iceTypesByDungeonIDAvailable": false
+     },
+     "provenance": {
+      "designedBy": "Delta0070 (moon-ore anomaly concept)",
+      "repackagedAs": "MoonOreAnomalies v0.12.8-v1",
+      "adaptedBy": "Living Universe lowsec resource policy",
+      "note": "Identity and content are Living Universe's own; no client dungeon is repurposed."
+     }
+    },
+    "living-universe:moon-ore:r64:v1": {
+     "templateID": "living-universe:moon-ore:r64:v1",
+     "source": "living-universe",
+     "sourcePriority": 100,
+     "sourceConfidence": {
+      "label": "Living Universe authored moon ore field",
+      "score": 100
+     },
+     "siteFamily": "ore",
+     "siteKind": "anomaly",
+     "siteOrigin": "living_universe_authored",
+     "resolvedName": "R64 Moon Ore Field",
+     "title": "R64 Moon Ore Field",
+     "archetypeID": 27,
+     "dungeonNameID": null,
+     "descriptionID": null,
+     "factionID": null,
+     "difficulty": 5,
+     "entryObjectTypeID": 28356,
+     "missionBriefingID": null,
+     "objectivesID": null,
+     "useDefaultSpaceMusic": false,
+     "connections": [],
+     "gates": [],
+     "archetype": {
+      "descriptionID": 660912,
+      "contentTags": [
+       "activity_mining",
+       "career_path_industrialist",
+       "feature_ore_anomalies"
+      ],
+      "location": "",
+      "titleID": 660913
+     },
+     "securityBands": [
+      "lowsec"
+     ],
+     "securityBandSourceRefs": [
+      "livingUniverseLowsecResourcePolicy"
+     ],
+     "moonOreTier": "R64",
+     "spawnFamilyKey": "moon_ore",
+     "rooms": [
+      {
+       "roomId": "entry",
+       "title": "Moon Ore Field",
+       "source": "living_universe_lowsec_resource_policy",
+       "groups": [],
+       "spawnEntries": []
+      }
+     ],
+     "entryRoomKey": "room:entry",
+     "resourceComposition": {
+      "oreTypeIDs": [
+       45510,
+       45511,
+       45512,
+       45513
+      ],
+      "gasTypeIDs": [],
+      "iceTypeIDs": [],
+      "hasAnyResources": true
+     },
+     "resourceFamily": "ore",
+     "resourceYieldKind": "ore",
+     "populationHints": {
+      "source": "living_universe_lowsec_resource_policy",
+      "siteFamily": "ore",
+      "siteKind": "anomaly",
+      "encounter": null,
+      "encounters": [],
+      "completion": {
+       "mode": "resource_depletion",
+       "fallback": "extract_available_resources"
+      },
+      "containers": [],
+      "hazards": [],
+      "environmentProps": [],
+      "lootProfiles": [],
+      "resources": {
+       "oreTypeIDs": [
+        45510,
+        45511,
+        45512,
+        45513
+       ],
+       "gasTypeIDs": [],
+       "iceTypeIDs": [],
+       "hasAnyResources": true
+      },
+      "dangerousWarpIn": false,
+      "safeFromNpc": true,
+      "objectiveMarkers": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       },
+       {
+        "role": "task",
+        "label": "Extract mineable resources",
+        "key": "extract_mineable_resources"
+       }
+      ],
+      "exactClientContent": false,
+      "resourceFamily": "ore",
+      "resourceYieldKind": "ore",
+      "miningRocks": [
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:1",
+        "typeID": 45510,
+        "oreTypeID": 45510,
+        "kind": "ore",
+        "label": "Xenotime",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 18000,
+         "y": -1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:2",
+        "typeID": 45510,
+        "oreTypeID": 45510,
+        "kind": "ore",
+        "label": "Xenotime",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:3",
+        "typeID": 45510,
+        "oreTypeID": 45510,
+        "kind": "ore",
+        "label": "Xenotime",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:4",
+        "typeID": 45510,
+        "oreTypeID": 45510,
+        "kind": "ore",
+        "label": "Xenotime",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 6888,
+         "y": -1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:5",
+        "typeID": 45511,
+        "oreTypeID": 45511,
+        "kind": "ore",
+        "label": "Monazite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:6",
+        "typeID": 45511,
+        "oreTypeID": 45511,
+        "kind": "ore",
+        "label": "Monazite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": 16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:7",
+        "typeID": 45511,
+        "oreTypeID": 45511,
+        "kind": "ore",
+        "label": "Monazite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": -12728,
+         "y": -1440,
+         "z": 12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:8",
+        "typeID": 45511,
+        "oreTypeID": 45511,
+        "kind": "ore",
+        "label": "Monazite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": -16630,
+         "y": 0,
+         "z": 6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:9",
+        "typeID": 45512,
+        "oreTypeID": 45512,
+        "kind": "ore",
+        "label": "Loparite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": -18000,
+         "y": 1440,
+         "z": 0
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:10",
+        "typeID": 45512,
+        "oreTypeID": 45512,
+        "kind": "ore",
+        "label": "Loparite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": -16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:11",
+        "typeID": 45512,
+        "oreTypeID": 45512,
+        "kind": "ore",
+        "label": "Loparite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": -12728,
+         "y": 0,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:12",
+        "typeID": 45512,
+        "oreTypeID": 45512,
+        "kind": "ore",
+        "label": "Loparite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": -6888,
+         "y": 1440,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:13",
+        "typeID": 45513,
+        "oreTypeID": 45513,
+        "kind": "ore",
+        "label": "Ytterbite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 0,
+         "y": -1440,
+         "z": -18000
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:14",
+        "typeID": 45513,
+        "oreTypeID": 45513,
+        "kind": "ore",
+        "label": "Ytterbite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 6888,
+         "y": 0,
+         "z": -16630
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:15",
+        "typeID": 45513,
+        "oreTypeID": 45513,
+        "kind": "ore",
+        "label": "Ytterbite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 12728,
+         "y": 1440,
+         "z": -12728
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       },
+       {
+        "key": "living-universe:moon-ore:r64:v1:rock:16",
+        "typeID": 45513,
+        "oreTypeID": 45513,
+        "kind": "ore",
+        "label": "Ytterbite",
+        "count": 1,
+        "quantity": 2000,
+        "positionOffset": {
+         "x": 16630,
+         "y": -1440,
+         "z": -6888
+        },
+        "source": "living_universe_lowsec_resource_policy"
+       }
+      ],
+      "playability": {
+       "playable": true,
+       "grade": "authored_resource_layout",
+       "strategy": "spawn_mineable_resource_rocks",
+       "source": "living_universe_lowsec_resource_policy",
+       "gaps": []
+      }
+     },
+     "siteSceneProfile": {
+      "source": "living_universe_lowsec_resource_policy",
+      "confidence": {
+       "label": "Authored",
+       "score": 100
+      },
+      "evidence": [
+       "docs/LOWSEC-RESOURCE-POLICY.md"
+      ],
+      "roomProfiles": [
+       {
+        "roomKey": "room:entry",
+        "label": "Moon Ore Field",
+        "source": "living_universe_lowsec_resource_policy",
+        "initialState": "active"
+       }
+      ],
+      "gateProfiles": [],
+      "structureProfiles": [],
+      "objectiveVisualProfiles": [
+       {
+        "role": "objective",
+        "label": "Mine resource deposits",
+        "key": "mine_resource_deposits"
+       }
+      ]
+     },
+     "resourceHints": {
+      "oreTypesByDungeonIDAvailable": true,
+      "gasTypesByDungeonIDAvailable": false,
+      "iceTypesByDungeonIDAvailable": false
+     },
+     "provenance": {
+      "designedBy": "Delta0070 (moon-ore anomaly concept)",
+      "repackagedAs": "MoonOreAnomalies v0.12.8-v1",
+      "adaptedBy": "Living Universe lowsec resource policy",
+      "note": "Identity and content are Living Universe's own; no client dungeon is repurposed."
+     }
+    }
+   },
+   "spawnProfilesByFamily": {
+    "moon_ore": {
+     "enabled": false,
+     "selectionAuthority": "strict_security_ore",
+     "bands": [
+      "lowsec"
+     ],
+     "siteLifetimeMinutes": 1440,
+     "siteOrigin": "universe_dungeon",
+     "systemSpawnChance": 0.75,
+     "templateFilters": {
+      "siteFamilies": [],
+      "siteKinds": [],
+      "nameIncludesAny": [],
+      "nameExcludesAny": []
+     }
+    }
+   }
+  }
+ }
+}

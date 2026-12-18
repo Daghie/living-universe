@@ -1,0 +1,15 @@
+{
+  "page": "production",
+  "tab": "offices",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "plans:{tab}",
+      "blocks": [
+        {"type": "hint", "when": "plans.notice", "value": "{plans.notice}", "padTop": 0, "padBottom": 12},
+        {"type": "production_offices"}
+      ]
+    }
+  ]
+}

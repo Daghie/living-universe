@@ -1,0 +1,121 @@
+{
+  "description": "LU gate jump-in (owner Idea 7). The player sits on the Siseide gate; /gatejumpin 1 jumps one NPC hull in through _secondary/livingGateTravel. Proof by visibility and timing from t0 = the module log line (LivingGateTravel jumpIn ship=<id>): NO ARRIVE of an NPC in the first 2 s (the jump cloak hides the ball; it lasts 3 s), the hull ARRIVEs ~12 km from the gate (surface to surface; buildGateSpawnState = 12,000 m beyond the gate surface, the 45 degree cone only scatters the direction) within 6 s, CLOAK jumpCloak is reported, it is the only NPC that arrives, and a lock on it works within 15 s of the arrival. A lock refused while cloaked cannot be tried in Gridcheck (no ball to resolve); that refusal is the unit test (livingGateTravel.test.js). Needs the quiet starter system. When base-presence wires real LU jumps, add: it aligns and warps within +-30% of its hull alignTime. Holes closed (Test Orch, 29 Oct): (A) the refusal is attributed to the cloak - while a hidden jump-cloaked ship exists server-side (CLOAK jumpCloak hidden active=true, read from the scene) the player's lock is refused with 'no ball on grid matches' (the session's view omits cloaked balls), and the same lock is accepted only after the decloak; (B) bind guard - exactly one jumpIn LOG line, one jump cloak and one NPC arrival, so 'within=25km npc' cannot bind anything but the jumper. Order (Installer run 20261029-171324): /gatejumpin, then wait for the hidden jump-cloak line, only then the refused try-locks; the LivingGateTravel jumpIn log line (base-gates 98962f46) proves the hull was spawned. FINAL (checklist 29 Oct): lock radius within=30km on both lock steps (the jumper can be 26-27 km from the player), watch.every 0.5, passive /gatejumpin hulls, cloak-cancel reason log in the server log. The CLOAK lines need a Gridcheck with the hidden-ball reader (gridcheck-ext d4b2265+, e4a0278 has it).",
+  "recipe": "starter",
+  "setup": [
+    "undock",
+    {
+      "teleport": "Siseide"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/gatejumpin 1"
+    }
+  ],
+  "during": [
+    {
+      "waitFor": "CLOAK jumpCloak hidden active=true",
+      "timeout": 10,
+      "note": "M3 (17 Dec): moved from setup to during so a cloak that is cancelled at once (cloak cancelled reason=movement, owner-copy run) is a during failure (exit 2, did not complete, labelled RUN not SETUP-FAIL) with the expectation 'CLOAK jumpCloak hidden active=true within 3s after jumpIn' reported MISSING. Still before any lock is tried (the Installer run on 170c992e tried it the same second as /gatejumpin and found no ball at all)"
+    },
+    {
+      "repeat": [
+        {
+          "lock": "within=30km npc",
+          "try": true
+        }
+      ],
+      "every": 1,
+      "times": 6,
+      "note": "tried every second while the hull is cloaked: refused, 'no ball on grid matches'"
+    },
+    {
+      "lock": "within=30km npc",
+      "as": "jumper",
+      "timeout": 20,
+      "retry": {
+        "every": 1,
+        "for": 30
+      },
+      "note": "then retried until the hull shows, then locked and bound"
+    }
+  ],
+  "until": {
+    "any": [
+      "TARGET sourceLabel=self targetID=$jumper locked"
+    ],
+    "timeout": 40,
+    "grace": 10,
+    "from": "start"
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingGateTravel text~jumpIn",
+      "note": "t0: the module jumped the hull in (ship=<id> in the line)"
+    },
+    {
+      "match": "ARRIVE who=npc",
+      "absent": true,
+      "after": "LOG text~LivingGateTravel text~jumpIn",
+      "within": "2s",
+      "note": "hidden by the jump cloak for the first 2 s"
+    },
+    {
+      "match": "ARRIVE who=npc gate.distanceMeters>=11km gate.distanceMeters<=14km",
+      "after": "LOG text~LivingGateTravel text~jumpIn",
+      "within": "6s",
+      "note": "then it shows ~12 km off the gate"
+    },
+    {
+      "match": "CLOAK jumpCloak",
+      "note": "the jump cloak is reported when it ends"
+    },
+    {
+      "match": "TARGET sourceLabel=self targetID=$jumper locked",
+      "after": "ARRIVE who=npc",
+      "within": "15s",
+      "note": "and it can then be locked"
+    },
+    "no DIVERGE reason=server-only",
+    {
+      "match": "CLOAK jumpCloak hidden active=true",
+      "after": "LOG text~LivingGateTravel text~jumpIn",
+      "within": "3s",
+      "note": "(A) the jumper exists server-side, hidden by its jump cloak"
+    },
+    {
+      "match": "ACTION action=lock ok=false text~\"cloak|invulnerable|not.found|no.ball\"",
+      "before": "CLOAK jumpCloak active=false",
+      "note": "(A) the refusal names the cloak or the missing ball: the session does not see a cloaked ball, and the hidden CLOAK line above proves the hull exists server-side"
+    },
+    {
+      "match": "ACTION action=lock ok=true",
+      "after": "CLOAK jumpCloak active=false",
+      "note": "(A) and accepted after the decloak"
+    },
+    {
+      "match": "ARRIVE who=npc",
+      "count": "<=1",
+      "note": "(B) bind guard: only one NPC arrives, so $jumper is the jumper"
+    },
+    {
+      "match": "LOG text~LivingGateTravel text~jumpIn",
+      "count": "=1",
+      "note": "(B) exactly one hull was jumped in"
+    },
+    {
+      "match": "CLOAK jumpCloak active=true",
+      "count": "<=1",
+      "note": "(B) one jump cloak"
+    }
+  ],
+  "watch": {
+    "grep": "LivingGateTravel|LivingArrival|LivingMaterialize",
+    "every": 0.5
+  }
+}

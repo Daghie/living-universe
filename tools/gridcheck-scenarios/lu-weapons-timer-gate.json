@@ -1,0 +1,77 @@
+{
+  "description": "Shooting an LU pilot gives YOU the 60 s weapons timer: a gate jump at +5 s is refused, at +61 s it succeeds. Needs a world where an LU hauler/miner is on grid with the gate (busy empire gate system); the setup waits for one.",
+  "recipe": "starter",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "clientLaunch": true
+    },
+    {
+      "warpTo": "kind=stargate",
+      "range": 0,
+      "note": "arrive at a gate"
+    },
+    {
+      "lock": "kind=stargate",
+      "as": "gate",
+      "timeout": 30,
+      "note": "bind the gate for the jump"
+    },
+    {
+      "waitFor": "ARRIVE ext.lu.family=hauler",
+      "timeout": 300,
+      "note": "an LU hauler shows up on the gate grid (use miner if none; world must have LU traffic)"
+    },
+    {
+      "lock": "nearest npc within=30km",
+      "as": "mark",
+      "timeout": 30
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "once": true,
+      "note": "ONE volley"
+    },
+    {
+      "wait": 5
+    },
+    {
+      "clientAct": "jump",
+      "target": "$gate",
+      "note": "T+5 s: must be refused"
+    },
+    {
+      "wait": 56
+    },
+    {
+      "clientAct": "jump",
+      "target": "$gate",
+      "note": "T+61 s after the last shot: must succeed"
+    }
+  ],
+  "until": {
+    "any": [
+      "SYSTEM"
+    ],
+    "timeout": 120,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "TARGET self locked",
+      "note": "the LU pilot was locked"
+    },
+    {
+      "match": "LOG text~WEAPONS_TIMER_ACTIVE",
+      "note": "the +5 s jump was refused by the weapons timer (if the refusal is client-only, check CLIENT_EXCEPTION instead)"
+    },
+    {
+      "match": "SYSTEM",
+      "note": "the +61 s jump went through"
+    }
+  ]
+}

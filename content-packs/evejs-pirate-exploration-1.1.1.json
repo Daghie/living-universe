@@ -1,0 +1,3696 @@
+{
+  "schema": "evejs.content-pack.v1",
+  "manifest": {
+    "id": "evejs.pirate-exploration",
+    "version": "1.1.1",
+    "title": "EvEJS Pirate Exploration Sites",
+    "description": "Pirate relic/data signatures with layouts generated from matching client/SDE build 3724492 and retained server policy.",
+    "contentApi": 1,
+    "engine": {
+      "minVersion": "0.12.7",
+      "maxVersionExclusive": "0.13.0"
+    },
+    "capabilities": [
+      "dungeon.templates.pirate-exploration",
+      "dungeon.spawn-profile.pirate_relic",
+      "dungeon.spawn-profile.pirate_data",
+      "dungeon.template-security-bands",
+      "dungeon.spawn-profile.wormhole-classes",
+      "dungeon.exact-client-containers",
+      "dungeon.content-pack-template-selection",
+      "dungeon.generated-pirate-exploration-bindings.v1"
+    ],
+    "builtAgainst": {
+      "serverSdeBuild": 3724492,
+      "clientDungeonBuild": 3724492
+    },
+    "counts": {
+      "dungeonTemplates": 204,
+      "spawnProfiles": 2
+    },
+    "provenance": {
+      "builder": "scripts/ContentPacks/build-pirate-exploration-pack.js",
+      "previousPack": "evejs.pirate-exploration@1.1.0",
+      "previousPackSha256": "bc63df21c1a61456f9df1ab88a03ee410f124cf9923f7f627b698503dd8d1dd2",
+      "policyVersion": 1,
+      "retainedPolicySha256": "3da1e74b301cfca83200150446d51ce65372ec049d8a821f5a10c4da4a7e9695",
+      "generatedCatalogueSha256": "adc8f5d22140d245fc8e6ea191b5318e5f5dd8cc05cb87ffc250a188df390450",
+      "targetManifestSha256ByFamily": {
+        "pirate_relic": "898e2e6ac98eeb8a353dc6a899764de9d938e958cf865f7f74701dc916001a23",
+        "pirate_data": "4af60eaf8cb6750e1bd6f3da8929f891bf7d90b339c70c22e7adbecf2de28d3e"
+      },
+      "representation": "generated_layout_references"
+    },
+    "payloadSha256": "53785a2dddcec1118c6c6a4962fc9d82fb77a23864d0844bc74c3d922bdeec9b"
+  },
+  "payload": {
+    "dungeon": {
+      "spawnProfilesByFamily": {
+        "pirate_relic": {
+          "version": 1,
+          "enabled": true,
+          "selectionAuthority": "content_pack_templates",
+          "requireConcreteLocalPirateFaction": true,
+          "templateIDs": [
+            "client-dungeon:12204",
+            "client-dungeon:12225",
+            "client-dungeon:12239",
+            "client-dungeon:12240",
+            "client-dungeon:1612",
+            "client-dungeon:1613",
+            "client-dungeon:1614",
+            "client-dungeon:1615",
+            "client-dungeon:1644",
+            "client-dungeon:1645",
+            "client-dungeon:1646",
+            "client-dungeon:1647",
+            "client-dungeon:1674",
+            "client-dungeon:1675",
+            "client-dungeon:1676",
+            "client-dungeon:1677",
+            "client-dungeon:1678",
+            "client-dungeon:1679",
+            "client-dungeon:1680",
+            "client-dungeon:1681",
+            "client-dungeon:1682",
+            "client-dungeon:1683",
+            "client-dungeon:1684",
+            "client-dungeon:1685",
+            "client-dungeon:1686",
+            "client-dungeon:1687",
+            "client-dungeon:1688",
+            "client-dungeon:1689",
+            "client-dungeon:1737",
+            "client-dungeon:1738",
+            "client-dungeon:1739",
+            "client-dungeon:1741",
+            "client-dungeon:1787",
+            "client-dungeon:1788",
+            "client-dungeon:1789",
+            "client-dungeon:1790",
+            "client-dungeon:1794",
+            "client-dungeon:1795",
+            "client-dungeon:1796",
+            "client-dungeon:1797",
+            "client-dungeon:1800",
+            "client-dungeon:1801",
+            "client-dungeon:1802",
+            "client-dungeon:1803",
+            "client-dungeon:1804",
+            "client-dungeon:1805",
+            "client-dungeon:1806",
+            "client-dungeon:1807",
+            "client-dungeon:1808",
+            "client-dungeon:1809",
+            "client-dungeon:1810",
+            "client-dungeon:1811",
+            "client-dungeon:1814",
+            "client-dungeon:1815",
+            "client-dungeon:1816",
+            "client-dungeon:1817",
+            "client-dungeon:1819",
+            "client-dungeon:1820",
+            "client-dungeon:1821",
+            "client-dungeon:1822",
+            "client-dungeon:1825",
+            "client-dungeon:1826",
+            "client-dungeon:1827",
+            "client-dungeon:1828",
+            "client-dungeon:3142",
+            "client-dungeon:3148",
+            "client-dungeon:3169",
+            "client-dungeon:3170",
+            "client-dungeon:3171",
+            "client-dungeon:3172",
+            "client-dungeon:3188",
+            "client-dungeon:3195",
+            "client-dungeon:3198",
+            "client-dungeon:3199",
+            "client-dungeon:3200",
+            "client-dungeon:3201",
+            "client-dungeon:3202",
+            "client-dungeon:3204",
+            "client-dungeon:3205",
+            "client-dungeon:3206",
+            "client-dungeon:3207",
+            "client-dungeon:3208",
+            "client-dungeon:3209",
+            "client-dungeon:3210",
+            "client-dungeon:3211",
+            "client-dungeon:3213",
+            "client-dungeon:3214",
+            "client-dungeon:3215",
+            "client-dungeon:3216",
+            "client-dungeon:3217",
+            "client-dungeon:3223",
+            "client-dungeon:3224",
+            "client-dungeon:3225",
+            "client-dungeon:3226",
+            "client-dungeon:3227",
+            "client-dungeon:3239",
+            "client-dungeon:3240",
+            "client-dungeon:3241",
+            "client-dungeon:3242",
+            "client-dungeon:3249",
+            "client-dungeon:3264",
+            "client-dungeon:3266",
+            "client-dungeon:3267",
+            "client-dungeon:3268"
+          ],
+          "bands": [
+            "highsec",
+            "lowsec",
+            "nullsec",
+            "wormhole"
+          ],
+          "siteLifetimeMinutes": 1440,
+          "siteOrigin": "universe_dungeon",
+          "bandTuning": {
+            "highsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "lowsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "nullsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "wormhole": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            }
+          },
+          "templateFilters": {
+            "siteFamilies": [
+              "relic"
+            ],
+            "siteKinds": [
+              "signature"
+            ],
+            "nameIncludesAny": [],
+            "nameExcludesAny": []
+          },
+          "provenance": {
+            "kind": "authored",
+            "owner": "evejs.pirate-exploration",
+            "family": "pirate_relic",
+            "sourceRefs": [
+              {
+                "key": "eveUniRelicAndDataSites",
+                "title": "EVE University: Relic and data sites (naming convention by security space; the faction is the region's local pirate group)",
+                "url": "https://wiki.eveuniversity.org/Relic_and_data_sites"
+              },
+              {
+                "key": "eveUniListOfDataAndRelicSites",
+                "title": "EVE University: List of data and relic sites (suffix lists per tier, null-sec relic spawn weights)",
+                "url": "https://wiki.eveuniversity.org/List_of_data_and_relic_sites"
+              },
+              {
+                "key": "ccpOdysseyPatchNotes",
+                "title": "EVE Online: Odyssey patch notes (salvaging sites removed; NPCs removed from data and relic sites)",
+                "url": "https://www.eveonline.com/news/view/patch-notes-for"
+              },
+              {
+                "key": "ccpRevenantExpansionNotes",
+                "title": "EVE Online: Revenant expansion notes (four rogue drone relic sites, 12 November 2024)",
+                "url": "https://www.eveonline.com/news/view/revenant-expansion-notes"
+              }
+            ],
+            "assumptions": [
+              "Crumbling and Local sites are high-sec, Decayed and Regional low-sec, Ruined and Central null-sec plus wormhole classes 1 to 3 including shattered systems; every template carries this as securityBands.",
+              "The faction in a site's name is the region's local pirate group, which the engine's local pirate faction rule enforces; a region with no mapped faction gets no site rather than an arbitrary one.",
+              "The four Ruined Rogue Drone relic sites reach the eight drone regions through the same rule.",
+              "These sites hold no NPCs, so a site is finished when its containers are hacked or destroyed and it then rotates.",
+              "One relic and one data site per system by default (config/world.json); the sources give no per-system count, only that a cleared site respawns in the same region but never the same system.",
+              "Sites live one day or until their containers are resolved. The sources describe a respawn within two minutes elsewhere in the region, which this engine models as ordinary rotation."
+            ]
+          }
+        },
+        "pirate_data": {
+          "version": 1,
+          "enabled": true,
+          "selectionAuthority": "content_pack_templates",
+          "requireConcreteLocalPirateFaction": true,
+          "templateIDs": [
+            "client-dungeon:1608",
+            "client-dungeon:1609",
+            "client-dungeon:1610",
+            "client-dungeon:1611",
+            "client-dungeon:1616",
+            "client-dungeon:1617",
+            "client-dungeon:1618",
+            "client-dungeon:1619",
+            "client-dungeon:1621",
+            "client-dungeon:1622",
+            "client-dungeon:1623",
+            "client-dungeon:1624",
+            "client-dungeon:1625",
+            "client-dungeon:1626",
+            "client-dungeon:1627",
+            "client-dungeon:1628",
+            "client-dungeon:1629",
+            "client-dungeon:1630",
+            "client-dungeon:1631",
+            "client-dungeon:1632",
+            "client-dungeon:1636",
+            "client-dungeon:1638",
+            "client-dungeon:1639",
+            "client-dungeon:1640",
+            "client-dungeon:1641",
+            "client-dungeon:1642",
+            "client-dungeon:1648",
+            "client-dungeon:1649",
+            "client-dungeon:1651",
+            "client-dungeon:1653",
+            "client-dungeon:1656",
+            "client-dungeon:1665",
+            "client-dungeon:1667",
+            "client-dungeon:1668",
+            "client-dungeon:1670",
+            "client-dungeon:1671",
+            "client-dungeon:1702",
+            "client-dungeon:1703",
+            "client-dungeon:1704",
+            "client-dungeon:1705",
+            "client-dungeon:1706",
+            "client-dungeon:1743",
+            "client-dungeon:1763",
+            "client-dungeon:1768",
+            "client-dungeon:1773",
+            "client-dungeon:1775",
+            "client-dungeon:1791",
+            "client-dungeon:1792",
+            "client-dungeon:1793",
+            "client-dungeon:1830",
+            "client-dungeon:1835",
+            "client-dungeon:1849",
+            "client-dungeon:1850",
+            "client-dungeon:1852",
+            "client-dungeon:1853",
+            "client-dungeon:1857",
+            "client-dungeon:1859",
+            "client-dungeon:1860",
+            "client-dungeon:1861",
+            "client-dungeon:1862",
+            "client-dungeon:3120",
+            "client-dungeon:3123",
+            "client-dungeon:3125",
+            "client-dungeon:3126",
+            "client-dungeon:3127",
+            "client-dungeon:3158",
+            "client-dungeon:3159",
+            "client-dungeon:3161",
+            "client-dungeon:3162",
+            "client-dungeon:3163",
+            "client-dungeon:3164",
+            "client-dungeon:3165",
+            "client-dungeon:3166",
+            "client-dungeon:3167",
+            "client-dungeon:3168",
+            "client-dungeon:3173",
+            "client-dungeon:3174",
+            "client-dungeon:3175",
+            "client-dungeon:3176",
+            "client-dungeon:3178",
+            "client-dungeon:3179",
+            "client-dungeon:3180",
+            "client-dungeon:3181",
+            "client-dungeon:3182",
+            "client-dungeon:3183",
+            "client-dungeon:3184",
+            "client-dungeon:3185",
+            "client-dungeon:3186",
+            "client-dungeon:3187",
+            "client-dungeon:3189",
+            "client-dungeon:3190",
+            "client-dungeon:3191",
+            "client-dungeon:3192",
+            "client-dungeon:3193",
+            "client-dungeon:3194",
+            "client-dungeon:3197",
+            "client-dungeon:3218",
+            "client-dungeon:3219",
+            "client-dungeon:3220",
+            "client-dungeon:3222"
+          ],
+          "bands": [
+            "highsec",
+            "lowsec",
+            "nullsec",
+            "wormhole"
+          ],
+          "siteLifetimeMinutes": 1440,
+          "siteOrigin": "universe_dungeon",
+          "bandTuning": {
+            "highsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "lowsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "nullsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "wormhole": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            }
+          },
+          "templateFilters": {
+            "siteFamilies": [
+              "data"
+            ],
+            "siteKinds": [
+              "signature"
+            ],
+            "nameIncludesAny": [],
+            "nameExcludesAny": []
+          },
+          "provenance": {
+            "kind": "authored",
+            "owner": "evejs.pirate-exploration",
+            "family": "pirate_data",
+            "sourceRefs": [
+              {
+                "key": "eveUniRelicAndDataSites",
+                "title": "EVE University: Relic and data sites (naming convention by security space; the faction is the region's local pirate group)",
+                "url": "https://wiki.eveuniversity.org/Relic_and_data_sites"
+              },
+              {
+                "key": "eveUniListOfDataAndRelicSites",
+                "title": "EVE University: List of data and relic sites (suffix lists per tier, null-sec relic spawn weights)",
+                "url": "https://wiki.eveuniversity.org/List_of_data_and_relic_sites"
+              },
+              {
+                "key": "ccpOdysseyPatchNotes",
+                "title": "EVE Online: Odyssey patch notes (salvaging sites removed; NPCs removed from data and relic sites)",
+                "url": "https://www.eveonline.com/news/view/patch-notes-for"
+              },
+              {
+                "key": "ccpRevenantExpansionNotes",
+                "title": "EVE Online: Revenant expansion notes (four rogue drone relic sites, 12 November 2024)",
+                "url": "https://www.eveonline.com/news/view/revenant-expansion-notes"
+              }
+            ],
+            "assumptions": [
+              "Crumbling and Local sites are high-sec, Decayed and Regional low-sec, Ruined and Central null-sec plus wormhole classes 1 to 3 including shattered systems; every template carries this as securityBands.",
+              "The faction in a site's name is the region's local pirate group, which the engine's local pirate faction rule enforces; a region with no mapped faction gets no site rather than an arbitrary one.",
+              "The four Ruined Rogue Drone relic sites reach the eight drone regions through the same rule.",
+              "These sites hold no NPCs, so a site is finished when its containers are hacked or destroyed and it then rotates.",
+              "One relic and one data site per system by default (config/world.json); the sources give no per-system count, only that a cleared site respawns in the same region but never the same system.",
+              "Sites live one day or until their containers are resolved. The sources describe a respawn within two minutes elsewhere in the region, which this engine models as ordinary rotation."
+            ]
+          }
+        }
+      },
+      "templatesByID": {
+        "client-dungeon:12204": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:12204",
+          "source": "client",
+          "sourceDungeonID": 12204,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "ccdb18889b86f332e11ef39c589b9e9f2514dade24eb74423ab7497fb086c151"
+          }
+        },
+        "client-dungeon:12225": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:12225",
+          "source": "client",
+          "sourceDungeonID": 12225,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "db6d25984f78ca30eb12910f7a5fd0c0c1558e0b838f6cf252382254c4ee8754"
+          }
+        },
+        "client-dungeon:12239": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:12239",
+          "source": "client",
+          "sourceDungeonID": 12239,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "2013f8eb26afc07b4af7db74f30f47a4f4fba671e4d48b80cb4a262ba6710b3f"
+          }
+        },
+        "client-dungeon:12240": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:12240",
+          "source": "client",
+          "sourceDungeonID": 12240,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "7d92e70f6dca1eb063460eb53376b054850b4621ed22352e8c3cd4ba6889cfb9"
+          }
+        },
+        "client-dungeon:1608": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1608",
+          "source": "client",
+          "sourceDungeonID": 1608,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "e9d2a9dea82c6d617f664d7f9a7db527edef3e0a4dd00e5544581c7edbe96ef7"
+          }
+        },
+        "client-dungeon:1609": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1609",
+          "source": "client",
+          "sourceDungeonID": 1609,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "02b4c71291f4608901d0cc8dd7a238508744599a2b2ec648a168aa324ffe94de"
+          }
+        },
+        "client-dungeon:1610": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1610",
+          "source": "client",
+          "sourceDungeonID": 1610,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "2c59e55a1a590d510ecadf05d45dbee9af167f91e5efd4893ccdef0ae2646fb9"
+          }
+        },
+        "client-dungeon:1611": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1611",
+          "source": "client",
+          "sourceDungeonID": 1611,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "61f3f24af1d7cb94c3a9a063cab49df31ea57adf8b24da3659e80d3bf93bbd70"
+          }
+        },
+        "client-dungeon:1612": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1612",
+          "source": "client",
+          "sourceDungeonID": 1612,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "358768a4ccd4dfcdc955f1aea62fc109c4b8df23257f82267d94a939712c57fa"
+          }
+        },
+        "client-dungeon:1613": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1613",
+          "source": "client",
+          "sourceDungeonID": 1613,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "84bbbc17f8f03b5de9b2345091ac9c0d2e9178cdbe7ac5a536e0d270ebf2bd2d"
+          }
+        },
+        "client-dungeon:1614": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1614",
+          "source": "client",
+          "sourceDungeonID": 1614,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "fc7448be9dbbf7e60d51825568b479d7440abe0c944ba3dbb925eab4865331cc"
+          }
+        },
+        "client-dungeon:1615": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1615",
+          "source": "client",
+          "sourceDungeonID": 1615,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "00817ed4efba927e1bd191061aaee1ad0f74084f0598908fb4a346fbba2b22b5"
+          }
+        },
+        "client-dungeon:1616": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1616",
+          "source": "client",
+          "sourceDungeonID": 1616,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "43c72546684ca84e7f5c9ff495abfd5646d6b40217c82c07bc217859e7e84497"
+          }
+        },
+        "client-dungeon:1617": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1617",
+          "source": "client",
+          "sourceDungeonID": 1617,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "16e59d29d5999259c053909ec27a5a87c5e26166673f3c8deea7cd5272f93eee"
+          }
+        },
+        "client-dungeon:1618": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1618",
+          "source": "client",
+          "sourceDungeonID": 1618,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "4a2bc2ce1b5975f55a566b5c855830f749bc9d55000ae06d94d718830084d4d6"
+          }
+        },
+        "client-dungeon:1619": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1619",
+          "source": "client",
+          "sourceDungeonID": 1619,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "ecc6676e3329160e652e5aa62e780fddf1a818a4fbf0fb631d92ce68411269d5"
+          }
+        },
+        "client-dungeon:1621": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1621",
+          "source": "client",
+          "sourceDungeonID": 1621,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "91522d45b1c5b46974cd0c16e92a8131319cdf3b30be7f62cd4cb17a7fc89678"
+          }
+        },
+        "client-dungeon:1622": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1622",
+          "source": "client",
+          "sourceDungeonID": 1622,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "6646f7b804cae15589377fc2ae6a56ea55784e6dd14ba5775df42fe39a498d01"
+          }
+        },
+        "client-dungeon:1623": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1623",
+          "source": "client",
+          "sourceDungeonID": 1623,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "429d0e4fce7fa94d3cb73ca52a66d38d254e0fd53270ec2b17da956d0a8a7f30"
+          }
+        },
+        "client-dungeon:1624": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1624",
+          "source": "client",
+          "sourceDungeonID": 1624,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "38d8c50d21fb6e9349db5381f45e376b06c1592e5ecb52b0cd6a4ff0cdac7113"
+          }
+        },
+        "client-dungeon:1625": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1625",
+          "source": "client",
+          "sourceDungeonID": 1625,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "a2a183c190cd1ef32a67c43df9f14958fe40e9914e12ca83d3aa86118687465e"
+          }
+        },
+        "client-dungeon:1626": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1626",
+          "source": "client",
+          "sourceDungeonID": 1626,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "1de3373b75faf04a99dd1175cd0b7859ef6d4d94b7309319993b6162caef7640"
+          }
+        },
+        "client-dungeon:1627": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1627",
+          "source": "client",
+          "sourceDungeonID": 1627,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "f9c5bd54460fb2783f69ac47a7178f579b5280c4585944f2a88425e06680e313"
+          }
+        },
+        "client-dungeon:1628": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1628",
+          "source": "client",
+          "sourceDungeonID": 1628,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "da3e9691ad499ccf6a398878dba7d6654c63b87b7ab2181fe22caf70d273f3a7"
+          }
+        },
+        "client-dungeon:1629": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1629",
+          "source": "client",
+          "sourceDungeonID": 1629,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "ecbe1a88f2418afcafb44232cdc2869edcbf69c4f2966d95ca48d1afc2477f10"
+          }
+        },
+        "client-dungeon:1630": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1630",
+          "source": "client",
+          "sourceDungeonID": 1630,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "9c7b501dcc6779d2250daebaf568f6f130bfc4cdbf6a645aaffeec097f221f1f"
+          }
+        },
+        "client-dungeon:1631": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1631",
+          "source": "client",
+          "sourceDungeonID": 1631,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "1091bdbcfd3ed8a022b3ea7d301f6ceaac7097c0b79b5b854c3a356591d8189d"
+          }
+        },
+        "client-dungeon:1632": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1632",
+          "source": "client",
+          "sourceDungeonID": 1632,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "4d41756189e474367b58b7f88ee97f4dd860df3902748ad291c926363e95690a"
+          }
+        },
+        "client-dungeon:1636": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1636",
+          "source": "client",
+          "sourceDungeonID": 1636,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "c36dcc8adb7a48a810001e1904e5db7e29c15ad49984a574b27274c8a37fe2f3"
+          }
+        },
+        "client-dungeon:1638": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1638",
+          "source": "client",
+          "sourceDungeonID": 1638,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "df7498b61ce36706cc940404fb59447e51777aa02394723e8855c165d00c9f0c"
+          }
+        },
+        "client-dungeon:1639": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1639",
+          "source": "client",
+          "sourceDungeonID": 1639,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "1e274930e5b5074def6aedd570120fd7a4323547830d9951a173f3bb52cb96f1"
+          }
+        },
+        "client-dungeon:1640": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1640",
+          "source": "client",
+          "sourceDungeonID": 1640,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "d13d5f65f3e40f9f616157ea3e56a1d32074f5787915eee31a44de52ac4f4ab7"
+          }
+        },
+        "client-dungeon:1641": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1641",
+          "source": "client",
+          "sourceDungeonID": 1641,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "c83a235fd51138418d5bd1b7ff548f948e4b0a4ddf8e37776a4e10aca66eb193"
+          }
+        },
+        "client-dungeon:1642": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1642",
+          "source": "client",
+          "sourceDungeonID": 1642,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "3ff782e8341913eae4f8d54f3c3a882fcfaee0a8eb0fc360a9eae85cc00fedd1"
+          }
+        },
+        "client-dungeon:1644": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1644",
+          "source": "client",
+          "sourceDungeonID": 1644,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "5486a6fbbd9fb407cf97e0b95038d75dd69ef6d6887284825dcf09d480a6a30c"
+          }
+        },
+        "client-dungeon:1645": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1645",
+          "source": "client",
+          "sourceDungeonID": 1645,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "d1b9eab67cd8a96284371f4a4fc940514623d70739325e95a4531cdcc65da87b"
+          }
+        },
+        "client-dungeon:1646": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1646",
+          "source": "client",
+          "sourceDungeonID": 1646,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "a9fcf7792413c37ca9fa27c55c90bd9b82bd0ca624d518e5efa75432c52c40bb"
+          }
+        },
+        "client-dungeon:1647": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1647",
+          "source": "client",
+          "sourceDungeonID": 1647,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "423511c640aa8ed86d140b08eb69270cd5c3fe9090cddf6ec1dccb956d9177cd"
+          }
+        },
+        "client-dungeon:1648": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1648",
+          "source": "client",
+          "sourceDungeonID": 1648,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "9689e24082b0574c6c5df31d862f70ef5696990bfc39faeb1840f30b0b48a023"
+          }
+        },
+        "client-dungeon:1649": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1649",
+          "source": "client",
+          "sourceDungeonID": 1649,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "f5e0328db7bfdd84bcc0f32215b4aeb76300bbe07681141b457eee9e10113fbb"
+          }
+        },
+        "client-dungeon:1651": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1651",
+          "source": "client",
+          "sourceDungeonID": 1651,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "42689032ebd60cf8e21cf376d307af67ee732b69a5d39abc3243b5a1b035c0fa"
+          }
+        },
+        "client-dungeon:1653": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1653",
+          "source": "client",
+          "sourceDungeonID": 1653,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "ba8187d498c44eb9cf0e7c4c93305015fba0d2b41ac166bbc0dc067cac6ff27c"
+          }
+        },
+        "client-dungeon:1656": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1656",
+          "source": "client",
+          "sourceDungeonID": 1656,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "6fdf5da54d9567f8c2d003ca0d94028eb36b6eb994e21aa56f0c1c91ecc24e60"
+          }
+        },
+        "client-dungeon:1665": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1665",
+          "source": "client",
+          "sourceDungeonID": 1665,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "0505e9867e81d9d69c1823432b807d6616e84bad304004cbd68126e922c077a1"
+          }
+        },
+        "client-dungeon:1667": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1667",
+          "source": "client",
+          "sourceDungeonID": 1667,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "4f76fad99f8c9c1654f86485f921b6b5b99f301d5b58a2e400a8eaf7ab7ada8f"
+          }
+        },
+        "client-dungeon:1668": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1668",
+          "source": "client",
+          "sourceDungeonID": 1668,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "7f7465bdb32fae2bae55373eb41d64d8f9eaf877a8dbea872c2c7c6ba7a7fd2d"
+          }
+        },
+        "client-dungeon:1670": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1670",
+          "source": "client",
+          "sourceDungeonID": 1670,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "c7c44d27fdc6da0d31668904b5251297376e84e9f447d8e1b194a631ec81ad14"
+          }
+        },
+        "client-dungeon:1671": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1671",
+          "source": "client",
+          "sourceDungeonID": 1671,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "a1f845561721a0843b03a6cd5a0588fe8d47c98266b8579d7da1ffb8aa800fa8"
+          }
+        },
+        "client-dungeon:1674": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1674",
+          "source": "client",
+          "sourceDungeonID": 1674,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "0dad4c1872324cba5dfdd0f997d275d425e739a43bfc31f34e06295b602c0946"
+          }
+        },
+        "client-dungeon:1675": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1675",
+          "source": "client",
+          "sourceDungeonID": 1675,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "6f49c84ae5fe219888f0a789e89616a4523f7b3904f31bc459c0929d0bb667d4"
+          }
+        },
+        "client-dungeon:1676": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1676",
+          "source": "client",
+          "sourceDungeonID": 1676,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "187be5a6606185279cba3049ffaafe220c1202e9c44a00768b6cab291aa9fab1"
+          }
+        },
+        "client-dungeon:1677": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1677",
+          "source": "client",
+          "sourceDungeonID": 1677,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "5ebe25561c5416aa0978c50bfa2c58e5fdb0b73f46ef2296a3b2f70c0bc9ef0f"
+          }
+        },
+        "client-dungeon:1678": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1678",
+          "source": "client",
+          "sourceDungeonID": 1678,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "694a74afc4a6b3289a9b6200d9b0933ba3124e8ce252a661df589652e472b32c"
+          }
+        },
+        "client-dungeon:1679": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1679",
+          "source": "client",
+          "sourceDungeonID": 1679,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "fe8bc9d804508825af8641a9c307ae459e857a58fa62b8a554e4eb229d59f6b8"
+          }
+        },
+        "client-dungeon:1680": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1680",
+          "source": "client",
+          "sourceDungeonID": 1680,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "056834d85eaadf1a5600b215bbe672b3dda254f5954f406a82306b8c9d7c7be7"
+          }
+        },
+        "client-dungeon:1681": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1681",
+          "source": "client",
+          "sourceDungeonID": 1681,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "60c3922d34f5c5e175171b1d96795f373a2d5ea79b582d79a77f71ff6260ba2a"
+          }
+        },
+        "client-dungeon:1682": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1682",
+          "source": "client",
+          "sourceDungeonID": 1682,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "fdbdaf0789a6f3b747067c28347e2e85e0337ebfe80a366635b45f4ecd9cf8cf"
+          }
+        },
+        "client-dungeon:1683": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1683",
+          "source": "client",
+          "sourceDungeonID": 1683,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "7a0f62393aabaffc051e2816e12f2653daedabdaa42fa677bd3ebd55c70e9b8e"
+          }
+        },
+        "client-dungeon:1684": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1684",
+          "source": "client",
+          "sourceDungeonID": 1684,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "708e8f69733f60d773c227b73b8fd984e9ef7721b5e7687a3e0c0678d8fe5b8e"
+          }
+        },
+        "client-dungeon:1685": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1685",
+          "source": "client",
+          "sourceDungeonID": 1685,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "73193a7e83fa1ff8b7c51bc1b32b7e82486c0f72ce5e0360b7f5461f0fa173d0"
+          }
+        },
+        "client-dungeon:1686": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1686",
+          "source": "client",
+          "sourceDungeonID": 1686,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "d45e1dad16bcb4c2529249c263eb994a6f3faace12d5c99400bbb904eddfd5ab"
+          }
+        },
+        "client-dungeon:1687": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1687",
+          "source": "client",
+          "sourceDungeonID": 1687,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "d1ac8ebd2c53a706c2f0ff4647978838dde34f15ee364c57f0dc2f0a94dedaec"
+          }
+        },
+        "client-dungeon:1688": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1688",
+          "source": "client",
+          "sourceDungeonID": 1688,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "16dc6318524b0e7af5912ffe60e9450c3eedb98e9cfd75e17b4ad5045d8ae6fd"
+          }
+        },
+        "client-dungeon:1689": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1689",
+          "source": "client",
+          "sourceDungeonID": 1689,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "671c99174538b7dc1f65567b59a8582ffa571b1f6750e4ffbb706a0b6a820fcb"
+          }
+        },
+        "client-dungeon:1702": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1702",
+          "source": "client",
+          "sourceDungeonID": 1702,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "d72139536f1438cde6595fcb6a321de123661843ff78e900a9eb50162a649496"
+          }
+        },
+        "client-dungeon:1703": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1703",
+          "source": "client",
+          "sourceDungeonID": 1703,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "8bda352f0741136d22b266cfd8a19c05c196a959e3b921a883283f9a8a8ecb94"
+          }
+        },
+        "client-dungeon:1704": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1704",
+          "source": "client",
+          "sourceDungeonID": 1704,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "83b7270b90c85819dc9514e65272b4d5021116a70dbd09d7fb10fcc10468cc0d"
+          }
+        },
+        "client-dungeon:1705": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1705",
+          "source": "client",
+          "sourceDungeonID": 1705,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "d13cdbda17233534b45fb0340ae89cb93332c84acd7610eb29ef6d4ce1394c52"
+          }
+        },
+        "client-dungeon:1706": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1706",
+          "source": "client",
+          "sourceDungeonID": 1706,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "2c3bc97417072b8d0863dc2298fbcd33322f4ddf0e2a7c1cc5514eba3e6b06c5"
+          }
+        },
+        "client-dungeon:1737": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1737",
+          "source": "client",
+          "sourceDungeonID": 1737,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "9327b958dace1f024f5e3d7e399961db2cabd50a31613bec0902b5bbd05420f0"
+          }
+        },
+        "client-dungeon:1738": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1738",
+          "source": "client",
+          "sourceDungeonID": 1738,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "634cc012ae9d85be6005c2619080778838a95d0f0cdc3bd5cddf39963c7f11ad"
+          }
+        },
+        "client-dungeon:1739": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1739",
+          "source": "client",
+          "sourceDungeonID": 1739,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "b3bb32689f5e52f1d84f1a569e88eac5e2e5556ea7342677cedfab3166adf3d0"
+          }
+        },
+        "client-dungeon:1741": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1741",
+          "source": "client",
+          "sourceDungeonID": 1741,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "18c437838b68d9a4bfc40ad38b8c8e4277557644d6d655500bc851ff395c2690"
+          }
+        },
+        "client-dungeon:1743": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1743",
+          "source": "client",
+          "sourceDungeonID": 1743,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "7986171636923ed57a878f49acb3b516255c5de302cdb08c49fe8bb6ae021df0"
+          }
+        },
+        "client-dungeon:1763": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1763",
+          "source": "client",
+          "sourceDungeonID": 1763,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "d4346a4779da11b7bbed189511becf96267d7612a84f021ca90c4773554a072f"
+          }
+        },
+        "client-dungeon:1768": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1768",
+          "source": "client",
+          "sourceDungeonID": 1768,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "dbc9a2bb41a2b9f237313feeb68aecbe9dd192b8e4f6a69890b11cc1e24a70fb"
+          }
+        },
+        "client-dungeon:1773": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1773",
+          "source": "client",
+          "sourceDungeonID": 1773,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "409beac23484d3464f777a597a967078ff7c91cd1470f6443a6d0091fe864635"
+          }
+        },
+        "client-dungeon:1775": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1775",
+          "source": "client",
+          "sourceDungeonID": 1775,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "3c2c968132df4344d138d47224eddc99818ff362a00e328c936af6db84acc15c"
+          }
+        },
+        "client-dungeon:1787": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1787",
+          "source": "client",
+          "sourceDungeonID": 1787,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "65791b67f42d0c7a6a613bf74fe33908cd851cf9b0f5e15c4e8578702208fce9"
+          }
+        },
+        "client-dungeon:1788": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1788",
+          "source": "client",
+          "sourceDungeonID": 1788,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "58fd61779fcd61ca9284ed478ac66b2757246e19c3a4181e70e02ac4c69c7881"
+          }
+        },
+        "client-dungeon:1789": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1789",
+          "source": "client",
+          "sourceDungeonID": 1789,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "127a0a12f04cae6994eca389cb43549711346b38de93349e03bdbcbec96265a8"
+          }
+        },
+        "client-dungeon:1790": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1790",
+          "source": "client",
+          "sourceDungeonID": 1790,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "15bee8f56b1245d604ad5091a0f9fec69f8aa7822b36f94b74da1630bdb5bf6e"
+          }
+        },
+        "client-dungeon:1791": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1791",
+          "source": "client",
+          "sourceDungeonID": 1791,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "bba6c995dabc388e7ae88a8cd4e933e351b9a705f41bc025133da595cacfe087"
+          }
+        },
+        "client-dungeon:1792": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1792",
+          "source": "client",
+          "sourceDungeonID": 1792,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "c4fcf66f721c348b7013722440c28322add7a84bf02935170d3a8612a56868eb"
+          }
+        },
+        "client-dungeon:1793": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1793",
+          "source": "client",
+          "sourceDungeonID": 1793,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "d07bd6fafb49a636dd4e139b04dd2e80bf59f5819ce12853ee612a2402d8a2c3"
+          }
+        },
+        "client-dungeon:1794": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1794",
+          "source": "client",
+          "sourceDungeonID": 1794,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "537b9ffc1c3b6cc39713455cf7e35f68b04130f890ed8ede9b3082346cb6bbdd"
+          }
+        },
+        "client-dungeon:1795": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1795",
+          "source": "client",
+          "sourceDungeonID": 1795,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "03395c1ea713871e7452cb1b89b1f6c74b1b85b4014465b0c843efbadf7dc201"
+          }
+        },
+        "client-dungeon:1796": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1796",
+          "source": "client",
+          "sourceDungeonID": 1796,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "e94ba9c77f2cfbee0bcea8ba04a6da1b61cb3f811fe9bf045d2caf22fc695f12"
+          }
+        },
+        "client-dungeon:1797": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1797",
+          "source": "client",
+          "sourceDungeonID": 1797,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "06cc06455670104d323aebc206d1f7a1e30fd8b30321fa95f8aa7e633da959b6"
+          }
+        },
+        "client-dungeon:1800": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1800",
+          "source": "client",
+          "sourceDungeonID": 1800,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "542104911b1b2f2c669cfaf27da04d0a35160142dd2a8556bf08d1c311f70982"
+          }
+        },
+        "client-dungeon:1801": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1801",
+          "source": "client",
+          "sourceDungeonID": 1801,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "eb86ed4a36d76d1597576c8bd5a2dfdcc17c6b594e9b1398e0134965745b9740"
+          }
+        },
+        "client-dungeon:1802": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1802",
+          "source": "client",
+          "sourceDungeonID": 1802,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "728a4d596548d3240ecc1775241509925aa5dfee4169127ae008a6e1b0b63543"
+          }
+        },
+        "client-dungeon:1803": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1803",
+          "source": "client",
+          "sourceDungeonID": 1803,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "204e6e7ba139b39d3233920a54f1b8de6705cd9899ac091fc30ec64ba1d0864e"
+          }
+        },
+        "client-dungeon:1804": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1804",
+          "source": "client",
+          "sourceDungeonID": 1804,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "599557a0ff8824c516bb1bd88ec1443abb2dc03fdb78f1eba2c8983f0753de4d"
+          }
+        },
+        "client-dungeon:1805": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1805",
+          "source": "client",
+          "sourceDungeonID": 1805,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "f18f2cd37217a5bc451b15b63c4c0dde414567cb0c5f0a6d4d90f8e39a4aea5d"
+          }
+        },
+        "client-dungeon:1806": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1806",
+          "source": "client",
+          "sourceDungeonID": 1806,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "f564bd271de4f131c6f61c2a60f26d4bf1f8b601c37a04abe3d25d4c16b8efb4"
+          }
+        },
+        "client-dungeon:1807": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1807",
+          "source": "client",
+          "sourceDungeonID": 1807,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "3da6ae15e47dd02dd0f6848348db43d6af084657bdef5935c148e71fda0aa847"
+          }
+        },
+        "client-dungeon:1808": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1808",
+          "source": "client",
+          "sourceDungeonID": 1808,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "9af5385968b7a0f062b6782adaf27e78e232d35ac6ab8eba22643ac6a49688e7"
+          }
+        },
+        "client-dungeon:1809": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1809",
+          "source": "client",
+          "sourceDungeonID": 1809,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "6c499d70bd2e9ba9e9a88e852cf0c041a324c94c4a1bffcdb54f554f443b1b06"
+          }
+        },
+        "client-dungeon:1810": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1810",
+          "source": "client",
+          "sourceDungeonID": 1810,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "71ef05ead2e6d470a7b749a08291350f96f9a4b47b6365859606c61be4b78018"
+          }
+        },
+        "client-dungeon:1811": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1811",
+          "source": "client",
+          "sourceDungeonID": 1811,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "e5892ff60e1a05790368e8f3fa5127c5492e8b398e7cddc12a4f25e8503b8f29"
+          }
+        },
+        "client-dungeon:1814": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1814",
+          "source": "client",
+          "sourceDungeonID": 1814,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "755188deee50501c4f6140d2e8460fd7e3b5404d4de96099aff9b9971aec68f2"
+          }
+        },
+        "client-dungeon:1815": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1815",
+          "source": "client",
+          "sourceDungeonID": 1815,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "5b26524a562cbfe260ffe7ea2583aae21ffcb5d27156414655193a7898122fa5"
+          }
+        },
+        "client-dungeon:1816": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1816",
+          "source": "client",
+          "sourceDungeonID": 1816,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "8c1d61591e30c8a8cd6beae2631ab1028caba4d218992b7be26051975d6d6e24"
+          }
+        },
+        "client-dungeon:1817": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1817",
+          "source": "client",
+          "sourceDungeonID": 1817,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "dfc4fba5f6647b5d6791438d5e3f9c195680894fc93351090514aef8f4282b2a"
+          }
+        },
+        "client-dungeon:1819": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1819",
+          "source": "client",
+          "sourceDungeonID": 1819,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "2ef44dc2501c3bbde4b0d79a7d5c6a0abe16430aaf9ed9e70464a27de0a4661f"
+          }
+        },
+        "client-dungeon:1820": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1820",
+          "source": "client",
+          "sourceDungeonID": 1820,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "bbc582a721f2733678ddee879240094f9de26abf004c86c3db5076e1e2a8be09"
+          }
+        },
+        "client-dungeon:1821": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1821",
+          "source": "client",
+          "sourceDungeonID": 1821,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "e302bace1b55795ea067332fe3150a5ea559226f913b319151d5729e9735dec0"
+          }
+        },
+        "client-dungeon:1822": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1822",
+          "source": "client",
+          "sourceDungeonID": 1822,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "6e9f66c5f72f38c8eb407fdb920c7d8dd8d621e598e078d0617b09719ec8f8f6"
+          }
+        },
+        "client-dungeon:1825": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1825",
+          "source": "client",
+          "sourceDungeonID": 1825,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "2fd2e284612cf72ca497763685a8604cbf4d80550be6f69a0d2065f04b2048c6"
+          }
+        },
+        "client-dungeon:1826": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1826",
+          "source": "client",
+          "sourceDungeonID": 1826,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "984e572eb2b0987bf3f931b69e191d0d13636db93b9096f4a37b3afee0a8f077"
+          }
+        },
+        "client-dungeon:1827": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1827",
+          "source": "client",
+          "sourceDungeonID": 1827,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "39cafa6491dbc4a91c1d18e5742fafc25addad0adaf8bd2864ad18dc944eb2b1"
+          }
+        },
+        "client-dungeon:1828": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1828",
+          "source": "client",
+          "sourceDungeonID": 1828,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "35ab79d5a7a3a7ab49a9ab34e5705e05f8f7702408bd60df801ab1cfebed7a13"
+          }
+        },
+        "client-dungeon:1830": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1830",
+          "source": "client",
+          "sourceDungeonID": 1830,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "cf873def6b87e994d3762f9724b47a0c8ec7a5bb7b788367010d0cef5279a2f3"
+          }
+        },
+        "client-dungeon:1835": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1835",
+          "source": "client",
+          "sourceDungeonID": 1835,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "e122e1557b4efd1213cc765f3c57f4dd705bf29b7bab343eff51c631e08bc107"
+          }
+        },
+        "client-dungeon:1849": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1849",
+          "source": "client",
+          "sourceDungeonID": 1849,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "e1ce85151402a74c9330cf7704bd784f7d9e033fee58c10ce2858af154a69902"
+          }
+        },
+        "client-dungeon:1850": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1850",
+          "source": "client",
+          "sourceDungeonID": 1850,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "6ec4a715231d7ccbd7af72d410aa13f099205c62705ec37d5d29cbaf9aae587f"
+          }
+        },
+        "client-dungeon:1852": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1852",
+          "source": "client",
+          "sourceDungeonID": 1852,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "693d8d387cd8c2c019a5a98e260549d81d285db4cc45b123aa4c129a0b440ad0"
+          }
+        },
+        "client-dungeon:1853": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1853",
+          "source": "client",
+          "sourceDungeonID": 1853,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "aa9444cdab4c2ab5c132ea83ed6acf08fd5db846ad3301ab6f1e8eeea2c5b249"
+          }
+        },
+        "client-dungeon:1857": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1857",
+          "source": "client",
+          "sourceDungeonID": 1857,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "2906737cfe473fd7b8b693ec7822100ebca8c68e53365256bdd1f455dabccdc9"
+          }
+        },
+        "client-dungeon:1859": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1859",
+          "source": "client",
+          "sourceDungeonID": 1859,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "13689b7919dd474e09e535214f52aa6d7c70cdb9f1bb8aa119587c70ad611b47"
+          }
+        },
+        "client-dungeon:1860": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1860",
+          "source": "client",
+          "sourceDungeonID": 1860,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "4c81b59cf025ea7ae58e8d590d69ad5443c8b9636cabb7a569a4d14272a04ca8"
+          }
+        },
+        "client-dungeon:1861": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1861",
+          "source": "client",
+          "sourceDungeonID": 1861,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "b84539338fd56f5cb6c956f15ca9db359f4dbc908228a3b1a6754b12e0c914bf"
+          }
+        },
+        "client-dungeon:1862": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:1862",
+          "source": "client",
+          "sourceDungeonID": 1862,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "0f4af83bd2dad61e0b7a12fe9f4685ce4099197efeee8ca1f23b92b44d8ddb70"
+          }
+        },
+        "client-dungeon:3120": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3120",
+          "source": "client",
+          "sourceDungeonID": 3120,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "235ca8c8493bbab5a7a9fcf2e6c9b8136b864e0717fb369d5e84896e61e07c6c"
+          }
+        },
+        "client-dungeon:3123": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3123",
+          "source": "client",
+          "sourceDungeonID": 3123,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "85ffb1ef49c6d4b9c5fd12e0d88f5eb7b76e55c1ec066ac2155dedeb1922727f"
+          }
+        },
+        "client-dungeon:3125": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3125",
+          "source": "client",
+          "sourceDungeonID": 3125,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "ca09f87cecc6f494547d4f643a269a849727916f88395bb427939c77708e9457"
+          }
+        },
+        "client-dungeon:3126": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3126",
+          "source": "client",
+          "sourceDungeonID": 3126,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "384c4e805cc732687a38e7fb785dbcdfaa6e482bbf63415c85a431b5efb08a7b"
+          }
+        },
+        "client-dungeon:3127": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3127",
+          "source": "client",
+          "sourceDungeonID": 3127,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "01aabeb0e3e4bd1f11b67aa6df2cd964de809a606d239cba7c041a380c40d5fa"
+          }
+        },
+        "client-dungeon:3142": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3142",
+          "source": "client",
+          "sourceDungeonID": 3142,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "d38f7600b355cc1b30168721aea171eb0a583f369cf4b3cce1b86f5d388ed9b4"
+          }
+        },
+        "client-dungeon:3148": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3148",
+          "source": "client",
+          "sourceDungeonID": 3148,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "261c86d7c4c4967368362aaf903b5e1793158369532cd00fe8c0d342f1e25043"
+          }
+        },
+        "client-dungeon:3158": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3158",
+          "source": "client",
+          "sourceDungeonID": 3158,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "1fbfdf690e3826a70d5b28782b49fa0e8a6162abe6e54983bf72a48a565fab69"
+          }
+        },
+        "client-dungeon:3159": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3159",
+          "source": "client",
+          "sourceDungeonID": 3159,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "783d27aa6b486ec034a548872403b85ddd17961181703aa8c994bd550861e1b3"
+          }
+        },
+        "client-dungeon:3161": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3161",
+          "source": "client",
+          "sourceDungeonID": 3161,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "569fdefdd39040974ef6e3dc0f9dd1ef7621444dab7554b599a2f3d844f021e7"
+          }
+        },
+        "client-dungeon:3162": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3162",
+          "source": "client",
+          "sourceDungeonID": 3162,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "d5681137f1be26bc8e4f3bf0fb830241bbcd6e86b700cdb50a9560a69c0d86d8"
+          }
+        },
+        "client-dungeon:3163": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3163",
+          "source": "client",
+          "sourceDungeonID": 3163,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "fb5dd80bccba032cd78457535c108a20745683f8e7a60062e89137becc85c35e"
+          }
+        },
+        "client-dungeon:3164": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3164",
+          "source": "client",
+          "sourceDungeonID": 3164,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "395fae022bae641aae86a3cab76f42cea846a0e47b5de7065b62219c5a8e93d9"
+          }
+        },
+        "client-dungeon:3165": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3165",
+          "source": "client",
+          "sourceDungeonID": 3165,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "6c519b4326db7ee2c06b252a2e76f6e38187164e12529df857f975224c18b638"
+          }
+        },
+        "client-dungeon:3166": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3166",
+          "source": "client",
+          "sourceDungeonID": 3166,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "e910e074a348703428e0d6a57f5be3f6b4524f8398d65118cb907f0fd005d4c7"
+          }
+        },
+        "client-dungeon:3167": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3167",
+          "source": "client",
+          "sourceDungeonID": 3167,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "9613f02de2f49b673ede858d4cc203c08c41f90220e3a2cd3ff149c62c887ca1"
+          }
+        },
+        "client-dungeon:3168": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3168",
+          "source": "client",
+          "sourceDungeonID": 3168,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "a7afc1ea8c163ee872ebcf11f7e3fff07b17c2bdf5670b5d8294a4e18b41a627"
+          }
+        },
+        "client-dungeon:3169": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3169",
+          "source": "client",
+          "sourceDungeonID": 3169,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "9c0e7e5f6935534790ac3e0793aee877dd2ec646882ed7b3feb30ef2e977cad2"
+          }
+        },
+        "client-dungeon:3170": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3170",
+          "source": "client",
+          "sourceDungeonID": 3170,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "3f89d2e71f276c4c2fc1b9576035ebc505b6026e36281a4476f0694ab1e6873d"
+          }
+        },
+        "client-dungeon:3171": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3171",
+          "source": "client",
+          "sourceDungeonID": 3171,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "8a919241bc69556b712ba88f1b61057ab4f819f66c4948eb08c17ca318205e42"
+          }
+        },
+        "client-dungeon:3172": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3172",
+          "source": "client",
+          "sourceDungeonID": 3172,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "b922cfac1f93930bb0b329af7de40652a388dd2ed00322aa284dc494556bb202"
+          }
+        },
+        "client-dungeon:3173": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3173",
+          "source": "client",
+          "sourceDungeonID": 3173,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "f0ac0f56136277d7540a1b20b7964ed2751065b7811c715be99e312e1815bb48"
+          }
+        },
+        "client-dungeon:3174": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3174",
+          "source": "client",
+          "sourceDungeonID": 3174,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "ef40bcd7539ae45840aabbef1a3a5ab638361f91ecb4dda9a87a593903c66018"
+          }
+        },
+        "client-dungeon:3175": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3175",
+          "source": "client",
+          "sourceDungeonID": 3175,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "949604a435a667c85d2687673f450088e061a349b683515530bbddbe7dda3c11"
+          }
+        },
+        "client-dungeon:3176": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3176",
+          "source": "client",
+          "sourceDungeonID": 3176,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "649f779546914e9fa9f0ea301bdf6a80e5a1811f6dc48c0da70b732682f5f1a0"
+          }
+        },
+        "client-dungeon:3178": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3178",
+          "source": "client",
+          "sourceDungeonID": 3178,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "0535efa97cac41610e83eee59f287d75b5cd3ce9ac2c753215b641f3389db978"
+          }
+        },
+        "client-dungeon:3179": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3179",
+          "source": "client",
+          "sourceDungeonID": 3179,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "e88a6ff1ac969ce66a39d964b7cde2f4f91221ef204290190131b3994b245374"
+          }
+        },
+        "client-dungeon:3180": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3180",
+          "source": "client",
+          "sourceDungeonID": 3180,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "ba4f5926f2010a18969f17dfe997880b5980008474e5241e55ef6ec9eb88d087"
+          }
+        },
+        "client-dungeon:3181": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3181",
+          "source": "client",
+          "sourceDungeonID": 3181,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "c73119eaf2f7bc9a6e14e98bb7a76d410e193c66a37ddd1f6df64fa0e85da77a"
+          }
+        },
+        "client-dungeon:3182": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3182",
+          "source": "client",
+          "sourceDungeonID": 3182,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "bbef8c90223414ddec777ce7ee7300c0140d58a35aa5d076f342e7b393db2649"
+          }
+        },
+        "client-dungeon:3183": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3183",
+          "source": "client",
+          "sourceDungeonID": 3183,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "d9a07a4435a5d3d949f572a7b0db22b4697333c3dd12f4009b3325e84ce2661c"
+          }
+        },
+        "client-dungeon:3184": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3184",
+          "source": "client",
+          "sourceDungeonID": 3184,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "807103e34f6f3f6393dfb3b7f74d72a90a21a6d56740aa53a8d68eecbec14eba"
+          }
+        },
+        "client-dungeon:3185": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3185",
+          "source": "client",
+          "sourceDungeonID": 3185,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "6959a574b33429c144dcb9b50b88e18366bb2a2f0360557241ef79adf18e3368"
+          }
+        },
+        "client-dungeon:3186": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3186",
+          "source": "client",
+          "sourceDungeonID": 3186,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "8147eca6e4dc229984da6c8a6bc543be40b997ab9b35fd089f69d169e96115c9"
+          }
+        },
+        "client-dungeon:3187": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3187",
+          "source": "client",
+          "sourceDungeonID": 3187,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "c06ba182cf203df875d279ef86fb886e6400e9c1fc9e28b043a432b9b3938df8"
+          }
+        },
+        "client-dungeon:3188": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3188",
+          "source": "client",
+          "sourceDungeonID": 3188,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "525ed2108c5b9514bcdfa64400c56b23474721bd0d6648abc561ccfaaf282cbb"
+          }
+        },
+        "client-dungeon:3189": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3189",
+          "source": "client",
+          "sourceDungeonID": 3189,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "c9f14192e6de86f2a1fcfde98de02744e1c1dc236bb85af57379fc4539417090"
+          }
+        },
+        "client-dungeon:3190": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3190",
+          "source": "client",
+          "sourceDungeonID": 3190,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "656d23f7a838eb28ee9b988fe9c11fd13e2ca446cf20cba64d2e2deb0485cc8f"
+          }
+        },
+        "client-dungeon:3191": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3191",
+          "source": "client",
+          "sourceDungeonID": 3191,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "010dd7f6bb645a9f2cc76e879e7351e49ac804b2cb8d6b128cbb697edfe1ca01"
+          }
+        },
+        "client-dungeon:3192": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3192",
+          "source": "client",
+          "sourceDungeonID": 3192,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "9d11cfc1cabd2f86ff1b047acdf1c4ccc6370339a482f86ebea25d96ca527ba7"
+          }
+        },
+        "client-dungeon:3193": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3193",
+          "source": "client",
+          "sourceDungeonID": 3193,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "09a355727bb0e171b7bc69439ed97456515dca5cb4ba1d229df78564e277cbd5"
+          }
+        },
+        "client-dungeon:3194": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3194",
+          "source": "client",
+          "sourceDungeonID": 3194,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "91ff88f6e2d705d2ccae5a3f0a12f0952f2b0d05c863d72b151e228763771985"
+          }
+        },
+        "client-dungeon:3195": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3195",
+          "source": "client",
+          "sourceDungeonID": 3195,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "c4ea1df76e48dafc9bad1d3cbc3e89ac4565a6b5f71adc612f2e180c89080abd"
+          }
+        },
+        "client-dungeon:3197": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3197",
+          "source": "client",
+          "sourceDungeonID": 3197,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "6764eccb91abdd9d296f6755dd567f75bdd7ac4ad68d2810442a1c5603521d50"
+          }
+        },
+        "client-dungeon:3198": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3198",
+          "source": "client",
+          "sourceDungeonID": 3198,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "d15edf642631de3b89a572663001fa0808a25e5e522e3baaea7a6dff8298021d"
+          }
+        },
+        "client-dungeon:3199": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3199",
+          "source": "client",
+          "sourceDungeonID": 3199,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "ceb2129d60721ec27c9ff8308947c73ac1813dc07e188a4f0e8822de1065df5f"
+          }
+        },
+        "client-dungeon:3200": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3200",
+          "source": "client",
+          "sourceDungeonID": 3200,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "30d94cc99c854751dbbce77df489efab67a6accccc6b3d4b770c51b181de0edb"
+          }
+        },
+        "client-dungeon:3201": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3201",
+          "source": "client",
+          "sourceDungeonID": 3201,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "93f6d7470241dd9a1c24d31abb71df9bcfb959e4448c30005651cf775cca3505"
+          }
+        },
+        "client-dungeon:3202": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3202",
+          "source": "client",
+          "sourceDungeonID": 3202,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "506caeda3c14daea5e3e6939edb26802d5acf75e71fc47bd6fd49712e12fa9a5"
+          }
+        },
+        "client-dungeon:3204": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3204",
+          "source": "client",
+          "sourceDungeonID": 3204,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "af00d54eefaa614018d4604b03f254a8ab232394d560cb6dc90bbf5a3ab61cd1"
+          }
+        },
+        "client-dungeon:3205": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3205",
+          "source": "client",
+          "sourceDungeonID": 3205,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "c9a5ca5719dee528c54505d9893f2c639b396f598daddd2374574ea49649499d"
+          }
+        },
+        "client-dungeon:3206": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3206",
+          "source": "client",
+          "sourceDungeonID": 3206,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "eb4e1f461804d1d74a9198382314be0980bdcf310ac4b516cd19c67124d97af9"
+          }
+        },
+        "client-dungeon:3207": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3207",
+          "source": "client",
+          "sourceDungeonID": 3207,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "459a4ef6171318452ea0f8c7a941d6da278ec26c1c7afc55460dc1fb582998cd"
+          }
+        },
+        "client-dungeon:3208": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3208",
+          "source": "client",
+          "sourceDungeonID": 3208,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "e0d4a027b8baab512adf4fc152ba2ae70bfb8574ded52f1d3612137073f81abb"
+          }
+        },
+        "client-dungeon:3209": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3209",
+          "source": "client",
+          "sourceDungeonID": 3209,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "74d121fdb8c16e6aa919b75e873c6f3085724edb88305001643a9f1ed25da181"
+          }
+        },
+        "client-dungeon:3210": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3210",
+          "source": "client",
+          "sourceDungeonID": 3210,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "85fc4b4307e9809a84d70227485129c28ac31c4a4614f035245a98ecde5cd309"
+          }
+        },
+        "client-dungeon:3211": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3211",
+          "source": "client",
+          "sourceDungeonID": 3211,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "cb6840329009b4cc34440cd70c878e5c7d7643a1a5f8de7eb8ea467de4fcbcd6"
+          }
+        },
+        "client-dungeon:3213": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3213",
+          "source": "client",
+          "sourceDungeonID": 3213,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "bc5f7769a623b5d24d8ef546b687d3e5b8abfab9d119bdd2f1d98382b78844b4"
+          }
+        },
+        "client-dungeon:3214": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3214",
+          "source": "client",
+          "sourceDungeonID": 3214,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "c0708d58a341470ebe947b9bbae462fd12a1a4db4727d9bd1e6b4c633c8aa4cd"
+          }
+        },
+        "client-dungeon:3215": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3215",
+          "source": "client",
+          "sourceDungeonID": 3215,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "bacfb24fa6954f86e5c8b3a13922b63cb9d4e281ac2ad1a7752792bb6f9bf542"
+          }
+        },
+        "client-dungeon:3216": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3216",
+          "source": "client",
+          "sourceDungeonID": 3216,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "6dd3225b8c9cf03e1b455b57ff9f41c1c60f491f8e98c75a2fdff7079a469d24"
+          }
+        },
+        "client-dungeon:3217": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3217",
+          "source": "client",
+          "sourceDungeonID": 3217,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "ca2b8537e6b8f8a812e3b02a4c29a684d937f9b4f9c197861478bb71d572c971"
+          }
+        },
+        "client-dungeon:3218": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3218",
+          "source": "client",
+          "sourceDungeonID": 3218,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "78cdc498331121ff080ab64d31b5b5b28ab69ce3dd1d9d2cf9f878255bc1b860"
+          }
+        },
+        "client-dungeon:3219": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3219",
+          "source": "client",
+          "sourceDungeonID": 3219,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "7bbda46de69a80cf891637bcd2f06878580c8748d2c07fa0073a17e642de5d13"
+          }
+        },
+        "client-dungeon:3220": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3220",
+          "source": "client",
+          "sourceDungeonID": 3220,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "03b78635c2a535d7c8308c57699ddf7e0c4047d0312bec7ac71e732dfbf2e49f"
+          }
+        },
+        "client-dungeon:3222": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3222",
+          "source": "client",
+          "sourceDungeonID": 3222,
+          "siteFamily": "data",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_data",
+          "nativePirateBinding": {
+            "family": "pirate_data",
+            "policyVersion": 1,
+            "policySha256": "e96e1a74799de0f525d14ba5d00ba35687825554a5936bc893041ebd3358e68b"
+          }
+        },
+        "client-dungeon:3223": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3223",
+          "source": "client",
+          "sourceDungeonID": 3223,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "8c38d5e6ae844c828dabda717e5c25bf77e87a42dd50406eb12a4c8ce823fbce"
+          }
+        },
+        "client-dungeon:3224": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3224",
+          "source": "client",
+          "sourceDungeonID": 3224,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "04e4c08c719724a954806567735f2c43cb1160fe1092590de2c7772fe9a0108d"
+          }
+        },
+        "client-dungeon:3225": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3225",
+          "source": "client",
+          "sourceDungeonID": 3225,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "c34cb693f3636c0c17dc5cdf7314666659f81b8a2b048591cb4e1ae335612aff"
+          }
+        },
+        "client-dungeon:3226": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3226",
+          "source": "client",
+          "sourceDungeonID": 3226,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "8f4b94513d193831986e0db4f720dc5b455a06dd6d760611bfb58e6033650df0"
+          }
+        },
+        "client-dungeon:3227": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3227",
+          "source": "client",
+          "sourceDungeonID": 3227,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "c716c90414906abf8f8040af7607381db8bcb201853ab83fd2af4a25754a37ec"
+          }
+        },
+        "client-dungeon:3239": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3239",
+          "source": "client",
+          "sourceDungeonID": 3239,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "5fc34ab5e7eea549d723728e608a13c3d9d936bd1a5b185f7785f63b3523af56"
+          }
+        },
+        "client-dungeon:3240": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3240",
+          "source": "client",
+          "sourceDungeonID": 3240,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "5858b8af28a6e0640040552418ecbb52d073072b422bfe061c873ef5494c088b"
+          }
+        },
+        "client-dungeon:3241": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3241",
+          "source": "client",
+          "sourceDungeonID": 3241,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "6562431cd50b05214f95cea927b7a92a1e2d84a23073b35f887af784d08f6ef7"
+          }
+        },
+        "client-dungeon:3242": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3242",
+          "source": "client",
+          "sourceDungeonID": 3242,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "8d38bdbee1e790957d75fdfd4c8fb9279422b7e88f7d22221960dcc4a29b1506"
+          }
+        },
+        "client-dungeon:3249": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3249",
+          "source": "client",
+          "sourceDungeonID": 3249,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "9c95b29d66e3f683a03ef4f4bfde831daa36e07904707a7f2a03b7e5b4d0ec25"
+          }
+        },
+        "client-dungeon:3264": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3264",
+          "source": "client",
+          "sourceDungeonID": 3264,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "75c0e8c1803377b358b762ae90b0ae4fc9e0fdf85105ddeea6ac1f516e248418"
+          }
+        },
+        "client-dungeon:3266": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3266",
+          "source": "client",
+          "sourceDungeonID": 3266,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "c3d36e997f3c7c10a9f43952cdc03d40ef5210c05efdd0fb3fd4ee4785099c43"
+          }
+        },
+        "client-dungeon:3267": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3267",
+          "source": "client",
+          "sourceDungeonID": 3267,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "1338b7f7f58af92b64cfda9f2ecfea0047522be9fe33933902caa903b3c932ab"
+          }
+        },
+        "client-dungeon:3268": {
+          "sourceConfidence": {
+            "label": "Exact Client Extract"
+          },
+          "templateID": "client-dungeon:3268",
+          "source": "client",
+          "sourceDungeonID": 3268,
+          "siteFamily": "relic",
+          "siteKind": "signature",
+          "spawnFamilyKey": "pirate_relic",
+          "nativePirateBinding": {
+            "family": "pirate_relic",
+            "policyVersion": 1,
+            "policySha256": "444332cc4de07af8193cd6110d6e987a6fd9a7f5fa995b89c00fc088f42d5722"
+          }
+        }
+      }
+    }
+  }
+}

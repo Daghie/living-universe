@@ -1,0 +1,98 @@
+{
+  "success": true,
+  "corp": {
+    "corporationID": 98000001,
+    "name": "Athanor Works",
+    "ticker": "ATHW",
+    "isCEO": true,
+    "taxRate": 0.05,
+    "home": {"stationName": "Obe VII - Moon 4", "hasOffice": true, "systemName": "Obe", "security": 0.46},
+    "members": [
+      {"characterID": 140000001, "name": "Pilot One", "careerRole": "miner", "state": "docked", "tier": "veteran"},
+      {"characterID": 140000002, "name": "Pilot Two", "careerRole": "industrialist", "state": "docked", "tier": "regular"},
+      {"characterID": 140000003, "name": "Pilot Three", "careerRole": "hauler", "state": "docked", "tier": "regular"},
+      {"characterID": 140000004, "name": "Pilot Four", "careerRole": "combat", "state": "docked", "tier": "rookie"},
+      {"characterID": 140000005, "name": "Pilot Five", "careerRole": "miner", "state": "docked", "tier": "regular"}
+    ],
+    "treasury": {"lastDay": {"gross": 34460000},
+                 "divisions": [{"number": 1, "balance": 3480000000}]},
+    "recruitment": {"cap": {"limit": 100}, "applications": [],
+                    "reputation": {"score": 41, "tier": "Known"}},
+    "plans": {
+      "notice": "One project is waiting on a blueprint decision.",
+      "goals": [
+        {
+          "goalID": 1,
+          "name": "Athanor for reactions",
+          "kind": "manufacture",
+          "typeID": 35835,
+          "typeName": "Athanor",
+          "quantity": 1,
+          "status": "blocked",
+          "reason": "Needs blueprints",
+          "plan": {
+            "tree": {"typeID": 35835, "name": "Athanor", "needed": 1, "runs": 1,
+                     "children": [{"typeID": 1003, "name": "Athanor Blueprint", "needed": 1, "runs": 1}]},
+            "bill": [{"typeID": 34, "name": "Tritanium", "needed": 240000, "inStock": 180000, "short": 60000},
+                     {"typeID": 35, "name": "Pyerite", "needed": 120000, "inStock": 120000, "short": 0}],
+            "blockers": [{"code": "NO_BLUEPRINT", "name": "Athanor Blueprint",
+                          "reason": "no copy in the hangars the planner can reach"}],
+            "estimates": {"jobTimeSeconds": 3600}
+          }
+        },
+        {
+          "goalID": 2,
+          "name": "Kryos for the haulers",
+          "kind": "manufacture",
+          "typeID": 648,
+          "typeName": "Kryos",
+          "quantity": 2,
+          "status": "short",
+          "reason": "Waiting on Tritanium",
+          "plan": {
+            "tree": {"typeID": 648, "name": "Kryos", "needed": 2, "runs": 2, "children": []},
+            "bill": [{"typeID": 34, "name": "Tritanium", "needed": 80000, "inStock": 55000, "short": 25000},
+                     {"typeID": 36, "name": "Mexallon", "needed": 9000, "inStock": 4000, "short": 5000}],
+            "blockers": [],
+            "estimates": {"jobTimeSeconds": 7200}
+          }
+        },
+        {
+          "goalID": 3,
+          "name": "Venture starter hulls",
+          "kind": "manufacture",
+          "typeID": 32880,
+          "typeName": "Venture",
+          "quantity": 5,
+          "status": "ready",
+          "reason": null,
+          "plan": {
+            "tree": {"typeID": 32880, "name": "Venture", "needed": 5, "runs": 5, "children": []},
+            "bill": [{"typeID": 34, "name": "Tritanium", "needed": 25000, "inStock": 25000, "short": 0}],
+            "blockers": [],
+            "estimates": {"jobTimeSeconds": 1800}
+          }
+        }
+      ],
+      "shipOrders": [
+        {"goalID": "ship:1", "characterID": 140000001, "memberName": "Pilot One",
+         "orderKind": "starter", "name": "Ship for Pilot One: Venture", "typeName": "Venture",
+         "status": "short", "plan": {"tree": {"typeID": 32880, "name": "Venture", "needed": 1, "runs": 1,
+                                              "children": []}, "bill": [], "blockers": []}},
+        {"goalID": "ship:2", "characterID": 140000002, "memberName": "Pilot Two",
+         "orderKind": "replacement", "name": "Ship for Pilot Two: Kryos", "typeName": "Kryos",
+         "status": "waiting", "plan": {"tree": {"typeID": 648, "name": "Kryos", "needed": 1, "runs": 1,
+                                                "children": []}, "bill": [], "blockers": []}}
+      ],
+      "ceoBlockers": [
+        {"code": "NO_BLUEPRINT", "typeID": 1003, "name": "Athanor Blueprint", "goals": ["Athanor for reactions"]},
+        {"code": "CENTER_NO_OFFICE", "typeID": 60000001, "name": "Obe VII", "reason": "no office", "goals": []}
+      ],
+      "centers": {
+        "bottleneck": {"kind": "haulers", "waitMin": 95, "previousMin": 60, "since": 0,
+                       "text": "Deliveries wait 95 min for a Hauler and it keeps rising. One more Hauler pilot would help."},
+        "list": []
+      }
+    }
+  }
+}

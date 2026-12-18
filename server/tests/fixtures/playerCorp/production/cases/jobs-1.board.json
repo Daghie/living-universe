@@ -1,0 +1,16 @@
+{
+  "counts": {"all": 1, "ready": 1, "waiting": 0, "taken": 0},
+  "total": 1,
+  "offset": 0,
+  "limit": 15,
+  "groups": [
+    {
+      "key": "goal:1",
+      "title": "Goal: Athanor for reactions",
+      "lines": [
+        {"key": "a", "name": "Athanor", "runs": 1, "status": "ready",
+         "reason": "all materials are in stock"}
+      ]
+    }
+  ]
+}

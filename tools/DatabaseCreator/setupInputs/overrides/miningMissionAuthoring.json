@@ -1,0 +1,1583 @@
+{
+  "schema": "evejs.mining-mission-authoring.v1",
+  "version": 1,
+  "source": {
+    "kind": "retained_mission_authoring",
+    "packID": "evejs.mining-missions",
+    "packVersion": "1.0.0",
+    "payloadSha256": "9fe57e0c9f57c01024bbc40bc8b2176300a2138ad6d7b42d161f73934f0e80ab",
+    "notes": [
+      "Retains captured presentation/setup and existing encounter rules while native facts regenerate.",
+      "Unresolved legacy encounter interpretation is preserved, not promoted to exact client or retail authority."
+    ]
+  },
+  "defaults": {
+    "siteFamily": "combat",
+    "siteKind": "signature",
+    "siteOrigin": "client_dungeon"
+  },
+  "templatesByDungeonID": {
+    "2449": {
+      "missionPresentation": {
+        "bookmarkDeadspace": false,
+        "bookmarkHint": "UI/Agents/Bookmarks/Mining/Mining"
+      },
+      "populationHints": {
+        "siteFamily": "mission",
+        "siteKind": "mining",
+        "missionID": 4801,
+        "sourceDungeonID": 2449,
+        "goldenLogSources": [
+          "Starting Simple Level 1.txt"
+        ],
+        "exactContentCaps": {
+          "encounterNpcs": 0,
+          "killableStructures": 0,
+          "triggerNotifications": 0
+        },
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Mine the objective ore",
+            "key": "mine_the_objective_ore",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "auditCounts": {
+          "combatEntities": 0,
+          "killableStructures": 0,
+          "environmentProps": 8,
+          "accelerationGates": 0,
+          "resourceProps": 1
+        }
+      }
+    },
+    "2450": {
+      "missionPresentation": {
+        "bookmarkDeadspace": true,
+        "bookmarkHint": "UI/Agents/Bookmarks/Mining/Deadspace"
+      },
+      "missionSetupByMissionID": {
+        "4804": {
+          "sourceAgentID": 3011027,
+          "sourceSolarSystemID": 30001363,
+          "missionSolarSystemID": 30001363,
+          "missionPosition": {
+            "x": 1264680960000,
+            "y": 1203331399680,
+            "z": 1068049367040
+          },
+          "reward": {
+            "normalReward": {
+              "typeID": 29,
+              "quantity": 41000
+            },
+            "bonusReward": {
+              "typeID": 29,
+              "quantity": 34000,
+              "timeIntervalMinutes": 74
+            },
+            "loyaltyPoints": 49
+          }
+        }
+      },
+      "populationHints": {
+        "siteFamily": "mission",
+        "siteKind": "mining",
+        "missionID": 4804,
+        "sourceDungeonID": 2450,
+        "goldenLogSources": [
+          "Asteroid Catastrophe Level 1.txt"
+        ],
+        "exactContentCaps": {
+          "encounterNpcs": 0,
+          "killableStructures": 0,
+          "triggerNotifications": 0
+        },
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Mine the objective ore",
+            "key": "mine_the_objective_ore",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "auditCounts": {
+          "combatEntities": 0,
+          "killableStructures": 0,
+          "environmentProps": 8,
+          "accelerationGates": 0,
+          "resourceProps": 1
+        }
+      }
+    },
+    "2451": {
+      "missionPresentation": {
+        "bookmarkDeadspace": true,
+        "bookmarkHint": "UI/Agents/Bookmarks/Mining/Deadspace"
+      },
+      "missionSetupByMissionID": {
+        "4805": {
+          "sourceAgentID": 3011027,
+          "sourceSolarSystemID": 30001363,
+          "missionSolarSystemID": 30001363,
+          "missionPosition": {
+            "x": -1577790996480,
+            "y": -1805014794240,
+            "z": -994612346880
+          },
+          "reward": {
+            "normalReward": {
+              "typeID": 29,
+              "quantity": 36000
+            },
+            "bonusReward": {
+              "typeID": 29,
+              "quantity": 35000,
+              "timeIntervalMinutes": 66
+            },
+            "loyaltyPoints": 44
+          }
+        }
+      },
+      "populationHints": {
+        "siteFamily": "mission",
+        "siteKind": "mining",
+        "missionID": 4805,
+        "sourceDungeonID": 2451,
+        "goldenLogSources": [
+          "Burnt Traces Level 1.txt"
+        ],
+        "exactContentCaps": {
+          "encounterNpcs": 0,
+          "killableStructures": 0,
+          "triggerNotifications": 0
+        },
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Mine the objective ore",
+            "key": "mine_the_objective_ore",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "auditCounts": {
+          "combatEntities": 0,
+          "killableStructures": 0,
+          "environmentProps": 11,
+          "accelerationGates": 0,
+          "resourceProps": 1
+        }
+      }
+    },
+    "2452": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2453": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2454": {
+      "missionPresentation": {
+        "bookmarkDeadspace": true,
+        "bookmarkHint": "UI/Agents/Bookmarks/Mining/Deadspace"
+      },
+      "missionSetupByMissionID": {
+        "4814": {
+          "sourceAgentID": 3011027,
+          "sourceSolarSystemID": 30001363,
+          "missionSolarSystemID": 30001363,
+          "missionPosition": {
+            "x": 2677160017920,
+            "y": 802400501760,
+            "z": 286280908800
+          },
+          "reward": {
+            "normalReward": {
+              "typeID": 29,
+              "quantity": 45000
+            },
+            "bonusReward": {
+              "typeID": 29,
+              "quantity": 38000,
+              "timeIntervalMinutes": 76
+            },
+            "loyaltyPoints": 51
+          }
+        }
+      },
+      "populationHints": {
+        "siteFamily": "mission",
+        "siteKind": "mining",
+        "missionID": 4814,
+        "sourceDungeonID": 2454,
+        "goldenLogSources": [
+          "Mercium Experiments Level 1.txt"
+        ],
+        "exactContentCaps": {
+          "encounterNpcs": 0,
+          "killableStructures": 0,
+          "triggerNotifications": 0
+        },
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Mine the objective ore",
+            "key": "mine_the_objective_ore",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "auditCounts": {
+          "combatEntities": 0,
+          "killableStructures": 0,
+          "environmentProps": 15,
+          "accelerationGates": 0,
+          "resourceProps": 1
+        }
+      }
+    },
+    "2456": {
+      "missionPresentation": {
+        "bookmarkDeadspace": false,
+        "bookmarkHint": "UI/Agents/Bookmarks/Mining/Mining"
+      },
+      "missionSetupByMissionID": {
+        "4802": {
+          "sourceAgentID": 3011027,
+          "sourceSolarSystemID": 30001363,
+          "missionSolarSystemID": 30001363,
+          "missionPosition": {
+            "x": -1257972695040,
+            "y": -704749240320,
+            "z": 1216323256320
+          },
+          "reward": {
+            "normalReward": {
+              "typeID": 29,
+              "quantity": 45000
+            },
+            "bonusReward": {
+              "typeID": 29,
+              "quantity": 39000,
+              "timeIntervalMinutes": 82
+            },
+            "loyaltyPoints": 55
+          }
+        }
+      },
+      "populationHints": {
+        "siteFamily": "mission",
+        "siteKind": "mining",
+        "missionID": 4802,
+        "sourceDungeonID": 2456,
+        "goldenLogSources": [
+          "Bountiful Banidine Level 1.txt"
+        ],
+        "exactContentCaps": {
+          "encounterNpcs": 0,
+          "killableStructures": 0,
+          "triggerNotifications": 0
+        },
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Mine the objective ore",
+            "key": "mine_the_objective_ore",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "auditCounts": {
+          "combatEntities": 0,
+          "killableStructures": 0,
+          "environmentProps": 9,
+          "accelerationGates": 0,
+          "resourceProps": 1
+        }
+      }
+    },
+    "2457": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2458": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2459": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2460": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2461": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2462": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2463": {
+      "missionPresentation": {
+        "bookmarkDeadspace": false,
+        "bookmarkHint": "UI/Agents/Bookmarks/Mining/Mining"
+      },
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2464": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2465": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2466": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2467": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2468": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2469": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2470": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2471": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2472": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2473": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2475": {
+      "populationHints": {
+        "siteFamily": "combat",
+        "siteKind": "signature",
+        "encounter": {
+          "key": "on_load_7",
+          "label": null,
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 7,
+          "deadspace": true,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": null,
+          "lootTags": [],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        },
+        "encounters": [
+          {
+            "key": "on_load_7",
+            "label": null,
+            "supported": true,
+            "spawnQuery": "npc_deadspace_hostiles",
+            "amount": 7,
+            "deadspace": true,
+            "trigger": "on_load",
+            "countdownSeconds": null,
+            "lootProfile": null,
+            "lootTags": [],
+            "notes": [],
+            "waveIndex": 1,
+            "roomKey": null
+          }
+        ],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [
+          {
+            "key": "pirate_combat_loot",
+            "label": "Sleeper Combat Loot",
+            "tags": [
+              "drone_component",
+              "faction_ammo",
+              "faction_module",
+              "pirate_tag",
+              "salvage"
+            ],
+            "notes": []
+          }
+        ],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Harvest gas resources",
+            "key": "harvest_gas_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "exactContentCaps": {}
+      }
+    },
+    "2476": {
+      "populationHints": {
+        "siteFamily": "combat",
+        "siteKind": "signature",
+        "encounter": {
+          "key": "on_load_7",
+          "label": null,
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 7,
+          "deadspace": true,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": null,
+          "lootTags": [],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        },
+        "encounters": [
+          {
+            "key": "on_load_7",
+            "label": null,
+            "supported": true,
+            "spawnQuery": "npc_deadspace_hostiles",
+            "amount": 7,
+            "deadspace": true,
+            "trigger": "on_load",
+            "countdownSeconds": null,
+            "lootProfile": null,
+            "lootTags": [],
+            "notes": [],
+            "waveIndex": 1,
+            "roomKey": null
+          }
+        ],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [
+          {
+            "key": "pirate_combat_loot",
+            "label": "Sleeper Combat Loot",
+            "tags": [
+              "drone_component",
+              "faction_ammo",
+              "faction_module",
+              "pirate_tag",
+              "salvage"
+            ],
+            "notes": []
+          }
+        ],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Harvest gas resources",
+            "key": "harvest_gas_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "exactContentCaps": {}
+      }
+    },
+    "2478": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2479": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2480": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2481": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2482": {
+      "populationHints": {
+        "siteFamily": "combat",
+        "siteKind": "signature",
+        "encounter": {
+          "key": "on_load_7",
+          "label": null,
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 7,
+          "deadspace": true,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": null,
+          "lootTags": [],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        },
+        "encounters": [
+          {
+            "key": "on_load_7",
+            "label": null,
+            "supported": true,
+            "spawnQuery": "npc_deadspace_hostiles",
+            "amount": 7,
+            "deadspace": true,
+            "trigger": "on_load",
+            "countdownSeconds": null,
+            "lootProfile": null,
+            "lootTags": [],
+            "notes": [],
+            "waveIndex": 1,
+            "roomKey": null
+          }
+        ],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [
+          {
+            "key": "pirate_combat_loot",
+            "label": "Sleeper Combat Loot",
+            "tags": [
+              "drone_component",
+              "faction_ammo",
+              "faction_module",
+              "pirate_tag",
+              "salvage"
+            ],
+            "notes": []
+          }
+        ],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Harvest gas resources",
+            "key": "harvest_gas_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "exactContentCaps": {}
+      }
+    },
+    "2483": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2484": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2512": {
+      "populationHints": {
+        "siteFamily": "combat",
+        "siteKind": "signature",
+        "encounter": {
+          "key": "on_load_6",
+          "label": null,
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 6,
+          "deadspace": true,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": null,
+          "lootTags": [],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        },
+        "encounters": [
+          {
+            "key": "on_load_6",
+            "label": null,
+            "supported": true,
+            "spawnQuery": "npc_deadspace_hostiles",
+            "amount": 6,
+            "deadspace": true,
+            "trigger": "on_load",
+            "countdownSeconds": null,
+            "lootProfile": null,
+            "lootTags": [],
+            "notes": [],
+            "waveIndex": 1,
+            "roomKey": null
+          }
+        ],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [
+          {
+            "key": "pirate_combat_loot",
+            "label": "Sleeper Combat Loot",
+            "tags": [
+              "drone_component",
+              "faction_ammo",
+              "faction_module",
+              "pirate_tag",
+              "salvage"
+            ],
+            "notes": []
+          }
+        ],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "exactContentCaps": {}
+      }
+    },
+    "2596": {
+      "populationHints": {
+        "siteFamily": "combat",
+        "siteKind": "signature",
+        "encounter": {
+          "key": "on_load_4",
+          "label": null,
+          "supported": true,
+          "spawnQuery": "npc_deadspace_hostiles",
+          "amount": 4,
+          "deadspace": true,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": null,
+          "lootTags": [],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        },
+        "encounters": [
+          {
+            "key": "on_load_4",
+            "label": null,
+            "supported": true,
+            "spawnQuery": "npc_deadspace_hostiles",
+            "amount": 4,
+            "deadspace": true,
+            "trigger": "on_load",
+            "countdownSeconds": null,
+            "lootProfile": null,
+            "lootTags": [],
+            "notes": [],
+            "waveIndex": 1,
+            "roomKey": null
+          }
+        ],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [
+          {
+            "key": "pirate_combat_loot",
+            "label": "Sleeper Combat Loot",
+            "tags": [
+              "drone_component",
+              "faction_ammo",
+              "faction_module",
+              "pirate_tag",
+              "salvage"
+            ],
+            "notes": []
+          }
+        ],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "exactContentCaps": {}
+      }
+    },
+    "2708": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2710": {
+      "populationHints": {
+        "siteFamily": "combat",
+        "siteKind": "signature",
+        "encounter": {
+          "key": "on_load_4",
+          "label": null,
+          "supported": true,
+          "spawnQuery": "angels_deadspace_pve",
+          "amount": 4,
+          "deadspace": true,
+          "trigger": "on_load",
+          "countdownSeconds": null,
+          "lootProfile": null,
+          "lootTags": [],
+          "notes": [],
+          "waveIndex": 1,
+          "roomKey": null
+        },
+        "encounters": [
+          {
+            "key": "on_load_4",
+            "label": null,
+            "supported": true,
+            "spawnQuery": "angels_deadspace_pve",
+            "amount": 4,
+            "deadspace": true,
+            "trigger": "on_load",
+            "countdownSeconds": null,
+            "lootProfile": null,
+            "lootTags": [],
+            "notes": [],
+            "waveIndex": 1,
+            "roomKey": null
+          }
+        ],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [
+          {
+            "key": "pirate_combat_loot",
+            "label": "Angel Combat Loot",
+            "tags": [
+              "drone_component",
+              "faction_ammo",
+              "faction_module",
+              "pirate_tag",
+              "salvage"
+            ],
+            "notes": []
+          }
+        ],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "exactContentCaps": {}
+      }
+    },
+    "2726": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "2732": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    },
+    "3117": {
+      "populationHints": {
+        "siteFamily": "mining",
+        "siteKind": "mining",
+        "encounter": null,
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "lootProfiles": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Eliminate hostile defenders",
+            "key": "eliminate_hostile_defenders",
+            "icon": null,
+            "analyzer": null
+          },
+          {
+            "role": "task",
+            "label": "Extract mineable resources",
+            "key": "extract_mineable_resources",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "completeObjectiveOnEncounterClear": false,
+        "exactContentCaps": {}
+      }
+    }
+  }
+}

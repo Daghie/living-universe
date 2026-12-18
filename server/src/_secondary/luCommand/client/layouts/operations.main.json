@@ -1,0 +1,17 @@
+{
+  "page": "operations",
+  "tab": "main",
+  "version": 1,
+  "blocks": [
+    {"type": "operations_side"},
+    {
+      "type": "scroll",
+      "key": "detail",
+      "blocks": [
+        {"type": "operations_none"},
+        {"type": "operations_report"},
+        {"type": "operations_op"}
+      ]
+    }
+  ]
+}

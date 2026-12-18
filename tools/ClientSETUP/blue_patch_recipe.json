@@ -1,0 +1,31 @@
+{
+  "name": "blue.dll",
+  "description": "Local patch recipe for the supported EvEJS client build.",
+  "supportedBuild": 3724492,
+  "source": {
+    "filename": "blue.dll",
+    "size": 12078768,
+    "sha256": "d6a352723e6bde36f4daf33ea8504a658b4ec58a5015b8d310a88055bbd95921"
+  },
+  "patches": [
+    {
+      "offset": 2051561,
+      "offsetHex": "0x001F4DE9",
+      "description": ".text branch opcode byte (0F 84 -> 0F 85, JE -> JNE)",
+      "beforeHex": "84",
+      "afterHex": "85"
+    }
+  ],
+  "peRules": {
+    "requirePE32OrPE32Plus": true,
+    "stripAuthenticodeSecurityDirectory": true,
+    "recalculateChecksum": true
+  },
+  "knownPatchedVariants": [
+    {
+      "name": "EvEJS patched blue.dll, signature removed, checksum updated",
+      "size": 12068352,
+      "sha256": "fd73c0ebd68dcd8fd30471e85cdc984ad92c5653a7f03903ae99db14ee33e545"
+    }
+  ]
+}

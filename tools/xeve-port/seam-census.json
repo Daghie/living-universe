@@ -1,0 +1,450 @@
+[
+ {
+  "file": "server/src/space/runtime.js",
+  "groupA": 5,
+  "groupB": 4,
+  "groupC": 26,
+  "totalHunks": 35,
+  "seamShare": 0.143
+ },
+ {
+  "file": "server/index.js",
+  "groupA": 1,
+  "groupB": 0,
+  "groupC": 0,
+  "totalHunks": 1,
+  "seamShare": 1
+ },
+ {
+  "file": "server/src/network/tcp/index.js",
+  "groupA": 1,
+  "groupB": 1,
+  "groupC": 2,
+  "totalHunks": 4,
+  "seamShare": 0.25
+ },
+ {
+  "file": "server/src/_secondary/chat/chatRuntime.js",
+  "groupA": 0,
+  "groupB": 4,
+  "groupC": 7,
+  "totalHunks": 11,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/_secondary/express/gatewayServices/webChatGatewayService.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/_secondary/image/imageRequestResolver.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 2,
+  "totalHunks": 2,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/config/index.js",
+  "groupA": 0,
+  "groupB": 2,
+  "groupC": 19,
+  "totalHunks": 21,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/gameStore/index.js",
+  "groupA": 0,
+  "groupB": 3,
+  "groupC": 27,
+  "totalHunks": 30,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/gameStore/sqliteStore.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 8,
+  "totalHunks": 8,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/gameStore/tableOwnership.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 3,
+  "totalHunks": 3,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/gameStore/tableRepository.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 2,
+  "totalHunks": 2,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/bounty/bountyProxyService.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 3,
+  "totalHunks": 3,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/character/charMgrService.js",
+  "groupA": 0,
+  "groupB": 3,
+  "groupC": 8,
+  "totalHunks": 11,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/character/characterState.js",
+  "groupA": 0,
+  "groupB": 1,
+  "groupC": 38,
+  "totalHunks": 39,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/character/factionKillStandingRuntime.js",
+  "groupA": 0,
+  "groupB": 2,
+  "groupC": 8,
+  "totalHunks": 10,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/chat/chatCommands.js",
+  "groupA": 0,
+  "groupB": 2,
+  "groupC": 7,
+  "totalHunks": 9,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/chat/sessionRegistry.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 6,
+  "totalHunks": 6,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/chat/wormhole/index.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/chat/wormhole/wormholeCommandHandlers.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/chat/xmppStubServer.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 16,
+  "totalHunks": 16,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/config/configService.js",
+  "groupA": 0,
+  "groupB": 1,
+  "groupC": 2,
+  "totalHunks": 3,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/corporation/corpMemberQueryState.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/corporation/corpRegistryRuntime.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 51,
+  "totalHunks": 51,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/corporation/corpWalletState.js",
+  "groupA": 0,
+  "groupB": 1,
+  "groupC": 7,
+  "totalHunks": 8,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/corporation/corporationRuntimeState.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 16,
+  "totalHunks": 16,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/drone/droneDogma.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 3,
+  "totalHunks": 3,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/drone/droneRuntime.js",
+  "groupA": 0,
+  "groupB": 2,
+  "groupC": 13,
+  "totalHunks": 15,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/exploration/signatures/providers/wormholeSignatureProvider.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/exploration/wormholes/wormholeMgrService.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/exploration/wormholes/wormholeRuntime.js",
+  "groupA": 0,
+  "groupB": 6,
+  "groupC": 43,
+  "totalHunks": 49,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/exploration/wormholes/wormholeRuntimeState.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 2,
+  "totalHunks": 2,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/market/marketDaemonClient.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/market/marketProxyService.js",
+  "groupA": 0,
+  "groupB": 1,
+  "groupC": 29,
+  "totalHunks": 30,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/market/marketTopology.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/mining/miningNpcOperations.js",
+  "groupA": 0,
+  "groupB": 14,
+  "groupC": 71,
+  "totalHunks": 85,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/mining/miningRuntimeState.js",
+  "groupA": 0,
+  "groupB": 2,
+  "groupC": 5,
+  "totalHunks": 7,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/ship/devCommandShipRuntime.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/services/structure/structureState.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/asteroids/asteroidService.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/combat/killmailTracker.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 3,
+  "totalHunks": 3,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/combat/weaponDogma.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 3,
+  "totalHunks": 3,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/destiny/index.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/destiny/presentation/specialFxPayloads.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 5,
+  "totalHunks": 5,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/modules/salvagerRuntime.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/empireSecurity/empireSecurityNpcCatalog.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 3,
+  "totalHunks": 3,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/nativeNpcService.js",
+  "groupA": 0,
+  "groupB": 4,
+  "groupC": 12,
+  "totalHunks": 16,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/nativeNpcStore.js",
+  "groupA": 0,
+  "groupB": 1,
+  "groupC": 1,
+  "totalHunks": 2,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/npcBehaviorLoop.js",
+  "groupA": 0,
+  "groupB": 1,
+  "groupC": 4,
+  "totalHunks": 5,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/npcCapabilityResolver.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/npcCombatDormancy.js",
+  "groupA": 0,
+  "groupB": 1,
+  "groupC": 2,
+  "totalHunks": 3,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/npcData.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 9,
+  "totalHunks": 9,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/npcEntityEwarCatalog.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/npcEquipment.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 5,
+  "totalHunks": 5,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/npc/npcService.js",
+  "groupA": 0,
+  "groupB": 1,
+  "groupC": 3,
+  "totalHunks": 4,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/transitions.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ },
+ {
+  "file": "server/src/space/worldData.js",
+  "groupA": 0,
+  "groupB": 0,
+  "groupC": 1,
+  "totalHunks": 1,
+  "seamShare": 0
+ }
+]

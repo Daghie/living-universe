@@ -1,0 +1,13 @@
+{
+  "page": "command",
+  "tab": "roster",
+  "version": 1,
+  "blocks": [
+    {"type": "roster_head"},
+    {"type": "roster_filters"},
+    {"type": "roster_foot"},
+    {"type": "roster_reserve"},
+    {"type": "roster_list"},
+    {"type": "roster_hostiles"}
+  ]
+}

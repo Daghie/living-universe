@@ -1,0 +1,342 @@
+{
+  "schema": "evejs.visions-objective-native.v1",
+  "source": {
+    "clientBuild": 3698585,
+    "authority": "Bounded client dungeon objective definitions read with matching installed FSD loaders; gameplay predicates and timing remain with the dungeon runtime.",
+    "resources": {
+      "dungeonobjectives": {
+        "resource": "res:/staticdata/dungeonobjectives.fsdbinary",
+        "sha256": "13c9cda3de852f4958f471f1c149c7c913f1ed139a2ae0182b82437ae7f1f527",
+        "loader": "dungeonObjectivesLoader",
+        "loaderSHA256": "a7e7e2c3d1ff84a3571cf01a7f41b861fc28f5bbb6a1ae02638563489faa13f8",
+        "selectedKeys": [
+          87,
+          89,
+          90
+        ]
+      },
+      "objectivechains": {
+        "resource": "res:/staticdata/objectivechains.fsdbinary",
+        "sha256": "f17b480ed3aa948a43b9056110364e20d6acfffa0f49905d65d499716f15da3d",
+        "loader": "objectiveChainsLoader",
+        "loaderSHA256": "bc58759791781ac566fb21faa4ff434c14bcc7682fe054bfa092ed3a197b29b6",
+        "selectedKeys": [
+          136,
+          138,
+          139
+        ]
+      },
+      "nodegraphs": {
+        "resource": "res:/staticdata/nodegraphs.fsdbinary",
+        "sha256": "bf01227402f5b2226db17969a6d97610b9fe0012e398600e427a48627e9d38f5",
+        "loader": "nodeGraphsLoader",
+        "loaderSHA256": "5de63e7d35283f1574a46a4cf910a0a643e6b4293b99f9297a0e67a34d4e1a48",
+        "selectedKeys": [
+          1026,
+          1028,
+          1029
+        ]
+      }
+    }
+  },
+  "records": {
+    "17183": {
+      "ids": {
+        "missionID": 17183,
+        "dungeonID": 14097,
+        "dungeonObjectivesID": 87,
+        "clientGraphID": 1026,
+        "dungeonObjectiveChainID": 136
+      },
+      "clientDefaults": {
+        "r3_room_id": 33252,
+        "lobby_room_id": 33215,
+        "complete_remove_objective_delay": 0,
+        "enter_conversations": {
+          "Lobby": 4105,
+          "Complete": 4103
+        },
+        "r2_room_id": 33251,
+        "always_show_conversations": 1,
+        "r1_room_id": 33214,
+        "event_conversations": [],
+        "destroy_hostiles_objective_target_group": "enemy_fleet",
+        "min_goal": 0.0,
+        "max_goal": 1.0
+      },
+      "stateTests": [
+        "Complete",
+        "DestroyHostiles",
+        "EnterR2",
+        "EnterR3",
+        "NeutFlagship",
+        "RepairDread"
+      ],
+      "objectives": [
+        {
+          "key": "warping",
+          "inputParametersMap": {},
+          "objectiveType": 3
+        },
+        {
+          "key": "lobby",
+          "inputParametersMap": {},
+          "objectiveType": 10
+        },
+        {
+          "key": "next_room",
+          "inputParametersMap": {},
+          "objectiveType": 10
+        },
+        {
+          "key": "wait",
+          "inputParametersMap": {},
+          "objectiveType": 3
+        },
+        {
+          "key": "repair_dread",
+          "inputParametersMap": {
+            "item_ids": "dreadnought_item_id"
+          },
+          "objectiveType": 33
+        },
+        {
+          "key": "destroy_hostiles",
+          "inputParametersMap": {
+            "objective_target_groups": "destroy_hostiles_objective_target_group"
+          },
+          "objectiveType": 70
+        },
+        {
+          "key": "neut_flagship",
+          "inputParametersMap": {
+            "current_value": "flagship_capacitor",
+            "max_value": "flagship_capacitor_max",
+            "min_goal_value": "min_goal",
+            "max_goal_value": "max_goal",
+            "target": "flagship"
+          },
+          "objectiveType": 63
+        },
+        {
+          "key": "bonus_progress",
+          "inputParametersMap": {
+            "current_value": "bonus_progress",
+            "goal_value": "bonus_progress_max"
+          },
+          "objectiveType": 4
+        },
+        {
+          "key": "repair_dread_bonus",
+          "inputParametersMap": {
+            "timer": "timer"
+          },
+          "objectiveType": 32
+        },
+        {
+          "key": "destroy_hostiles_bonus",
+          "inputParametersMap": {
+            "timer": "timer"
+          },
+          "objectiveType": 32
+        },
+        {
+          "key": "neut_flagship_bonus",
+          "inputParametersMap": {
+            "timer": "timer"
+          },
+          "objectiveType": 32
+        }
+      ]
+    },
+    "17185": {
+      "ids": {
+        "missionID": 17185,
+        "dungeonID": 14099,
+        "dungeonObjectivesID": 89,
+        "clientGraphID": 1028,
+        "dungeonObjectiveChainID": 138
+      },
+      "clientDefaults": {
+        "always_show_conversations": 1,
+        "enter_conversations": {
+          "Lobby": 4111,
+          "Complete": 4103
+        },
+        "lobby_room_id": 33219,
+        "event_conversations": [],
+        "complete_remove_objective_delay": 0,
+        "destroy_hostiles_objective_target_group": "enemy_fleet",
+        "hauler_objective_target_group": "enemy_hauler",
+        "haulers_escaped": 0
+      },
+      "stateTests": [
+        "Complete",
+        "DefendTitan",
+        "DestroyHaulers",
+        "DestroyHostiles"
+      ],
+      "objectives": [
+        {
+          "key": "warping",
+          "inputParametersMap": {},
+          "objectiveType": 3
+        },
+        {
+          "key": "lobby",
+          "inputParametersMap": {},
+          "objectiveType": 10
+        },
+        {
+          "key": "wait",
+          "inputParametersMap": {},
+          "objectiveType": 3
+        },
+        {
+          "key": "destroy_hostiles",
+          "inputParametersMap": {
+            "objective_target_groups": "destroy_hostiles_objective_target_group"
+          },
+          "objectiveType": 70
+        },
+        {
+          "key": "destroy_haulers",
+          "inputParametersMap": {
+            "objective_target_groups": "hauler_objective_target_group"
+          },
+          "objectiveType": 70
+        },
+        {
+          "key": "defend_titan",
+          "inputParametersMap": {
+            "item_ids": "planetary_defence_item_id"
+          },
+          "objectiveType": 82
+        },
+        {
+          "key": "destroy_hostiles_bonus",
+          "inputParametersMap": {
+            "timer": "timer"
+          },
+          "objectiveType": 32
+        },
+        {
+          "key": "destroy_haulers_bonus",
+          "inputParametersMap": {
+            "value": "haulers_escaped"
+          },
+          "objectiveType": 46
+        },
+        {
+          "key": "defend_titan_bonus",
+          "inputParametersMap": {
+            "item_ids": "titan_item_id"
+          },
+          "objectiveType": 33
+        },
+        {
+          "key": "bonus_progress",
+          "inputParametersMap": {
+            "current_value": "bonus_progress",
+            "goal_value": "bonus_progress_max"
+          },
+          "objectiveType": 4
+        }
+      ]
+    },
+    "17186": {
+      "ids": {
+        "missionID": 17186,
+        "dungeonID": 14100,
+        "dungeonObjectivesID": 90,
+        "clientGraphID": 1029,
+        "dungeonObjectiveChainID": 139
+      },
+      "clientDefaults": {
+        "always_show_conversations": 1,
+        "event_conversations": [],
+        "lobby_room_id": 33220,
+        "enter_conversations": {
+          "Lobby": 4115,
+          "Complete": 4103
+        },
+        "complete_remove_objective_delay": 0,
+        "fighter_objective_target_group": "fighters_target"
+      },
+      "stateTests": [
+        "Complete",
+        "DestroyFighters",
+        "DestroySupercarrier",
+        "Hack"
+      ],
+      "objectives": [
+        {
+          "key": "warping",
+          "inputParametersMap": {},
+          "objectiveType": 3
+        },
+        {
+          "key": "lobby",
+          "inputParametersMap": {},
+          "objectiveType": 10
+        },
+        {
+          "key": "destroy_fighters",
+          "inputParametersMap": {
+            "objective_target_groups": "fighter_objective_target_group"
+          },
+          "objectiveType": 70
+        },
+        {
+          "key": "hack",
+          "inputParametersMap": {
+            "current_value": "hackables_hacked",
+            "goal_value": "hackables_hacked_max"
+          },
+          "objectiveType": 4
+        },
+        {
+          "key": "destroy_supercarrier",
+          "inputParametersMap": {
+            "item_ids": "supercarrier_item_id"
+          },
+          "objectiveType": 82
+        },
+        {
+          "key": "wait",
+          "inputParametersMap": {},
+          "objectiveType": 3
+        },
+        {
+          "key": "bonus_progress",
+          "inputParametersMap": {
+            "current_value": "bonus_progress",
+            "goal_value": "bonus_progress_max"
+          },
+          "objectiveType": 4
+        },
+        {
+          "key": "destroy_fighters_bonus",
+          "inputParametersMap": {
+            "timer": "timer"
+          },
+          "objectiveType": 32
+        },
+        {
+          "key": "hack_bonus",
+          "inputParametersMap": {
+            "timer": "timer"
+          },
+          "objectiveType": 32
+        },
+        {
+          "key": "destroy_supercarrier_bonus",
+          "inputParametersMap": {
+            "timer": "timer"
+          },
+          "objectiveType": 32
+        }
+      ]
+    }
+  }
+}

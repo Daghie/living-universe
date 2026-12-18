@@ -1,0 +1,85 @@
+{
+  "description": "D1 (IPL danger map, owner Idea 10): shoot an LU hauler in system S -> S turns RED for its faction (LOG dangerRed, exactly once; a flightless line, so watch.grep names it); a hauler of that faction that has S ahead on its route then takes another way (LOG dangerReroute with flight= named). Headless, no real client. The Combat feed (e2ab4d51) is merged on this branch, so a shot hauler's report turns S red. SETUP DEPENDENCY: '/population stage gate' must stage flights (BASE bug q, base-presence fixing). Max delay to the reroute line: the next gate decision of a faction hauler with S on its path - up to ~10 min in a busy lowsec world, hence the 600 s timeout. The rerouted hauler never enters S: expected as 'absent LivingArrival system=30002539 (Siseide)' after the reroute line; the exact per-flight proof is the world test livingDangerRoutesWorld. The 30 min green-again half is a separate scenario after the sim-clock port.",
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|dangerRed|dangerReroute|LivingArrival",
+    "every": 0.5,
+    "offgridEvery": 2
+  },
+  "setup": [
+    "undock",
+    {
+      "teleport": "Siseide",
+      "note": "lands the ship on a stargate"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/population stage gate 6 300",
+      "note": "6 LU haulers parked at this gate for 5 min"
+    },
+    {
+      "lock": "within=30km npc family=hauler",
+      "as": "mark",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 30
+      },
+      "note": "bind an LU hauler (family hauler), not any NPC"
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "once": true,
+      "note": "ONE volley = one attack = onAttack -> S red"
+    },
+    {
+      "wait": 5
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~dangerReroute"
+    ],
+    "timeout": 600,
+    "grace": 15,
+    "from": "start"
+  },
+  "expect": [
+    {
+      "match": "ARRIVE ext.lu.family=hauler",
+      "note": "the bound target is an LU hauler"
+    },
+    {
+      "match": "TARGET sourceLabel=self targetID=$mark locked",
+      "note": "our own lock on the hauler"
+    },
+    {
+      "match": "DAMAGE itemID=$mark",
+      "note": "the volley hit it"
+    },
+    {
+      "match": "LOG text~dangerRed",
+      "count": "=1",
+      "note": "S turned red for the hauler's faction, once"
+    },
+    {
+      "match": "LOG text~dangerReroute",
+      "note": "a faction hauler with S ahead took another way (flight= named)"
+    },
+    {
+      "match": "LOG text~LivingArrival text~system=30002539",
+      "after": "LOG text~dangerReroute",
+      "absent": true,
+      "note": "S = Siseide (30002539): after the reroute line no LU flight arrives in S within the window. Strict reading is per flight (the rerouted one); a world where an unrelated flight legitimately arrives in Siseide would trip it - Test Orch to refine by the flight= id of the dangerReroute line"
+    },
+    "no DIVERGE reason=server-only"
+  ]
+}

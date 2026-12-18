@@ -1,0 +1,24 @@
+{
+  "page": "ladders",
+  "tab": "main",
+  "version": 1,
+  "blocks": [
+    {"type": "ladders_body", "blocks": [
+      {"type": "ladders_bar"},
+      {"type": "ladders_left", "blocks": [
+        {"type": "repeat", "in": "picker_rows", "as": "pick", "blocks": [
+          {"type": "ladders_pick"}
+        ]}
+      ]},
+      {"type": "ladders_right", "blocks": [
+        {"type": "ladders_help", "when": "helping"},
+        {"type": "ladders_problems", "when": "view_key == 'problems'"},
+        {"type": "ladders_all", "when": "view_key == 'all'"},
+        {"type": "ladders_pi", "when": "view_key == 'pi'"},
+        {"type": "repeat", "in": "grid.rows", "as": "entry", "blocks": [
+          {"type": "ladders_steps", "when": "view_key == entry.key"}
+        ]}
+      ]}
+    ]}
+  ]
+}

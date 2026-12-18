@@ -1,0 +1,13 @@
+{
+  "page": "members",
+  "tab": "fits",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "columns",
+      "share": 0.62,
+      "left": [{"type": "members_fits_card"}],
+      "right": [{"type": "members_ships_card"}]
+    }
+  ]
+}

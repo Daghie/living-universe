@@ -1,0 +1,17 @@
+{
+  "page": "production",
+  "tab": "jobs",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "columns",
+      "share": 0.68,
+      "left": [
+        {"type": "production_jobs_left"}
+      ],
+      "right": [
+        {"type": "production_jobs_aside"}
+      ]
+    }
+  ]
+}

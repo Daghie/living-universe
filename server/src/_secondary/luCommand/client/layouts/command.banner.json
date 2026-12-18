@@ -1,0 +1,10 @@
+{
+  "page": "command",
+  "tab": "banner",
+  "version": 1,
+  "blocks": [
+    {"type": "banner_mode"},
+    {"type": "banner_what"},
+    {"type": "banner_keys"}
+  ]
+}

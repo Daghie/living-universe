@@ -1,0 +1,154 @@
+{
+  "source": {
+    "status": "reviewed",
+    "note": "Fill priceISK from a pinned EVE Ref market-orders snapshot with tools/faction-markets/import-moon-prices.js; record its URL, capture time and SHA-256 here. Owner Q11 (4 Oct 2026): real snapshot prices as they are, no forced tier order.",
+    "url": "https://data.everef.net/market-orders/history/2026/2026-10-03/market-orders-2026-10-03_00-15-06.v3.csv.bz2",
+    "capturedAt": "2026-10-03T00:15:06Z",
+    "sha256": "7689fdb1f5de2440a1875a4da473f8461bf9fa2dec74b24049372a987e209083",
+    "method": "midpoint of best bid and best ask at Jita IV - Moon 4 - Caldari Navy Assembly Plant",
+    "stationID": 60003760,
+    "missing": []
+  },
+  "materials": [
+    {
+      "name": "Hydrocarbons",
+      "tier": "R4",
+      "priceISK": 477.35,
+      "bestBidISK": 465,
+      "bestAskISK": 489.7
+    },
+    {
+      "name": "Silicates",
+      "tier": "R4",
+      "priceISK": 357.9,
+      "bestBidISK": 315.9,
+      "bestAskISK": 399.9
+    },
+    {
+      "name": "Evaporite Deposits",
+      "tier": "R4",
+      "priceISK": 187.95,
+      "bestBidISK": 176.3,
+      "bestAskISK": 199.6
+    },
+    {
+      "name": "Atmospheric Gases",
+      "tier": "R4",
+      "priceISK": 195.15,
+      "bestBidISK": 194.1,
+      "bestAskISK": 196.2
+    },
+    {
+      "name": "Cobalt",
+      "tier": "R8",
+      "priceISK": 581.15,
+      "bestBidISK": 562,
+      "bestAskISK": 600.3
+    },
+    {
+      "name": "Scandium",
+      "tier": "R8",
+      "priceISK": 423.35,
+      "bestBidISK": 413.8,
+      "bestAskISK": 432.9
+    },
+    {
+      "name": "Tungsten",
+      "tier": "R8",
+      "priceISK": 1221,
+      "bestBidISK": 1149,
+      "bestAskISK": 1293
+    },
+    {
+      "name": "Titanium",
+      "tier": "R8",
+      "priceISK": 584.1,
+      "bestBidISK": 552.9,
+      "bestAskISK": 615.3
+    },
+    {
+      "name": "Chromium",
+      "tier": "R16",
+      "priceISK": 5938,
+      "bestBidISK": 5740,
+      "bestAskISK": 6136
+    },
+    {
+      "name": "Cadmium",
+      "tier": "R16",
+      "priceISK": 5484,
+      "bestBidISK": 5312,
+      "bestAskISK": 5656
+    },
+    {
+      "name": "Platinum",
+      "tier": "R16",
+      "priceISK": 7460,
+      "bestBidISK": 7169,
+      "bestAskISK": 7751
+    },
+    {
+      "name": "Vanadium",
+      "tier": "R16",
+      "priceISK": 2561.5,
+      "bestBidISK": 2505,
+      "bestAskISK": 2618
+    },
+    {
+      "name": "Technetium",
+      "tier": "R32",
+      "priceISK": 12055,
+      "bestBidISK": 11890,
+      "bestAskISK": 12220
+    },
+    {
+      "name": "Hafnium",
+      "tier": "R32",
+      "priceISK": 8036.5,
+      "bestBidISK": 7813,
+      "bestAskISK": 8260
+    },
+    {
+      "name": "Caesium",
+      "tier": "R32",
+      "priceISK": 6305.5,
+      "bestBidISK": 6111,
+      "bestAskISK": 6500
+    },
+    {
+      "name": "Mercury",
+      "tier": "R32",
+      "priceISK": 3336,
+      "bestBidISK": 2935,
+      "bestAskISK": 3737
+    },
+    {
+      "name": "Dysprosium",
+      "tier": "R64",
+      "priceISK": 49670,
+      "bestBidISK": 48060,
+      "bestAskISK": 51280
+    },
+    {
+      "name": "Neodymium",
+      "tier": "R64",
+      "priceISK": 63055,
+      "bestBidISK": 61790,
+      "bestAskISK": 64320
+    },
+    {
+      "name": "Promethium",
+      "tier": "R64",
+      "priceISK": 51405,
+      "bestBidISK": 49350,
+      "bestAskISK": 53460
+    },
+    {
+      "name": "Thulium",
+      "tier": "R64",
+      "priceISK": 29705,
+      "bestBidISK": 27450,
+      "bestAskISK": 31960
+    }
+  ]
+}

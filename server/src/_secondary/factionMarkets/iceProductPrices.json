@@ -1,0 +1,36 @@
+{
+  "source": {
+    "url": "https://data.everef.net/market-orders/history/2026/2026-10-03/market-orders-2026-10-03_00-15-06.v3.csv.bz2",
+    "capturedAt": "2026-10-03T00:15:06Z",
+    "sha256": "7689fdb1f5de2440a1875a4da473f8461bf9fa2dec74b24049372a987e209083",
+    "method": "Jita 4-4 best bid/ask midpoint",
+    "stationID": 60003760,
+    "note": "Only the three newly catalogued isotopes use these pinned anchors; existing ice anchors are preserved."
+  },
+  "archiveBytes": 20278932,
+  "scanned": 1580448,
+  "filteredSha256": "7b939af0f4cb54e07443298d0c0ee63127e5af1fd33ce77ddddcb886f9f27424",
+  "materials": [
+    {
+      "typeID": 16274,
+      "name": "Helium Isotopes",
+      "bestBidISK": 710,
+      "bestAskISK": 728.8,
+      "priceISK": 719.4
+    },
+    {
+      "typeID": 17887,
+      "name": "Oxygen Isotopes",
+      "bestBidISK": 595.3,
+      "bestAskISK": 622.2,
+      "priceISK": 608.75
+    },
+    {
+      "typeID": 17889,
+      "name": "Hydrogen Isotopes",
+      "bestBidISK": 510,
+      "bestAskISK": 516,
+      "priceISK": 513
+    }
+  ]
+}

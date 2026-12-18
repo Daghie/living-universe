@@ -1,0 +1,5 @@
+{"case": "ceo-returning-fleet", "view": "operations", "controls": [
+{"enabled": true, "index": 0, "kind": "Button", "label": "+ New op", "presses": [{"changed": false, "menu": [{"entry": "Mining op (waits at home)", "sent": [{"method": "CreateOp", "payload": {}}]}, {"entry": "Mining op HERE (this system's belts and ore sites)", "sent": [{"method": "CreateOp", "payload": {"here": true}}]}, {"entry": "Fleet op in this system (pick its target after)", "sent": [{"method": "CreateOp", "payload": {"type": "fleet"}}]}, {"entry": "Roam from here (3 systems, change after)", "sent": [{"method": "CreateOp", "payload": {"roamLength": 3, "type": "roam"}}]}], "sent": [], "state": {"busy": false, "op_selected": null, "role_choice": {}, "who_open": []}}]},
+{"enabled": true, "index": 1, "kind": "Clickable", "label": "Returning", "presses": [{"changed": true, "sent": [], "state": {"busy": false, "op_selected": "op-fleet-returning", "role_choice": {}, "who_open": []}}]},
+{"enabled": true, "index": 2, "kind": "Button", "label": "Show in LU Command", "presses": [{"changed": false, "sent": [], "state": {"busy": false, "op_selected": null, "role_choice": {}, "who_open": []}}]}
+]}

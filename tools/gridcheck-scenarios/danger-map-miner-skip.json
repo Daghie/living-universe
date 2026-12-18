@@ -1,0 +1,76 @@
+{
+  "description": "D2 (IPL danger map, owner Idea 10): shoot an LU miner in system S -> S red for its faction (LOG dangerRed, once); that faction's next ore order skips S's belts (LOG dangerSkipBelt: another system) or waits docked when every allowed system is red (LOG dangerWait). Headless, no real client. The Combat feed (e2ab4d51) is merged here. dangerSkipBelt/dangerWait carry the mining mission id as flight, so watch.grep is required. Max delay: the next planning turn of an open ore order of that faction (assignment retry ~30-60 s once an order exists; an order must be open - the world needs an active ore demand, otherwise no skip/wait line appears and the run times out). The 30 min green-again half is a separate scenario after the sim-clock port.",
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|dangerRed|dangerSkipBelt|dangerWait",
+    "every": 0.5,
+    "offgridEvery": 2
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "warpTo": "kind=asteroidbelt",
+      "range": 0,
+      "note": "an LU miner belt"
+    },
+    {
+      "waitFor": "ARRIVE ext.lu.family=miner",
+      "timeout": 300
+    },
+    {
+      "lock": "within=30km npc family=miner",
+      "as": "mark",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 30
+      },
+      "note": "bind an LU miner"
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "once": true,
+      "note": "ONE volley = one attack"
+    },
+    {
+      "wait": 5
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~(dangerSkipBelt|dangerWait)"
+    ],
+    "timeout": 300,
+    "grace": 15,
+    "from": "start"
+  },
+  "expect": [
+    {
+      "match": "ARRIVE ext.lu.family=miner",
+      "note": "the bound target is an LU miner"
+    },
+    {
+      "match": "TARGET sourceLabel=self targetID=$mark locked",
+      "note": "our own lock on the miner"
+    },
+    {
+      "match": "DAMAGE itemID=$mark",
+      "note": "the volley hit it"
+    },
+    {
+      "match": "LOG text~dangerRed",
+      "count": "=1",
+      "note": "S turned red for the miner's faction, once"
+    },
+    {
+      "match": "LOG text~(dangerSkipBelt|dangerWait)",
+      "note": "the faction's next ore order skipped S or waited docked"
+    },
+    "no DIVERGE reason=server-only"
+  ]
+}

@@ -1,0 +1,2382 @@
+/* The panel's whole stylesheet. It was the <style> block in panel.html;
+   nothing about it changed but the indent it lost on the way out. */
+
+:root {
+  --bg: #0c1014;
+  --panel: #141a21;
+  --panel-2: #1a222b;
+  --line: #26313d;
+  --text: #d6dee7;
+  --dim: #7d8b9a;
+  --accent: #f0a848;
+  --good: #57b87a;
+  --warn: #e0b341;
+  --bad: #d4614e;
+  --idle: #5b6b7c;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px;
+  background: var(--bg); color: var(--text);
+  font: 13px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+a { color: var(--accent); }
+
+/* A hidden workspace is hidden, whatever else claims otherwise.
+   `selectTab` shows one section by setting `hidden` on the rest, and `hidden` is a UA rule --
+   any rule here that gives a section a display outruns it on specificity. Two do, because two
+   workspaces want the viewport rather than the document flow, and each one is keyed by the body
+   class that pins it: `body.mapping #ws-atlas` and `body.economy #ws-economy`.
+   That was safe only for as long as every body class meant exactly one tab, and it once did not:
+   a class shared by two map tabs left the hidden one at `display: flex`, still in the column,
+   and the visible stage measured 50 pixels tall and drew nothing. Closed here once rather than
+   by remembering to write `:not([hidden])` on the next such rule. */
+section[hidden] { display: none !important; }
+
+header {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding-bottom: 0; margin-bottom: 0;
+}
+.src { color: var(--dim); font-size: 11px; font-family: Consolas, monospace; }
+.pulse { margin-left: auto; font-size: 11px; color: var(--dim); }
+.pulse.stale { color: var(--bad); }
+
+/* ---- The context bar ----
+   Who am I acting as, where are they, and can the panel talk to the server.
+   One home for the three, under the tabs on every tab, because the answer is
+   the same on all of them -- it used to be drawn twice, once in the hiring
+   section head and once in the rat section head, and neither was visible from
+   the tab you were reading. Full-bleed rather than inset: it is chrome
+   belonging to the header, not the first card on the page. */
+.ctxbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0;
+  flex: 0 0 auto;
+  margin: 0 -20px 18px; background: var(--panel);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.ctxbar > div { padding: 8px 20px; border-right: 1px solid var(--line); }
+.ctxbar .who { display: flex; align-items: center; gap: 9px; }
+.ctxbar .who select, .ctxbar .who strong {
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--text);
+  background: transparent; border: 0; padding: 0; cursor: pointer;
+}
+.ctxbar .state { font-size: 11px; color: var(--dim); }
+.ctxbar .state strong { color: var(--text); font-weight: 600; }
+.ctxbar .state .in-space { color: var(--good); }
+.ctxbar .links { margin-left: auto; border-right: 0; display: flex; gap: 16px; }
+.lnk { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--dim); }
+.lnk .d { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+.lnk .d.warn { background: var(--warn); }
+.lnk .d.bad { background: var(--bad); }
+.lnk b { color: var(--text); font-weight: 500; }
+
+/* ---- Section headings ----
+   A rule and a label rather than a panel header inside a panel. Nesting a
+   bordered head inside a bordered card is most of what read as clutter. */
+.shead {
+  display: flex; align-items: baseline; gap: 10px;
+  margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line);
+}
+.shead h2 {
+  margin: 0; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .09em; color: var(--dim);
+}
+.shead .count { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+.shead .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* ---- A drawer ----
+   A control surface folded to one line that still carries the state you would
+   have opened it to read. Used by hiring and by the universe settings: both
+   are the one thing on a tab of readouts that changes the world. */
+.drawer {
+  display: block;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  margin-bottom: 18px; overflow: hidden;
+}
+.drawer > .dh {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; cursor: pointer;
+}
+.drawer > .dh .caret { color: var(--dim); font-size: 10px; width: 9px; }
+.drawer > .dh h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.drawer > .dh .sum { color: var(--dim); font-size: 11px; }
+.drawer > .dh .sum b { color: var(--text); font-weight: 500; }
+.drawer > .dh .open-hint { margin-left: auto; color: var(--dim); font-size: 11px; }
+.drawer > .dh:hover .open-hint { color: var(--text); }
+.drawer.open > .dh { border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.drawer .db { padding: 13px 14px; }
+
+/* ---- The note discipline ----
+   Text that gates a click stays on screen; text that explains a design
+   decision becomes a dot you can hover. Nothing is deleted either way. */
+.i {
+  display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+  border: 1px solid var(--line); color: var(--dim);
+  font-size: 9px; line-height: 11px; text-align: center; cursor: help;
+  vertical-align: 1px; margin-left: 5px; font-style: normal;
+}
+.i:hover { color: var(--accent); border-color: var(--accent); }
+
+.totals {
+  display: flex; flex-wrap: wrap; gap: 1px;
+  background: var(--line); border: 1px solid var(--line);
+  border-radius: 6px; overflow: hidden; margin-bottom: 18px;
+}
+.tot { flex: 1 1 120px; background: var(--panel); padding: 10px 14px; }
+.tot .k { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+.tot .v { font-size: 17px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tot .n { color: var(--dim); font-size: 10px; }
+
+.cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
+.card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; overflow: hidden;
+  align-self: start; /* size to content; do not stretch to the tallest in the row */
+}
+.card.paused { opacity: .72; }
+.card.ending { border-color: var(--warn); }
+
+.chead { padding: 11px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line); }
+.ctitle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cname { font-weight: 600; font-size: 14px; }
+.csub { color: var(--dim); font-size: 11px; margin-top: 3px; }
+.cref { font-family: Consolas, monospace; color: var(--dim); font-size: 11px; }
+
+.badge {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
+  padding: 2px 7px; border-radius: 3px; border: 1px solid currentColor; line-height: 1.5;
+}
+.b-active { color: var(--good); } .b-paused { color: var(--warn); }
+.b-expired, .b-lost, .b-dismissed { color: var(--bad); }
+.b-order { color: var(--accent); } .b-standby { color: var(--idle); }
+.b-threat { color: var(--bad); }
+.b-boost { color: var(--good); } .b-noboost { color: var(--bad); }
+
+.sect { padding: 10px 14px; border-top: 1px solid var(--line); }
+.sect:first-of-type { border-top: 0; }
+.lbl { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+.kv dt { color: var(--dim); }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.roster { display: grid; gap: 3px; }
+.crewman { display: grid; grid-template-columns: 8px 1fr auto; gap: 8px; align-items: center; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--idle); }
+.dot.live { background: var(--good); }
+.dot.lost { background: var(--bad); }
+.hull { color: var(--text); }
+.chief { color: var(--accent); }
+.mrole { color: var(--dim); font-size: 11px; }
+
+.sec-hi { color: var(--good); } .sec-lo { color: var(--warn); } .sec-null { color: var(--bad); }
+.muted { color: var(--dim); }
+.warnv { color: var(--warn); } .badv { color: var(--bad); }
+.note { color: var(--dim); font-size: 10px; font-style: italic; margin-top: 6px; }
+
+.empty, .errbox {
+  padding: 18px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--dim);
+}
+.errbox { border-color: var(--bad); color: var(--bad); margin-bottom: 14px; }
+
+/* ---- Hiring ---- */
+.hoff { padding: 12px 14px; color: var(--dim); }
+
+select, button {
+  font: inherit; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 4px; padding: 4px 8px;
+}
+select:focus-visible, button:focus-visible { outline: 1px solid var(--accent); }
+
+.pilot { margin-left: auto; color: var(--dim); font-size: 11px; }
+.pilot strong { color: var(--text); font-weight: 500; }
+
+/* Six tiers as rows rather than as six 320 px cards. Cards in an auto-fill
+   grid reflow unpredictably and each carried four lines; as rows they align,
+   so the numeral, the name, the composition and the price read down a column
+   instead of being hunted for in each box. */
+.tierlist {
+  display: grid; gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: 5px; overflow: hidden;
+}
+.trow {
+  display: grid; grid-template-columns: 26px minmax(140px, 1.1fr) minmax(0, 1.4fr) auto auto;
+  gap: 12px; align-items: center;
+  background: var(--panel-2); padding: 8px 12px;
+}
+.trow.blocked { opacity: .55; }
+.trow .rn { color: var(--accent); font-size: 11px; font-variant-numeric: tabular-nums; }
+.trow .tn { font-weight: 600; }
+.trow .tc { color: var(--dim); font-size: 11px; }
+.trow .tp { font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; color: var(--dim); }
+.trow .tp b { color: var(--text); font-weight: 500; }
+.trow .twhy { font-size: 10px; color: var(--warn); text-align: right; width: 118px; }
+
+button.hirebtn { background: var(--panel); border-color: var(--accent); color: var(--accent); cursor: pointer; }
+button.hirebtn:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
+button:disabled { cursor: not-allowed; color: var(--dim); border-color: var(--line); }
+
+.legacy {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+.legacy button { cursor: pointer; }
+.legacy .muted { font-size: 11px; }
+
+.hresult { margin-top: 12px; padding: 9px 11px; border-radius: 4px; border: 1px solid var(--line); }
+.hresult.ok { border-color: var(--good); color: var(--good); }
+.hresult.no { border-color: var(--warn); color: var(--warn); }
+.hresult.err { border-color: var(--bad); color: var(--bad); }
+.hresult .cmd { display: block; margin-top: 4px; font-family: Consolas, monospace; color: var(--dim); font-size: 11px; }
+
+/* ---- Sandbox ----
+   Four tools that only ever had a section in common. Given their own tab they
+   take two columns, so the one you are using is not sharing the screen with
+   three you are not. */
+#sandtraining { margin-top: 16px; }
+.toolgrid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; }
+.toolcol { display: grid; gap: 16px; align-content: start; }
+@media (max-width: 1100px) { .toolgrid { grid-template-columns: 1fr; } }
+.tool {
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); overflow: hidden;
+}
+.tool > .th {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line);
+}
+.tool > .th h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.tool > .th .sub { color: var(--dim); font-size: 11px; margin-left: auto; }
+.tool > .tb { padding: 13px 14px; }
+/* The three tools that shoot at something read as the ones that do. */
+.tool.danger { border-color: #3a2a2a; }
+.tool.danger > .th { background: #1d1517; }
+.tool.danger > .th h2 { color: var(--bad); }
+
+/* An exclusive choice, joined into one bordered group. Three loose rows of
+   chips each needed their own label to say "pick one of these"; a segmented
+   control says it by being one control. */
+.segrow { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; flex-wrap: wrap; }
+.segrow > .rlbl {
+  flex: 0 0 74px; font-size: 10px; color: var(--dim);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button {
+  border: 0; border-radius: 0; border-left: 1px solid var(--line);
+  background: var(--panel-2); padding: 3px 11px; font-size: 12px; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.seg button:first-child { border-left: 0; }
+.seg button.on { background: var(--accent); color: var(--bg); }
+.seg button:disabled { cursor: not-allowed; color: var(--idle); }
+
+/* Seven factions, one button wide each. The old grid gave each of them a
+   300 px card to carry one verb. */
+.flist {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--line); border: 1px solid var(--line);
+  border-radius: 5px; overflow: hidden;
+}
+@media (max-width: 760px) { .flist { grid-template-columns: 1fr; } }
+.frow { display: flex; align-items: center; gap: 10px; background: var(--panel-2); padding: 7px 11px; }
+.frow .fn { font-weight: 600; font-size: 12px; white-space: nowrap; }
+.frow .fd {
+  color: var(--dim); font-size: 10.5px; margin-left: auto; text-align: right;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.frow .rwhy { color: var(--warn); font-size: 10px; margin-left: auto; text-align: right; }
+.frow.span { grid-column: 1 / -1; }
+.frow.blocked { opacity: .55; }
+.frow button.ratbtn { font-size: 11px; padding: 2px 9px; flex: 0 0 auto; }
+button.ratbtn { background: var(--panel); border-color: var(--bad); color: var(--bad); cursor: pointer; }
+button.ratbtn:hover:not(:disabled) { background: var(--bad); color: var(--bg); }
+
+/* One clear per row, its scope on the row rather than in a paragraph under
+   four buttons, and the destructive ones reading as destructive. */
+.clearrow {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 0; border-top: 1px solid var(--line);
+}
+.clearrow:first-of-type { border-top: 0; padding-top: 0; }
+.clearrow .cl { flex: 1; font-size: 12px; min-width: 160px; }
+.clearrow .cl span { display: block; color: var(--dim); font-size: 10.5px; }
+.clearrow .cl span.cwarn { color: var(--warn); }
+.clearrow button { cursor: pointer; font-size: 11px; padding: 3px 9px; }
+.clearrow button.dismissbtn { border-color: var(--bad); color: var(--bad); }
+.clearrow button.dismissbtn:hover:not(:disabled) { background: var(--bad); color: var(--bg); }
+.clearrow button.cancelbtn { color: var(--dim); }
+
+/* The fleet spawner's order of battle keeps its grid -- it is a table of
+   numbers and a table is right for it -- with a header band per side. */
+.fleetgrid { border-collapse: collapse; font-size: 12px; width: 100%; }
+.fleetgrid th { font-weight: 500; color: var(--dim); font-size: 10px;
+  text-transform: uppercase; letter-spacing: .06em; padding: 0 6px 4px 0; text-align: left; }
+.fleetgrid th.side { color: var(--accent); border-bottom: 1px solid var(--line);
+  padding-bottom: 3px; }
+.fleetgrid td { padding: 2px 6px 2px 0; }
+.fleetgrid td.cls { color: var(--dim); padding-right: 12px; white-space: nowrap; }
+.fleetgrid input[type="number"] { width: 52px; background: var(--bg2, transparent);
+  color: inherit; border: 1px solid var(--line); border-radius: 3px; padding: 3px 5px;
+  font-variant-numeric: tabular-nums; }
+/* A pair of side columns needs air between them or the four boxes read as one
+   row of eight. */
+.fleetgrid .gap { width: 14px; padding: 0; }
+/* A class/role pair with no authored fit. Empty on purpose -- see
+   FLEET_CLASSES for which pairs exist. */
+.fleetgrid td.nofit { padding: 0; }
+.fleetgrid tfoot td { color: var(--dim); font-size: 11px; padding-top: 6px;
+  font-variant-numeric: tabular-nums; }
+/* The totals are the button's own label as well as the footer's, so the
+   distance and the press sit on one row under the grid. */
+.stagerow {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line);
+}
+.stagerow .rlbl { font-size: 10px; color: var(--dim);
+  text-transform: uppercase; letter-spacing: .06em; }
+.stagerow input[type="number"] { width: 62px; background: var(--bg2, transparent);
+  color: inherit; border: 1px solid var(--line); border-radius: 3px; padding: 3px 5px;
+  font-variant-numeric: tabular-nums; }
+.stagerow .cwarn { flex: 1 0 100%; font-size: 10px; color: var(--warn); }
+button.stagebtn { margin-left: auto; background: var(--panel); border-color: var(--accent);
+  color: var(--accent); padding: 5px 13px; font-weight: 600; cursor: pointer; }
+button.stagebtn:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
+
+.orders button { cursor: pointer; }
+.orders .orow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.orders .obind { display: block; margin-top: 5px; font-size: 10px; color: var(--dim); }
+.orders .oresult { margin-top: 8px; padding: 7px 9px; border-radius: 4px; border: 1px solid var(--line); font-size: 12px; }
+.orders .oresult.ok { border-color: var(--good); color: var(--good); }
+.orders .oresult.no { border-color: var(--warn); color: var(--warn); }
+.orders .oresult.err { border-color: var(--bad); color: var(--bad); }
+.orders .oresult .cmd { display: block; margin-top: 4px; font-family: Consolas, monospace; color: var(--dim); font-size: 11px; }
+
+/* Dismissal is still the one irreversible button on a card and still takes two
+   clicks, but disarmed it is an icon at the end of the order row rather than
+   its own bordered danger zone -- the zone was three lines of chrome around
+   one button. Arming it is what unfolds the wording, because that is the text
+   that gates the press. */
+.orders .danger { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.orders .danger.armed { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; }
+.orders button.dismissbtn { border-color: var(--bad); color: var(--bad); }
+.orders button.dismissbtn.more { border-color: var(--line); color: var(--dim); padding: 4px 7px; }
+.orders button.dismissbtn:hover:not(:disabled) { background: var(--bad); color: var(--bg); }
+.orders button.cancelbtn { color: var(--dim); }
+.orders .dwarn { flex: 1 0 100%; margin-top: 4px; font-size: 10px; color: var(--warn); }
+
+/* ---- Tabs ---- */
+nav.tabs { display: flex; gap: 2px; align-items: flex-end; }
+nav.tabs button {
+  background: transparent; border: 1px solid transparent; border-bottom: 0;
+  border-radius: 5px 5px 0 0; padding: 6px 14px; cursor: pointer; color: var(--dim);
+}
+nav.tabs button[aria-selected="true"] {
+  background: var(--panel); border-color: var(--line); color: var(--text);
+}
+nav.tabs button:hover:not([aria-selected="true"]) { color: var(--text); }
+/* The Sandbox button sits apart from the six workspaces, in the warning
+   colour, because pressing anything behind it changes the world. */
+#sandopen { color: var(--bad); }
+#sandopen:hover { border-color: var(--bad); }
+
+/* ---- Source lines ----
+   Which half of a workspace answered and how old it is: the game store's
+   snapshot, the live bridge, or neither. One pill per half. */
+.srcline { display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+  font-size: 11px; color: var(--dim); margin: 0 0 12px; }
+.srcpill { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
+  border: 1px solid var(--line); border-radius: 9px; padding: 0 7px; margin-right: 4px; color: var(--dim); }
+.srcpill.live { border-color: var(--good); color: var(--good); }
+.srcpill.snap { border-color: var(--warn); color: var(--warn); }
+.srcpill.down { border-color: var(--bad); color: var(--bad); }
+
+/* ---- Population ---- */
+.pophead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.pophead .srcline { margin: 0; }
+.seg button .n { margin-left: 6px; font-size: 10px; opacity: .75; font-variant-numeric: tabular-nums; }
+.psaved { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: -4px 0 12px; font-size: 11px; }
+.psaved .k { color: var(--dim); text-transform: uppercase; letter-spacing: .05em; font-size: 10px; }
+.pchip { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.pchip button { background: transparent; border: 0; color: var(--text); padding: 1px 9px; cursor: pointer; font: inherit; }
+.pchip.on { border-color: var(--accent); }
+.pchip.on button { color: var(--accent); }
+.pchip button.x { color: var(--dim); padding: 1px 6px; border-left: 1px solid var(--line); }
+.ppolicy { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--dim); margin: -4px 0 12px; }
+.regions { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 8px 12px; margin-bottom: 12px; font-size: 11px; }
+.regions .rhead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.regions .rhead .golink { margin-left: auto; }
+.regions .rnote { color: var(--dim); margin: 4px 0; }
+.regions .rbars { display: flex; gap: 3px; align-items: flex-end; overflow-x: auto; padding-bottom: 2px; }
+.regions .rbar { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 38px;
+  background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 2px; cursor: pointer;
+  color: var(--dim); font: inherit; font-size: 9px; }
+.regions .rbar i { display: block; width: 14px; background: var(--accent); border-radius: 2px 2px 0 0; opacity: .75; }
+.regions .rbar span { max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.regions .rbar b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.regions .rbar:hover, .regions .rbar.on { border-color: var(--line); color: var(--text); }
+.regions .rbar.on i { opacity: 1; }
+.regions .rsys { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.orders button.onatlas { margin-left: 6px; }
+
+/* ---- Local space ---- */
+.sysbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;
+}
+.sysbar h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.sysbar .where { color: var(--dim); font-size: 11px; }
+.sysfind { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; }
+input[type="search"] {
+  font: inherit; color: var(--text); width: 190px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 4px; padding: 4px 8px;
+}
+input[type="search"]:focus-visible { outline: 1px solid var(--accent); }
+/* An empty hit list would still take a flex gap off .sysfind. */
+#syshits:empty { display: none; }
+.hits {
+  position: absolute; top: 100%; right: 0; margin-top: 4px; z-index: 5;
+  min-width: 240px; max-height: 260px; overflow-y: auto;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px;
+}
+.hits button {
+  display: block; width: 100%; text-align: left; border: 0; border-radius: 0;
+  background: transparent; cursor: pointer; padding: 5px 10px;
+}
+.hits button:hover { background: var(--panel); color: var(--accent); }
+.snap { font-size: 11px; color: var(--dim); font-family: Consolas, monospace; }
+.snap.old { color: var(--warn); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 3px 11px; font-size: 11px;
+}
+.chip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip.hostile { border-color: var(--bad); color: var(--bad); }
+.chip.grid { border-color: var(--accent); color: var(--accent); }
+
+.fight {
+  border: 1px solid var(--bad); border-left-width: 3px; border-radius: 6px;
+  background: var(--panel); padding: 10px 14px; margin-bottom: 14px;
+}
+.fight .lbl { color: var(--bad); }
+
+.card.bot.hostile { border-left: 3px solid var(--bad); }
+.card.bot.grid { border-left: 3px solid var(--accent); }
+.card.bot.docked { opacity: .6; }
+.b-grid { color: var(--accent); }
+.b-hostile { color: var(--bad); }
+.b-virtual { color: var(--idle); }
+
+.crowd { display: grid; gap: 2px; }
+.bot-pilot { display: grid; grid-template-columns: 8px 1fr auto auto; gap: 8px; align-items: baseline; }
+.pname { color: var(--text); }
+.phull { color: var(--dim); font-size: 11px; }
+.ptrips { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+.fold { margin-top: 14px; }
+.fold > summary {
+  cursor: pointer; color: var(--dim); font-size: 11px;
+  text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px;
+}
+.fold > summary:hover { color: var(--text); }
+
+.busiest { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line);
+           border-radius: 6px; overflow: hidden; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.busiest button {
+  border: 0; border-radius: 0; background: var(--panel); cursor: pointer;
+  text-align: left; padding: 9px 12px;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.busiest button:hover { background: var(--panel-2); }
+.busiest .bn { flex: 1; }
+.busiest .bc { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* Fits. One card per ship, slot rows in fitting-window order. Monospaced
+   names so a row of eight identical turrets reads as a row. */
+.fits { display: grid; gap: 10px; margin-bottom: 14px; }
+.fit-card { background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 14px; }
+.fit-card.mine { border-left: 3px solid var(--accent); }
+.fit-card.npc { border-left: 3px solid var(--warn); }
+.fit-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 8px; }
+.fit-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.fit-head .who { color: var(--dim); font-size: 11px; }
+.fit-head .range { margin-left: auto; color: var(--dim); font-size: 11px;
+  font-variant-numeric: tabular-nums; }
+.fit-fam { display: grid; grid-template-columns: 52px 1fr; gap: 8px;
+  padding: 4px 0; border-top: 1px solid var(--line); }
+.fit-fam:first-of-type { border-top: 0; }
+.fit-fam > .k { color: var(--dim); font-size: 10px; text-transform: uppercase;
+  letter-spacing: .07em; padding-top: 3px; }
+.fit-slot { font-size: 12px; font-family: Consolas, monospace; }
+.fit-slot .ch { color: var(--good); }
+.fit-slot.off { color: var(--idle); text-decoration: line-through; }
+.fit-empty { color: var(--idle); font-size: 11px; font-family: Consolas, monospace; }
+.fit-note { color: var(--dim); font-size: 11px; margin-top: 8px; }
+
+/* Alliances tab. Two cards side by side so the two sides of the war can be
+   compared at a glance -- which is the whole reason this view exists. */
+.ally-card { padding: 14px 16px; }
+.ally-head h2 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+.ally-head .ticker { color: var(--accent); font-weight: 500; }
+.ally-home { color: var(--dim); font-size: 11px; margin-bottom: 10px; }
+.ally-home .mono { font-family: Consolas, monospace; }
+.ally-home .warn { color: var(--warn); }
+.ally-ledger { display: flex; flex-wrap: wrap; gap: 1px; margin: 10px 0;
+  background: var(--line); border: 1px solid var(--line); }
+.ally-ledger > div { flex: 1 1 90px; background: var(--panel); padding: 8px 10px; }
+.ally-ledger .k { display: block; color: var(--dim); font-size: 10px;
+  text-transform: uppercase; letter-spacing: .07em; }
+.ally-ledger .v { display: block; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ally-stats { color: var(--dim); font-size: 11px; margin-bottom: 10px;
+  font-variant-numeric: tabular-nums; }
+.ally-fleets { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ally-fleets th { text-align: left; color: var(--dim); font-size: 10px;
+  text-transform: uppercase; letter-spacing: .07em; font-weight: 500;
+  padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.ally-fleets td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.ally-fleets tr:last-child td { border-bottom: 0; }
+.ally-fleets .ally-group td { color: var(--accent); font-size: 10px;
+  text-transform: uppercase; letter-spacing: .07em; padding-top: 10px; border-bottom: 0; }
+.ally-fleets .ally-hulls { color: var(--dim); font-variant-numeric: tabular-nums; }
+.ally-cargo { color: var(--good); font-variant-numeric: tabular-nums; }
+/* Three states worth spotting from across the room: in a fight, moving,
+   dead. Everything else is a fleet doing its job. */
+.ally-fleets tr.ally-fighting td { color: var(--bad); }
+.ally-fleets tr.ally-moving td { color: var(--warn); }
+.ally-fleets tr.ally-lost td { color: var(--idle); text-decoration: line-through; }
+/* A fleet the brain thinks exists but could not put on grid. Amber-on-dark
+   rather than red: it is a fault, but a self-healing one. */
+.ally-fleets tr.ally-broken td { color: var(--warn); }
+.ally-fleets tr.ally-broken .ally-hulls { color: var(--bad); }
+
+/* ---- Universe ---- */
+/* A green counterpart to .warnv and .badv. The universe strip is the one
+   place a number being *right* is worth saying, because half its cards
+   report a subsystem that can simply be switched off. */
+.okv { color: var(--ok, #5fb87a); }
+/* Which of the two sources a figure came from. Live and snapshot are never
+   mixed inside one tile, but they are mixed on one page, so the strip says
+   which it is rather than leaving it to the bar at the top. */
+.unisrc { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+.unisrc.live { color: var(--ok, #5fb87a); }
+.unisrc.snapshot { color: var(--warn); }
+
+/* A band: a heading, what it counts, and which of the two sources it came
+   from. Four bare tile strips in a row is twenty-five identical tiles with
+   nothing between them saying where one answer stops and the next begins. */
+.band { margin-bottom: 18px; }
+.bandlbl { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-bottom: 7px; }
+.bandlbl .k {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--dim); font-weight: 600;
+}
+.bandlbl .n { color: var(--dim); font-size: 11px; }
+.bandlbl .right { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
+.bandlbl .src {
+  font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em;
+  border: 1px solid currentColor; border-radius: 3px; padding: 0 5px;
+  color: var(--dim); font-family: inherit;
+}
+.bandlbl .src.live { color: var(--ok, #5fb87a); }
+.bandlbl .src.snap { color: var(--warn); }
+.band > .totals, .band > .chips { margin-bottom: 0; }
+/* The process strip is diagnostics, not the world. Same component, half the
+   type, last on the page -- it was reading as loudly as the population. */
+.totals.diag .tot { padding: 7px 12px; }
+.totals.diag .tot .v { font-size: 13px; }
+/* The two route tables side by side: they are one question asked twice, and
+   stacked they pushed the second one under the fold. */
+.routes2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+@media (max-width: 1100px) { .routes2 { grid-template-columns: 1fr; } }
+.routes2 .rwrap { margin-bottom: 0; }
+.allocdetails { margin-top: 12px; }
+.allocdetails summary { cursor: pointer; color: var(--accent); padding: 8px 2px; }
+.allocscroll { max-height: 520px; overflow: auto; margin: 8px 0 14px; }
+.allocscroll .rtable { min-width: 760px; }
+.allocfinding { padding: 5px 10px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.allocfinding b { font-family: Consolas, monospace; }
+
+.uniset { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.uniset label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+.uniset label .k {
+  color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .07em;
+}
+.uniset select { min-width: 150px; }
+/* A setting whose value is overridden by an env var or an x-eve profile.
+   Saving it writes the file and changes nothing, so it says so on the
+   control rather than after the press. */
+.uniset label.shadowed .k { color: var(--warn); }
+.unidirty { color: var(--accent); }
+.uniset .go { margin-left: auto; }
+.uniset button.applybtn { border-color: var(--accent); color: var(--accent); padding: 5px 14px; cursor: pointer; }
+.uniset button.applybtn:disabled { border-color: var(--line); color: var(--dim); cursor: not-allowed; }
+
+/* The route network and who is on it. A table rather than tiles: the
+   interesting thing about a route is the row it makes against the others,
+   and eight tiles that each say "17" say nothing. */
+.rtable { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 18px; }
+.rtable th {
+  position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 500;
+  color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+  background: var(--panel-2); padding: 7px 10px; border-bottom: 1px solid var(--line);
+}
+.rtable td { padding: 5px 10px; border-bottom: 1px solid var(--line); }
+.rtable tbody tr:last-child td { border-bottom: 0; }
+.rtable .num { text-align: right; font-variant-numeric: tabular-nums; }
+/* A lone figure beside a wide cell reads as part of that cell when it hugs the
+   shared edge; centre it under its own heading instead. */
+.rtable th.mid, .rtable td.mid { text-align: center; }
+.rtable .rid { font-family: Consolas, monospace; color: var(--dim); font-size: 11px; }
+.rtable .lowsec { color: var(--warn); }
+.rtable .empty td { color: var(--dim); }
+.rwrap {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  overflow: hidden; margin-bottom: 18px;
+}
+.rwrap .rtable { margin-bottom: 0; }
+.rhead {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 9px 12px; background: var(--panel-2); border-bottom: 1px solid var(--line);
+}
+.rhead b { font-size: 12px; font-weight: 600; }
+.rhead .n { color: var(--dim); font-size: 11px; }
+
+/* ---- Industry ----
+   Six bands in one column was the first shape, and it cost the tab the thing
+   that justified it: the corporation list is the navigation, so the row you
+   clicked has to stay on screen while the tables it chose are read. Stacked,
+   four of the five tables were below the fold and the selected row was above
+   it. So the tab is pinned to the viewport like Fitting and Map, the
+   corporation list is a rail that scrolls itself, and the detail bands are
+   six views with one on screen. */
+
+/* The tab's diagnostics: cache rows, audit age, read age. One thin line, and
+   the tab's first -- they say how much to trust the numbers, which is a
+   footnote to them and not a heading over them. */
+.indfoot {
+  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  color: var(--dim); font-size: 11px; margin: 0 0 14px; padding: 0 2px;
+}
+.indfoot .src {
+  font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em;
+  border: 1px solid currentColor; border-radius: 3px; padding: 0 5px;
+}
+.indfoot .src.live { color: var(--ok, #5fb87a); }
+.indfoot .src.snapshot { color: var(--warn); }
+.indfoot .rest { margin-left: auto; }
+
+.indbody {
+  display: grid; grid-template-columns: 274px minmax(0, 1fr);
+  gap: 16px; align-items: start;
+}
+
+/* --- the rail --- */
+.indrail {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  overflow: hidden; display: flex; flex-direction: column; min-height: 0;
+}
+.railhead {
+  padding: 8px 11px; background: var(--panel-2); border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.railhead .r1 { display: flex; align-items: baseline; gap: 8px; }
+.railhead b { font-size: 12px; font-weight: 600; }
+.railhead .n {
+  color: var(--dim); font-size: 10.5px; margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.railtools { display: flex; gap: 6px; margin-top: 7px; }
+.railtools input[type="search"] {
+  width: auto; flex: 1 1 auto; min-width: 0; font-size: 11.5px; padding: 3px 7px;
+  background: var(--panel);
+}
+.railtools select { font-size: 11.5px; padding: 3px 5px; background: var(--panel); }
+.railscroll { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+/* A corporation, as a row you click. Name and home on the first line, the five
+   numbers that decide whether you want it on the second. */
+.crow {
+  display: block; width: 100%; text-align: left; font: inherit; cursor: pointer;
+  background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 7px 11px 8px; color: var(--text);
+}
+.crow:hover { background: var(--panel-2); }
+.crow.on { background: rgba(240, 168, 72, .08); box-shadow: inset 2px 0 0 var(--accent); }
+.crow .c1 { display: flex; align-items: baseline; gap: 7px; }
+.crow .nm {
+  font-weight: 600; font-size: 12.5px; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.crow .hq { color: var(--dim); font-size: 10.5px; margin-left: auto; flex: none; }
+.crow .c2 {
+  display: flex; align-items: center; gap: 8px; margin-top: 4px;
+  color: var(--dim); font-size: 10.5px; font-variant-numeric: tabular-nums;
+}
+.crow .c2 .sep { color: var(--line); }
+.railfoot { padding: 7px 11px; flex: 0 0 auto; border-top: 1px solid var(--line); }
+.railfoot button { font-size: 11px; width: 100%; }
+.railmiss { padding: 12px 11px; color: var(--dim); font-size: 11.5px; }
+
+/* --- the detail column --- */
+.inddetail { min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.indhead {
+  display: flex; align-items: baseline; gap: 11px; flex-wrap: wrap;
+  padding: 0 0 9px; border-bottom: 1px solid var(--line); flex: 0 0 auto;
+}
+.indhead h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.indhead .sub { color: var(--dim); font-size: 11px; }
+.indhead .sub b { color: var(--text); font-weight: 500; }
+.indhead .right { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
+/* The sub-navigation. Five views, one on screen -- and each button carries its
+   own count, because a debugging panel where a table can be hidden must still
+   answer "is there anything in there?" without being opened. */
+.subnav { display: flex; gap: 2px; align-items: flex-end; margin: 10px 0 14px; flex: 0 0 auto; }
+.subnav button {
+  font: inherit; font-size: 12px; cursor: pointer; padding: 5px 12px;
+  color: var(--dim); background: transparent;
+  border: 1px solid transparent; border-radius: 4px;
+}
+.subnav button:hover { color: var(--text); background: var(--panel); }
+.subnav button[aria-selected="true"] {
+  color: var(--text); background: var(--panel);
+  border-color: var(--line); box-shadow: inset 0 -2px 0 var(--accent);
+}
+.subnav button .b {
+  margin-left: 6px; font-size: 10px; color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.subnav button[aria-selected="true"] .b { color: var(--text); }
+.subnav .right { margin-left: auto; color: var(--dim); font-size: 11px; align-self: center; }
+.indview { flex: 1 1 auto; min-height: 0; }
+
+/* Pinned to the viewport, for the reason Fitting is: the content is a fixed
+   shape with its own two scrolling regions, not a column of cards you scroll
+   past. This is the whole answer to "the page is one giant scrolling window" --
+   nothing on the tab scrolls the page, and the two things that do scroll say
+   which they are by having a scrollbar. */
+body.economy { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+body.economy #ws-economy {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+}
+body.economy .indbody { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+body.economy .indrail, body.economy .inddetail { max-height: 100%; }
+/* The view is the second scrolling region. A build log is 500 rows and a
+   corporation's stock is 80; both want to scroll inside the tab rather than
+   take the page with them. */
+body.economy .indview { overflow-y: auto; }
+/* Below this the rail cannot sit beside the detail, so the tab goes back to
+   being a page that scrolls -- which is the right shape once it is one column
+   wide. Same threshold and same reasoning as .fitpage's. */
+@media (max-width: 1180px) {
+  .indbody { grid-template-columns: 1fr; }
+  body.economy { height: auto; overflow: visible; display: block; }
+  body.economy .indrail, body.economy .inddetail { max-height: none; }
+  body.economy .indview { overflow-y: visible; }
+  .indrail .railscroll { max-height: 320px; }
+}
+
+/* --- item art ---
+   The client's own 64 px icons, served by panel.js out of the shared cache --
+   the same route and the same fallback discipline as the fitting ring's, so a
+   panel with no client cache draws the list of names it drew before there was
+   any art rather than a column of empty squares.
+
+   The icon lives inside the Type cell rather than in a column of its own,
+   which is what lets it disappear without moving a number. */
+.ico {
+  display: inline-block; flex: none; width: 22px; height: 22px;
+  border-radius: 3px; border: 1px solid var(--line);
+  background: rgba(10, 16, 22, .55) center/cover no-repeat;
+}
+.ico.sm { width: 17px; height: 17px; }
+.item { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.item .nm { min-width: 0; }
+.item .nm .sub { color: var(--dim); font-size: 10.5px; }
+/* A delivery is one to a dozen ore types, and a line per type would make the
+   table forty rows longer. Overlapped icons say how many at a glance and the
+   text beside them stays exact. */
+.stack { display: inline-flex; align-items: center; vertical-align: -4px; }
+.stack .ico { margin-right: -7px; box-shadow: -1px 0 0 var(--panel); }
+.stack .ico:last-child { margin-right: 5px; }
+
+/* The corporation list is the tab's navigation as well as its summary: every
+   table under it is one corporation's, and the row you clicked is the one they
+   are about. Hence a selected row rather than a dropdown -- the choice and the
+   numbers that justified it stay on screen together. Now the rail's job; the
+   wide table keeps it too, because clicking a row there must not disagree. */
+.rtable tr.pick { cursor: pointer; }
+.rtable tr.pick:hover td { background: var(--panel-2); }
+.rtable tr.pick.on td {
+  background: rgba(240, 168, 72, .08);
+  border-bottom-color: var(--accent);
+}
+.rtable tr.pick.on td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+/* A fill bar in a table cell: "62%" and "62% of a target of nine" are
+   different answers, and the second one is the one that says whether a
+   warehouse is empty or was never asked to hold anything. */
+.fill { display: flex; align-items: center; gap: 7px; justify-content: flex-end; }
+.fill .bar {
+  width: 46px; height: 5px; border-radius: 3px; background: var(--panel-2);
+  border: 1px solid var(--line); overflow: hidden; flex: none;
+}
+.fill .bar i { display: block; height: 100%; background: var(--accent); }
+.fill .bar.low i { background: var(--bad); }
+.fill .bar.mid i { background: var(--warn); }
+.fill .bar.high i { background: var(--ok, #5fb87a); }
+.fill.tight { justify-content: flex-start; }
+.fill.tight .bar { width: 40px; }
+/* A job's remaining time as a bar plus the number. A column of durations does
+   not say which job is nearly off the line and which just went on; amber is a
+   job whose material ran out, red is one past its own finish time. */
+.prog { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.prog .bar {
+  width: 62px; height: 5px; border-radius: 3px; background: var(--panel-2);
+  border: 1px solid var(--line); overflow: hidden; flex: none;
+}
+.prog .bar i { display: block; height: 100%; background: var(--ok, #5fb87a); }
+.prog .bar.stall i { background: var(--warn); }
+.prog .bar.late i { background: var(--bad); }
+/* Two tables that are one question -- what came in, what is stored -- and
+   stacked they push the second one under the fold on a 1080p screen. */
+.ind2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+@media (max-width: 1400px) { .ind2 { grid-template-columns: 1fr; } }
+.ind2 .rwrap { margin-bottom: 0; }
+.indwho { color: var(--dim); font-size: 11px; }
+/* Overview is a landing page, not a tenth table: the numbers, then the stock
+   that is deepest and the gaps, as trays of items you read by eye. */
+.minitot {
+  display: flex; flex-wrap: wrap; gap: 1px;
+  background: var(--line); border: 1px solid var(--line);
+  border-radius: 6px; overflow: hidden; margin-bottom: 14px;
+}
+.minitot .tot { flex: 1 1 110px; background: var(--panel); padding: 8px 12px; }
+.minitot .tot .k {
+  color: var(--dim); font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em;
+}
+.minitot .tot .v { font-size: 15px; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.minitot .tot .n { color: var(--dim); font-size: 10px; }
+.tray { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
+.tray .cell {
+  display: flex; align-items: center; gap: 8px; min-width: 152px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 5px; padding: 5px 9px 5px 6px;
+}
+.tray .cell.short { border-color: rgba(212, 97, 78, .55); }
+.tray .cell .txt { min-width: 0; }
+.tray .cell .t {
+  font-size: 11.5px; max-width: 132px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tray .cell .q { color: var(--dim); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.tray .cell .q b { color: var(--text); font-weight: 600; }
+.tray .empty { color: var(--dim); font-size: 11.5px; }
+
+/* ---- Freeze ---- */
+/* Numbers that repaint under you are the reason this exists: the page is a
+   thing you read, and reading a row while it is replaced is how a screenshot
+   ends up showing two different polls. Freeze stops every tab, because the
+   one you are on is the one you would have had to remember to freeze. */
+.frz {
+  font: inherit; font-size: 11px; cursor: pointer; padding: 3px 10px;
+  color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 4px;
+}
+.frz:hover { border-color: var(--accent); }
+.frz.on { border-color: var(--warn); color: var(--warn); }
+.pulse.frozen { color: var(--warn); }
+
+/* ---- Pilots ---- */
+.ptools {
+  display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;
+}
+.ptools label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+.ptools label .k {
+  color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .07em;
+}
+.ptools .pcount { margin-left: auto; color: var(--dim); font-size: 11px; }
+.ptable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ptable th {
+  position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 500;
+  color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+  background: var(--panel-2); padding: 7px 10px; border-bottom: 1px solid var(--line);
+}
+.ptable td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ptable tbody tr:last-child td { border-bottom: 0; }
+.ptable tbody tr:hover { background: var(--panel-2); }
+.ptable .nm { font-weight: 600; }
+.ptable .sub { color: var(--dim); font-size: 11px; }
+.ptable .id { font-family: Consolas, monospace; color: var(--dim); font-size: 10px; }
+.ptable .num { font-variant-numeric: tabular-nums; }
+/* A materialized hull is the only row here that is a ship somebody could
+   shoot, and the pill is the whole point of the column. */
+.ppill {
+  display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+  border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px;
+}
+.ppill.real { border-color: var(--good); color: var(--good); }
+.ppill.virtual { color: var(--dim); }
+.ppill.docked { border-color: var(--idle); color: var(--idle); }
+/* The Activity column: one pill per state, and the ones that are working
+   sit in the good colour so a sorted page reads as a gradient. Blocked is the
+   only one in the bad colour, and its reason is printed under it. */
+.ptable th.sortable { cursor: pointer; user-select: none; }
+.ptable th.sortable:hover { color: var(--text); }
+.ppill.act-hauling, .ppill.act-delivering, .ppill.act-working { border-color: var(--good); color: var(--good); }
+.ppill.act-to_pickup, .ppill.act-loading { border-color: var(--accent); color: var(--accent); }
+.ppill.act-idle_ready { border-color: var(--warn); color: var(--warn); }
+.ppill.act-blocked { border-color: var(--bad); color: var(--bad); }
+.ppill.act-idle, .ppill.act-unknown { color: var(--dim); }
+.ptable .reason { color: var(--bad); }
+.ptable td.freight { min-width: 260px; }
+.ptable td.freight .gap { color: var(--warn); }
+/* Physics read off the catalogue hull rather than the fit. Every doctrine in
+   the registry differs from its own fitted state, so a hull number is worth
+   marking rather than printing as though it were the ship. */
+.ptable .approx { color: var(--warn); }
+.pager { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; }
+.pager button {
+  font: inherit; font-size: 11px; cursor: pointer; padding: 4px 12px;
+  color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 4px;
+}
+.pager button:disabled { color: var(--idle); cursor: default; border-color: var(--line); }
+.pager .pwhere { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* ================================================================
+   Fitting tab.
+
+   One ship, drawn the way the game draws it: the hull in the middle and
+   its slots in arcs around it. The art is the client's own -- module
+   icons, the 512 px hull render, CCP's slot frames and capacitor cells --
+   served by panel.js out of the shared cache. All of it is optional. When
+   icons.json or the client cache is absent the same layout draws names
+   instead of pictures, which is what this readout has always been.
+
+   The ring is laid out in JavaScript rather than in CSS because a slot's
+   angle depends on how many slots its family has -- a hull with five highs
+   and one with eight centre the same group on twelve o'clock at different
+   widths -- and because each box is rotated by that same angle to sit on the
+   tangent. No amount of flexbox expresses "place these on an arc".
+   ================================================================ */
+.fitpick, .fitwho {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+
+/* --- the picker --- */
+.fitpick { overflow: hidden; display: flex; flex-direction: column; }
+.fitpick .fithead-search { padding: 10px 12px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+.fitpick input[type=search] {
+  width: 100%; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; font: inherit;
+}
+/* Six controls in two columns. `min-width: 0` on the label is what stops a
+   corporation name three words long from widening the whole column. */
+.fitfilters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-top: 9px; }
+.fitfilters label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fitfilters label.wide { grid-column: 1 / -1; }
+.fitfilters .k {
+  color: var(--dim); font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em;
+}
+.fitfilters select {
+  width: 100%; background: var(--bg); color: var(--text); font: inherit; font-size: 11px;
+  border: 1px solid var(--line); border-radius: 4px; padding: 4px 5px;
+}
+/* A filter that is doing something is worth spotting without reading all six. */
+.fitfilters label.on .k { color: var(--accent); }
+.fitfilters label.on select { border-color: var(--accent); }
+.fitreset {
+  grid-column: 1 / -1; justify-self: start; background: none; border: 0; padding: 0;
+  color: var(--dim); font: inherit; font-size: 10.5px; cursor: pointer;
+  text-decoration: underline;
+}
+.fitreset:hover { color: var(--text); }
+/* `min-height: 0` is the half that matters: a flex child defaults to its
+   content's height, so without it the list refuses to shrink to the card and
+   overflows it instead of scrolling. */
+.fitlist { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* A group header sticks to the top of the list while its own rows are on
+   screen, which is the only thing that makes grouping useful in a column this
+   short: the heading is still there when you have scrolled past its first row. */
+.fitgroup {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; gap: 8px; align-items: baseline;
+  padding: 6px 14px; background: var(--panel-2);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  color: var(--accent); font-size: 10px; text-transform: uppercase; letter-spacing: .07em;
+}
+.fitgroup .n { margin-left: auto; color: var(--dim); font-variant-numeric: tabular-nums; }
+.fitrow {
+  display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+  padding: 7px 14px; background: none; border: 0; border-top: 1px solid var(--line);
+  color: var(--text); font: inherit; cursor: pointer;
+}
+.fitrow:first-child { border-top: 0; }
+.fitrow:hover { background: var(--panel-2); }
+.fitrow[aria-current=true] { background: var(--panel-2); box-shadow: inset 3px 0 0 var(--accent); }
+.fitrow .thumb {
+  width: 32px; height: 32px; flex: 0 0 32px; border-radius: 3px;
+  background: var(--bg) center/cover no-repeat; border: 1px solid var(--line);
+}
+.fitrow .who { flex: 1; min-width: 0; }
+.fitrow .who b { display: block; font-weight: 600; font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fitrow .who span { display: block; color: var(--dim); font-size: 10.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Materialized pilots are the ones that are real ships right now. The dot is
+   the only thing on the row that distinguishes them, because the difference
+   matters to what the fit means, not to who the pilot is. */
+/* Loaded. Teal rather than green, because green on this row already means
+   "materialized" and the two are different questions about the same ship. */
+.fitrow .pip { flex: 0 0 auto; color: #4fd1c5; font-size: 8px; line-height: 1; }
+.fitrow .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; background: var(--idle); }
+.fitrow .dot.live { background: var(--good); box-shadow: 0 0 6px var(--good); }
+.fitrow .dot.docked { background: transparent; border: 1px solid var(--idle); }
+
+/* --- the ring --- */
+.fitstage {
+  background:
+    radial-gradient(circle at 50% 42%, #16202b 0%, #0e141a 55%, var(--bg) 100%);
+  border: 1px solid var(--line); border-radius: 6px; padding: 18px;
+  /* Never a scrollbar: the ring is one shape that has to be seen whole, and a
+     scrollbar here means the bottom arc is cut off. It is clipped rather than
+     scrolled because nothing may overflow -- the ring shrinks to fit instead,
+     which is what `.ringwrap` below arranges. */
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+/* The header and the footnotes keep their content height; the ring takes
+   whatever is left. */
+.fitstage > .fithead, .fitstage > .fitnote { flex: 0 0 auto; }
+.fithead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.fithead h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: .01em; }
+.fithead .sub { color: var(--dim); font-size: 11.5px; }
+.fitnote { color: var(--dim); font-size: 11px; line-height: 1.55; margin: 8px 0 0; }
+.fitnote.warn { color: var(--warn); }
+
+/* The ring is square and fits whatever box it is given. `aspect-ratio` plus
+   `max-height` is what does it: the height is clamped to the pane and the
+   width follows the ratio down, which is the layout engine computing "the
+   smaller of the two axes" for us.
+
+   It is done that way rather than with `min(100cqw, 100cqh)` because that
+   expression is not reliable here -- Chrome resolves it to the height rather
+   than the minimum for elements with no children, so empty slots came out a
+   third larger than filled ones in the same arc. Nothing below reads a
+   container's height, only its width. */
+.ringwrap {
+  display: flex; align-items: center; justify-content: center; min-width: 0;
+}
+/* A size container, so everything drawn on the ring can be expressed as a
+   fraction of the ring actually on screen rather than of the 620 px one it
+   was drawn against. The slot positions were always percentages, so they
+   tighten as the pane narrows; the boxes were pixels, so they did not, and
+   below about 560 px the families started overlapping each other. */
+.ring {
+  position: relative; width: 100%; max-width: 620px; margin: 6px auto 0;
+  aspect-ratio: 1; container-type: size;
+}
+/* CCP draws this texture white and tints it in a shader. Copying the tint
+   here is what stops it reading as a grey hoop laid over the page: the hue
+   rotation lands it on the panel's own blue, and the low opacity puts it
+   behind the slots rather than beside them. */
+.ring .chrome {
+  position: absolute; inset: 0; background: center/contain no-repeat;
+  opacity: .16; pointer-events: none;
+  filter: brightness(.75) sepia(1) hue-rotate(170deg) saturate(2.4);
+}
+/* The render fills the ring rather than sitting as a ball in the middle of
+   it: the slots are meant to sit on the rim of the ship's own picture, which
+   is what closes the ring up. It is sized just past RING_RADIUS so they
+   overlap it slightly, as the reference does. */
+/* Scoped to the ring. Unqualified, this rule also caught the crew roster's
+   own `.hull` spans -- which are ship *names* -- and drew each of them as a
+   620 px absolutely-positioned circle across the middle of the crews tab. */
+.ring .hull {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 88%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: #0a0f14 center/cover no-repeat;
+  box-shadow: 0 0 0 1px var(--line), 0 0 40px rgba(0, 0, 0, .8) inset;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.ring .hull .hullname { padding: 0 12px; font-size: 13px; color: var(--dim); }
+
+/* One slot. The frame is CCP's `moduleframe`; the fill behind it and the
+   state colour on the border are ours, because the client draws those with
+   shaders rather than with textures. */
+/* One slot, tilted onto the tangent at its own angle. `--deg` comes from the
+   layout; `translate(-50%, -50%)` runs first so the box is centred on the
+   point before it turns about its own middle.
+
+   Sized so adjacent slots in one family very nearly touch at
+   RING_SLOT_STEP_DEG on a 620 px ring, which is the reference's spacing.
+   Change one without the other and a battleship's high slots overlap -- which
+   is why `--slotscale`, set on any family that had to tighten its step,
+   shrinks these by the same factor. It is unset for every hull that flies.
+
+   The 46 px is held as 7.419cqw -- 46/620 of the ring -- so that spacing
+   survives the ring being drawn smaller. `cqw` is read here rather than on
+   `.ring` itself because a container does not query itself: on `.ring` the
+   unit would resolve against the viewport. Every other length in the slot
+   hangs off `--slotsize` so the whole thing scales as one piece. */
+.slot {
+  position: absolute;
+  --slotsize: calc(7.419cqw * var(--slotscale, 1));
+  width: var(--slotsize); height: var(--slotsize);
+  transform: translate(-50%, -50%) rotate(var(--deg, 0deg));
+  border-radius: calc(var(--slotsize) * .065);
+  background: rgba(10, 16, 22, .82) center/contain no-repeat;
+  border: 1px solid var(--line); cursor: default;
+  display: flex; align-items: center; justify-content: center;
+}
+/* The icon turns back, so the ring tilts and its contents do not. Without
+   this every module on the bottom of the ring is upside down. */
+.slot .art {
+  width: calc(var(--slotsize) * .826); height: calc(var(--slotsize) * .826);
+  background: center/contain no-repeat;
+  transform: rotate(calc(-1 * var(--deg, 0deg)));
+}
+/* The no-art fallback. It turns back with the icon it stands in for, because
+   a module name printed along the tangent is a name nobody can read. */
+.slot .name {
+  font-size: calc(var(--slotsize) * .185); line-height: 1.15; color: var(--dim);
+  padding: calc(var(--slotsize) * .043); text-align: center; overflow: hidden;
+  transform: rotate(calc(-1 * var(--deg, 0deg)));
+}
+.slot .frame {
+  position: absolute; inset: calc(var(--slotsize) * -.065);
+  background: center/contain no-repeat; opacity: .85;
+}
+.slot.high { border-color: #4d6f8e; }
+.slot.med { border-color: #4f8e7d; }
+.slot.low { border-color: #8e7a4d; }
+.slot.rig { border-color: #6d5b8e; }
+.slot.subsystem { border-color: #8e5b6d; }
+.slot.service { border-color: #5b6d8e; }
+/* An empty slot is the same box, faintly drawn: a hull's ring is its shape,
+   and a family that shrank to only its fitted modules would make two hulls
+   with different slot counts look alike. It keeps its family's border colour,
+   which is the only thing saying what would go in it. */
+/* `padding: 0` undoes the panel's generic `.empty` box, which these slots
+   also match. Its 18 px of padding plus the border is a 38 px floor under the
+   used width, and a slot is border-box -- so every empty slot silently
+   stopped shrinking at 38 px while the filled ones kept scaling, and the two
+   drifted apart in the same arc. Invisible while slots were a flat 46 px. */
+.slot.empty { padding: 0; background: rgba(10, 16, 22, .35); opacity: .34; }
+/* Offline is the one module state this readout can see and the one that
+   changes what the ship does, so it is drawn rather than written. */
+.slot.off { opacity: .42; filter: grayscale(1); }
+.slot .charge {
+  position: absolute;
+  right: calc(var(--slotsize) * -.065); bottom: calc(var(--slotsize) * -.065);
+  min-width: calc(var(--slotsize) * .326); height: calc(var(--slotsize) * .326);
+  padding: 0 calc(var(--slotsize) * .065);
+  border-radius: calc(var(--slotsize) * .174); background: var(--panel-2);
+  border: 1px solid var(--line); color: var(--accent);
+  font-size: calc(var(--slotsize) * .196); line-height: calc(var(--slotsize) * .283);
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+/* Module damage, as the client's own slot damage strip: a bar under the
+   icon rather than a number, because a number would need a legend. */
+.slot .dmg {
+  position: absolute;
+  left: calc(var(--slotsize) * .065); right: calc(var(--slotsize) * .065);
+  bottom: calc(var(--slotsize) * .043); height: calc(var(--slotsize) * .043);
+  background: var(--bad); border-radius: 1px;
+}
+
+/* --- who is flying it --- */
+/* The ring says what the ship is and nothing about the person in it. This
+   card is the other half: the job, where it ends, who they fly for, and
+   whether any of it is a real hull yet. It reads as a sheet of facts rather
+   than as prose, because every line is a value that could equally be absent. */
+.fitwho { overflow-y: auto; }
+.fitwho .wh {
+  padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0;
+}
+.fitwho .wh b { display: block; font-size: 13px; font-weight: 600; }
+.fitwho .wh span { display: block; color: var(--dim); font-size: 11px; margin-top: 2px; }
+.fitwho .wsect { padding: 9px 14px; border-top: 1px solid var(--line); }
+.fitwho .wsect:first-of-type { border-top: 0; }
+.fitwho dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; }
+.fitwho dt { color: var(--dim); font-size: 11px; }
+.fitwho dd {
+  margin: 0; font-size: 12px; text-align: right; overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.fitwho dd.none { color: var(--idle); }
+.fitwho .empty { padding: 12px 14px; color: var(--dim); font-size: 11px; line-height: 1.55; }
+/* The only control on a card of readings, so it is separated from the rows
+   above it and drawn in the warning colour every other world-changing button
+   on the panel uses. */
+.fitwho .wact {
+  margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+}
+.fitwho .wact button.jumpbtn {
+  background: var(--panel); border-color: var(--bad); color: var(--bad);
+  cursor: pointer; font-size: 11px; padding: 3px 10px;
+}
+.fitwho .wact button.jumpbtn:hover:not(:disabled) { background: var(--bad); color: var(--bg); }
+.fitwho .wact button.jumpbtn:disabled {
+  cursor: not-allowed; color: var(--dim); border-color: var(--line); background: none;
+}
+.fitwho .wact .n { color: var(--dim); font-size: 10.5px; line-height: 1.5; }
+.fitwho .wact .n b { color: var(--text); font-weight: 600; }
+.fitwho .wact .r { font-size: 10.5px; line-height: 1.5; }
+.fitwho .wact .r.ok { color: var(--good); }
+.fitwho .wact .r.no { color: var(--warn); }
+.fitwho .wact .r.err { color: var(--bad); }
+.fitwho .wact .r .cmd {
+  display: block; margin-top: 3px; font-family: Consolas, monospace; color: var(--dim);
+}
+/* Virtual against real is the one fact on this card that changes what every
+   other card on the page means, so it is a badge rather than a row. */
+.fitwho .wbadges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+
+/* --- cargo --- */
+.holds { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-top: 18px; }
+.hold { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.hold .hh {
+  display: flex; align-items: baseline; gap: 8px; padding: 8px 12px;
+  background: var(--panel-2); border-bottom: 1px solid var(--line);
+}
+.hold .hh b { font-size: 12px; font-weight: 600; }
+.hold .hh .m3 { margin-left: auto; color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+.hold .bar { height: 3px; background: var(--bg); }
+.hold .bar > i { display: block; height: 100%; background: var(--good); }
+.hold .bar > i.full { background: var(--warn); }
+.hold ul { list-style: none; margin: 0; padding: 6px 0; display: grid; gap: 1px; }
+.hold li { display: flex; align-items: center; gap: 8px; padding: 3px 12px; }
+.hold li .thumb {
+  width: 28px; height: 28px; flex: 0 0 28px; background: center/contain no-repeat;
+  border: 1px solid var(--line); border-radius: 3px;
+}
+.hold li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hold li .qty { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 11px; }
+.hold .empty { padding: 8px 12px; color: var(--dim); font-size: 11px; }
+
+/* ================================================================
+   THE ATLAS
+   ================================================================
+   The only canvas in this panel, and the only thing here drawn by an
+   imperative painter rather than by innerHTML. It is 5,485 stars and 6,989
+   jumps: as SVG that is 12,500 nodes, which the browser will build once and
+   then refuse to drag smoothly. So the stars are pixels and everything around
+   them -- the bar, the tooltip, the key, the pinned card -- stays ordinary
+   DOM, positioned over the canvas.
+
+   The stage claims the viewport the same way the fitting tab does, and for
+   the same reason: a map that shares a scrolling document is a map you
+   scroll past. `body.mapping` is the switch, keyed off <body> because the
+   element that must stop scrolling is not the one the tabs own.
+
+   Colours are the panel's own security palette (--good/--warn/--bad, the
+   same three secClass() picks) rather than the blue-amber-red the community
+   maps use. A star and the security number beside it on every other tab have
+   to be the same colour or one of them is lying. */
+.mapbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 9px 0 11px;
+}
+.mapbar h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.mapbar .where { color: var(--dim); font-size: 11px; }
+.mapbar .grow { margin-left: auto; }
+.mapbar label { color: var(--dim); font-size: 11px; display: flex; align-items: center; gap: 5px; }
+.mapbar select, .mapbar input[type="search"] {
+  background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 4px;
+  font: inherit; font-size: 12px; padding: 3px 6px;
+}
+.mapbar input[type="search"] { width: 150px; }
+.mapbar .snap { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+.mapbar .snap.old { color: var(--bad); }
+
+.mapstage {
+  position: relative; overflow: hidden;
+  background: #070a0d; border: 1px solid var(--line); border-radius: 6px;
+  min-height: 420px;
+}
+/* The canvas is sized in device pixels by script and stretched to the stage
+   by CSS, which is the only way to get a crisp line on a 150% display. */
+.mapstage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.mapstage canvas.dragging { cursor: grabbing; }
+
+body.mapping { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+body.mapping #ws-atlas { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+body.mapping .mapstage { flex: 1 1 auto; min-height: 0; }
+
+/* A hover tooltip follows the cursor, so it must never be under it: pointer
+   events off, and the script flips it to the other side of the cursor near
+   an edge rather than letting it clip. */
+.maptip {
+  position: absolute; pointer-events: none; z-index: 3;
+  background: rgba(20, 26, 33, .96); border: 1px solid var(--line);
+  border-radius: 5px; padding: 6px 9px; max-width: 240px;
+  font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.5);
+}
+.maptip b { font-weight: 600; }
+.maptip .r { display: block; color: var(--dim); font-size: 11px; }
+.maptip .t { display: block; margin-top: 3px; font-variant-numeric: tabular-nums; }
+/* The Territory hover lists the bases and the fleets standing in the star, each
+   behind the badge the canvas drew it as, so it needs the width for a name and
+   the badge sitting on the text baseline rather than above it. */
+#atlastip { max-width: 320px; }
+#atlastip .t > svg.fsym { vertical-align: -3px; margin-right: 1px; }
+/* A fleet hover carries the state badge in its header and the route strip at
+   its foot, so it is the widest thing this tooltip draws and the only one that
+   needs the badge to sit on the name's baseline rather than above it. */
+.maptip .badge { vertical-align: 1px; }
+/* The strip is the fleet column's, at the tooltip's full width: one cell per
+   jump, so the hover says how far through a route a convoy is without the
+   tooltip growing with the route. */
+.maptip .strip { margin-top: 6px; }
+/* The same pink the fights ramp is drawn in, so the hover line and the star it
+   is describing are recognisably about the same thing. */
+.maptip .fight { color: #f1609f; }
+/* And the same for camps, in the camps ramp's own orange. */
+.maptip .camp { color: #ff9d35; }
+
+/* The key is a column of rows rather than one wrapped strip, because its rows
+   come and go with the zoom: a row that appears has to arrive in its own space
+   instead of reflowing the four below it. */
+.mapkey {
+  position: absolute; left: 10px; bottom: 10px; z-index: 3;
+  display: flex; flex-direction: column; gap: 4px; max-width: 62%;
+  max-height: calc(100% - 60px); overflow-y: auto;
+  background: rgba(12, 16, 20, .88); border: 1px solid var(--line);
+  border-radius: 5px; padding: 6px 10px; font-size: 11px; color: var(--dim);
+}
+.mapkey:empty { display: none; }
+/* Which tier is on the stage, named above the vocabulary for it. */
+.mapkey .kt {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .09em;
+}
+.mapkey .kt b { color: var(--accent); font-weight: 600; }
+.mapkey .kr { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+/* Dim while the layer it describes is still arriving, so the key reads as a
+   readout of the picture rather than as a list of what the picture might hold. */
+.mapkey .kr.fade { opacity: .38; }
+.mapkey .muted { color: var(--idle); }
+.mapkey .kr span { display: flex; align-items: center; gap: 5px; }
+.mapkey .kr i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+/* The security spine is a bar, not a dot: it is a proportion, and a round
+   swatch of a gradient says nothing about what is being divided. */
+.mapkey .kr i.spine { width: 22px; height: 4px; border-radius: 1px; flex: 0 0 22px; }
+
+/* The region tile hover carries a spine of its own, at the width of the card. */
+.maptip .spine { display: flex; height: 3px; margin: 5px 0 1px; border-radius: 2px; overflow: hidden; }
+.maptip .spine i { display: block; height: 3px; }
+
+/* Bottom-right, opposite the key: the zoom, and how much is on screen. */
+.mapzoom {
+  position: absolute; right: 10px; bottom: 10px; z-index: 3;
+  background: rgba(12, 16, 20, .82); border: 1px solid var(--line);
+  border-radius: 5px; padding: 6px 10px; font-size: 11px; color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search results sit under the box and over the canvas. */
+.mapfind { position: relative; }
+.mapfind .hits {
+  position: absolute; top: calc(100% + 3px); left: 0; z-index: 6; min-width: 180px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 5px;
+  padding: 4px; display: grid; gap: 2px; max-height: 260px; overflow-y: auto;
+}
+.mapfind .hits button {
+  background: none; border: 0; color: var(--text); font: inherit; font-size: 12px;
+  text-align: left; padding: 3px 6px; border-radius: 3px; cursor: pointer;
+}
+.mapfind .hits button:hover { background: var(--panel-2); color: var(--accent); }
+.mapfind .hits button:disabled { color: var(--dim); cursor: default; }
+.mapfind .hits .bc { color: var(--dim); font-size: 11px; }
+
+/* ---- the factory floor and the loss log ----
+   The Factory view is the client's own industry window in the panel's palette:
+   three lists behind one strip of dropdowns, rows dense enough that thirty
+   blueprints fit where the old table fit fourteen. Two tints the panel did not
+   have -- the blue efficiency bar and nothing else new; the selection band the
+   client uses is not drawn because nothing here selects. */
+.floor, .lossview .rwrap { margin-bottom: 14px; }
+.evetabs {
+  display: flex; gap: 1px; align-items: flex-end;
+  background: var(--panel-2); padding: 6px 10px 0; border-bottom: 1px solid var(--line);
+}
+.evetabs button {
+  font: inherit; font-size: 12px; cursor: pointer; padding: 4px 15px;
+  color: var(--dim); background: transparent;
+  border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0;
+  position: relative; top: 1px;
+}
+.evetabs button[aria-selected="true"] {
+  color: var(--text); background: var(--panel); border-color: var(--line);
+}
+.evetabs button .b {
+  margin-left: 6px; font-size: 10px; color: var(--dim); font-variant-numeric: tabular-nums;
+}
+.evetabs button[aria-selected="true"] .b { color: var(--accent); }
+.evetabs .right {
+  margin-left: auto; padding-bottom: 5px; color: var(--dim); font-size: 10.5px;
+}
+/* the strip of filters: the client's row of dropdowns above every list */
+.evebar {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  padding: 7px 10px; background: var(--panel-2); border-bottom: 1px solid var(--line);
+}
+.evebar .gear {
+  width: 20px; height: 20px; flex: none; border-radius: 3px;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--dim); font-size: 11px; text-align: center; line-height: 18px;
+}
+.evebar .sel {
+  font: inherit; font-size: 11.5px; color: var(--text); max-width: 260px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 3px; padding: 2px 7px; cursor: pointer;
+}
+.evebar .filter { margin-left: auto; }
+.evebar .filter input {
+  font: inherit; font-size: 11.5px; width: 190px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px;
+}
+.rtable.dense td { padding: 3px 10px; }
+.rhead.split { border-top: 1px solid var(--line); }
+/* efficiency: the client's glyph, the number, a thin bar under it. The bar
+   is progress to the research target, green on arrival, and dimmed when the
+   figure is one the economy assumed rather than read off a real blueprint. */
+.eff { display: flex; align-items: center; gap: 7px; min-width: 76px; }
+.eff .g { color: var(--idle); font-size: 12px; flex: none; width: 12px; text-align: center; }
+.eff .col { min-width: 0; flex: 1 1 auto; max-width: 70px; }
+.eff .v { font-size: 11.5px; font-variant-numeric: tabular-nums; color: #4f8fd0; }
+.eff .v.zero { color: var(--dim); }
+.eff .v.done { color: var(--ok, #5fb87a); }
+.eff .bar { display: block; height: 3px; border-radius: 2px; margin-top: 2px;
+            background: #1f2830; overflow: hidden; }
+.eff .bar i { display: block; height: 100%; background: #4f8fd0; }
+.eff .bar i.done { background: var(--ok, #5fb87a); }
+.eff.assumed .v { color: var(--dim); }
+.eff.assumed .bar i { background: #3d5a76; }
+/* the activity strip: lit for what a blueprint can take, amber for what it is
+   inside now, dark for invention, which the economy does not model */
+.acts { display: inline-flex; gap: 3px; }
+.acts .a {
+  width: 18px; height: 18px; border-radius: 2px; flex: none;
+  border: 1px solid var(--line); background: var(--panel-2);
+  color: var(--idle); font-size: 9px; font-weight: 700;
+  text-align: center; line-height: 16px; letter-spacing: -.02em;
+  display: flex; align-items: center; justify-content: center;
+}
+/* The glyph, not a letter: sized to the tile and stroked in the tile's own
+   colour, so the three states need no second palette. */
+.acts .a svg { width: 14px; height: 15px; display: block; margin: 0 auto; }
+.acts .a.can { color: #9fb3c6; border-color: #33414f; background: #1e2831; }
+.acts .a.now { color: #14181c; background: var(--accent); border-color: var(--accent); }
+.acts .a.no { opacity: .35; }
+.runs .inf { color: var(--dim); font-size: 14px; line-height: 1; }
+.runs .low { color: var(--warn); }
+/* a blueprint's art is its product's on a blue plate; a copy carries the
+   corner tick the client draws on one */
+.ico.bp { box-shadow: inset 0 0 0 2px #1d3f66; position: relative; }
+.ico.bpc::after {
+  content: ""; position: absolute; left: 1px; top: 1px; width: 7px; height: 7px;
+  border-left: 2px solid #63a8e8; border-top: 2px solid #63a8e8;
+}
+/* the job status cell: countdown over a bar. Amber is a job with no material,
+   named inline; red is one past its own finish time. */
+.jstat { display: flex; align-items: center; gap: 8px; }
+.jstat .play {
+  width: 0; height: 0; flex: none; margin-left: 2px;
+  border-left: 8px solid var(--idle);
+  border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+.jstat .play.now { border-left-color: var(--ok, #5fb87a); }
+.jstat .play.late { border-left-color: var(--bad); }
+.jstat .play.stall { border-left-color: var(--warn); }
+.jstat .col { min-width: 74px; }
+.jstat .t { font-family: Consolas, monospace; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.jstat .t.late { color: var(--bad); }
+.jstat .t.stall { color: var(--warn); }
+.jstat .bar { display: block; height: 3px; margin-top: 2px; border-radius: 2px;
+              background: #1f2830; overflow: hidden; }
+.jstat .bar i { display: block; height: 100%; background: var(--accent); }
+.jstat .bar.late i { background: var(--bad); }
+.jstat .bar.stall i { background: var(--warn); }
+.sec { font-variant-numeric: tabular-nums; }
+.sec.hi { color: #4d9de0; } .sec.lo { color: var(--warn); } .sec.null { color: var(--bad); }
+.fac { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; display: block; }
+.when { color: var(--dim); font-family: Consolas, monospace; font-size: 11px;
+        font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { color: var(--dim); font-size: 10.5px; font-style: italic; padding: 6px 12px; }
+/* losses: how a hull died, and how far its replacement has got */
+.cause {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px;
+  border: 1px solid var(--line); border-radius: 3px; padding: 0 6px;
+  color: var(--dim); white-space: nowrap;
+}
+.cause.conflict { color: var(--bad); border-color: rgba(212, 97, 78, .5); }
+.cause.player { color: var(--accent); border-color: rgba(240, 168, 72, .5); }
+.cause.physical { color: var(--warn); border-color: rgba(224, 179, 65, .45); }
+.repl { display: flex; align-items: center; gap: 7px; }
+.repl .bar {
+  width: 46px; height: 5px; border-radius: 3px; flex: none;
+  background: var(--panel-2); border: 1px solid var(--line); overflow: hidden;
+}
+.repl .bar i { display: block; height: 100%; background: var(--ok, #5fb87a); }
+.repl .bar i.part { background: var(--warn); }
+.repl .bar i.none { background: var(--bad); }
+.repl .s { font-size: 10.5px; color: var(--dim); }
+.minitot .tot .v.accentv { color: var(--accent); }
+
+/* ---- Territory ----
+   Two questions on one tab, and the styling is what keeps them apart. The four
+   reading views are the page's ordinary colours; the Live view is drawn in the
+   Sandbox's warning red, because it is the view whose numbers stop being true
+   while you look at them. */
+.terrbar { margin-bottom: 4px; }
+.terrbar .totals { margin-bottom: 12px; }
+.terrbar .subnav { margin: 6px 0 8px; align-items: center; }
+/* The window picker rides the tab row rather than a line of its own. One
+   control does not earn 30 px of height off a stage that is the answer. */
+.terr-window {
+  display: inline-flex; align-items: center; gap: 7px; margin-left: auto;
+}
+.terr-window .k {
+  color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+}
+.terrbody .note { padding: 0 0 8px; }
+
+/* Old is a colour, not a filter. An event past the half-life is still on the
+   table -- the whole argument of this tab is that it is worth seeing -- and it
+   is dimmed and italicised so nobody reads it as this minute's news. */
+.terr .aged { color: var(--warn); font-style: italic; }
+.terr code { font-family: Consolas, monospace; font-size: 10.5px; color: var(--dim); }
+.terr tbody tr.hunt-row { cursor: pointer; }
+.terr tbody tr.hunt-row:hover td { background: var(--panel-2); }
+.terr tbody tr.hunt-ended td { opacity: .72; }
+.terr tbody tr.hunt-detail td { background: var(--panel-2); padding: 10px 12px; }
+.hunt-facts {
+  display: grid; gap: 8px 20px; margin-bottom: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.hunt-facts .k {
+  display: block; color: var(--dim); font-size: 10px;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.hunt-facts .v { font-size: 12px; }
+
+/* The hunt's own note ledger, newest at the bottom, because it reads as a
+   sequence of decisions rather than as a feed. */
+.trace { margin: 0; padding-left: 20px; font-size: 11.5px; }
+.trace li { padding: 2px 0; }
+
+.terr-card { padding: 14px; }
+.terr-card h2 { margin: 0 0 6px; font-size: 14px; }
+.terr-hq { color: var(--dim); font-size: 11.5px; margin-bottom: 10px; }
+.terr-card .rtable { margin-bottom: 0; }
+
+.warnbox {
+  padding: 10px 14px; margin-bottom: 14px; border-radius: 6px;
+  border: 1px solid var(--bad); color: var(--warn); font-size: 11.5px;
+  background: var(--panel);
+}
+/* ---- the Atlas's claim-layer key ----
+
+   The legend territoryMap.js paints inside the stage, and the glyph vocabulary
+   it shares with the hover. The glyphs are CSS boxes, not images: each is a
+   single <i> whose colour comes in as --g, so one rule serves every place a
+   glyph is drawn and they cannot drift apart. */
+/* The claim layers' rows of the stage's one key, under the stage's own rows.
+   Pinned inside the stage, because a legend under the stage is a legend you
+   have to look away from the thing it explains to read. */
+.mapkey .lgbody {
+  display: grid; grid-template-columns: auto auto; gap: 2px 16px; line-height: 1.55;
+  border-top: 1px solid var(--line); padding-top: 4px; margin-top: 2px;
+}
+/* The fold handle. Full width of the key, so the target is the title bar rather
+   than a caret somebody has to aim at, and it is the one row that stays when
+   the rest is folded away. */
+.mapkey .lgt {
+  display: flex; align-items: center; gap: 6px;
+  background: transparent; border: 0; padding: 0 0 2px; font: inherit;
+  font-size: 10px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--dim); cursor: pointer; text-align: left;
+}
+.mapkey .lgt:hover, .mapkey .lgt:focus-visible { color: var(--text); }
+.mapkey .lgt[aria-expanded="true"] { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.mapkey .lgc {
+  display: inline-block; width: 0; height: 0; flex: 0 0 auto;
+  border-left: 4px solid currentColor;
+  border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent;
+}
+.mapkey .lgt[aria-expanded="true"] .lgc {
+  border-left: 3.5px solid transparent; border-right: 3.5px solid transparent;
+  border-top: 4px solid currentColor; border-bottom: 0;
+}
+.mapkey .lg { display: flex; align-items: center; gap: 7px; color: var(--dim); }
+.mapkey button.lg { background: transparent; border: 1px solid transparent; padding: 2px 4px; font: inherit; text-align: left; cursor: pointer; }
+.mapkey button.lg:hover, .mapkey button.lg:focus-visible { border-color: var(--line); color: var(--text); }
+.mapkey button.lg[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+.mapkey button.lg i { width: 8px; height: 8px; }
+.mapkey .lg b { color: var(--text); font-weight: 500; }
+.mapkey .lh {
+  grid-column: 1 / -1; color: var(--dim); font-size: 10px;
+  text-transform: uppercase; letter-spacing: .07em; margin-top: 5px;
+}
+.mapkey .lh:first-child, .mapkey .lgt + .lh { margin-top: 0; }
+.lgbody > .lg > i { flex: 0 0 auto; }
+
+/* The marker vocabulary. Each one is a field the Territories table already
+   prints as a word: kind, permission, supply status, and whether a hull is on a
+   grid or is only a position. The place markers -- a headquarters and each
+   function of outpost -- are not here: they are inline SVG from the painter's
+   own vertex table, below, so that the legend cannot drift from the map. */
+i.g-ring, i.g-route, i.g-pip, i.g-depth {
+  display: inline-block; box-sizing: border-box; flex: 0 0 auto;
+}
+i.g-ring { width: 16px; height: 9px; border: 1.3px solid var(--g); }
+i.g-route { width: 16px; height: 0; border-top: 2px dashed var(--g); }
+i.g-pip { width: 7px; height: 7px; border-radius: 50%; background: var(--g); }
+i.g-pip.g-open { background: #070a0d; border: 1.2px solid var(--g); }
+i.g-depth {
+  width: 16px; height: 9px;
+  background: linear-gradient(90deg, rgba(111, 134, 160, .22) 0 45%, rgba(111, 134, 160, .6) 45%);
+}
+/* An ore band: a ring, because a ring is what the map draws -- the overlay
+   haloes the star rather than recolouring it, so the star keeps saying which
+   security band it is in. Filled for the rich band and hollow for the ordinary
+   one, which is the same grading the canvas uses. */
+i.g-ore {
+  display: inline-block; box-sizing: border-box; flex: 0 0 auto;
+  width: 11px; height: 11px; border-radius: 50%;
+  border: 1.7px solid var(--g); background: var(--g); opacity: .62;
+}
+i.g-ore.g-orelow { border-width: 1px; background: none; opacity: .75; }
+/* The count under the ore key: how much of lowsec the rich band actually is.
+   Two rings explain the vocabulary; this line is the proportion, which is the
+   thing the contrast was drawn to show. */
+.mapkey .lgn { display: block; margin: 3px 0 0 1px; font-size: 10.5px; color: #8d9aa8; }
+
+/* The base glyphs, emitted as inline SVG from the same vertex table the canvas
+   traces. CSS only has to place them; the shapes are not restated here, because
+   a legend that drifts from the map is worse than no legend. */
+svg.gsym { display: inline-block; flex: 0 0 auto; vertical-align: -3px; overflow: visible; }
+.lgbody > .lg > svg.gsym { margin-right: 1px; }
+
+/* Fleet badges as inline SVG from the same table the canvas draws, and the route
+   strip the hover carries: one cell per jump in that system's security colour,
+   filled once flown. */
+svg.fsym { vertical-align: -6px; }
+.lgbody > .lg > svg.fsym { margin: -2px 0; }
+.strip { display: flex; gap: 2px; height: 5px; margin-top: 3px; }
+.strip i { display: block; flex: 1 1 0; height: 100%; border-radius: 1px; opacity: .35; }
+.strip i.done { opacity: 1; }
+.strip i.here { opacity: 1; outline: 1px solid #fff; outline-offset: 1px; }
+/* The state words. One colour each, and none of them amber, for the same reason
+   nothing else on this canvas is. */
+.b-work { color: var(--good); } .b-move { color: var(--text); } .b-hold { color: var(--dim); }
+.b-fight { color: var(--bad); } .b-threat { color: var(--warn); } .b-return { color: var(--warn); } .b-camp { color: var(--warn); }
+/* The composition, as one chip per hull type: the icon, how many, and the name.
+   A fleet is authored from one catalogue entry, so four of a hull is the normal
+   case and the count is what stops the chips repeating themselves.
+
+   With no client shared cache `thumb()` emits nothing and a chip is the count
+   and the name -- which is why neither is left to the picture. */
+.hulls { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 1px; }
+.hull { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.hull b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hull .ico.sm { width: 18px; height: 18px; }
+
+/* ---- the Atlas ----
+   The layer panel on the left, the stage on the right. The panel is a column of
+   small groups rather than a toolbar: eleven layers, a scope, two fills and the
+   presets do not fit on one bar, and a bar that wraps moves the stage under the
+   operator's hand. */
+.atlas { flex: 1 1 auto; min-height: 0; display: flex; gap: 12px; }
+.atlas .stagecol { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.atlas .mapstage { flex: 1 1 auto; min-height: 420px; }
+body.mapping .atlas .mapstage { min-height: 0; }
+
+.layers {
+  flex: 0 0 236px; min-height: 0; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+.layers[hidden] { display: none; }
+.layers .grp { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.layers .grp:last-child { border-bottom: 0; }
+.layers .lyrnote { margin-top: 6px; font-size: 12px; }
+.layers .h {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--dim);
+  font-weight: 600; margin-bottom: 7px;
+}
+.layers select.sel, .layers input[type="text"] {
+  width: 100%; background: var(--panel-2); color: var(--text); font: inherit; font-size: 12px;
+  border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px;
+}
+.layers select.sel:focus-visible, .layers input[type="text"]:focus-visible {
+  border-color: var(--accent); outline: none;
+}
+
+.presets { display: flex; flex-wrap: wrap; gap: 4px; }
+.presets button {
+  font: inherit; font-size: 11.5px; padding: 2px 9px; border-radius: 11px; cursor: pointer;
+  color: var(--dim); background: var(--panel-2); border: 1px solid var(--line);
+}
+.presets button:hover { color: var(--text); }
+.presets button.on { color: var(--text); border-color: var(--accent); }
+.presets .upreset { display: inline-flex; align-items: center; }
+.presets .upreset .x {
+  border: 0; background: none; padding: 0 4px; margin-left: -2px; color: var(--idle);
+  font-size: 13px; line-height: 1; border-radius: 0;
+}
+.presets .upreset .x:hover { color: var(--bad); }
+.presave { display: flex; gap: 5px; margin-top: 8px; }
+.presave input { flex: 1 1 auto; min-width: 0; }
+.presave button {
+  flex: 0 0 auto; font: inherit; font-size: 11.5px; padding: 3px 8px; cursor: pointer;
+  background: var(--panel-2); color: var(--dim); border: 1px solid var(--line); border-radius: 4px;
+}
+.presave button:hover { color: var(--text); border-color: var(--dim); }
+
+.lyrsel { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); margin-top: 5px; }
+.lyrsel:first-of-type { margin-top: 0; }
+.lyrsel > span { flex: 0 0 50px; }
+
+/* A layer is a button that reads as a checkbox: the whole row is the target,
+   26 px tall, rather than the 13 px box a real checkbox would give it. */
+.lyr {
+  display: flex; align-items: center; gap: 8px; width: calc(100% + 8px); min-height: 26px;
+  padding: 2px 4px; margin: 0 -4px; border: 0; border-radius: 4px; background: none;
+  color: var(--text); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+}
+.lyr:hover { background: var(--panel-2); }
+.lyr:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.lyr.sub { padding-left: 24px; }
+/* The fleet-type filter, a step further in than the Fleets sub-switches. */
+.lyr.sub.kind { padding-left: 40px; }
+/* The Atlas ice/gas site list: one button per site, the map centres on it. */
+.atlassites .sitelist { max-height: 340px; overflow-y: auto; margin: 6px 0; }
+.atlassites .siterow { display: block; width: 100%; text-align: left; background: none; border: 0;
+  border-bottom: 1px solid var(--line); color: inherit; font: inherit; font-size: 12px;
+  padding: 4px 2px; cursor: pointer; }
+.atlassites .siterow:hover { background: var(--panel-2); }
+.atlassites .siterow > span:last-child { display: block; color: var(--dim); }
+.lyr.kind[aria-pressed="false"] svg.gsym { opacity: .4; }
+.lyr .cb {
+  width: 12px; height: 12px; flex: 0 0 12px; border-radius: 3px;
+  border: 1px solid var(--idle); background: var(--bg);
+}
+.lyr[aria-pressed="true"] .cb {
+  background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--bg);
+}
+.lyr[aria-pressed="false"] { color: var(--dim); }
+.lyr .r { margin-left: auto; color: var(--idle); font-size: 11px; font-variant-numeric: tabular-nums; }
+.lyr .sw { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 2px; background: var(--idle); }
+.lyr .sw.sw-claim { background: #4d86d6; opacity: .7; }
+.lyr .sw.sw-base {
+  background: #8a96a3;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+.lyr .sw.sw-fleet { background: transparent; border: 2px solid #8fc7e8; border-radius: 50%; }
+.lyr .sw.sw-ore { background: #e8b74a; border-radius: 50%; }
+.lyr .sw.sw-heat { background: radial-gradient(#f5cf6a, transparent 72%); }
+.lyr .sw.sw-mine { background: var(--accent); border-radius: 50%; }
+.lyr .sw.sw-pip { width: 6px; height: 6px; flex-basis: 6px; margin: 0 2px; background: #c9d3dd; border-radius: 50%; }
+
+.atlas .mapbar .atlasauth { border-color: var(--warn); color: var(--warn); }
+.atlas .mapbar .atlasauth:disabled { opacity: .5; cursor: default; }
+
+.mapkey .lgkv { grid-column: 1 / -1; margin: 3px 0 0; font-size: 11px; }
+.mapkey .warnv { grid-column: 1 / -1; }
+
+/* ---- Author mode ----
+   Author is a mode of the Atlas, and the frame is what says so: a dashed amber
+   outline round the stage and a bar across its top with Save and the way out.
+   Two colours carry the mode's meaning and they are deliberately not the security
+   palette: amber is "drawn", slate-blue is "legal but not drawn", and a star that
+   is neither is as close to the background as an empty system. */
+.atlas.authoring .mapstage { outline: 2px dashed #7a5520; outline-offset: -2px; }
+.authaside { display: flex; flex-direction: column; }
+.authaside #authside { padding: 10px 12px; display: grid; gap: 8px; }
+.authbar .authh { color: var(--accent); }
+.authbar .authwhy { font-size: 11.5px; line-height: 1.45; }
+.authbar label { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 12px; }
+.authbar label:first-child { margin-top: 0; }
+.authbar label .k { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--dim); }
+.authbar select {
+  width: 100%; background: var(--panel-2); color: var(--text); font: inherit; font-size: 12px;
+  border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px;
+}
+.authbar .authcount {
+  display: block; color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums;
+  margin-bottom: 7px;
+}
+.authbar input[type="number"] {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 4px; font: inherit; font-size: 12px; padding: 3px 6px; width: 64px;
+}
+.authbar button { font-size: 12px; }
+.authacts { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.authtools { display: flex; gap: 0; }
+.authtools button { flex: 1 1 0; border-radius: 0; padding: 5px 0; }
+.authtools button:first-child { border-radius: 4px 0 0 4px; }
+.authtools button:last-child { border-radius: 0 4px 4px 0; }
+.authtools button.on { background: #2a2010; color: var(--accent); border-color: #7a5520; }
+
+/* The unsaved-edits bar, across the top of the stage in the mode's own amber. */
+.authsave {
+  position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 5;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  background: #2a2010; border: 1px solid #7a5520; border-radius: 5px; padding: 5px 10px;
+  font-size: 12px; color: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+}
+.authsave[hidden] { display: none; }
+.authsave .muted { color: #b89a6a; }
+.authsave button { font-size: 12px; }
+.authsave button.prim { border-color: var(--warn); color: var(--warn); }
+.authsave button.prim:disabled { border-color: var(--line); color: var(--dim); }
+
+.authnote {
+  padding: 7px 10px; border-radius: 5px; font-size: 11.5px; line-height: 1.45;
+  background: var(--panel); border: 1px solid var(--line);
+}
+.authnote.ok { border-color: var(--good); }
+.authnote.bad { border-color: var(--bad); color: var(--bad); }
+
+.authgates, .authlist, .authfoot {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px;
+}
+.authgates h3, .authlist h3 {
+  margin: 0 0 7px; font-size: 12px; font-weight: 600; color: var(--dim);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.authgate { display: flex; align-items: center; gap: 5px; padding: 3px 0; }
+.authgate .n { flex: 1 1 auto; font-size: 12px; }
+.authgate button { font-size: 10.5px; padding: 2px 6px; }
+.authgate button.on { border-color: var(--bad); color: var(--bad); }
+
+.authlist dl {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 0; font-size: 12px;
+}
+.authlist dt { color: var(--dim); }
+.authlist dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The drawn set as removable chips. A list of forty system names is unreadable as rows and
+   perfectly readable as chips, and the click target is the same thing that names it. */
+.authchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.authchips button {
+  font-size: 10.5px; padding: 2px 6px; border-color: var(--warn); color: var(--warn);
+}
+
+.authfoot { color: var(--dim); font-size: 11px; line-height: 1.5; }
+
+.mapstage canvas.lassoing { cursor: crosshair; }
+
+/* ---- Entity mentions ----
+   Anything drawn through links.js's entLink. Dotted rather than underlined, so a
+   table full of them still reads as a table. */
+.ent { color: inherit; border-bottom: 1px dotted #4a5868; cursor: pointer; }
+.ent:hover, .ent:focus-visible { color: var(--accent); border-bottom-color: var(--accent); outline: none; }
+.golink {
+  font: inherit; font-size: 11px; background: none; border: 0; padding: 0;
+  color: var(--accent); cursor: pointer; text-decoration: underline dotted;
+}
+
+/* ---- The inspector ----
+   Fixed to the right edge rather than a grid column, because five tabs pin
+   themselves to the viewport with body classes of their own and a second layout
+   scheme on <body> would fight each of them. The page makes room with padding. */
+body.inspecting { padding-right: 400px; }
+body.inspecting.insp-wide { padding-right: 660px; }
+.insp {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 380px; z-index: 20;
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--panel); border-left: 1px solid var(--line);
+}
+.insp[hidden] { display: none; }
+body.insp-wide .insp { width: 640px; }
+.insp-nav {
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px; min-height: 33px;
+  border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--dim);
+}
+.insp-nav .nb {
+  font: inherit; background: none; border: 1px solid var(--line); color: var(--dim);
+  border-radius: 3px; width: 22px; height: 20px; padding: 0; cursor: pointer;
+}
+.insp-nav .nb:disabled { opacity: .35; cursor: default; }
+/* One row. The crumbs keep their names' widths; inspector.js folds the oldest
+   into the "…" menu while .ctrail overflows, so the menu sits outside it and is
+   not clipped. The current crumb alone may still be cut, with an ellipsis. */
+.insp-nav .crumbs {
+  flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; white-space: nowrap; font-size: 13px;
+}
+.insp-nav .crumbs .ctrail { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; overflow: hidden; }
+.insp-nav .crumbs .c { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.insp-nav .crumbs .c .cn { overflow: hidden; text-overflow: ellipsis; }
+.insp-nav .crumbs .c .eico { flex: 0 0 auto; }
+.insp-nav .crumbs .c[data-insp-crumb] { cursor: pointer; }
+.insp-nav .crumbs .c[data-insp-crumb]:hover, .insp-nav .crumbs .c.cur { color: var(--text); }
+.insp-nav .crumbs .sep { color: var(--idle); flex: 0 0 auto; }
+.insp-nav .cmore { position: relative; flex: 0 0 auto; }
+.insp-nav .cmore summary {
+  list-style: none; cursor: pointer; padding: 0 5px; border: 1px solid var(--line); border-radius: 3px;
+}
+.insp-nav .cmore summary::-webkit-details-marker { display: none; }
+.insp-nav .cmore[open] summary { color: var(--text); border-color: var(--accent); }
+.insp-nav .cmenu {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; min-width: 180px; max-width: 320px;
+  display: flex; flex-direction: column; gap: 2px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
+}
+.insp-nav .cmenu .c { padding: 3px 6px; border-radius: 3px; }
+.insp-nav .cmenu .c:hover { background: var(--bg); }
+.insp-head { display: flex; gap: 10px; padding: 12px 12px 8px; align-items: flex-start; }
+.insp-head .gly {
+  width: 34px; height: 34px; flex: 0 0 auto; border-radius: 50%; border: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; background: var(--bg);
+  overflow: hidden; color: var(--accent);
+}
+.insp-head .ht { min-width: 0; flex: 1; }
+.insp-head .tt { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.insp-head .st { font-size: 12px; color: var(--dim); margin-top: 2px; }
+.insp-tabs { display: flex; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.insp-tabs button {
+  font: inherit; font-size: 12px; background: none; border: 0; color: var(--dim);
+  padding: 5px 9px; border-bottom: 2px solid transparent; cursor: pointer;
+}
+.insp-tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.insp-body { flex: 1; overflow: auto; padding: 10px 12px 14px; font-size: 12px; }
+.insp-body h4 {
+  display: flex; align-items: center; margin: 14px 0 6px;
+  font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dim);
+}
+.insp-body h4:first-child { margin-top: 2px; }
+.insp-body h4 .r { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ikv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
+.ikv dt { color: var(--dim); }
+.ikv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.irows { display: flex; flex-direction: column; }
+.irow {
+  display: flex; align-items: center; gap: 8px; padding: 5px 0;
+  border-bottom: 1px solid #1d242c;
+}
+.irow:last-child { border-bottom: 0; }
+.irow .r { margin-left: auto; color: var(--dim); font-size: 11.5px; text-align: right; }
+.irow.off { color: var(--dim); }
+.irow.done { opacity: .55; }
+.irow.here { font-weight: 600; }
+/* A second line under a row -- a base's system and why it was chosen -- which
+   wraps under the whole row rather than squeezing the first line. */
+.irow:has(.isub) { flex-wrap: wrap; }
+.irow .isub { flex: 1 1 100%; color: var(--dim); font-size: 11px; line-height: 1.45; }
+.icallout {
+  margin: 8px 0; padding: 6px 9px; font-size: 11.5px; color: var(--dim);
+  background: var(--panel-2); border: 1px solid var(--line); border-left: 2px solid var(--idle); border-radius: 4px;
+}
+.icallout.warnc { border-left-color: var(--warn); }
+.icallout.badc { border-left-color: var(--bad); color: var(--text); }
+.icallout b { color: var(--text); font-weight: 600; }
+.istats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 4px 0;
+  background: var(--line); border: 1px solid var(--line); border-radius: 5px; overflow: hidden;
+}
+.istats > div { background: var(--panel-2); padding: 5px 8px; color: var(--dim); }
+.istats b { color: var(--text); font-size: 13px; }
+body.insp-wide .ifit { display: grid; grid-template-columns: 1fr 250px; gap: 16px; align-items: start; }
+.iline { margin-top: 10px; color: var(--dim); }
+.insp-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px;
+  border-top: 1px solid var(--line); background: var(--bg);
+}
+.insp-actions:empty { display: none; }
+.insp-actions .inote { flex-basis: 100%; font-size: 11px; color: var(--dim); }
+.insp-actions .inote b { color: var(--text); }
+.ibtn {
+  font: inherit; font-size: 12px; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 4px; padding: 3px 10px; cursor: pointer;
+}
+.ibtn[disabled] { opacity: .45; cursor: not-allowed; }
+/* Anything that changes the world is drawn in the warning colour. */
+.ibtn.warnact { background: #2a2210; border-color: #5c4a1c; color: var(--warn); }
+.iresult { flex-basis: 100%; font-size: 11.5px; }
+.iresult.ok { color: var(--good); }
+.iresult.no { color: var(--warn); }
+.iresult.err { color: var(--bad); }
+.iresult .cmd { display: block; margin-top: 3px; font-family: Consolas, monospace; color: var(--dim); }
+
+/* ---- Conflict ----
+   Two columns of cards over the loss list, which takes the full width because
+   it is a ten-column table. */
+.conf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.conf .colc { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.conf .card, .lossview.card { padding: 10px 12px; }
+.lossview.card { margin-bottom: 14px; }
+@media (max-width: 1180px) { .conf { grid-template-columns: 1fr; } }
+.engage { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.engage .ehead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+.engage .ehead .r { margin-left: auto; font-size: 11px; }
+.engage .sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: start; }
+.engage .side { min-width: 0; }
+.engage .vs { align-self: center; color: var(--dim); font-size: 11px; text-transform: uppercase; }
+#hotsys .irow.aged { opacity: .6; }
+/* Battles: the list's side cells, and the report's two columns. A lost ship's
+   row is tinted the way a killboard tints it. */
+.battleview .bside .nm { display: block; }
+.battleview .bside .sub, .battleview .when .sub { display: block; color: var(--dim); font-size: 10px; }
+.brsides { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 8px; }
+.brside { min-width: 0; }
+.brtot { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 4px 0 8px; font-size: 12px; }
+.brtot dt { color: var(--dim); }
+.brtot dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.brgroups { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; font-size: 12px; }
+.brgroup { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.brgroup.moved { border-color: var(--accent); }
+.brpilots tr.lost td { background: rgba(212, 97, 78, 0.14); }
+.allyacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+
+/* ---- Server ----
+   A tile's trend: this page's own samples, drawn under its note. */
+.spark { display: block; margin-top: 4px; color: var(--dim); }
+
+/* ---- The system inspector's traffic ----
+   Local space's flight cards, one column wide in the inspector. */
+.icards { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.icards .card { margin: 0; }
+.insp .fold { margin: 8px 0; }
+
+/* ---- The Sandbox slide-over ----
+   Fixed to the right edge above the inspector, in the warning colour, because
+   everything on it changes the running world. */
+aside.slideover[hidden] { display: none !important; }
+.slideover {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100vw); z-index: 40;
+  overflow-y: auto; background: var(--bg); border-left: 2px solid var(--bad);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, .45); padding: 12px 16px;
+}
+.slideover .sohead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.slideover .sohead h2 { margin: 0; font-size: 15px; color: var(--bad); }
+.slideover .sohead .count { color: var(--dim); font-size: 11.5px; }
+.slideover .sohead .frz { margin-left: auto; }
+.slideover .toolgrid { margin-top: 10px; }
+
+/* The LU features drawer (playerFeatures.js, shared with the player Sandbox). It had no rules on this
+   page: bare browser buttons, a white number box, no gaps between rows (owner 22 Nov). Same layout as
+   player.css: an on/off button on the right, a row of size buttons under its label (.stacked). */
+#sandfeatwrap { margin-top: 16px; }
+#sandfeatwrap > summary { cursor: pointer; padding: 10px 14px; background: var(--panel-2); }
+#sandfeatwrap[open] > summary { border-bottom: 1px solid var(--line); }
+#sandfeatures { padding: 4px 14px 10px; }
+#sandfeatures h4 { margin: 12px 0 2px; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .07em; }
+#sandfeatures .bad { color: var(--bad); }
+#sandfeatures .notes { color: var(--dim); font-size: 11.5px; margin: 0; }
+#sandfeatures > p.notes { margin: 8px 0; }
+#sandfeatures .feature { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: start;
+  padding: 9px 0; border-bottom: 1px solid var(--line); }
+#sandfeatures .feature:last-child { border-bottom: 0; }
+#sandfeatures .feature > .fhead, #sandfeatures .feature > .notes { grid-column: 1; }
+#sandfeatures .feature > .fctl { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 5px;
+  align-items: center; justify-content: flex-end; }
+#sandfeatures .feature.stacked { grid-template-columns: minmax(0, 1fr); }
+#sandfeatures .feature.stacked > .fctl { grid-column: 1; grid-row: 2; justify-content: flex-start; }
+#sandfeatures .feature.stacked > .notes { grid-row: 3; }
+#sandfeatures .feature.locked { opacity: .65; }
+#sandfeatures .value { font-weight: 600; }
+#sandfeatures .applies { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 10.5px; line-height: 1.5;
+  color: var(--dim); border: 1px solid var(--line); border-radius: 3px; }
+#sandfeatures .applies.restart, #sandfeatures .applies.newWorld { color: var(--warn); border-color: var(--warn); }
+#sandfeatures .fctl button { font: inherit; font-size: 11.5px; cursor: pointer; padding: 3px 10px; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; }
+#sandfeatures .fctl button:hover:not(:disabled) { border-color: var(--accent); }
+#sandfeatures .fctl button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#sandfeatures .fctl button:disabled { cursor: not-allowed; color: var(--dim); border-color: var(--line); }
+#sandfeatures .fctl input { width: 80px; font: inherit; font-size: 11.5px; padding: 3px 6px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+#sandfeatures .fctl input:focus-visible { outline: 1px solid var(--accent); }
+#sandfeatures .lastresize { margin-top: 4px; }
+#sandfeatures .pilotchoices { margin: 4px 0 0; padding-left: 18px; }
+#sandfeatures .pilotchoices li.current { color: var(--text); }
+
+/* ---- The live layer ----
+   The activity feed along the bottom, the watchlist under the context bar, the
+   Atlas's time bar and the Ctrl K palette. The feed is fixed to the viewport
+   and stops at the inspector's edge; the body makes room for it so the last row
+   of a workspace is never under it. */
+:root { --feed-h: 30px; }
+body.feed-open { --feed-h: 150px; }
+body { padding-bottom: calc(20px + var(--feed-h)); }
+body.mapping, body.economy { padding-bottom: var(--feed-h); }
+.feed {
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--feed-h); z-index: 19;
+  display: flex; flex-direction: column; background: var(--bg); border-top: 1px solid var(--line);
+}
+body.inspecting .feed { right: 380px; }
+body.inspecting.insp-wide .feed { right: 640px; }
+.feed .fh {
+  display: flex; align-items: center; gap: 8px; padding: 3px 12px; flex: 0 0 auto; min-width: 0;
+  font-size: 11.5px; color: var(--dim); border-bottom: 1px solid var(--line);
+}
+.feed .fh b { color: var(--text); font-weight: 600; }
+.feed .fchips { display: flex; gap: 4px; }
+.feed .fchips button {
+  font: inherit; font-size: 11px; padding: 0 7px; border-radius: 9px; cursor: pointer;
+  background: none; border: 1px solid var(--line); color: var(--dim);
+}
+.feed .fchips button.on { color: var(--text); border-color: #3a4757; background: var(--panel-2); }
+.feed .fstat { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.feed .fl { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 0; }
+.feed.closed .fl { display: none; }
+.fev { display: flex; gap: 10px; align-items: baseline; padding: 1px 12px; font-size: 12px; }
+.fev:hover { background: #10151b; }
+.fev .tm { font-family: Consolas, monospace; font-size: 11px; color: var(--dim); flex: 0 0 58px; }
+.fev .kd { flex: 0 0 48px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.fev .kd.loss { color: var(--bad); } .fev .kd.hunt { color: #d9772b; } .fev .kd.crew { color: var(--accent); }
+.fev .kd.engagement { color: #e08a78; } .fev .kd.war { color: #c77dd6; }
+.fev .tx { min-width: 0; }
+
+.watchbar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: -18px -20px 18px; padding: 5px 20px; font-size: 12px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.watchbar[hidden] { display: none; }
+.watchbar .k { color: var(--dim); font-size: 11px; }
+.wchip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 1px 4px 1px 7px; border-radius: 10px;
+  background: var(--panel-2); border: 1px solid var(--line); white-space: nowrap;
+}
+.wchip.alert { border-color: #6a3027; background: #2a1613; }
+.wchip .ws { color: var(--dim); }
+.wchip .x { font: inherit; background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0 3px; }
+.wchip .x:hover { color: var(--text); }
+.wchip .dot { display: inline-block; flex: 0 0 7px; }
+.wchip .dot.good { background: var(--good); } .wchip .dot.warn { background: var(--warn); }
+.wchip .dot.bad { background: var(--bad); }
+
+.insp-head .pin {
+  font: inherit; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--dim); white-space: nowrap;
+}
+.insp-head .pin.on { color: var(--accent); border-color: var(--accent); }
+.insp-head .pin[disabled] { opacity: .45; cursor: not-allowed; }
+
+.timebar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 0 0 auto;
+  padding: 6px 12px; font-size: 12px; background: var(--panel);
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 6px 6px;
+}
+.timebar[hidden] { display: none; }
+.timebar .scrub {
+  flex: 1 1 200px; height: 22px; position: relative; min-width: 160px;
+  cursor: ew-resize; touch-action: none; user-select: none;
+}
+.timebar .play { min-width: 72px; }
+.timebar .ev { cursor: pointer; }
+.timebar .ev::after { content: ""; position: absolute; left: -3px; right: -3px; top: -4px; bottom: -4px; }
+.timebar .ev.on { box-shadow: 0 0 0 2px var(--text); }
+.timebar .tcard {
+  position: absolute; bottom: 26px; transform: translateX(-50%); z-index: 5; pointer-events: none;
+  min-width: 160px; max-width: 280px; padding: 5px 8px; white-space: normal; font-size: 11.5px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+}
+.timebar .tcard .who { color: var(--dim); margin-top: 2px; }
+.timebar .track { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--line); }
+.timebar .ev { position: absolute; top: 4px; width: 2px; height: 14px; border-radius: 1px; background: var(--dim); }
+.timebar .ev.k-loss { background: var(--bad); } .timebar .ev.k-hunt { background: #d9772b; }
+.timebar .ev.k-engagement { background: #e08a78; } .timebar .ev.k-crew { background: var(--accent); }
+.timebar .ev.k-war { background: #c77dd6; }
+.timebar .head {
+  position: absolute; top: 1px; width: 8px; height: 20px; margin-left: -4px; border-radius: 3px;
+  background: var(--accent); box-shadow: 0 0 0 3px rgba(240, 168, 72, .18);
+}
+.timebar .tnote { flex: 1 0 100%; font-size: 11px; color: var(--dim); }
+
+.kbd {
+  font-family: Consolas, monospace; font-size: 10px; padding: 0 4px; margin-left: 4px;
+  border: 1px solid var(--line); border-radius: 3px; color: var(--dim);
+}
+.scrim { position: fixed; inset: 0; background: rgba(4, 6, 8, .55); z-index: 40; }
+.scrim[hidden] { display: none; }
+.palette {
+  position: absolute; left: 50%; top: 70px; transform: translateX(-50%); width: min(620px, 92vw);
+  background: var(--panel); border: 1px solid #3a4757; border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6); overflow: hidden;
+}
+.palette .q { display: flex; gap: 8px; align-items: center; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+.palette .q input {
+  flex: 1; font: inherit; font-size: 14px; background: none; border: 0; color: var(--text); outline: none;
+}
+#palres { max-height: 60vh; overflow-y: auto; }
+.palette .g { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.palette .gh { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); padding: 2px 14px; }
+.palette .it { display: flex; align-items: baseline; gap: 8px; padding: 4px 14px; font-size: 12.5px; cursor: pointer; }
+.palette .it:hover, .palette .it.hl { background: var(--panel-2); }
+.palette .it .r { margin-left: auto; font-size: 11px; color: var(--dim); }
+.palette .note, .palette .empty { padding: 8px 14px; }
+.palette .foot { display: flex; gap: 14px; padding: 6px 14px; font-size: 11px; color: var(--dim); }
+.palette .foot .r { margin-left: auto; }
+
+.badge.warnb { color: var(--warn); } .badge.goodb { color: var(--good); }
+#popdoctrines tr[data-doctrine] { cursor: pointer; }
+
+/* ===========================================================================
+   Economy workspace only. Every rule below is scoped to #ws-economy so the
+   rest of the Monitor is untouched; keep it that way.
+   =========================================================================== */
+/* The summary: what needs attention first, the diagnostics one click away. */
+#ws-economy .indfoot { display: block; margin: 0 0 12px; padding: 0; font-size: 12px; }
+#ws-economy .econattn { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 8px; }
+#ws-economy .econattn .lbl {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-right: 2px;
+}
+#ws-economy .econchip {
+  display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 11.5px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 2px 10px;
+}
+#ws-economy button.econchip { cursor: pointer; }
+#ws-economy button.econchip:hover { background: var(--panel-2); border-color: var(--dim); }
+#ws-economy .econchip i, #ws-economy .econdot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex: none;
+}
+#ws-economy .econchip.bad i, #ws-economy .econdot.bad { background: var(--bad); }
+#ws-economy .econchip.ok i, #ws-economy .econdot.ok { background: var(--good); }
+#ws-economy .econtech > summary {
+  cursor: pointer; color: var(--dim); font-size: 11px; width: fit-content; list-style: none;
+}
+#ws-economy .econtech > summary::-webkit-details-marker { display: none; }
+#ws-economy .econtech > summary::after { content: " \25BE"; }
+#ws-economy .econtech[open] > summary::after { content: " \25B4"; }
+#ws-economy .econtechbody {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 6px; padding: 8px 10px;
+  color: var(--dim); font-size: 11px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+}
+/* The faction list: the whole name, a health dot, three figures in words. */
+#ws-economy .crow .c1 { align-items: center; }
+#ws-economy .crow .nm { white-space: normal; overflow: visible; text-overflow: clip; }
+#ws-economy .crow .c2 { flex-wrap: wrap; gap: 2px 10px; font-size: 11px; }
+#ws-economy .crow .c2 b { color: var(--text); font-weight: 500; }
+#ws-economy .crow .c2 .okv b, #ws-economy .crow .c2 .warnv b, #ws-economy .crow .c2 .badv b { color: inherit; }
+#ws-economy .crow .c3 {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px;
+  color: var(--dim); font-size: 10.5px; font-variant-numeric: tabular-nums;
+}
+/* The faction head: a name, five tiles, plain-word warnings. */
+#ws-economy .indhead { display: block; padding-bottom: 10px; }
+#ws-economy .indhead h2 { margin-bottom: 8px; }
+#ws-economy .indhead .econhead { margin-bottom: 8px; }
+#ws-economy .indhead .econattn { margin-bottom: 6px; }
+#ws-economy .indhead .econtechbody .sub { font-size: 11px; }
+/* The tabs follow the supply chain; comparing factions stands apart. */
+#ws-economy .subnav { flex-wrap: wrap; }
+#ws-economy .subnav .econcompare { margin-left: auto; }
+/* Stock: one bar per mineral, two target marks, a status tag. */
+#ws-economy .econlegend {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 7px 10px; color: var(--dim); font-size: 11px;
+  border-bottom: 1px solid var(--line);
+}
+#ws-economy .econlegend i { display: inline-block; height: 9px; width: 9px; margin-right: 5px; vertical-align: -1px; }
+#ws-economy .econlegend i.f { background: var(--accent); border-radius: 2px; }
+#ws-economy .econlegend i.w, #ws-economy .econbar i.w { background: var(--text); }
+#ws-economy .econlegend i.s, #ws-economy .econbar i.s { background: var(--good); }
+#ws-economy .econlegend i.w, #ws-economy .econlegend i.s { width: 2px; }
+#ws-economy .econbarcell { min-width: 220px; }
+#ws-economy .econbar { position: relative; height: 9px; margin: 3px 0 4px; }
+#ws-economy .econbar progress {
+  appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 9px; border: 0;
+  border-radius: 4px; background: var(--panel-2); overflow: hidden;
+}
+#ws-economy .econbar progress::-webkit-progress-bar { background: var(--panel-2); }
+#ws-economy .econbar progress::-webkit-progress-value { background: var(--accent); }
+#ws-economy .econbar progress::-moz-progress-bar { background: var(--accent); }
+#ws-economy .econbar i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; }
+#ws-economy .econbarsub { color: var(--dim); font-size: 10.5px; }
+#ws-economy .econtag {
+  display: inline-block; font-size: 10.5px; border: 1px solid var(--line); border-radius: 3px; padding: 0 6px;
+  white-space: nowrap;
+}
+#ws-economy .econtag.bad { color: var(--bad); border-color: var(--bad); }
+#ws-economy .econtag.warn { color: var(--warn); border-color: var(--warn); }
+#ws-economy .econtag.ok { color: var(--good); border-color: var(--good); }
+#ws-economy .econtag.info { color: var(--dim); }
+#ws-economy .econstock td { vertical-align: middle; }
+#ws-economy tr.econmore td { padding-top: 0; }
+#ws-economy tr.econmore summary { cursor: pointer; color: var(--dim); font-size: 11px; width: fit-content; }
+#ws-economy .econkv {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 3px 18px;
+  margin: 8px 0; font-size: 11.5px;
+}
+#ws-economy .econkv div { display: flex; justify-content: space-between; gap: 10px; }
+#ws-economy .econkv span { color: var(--dim); }
+#ws-economy .econkv b { font-weight: 500; font-variant-numeric: tabular-nums; }
+/* Waiting pilots: a table, with each pilot's missing items one click below. */
+#ws-economy .econwait td { vertical-align: middle; }
+#ws-economy .econwait .econtag { margin-right: 4px; }
+/* Mining deliveries: one fact per column; secondary facts on their own line. */
+#ws-economy .econsub { color: var(--dim); font-size: 10.5px; margin-top: 1px; }
+#ws-economy .econdeliv td { vertical-align: top; }
+#ws-economy .econdeliv .econdest { min-width: 160px; }
+/* Deliveries: requests grouped under the place they are going. */
+#ws-economy tr.econgroup td {
+  background: var(--panel-2); font-weight: 600; padding-top: 7px; padding-bottom: 7px;
+}
+#ws-economy tr.econgroup .n { font-weight: 400; color: var(--dim); font-size: 11px; margin-left: 10px; }
+
+/* Factory history: all of one faction's daily totals, independent of job filters. */
+#ws-economy .industrydaily { border: 1px solid var(--line); padding: 8px 12px; margin-bottom: 12px; }
+#ws-economy .industrydaily .rhead { padding-top: 0; }
+#ws-economy .industrydaily .dailynote { color: var(--dim); font-size: 11px; margin: 4px 0 8px; }
+#ws-economy .industrydaily .dailyscroll { max-height: 260px; overflow: auto; }
+#ws-economy .industrydaily th { position: sticky; top: 0; background: var(--panel); }
+#ws-economy .industrydaily .sub { display: inline; margin-left: 8px; color: var(--dim); font-size: 10px; }
+/* Market view: station picks are text links; the picked one and empty shelves are marked. */
+#ws-economy button.mktpick {
+  background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; font: inherit;
+}
+#ws-economy button.mktpick:hover { text-decoration: underline; }
+#ws-economy .rtable tr.mktsel td { background: var(--panel-2); }
+#ws-economy .rtable tr.mktempty td { color: var(--dim); }
+/* Conflict > Help calls: each caller keeps its responding wings together. */
+.help-call { margin: 1rem 0; border-top: 1px solid var(--line, #354451); padding-top: .5rem; }
+.help-wings th, .help-wings td { white-space: nowrap; }
+
+/* #531: the Market tab's item browser (app/playerMarketBrowser.js). */
+.mbrowser { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 16px; align-items: start; }
+.mbtree, .mbleft ul { list-style: none; margin: 4px 0; padding-left: 12px; max-height: 60vh; overflow: auto; }
+.mbleft > .mbtree { padding-left: 0; }
+.mbtree a, .mbleft a { color: var(--text); text-decoration: none; }
+.mbtype a { color: var(--accent); }
+/* #531 M4: price history. */
+.pcwrap { position: relative; max-width: 680px; }
+.pchart { width: 100%; height: auto; display: block; }
+.pcgrid { stroke: var(--line); stroke-width: 1; }
+.pcaxis { fill: var(--dim); font-size: 10px; }
+.pcline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pcband { fill: var(--accent); opacity: .1; stroke: none; }
+.pcdot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.pcbar { fill: var(--accent); opacity: .7; }
+.pccross { stroke: var(--dim); stroke-width: 1; }
+.pctip { position: absolute; top: 8px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px;
+  padding: 4px 8px; font-size: 12px; pointer-events: none; min-width: 160px; }
+.pctip b { color: var(--text); }
+/* #531 polish: item header card, book depth bars, recently viewed. */
+.mbcard { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 10px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); }
+.mbcell { display: flex; flex-direction: column; min-width: 96px; }
+.mbcell b { color: var(--text); font-variant-numeric: tabular-nums; }
+.mbbook tr.mbrow td:first-child { background: linear-gradient(90deg, rgba(240, 168, 72, .16) var(--depth), transparent var(--depth)); }
+.mbbook th a { color: var(--text); text-decoration: none; }
+.mbrecent { list-style: none; margin: 2px 0 8px; padding-left: 0; }
+.mbbadge { font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+.mbpulse { display: flex; flex-wrap: wrap; gap: 16px; }
+.mbpulse caption { text-align: left; color: var(--dim); }

@@ -1,0 +1,165 @@
+/* ---- The player Monitor's shared style sheet (#558 #561, Monitor UI bundle) ----
+   One palette and one set of building blocks for every player view: header and tabs, the status
+   line under them, panels that scroll inside themselves, tables, chips, buttons, badges and the
+   security mark. View-only rules live in player.css and playerKillmail.css, and use these tokens.
+
+   Palette (dark only, owner 18 Nov): every text colour is at least 4.5 : 1 on its panel, most over
+   7 : 1. Sell is sky blue and buy is orange (Okabe-Ito), which stay apart for red-, green- and
+   blue-blind eyes; colour is never the only signal (sell and buy are also written, marks differ,
+   security also shows H, L or N). The numbers are in the mock-up's 05-palette.html.
+
+   Text scales with the window: 1rem is about 15 px at 1366 wide, 17 px at 1920 and 20 px at 2560. */
+:root {
+  --fs: clamp(14px, .4vw + 9.5px, 20px);
+  --bg: #0b1017; --surface: #121a24; --surface2: #1a2532; --surface3: #223144;
+  --line: #2c3a4b; --line-strong: #5d7390;
+  --text: #f1f5f9; --muted: #b4c2d1; --faint: #8d9db0;
+  --sell: #56b4e9; --buy: #f2a900; --accent: #f0e442; --on-accent: #0b1017;
+  --good: #3fd0a5; --warn: #f0e442; --bad: #ff8a5c;
+  --sel-bg: #1d3046; --hover-bg: #1a2736;
+  --shadow: 0 .6rem 2rem rgba(0, 0, 0, .55);
+  /* Older names the killmail ring and the item browser still use. */
+  --panel: var(--surface); --panel-2: var(--surface2); --dim: var(--muted);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: var(--fs); }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 1rem/1.4 "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif; }
+button, input, select { font: inherit; color: var(--text); }
+[hidden], section[hidden] { display: none !important; }
+:focus-visible { outline: .18rem solid var(--accent); outline-offset: .1rem; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+h3 { font-size: 1.05rem; }
+h4 { font-size: .95rem; margin: .8rem 0 .35rem; color: var(--muted); }
+
+/* Links: the player page had no rule, so lists showed the browser's own blue (1.9 : 1). */
+a { color: var(--text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a.go, .linkish { color: var(--sell); }
+
+/* Words with a meaning. */
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.muted, .notes, .note { color: var(--muted); }
+.faint { color: var(--faint); }
+.sell { color: var(--sell); } .buy { color: var(--buy); }
+.good, .ok { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.notes { margin: .35rem 0; }
+.notes .bad, .bad { color: var(--bad); }
+
+/* Security: the number, its colour, and H / L / N so colour is not the only sign. */
+.sec-hi { color: var(--good); } .sec-lo { color: var(--warn); } .sec-null { color: var(--bad); }
+.sec-hi::after { content: " H"; font-size: .65em; opacity: .8; }
+.sec-lo::after { content: " L"; font-size: .65em; opacity: .8; }
+.sec-null::after { content: " N"; font-size: .65em; opacity: .8; }
+
+/* ---- controls ---- */
+button, select, input {
+  background: var(--surface2); border: 1px solid var(--line-strong); border-radius: .35rem;
+  padding: .22rem .7rem;
+}
+input, select { background: var(--surface); }
+input::placeholder { color: var(--faint); }
+button { cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { background: var(--surface3); }
+button:disabled, input:disabled, select:disabled { opacity: .5; cursor: default; }
+button[aria-pressed="true"], button.on { background: var(--sel-bg); border-color: var(--accent); }
+a.btn { display: inline-block; background: var(--surface2); border: 1px solid var(--line-strong); border-radius: .35rem;
+  padding: .22rem .7rem; color: var(--text); text-decoration: none; }
+a.btn:hover { background: var(--surface3); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+.btn.ghost { background: none; }
+.btn.small { padding: .05rem .5rem; font-size: .85rem; }
+.iconbtn { background: none; border: 1px solid transparent; border-radius: .3rem; width: 2rem; height: 2rem;
+  padding: 0; color: var(--muted); font-size: 1.05rem; line-height: 1; display: inline-flex;
+  align-items: center; justify-content: center; }
+.iconbtn:hover { background: var(--surface3); color: var(--text); border-color: var(--line-strong); }
+label { color: var(--muted); }
+.check { display: inline-flex; gap: .45rem; align-items: center; cursor: pointer; font-size: .92rem; color: var(--muted); }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); padding: 0; }
+.search { position: relative; flex: 1 1 18rem; max-width: 34rem; display: block; }
+.search input { width: 100%; padding-left: 2rem; }
+.search::before { content: ""; position: absolute; left: .7rem; top: 50%; width: .6rem; height: .6rem;
+  border: .14rem solid var(--muted); border-radius: 50%; transform: translateY(-62%); pointer-events: none; }
+.search::after { content: ""; position: absolute; left: 1.28rem; top: 58%; width: .32rem; height: .14rem;
+  background: var(--muted); transform: rotate(45deg); pointer-events: none; }
+.filters, .tools { display: flex; gap: .6rem; flex-wrap: wrap; align-items: end; }
+.tools { align-items: center; }
+.filters label, .field { display: flex; flex-direction: column; gap: .15rem; font-size: .8rem; color: var(--muted); }
+.chips { display: flex; gap: .35rem; flex-wrap: wrap; }
+.chip { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 2rem; padding: .1rem .75rem;
+  font-size: .92rem; display: inline-flex; gap: .4rem; align-items: baseline; }
+.chip .n { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--accent); font-weight: 600; }
+.chip[aria-pressed="true"]::before { content: "\2713"; color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: .4rem; overflow: hidden; }
+.seg button { background: var(--surface); border: 0; border-left: 1px solid var(--line-strong); border-radius: 0; padding: .28rem .85rem; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.badge, .mbbadge, .kmkind { font-size: .74rem; border: 1px solid var(--line-strong); border-radius: .25rem;
+  padding: 0 .35rem; color: var(--muted); white-space: nowrap; }
+.badge.on { border-color: var(--sell); color: var(--sell); }
+.badge.off { border-color: var(--buy); color: var(--buy); }
+.badge.final { border-color: var(--bad); color: var(--bad); }
+.pill { display: inline-flex; gap: .4rem; align-items: center; font-size: .85rem; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 2rem; padding: .1rem .7rem; white-space: nowrap; }
+.pill .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--good); flex: none; }
+.pill .dot.off { background: var(--bad); border-radius: 0; transform: rotate(45deg); }
+.pill .dot.wait { background: var(--faint); }
+
+/* ---- Layout A: header with top tabs, status line, then the view filling the rest ---- */
+body { height: 100vh; overflow: hidden; }
+.app { height: 100vh; display: grid; grid-template-rows: auto auto 1fr; min-height: 0; }
+.top { display: flex; align-items: center; gap: 1rem; padding: 0 1rem; background: var(--surface);
+  border-bottom: 1px solid var(--line); min-height: 3.1rem; }
+.brand { font-weight: 700; letter-spacing: .02em; font-size: 1.1rem; white-space: nowrap; margin: 0; }
+.tabs { display: flex; gap: .15rem; align-self: stretch; }
+.tabs button { background: none; border: 0; border-radius: 0; border-bottom: .22rem solid transparent; padding: 0 1rem;
+  font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: .45rem; }
+.tabs button:hover:not(:disabled) { color: var(--text); background: var(--hover-bg); }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); background: var(--surface2); }
+.spacer { flex: 1; }
+.ctx { display: flex; align-items: center; gap: .9rem; padding: .3rem 1rem; background: var(--bg);
+  border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--muted); min-height: 2.3rem; flex-wrap: wrap; }
+.ctx b { color: var(--text); font-weight: 600; }
+#ctxinfo { display: inline-flex; gap: .6rem; flex-wrap: wrap; }
+.ctx .sep::before { content: "\00b7"; margin-right: .6rem; color: var(--faint); }
+.main { min-height: 0; min-width: 0; position: relative; display: flex; flex-direction: column; }
+.view { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: .8rem 1rem 1rem; gap: .7rem; }
+.view.scrolly { overflow: auto; display: block; }
+.view.scrolly > * + * { margin-top: .7rem; }
+@media (min-width: 2300px) { .view { padding: 1rem 1.6rem 1.3rem; } }
+@media (max-width: 760px) { body { overflow: auto; height: auto; } .app { height: auto; } .top { flex-wrap: wrap; } }
+
+/* ---- panels and tables ---- */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; min-height: 0; min-width: 0; }
+.scroll { overflow: auto; min-height: 0; }
+.empty { padding: 2rem; text-align: center; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: .38rem .7rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { background: var(--surface2); color: var(--muted); font-weight: 600; font-size: .86rem;
+  border-bottom: 1px solid var(--line-strong); }
+.scroll th { position: sticky; top: 0; z-index: 1; }
+th.num, td.num, th.r, td.r { text-align: right; }
+th a, th button { color: inherit; background: none; border: 0; padding: 0; font: inherit; }
+th a:hover, th button:hover { color: var(--text); }
+th [aria-sort], th[aria-sort] { color: var(--text); }
+caption { text-align: left; color: var(--muted); padding: .2rem 0; font-size: .86rem; }
+tbody tr.pick { cursor: pointer; }
+tbody tr.pick:hover td { background: var(--hover-bg); }
+tbody tr.sel td { background: var(--sel-bg); }
+tbody tr.sel td:first-child { box-shadow: inset .25rem 0 0 var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; }
+.stat { background: var(--surface2); border: 1px solid var(--line); border-radius: .4rem; padding: .35rem .6rem; }
+.stat span { display: block; font-size: .78rem; color: var(--muted); }
+.stat b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.callout { border: 1px solid var(--line-strong); border-left: .3rem solid var(--buy); background: var(--surface2);
+  border-radius: .35rem; padding: .5rem .8rem; font-size: .92rem; }
+
+/* ---- the confirmation box ---- */
+.modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: flex; align-items: center;
+  justify-content: center; z-index: 50; }
+.modal .box { background: var(--surface); border: 1px solid var(--line-strong); border-radius: .6rem;
+  padding: 1.2rem 1.4rem; max-width: 30rem; box-shadow: var(--shadow); }
+.modal h3 { margin: 0 0 .5rem; }
+.modal .row { display: flex; gap: .6rem; justify-content: flex-end; margin-top: 1rem; }
