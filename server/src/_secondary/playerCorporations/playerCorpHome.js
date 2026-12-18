@@ -1083,6 +1083,7 @@ function createCorpHome(deps = {}) {
     issuedHullRoute,
     settleIssuedHullLoss,
     dropToHangar,
+    readDropState,
     flushReceipts,
     listHangarHulls,
     locationOf,

@@ -211,3 +211,32 @@ test("S1 a fork, another branch, a copied folder or a bad source is not a launch
     assert.equal(receipts.hasLauncherReceipt(root), false, `${name} is not an update target`);
   }
 });
+
+// Public launcher (owner order 18 Dec 2026): the public repo's main branch is an official source too,
+// but only as an exact (repository, branch) pair.
+test("S2 the public pair (living-universe, main) and the private pair (living-universe-dac, dev) are accepted", (t) => {
+  const receipts = require(path.join(repoRoot, "tools", "lu-update", "launcherReceipt.js"));
+  const pub = launcherInstall(t, { repository: "Daghie/living-universe", branch: "main" });
+  assert.notEqual(receipts.readReceipt(pub), null, "public pair accepted");
+  assert.equal(receipts.hasLauncherReceipt(pub), true);
+  assert.notEqual(receipts.readReceipt(launcherInstall(t)), null, "private pair still accepted");
+});
+
+test("S2 forks, other repos, wrong branches and mixed pairs are refused", (t) => {
+  const receipts = require(path.join(repoRoot, "tools", "lu-update", "launcherReceipt.js"));
+  const bad = {
+    pubFork: { repository: "someone/living-universe", branch: "main" },
+    pubWrongBranch: { repository: "Daghie/living-universe", branch: "dev" },
+    pubOtherBranch: { repository: "Daghie/living-universe", branch: "feature" },
+    privWrongBranch: { repository: "Daghie/living-universe-dac", branch: "main" },
+    otherRepo: { repository: "Daghie/other", branch: "main" },
+    caseVariant: { repository: "daghie/living-universe", branch: "main" },
+    suffix: { repository: "Daghie/living-universe-x", branch: "main" },
+    emptyPair: { repository: "", branch: "" },
+  };
+  for (const [name, extra] of Object.entries(bad)) {
+    const root = launcherInstall(t, extra);
+    assert.equal(receipts.readReceipt(root), null, `${name} is refused`);
+    assert.equal(receipts.hasLauncherReceipt(root), false, `${name} is not an update target`);
+  }
+});

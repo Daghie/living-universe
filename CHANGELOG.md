@@ -1745,6 +1745,7 @@ heading that fits it. `git log` holds the rest.
 - `xeve-patch` installs onto a clean EveJS 0.12.3.1 baseline and refuses anything else. Against a
   0.12.6 tree use `status` and `modules` only.
 - Corp mining shows at most 50 of your corporation's everyday miners on grid at once across the server, and a corp op brings its ships onto grid in batches of 25. Ships that haul, travel or rally are not limited. The limits stay until a fair 500-member speed test passes after 1.0.
+- Corp mining ops can lose the ore in their ships' holds when their ore field expires. This is fixed in 1.0.1.
 
 ---
 
