@@ -123,6 +123,14 @@ const WARP_MS = 30 * 1000;
 // Virtual mining at staging runs in chunks while nobody is on grid.
 const CHUNK_MS = 10 * 60 * 1000;
 const RETRY_MS = 60 * 1000;
+// Ops 15-16 one-time release (owner order 18 Dec 2026): the ONLY ops releaseStuckOps may touch, and its log cadence.
+const RELEASE_ALLOWLIST = Object.freeze(["98000001-15", "98000001-16"]);
+// Owner order 18 Dec 2026 (option B): op 16's hulls were removed by the engine without a custody write-off, so the release credits the
+// CUSTODY figure (everything mined) for this ONE op. Every other op (op 15 included) never gets it.
+const RELEASE_CUSTODY_CREDIT_ALLOWLIST = Object.freeze(["98000001-16"]);
+const RELEASE_WAIT_LOG_MS = 60 * 1000;
+const RELEASE_WATCH_MS = 60 * 60 * 1000;
+const WAIT_LOG_REPEAT_MS = 60 * 60 * 1000;
 // Item 26c: how long an issued-hull home repair may be refused (custody/money) before it is skipped and the member booked home.
 const HOME_REPAIR_GIVE_UP_MS = 30 * 60 * 1000;
 const HOME_REPAIR_GIVE_UP_REASONS = new Set(["PLAYER_CORP_HOME_REPAIR_CUSTODY_PENDING"]);
@@ -3517,6 +3525,7 @@ function createOps(deps = {}) {
     const saved = saveRow({ ...found.row, ops: rest });
     if (!saved.success) return saved;
     queue.remove(op.opID);
+    waitLog.delete(op.opID);
     acceptedCareerDirty.delete(op.opID);
     careerAdmissionRetries.delete(op.opID);
     careerWriteWakes.delete(op.opID);
@@ -3889,7 +3898,47 @@ function createOps(deps = {}) {
   // Moves an op along: a scheduled op is called, arrivals stage, a rally
   // whose members are all there runs, miners mine their chunks, returning
   // members land home, and an op with everyone home closes.
+  // G2 (ops 15-16): an op that waits says why. noteWait logs once per reason change and once per hour (once per
+  // minute while a release watch runs on the op), so a stuck op is never silent. advanceOp wraps the step: any
+  // pending answer that named no reason still gets one line.
+  const waitLog = new Map();
+  const releaseWatch = new Map();
+  const releaseRun = { ids: [], results: new Map(), settled: false, onSettled: null };
+  let waitNamed = false;
+  function noteWait(opID, reason, nowMs) {
+    waitNamed = true;
+    const watched = releaseWatch.has(opID);
+    const last = waitLog.get(opID);
+    const gap = watched ? RELEASE_WAIT_LOG_MS : WAIT_LOG_REPEAT_MS;
+    if (last && last.reason === reason && nowMs - last.atMs < gap) return;
+    waitLog.set(opID, { reason, atMs: nowMs });
+    if (!log) return;
+    if (watched) log.info(`[PlayerCorpOps] release ${opID}: waits on ${reason}`);
+    else log.info(`[PlayerCorpOps] ${opID} waits: ${reason}`);
+  }
+
   function advanceOp(corporationID, opID, nowMs) {
+    waitNamed = false;
+    const frozen = releaseWatch.get(opID);
+    if (frozen && frozen.closePending) {
+      if (!frozen.blocked) runReleaseClose(corporationID, opID, nowMs, frozen);
+      if (frozen.closePending) {
+        noteWait(opID, `paid-mining close ${frozen.blocked ? "refused" : "in flight"} (${frozen.lastError || "pending"})`, nowMs);
+        queue.schedule(opID, nowMs + RETRY_MS, null);
+        armTimer();
+        return { success: true, data: { op: findOp(corporationID, opID).op, pending: true } };
+      }
+    }
+    const result = advanceOpStep(corporationID, opID, nowMs);
+    if (result && result.success === false && result.errorMsg && !waitNamed) noteWait(opID, `refused ${result.errorMsg}`, nowMs);
+    else if (result && result.data && (result.data.pending === true || result.data.held === true || result.data.paying === true) && !waitNamed) {
+      noteWait(opID, `${result.data.pending === true ? "pending" : result.data.held ? "payment held" : "payment in flight"}${result.data.reason ? " " + result.data.reason : " (no reason given)"}`, nowMs);
+    }
+    expireReleaseWatch(opID, nowMs);
+    return result;
+  }
+
+  function advanceOpStep(corporationID, opID, nowMs) {
     let { row, op: found } = findOp(corporationID, opID);
     if (COMBAT_TYPES.has(found?.type) && CALLED_STATUSES.has(found.status) && !found.pendingLiveCombat &&
         (found.returnAfterCondition || found.status === "returning" || !squads?.isLive?.(found))) {
@@ -3926,10 +3975,12 @@ function createOps(deps = {}) {
           const admission = acknowledgeCareerAdmission(found, nowMs);
           ({ op: found } = findOp(corporationID, opID));
           if (!admission.ready) {
+            noteWait(opID, `mining custody: ${restored.errorMsg}; career admission ${admission.reason}`, nowMs);
             return { success: true, data: { op: projectCareerAdmission(found), pending: true, reason: admission.reason } };
           }
         }
 
+        noteWait(opID, `mining custody: ${restored.errorMsg}`, nowMs);
         queue.schedule(opID, nowMs + RETRY_MS, null);
         armTimer();
         return { success: true, data: { op: found, pending: true } };
@@ -3939,6 +3990,7 @@ function createOps(deps = {}) {
     const casualty = found && pendingLiveLossOf(found);
     if (casualty) {
       if (Number(found.liveLossRetryAtMs) > nowMs) {
+        noteWait(opID, "live loss settlement retry", nowMs);
         schedule(found);
         return { success: true, data: { op: found, pending: true } };
       }
@@ -3949,6 +4001,7 @@ function createOps(deps = {}) {
     if (!found) return refusal("PLAYER_CORP_OP_NOT_FOUND");
     if (found.pendingLiveCombat) {
       if (Number(found.pendingLiveCombat.retryAtMs) > nowMs) {
+        noteWait(opID, "live combat credit retry", nowMs);
         schedule(found);
         return { success: true, data: { op: found, pending: true } };
       }
@@ -3981,6 +4034,7 @@ function createOps(deps = {}) {
     }
     if (found.returnAfterCombatCredit || found.returnAfterCondition) {
       if (Number(found.returnAfterCondition?.retryAtMs) > nowMs) {
+        noteWait(opID, "return condition retry", nowMs);
         schedule(found);
         return { success: true, data: { op: found, pending: true } };
       }
@@ -3990,7 +4044,10 @@ function createOps(deps = {}) {
         // the original paid missile when its observer returns.
         const admission = acknowledgeCareerAdmission(found, nowMs);
         ({ row, op: found } = findOp(corporationID, opID));
-        if (!admission.ready) return { success: true, data: { op: projectCareerAdmission(found), pending: true, reason: admission.reason } };
+        if (!admission.ready) {
+          noteWait(opID, `career admission ${admission.reason}`, nowMs);
+          return { success: true, data: { op: projectCareerAdmission(found), pending: true, reason: admission.reason } };
+        }
       }
       const returned = startReturn(row, found, nowMs, found.returnAfterCondition?.why || found.returnAfterCombatCredit, true);
       if (!returned.success) {
@@ -4007,6 +4064,7 @@ function createOps(deps = {}) {
         // still fly. Staging, the op start and every payout stay behind the admission.
         rallyReadyPilots(found, nowMs);
         ({ op: found } = findOp(corporationID, opID));
+        noteWait(opID, `career admission ${admission.reason}`, nowMs);
         return { success: true, data: { op: projectCareerAdmission(found), pending: true, reason: admission.reason } };
       }
     }
@@ -4209,6 +4267,13 @@ function createOps(deps = {}) {
       }
     }
     op = { ...op, attendees };
+    if (op.status === "returning") {
+      const waiting = Object.values(attendees).filter((entry) => entry.state === "returning");
+      if (waiting.length) {
+        noteWait(opID, `${waiting.length} returning member(s) not home yet (` + waiting.map((entry) =>
+          `${entry.characterID}: ${returningGateOf(op, entry, nowMs) || "due"}`).join(", ") + ")", nowMs);
+      }
+    }
     for (const text of stuckEvents) op = { ...op, events: event(op, text, nowMs) };
     if (op.status === "rallying") {
       const stillTravelling = Object.values(attendees).some((entry) => entry.state === "travelling" || entry.state === "docked");
@@ -5922,7 +5987,8 @@ function createOps(deps = {}) {
         const result = home.dropToHangar({
           corporationID: op.corporationID,
           items: ore,
-          division: ORE_HANGAR_DIVISION,
+          // ops 15-16 release: a pinned division (the corp's industry role) wins over the fixed one.
+          division: toPositiveInt(op.deposit && op.deposit.division, 0) || ORE_HANGAR_DIVISION,
           key: receiptKey,
           officeID: officeID || undefined,
           nearSystemID,
@@ -5939,8 +6005,10 @@ function createOps(deps = {}) {
           };
 
         } else if (result.ambiguous) {
-          deposit = { done: false, officeID: officeID || undefined, retryAtMs: nowMs + RETRY_MS, note: result.errorMsg };
+          deposit = { done: false, officeID: officeID || undefined, retryAtMs: nowMs + RETRY_MS, note: result.errorMsg,
+            ...(op.deposit && op.deposit.division ? { division: op.deposit.division } : {}) };
           op = { ...op, deposit };
+          noteWait(op.opID, `ore deposit retry (${result.errorMsg})`, nowMs);
           return saveOp(row, op);
         } else {
           // No office: the ore stays with the report, undelivered.
@@ -5967,7 +6035,10 @@ function createOps(deps = {}) {
         return { success: true, data: { op, pending: true } };
       }
       const paid = settlePayment(row, op, nowMs);
-      if (!paid.done) return paid.result;
+      if (!paid.done) {
+        noteWait(op.opID, `payment ${op.payment?.note || (paid.result?.data?.paying ? "in flight" : "not settled yet")}`, nowMs);
+        return paid.result;
+      }
       op = paid.op;
     }
     const report = buildReport({ ...op, deposit }, nowMs);
@@ -6000,9 +6071,11 @@ function createOps(deps = {}) {
       home.releaseReceipt(deposit.receiptKey, op.corporationID);
     }
     // the report is saved; whoever wants it (the CEO's mail) is told once.
+    let mailNote = onReport ? "failed" : "no hook";
     if (onReport) {
       try {
         onReport(cloneValue(report), cloneValue(op));
+        mailNote = "sent";
       } catch (error) {
         if (log) log.warn(`[PlayerCorpOps] ${op.opID} report hook failed: ${error.message}`);
       }
@@ -6018,6 +6091,7 @@ function createOps(deps = {}) {
     }
     armTimer();
     notifySquads("onClosed", { ...op, status: "closed" });
+    if (releaseWatch.has(op.opID)) releaseFinished(op, deposit, mailNote, nowMs);
     if (log) {
       const yieldText = report.combat
         ? `${report.combat.kills} kill(s), ${report.combat.bounty} ISK bounty, ${report.losses.length} lost`
@@ -6880,6 +6954,214 @@ function createOps(deps = {}) {
     return { success: true, durable: true, duplicate: Boolean(prior), data: { receiptID, fingerprint } };
   }
 
+  // ---- ops 15-16 one-time release ----
+  const sumOre = (list) => list.reduce((total, entry) => total + entry.quantity, 0);
+  const oreText = (list) => list.map((entry) => `${entry.typeID} x${entry.quantity}`).join(", ") || "none";
+
+  function releaseResult(opID, state, note) {
+    const watch = releaseWatch.get(opID);
+    releaseRun.results.set(opID, { state, note: note || "", expected: watch ? watch.expectedTotal : 0, deposited: watch ? watch.depositedTotal || 0 : 0 });
+    settleRelease();
+  }
+
+  // One summary once every requested id has a terminal answer; the request file is only retired when all went well.
+  function settleRelease() {
+    if (releaseRun.settled || !releaseRun.ids.length) return;
+    const results = releaseRun.ids.map((id) => ({ opID: id, ...(releaseRun.results.get(id) || { state: "open" }) }));
+    if (results.some((entry) => entry.state === "open")) return;
+    releaseRun.settled = true;
+    const expected = results.reduce((total, entry) => total + (entry.state === "finished" ? entry.expected : 0), 0);
+    const deposited = results.reduce((total, entry) => total + (entry.state === "finished" ? entry.deposited : 0), 0);
+    // Less ore deposited than expected = ore lost. More only means deliveries settled after the close; it is not a loss.
+    const mismatch = deposited < expected;
+    const text = results.map((entry) => `${entry.opID} ${entry.state === "finished" ? "FINISHED" : entry.state === "absent" ? "ABSENT (already finished)" : `HELD: ${entry.note || entry.state}`}`).join(", ");
+    if (log) {
+      log.info(`[PlayerCorpOps] release summary: ${text}; ore expected ${expected} = deposited ${deposited}`);
+      if (mismatch) log.warn(`[PlayerCorpOps] release summary: ORE MISMATCH expected ${expected}, deposited ${deposited}`);
+    }
+    const ok = !mismatch && results.every((entry) => entry.state === "finished" || entry.state === "absent");
+    if (typeof releaseRun.onSettled === "function") {
+      try { releaseRun.onSettled({ ok, expected, deposited, results }); } catch (error) { if (log) log.warn(`[PlayerCorpOps] release settle hook failed: ${error.message}`); }
+    }
+  }
+
+  function expireReleaseWatch(opID, nowMs) {
+    const watch = releaseWatch.get(opID);
+    if (!watch || nowMs - watch.startedMs < RELEASE_WATCH_MS) return;
+    if (!findOp(corpIDOf(opID), opID).op) return;
+    // A close that never settled keeps its watch (and the freeze): the op must not finish ahead of its hold ore.
+    if (watch.closePending) { if (watch.expiredLogged) return; watch.expiredLogged = true; } else releaseWatch.delete(opID);
+    const reason = waitLog.get(opID)?.reason || "unknown";
+    if (log) log.warn(`[PlayerCorpOps] release ${opID} HELD after ${Math.round((nowMs - watch.startedMs) / 60000)} min: still open, last wait: ${reason}`);
+    releaseRun.results.set(opID, { state: "held", note: `still open, waits on ${reason}`, expected: watch.expectedTotal, deposited: 0 });
+    settleRelease();
+  }
+
+  function releaseFinished(op, deposit, mailNote, nowMs) {
+    const watch = releaseWatch.get(op.opID);
+    if (!watch) return;
+    releaseWatch.delete(op.opID);
+    const ore = oreList(op.ore);
+    const total = sumOre(ore);
+    const attendees = Object.values(op.attendees || {});
+    const homeCount = attendees.filter((entry) => entry.state === "home" || entry.state === "left").length;
+    const payment = op.payment ? (op.payment.done ? "done" : `held: ${op.payment.note || "pending"}`) : "none";
+    const where = deposit.delivered
+      ? `office ${deposit.officeID} station ${deposit.stationID} division ${watch.division || ORE_HANGAR_DIVISION} flag ${deposit.flagID} receipt ${deposit.receiptKey}`
+      : `NOT DELIVERED (${deposit.note || "no deposit"})`;
+    watch.depositedTotal = deposit.delivered ? total : 0;
+    if (log) {
+      log.info(`[PlayerCorpOps] release ${op.opID} FINISHED: ore ${oreText(ore)} total ${total} -> ${where}; payment ${payment}; members home ${homeCount}/${attendees.length}; CEO mail ${mailNote}`);
+    }
+    releaseRun.results.set(op.opID, { state: deposit.delivered || total === 0 ? "finished" : "held", note: deposit.delivered ? "" : `ore not delivered: ${deposit.note || "no deposit"}`,
+      expected: watch.expectedTotal, deposited: watch.depositedTotal });
+    settleRelease();
+  }
+
+  // One run of the paid-mining close for a released op. Idempotent: closed slots stay closed, a saved delivery is settled again,
+  // holds that still have rows are delivered. 'pending' (credit in flight) keeps the op frozen in advanceOp until it settles, so the
+  // op can never finish ahead of a hold whose ore was not credited yet; a hard refusal blocks it the same way (fail safe, HELD).
+  function runReleaseClose(corporationID, opID, nowMs, watch) {
+    const info = (text) => { if (log) log.info(`[PlayerCorpOps] release ${opID}: ${text}`); };
+    let closed;
+    try {
+      closed = deps.closePaidMining(corporationID, opID, nowMs, creditMiningDelivery,
+        RELEASE_CUSTODY_CREDIT_ALLOWLIST.includes(opID) ? { custodyExcess: "credit" } : {});
+    } catch (error) {
+      closed = { success: false, errorMsg: `CLOSE_THREW_${error.message}` };
+    }
+    for (const slot of (closed && closed.closed) || []) {
+      info(`closed paid slot of ${slot.characterID} (hull ${slot.issuedHullID}, module ${slot.issuedModuleID}, system ${slot.systemID}, target ${slot.targetID}); no ore granted, no rock debited`);
+    }
+    for (const hold of (closed && closed.holds) || []) {
+      const lines = (hold.rows || []).filter((entry) => entry.quantity > 0);
+      watch.retainedTotal += sumOre(lines);
+      if (lines.length) info(`retained hull ore of ${hold.characterID} credited once: ${oreText(lines)}`);
+    }
+    if (closed && closed.success) {
+      const current = findOp(corporationID, opID);
+      if (!current.op) return;
+      const observed = sumOre(oreList(current.op.ore));
+      watch.closePending = false;
+      watch.blocked = false;
+      watch.expectedTotal = observed;
+      const accounted = watch.oreBeforeTotal + watch.retainedTotal;
+      info(`paid-mining close done; op ore ${observed} (before ${watch.oreBeforeTotal} + hull ore ${watch.retainedTotal}${observed === accounted ? "" : `; ${observed - accounted} more came from deliveries restored this boot or settled while in flight`})`);
+      const result = releaseRun.results.get(opID);
+      if (result) result.expected = observed;
+      return;
+    }
+    if (closed && closed.pending === true) {
+      watch.closePending = true;
+      watch.lastError = closed.errorMsg;
+      noteWait(opID, `paid-mining close in flight (${closed.errorMsg})`, nowMs);
+      return;
+    }
+    watch.closePending = true;
+    watch.blocked = true;
+    watch.lastError = closed?.errorMsg || "unknown";
+    if (log) log.warn(`[PlayerCorpOps] release ${opID} HELD: paid-mining close refused (${watch.lastError}); the op stays frozen so no hold ore is left behind`);
+    releaseRun.results.set(opID, { state: "held", note: `paid-mining close refused: ${watch.lastError}`, expected: 0, deposited: 0 });
+    settleRelease();
+  }
+
+  // The one-time release of corp ops 98000001-15 and -16 (a returning mining op stuck behind a prior-boot paid slot).
+  // Allowlist only; idempotent (a finished op is 'absent'); runs between prepare() and resume(). Never touches payout math.
+  function releaseStuckOps(ids, options = {}) {
+    const nowMs = now();
+    const wanted = [...new Set((Array.isArray(ids) && ids.length ? ids : RELEASE_ALLOWLIST).map(String))];
+    releaseRun.ids = wanted;
+    releaseRun.results = new Map();
+    releaseRun.settled = false;
+    releaseRun.onSettled = options.onSettled || null;
+    const info = (text) => { if (log) log.info(`[PlayerCorpOps] release ${text}`); };
+    const warn = (text) => { if (log) log.warn(`[PlayerCorpOps] release ${text}`); };
+    for (const opID of wanted) {
+      if (!RELEASE_ALLOWLIST.includes(opID)) {
+        warn(`${opID} refused: not on the one-time allowlist`);
+        releaseResult(opID, "refused", "not on the allowlist");
+        continue;
+      }
+      const corporationID = corpIDOf(opID);
+      const { row, op } = findOp(corporationID, opID);
+      if (!op) {
+        info(`${opID}: absent (already finished)`);
+        releaseResult(opID, "absent");
+        continue;
+      }
+      if (op.type !== "mining" || !CALLED_STATUSES.has(op.status)) {
+        warn(`${opID} refused: ${op.type} op in status ${op.status}`);
+        releaseResult(opID, "refused", `${op.type} op in status ${op.status}`);
+        continue;
+      }
+      if (typeof deps.closePaidMining !== "function") {
+        warn(`${opID} refused: no paid-mining close hook on this server`);
+        releaseResult(opID, "refused", "no close hook");
+        continue;
+      }
+      const oreBefore = oreList(op.ore);
+      info(`${opID} BEFORE: status ${op.status}, ore ${oreText(oreBefore)} total ${sumOre(oreBefore)}, deposit ${JSON.stringify(op.deposit || null)}, ` +
+        `payment ${op.payment ? (op.payment.done ? "done" : "open") : "none"}, attendees ` + Object.values(op.attendees || {}).map((entry) =>
+          `${entry.characterID}:${entry.state}${entry.homeRepair ? " homeRepair" : ""}${entry.returnFlightReleased ? " flightReleased" : ""}`).join(", "));
+      // Where the ore goes: the HQ office (no nearSystemID), the corp's industry division - only when nothing was dropped or pinned yet.
+      let pin = null;
+      if (!op.deposit) {
+        const dropped = typeof home?.readDropState === "function" ? home.readDropState(corporationID, `pco:${opID}:ore`) : { record: null, unreadable: false };
+        if (dropped.unreadable) {
+          warn(`${opID} HELD: the ore drop record cannot be read`);
+          releaseResult(opID, "held", "drop record unreadable");
+          continue;
+        }
+        if (dropped.record) {
+          warn(`${opID}: ore was already dropped at office ${dropped.record.officeID} station ${dropped.record.stationID}; it is never moved`);
+        } else {
+          const hq = typeof home?.officeFor === "function" ? home.officeFor(corporationID) : null;
+          const officeID = toPositiveInt(hq && hq.officeID, 0);
+          if (!officeID) {
+            warn(`${opID} HELD: the corp has no HQ office to take the ore`);
+            releaseResult(opID, "held", "no HQ office");
+            continue;
+          }
+          const division = toPositiveInt(typeof deps.industryDivision === "function" ? deps.industryDivision(corporationID) : 0, 0) || ORE_HANGAR_DIVISION;
+          pin = { officeID, division, stationID: toPositiveInt(hq.stationID, 0) };
+        }
+      } else {
+        info(`${opID}: deposit record kept as it is (${JSON.stringify(op.deposit)})`);
+      }
+      const current0 = findOp(corporationID, opID);
+      // The pin and the watch come BEFORE the close: a close that answers 'pending' (the appraisal quote of the
+      // credit is asynchronous) must never leave the op to finish at the nearest office.
+      let next = current0.op;
+      if (pin) next = { ...next, deposit: { done: false, officeID: pin.officeID, division: pin.division } };
+      const attendees = { ...next.attendees };
+      for (const [id, attendee] of Object.entries(attendees)) {
+        if (attendee.state === "returning" && attendee.returnFlightReleased && attendee.returnFlightHome) {
+          attendees[id] = { ...attendee, returnHomeWaits: RELEASE_HOME_MAX_WAITS - 1, returnArrivesAtMs: Math.min(Number(attendee.returnArrivesAtMs) || nowMs, nowMs) };
+        }
+      }
+      next = { ...next, attendees };
+      const saved = saveOp(current0.row, next);
+      if (!saved.success) {
+        warn(`${opID} HELD: the op could not be saved (${saved.errorMsg})`);
+        releaseResult(opID, "held", `save refused: ${saved.errorMsg}`);
+        continue;
+      }
+      if (pin) info(`${opID}: ore deposit pinned to HQ office ${pin.officeID}${pin.stationID ? ` (station ${pin.stationID})` : ""}, division ${pin.division}`);
+      const watch = { startedMs: nowMs, expectedTotal: null, oreBeforeTotal: sumOre(oreBefore), retainedTotal: 0, closePending: true, blocked: false,
+        division: pin ? pin.division : toPositiveInt(next.deposit?.division, 0) };
+      releaseWatch.set(opID, watch);
+      releaseRun.results.set(opID, { state: "open", expected: 0, deposited: 0 });
+      runReleaseClose(corporationID, opID, nowMs, watch);
+      if (releaseWatch.has(opID)) {
+        queue.schedule(opID, nowMs, null);
+        armTimer();
+        info(`${opID}: released; ${watch.closePending ? "paid-mining close in flight" : `ore expected ${watch.expectedTotal}`}; advancing now`);
+      }
+    }
+    settleRelease();
+    return { success: true, data: { results: wanted.map((opID) => ({ opID, ...(releaseRun.results.get(opID) || { state: "open" }) })) } };
+  }
+
   // ---- lifecycle ----
 
   // One read of every corp's ops row: rebuilds the attendee index and the
@@ -7020,6 +7302,7 @@ function createOps(deps = {}) {
     presenceOf,
     prepare,
     resume,
+    releaseStuckOps,
     processDue,
     recall,
     siteExpired,
@@ -7063,5 +7346,6 @@ module.exports = {
   WARP_MS,
   OVERTIME_CAPS_MS,
   LATE_JOIN_BATCH_MS,
+  RELEASE_ALLOWLIST,
   createOps,
 };

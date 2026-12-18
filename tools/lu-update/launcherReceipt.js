@@ -13,8 +13,13 @@ const path = require("node:path");
 const RECEIPT_REL = ".evejs-lu-prototype-install.json";
 const SCHEMA = "evejs-lu-prototype-install.v1";
 const SETUP_SCRIPT_REL = "tools/Setup/Setup-EvEJS.ps1";
-const OFFICIAL_REPOSITORY = "Daghie/living-universe-legacy";
-const OFFICIAL_BRANCH = "dev";
+// Explicit allow-list of official (repository, branch) pairs: the official (repo, branch) pairs: the
+// legacy dev branch and the public main branch. Nothing looser: no wildcard, no fork names, no mixing.
+const OFFICIAL_SOURCES = Object.freeze([
+  Object.freeze({ repository: "Daghie/living-universe-legacy", branch: "dev" }),
+  Object.freeze({ repository: "Daghie/living-universe", branch: "main" }),
+]);
+const isOfficialSource = (repository, branch) => OFFICIAL_SOURCES.some((o) => o.repository === repository && o.branch === branch);
 const SOURCES = ["github", "package"];
 const MAX_BYTES = 65536; // the launcher's own limit
 
@@ -27,10 +32,9 @@ function readReceipt(root) {
     const data = JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, ""));
     if (!data || typeof data !== "object" || Array.isArray(data)) return null;
     if (data.schema !== SCHEMA || typeof data.commit !== "string" || !/^[0-9a-f]{40}$/.test(data.commit)) return null;
-    // The launcher's own acceptance (lu_installation.py read_download_receipt): the official repository
-    // and dev branch, a known source, and a receipt written for THIS folder (a copied folder names the
+    // The launcher's own acceptance (lu_installation.py read_download_receipt): an official (repository, branch) pair, a known source, and a receipt written for THIS folder (a copied folder names the
     // original). Anything else the launcher refuses, so the tool must not call it a launcher folder.
-    if (data.repository !== OFFICIAL_REPOSITORY || data.branch !== OFFICIAL_BRANCH || !SOURCES.includes(data.source)) return null;
+    if (!isOfficialSource(data.repository, data.branch) || !SOURCES.includes(data.source)) return null;
     if (typeof data.package_name !== "string" || typeof data.package_sha256_verified !== "boolean") return null;
     if (typeof data.target !== "string" || path.resolve(data.target) !== path.resolve(root)) return null;
     return data;

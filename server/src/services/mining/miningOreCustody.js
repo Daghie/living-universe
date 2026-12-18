@@ -1118,13 +1118,56 @@ function createOreCustodyService(options = {}) {
     return { success: true };
   }
 
-  function recoverCompletedCorpHold({ corpOp, holdingID, rows, provenByCargoID }, nowMs, credit) {
+  function oreLinesText(lines, key) {
+    return lines.map(line => `${line.typeID} x${line[key]}`).join(", ") || "none";
+  }
+
+  // Op 98000001-16 only (options.custodyExcess === "credit"): the engine removed the hull's cargo rows without a custody
+  // write-off, so custody holds MORE ore than the rows. Returns the per-type lines {typeID, custody, rows} when this hold
+  // may be credited from custody: an all-dropped hold (no proven extraction) where, for EVERY type, rows <= custody and
+  // custody really exceeds the rows somewhere. Anything else returns null = today's path (equal) or today's refusal.
+  function custodyExcessLines(hold, totals, options) {
+    if (options?.custodyExcess !== "credit" || hold.allDropped !== true || hold.provenByCargoID?.size) return null;
+    const holdings = getEntityHoldings(hold.holdingID);
+    const ids = Object.keys(holdings);
+    if (!ids.length || Object.keys(totals).some(id => !(holdings[id] > 0) || totals[id] > holdings[id])) return null;
+    if (!ids.some(id => holdings[id] > (totals[id] || 0))) return null;
+    return ids.map(id => ({ typeID: Number(id), custody: holdings[id], rows: totals[id] || 0 }));
+  }
+
+  function recoverCompletedCorpHold({ corpOp, holdingID, rows, provenByCargoID, allDropped }, nowMs, credit, options = {}) {
     const pending = errorMsg => ({ success: false, pending: true, errorMsg });
     if (!store?.fenceCorpDelivery || typeof credit !== "function" || !Number.isSafeInteger(nowMs) || nowMs <= 0) {
       return pending("CORP_MINING_CUSTODY_UNAVAILABLE");
     }
     const totals = {};
     for (const row of rows) addUnits(totals, row.typeID, row.quantity);
+    const excess = custodyExcessLines({ holdingID, provenByCargoID, allDropped }, totals, options);
+    if (excess) {
+      // A delivery of this hold that is already saved settles first: never build a second one (credited once).
+      if ([...(restoredCorpDeliveries.get(corpOp.opID)?.values() || [])].some(d => String(d.holdingID) === String(holdingID))) {
+        return pending("CORP_MINING_CUSTODY_CREDIT_IN_FLIGHT");
+      }
+      const holdings = getEntityHoldings(holdingID);
+      const excessUnits = excess.reduce((sum, line) => sum + line.custody - line.rows, 0);
+      for (const line of excess) {
+        log?.warn?.(`[OreCustody] release: op ${corpOp.opID} hold ${holdingID} of ${corpOp.characterID}: type ${line.typeID} custody ${line.custody}, rows ${line.rows}, credited ${line.custody}`);
+      }
+      log?.warn?.(`[OreCustody] release: op ${corpOp.opID} hold ${holdingID} of ${corpOp.characterID}: custody ${oreLinesText(excess, "custody")} rows ${oreLinesText(excess, "rows")} excess ${excessUnits} credited from custody (hull rows removed without a custody write-off)`);
+      const manifest = buildManifest({ sourceEntityID: rows[0]?.entityID || holdingID, sourceKind: "managed_recall", nowMs,
+        lines: excess.map(line => ({ typeID: line.typeID, units: line.custody, unitVolumeM3: getUnitVolumeM3({ typeID: line.typeID }) })) });
+      const id = "corp-mining:" + crypto.createHash("sha256")
+        .update(JSON.stringify([corpOp, rows.map(row => [row.cargoID, row.miningRevision]), holdings, "custody-excess"])).digest("hex");
+      const delivery = { ...manifest, manifestID: id, destinationID: 0, holdingID, corpOp,
+        trigger: "paid_mining_cold_handoff", cargoPlan: cloneValue(rows), stockCredit: "pending", observationResumeAtMs: nowMs };
+      delivery.fingerprint = fingerprintManifest(delivery, 0);
+      if (!store.saveLedger(getLedgerSnapshot()) || !store.saveDelivery(delivery)) return pending("CORP_MINING_MANIFEST_WRITE_PENDING");
+      const byOp = restoredCorpDeliveries.get(corpOp.opID) || new Map();
+      byOp.set(id, delivery);
+      restoredCorpDeliveries.set(corpOp.opID, byOp);
+      const settled = recoverCorpHandoffs(corpOp.corporationID, corpOp.opID, nowMs, credit);
+      return settled.success ? { ...settled, credited: excess.map(line => ({ typeID: line.typeID, quantity: line.custody })) } : settled;
+    }
     const repaired = repairCorpExtractionHold(holdingID, rows, totals, provenByCargoID);
     if (repaired) return pending(repaired);
     if (!rows.length) return { success: true, completed: 0 };

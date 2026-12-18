@@ -5299,6 +5299,11 @@ async function buildRuntime(options = {}, hold = { held: null }) {
     squads,
     recoverMiningCustody: (corporationID, opID, at, credit) =>
       engineApi.miningNpcOperations.recoverCorpHandoffs(corporationID, opID, at, credit),
+    // Ops 15-16 one-time release: closes prior-boot paid slots and credits the retained hull ore (releaseStuckOps only).
+    closePaidMining: (corporationID, opID, at, credit, options = {}) =>
+      engineApi.miningNpcOperations.closePriorPaidCorpMining(corporationID, opID, at, credit, { reason: "release", custodyExcess: options.custodyExcess }),
+    // jobDivisions is built with the plans (after the ops start): the release asks once it exists.
+    industryDivision: (corporationID) => (jobDivisions ? jobDivisions.flagFor(corporationID, "industry") - 114 : 0),
     // Item 23: ore of a member pilot's own can that a restart caught on its way to the op.
     recoverForeignCans: (corporationID, opID, at, credit) =>
       engineApi.miningNpcOperations.recoverForeignCanReceipts(corporationID, opID, at, credit),
@@ -5564,6 +5569,13 @@ async function buildRuntime(options = {}, hold = { held: null }) {
     if (Number(settings.planningRefreshSeconds) !== 0) planning.start();
     industryWorker = built.worker;
     jobDivisions = built.divisions;
+    // Ops 15-16 one-time release (request file; the allowlist lives in the ops layer). Runs once the corp division
+    // layout is known, so the ore lands in the corp's industry division.
+    try {
+      require("./playerCorpOpsRelease").runReleaseRequest({ ops, dataRoot: require("../../config/dataRoot").resolveDataRoot(), log });
+    } catch (error) {
+      log.warn(`[PlayerCorpOps] release request failed: ${error.message}`);
+    }
     if (industryWorker && Number(settings.planningRefreshSeconds) !== 0) industryWorker.start();
     // Kits and relocations go through the queue only while its dispatcher runs.
     kitQueue = built.kitsOnQueue && industryWorker && Number(settings.planningRefreshSeconds) !== 0 ? built.queue : null;
