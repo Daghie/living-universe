@@ -1,0 +1,111 @@
+Widget @0,0 800x560 align=TOPLEFT
+  Container @0,0 800x58 align=TOTOP
+    Container @0,57 800x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 744x57 align=TOALL
+      Widget @56,10 744x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 744x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 9 members \u00b7 0 \u00b7 +34.46M 24h"
+  Container @0,58 44x502 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 44x408 align=TOTOP
+      Container @0,64 44x10 align=TOTOP
+      Widget @0,74 44x30 align=TOTOP bg=#000000
+        Sprite @14,81 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,79 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,105 44x30 align=TOTOP bg=#000000
+        Sprite @14,112 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,110 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,136 44x30 align=TOTOP bg=#000000
+        Sprite @14,143 16x16 align=CENTER color=#5e6b7a
+      Widget @0,167 44x30 align=TOTOP bg=#000000
+        Sprite @14,174 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,172 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,198 44x30 align=TOTOP bg=#000000
+        Sprite @14,205 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,203 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,229 44x30 align=TOTOP bg=#000000
+        Sprite @14,236 16x16 align=CENTER color=#5e6b7a
+      Container @0,260 44x10 align=TOTOP
+      Widget @0,270 44x30 align=TOTOP bg=#000000
+        Sprite @14,277 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,275 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,301 44x30 align=TOTOP bg=#000000
+        Sprite @14,308 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,306 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,332 44x30 align=TOTOP bg=#000000
+        Sprite @14,339 16x16 align=CENTER color=#5e6b7a
+      Container @0,363 44x10 align=TOTOP
+      Widget @0,373 44x30 align=TOTOP bg=#000000
+        Sprite @14,380 16x16 align=CENTER color=#5e6b7a
+      Widget @0,404 44x30 align=TOTOP bg=#59c7ff
+        Container @0,404 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @14,411 16x16 align=CENTER color=#59c7ff
+      Widget @0,435 44x30 align=TOTOP bg=#000000
+        Sprite @14,442 16x16 align=CENTER color=#5e6b7a
+    Container @0,530 44x30 align=TOBOTTOM
+      Sprite @19,542 44x6 align=TOPLEFT color=#5e6b7a
+    Widget @0,500 44x30 align=TOBOTTOM
+      Widget @19,507 6x16 align=CENTER color=#8fa0b1 text="\u2192"
+    Widget @0,469 44x30 align=TOBOTTOM bg=#000000
+      Sprite @14,476 16x16 align=CENTER color=#5e6b7a
+  Container @44,58 1x502 align=TOLEFT bg=#ffffff
+  Container @45,58 755x502 align=TOALL
+    Container @61,72 723x48 align=TOTOP
+      Container @61,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @61,72 145x48 align=TOALL color=#ffffff
+        Widget @71,78 145x16 align=TOTOP color=#8fa0b1 text="SOLD 24 H"
+        Widget @71,95 145x16 align=TOTOP color=#8fa0b1 text="12.4M  5 sales"
+      Container @212,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @212,72 145x48 align=TOALL color=#ffffff
+        Widget @222,78 145x16 align=TOTOP color=#8fa0b1 text="SELLING NOW"
+        Widget @222,95 145x16 align=TOTOP text="3 lines"
+      Container @362,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @362,72 145x48 align=TOALL color=#ffffff
+        Widget @372,78 145x16 align=TOTOP color=#8fa0b1 text="ON RUNS"
+        Widget @372,95 145x16 align=TOTOP color=#8fa0b1 text="1  8.0M net"
+      Container @513,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @513,72 145x48 align=TOALL color=#ffffff
+        Widget @523,78 145x16 align=TOTOP color=#8fa0b1 text="BUILDING FOR SALE"
+        Widget @523,95 145x16 align=TOTOP color=#8fa0b1 text="2  3.1M profit"
+      Container @663,72 145x48 align=TOLEFT_PROP bg=#121a23
+        Frame @663,72 145x48 align=TOALL color=#ffb26b
+        Widget @673,78 145x16 align=TOTOP color=#8fa0b1 text="PROFIT / 7 D COSTS"
+        Widget @673,95 145x16 align=TOTOP color=#ffb36b text="4.0M / 9.0M"
+    ScrollContainer @61,134 723x422 align=TOALL
+      ContainerAutoSize @61,134 723x92 align=TOTOP bg=#121a23
+        Frame @61,134 723x92 align=TOALL color=#ffffff
+        ContainerAutoSize @61,134 723x92 align=TOTOP
+          Container @75,146 695x22 align=TOTOP
+            Widget @75,150 66x18 align=TOLEFT color=#8fa0b1 text="SELLING NOW"
+          Widget @75,179 695x16 align=TOTOP color=#8fa0b1 text="1,200 x Tritanium  at Jita IV, waiting for the trader"
+          Widget @75,198 695x16 align=TOTOP color=#8fa0b1 text="Run to Amarr VIII  2 lines, about 8.0M net, on the way"
+      ContainerAutoSize @61,238 723x149 align=TOTOP bg=#121a23
+        Frame @61,238 723x149 align=TOALL color=#ffffff
+        ContainerAutoSize @61,238 723x149 align=TOTOP
+          Container @75,250 695x22 align=TOTOP
+            Widget @75,254 138x18 align=TOLEFT color=#8fa0b1 text="BUILDING FOR BUY ORDERS"
+          Widget @75,283 695x16 align=TOTOP color=#8fa0b1 text="40 x Hobgoblin I  bid 9.5K net each, 2.0K profit each, building"
+          Widget @75,302 695x16 align=TOTOP color=#8fa0b1 text="Skipped: Warrior I  pressured"
+          Widget @75,321 695x16 align=TOTOP color=#8fa0b1 text="Skipped: Bouncer I  no bid"
+          Widget @75,340 695x16 align=TOTOP color=#8fa0b1 text="Skipped: Hammerhead I  inputs"
+          Widget @75,359 695x16 align=TOTOP color=#8fa0b1 text="Skipped: Acolyte I  hold line"
+      ContainerAutoSize @61,399 723x73 align=TOTOP bg=#121a23
+        Frame @61,399 723x73 align=TOALL color=#ffffff
+        ContainerAutoSize @61,399 723x73 align=TOTOP
+          Container @75,411 695x22 align=TOTOP
+            Widget @680,411 90x22 align=TORIGHT color=#8fa0b1 text="its own selling"
+            Widget @75,415 84x18 align=TOLEFT color=#8fa0b1 text="PRICE PRESSURE"
+          Widget @75,444 695x16 align=TOTOP color=#8fa0b1 text="Tritanium  The Forge: 12% down, back to 2% in about 18 h"
+      ContainerAutoSize @61,484 723x73 align=TOTOP bg=#121a23
+        Frame @61,484 723x73 align=TOALL color=#ffffff
+        ContainerAutoSize @61,484 723x73 align=TOTOP
+          Container @75,496 695x22 align=TOTOP
+            Widget @75,500 144x18 align=TOLEFT color=#8fa0b1 text="TRADE DIVISION, NO BUYER"
+          Widget @75,529 695x16 align=TOTOP color=#8fa0b1 text="300 x Gneiss  nobody buys it"
+      ContainerAutoSize @61,569 723x73 align=TOTOP bg=#121a23
+        Frame @61,569 723x73 align=TOALL color=#ffffff
+        ContainerAutoSize @61,569 723x73 align=TOTOP
+          Container @75,581 695x22 align=TOTOP
+            Widget @75,585 72x18 align=TOLEFT color=#8fa0b1 text="RECENT SALES"
+          Widget @75,614 695x16 align=TOTOP color=#8fa0b1 text="2.1M ISK  50 x Hobgoblin I at The Forge, 2 h ago"

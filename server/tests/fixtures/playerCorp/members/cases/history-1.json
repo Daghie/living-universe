@@ -1,0 +1,16 @@
+{
+  "stats": {
+    "eventCount": 1,
+    "events": [
+      {
+        "isk": 1000,
+        "kind": "work",
+        "t": 1794400000000,
+        "text": "1 mining window"
+      }
+    ],
+    "offset": 0,
+    "since": 1794000000000,
+    "totals": {}
+  }
+}

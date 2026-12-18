@@ -1,0 +1,16 @@
+{
+  "stats": {
+    "eventCount": 0,
+    "events": [],
+    "offset": 0,
+    "since": 1794000000000,
+    "totals": {
+      "day": "2026-11-12",
+      "earned": 394000,
+      "oreUnits": {
+        "1230": 520
+      },
+      "windows": 1
+    }
+  }
+}

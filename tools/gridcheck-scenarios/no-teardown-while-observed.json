@@ -1,0 +1,28 @@
+{
+  "description": "BASE presence item (i) / GRIDCHECK-PLAN P2, the Litom 16:14  case: while the pilot is still in the system, LU ships are not torn down. A busy gate grid (6 LU haulers parked at the busiest gate of the system for 5 min by /population stage gate 6 300 busiest, which also moves the ship beside that gate), then the pilot warps to a STATION in the same system. While he is in the system there must be no 'NpcDestruction reason=virtualize|cleanup', and the staged ships must still be on the server's grid after his warp (off-grid watch). They drop off his overview because he left their grid; that is not a server removal. After he docks, removals are allowed (the run stops at his warp). Needs 6 LU flights that leave the system by one gate; /population stage answers 'Staged N of M'.",
+  "recipe": "starter",
+  "watch": { "log": true, "grep": "NpcDestruction|LivingPresence|LivingArrival|LivingMaterialize", "every": 0.5, "offgridEvery": 2 },
+  "setup": [
+    "undock",
+    { "teleport": "Siseide", "note": "lands the ship on a stargate" },
+    { "waitFor": "GRID systemName=Siseide", "timeout": 30 },
+    { "slash": "/heal" },
+    { "slash": "/population stage gate 6 300 busiest", "note": "6 LU haulers parked at the busiest gate for 5 min; the ship is moved beside it" },
+    { "approach": "npc family=hauler within=30km", "as": "prey", "retry": { "every": 2, "for": 30 }, "note": "on-grid check WITHOUT a lock (a lock is an ipl-warnings warning on int1 and makes the hauler leave); the hook's reply 'Staged 6 of 6 ... landed in gate dwell' is the proof all 6 were placed" },
+    "stop",
+    { "wait": 5 }
+  ],
+  "during": [
+    { "warpTo": "kind=station", "range": 0, "note": "the pilot warps off to a station in the same system" }
+  ],
+  "until": { "any": ["MOVED"], "timeout": 150, "grace": 70, "graceMin": 70 },
+  "expect": [
+    { "match": "PRESENT who=npc", "count": ">=6", "before": "ACTION action=warpTo", "note": "the staged flights were on the pilot's gate grid before he warped (one PRESENT line per flight; 'Staged 6 of 6' in the slash reply is the count proof)" },
+    { "match": "EXIT", "after": "ACTION action=warpTo", "absent": true, "note": "no flight left the system (off-grid EXIT) for >=60 s after the pilot warped while he is still in it" },
+    { "match": "LOG text~NpcDestruction", "after": "ACTION action=warpTo", "absent": true, "note": "no staged hull removed by the server, any reason (virtualize, cleanup, gateJump) after the warp" },
+    { "match": "LOG text~NpcDestruction.*reason=(virtualize|cleanup)", "absent": true, "note": "no virtualize/cleanup removal at all while the pilot is in the system" },
+    { "match": "SYSTEM", "after": "ACTION action=warpTo", "absent": true, "note": "the pilot is still in the system for the whole check (the setup teleport's SYSTEM is before)" },
+    { "match": "DOCKED", "after": "ACTION action=warpTo", "absent": true, "note": "and has not docked (he stops in space at the station)" },
+    "no DIVERGE reason=server-only"
+  ]
+}

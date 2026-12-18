@@ -1,0 +1,92 @@
+{
+  "description": "C4 T5 (combat-w2): a repair ship stays at ~0.7 x its rep reach from the friend being shot and reps IT. Subject = the SHOT FRIEND's health rising after the pilot's damage while the logistics ship's remoteRepair module is on with that friend as target. UNRUN until the repair-ship wing exists (owner added one for bundle 17; name it in the trigger below). RED on d9675436: no ship of a standard wing repairs or keeps rep range. Checked with vendored Gridcheck e4a0278 (run --check). UNRUN: Test Orch 8e591a4a runs it (red on W1 FINAL d9675436, green x3 on the W2 FINAL head). Code lanes stand on 3cb4da0f. LOWSEC ANCHOR SETUP (internal-docs/reviewers/testing/tasks/SPEC-c4-c1-lowsec-anchor-setup-20261031.md; Yrmori is highsec, CONCORD kills the shooter): the installer fills {placeholders} from /fleets?all=1: {{POLICE_FLIGHT}} = a police/combat a flight HOLDING (not crossing) in a LOWSEC system (security < 0.45) with positionAnchor set, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize --go (moves the pilot to the system) -> warpTo the anchor 10 km -> ARRIVE (INVALID if it never comes). Expectations unchanged.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation",
+    "every": 0.5,
+    "ranges": true,
+    "health": true
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT}}",
+      "go": true,
+      "as": "police",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "warpTo": "{{ANCHOR_ITEMID}}",
+      "range": 10000
+    },
+    {
+      "waitFor": "ARRIVE flightID=$police",
+      "timeout": 60
+    }
+  ],
+  "during": [
+    {
+      "lock": "flight=$police",
+      "as": "mark",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark"
+    },
+    {
+      "orbit": "$mark",
+      "range": 2000
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5,
+      "note": "keep the ship alive through the fight"
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self",
+      "DESTROYED flightID=$police"
+    ],
+    "timeout": 420,
+    "grace": 45
+  },
+  "expect": [
+    {
+      "match": "MODULE moduleType=remoteRepair on",
+      "after": "DAMAGE flightID=$police",
+      "note": "a rep cycles after a friend was hurt (add targetLabel= once the wing is named)"
+    },
+    {
+      "match": "HEALTH flightID=$police",
+      "after": "MODULE moduleType=remoteRepair on",
+      "note": "the shot friend's health rising (X6)"
+    },
+    {
+      "match": "MODULE moduleType=remoteRepair on",
+      "count": ">=1",
+      "note": "(add a RANGE row for the repair wing once it is named)"
+    }
+  ],
+  "recipe": "starter"
+}

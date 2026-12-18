@@ -1,0 +1,103 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingGateTravel|LivingCall",
+    "every": 0.5
+  },
+  "description": "FRESH-BOOT / LU-clock offset-0 world only (restored worlds skew the LU clock vs scene time: a run there is INVALID for this scenario, not red). (no due-queue backlog: the 'starter' world copy boots with every deadline overdue by its age, so the parked hauler's jump can sit behind a backlog; if 'jumpIn' does not come within 90 s on a fresh world -> INVALID.) E1 (IPL escape, LU Industry Pilot Logic I2 step 1): a hauler that has just come through a gate is shot beside it; it jumps BACK to the system it came from. Staged like follow-a-jumper: a parked hauler jumps, the player follows 1 s later, locks it once it decloaks and fires one volley. Uses X8 (headless gate jump).",
+  "setup": [
+    "undock",
+    {
+      "teleport": "Siseide"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/population stage gate 1 40 busiest",
+      "note": "one LU hauler parked 40 s at the busiest gate; the pilot is moved beside that gate. The pilot goes through FIRST and camps on the far side"
+    },
+    {
+      "approach": "npc family=hauler within=30km",
+      "as": "prey",
+      "retry": {
+        "every": 2,
+        "for": 20
+      },
+      "note": "near-side on-grid check, no lock (a lock is a warning)"
+    },
+    "stop",
+    {
+      "jump": "kind=stargate within=30km",
+      "note": "the pilot jumps through the hauler's gate before its 40 s park ends"
+    },
+    {
+      "waitFor": "SYSTEM toSystemName!=Siseide",
+      "timeout": 30
+    },
+    {
+      "approach": "kind=stargate within=30km",
+      "note": "breaks the pilot's own jump cloak now (its end is a landing warning) and closes to the arrival gate"
+    },
+    {
+      "wait": 8
+    },
+    "stop",
+    {
+      "waitFor": "LOG text~LivingGateTravel text~jumpIn",
+      "timeout": 90,
+      "note": "the parked hauler jumps in after its park"
+    }
+  ],
+  "during": [
+    {
+      "lock": "npc family=hauler within=30km",
+      "as": "prey2",
+      "timeout": 10,
+      "retry": {
+        "every": 1,
+        "for": 20
+      },
+      "note": "refused while it is cloaked (~3 s), locked as soon as it decloaks; the lock is the warning"
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~LivingPilot text~reason=avoidGate"
+    ],
+    "timeout": 150,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~alerted text~reason=lock",
+      "after": "LOG text~LivingGateTravel text~jumpIn",
+      "within": "40s",
+      "note": "the lock alerts it"
+    },
+    {
+      "match": "LOG text~LivingPilot text~escaping text~reason=jumpBack",
+      "after": "LOG text~LivingGateTravel text~jumpIn",
+      "within": "40s",
+      "note": "escape step 1: jump back (LivingFlee decision=jump-back reason=fleeing-jump-back)"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey2",
+      "after": "LOG text~reason=jumpBack",
+      "within": "40s",
+      "note": "it jumps back through the gate it came in by"
+    },
+    {
+      "match": "LOG text~LivingPilot text~avoiding text~reason=avoidGate",
+      "after": "LOG text~reason=jumpBack",
+      "within": "90s",
+      "note": "then avoids that gate (do not row the from-state: stale before b18 080dfa3a)"
+    },
+    "no DIVERGE reason=server-only"
+  ]
+}

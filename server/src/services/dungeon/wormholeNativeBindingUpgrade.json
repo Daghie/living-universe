@@ -1,0 +1,209 @@
+{
+  "schema": "evejs.wormhole-sites-native-binding-upgrade.v1",
+  "previous": {
+    "id": "evejs.wormhole-sites",
+    "version": "1.2.1",
+    "packSha256": "d406baa2c973d7c74f4b3d3bd99973b23943b1cbf44d43c1bbda539bf64898d8",
+    "payloadSha256": "68cf337a09a3b2bbb21965ca3f179fec45610bae71997b7f49d6811c5625caae"
+  },
+  "next": {
+    "id": "evejs.wormhole-sites",
+    "version": "1.3.0",
+    "packSha256": "efc394ddb89bd3769d7be76c0d11f42fbeed22d1b724336ab2b8cc720bc23522",
+    "payloadSha256": "73076615b7530c00c942eab3dd1417190e8074f725054c645320065fabb06c53"
+  },
+  "hashesByTemplateID": {
+    "client-dungeon:3704": [
+      1816940320,
+      3119884311
+    ],
+    "client-dungeon:3706": [
+      3314592982,
+      3102398038
+    ],
+    "client-dungeon:3707": [
+      3820386536,
+      2301800603
+    ],
+    "client-dungeon:3708": [
+      830034724,
+      2537817420
+    ],
+    "client-dungeon:3709": [
+      3200496178,
+      562781339
+    ],
+    "client-dungeon:3710": [
+      1642163785,
+      3102925549
+    ],
+    "client-dungeon:3713": [
+      489264321,
+      272606613
+    ],
+    "client-dungeon:3714": [
+      803383349,
+      3945878854
+    ],
+    "client-dungeon:3715": [
+      2833379230,
+      2305138945
+    ],
+    "client-dungeon:3716": [
+      250494226,
+      1730033459
+    ],
+    "client-dungeon:3717": [
+      893137832,
+      1703476021
+    ],
+    "client-dungeon:3718": [
+      1415588436,
+      3205520010
+    ],
+    "client-dungeon:3722": [
+      3597848839,
+      3828218428
+    ],
+    "client-dungeon:3723": [
+      1415819151,
+      3383514104
+    ],
+    "client-dungeon:3725": [
+      4281891156,
+      59297638
+    ],
+    "client-dungeon:3726": [
+      2631131484,
+      2822442089
+    ],
+    "client-dungeon:3727": [
+      2111630299,
+      1533338707
+    ],
+    "client-dungeon:3728": [
+      2323256652,
+      1163790846
+    ],
+    "client-dungeon:3729": [
+      250085813,
+      1409328192
+    ],
+    "client-dungeon:3730": [
+      2652903542,
+      3109507366
+    ],
+    "client-dungeon:3731": [
+      979655949,
+      4263301409
+    ],
+    "client-dungeon:3732": [
+      2892055962,
+      3957206459
+    ],
+    "client-dungeon:3735": [
+      2532703813,
+      2950553616
+    ],
+    "client-dungeon:3736": [
+      2109132700,
+      1434137784
+    ],
+    "client-dungeon:3737": [
+      794895054,
+      3485902170
+    ],
+    "client-dungeon:3739": [
+      1673530048,
+      70024745
+    ],
+    "client-dungeon:3741": [
+      1257412192,
+      910834024
+    ],
+    "client-dungeon:3744": [
+      3906467507,
+      1973564153
+    ],
+    "client-dungeon:3746": [
+      2646056486,
+      2932411775
+    ],
+    "client-dungeon:3747": [
+      4137292518,
+      466131791
+    ],
+    "client-dungeon:3748": [
+      750346136,
+      261885439
+    ],
+    "client-dungeon:3749": [
+      760796220,
+      1374216616
+    ],
+    "client-dungeon:3752": [
+      3778364940,
+      673652659
+    ],
+    "client-dungeon:3753": [
+      3445917509,
+      2229364507
+    ],
+    "client-dungeon:3754": [
+      4246246606,
+      591825745
+    ],
+    "client-dungeon:3759": [
+      3953435218,
+      3896985616
+    ],
+    "client-dungeon:3795": [
+      208198738,
+      3345018187
+    ],
+    "client-dungeon:3796": [
+      82949993,
+      1600441063
+    ],
+    "client-dungeon:3797": [
+      368885023,
+      3547876569
+    ],
+    "client-dungeon:3799": [
+      2021278683,
+      2087035180
+    ],
+    "client-dungeon:3800": [
+      3879255162,
+      392377285
+    ],
+    "client-dungeon:3801": [
+      2249277554,
+      3424243552
+    ],
+    "client-dungeon:3802": [
+      4034593328,
+      1354526208
+    ],
+    "client-dungeon:3803": [
+      2551843981,
+      1048299400
+    ],
+    "client-dungeon:3808": [
+      3851346776,
+      3722472417
+    ],
+    "client-dungeon:3809": [
+      3764964230,
+      633716734
+    ],
+    "client-dungeon:3812": [
+      4078101212,
+      3034937299
+    ],
+    "client-dungeon:3819": [
+      3398967500,
+      3917736089
+    ]
+  }
+}

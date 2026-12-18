@@ -1,0 +1,30 @@
+{
+  "revision": 1,
+  "factions": [
+    {
+      "factionID": 500010,
+      "extraFactories": [{ "stationID": 60012571, "systemID": 30001269, "corporationID": 1000127 }],
+      "reserveDocks": [{ "stationID": 60012556, "systemID": 30001290, "corporationID": 1000127 }]
+    },
+    {
+      "factionID": 500011,
+      "extraFactories": [{ "stationID": 60013060, "systemID": 30001026, "corporationID": 1000138 }],
+      "reserveDocks": [{ "stationID": 60013060, "systemID": 30001026, "corporationID": 1000138 }]
+    },
+    {
+      "factionID": 500012,
+      "extraFactories": [{ "stationID": 60014941, "systemID": 30004707, "corporationID": 1000134 }],
+      "reserveDocks": [{ "stationID": 60014945, "systemID": 30004710, "corporationID": 1000134 }]
+    },
+    {
+      "factionID": 500019,
+      "extraFactories": [{ "stationID": 60014329, "systemID": 30001833, "corporationID": 1000162 }],
+      "reserveDocks": [{ "stationID": 60014329, "systemID": 30001833, "corporationID": 1000162 }]
+    },
+    {
+      "factionID": 500020,
+      "extraFactories": [{ "stationID": 60012862, "systemID": 30004619, "corporationID": 1000135 }],
+      "reserveDocks": [{ "stationID": 60012862, "systemID": 30004619, "corporationID": 1000135 }]
+    }
+  ]
+}

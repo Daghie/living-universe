@@ -1,0 +1,98 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "R1b (owner Q2): lock an LU hauler in HIGH sec. It only PREPARES while the locker stays > 30 km: LOG reason=lock ->alerted, no WARP/LEAVE; releasing the lock lets it carry on. INSTALLER PRE-STEP: bridge GET /fleets?all=1 -> pick a flight in the state below (record /fleet?id=<flightID>), copy this file and replace living_flight_REPLACE with its flightID in the `trigger materialize` step (no trigger fleet: a claimed flight flies at normal pace and never arrives). Precondition rows that never match = INVALID (not a code fail). RED-FIRST on b13a22a2 (no warnings): the same setup must show NO WARP/LEAVE; green on the final ipl-warnings head (local/ipl-warnings-20261029 @ 93c1e6be). Reason names are final: lock|landing|local (state ->alerted), orcaLeaveCall, salvageDeferred, salvageAbort, ladder reason=warp. PICK: a HAULER in station dwell at a station in a HIGH-sec system. The pilot must stand > 30 km from it when the lock lands (the setup warps to 40 km and the precondition checks the distance); leave at <= 30 km / point / shot is covered by tests/livingWorkerWarningsEscape.test.js.",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: living_flight_REPLACE = the flight picked by the pre-step"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 34000,
+      "try": true,
+      "note": "land ~34 km off: the prepare-only precondition (> 30 km) and still inside the starter ship's lock range (Installer: if the lock is refused, fit a sensor booster in a loadout step)"
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt station.distanceMeters<=10000",
+      "timeout": 60,
+      "note": "precondition: it is at its station"
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt distanceMeters>30km",
+      "timeout": 20,
+      "note": "precondition (server-side distance): the pilot is > 30 km from the flight when the lock lands, else INVALID"
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "the BOUND flight, not 'nearest npc'. lock from > 30 km"
+    },
+    {
+      "waitFor": "LOG text~reason=lock",
+      "timeout": 20
+    },
+    {
+      "wait": 15,
+      "note": "locker stays out of 30 km: it must keep waiting"
+    },
+    {
+      "unlock": "$prey",
+      "note": "release the lock -> it carries on"
+    },
+    {
+      "wait": 10
+    }
+  ],
+  "until": {
+    "timeout": 20,
+    "grace": 5
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=lock text~->alerted",
+      "count": 1,
+      "after": "ACTION action=lock",
+      "note": "prepared (alerted), one line"
+    },
+    {
+      "match": "MODE itemID=$prey to=WARP",
+      "absent": true,
+      "note": "a highsec lock alone does not make it leave. M3 (17 Dec): bound by the locked ball ($prey, the same hull the flight flies) instead of $flt (equal for a one-ship flight; the ARRIVE count=1 row below makes a multi-ship pick red), so the row still loads when the harness replaces the materialize step by a stage-station + lock (no setup step binds $flt there)"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "absent": true
+    },
+    {
+      "match": "LOG text~LivingPilot text~flight=",
+      "after": "ACTION action=unlock",
+      "count": ">=0",
+      "note": "after the unlock the flight resumes its dwell; no escape line is required"
+    },
+    {
+      "match": "ARRIVE members.itemID=$prey count=1",
+      "note": "precondition (M3 rebinding, Opus review M-1): a ONE-ship flight, so itemID=$prey is the whole flight and the MODE/LEAVE absence rows are as strict as with $flt; a multi-ship pick shows as a red MISSING row, never a silent pass"
+    }
+  ]
+}

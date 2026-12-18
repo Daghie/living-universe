@@ -1,0 +1,84 @@
+{
+  "_about": "Defaults for the phantom bid universe builder (research: internal-docs/RESEARCH-phantom-prices-loot-20261107.md). The builder reads sections 'price', 'fractions', 'ceiling' and 'exclude'; 'runtime' is the cap/cycle table the runtime service (P3) takes its defaults from, kept here so one file states every number.",
+  "version": 1,
+  "price": {
+    "tqDisagreeFactor": 3,
+    "groupMedianFactor": 4,
+    "salvageNoAnchorCap": 25000,
+    "minReferenceISK": 0.01
+  },
+  "fractions": {
+    "mineral": 0.55,
+    "ore": 0.40,
+    "ice": 0.40,
+    "gas": 0.40,
+    "salvage": 0.50,
+    "ammo": 0.30,
+    "module": 0.30,
+    "drone": 0.30,
+    "commodity": 0.35,
+    "midValueGroups": { "names": ["Datacores", "Generic Decryptor", "Abyssal Filaments", "Ancient Salvage"], "fraction": 0.30 },
+    "moonGroupNameSuffix": "Moon Asteroids",
+    "moonFraction": 0.40,
+    "special": 0.15
+  },
+  "ceiling": {
+    "anchorFactor": 0.65,
+    "lowestAskFactor": 0.70,
+    "localAskFloorFactor": 0.80,
+    "surplusAskFloorFactor": 0.80,
+    "seedSellMultiplier": 3.0,
+    "genericReferenceFactor": 0.65,
+    "reprocessYield": 0.875,
+    "reprocessMargin": 0.90
+  },
+  "exclude": {
+    "categoryIDs": [6, 9, 16, 91, 23, 65, 66],
+    "nameRegex": ["^(Batch )?Compressed ", "blueprint", "\\bplex\\b", "injector", "extractor", "\\bskin\\b"],
+    "requireMarketGroup": true
+  },
+  "special": {
+    "metaGroupIDs": [3, 4, 5, 6],
+    "groupNames": ["Overseer Personal Effects"],
+    "nameRegex": ["\\bofficer\\b", "\\bdeadspace\\b", "\\bcommander\\b", "\\bdomination\\b", "\\bdark blood\\b", "\\btrue sansha", "\\bdread guristas\\b", "\\bshadow serpentis\\b", "\\bnavy\\b", "\\bfleet\\b", "\\bmodified\\b", "\\b[abcx]-type\\b", "\\bpolarized\\b", "\\bnano regulation gate\\b", "\\belectro-neural signaller\\b"]
+  },
+  "estimate": {
+    "t1MetaGroupIDs": [null, 1],
+    "metaFactor": { "default": 1, "1": 1, "2": 1.5, "3": 2, "4": 3, "5": 10, "6": 4 },
+    "rowCapISK": { "common": 500000, "special": 20000000 }
+  },
+  "kinds": {
+    "mineralGroups": ["Mineral"],
+    "iceGroups": ["Ice", "Ice Product"],
+    "gasGroups": ["Harvestable Cloud"],
+    "salvageGroups": ["Salvaged Materials", "Ancient Salvage"],
+    "oreCategoryID": 25,
+    "ammoCategoryID": 8,
+    "moduleCategoryIDs": [7],
+    "droneCategoryIDs": [18]
+  },
+  "runtime": {
+    "worldCeilingISKPerDay": 10000000000,
+    "worldCeilingRedFraction": 0.8,
+    "rareLaneWorldISKPerDay": 2000000000,
+    "perPlayerISKPerDay": 400000000,
+    "perPlayerRareSaleISKPerDay": 1000000000,
+    "stationISKPerDay": { "hub": 40000000, "high": 8000000, "low": 12000000, "null": 20000000 },
+    "rareLaneStationISKPerDay": 1200000000,
+    "rareStationShare": 0.10,
+    "valueCapPerRowISK": { "bulkRaw": 6000000, "common": 2000000, "midValue": 20000000, "special": 1000000000 },
+    "specialMaxQuantity": 2,
+    "volumeCapPerRowM3": 60000,
+    "decayPerBudgetPercent": 0.01,
+    "decayFloor": 0.60,
+    "pActive": { "high": 0.30, "low": 0.22, "null": 0.15 },
+    "rangesPerStation": [3, 6],
+    "itemShareOfRange": [0.40, 1.00],
+    "maxItemsPerRange": 40,
+    "spreadSigma": 0.12,
+    "spreadClamp": [0.75, 1.25],
+    "itemJitter": 0.05,
+    "securityBidFactor": { "high": 1.0, "low": 0.9, "null": 0.8 },
+    "cycleHours": [24, 48]
+  }
+}

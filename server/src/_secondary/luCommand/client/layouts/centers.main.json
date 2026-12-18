@@ -1,0 +1,29 @@
+{
+  "page": "centers",
+  "tab": "main",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "centers",
+      "blocks": [
+        {"type": "empty", "unless": "centers", "title": "Not running",
+         "sub": "Operation centers is not running on this server."},
+        {"type": "card", "when": "centers", "title": "Operation centers", "blocks": [
+          {"type": "center_distribution"},
+          {"type": "repeat", "in": "rows", "as": "entry", "blocks": [
+            {"type": "center_row"},
+            {"type": "center_shortfall"}
+          ]},
+          {"type": "center_add", "when": "options"}
+        ]},
+        {"type": "line", "when": "bottleneck", "style": "warn", "value": "{bottleneck}", "padBottom": 12},
+        {"type": "center_floors", "when": "floors"},
+        {"type": "center_ranges"},
+        {"type": "center_waiting", "when": "waiting"},
+        {"type": "center_proposals", "when": "proposals"},
+        {"type": "center_member_note", "unless": "isCEO"}
+      ]
+    }
+  ]
+}

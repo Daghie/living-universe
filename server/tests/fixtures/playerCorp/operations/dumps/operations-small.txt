@@ -1,0 +1,75 @@
+Widget @0,0 800x560 align=TOPLEFT
+  Container @0,0 800x58 align=TOTOP
+    Container @0,57 800x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 744x57 align=TOALL
+      Widget @56,10 744x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 744x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 9 members \u00b7 0 \u00b7 +34.46M 24h"
+  Container @0,58 44x502 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 44x408 align=TOTOP
+      Container @0,64 44x10 align=TOTOP
+      Widget @0,74 44x30 align=TOTOP bg=#000000
+        Sprite @14,81 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,79 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,105 44x30 align=TOTOP bg=#000000
+        Sprite @14,112 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,110 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,136 44x30 align=TOTOP bg=#000000
+        Sprite @14,143 16x16 align=CENTER color=#5e6b7a
+      Widget @0,167 44x30 align=TOTOP bg=#000000
+        Sprite @14,174 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,172 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,198 44x30 align=TOTOP bg=#000000
+        Sprite @14,205 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,203 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,229 44x30 align=TOTOP bg=#000000
+        Sprite @14,236 16x16 align=CENTER color=#5e6b7a
+      Container @0,260 44x10 align=TOTOP
+      Widget @0,270 44x30 align=TOTOP bg=#000000
+        Sprite @14,277 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,275 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,301 44x30 align=TOTOP bg=#000000
+        Sprite @14,308 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,306 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,332 44x30 align=TOTOP bg=#59c7ff
+        Container @0,332 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @14,339 16x16 align=CENTER color=#59c7ff
+      Container @0,363 44x10 align=TOTOP
+      Widget @0,373 44x30 align=TOTOP bg=#000000
+        Sprite @14,380 16x16 align=CENTER color=#5e6b7a
+      Widget @0,404 44x30 align=TOTOP bg=#000000
+        Sprite @14,411 16x16 align=CENTER color=#5e6b7a
+      Widget @0,435 44x30 align=TOTOP bg=#000000
+        Sprite @14,442 16x16 align=CENTER color=#5e6b7a
+    Container @0,530 44x30 align=TOBOTTOM
+      Sprite @19,542 44x6 align=TOPLEFT color=#5e6b7a
+    Widget @0,500 44x30 align=TOBOTTOM
+      Widget @19,507 6x16 align=CENTER color=#8fa0b1 text="\u2192"
+    Widget @0,469 44x30 align=TOBOTTOM bg=#000000
+      Sprite @14,476 16x16 align=CENTER color=#5e6b7a
+  Container @44,58 1x502 align=TOLEFT bg=#ffffff
+  Container @45,58 755x502 align=TOALL
+    Container @61,72 170x484 align=TOLEFT
+      Container @61,72 170x484 align=TOALL bg=#0f151c
+        Frame @61,72 170x484 align=TOALL color=#ffffff
+        ScrollContainer @61,72 170x484 align=TOALL
+          Container @73,86 148x20 align=TOTOP
+            Widget @73,86 138x20 align=TOLEFT color=#5d6b7b text="Operations  0 of 5 open"
+          Container @73,114 148x24 align=TOTOP
+            Button @73,114 148x24 align=TOLEFT
+          Widget @73,148 148x16 align=TOTOP color=#5d6b7b text="No operation is open."
+          ContainerAutoSize @73,180 148x112 align=TOTOP bg=#59c7ff
+            Frame @73,180 148x112 align=TOALL color=#59c7ff
+            Widget @73,180 148x112 align=TOTOP color=#8fa0b1 text="A called mining op rallies to its staging system and waits for your order. Send it to a belt below, or from LU Command: select a squad, right-click a belt."
+    ScrollContainer @245,72 539x484 align=TOALL
+      ContainerAutoSize @245,72 539x106 align=TOTOP bg=#121a23
+        Frame @245,72 539x106 align=TOALL color=#ffffff
+        ContainerAutoSize @245,72 539x106 align=TOTOP
+          ContainerAutoSize @259,94 511x34 align=TOTOP
+            Widget @263,94 511x16 align=TOTOP text="No operation yet"
+            Widget @263,112 511x16 align=TOTOP color=#8fa0b1 text="Draft with New op or a button below. Members answer calls within their jump range."
+          Container @259,142 511x24 align=TOTOP
+            Button @259,142 511x24 align=TOLEFT
+            Button @776,142 511x24 align=TOLEFT

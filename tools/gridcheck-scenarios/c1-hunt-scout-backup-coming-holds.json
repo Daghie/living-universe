@@ -1,0 +1,131 @@
+{
+  "description": "FRESH-BOOT / LU-clock offset-0 world only (restored worlds skew the LU clock vs scene time: a run there is INVALID for this scenario, not red). C1 H2 (combat-w1-fix; target head 94874262): the same scout shot by the same battleship AFTER the hunt has staged backup that is still on its way holds its point: LOG reason=hunt-exempt, no hunt-no-backup, no leave verdict, no hunt end, no warp-off. The player waits for HUNT reason~support-reserved (off-grid travel x5, so the support is still travelling), then locks the scout and fires ONE volley. Precondition anchored BEFORE the shot: the backup has not landed (a run where it already had is INVALID: report the run ID, rerun). Every 'no' row is anchored AFTER the shot, since the scout's own warp-in during setup also matches MODE to=WARP. 'no DOCKED' is the player (self).",
+  "up": {
+    "offgridTravel": 5
+  },
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation|PirateHunt",
+    "every": 1
+  },
+  "setup": [
+    "undock",
+    {
+      "loadout": {
+        "ship": "Apocalypse",
+        "modules": [
+          "Mega Pulse Laser II x7"
+        ],
+        "charges": [
+          "Multifrequency L"
+        ]
+      },
+      "note": "a battleship: far more than the scout alone"
+    },
+    {
+      "teleport": "Sendaya",
+      "note": "Sendaya (30000015) is an Angel Cartel hunting ground one jump from their home (corridor cost 1): a scout is certain to reach it. Amamake, the starter dock, is a hunting ground too but ~21 jumps out (scouts must be within 25 systems and free); 31 Oct live: 'No scout can go to 30002537', 8 of 8 runs"
+    },
+    {
+      "trigger": "scout",
+      "as": "scout",
+      "retry": {
+        "every": 15,
+        "for": 300
+      },
+      "note": "retry: a fresh world may have no free scout for the first minutes (cause of the 31 Oct failure not proven; Amamake IS an admitted hunting ground, so distance/availability is the suspect)"
+    },
+    {
+      "waitFor": "ENTER flightID=$scout",
+      "timeout": 300,
+      "note": "the scout reaches the pilot's system"
+    },
+    {
+      "wait": 20,
+      "note": "it settles at its hold"
+    },
+    {
+      "warpTo": "flight=$scout",
+      "range": 10000,
+      "try": true,
+      "note": "onto the scout's grid (fallback: warpTo its nearestAnchor from /fleet?id=<scout>)"
+    },
+    {
+      "waitFor": "HUNT self reason~scout-discovery",
+      "timeout": 300,
+      "note": "the scout sent to the pilot's system starts a REAL hunt on the pilot (host-slot head: hunt tick ~2 s); discovery expected ~2-14 s after the pilot LANDS on the scout's grid"
+    },
+    {
+      "waitFor": "HUNT self reason~support-reserved",
+      "timeout": 240,
+      "note": "the backup is staged (the scout starts reserving support once it sees the ship)"
+    },
+    {
+      "lock": "flight=$scout",
+      "as": "mark",
+      "retry": {
+        "every": 2,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "once": true,
+      "note": "ONE volley is the first hit"
+    }
+  ],
+  "until": {
+    "timeout": 90,
+    "grace": 20
+  },
+  "expect": [
+    {
+      "match": "ARRIVE huntRole=support",
+      "absent": true,
+      "before": "ACTION action=activate",
+      "note": "PRECONDITION (before the shot): the backup has not landed, else INVALID"
+    },
+    {
+      "match": "LOG text~\"reason=hunt-exempt\"",
+      "after": "ACTION action=activate",
+      "note": "the scout holds while its backup is coming"
+    },
+    {
+      "match": "LOG text~\"reason=hunt-no-backup\"",
+      "absent": true,
+      "after": "ACTION action=activate"
+    },
+    {
+      "match": "LOG text~\"state=idle->leave\"",
+      "absent": true,
+      "after": "ACTION action=activate"
+    },
+    {
+      "match": "HUNT self reason~hopeless-no-backup",
+      "absent": true,
+      "after": "ACTION action=activate",
+      "note": "the hunt is not ended"
+    },
+    {
+      "match": "MODE flightID=$scout to=WARP",
+      "absent": true,
+      "after": "ACTION action=activate"
+    },
+    {
+      "match": "LEAVE flightID=$scout",
+      "absent": true,
+      "after": "ACTION action=activate",
+      "within": "60s",
+      "note": "positive hold proof: the scout is still on the grid 60 s after the shot"
+    },
+    {
+      "match": "DOCKED",
+      "absent": true,
+      "after": "ACTION action=activate",
+      "note": "self (the player) does not dock"
+    }
+  ],
+  "recipe": "starter"
+}

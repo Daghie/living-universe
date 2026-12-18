@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": {
+    "authority": "server-authored",
+    "description": "Optional local SKINR component market offers. Fresh installs receive an empty component listing catalogue."
+  },
+  "listings": []
+}

@@ -1,0 +1,92 @@
+{
+  "description": "C4 T2 (combat-w2): the web is lit only after the point is on the pilot. Rows: web on AFTER point on, and NO web before the point. RED on d9675436 only if a web came before the point (the old tackler lane already gated the web on the point) - this is the regression guard for the tackle order, not a new behaviour. Checked with vendored Gridcheck e4a0278 (run --check). UNRUN: Test Orch 8e591a4a runs it (red on W1 FINAL d9675436, green x3 on the W2 FINAL head). Code lanes stand on 3cb4da0f. LOWSEC ANCHOR SETUP (internal-docs/reviewers/testing/tasks/SPEC-c4-c1-lowsec-anchor-setup-20261031.md; Yrmori is highsec, CONCORD kills the shooter): the installer fills {placeholders} from /fleets?all=1: {{POLICE_FLIGHT}} = a police/combat a flight HOLDING (not crossing) in a LOWSEC system (security < 0.45) with positionAnchor set, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize --go (moves the pilot to the system) -> warpTo the anchor 10 km -> ARRIVE (INVALID if it never comes). Expectations unchanged.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation",
+    "every": 0.5,
+    "ranges": true
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT}}",
+      "go": true,
+      "as": "police",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "warpTo": "{{ANCHOR_ITEMID}}",
+      "range": 10000
+    },
+    {
+      "waitFor": "ARRIVE flightID=$police",
+      "timeout": 60
+    }
+  ],
+  "during": [
+    {
+      "lock": "flight=$police",
+      "as": "mark",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark"
+    },
+    {
+      "orbit": "$mark",
+      "range": 2000
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5,
+      "note": "keep the ship alive through the fight"
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self",
+      "DESTROYED flightID=$police"
+    ],
+    "timeout": 420,
+    "grace": 45
+  },
+  "expect": [
+    {
+      "match": "MODULE flightID=$police moduleType=point on",
+      "after": "ARRIVE flightID=$police",
+      "note": "the point"
+    },
+    {
+      "match": "MODULE flightID=$police moduleType=web on",
+      "after": "MODULE flightID=$police moduleType=point on",
+      "note": "web strictly after the point"
+    },
+    {
+      "match": "MODULE flightID=$police moduleType=web on",
+      "before": "MODULE flightID=$police moduleType=point on",
+      "absent": true,
+      "note": "and never before it"
+    }
+  ],
+  "recipe": "starter"
+}

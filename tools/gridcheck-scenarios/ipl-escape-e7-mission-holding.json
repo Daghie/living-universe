@@ -1,0 +1,107 @@
+{
+  "world": "installer-esc-holding",
+  "up": {
+    "realClock": false
+  },
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "E7: a mining-expedition miner in its HOLDING stage at its belt leaves when shot (R4); ore flat while hidden, one accrual-resumed pausedMs per pause end, credited once. BRIDGE READS (Installer, /fleet?id=<flight>): lowsecExpedition.status, missionJourney.status/stage (precondition: mining / arrived / holding), cargo ore units before the shot, at shelter, after resume, and /industry mining row deliveredQuantity before and after (rises exactly once; may need clock advance past the trip end). There is no accrual-paused line: the pause start is the escape line plus flat ore. On a head WITH ipl-warnings a low/null wing may leave on arrival before the shot: that is the separate 'left on arrival' verdict, not this one. MANUAL INSTALLER PRE-STEP (no scenario variables): (1) bridge GET /fleets?all=1 -> pick a flight with lowsecExpedition.status 'mining' AND missionJourney.status 'arrived' AND missionJourney.stage 'holding' (ice/gas: knownSpaceIceExpedition/gasExpedition status 'mining'); note flightID and siteSystemID; (2) record its ore via bridge /fleet?id=<flightID> (before); (3) `gridcheck trigger materialize <flightID> --go` (moves the pilot to its system), then warp to its site/belt (gridcheck client act warpTo / `gridcheck act warpTo name~Asteroid`); (4) run this scenario (attach mode: the pilot is already on grid with the wing). The scenario binds the nearest family=miner ball within 60 km as $prey; none = setup fails = INVALID run. Bridge reads during/after: /fleet?id=<flightID> ore at shelter and after resume; /industry mining deliveredQuantity before/after (rises exactly once). REQUIRED RUN STEPS (Installer): record /fleet?id=<flightID> ore and missionJourney/lowsecExpedition rows BEFORE the shot, AT shelter (after shelterWait), and AFTER resume; /industry mining deliveredQuantity before and after the settle (clock advance if needed). Ore must be flat while sheltered, deliveredQuantity rises exactly once. Expected escape: reason=warp within ~5 s then LEAVE, then reason=dock only if the belt system has a dockable station (note it in the pre-step), else hide-at-celestial (no dock line). SETUP v2 (local/escape-setup-20261031): saved world `installer-esc-holding` (Installer-built in the test tree: starter + 30 min warp, ~110 expedition miners holding/mining) with up.realClock=false so the saved LU clock is kept. INSTALLER FILLS TWO PLACEHOLDERS in a copy: living_flight_REPLACE = a flight from GET /fleets?all=1 with lowsecExpedition 'mining' + missionJourney arrived/holding, and BELT_ITEMID_REPLACE = its `expedition.beltID` from GET /fleet?id=<flight> (new read-only field). After `trigger materialize --go` the pilot warps to that belt (10 km) and is on the wing's grid.",
+  "setup": [
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: living_flight_REPLACE = the holding/mining miner flight"
+    },
+    {
+      "warpTo": "BELT_ITEMID_REPLACE",
+      "range": 10000,
+      "note": "INSTALLER COPY: the flight's expedition.beltID from /fleet?id= ; puts the pilot on the wing's belt grid"
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "the BOUND flight (bound by materialize as flt), not the nearest miner; INVALID if it is not on the grid"
+    },
+    {
+      "activate": "weapons",
+      "target": "$prey",
+      "once": true,
+      "note": "ONE volley: the hit"
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~reason=accrual-resumed"
+    ],
+    "timeout": 240,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=warp",
+      "count": 1,
+      "after": "ACTION action=activate",
+      "within": "5s",
+      "note": "escape starts with a warp (not scrambled)"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "after": "LOG text~LivingPilot text~reason=warp",
+      "within": "30s"
+    },
+    {
+      "match": "LOG text~reason=helpCall",
+      "count": 1
+    },
+    {
+      "match": "LOG text~LivingPilot text~reason=accrual-resumed text~pausedMs",
+      "count": 1,
+      "note": "exactly one per pause end"
+    },
+    {
+      "match": "LOG text~escort-lost",
+      "absent": true
+    }
+  ],
+  "during": [
+    {
+      "waitFor": "LEAVE members.itemID=$prey",
+      "timeout": 60
+    },
+    {
+      "wait": 5
+    },
+    {
+      "teleport": "Jita",
+      "note": "highsec, cannot be an expedition site: a real leave"
+    },
+    {
+      "waitFor": "GRID systemName=Jita",
+      "timeout": 30
+    },
+    {
+      "clock": "advance",
+      "by": "5m"
+    },
+    {
+      "wait": 20
+    }
+  ]
+}

@@ -1,0 +1,1484 @@
+{
+  "schema": "evejs.visions-caldari-native.v1",
+  "source": {
+    "clientBuild": 3724492,
+    "generator": "scripts/DataSync/generate-visions-native-contract.js",
+    "resources": {
+      "dungeonobjectives": {
+        "resource": "res:/staticdata/dungeonobjectives.fsdbinary",
+        "resourceHash": "d7063a59edd9dcbe08430f728e59c97f",
+        "resourceSha256": "13c9cda3de852f4958f471f1c149c7c913f1ed139a2ae0182b82437ae7f1f527",
+        "loaderSha256": "fc29252da6db7d306442e2426e033e1679722dad8589b43b3bf2c6e8a9f97bca",
+        "outputSha256": "a9f7916b57bd6bcbab78a7cf8a03578cdb81e3c636cb8a141d8a9ddea82c543a",
+        "loaderModule": "dungeonObjectivesLoader",
+        "selectedKeys": [
+          88
+        ]
+      },
+      "dungeons": {
+        "resource": "res:/staticdata/dungeons.fsdbinary",
+        "resourceHash": "09512dac2ad9819dfb1885df52b44bdc",
+        "resourceSha256": "f89d6c1a209095e52b658ab59fb75f0667c1e0ba8c9d39d53eeed3b8357b89f8",
+        "loaderSha256": "412003bb2791e851ccfe762e6a25eb102014d93e09d81d211e62b8bb8d34a8be",
+        "outputSha256": "ca216d9fc78a05c3dbd49320c9721b5897f950721ec98e321f288f636dcf82f2",
+        "loaderModule": "dungeonsLoader",
+        "selectedKeys": [
+          14098
+        ]
+      },
+      "epicarcs": {
+        "resource": "res:/staticdata/epicarcs.fsdbinary",
+        "resourceHash": "36ee60637670b50969fa2fd7bd190180",
+        "resourceSha256": "c6bc2c80c330c8cce00ded046e051da1a1ba00db608a07ecebe34dd5ee6d985b",
+        "loaderSha256": "19adc462e1472fcf3793b26ef08f775de6807fef29e7bd3f578b9411256916dc",
+        "outputSha256": "b2dd59ee3f200b6119ec5c4c7ec8b7727948f3a16607625bb3c966c6cd06af89",
+        "loaderModule": "epicArcsLoader",
+        "selectedKeys": [
+          132
+        ]
+      },
+      "missions": {
+        "resource": "res:/staticdata/missions.fsdbinary",
+        "resourceHash": "7b6587a6e1129765bc41041699a83ca8",
+        "resourceSha256": "74f45cc5b752364add1071e756a73a0d5c0508aec3342f1fffa3b219b8d3eaa3",
+        "loaderSha256": "ba26ee5fdee481f19c664ac609365907669534c691cbd3eea872fef8e4223a64",
+        "outputSha256": "95cb66c28569097cf552c64cebe1b274b3605f73de49af43bf149e2b9cde6019",
+        "loaderModule": "missionsLoader",
+        "selectedKeys": [
+          17183,
+          17184,
+          17185,
+          17186,
+          17187,
+          17188,
+          17189,
+          17190
+        ]
+      },
+      "nodegraphs": {
+        "resource": "res:/staticdata/nodegraphs.fsdbinary",
+        "resourceHash": "47f6dcd13c29d0dc8a0f0c0fb072ca3c",
+        "resourceSha256": "bf01227402f5b2226db17969a6d97610b9fe0012e398600e427a48627e9d38f5",
+        "loaderSha256": "e81c361ee20b07e41f0b645d0e21fd563bdeb013b1fba26bcd6a9f8c0e98a097",
+        "outputSha256": "ddb474bfc01ac098769305074167aa54f49acb53d40804379601a07e6e59408e",
+        "loaderModule": "nodeGraphsLoader",
+        "selectedKeys": [
+          1018,
+          1023,
+          1027,
+          1048
+        ]
+      },
+      "objectivechains": {
+        "resource": "res:/staticdata/objectivechains.fsdbinary",
+        "resourceHash": "79043335f254c6ecd4e14ea477b9e60b",
+        "resourceSha256": "f17b480ed3aa948a43b9056110364e20d6acfffa0f49905d65d499716f15da3d",
+        "loaderSha256": "f8b94544f0c134e49287ac8a652d969b14cbfd2f924eee4abe0cd04f83e8011f",
+        "outputSha256": "9a885e045d081d1e276436ee96c89f4d7af1e80a981e93e4b96954e56f9d1509",
+        "loaderModule": "objectiveChainsLoader",
+        "selectedKeys": [
+          133,
+          137
+        ]
+      }
+    },
+    "fullReferenceNodeGraphsOutputSha256": "81b23bdacbd5ed399fa6970e6b5250290d7358791b4f7cb2767cd25e9d61d2c5",
+    "normalization": "Native BlackboardWrite literals become typed JSON; reviewed native client keys are lowercased. Other uppercase writes remain external hook signals. Branch guards, native Once gates and decrement semantics are retained, not executed by this catalog."
+  },
+  "ids": {
+    "epicArcID": 132,
+    "missionID": 17184,
+    "travelMissionID": 17188,
+    "sourceAgentID": 3020235,
+    "rootAgentID": 3020233,
+    "dungeonID": 14098,
+    "dungeonObjectivesID": 88,
+    "missionGraphID": 1018,
+    "serverGraphID": 1023,
+    "clientGraphID": 1027,
+    "travelGraphID": 1048,
+    "missionObjectiveChainID": 133,
+    "dungeonObjectiveChainID": 137,
+    "sharedClientGraphID": 669
+  },
+  "roomIDs": {
+    "lobby": 33216,
+    "rescue": 33217,
+    "protect": 33253
+  },
+  "clientDefaults": {
+    "always_show_conversations": 1,
+    "event_conversations": [],
+    "r2_room_id": 33253,
+    "complete_remove_objective_delay": 0,
+    "r1_room_id": 33217,
+    "lobby_room_id": 33216,
+    "enter_conversations": {
+      "Lobby": 4107,
+      "Complete": 4103
+    },
+    "enemy_fleet_type_ids": [
+      93944,
+      93947
+    ],
+    "civilian_type_id": 93937
+  },
+  "objectiveParameters": [
+    {
+      "key": "timer",
+      "type": "unionDictType",
+      "required": false
+    },
+    {
+      "key": "civilians_escaped",
+      "type": "integerType",
+      "required": false
+    },
+    {
+      "key": "civilians_escaped_max",
+      "type": "integerType",
+      "required": false
+    },
+    {
+      "key": "civilians_destroyed",
+      "type": "integerType",
+      "required": false
+    },
+    {
+      "key": "civilians_destroyed_max",
+      "type": "integerType",
+      "required": false
+    },
+    {
+      "key": "enemy_fleet_type_ids",
+      "type": "integerListType",
+      "required": false,
+      "defaultValue": [
+        93944,
+        93947
+      ]
+    },
+    {
+      "key": "bonus_progress",
+      "type": "integerType",
+      "required": false
+    },
+    {
+      "key": "bonus_progress_max",
+      "type": "integerType",
+      "required": false
+    },
+    {
+      "key": "civilians_destroyed_max_bonus",
+      "type": "integerType",
+      "required": false
+    },
+    {
+      "key": "civilian_type_id",
+      "type": "integerType",
+      "required": false,
+      "defaultValue": 93937
+    }
+  ],
+  "objectives": [
+    {
+      "key": "warping",
+      "objectiveType": 3,
+      "startActive": false,
+      "inputParametersMap": {}
+    },
+    {
+      "key": "lobby",
+      "objectiveType": 10,
+      "startActive": false,
+      "inputParametersMap": {}
+    },
+    {
+      "key": "next_room",
+      "objectiveType": 10,
+      "startActive": false,
+      "inputParametersMap": {}
+    },
+    {
+      "key": "wait",
+      "objectiveType": 3,
+      "startActive": false,
+      "inputParametersMap": {}
+    },
+    {
+      "key": "rescue_civilians",
+      "objectiveType": 4,
+      "startActive": false,
+      "inputParametersMap": {
+        "current_value": "civilians_escaped",
+        "goal_value": "civilians_escaped_max"
+      }
+    },
+    {
+      "key": "protect_civilians",
+      "objectiveType": 125,
+      "startActive": false,
+      "inputParametersMap": {
+        "target_type_ids": "civilian_type_id",
+        "timer": "timer"
+      }
+    },
+    {
+      "key": "destroy_hostiles",
+      "objectiveType": 70,
+      "startActive": false,
+      "inputParametersMap": {
+        "type_ids": "enemy_fleet_type_ids"
+      }
+    },
+    {
+      "key": "bonus_progress",
+      "objectiveType": 4,
+      "startActive": false,
+      "inputParametersMap": {
+        "current_value": "bonus_progress",
+        "goal_value": "bonus_progress_max"
+      }
+    },
+    {
+      "key": "rescue_civilians_bonus",
+      "objectiveType": 32,
+      "startActive": false,
+      "inputParametersMap": {
+        "timer": "timer"
+      }
+    },
+    {
+      "key": "protect_civilians_bonus",
+      "objectiveType": 4,
+      "startActive": false,
+      "inputParametersMap": {
+        "current_value": "civilians_destroyed",
+        "goal_value": "civilians_destroyed_max_bonus"
+      }
+    },
+    {
+      "key": "destroy_hostiles_bonus",
+      "objectiveType": 32,
+      "startActive": false,
+      "inputParametersMap": {
+        "timer": "timer"
+      }
+    }
+  ],
+  "sharedClientReadKeys": [
+    "always_show_conversations",
+    "complete_remove_objective_delay",
+    "conversation_dialog",
+    "dungeon_room_id",
+    "dungeon_state",
+    "enter_conversations",
+    "event_conversations",
+    "lobby_objectives",
+    "lobby_room_id",
+    "persistent_dungeon_states"
+  ],
+  "thresholds": {
+    "fleetDestroyed": 10,
+    "protectDestroyedStop": 5,
+    "scoreHighestTier": 3,
+    "scoreMiddleTier": 2,
+    "fleetDialogueMilestones": [
+      3,
+      7
+    ]
+  },
+  "delaysMs": {
+    "rescueLead": 59000,
+    "enterRoom2Lead": 14000,
+    "protectLead": 50000,
+    "destroyLead": 65000,
+    "completionLead": 38000
+  },
+  "cuesByEvent": {
+    "fleetDestroyed": [
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4173
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10,
+            "negate": true
+          },
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 7,
+            "negate": true
+          },
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 3
+          }
+        ],
+        "onceKeys": [
+          "54986da5-37a5-4ff1-aa58-932f01e67b6d"
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4174
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10,
+            "negate": true
+          },
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 7
+          }
+        ],
+        "onceKeys": [
+          "9cde05ea-991f-47ee-8f54-5eab08bd7ff9"
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "music_play": 0
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "dungeon_state": "Wait"
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ],
+        "signals": {
+          "CIVILAINS_WARP": 1
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4175
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "bonus_active",
+            "operator": "equalTo",
+            "value": 1,
+            "negate": true
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4177
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "bonus_active",
+            "operator": "equalTo",
+            "value": 1
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "bonus_active": 0
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "bonus_active",
+            "operator": "equalTo",
+            "value": 1
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "bonus_active",
+            "operator": "equalTo",
+            "value": 1
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ],
+        "signals": {
+          "TIMER_CANCEL": 1
+        }
+      },
+      {
+        "offsetMs": 14000,
+        "values": {
+          "conversation_dialog": 4121
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 27000,
+        "values": {
+          "conversation_dialog": 4157
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 38000,
+        "values": {
+          "dungeon_state": "Complete"
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 38000,
+        "values": {},
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ],
+        "signals": {
+          "MISSION_COMPLETE": 1
+        }
+      },
+      {
+        "offsetMs": 38000,
+        "values": {},
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "score",
+            "operator": "greaterThanOrEqual",
+            "value": 3,
+            "negate": true,
+            "atMs": 38000
+          },
+          {
+            "key": "score",
+            "operator": "equalTo",
+            "value": 2,
+            "negate": true,
+            "atMs": 38000
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ],
+        "signals": {
+          "GRANT_REWARD": 1
+        }
+      },
+      {
+        "offsetMs": 38000,
+        "values": {
+          "conversation_dialog": 4160
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "score",
+            "operator": "greaterThanOrEqual",
+            "value": 3,
+            "negate": true,
+            "atMs": 38000
+          },
+          {
+            "key": "score",
+            "operator": "equalTo",
+            "value": 2,
+            "negate": true,
+            "atMs": 38000
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 38000,
+        "values": {},
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "score",
+            "operator": "greaterThanOrEqual",
+            "value": 3,
+            "negate": true,
+            "atMs": 38000
+          },
+          {
+            "key": "score",
+            "operator": "equalTo",
+            "value": 2,
+            "atMs": 38000
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ],
+        "signals": {
+          "GRANT_REWARD": 2
+        }
+      },
+      {
+        "offsetMs": 38000,
+        "values": {
+          "conversation_dialog": 4159
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "score",
+            "operator": "greaterThanOrEqual",
+            "value": 3,
+            "negate": true,
+            "atMs": 38000
+          },
+          {
+            "key": "score",
+            "operator": "equalTo",
+            "value": 2,
+            "atMs": 38000
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      },
+      {
+        "offsetMs": 38000,
+        "values": {},
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "score",
+            "operator": "greaterThanOrEqual",
+            "value": 3,
+            "atMs": 38000
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ],
+        "signals": {
+          "GRANT_REWARD": 3
+        }
+      },
+      {
+        "offsetMs": 38000,
+        "values": {
+          "conversation_dialog": 4158
+        },
+        "when": [
+          {
+            "key": "enemy_fleet_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 10
+          },
+          {
+            "key": "score",
+            "operator": "greaterThanOrEqual",
+            "value": 3,
+            "atMs": 38000
+          }
+        ],
+        "onceKeys": [
+          "e80f0951-99a0-47ff-b50e-c18e9b0c4c2d"
+        ]
+      }
+    ],
+    "protectBonusFailed": [
+      {
+        "offsetMs": 0,
+        "values": {
+          "bonus_active": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "scoreDelta": -1
+      }
+    ],
+    "destroyBonusExpired": [
+      {
+        "offsetMs": 0,
+        "values": {
+          "bonus_active": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "scoreDelta": -1
+      }
+    ],
+    "room2Entered": [
+      {
+        "offsetMs": 0,
+        "values": {
+          "dungeon_state": "Wait"
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4153
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "camera_moment": "carrier_intro"
+        }
+      },
+      {
+        "offsetMs": 15000,
+        "values": {
+          "conversation_dialog": 4154
+        }
+      },
+      {
+        "offsetMs": 22000,
+        "values": {
+          "conversation_dialog": 4155
+        }
+      },
+      {
+        "offsetMs": 22000,
+        "values": {},
+        "signals": {
+          "SPAWN_ACTORS_GALLENTE": 1
+        }
+      },
+      {
+        "offsetMs": 32000,
+        "values": {
+          "conversation_dialog": 4156
+        }
+      },
+      {
+        "offsetMs": 32000,
+        "values": {},
+        "signals": {
+          "SPAWN_ENEMY_FLEET": 1
+        }
+      },
+      {
+        "offsetMs": 32000,
+        "values": {
+          "civilians_destroyed": 0
+        }
+      },
+      {
+        "offsetMs": 50000,
+        "values": {
+          "conversation_dialog": 4126
+        }
+      },
+      {
+        "offsetMs": 50000,
+        "values": {
+          "dungeon_state": "ProtectCivilains"
+        }
+      },
+      {
+        "offsetMs": 50000,
+        "values": {},
+        "signals": {
+          "TIMER_START_PROTECT_CIVILIANS": 1
+        }
+      },
+      {
+        "offsetMs": 50000,
+        "values": {
+          "music_play": 1
+        }
+      },
+      {
+        "offsetMs": 50000,
+        "values": {
+          "music_switch": 2
+        }
+      },
+      {
+        "offsetMs": 50000,
+        "values": {
+          "bonus_active": 1
+        }
+      },
+      {
+        "offsetMs": 50000,
+        "values": {},
+        "signals": {
+          "CIVILAINS_VULNERABLE": 1
+        }
+      },
+      {
+        "offsetMs": 62000,
+        "values": {
+          "conversation_dialog": 4161
+        },
+        "when": [
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 62000
+          }
+        ]
+      },
+      {
+        "offsetMs": 78000,
+        "values": {
+          "conversation_dialog": 4162
+        },
+        "when": [
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 62000
+          },
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 78000
+          }
+        ]
+      },
+      {
+        "offsetMs": 94000,
+        "values": {
+          "conversation_dialog": 4163
+        },
+        "when": [
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 62000
+          },
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 78000
+          },
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 94000
+          }
+        ]
+      },
+      {
+        "offsetMs": 102000,
+        "values": {
+          "conversation_dialog": 4164
+        },
+        "when": [
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 62000
+          },
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 78000
+          },
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 94000
+          },
+          {
+            "key": "dungeon_state",
+            "operator": "equalTo",
+            "value": "ProtectCivilains",
+            "atMs": 102000
+          }
+        ]
+      }
+    ],
+    "protectComplete": [
+      {
+        "offsetMs": 0,
+        "values": {
+          "bonus_active": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "signals": {
+          "CIVILAINS_VULNERABLE": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "music_play": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4166
+        },
+        "when": [
+          {
+            "key": "civilians_destroyed",
+            "operator": "lessThanOrEqual",
+            "value": 0,
+            "negate": true
+          },
+          {
+            "key": "civilians_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 5,
+            "negate": true
+          }
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4165
+        },
+        "when": [
+          {
+            "key": "civilians_destroyed",
+            "operator": "lessThanOrEqual",
+            "value": 0,
+            "negate": true
+          },
+          {
+            "key": "civilians_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4167
+        },
+        "when": [
+          {
+            "key": "civilians_destroyed",
+            "operator": "lessThanOrEqual",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "dungeon_state": "Wait"
+        }
+      },
+      {
+        "offsetMs": 18000,
+        "values": {
+          "conversation_dialog": 4168
+        }
+      },
+      {
+        "offsetMs": 18000,
+        "values": {
+          "camera_moment": "carrier_warp"
+        }
+      },
+      {
+        "offsetMs": 25000,
+        "values": {},
+        "signals": {
+          "WARP_CHIMERA": 1
+        }
+      },
+      {
+        "offsetMs": 30000,
+        "values": {
+          "conversation_dialog": 4169
+        }
+      },
+      {
+        "offsetMs": 41000,
+        "values": {
+          "conversation_dialog": 4170
+        }
+      },
+      {
+        "offsetMs": 44000,
+        "values": {},
+        "signals": {
+          "WARP_ACTORS_GALLENTE": 1
+        }
+      },
+      {
+        "offsetMs": 52000,
+        "values": {
+          "conversation_dialog": 4171
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "conversation_dialog": 4127
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "dungeon_state": "DestroyHostiles"
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {},
+        "signals": {
+          "ENEMY_FLEET_VULNERABLE": 1
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {},
+        "signals": {
+          "TIMER_START_DESTROY_HOSTILES": 1
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "music_play": 1
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "music_switch": 3
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "bonus_active": 1
+        }
+      }
+    ],
+    "rescueBonusExpired": [
+      {
+        "offsetMs": 0,
+        "values": {
+          "bonus_active": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "scoreDelta": -1
+      }
+    ],
+    "protectDestroyedStop": [
+      {
+        "offsetMs": 0,
+        "values": {},
+        "signals": {
+          "TIMER_CANCEL": 1
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "signals": {
+          "CIVILAINS_VULNERABLE": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "music_play": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4166
+        },
+        "when": [
+          {
+            "key": "civilians_destroyed",
+            "operator": "lessThanOrEqual",
+            "value": 0,
+            "negate": true
+          },
+          {
+            "key": "civilians_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 5,
+            "negate": true
+          }
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4165
+        },
+        "when": [
+          {
+            "key": "civilians_destroyed",
+            "operator": "lessThanOrEqual",
+            "value": 0,
+            "negate": true
+          },
+          {
+            "key": "civilians_destroyed",
+            "operator": "greaterThanOrEqual",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4167
+        },
+        "when": [
+          {
+            "key": "civilians_destroyed",
+            "operator": "lessThanOrEqual",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "dungeon_state": "Wait"
+        }
+      },
+      {
+        "offsetMs": 18000,
+        "values": {
+          "conversation_dialog": 4168
+        }
+      },
+      {
+        "offsetMs": 18000,
+        "values": {
+          "camera_moment": "carrier_warp"
+        }
+      },
+      {
+        "offsetMs": 25000,
+        "values": {},
+        "signals": {
+          "WARP_CHIMERA": 1
+        }
+      },
+      {
+        "offsetMs": 30000,
+        "values": {
+          "conversation_dialog": 4169
+        }
+      },
+      {
+        "offsetMs": 41000,
+        "values": {
+          "conversation_dialog": 4170
+        }
+      },
+      {
+        "offsetMs": 44000,
+        "values": {},
+        "signals": {
+          "WARP_ACTORS_GALLENTE": 1
+        }
+      },
+      {
+        "offsetMs": 52000,
+        "values": {
+          "conversation_dialog": 4171
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "conversation_dialog": 4127
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "dungeon_state": "DestroyHostiles"
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {},
+        "signals": {
+          "ENEMY_FLEET_VULNERABLE": 1
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {},
+        "signals": {
+          "TIMER_START_DESTROY_HOSTILES": 1
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "music_play": 1
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "music_switch": 3
+        }
+      },
+      {
+        "offsetMs": 65000,
+        "values": {
+          "bonus_active": 1
+        }
+      }
+    ],
+    "civiliansEscaped": [
+      {
+        "offsetMs": 0,
+        "values": {
+          "dungeon_state": "Wait"
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "bonus_active": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "signals": {
+          "TIMER_CANCEL": 1
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "music_play": 0
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4125
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {},
+        "signals": {
+          "SPAWN_ACTORS_CALDARI": 1
+        }
+      },
+      {
+        "offsetMs": 14000,
+        "values": {
+          "conversation_dialog": 4152
+        }
+      },
+      {
+        "offsetMs": 14000,
+        "values": {
+          "dungeon_state": "EnterR2"
+        }
+      },
+      {
+        "offsetMs": 14000,
+        "values": {},
+        "signals": {
+          "UNLOCK_GATE_R1": 1
+        }
+      }
+    ],
+    "room1Entered": [
+      {
+        "offsetMs": 0,
+        "values": {
+          "dungeon_state": "Wait"
+        }
+      },
+      {
+        "offsetMs": 0,
+        "values": {
+          "conversation_dialog": 4109
+        }
+      },
+      {
+        "offsetMs": 18000,
+        "values": {
+          "conversation_dialog": 4147
+        }
+      },
+      {
+        "offsetMs": 18000,
+        "values": {
+          "camera_moment": "civilian_intro"
+        }
+      },
+      {
+        "offsetMs": 34000,
+        "values": {},
+        "signals": {
+          "SPAWN_ENEMY_POINT": 1
+        }
+      },
+      {
+        "offsetMs": 44000,
+        "values": {
+          "conversation_dialog": 4148
+        }
+      },
+      {
+        "offsetMs": 44000,
+        "values": {
+          "camera_moment": "point_intro"
+        }
+      },
+      {
+        "offsetMs": 59000,
+        "values": {
+          "conversation_dialog": 4149
+        }
+      },
+      {
+        "offsetMs": 59000,
+        "values": {
+          "dungeon_state": "RescueCivilains"
+        }
+      },
+      {
+        "offsetMs": 59000,
+        "values": {
+          "music_play": 1
+        }
+      },
+      {
+        "offsetMs": 59000,
+        "values": {
+          "music_switch": 1
+        }
+      },
+      {
+        "offsetMs": 59000,
+        "values": {},
+        "signals": {
+          "TIMER_START_RESCUE_CIVILIANS": 1
+        }
+      },
+      {
+        "offsetMs": 59000,
+        "values": {
+          "bonus_active": 1
+        }
+      }
+    ]
+  },
+  "guardsByEvent": {
+    "fleetDestroyed": [],
+    "protectBonusFailed": [
+      {
+        "key": "civilians_destroyed",
+        "operator": "greaterThanOrEqual",
+        "valueFromKey": "civilians_destroyed_max_bonus"
+      }
+    ],
+    "destroyBonusExpired": [
+      {
+        "key": "dungeon_state",
+        "operator": "equalTo",
+        "value": "DestroyHostiles"
+      }
+    ],
+    "room2Entered": [],
+    "protectComplete": [
+      {
+        "key": "dungeon_state",
+        "operator": "equalTo",
+        "value": "ProtectCivilains"
+      }
+    ],
+    "rescueBonusExpired": [
+      {
+        "key": "dungeon_state",
+        "operator": "equalTo",
+        "value": "RescueCivilains"
+      }
+    ],
+    "protectDestroyedStop": [
+      {
+        "key": "dungeon_state",
+        "operator": "equalTo",
+        "value": "ProtectCivilains"
+      },
+      {
+        "key": "civilians_destroyed",
+        "operator": "greaterThanOrEqual",
+        "value": 5
+      }
+    ],
+    "civiliansEscaped": [
+      {
+        "key": "civilians_escaped",
+        "operator": "greaterThanOrEqual",
+        "valueFromKey": "civilians_escaped_max"
+      }
+    ],
+    "room1Entered": []
+  },
+  "boundaries": {
+    "native": "Narrative cue delays, dialogue IDs, state spellings, room IDs, objective defaults, comparisons and score-decrement semantics come from matching3724492 resources/loaders.",
+    "policy": "Initial score, civilian cohort maxima, bonus/protection durations, timer clock advancement, actor spawn/movement/loss rules and reward recipes require explicit emulator world-hook policy. They are not recovered by this graph.",
+    "cues": "when conditions retain their native relative evaluation offset in atMs. Once gates apply to a queued branch, not independently to each later cue. scoreDelta is evidence of a native decrement; a consumer must fence it once and avoid also subtracting the same bonus failure separately.",
+    "timings": "Narrative delay sums are not bonus timer durations. Existing captured scene geometry, rewards and item custody remain under their existing owners."
+  }
+}

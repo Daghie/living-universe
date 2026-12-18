@@ -1,0 +1,4 @@
+{"case": "ceo-report-mining", "view": "operations", "controls": [
+{"enabled": true, "index": 0, "kind": "Button", "label": "+ New op", "presses": [{"changed": false, "menu": [{"entry": "Mining op (waits at home)", "sent": [{"method": "CreateOp", "payload": {}}]}, {"entry": "Mining op HERE (this system's belts and ore sites)", "sent": [{"method": "CreateOp", "payload": {"here": true}}]}, {"entry": "Fleet op in this system (pick its target after)", "sent": [{"method": "CreateOp", "payload": {"type": "fleet"}}]}, {"entry": "Roam from here (3 systems, change after)", "sent": [{"method": "CreateOp", "payload": {"roamLength": 3, "type": "roam"}}]}], "sent": [], "state": {"busy": false, "op_selected": null, "role_choice": {}, "who_open": []}}]},
+{"enabled": true, "index": 1, "kind": "Clickable", "label": "30 min", "presses": [{"changed": true, "sent": [], "state": {"busy": false, "op_selected": "rep-mining", "role_choice": {}, "who_open": []}}]}
+]}

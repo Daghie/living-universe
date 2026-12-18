@@ -1,0 +1,413 @@
+{
+  "sourceHead": "4b8cf5f8",
+  "recipes": {
+    "17715": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 10100,
+      "moonM3": 5050,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 25468236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 2147620
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 356053
+        }
+      ]
+    },
+    "17718": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 10100,
+      "moonM3": 5050,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 25468236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 2147620
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 356053
+        }
+      ]
+    },
+    "17720": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 10100,
+      "moonM3": 5050,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 25468236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 2147620
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 356053
+        }
+      ]
+    },
+    "17722": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 10100,
+      "moonM3": 5050,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 25468236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 2147620
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 356053
+        }
+      ]
+    },
+    "17736": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 30000,
+      "moonM3": 15000,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 104188236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 8785715
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1456579
+        }
+      ]
+    },
+    "17738": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 30000,
+      "moonM3": 15000,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 104188236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 8785715
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1456579
+        }
+      ]
+    },
+    "17740": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 30000,
+      "moonM3": 15000,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 104188236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 8785715
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1456579
+        }
+      ]
+    },
+    "17918": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 30000,
+      "moonM3": 15000,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 104188236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 8785715
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1456579
+        }
+      ]
+    },
+    "17920": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 30000,
+      "moonM3": 15000,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 104188236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 8785715
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 1456579
+        }
+      ]
+    },
+    "17922": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 11800,
+      "moonM3": 5900,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 25468236
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 2147620
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 356053
+        }
+      ]
+    },
+    "17924": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 2860,
+      "moonM3": 1430,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 8103530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 683334
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 113290
+        }
+      ]
+    },
+    "17926": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 2860,
+      "moonM3": 1430,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 8103530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 683334
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 113290
+        }
+      ]
+    },
+    "17928": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 2650,
+      "moonM3": 1325,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 8103530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 683334
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 113290
+        }
+      ]
+    },
+    "17930": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 1650,
+      "moonM3": 825,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 8103530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 683334
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 113290
+        }
+      ]
+    },
+    "17932": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 2728.9,
+      "moonM3": 1365,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 8103530
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 683334
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 113290
+        }
+      ]
+    },
+    "78366": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 25200,
+      "moonM3": 12600,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 52094118
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4392858
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 728290
+        }
+      ]
+    },
+    "78369": {
+      "kind": "advanced",
+      "output": 1,
+      "seconds": 1800,
+      "advancedM3": 21600,
+      "moonM3": 10800,
+      "fundedMaterials": [
+        {
+          "typeID": 34,
+          "typeName": "Tritanium",
+          "quantityPerRun": 52094118
+        },
+        {
+          "typeID": 35,
+          "typeName": "Pyerite",
+          "quantityPerRun": 4392858
+        },
+        {
+          "typeID": 36,
+          "typeName": "Mexallon",
+          "quantityPerRun": 728290
+        }
+      ]
+    }
+  }
+}

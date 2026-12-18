@@ -1,0 +1,99 @@
+{
+  "description": "C1 F1 (combat-w1): a police wing that outguns the player fights back when shot. Jump to Yrmori (0.6), call one police wing to the ship with the fleet trigger, load the autocannons, lock and fire ONE volley at it. The wing weighs itself against everything hostile on the grid (sqrt(mass/1e6) per hull, friends on the grid count): the starter Tristan is a frigate, the wing is cruisers, so the verdict is FIGHT: it locks the ship and damages it, and the log says state=idle->fight reason=assess. Needs a world with a free police wing in reach (same as retaliation-police). LOWSEC ANCHOR SETUP (internal-docs/reviewers/testing/tasks/SPEC-c4-c1-lowsec-anchor-setup-20261031.md; Yrmori is highsec, CONCORD kills the shooter): the installer fills {placeholders} from /fleets?all=1: {{POLICE_FLIGHT}} = a police/combat a flight HOLDING (not crossing) in a LOWSEC system (security < 0.45) with positionAnchor set, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize --go (moves the pilot to the system) -> warpTo the anchor 10 km -> ARRIVE (INVALID if it never comes). Expectations unchanged.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation"
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT}}",
+      "go": true,
+      "as": "police",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "warpTo": "{{ANCHOR_ITEMID}}",
+      "range": 10000
+    },
+    {
+      "waitFor": "ARRIVE flightID=$police",
+      "timeout": 60
+    }
+  ],
+  "during": [
+    {
+      "wait": 5,
+      "note": "the wing lands out of warp"
+    },
+    {
+      "lock": "flight=$police",
+      "as": "mark",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark"
+    },
+    {
+      "orbit": "$mark",
+      "range": 2000
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5,
+      "note": "keep the ship alive through the fight"
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self",
+      "DESTROYED flightID=$police"
+    ],
+    "timeout": 420,
+    "grace": 45
+  },
+  "expect": [
+    {
+      "match": "TARGET sourceLabel=self targetID=$mark locked",
+      "note": "the ship locks the wing hull"
+    },
+    {
+      "match": "LOG text~LivingRetaliation",
+      "note": "being shot wakes the flight (H-wake)"
+    },
+    {
+      "match": "LOG text~\"state=idle->fight\"",
+      "note": "C1 verdict=fight, logged once per hull: own= hostile= n="
+    },
+    {
+      "match": "TARGET self flightID=$police locked",
+      "note": "TARGET self: the wing locks the ship back"
+    },
+    {
+      "match": "DAMAGE self",
+      "note": "DAMAGE self: and shoots it"
+    },
+    "no LOG text~escape_"
+  ],
+  "recipe": "starter"
+}

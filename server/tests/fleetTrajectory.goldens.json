@@ -1,0 +1,80 @@
+{
+  "recordedOn": "2026-08-27",
+  "recordedFrom": "three flights of scenario fcDuel, 900 ticks at a 100 ms simulated step, each number centred across the three",
+  "fleetCount": 8,
+  "sideSeparationMeters": 16500,
+  "groups": [
+    {
+      "label": "side A · Battleship Snipers",
+      "hulls": 3,
+      "fcAlive": true,
+      "nearestNeighbourMedianMeters": 740,
+      "shellOccupancy": 1,
+      "bandAdherence": 0,
+      "meleeContainment": 1
+    },
+    {
+      "label": "side A · Cruiser Snipers",
+      "hulls": 2,
+      "fcAlive": true,
+      "nearestNeighbourMedianMeters": 2360,
+      "shellOccupancy": 1,
+      "bandAdherence": 0,
+      "meleeContainment": 1
+    },
+    {
+      "label": "side A · Battleship Brawlers",
+      "hulls": 2,
+      "fcAlive": true,
+      "nearestNeighbourMedianMeters": 1450,
+      "shellOccupancy": 1,
+      "bandAdherence": 1,
+      "meleeContainment": 1
+    },
+    {
+      "label": "side A · Cruiser Brawlers",
+      "hulls": 3,
+      "fcAlive": true,
+      "nearestNeighbourMedianMeters": 7660,
+      "shellOccupancy": 0.333,
+      "bandAdherence": 0.667,
+      "meleeContainment": 1
+    },
+    {
+      "label": "side B · Battleship Snipers",
+      "hulls": 3,
+      "fcAlive": true,
+      "nearestNeighbourMedianMeters": 420,
+      "shellOccupancy": 1,
+      "bandAdherence": 0,
+      "meleeContainment": 1
+    },
+    {
+      "label": "side B · Cruiser Snipers",
+      "hulls": 2,
+      "fcAlive": true,
+      "nearestNeighbourMedianMeters": 2160,
+      "shellOccupancy": 1,
+      "bandAdherence": 0,
+      "meleeContainment": 1
+    },
+    {
+      "label": "side B · Battleship Brawlers",
+      "hulls": 3,
+      "fcAlive": true,
+      "nearestNeighbourMedianMeters": 5425,
+      "shellOccupancy": 0.333,
+      "bandAdherence": 0.667,
+      "meleeContainment": 1
+    },
+    {
+      "label": "side B · Cruiser Brawlers",
+      "hulls": 1,
+      "fcAlive": true,
+      "nearestNeighbourMedianMeters": 0,
+      "shellOccupancy": 1,
+      "bandAdherence": 0,
+      "meleeContainment": 1
+    }
+  ]
+}

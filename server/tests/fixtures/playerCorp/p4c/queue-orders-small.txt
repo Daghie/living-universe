@@ -1,0 +1,100 @@
+Widget @0,0 800x560 align=TOPLEFT
+  Container @0,0 800x58 align=TOTOP
+    Container @0,57 800x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @56,0 744x57 align=TOALL
+      Widget @56,10 744x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 744x16 align=TOTOP color=#8fa0b1 text="no HQ station \u00b7 9 members \u00b7 0 \u00b7 +34.46M 24h"
+  Container @0,58 44x502 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 44x408 align=TOTOP
+      Container @0,64 44x10 align=TOTOP
+      Widget @0,74 44x30 align=TOTOP bg=#000000
+        Sprite @14,81 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,79 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,105 44x30 align=TOTOP bg=#000000
+        Sprite @14,112 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,110 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,136 44x30 align=TOTOP bg=#000000
+        Sprite @14,143 16x16 align=CENTER color=#5e6b7a
+      Widget @0,167 44x30 align=TOTOP bg=#000000
+        Sprite @14,174 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,172 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,198 44x30 align=TOTOP bg=#000000
+        Sprite @14,205 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,203 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,229 44x30 align=TOTOP bg=#000000
+        Sprite @14,236 16x16 align=CENTER color=#5e6b7a
+      Container @0,260 44x10 align=TOTOP
+      Widget @0,270 44x30 align=TOTOP bg=#000000
+        Sprite @14,277 16x16 align=CENTER color=#5e6b7a
+        Sprite @28,275 44x7 align=TOPLEFT color=#ff8a80
+      Widget @0,301 44x30 align=TOTOP bg=#59c7ff
+        Container @0,301 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @14,308 16x16 align=CENTER color=#59c7ff
+        Sprite @28,306 44x7 align=TOPLEFT color=#5e6b7a
+      Widget @0,332 44x30 align=TOTOP bg=#000000
+        Sprite @14,339 16x16 align=CENTER color=#5e6b7a
+      Container @0,363 44x10 align=TOTOP
+      Widget @0,373 44x30 align=TOTOP bg=#000000
+        Sprite @14,380 16x16 align=CENTER color=#5e6b7a
+      Widget @0,404 44x30 align=TOTOP bg=#000000
+        Sprite @14,411 16x16 align=CENTER color=#5e6b7a
+      Widget @0,435 44x30 align=TOTOP bg=#000000
+        Sprite @14,442 16x16 align=CENTER color=#5e6b7a
+    Container @0,530 44x30 align=TOBOTTOM
+      Sprite @19,542 44x6 align=TOPLEFT color=#5e6b7a
+    Widget @0,500 44x30 align=TOBOTTOM
+      Widget @19,507 6x16 align=CENTER color=#8fa0b1 text="\u2192"
+    Widget @0,469 44x30 align=TOBOTTOM bg=#000000
+      Sprite @14,476 16x16 align=CENTER color=#5e6b7a
+  Container @44,58 1x502 align=TOLEFT bg=#ffffff
+  Container @45,58 755x502 align=TOALL
+    Container @61,72 723x28 align=TOTOP
+      Container @61,72 56x28 align=TOLEFT bg=#1c2834
+        Widget @71,78 36x16 align=CENTERLEFT text="Orders"
+      Widget @121,72 62x28 align=TOLEFT bg=#000000
+        Widget @131,78 42x16 align=CENTERLEFT color=#8fa0b1 text="Copying"
+    ScrollContainer @61,110 723x446 align=TOALL
+      ContainerAutoSize @61,110 723x16 align=TOTOP bg=#59c7ff
+        Frame @61,110 723x16 align=TOALL color=#59c7ff
+        Widget @61,110 723x16 align=TOTOP color=#8fa0b1 text="Work is done in order of priority plus waiting time. Urgent work counts as if it had already waited 4 hours."
+      Container @61,138 723x22 align=TOTOP
+        Widget @61,138 47x22 align=TOLEFT bg=#59c7ff
+          Widget @68,141 30x16 align=CENTERLEFT color=#59c7ff text="All 3"
+        Widget @111,138 53x22 align=TOLEFT bg=#1c2834
+          Widget @118,141 36x16 align=CENTERLEFT color=#8fa0b1 text="Open 2"
+        Widget @167,138 59x22 align=TOLEFT bg=#1c2834
+          Widget @174,141 42x16 align=CENTERLEFT color=#8fa0b1 text="Taken 1"
+        Widget @229,138 71x22 align=TOLEFT bg=#1c2834
+          Widget @236,141 54x16 align=CENTERLEFT color=#8fa0b1 text="Blocked 1"
+      Container @61,164 723x22 align=TOTOP
+        Widget @61,164 83x22 align=TOLEFT bg=#59c7ff
+          Widget @68,167 66x16 align=CENTERLEFT color=#59c7ff text="All types 3"
+        Widget @147,164 59x22 align=TOLEFT bg=#1c2834
+          Widget @154,167 42x16 align=CENTERLEFT color=#8fa0b1 text="Build 2"
+        Widget @209,164 53x22 align=TOLEFT bg=#1c2834
+          Widget @216,167 36x16 align=CENTERLEFT color=#8fa0b1 text="Haul 1"
+      ContainerAutoSize @61,198 723x250 align=TOTOP bg=#121a23
+        Frame @61,198 723x250 align=TOALL color=#ffffff
+        ContainerAutoSize @61,198 723x250 align=TOTOP
+          ContainerAutoSize @75,218 695x64 align=TOTOP
+            Widget @75,218 695x16 align=TOTOP color=#8fa0b1 text="Venture for Pilot 0 build - open"
+            Widget @75,234 695x16 align=TOTOP color=#5d6b7b text="Urgent (+4 h) \u00b7 waited 1 h 20 min"
+            Widget @75,250 695x16 align=TOTOP color=#8fa0b1 text="member has no ship"
+            Widget @75,266 695x16 align=TOTOP color=#ffb36b text="Nobody can take it: no free industrialist"
+          ContainerAutoSize @75,290 695x32 align=TOTOP
+            Widget @75,290 695x16 align=TOTOP color=#8fa0b1 text="Tritanium to the hub haul - taken by Flyer 1"
+            Widget @75,306 695x16 align=TOTOP color=#5d6b7b text="Normal \u00b7 waited 5 min"
+          ContainerAutoSize @75,330 695x48 align=TOTOP
+            Widget @75,330 695x16 align=TOTOP color=#8fa0b1 text="Sale build build - open"
+            Widget @75,346 695x16 align=TOTOP color=#5d6b7b text="Filler \u00b7 waited 10 h"
+            Widget @75,362 695x16 align=TOTOP color=#8fa0b1 text="sale"
+          Container @75,388 695x26 align=TOTOP
+            Container @744,388 26x26 align=TORIGHT
+              Container @744,389 26x24 align=CENTERRIGHT
+                Button @744,389 26x24 align=TORIGHT
+                Button @712,389 26x24 align=TORIGHT
+            Widget @75,393 66x16 align=CENTERLEFT color=#5d6b7b text="1-25 of 312"
+          Widget @75,420 695x16 align=TOTOP color=#5d6b7b text="Median wait, last 24 h: build 2 h 15 min, haul 12 min"

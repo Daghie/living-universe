@@ -1,0 +1,193 @@
+{
+  "colors": {
+    "text": "0xffdbe5ee",
+    "dim": "0xff8fa0b1",
+    "faint": "0xff5d6b7b",
+    "good": "0xff7fe0a6",
+    "bad": "0xffff8a80",
+    "accent": "0xff59c7ff",
+    "idle_rgba": [
+      0.79,
+      0.82,
+      0.85,
+      1.0
+    ],
+    "accent_rgba": [
+      0.35,
+      0.78,
+      1.0,
+      1.0
+    ],
+    "aside_rgba": [
+      0.059,
+      0.082,
+      0.11,
+      1.0
+    ],
+    "card_rgba": [
+      0.071,
+      0.102,
+      0.137,
+      1.0
+    ],
+    "field_rgba": [
+      0.043,
+      0.067,
+      0.09,
+      1.0
+    ],
+    "good_rgba": [
+      0.5,
+      0.88,
+      0.65,
+      1.0
+    ],
+    "line_rgba": [
+      1.0,
+      1.0,
+      1.0,
+      0.07
+    ],
+    "line2_rgba": [
+      1.0,
+      1.0,
+      1.0,
+      0.13
+    ],
+    "raise_rgba": [
+      0.11,
+      0.157,
+      0.204,
+      1.0
+    ],
+    "track_rgba": [
+      0.149,
+      0.192,
+      0.239,
+      1.0
+    ],
+    "tones": {
+      "good": [
+        "0xff7fe0a6",
+        [
+          0.5,
+          0.88,
+          0.65,
+          1.0
+        ]
+      ],
+      "live": [
+        "0xff7fe0a6",
+        [
+          0.5,
+          0.88,
+          0.65,
+          1.0
+        ]
+      ],
+      "warn": [
+        "0xffffb36b",
+        [
+          1.0,
+          0.7,
+          0.42,
+          1.0
+        ]
+      ],
+      "bad": [
+        "0xffff8a80",
+        [
+          1.0,
+          0.54,
+          0.5,
+          1.0
+        ]
+      ],
+      "needs": [
+        "0xffc58cff",
+        [
+          0.77,
+          0.55,
+          1.0,
+          1.0
+        ]
+      ],
+      "accent": [
+        "0xff59c7ff",
+        [
+          0.35,
+          0.78,
+          1.0,
+          1.0
+        ]
+      ],
+      "off": [
+        "0xff8fa0b1",
+        [
+          0.37,
+          0.42,
+          0.48,
+          1.0
+        ]
+      ]
+    },
+    "careers": {
+      "miner": [
+        0.91,
+        0.7,
+        0.22,
+        1.0
+      ],
+      "hauler": [
+        0.31,
+        0.7,
+        1.0,
+        1.0
+      ],
+      "combat": [
+        1.0,
+        0.36,
+        0.36,
+        1.0
+      ],
+      "logistics": [
+        0.34,
+        0.82,
+        0.54,
+        1.0
+      ],
+      "explorer": [
+        0.77,
+        0.55,
+        1.0,
+        1.0
+      ],
+      "industrialist": [
+        0.79,
+        0.82,
+        0.85,
+        1.0
+      ]
+    }
+  },
+  "fonts": {
+    "label": "EveLabelMedium",
+    "large": "EveLabelLarge"
+  },
+  "icons": {
+    "circle": "res:/UI/Texture/circle_full.png"
+  },
+  "spacing": {
+    "card_padding": [
+      14,
+      12,
+      14,
+      12
+    ],
+    "card_gap": 12,
+    "card_title_height": 22,
+    "card_title_gap": 8,
+    "chip_height": 18,
+    "kpi_height": 48
+  }
+}

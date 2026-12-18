@@ -1,0 +1,9 @@
+{
+  "page": "command",
+  "tab": "readout",
+  "version": 1,
+  "blocks": [
+    {"type": "readout_head"},
+    {"type": "readout_line"}
+  ]
+}

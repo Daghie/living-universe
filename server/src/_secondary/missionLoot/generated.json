@@ -1,0 +1,829 @@
+{
+  "schema": "lu-mission-loot/1",
+  "generatedBy": "tools/lu-mission-loot/build.js (rules: tools/lu-mission-loot/rules.js); do not edit by hand",
+  "sourceTableID": "parity_mission_special_entities_pending_loot",
+  "tables": [
+    {
+      "lootTableID": "loot_lu_mission_mordu_small",
+      "name": "LU Mission Loot - Mordu's Legion Small Hulls",
+      "description": "Rule-backed T1 and meta loot for Mordu's Legion frigate and destroyer mission hostiles. A little richer than belt loot, no faction, deadspace or officer items.",
+      "mode": "rule",
+      "minEntries": 1,
+      "maxEntries": 3,
+      "emptyChance": 0.12,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "ammo",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 6,
+          "quantityMin": 15,
+          "quantityMax": 60
+        },
+        {
+          "kind": "module",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 3
+        },
+        {
+          "kind": "utility",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 2
+        },
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 1,
+          "quantityMin": 1,
+          "quantityMax": 3
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_mordu_medium",
+      "name": "LU Mission Loot - Mordu's Legion Medium Hulls",
+      "description": "Rule-backed T1 and meta loot for Mordu's Legion cruiser and battlecruiser mission hostiles. A little richer than belt loot, no faction, deadspace or officer items.",
+      "mode": "rule",
+      "minEntries": 1,
+      "maxEntries": 3,
+      "emptyChance": 0.1,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "ammo",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 6,
+          "quantityMin": 25,
+          "quantityMax": 100
+        },
+        {
+          "kind": "module",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 4
+        },
+        {
+          "kind": "utility",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 2
+        },
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 1,
+          "quantityMin": 1,
+          "quantityMax": 4
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_mordu_large",
+      "name": "LU Mission Loot - Mordu's Legion Large Hulls",
+      "description": "Rule-backed T1 and meta loot for Mordu's Legion battleship mission hostiles. A little richer than belt loot, no faction, deadspace or officer items.",
+      "mode": "rule",
+      "minEntries": 2,
+      "maxEntries": 4,
+      "emptyChance": 0.05,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "ammo",
+          "tier": "low",
+          "sizeBand": "large",
+          "weight": 6,
+          "quantityMin": 50,
+          "quantityMax": 200
+        },
+        {
+          "kind": "module",
+          "tier": "low",
+          "sizeBand": "large",
+          "weight": 5
+        },
+        {
+          "kind": "utility",
+          "tier": "low",
+          "sizeBand": "large",
+          "weight": 3
+        },
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 2,
+          "quantityMin": 1,
+          "quantityMax": 6
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_khanid_small",
+      "name": "LU Mission Loot - Khanid Small Hulls",
+      "description": "Rule-backed loot for Khanid frigate and destroyer mission hostiles: ordinary T1 and meta loot, and now and then a Khanid Navy module.",
+      "mode": "rule",
+      "minEntries": 1,
+      "maxEntries": 3,
+      "emptyChance": 0.2,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "ammo",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 60,
+          "quantityMin": 15,
+          "quantityMax": 60
+        },
+        {
+          "kind": "module",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 20
+        },
+        {
+          "kind": "utility",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 20
+        },
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 10,
+          "quantityMin": 1,
+          "quantityMax": 3
+        },
+        {
+          "kind": "any",
+          "nameIncludes": [
+            "Khanid Navy Small Armor Repairer",
+            "Khanid Navy Small EMP Smartbomb",
+            "Khanid Navy Rocket Launcher",
+            "Khanid Navy Cap Recharger",
+            "Khanid Navy Co-Processor"
+          ],
+          "grade": "faction",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_khanid_medium",
+      "name": "LU Mission Loot - Khanid Medium Hulls",
+      "description": "Rule-backed loot for Khanid cruiser and battlecruiser mission hostiles: ordinary T1 and meta loot, and now and then a Khanid Navy module.",
+      "mode": "rule",
+      "minEntries": 1,
+      "maxEntries": 3,
+      "emptyChance": 0.16,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "ammo",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 60,
+          "quantityMin": 25,
+          "quantityMax": 100
+        },
+        {
+          "kind": "module",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 30
+        },
+        {
+          "kind": "utility",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 20
+        },
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 10,
+          "quantityMin": 1,
+          "quantityMax": 4
+        },
+        {
+          "kind": "any",
+          "nameIncludes": [
+            "Khanid Navy Medium Armor Repairer",
+            "Khanid Navy Medium EMP Smartbomb",
+            "Khanid Navy Heavy Assault Missile Launcher",
+            "Khanid Navy Ballistic Control System",
+            "Khanid Navy Capacitor Power Relay",
+            "Khanid Navy EM Coating",
+            "Khanid Navy Explosive Coating",
+            "Khanid Navy Kinetic Coating",
+            "Khanid Navy Thermal Coating"
+          ],
+          "grade": "faction",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_khanid_large",
+      "name": "LU Mission Loot - Khanid Large Hulls",
+      "description": "Rule-backed loot for Khanid battleship mission hostiles: ordinary T1 and meta loot, and now and then a Khanid Navy module.",
+      "mode": "rule",
+      "minEntries": 1,
+      "maxEntries": 4,
+      "emptyChance": 0.07,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "ammo",
+          "tier": "low",
+          "sizeBand": "large",
+          "weight": 60,
+          "quantityMin": 50,
+          "quantityMax": 200
+        },
+        {
+          "kind": "module",
+          "tier": "low",
+          "sizeBand": "large",
+          "weight": 40
+        },
+        {
+          "kind": "utility",
+          "tier": "low",
+          "sizeBand": "large",
+          "weight": 30
+        },
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 20,
+          "quantityMin": 1,
+          "quantityMax": 6
+        },
+        {
+          "kind": "any",
+          "nameIncludes": [
+            "Khanid Navy Large Armor Repairer",
+            "Khanid Navy Large EMP Smartbomb",
+            "Khanid Navy Torpedo Launcher",
+            "Khanid Navy Multispectrum Coating",
+            "Khanid Navy EM Armor Hardener",
+            "Khanid Navy Explosive Armor Hardener",
+            "Khanid Navy Kinetic Armor Hardener",
+            "Khanid Navy Thermal Armor Hardener",
+            "Khanid Navy Multispectrum Energized Membrane"
+          ],
+          "grade": "faction",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_thukker_small",
+      "name": "LU Mission Loot - Thukker Small Hulls",
+      "description": "Rule-backed loot for Thukker mercenary frigate and destroyer mission hostiles: ordinary T1 and meta loot, tribe loot now and then, and rarely a Thukker module.",
+      "mode": "rule",
+      "minEntries": 1,
+      "maxEntries": 2,
+      "emptyChance": 0.2,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "ammo",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 60,
+          "quantityMin": 15,
+          "quantityMax": 60
+        },
+        {
+          "kind": "module",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 20
+        },
+        {
+          "kind": "utility",
+          "tier": "low",
+          "sizeBand": "small",
+          "weight": 20
+        },
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 10,
+          "quantityMin": 1,
+          "quantityMax": 3
+        },
+        {
+          "kind": "any",
+          "nameIncludes": [
+            "Thukker Loot"
+          ],
+          "grade": "faction",
+          "weight": 8,
+          "quantityMin": 1,
+          "quantityMax": 2
+        },
+        {
+          "kind": "any",
+          "nameIncludes": [
+            "Thukker Small Shield Extender",
+            "Thukker Micro Auxiliary Power Core"
+          ],
+          "grade": "faction",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_thukker_medium",
+      "name": "LU Mission Loot - Thukker Medium Hulls",
+      "description": "Rule-backed loot for Thukker mercenary cruiser and battlecruiser mission hostiles: ordinary T1 and meta loot, tribe loot now and then, and rarely a Thukker module.",
+      "mode": "rule",
+      "minEntries": 1,
+      "maxEntries": 3,
+      "emptyChance": 0.16,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "ammo",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 60,
+          "quantityMin": 25,
+          "quantityMax": 100
+        },
+        {
+          "kind": "module",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 30
+        },
+        {
+          "kind": "utility",
+          "tier": "low",
+          "sizeBand": "medium",
+          "weight": 20
+        },
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 10,
+          "quantityMin": 1,
+          "quantityMax": 4
+        },
+        {
+          "kind": "any",
+          "nameIncludes": [
+            "Thukker Loot"
+          ],
+          "grade": "faction",
+          "weight": 8,
+          "quantityMin": 1,
+          "quantityMax": 4
+        },
+        {
+          "kind": "any",
+          "nameIncludes": [
+            "Thukker Medium Shield Extender",
+            "Thukker Power Diagnostic System"
+          ],
+          "grade": "faction",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_hauler_cargo",
+      "name": "LU Mission Loot - Hauler Cargo",
+      "description": "Cargo-style loot for mission haulers, transports and supply freighters: minerals, ordinary ore, ice products and light industrial filler. No combat modules and no rare ore.",
+      "mode": "rule",
+      "minEntries": 2,
+      "maxEntries": 4,
+      "emptyChance": 0.1,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "cargo",
+          "groupNames": [
+            "Mineral"
+          ],
+          "nameIncludes": [
+            "Tritanium",
+            "Pyerite",
+            "Mexallon",
+            "Isogen"
+          ],
+          "weight": 6,
+          "quantityMin": 500,
+          "quantityMax": 5000
+        },
+        {
+          "kind": "cargo",
+          "groupNames": [
+            "Mineral"
+          ],
+          "nameIncludes": [
+            "Nocxium",
+            "Zydrine"
+          ],
+          "weight": 1,
+          "quantityMin": 30,
+          "quantityMax": 200
+        },
+        {
+          "kind": "ore",
+          "categoryIDs": [
+            25
+          ],
+          "nameIncludes": [
+            "Veldspar",
+            "Scordite",
+            "Pyroxeres",
+            "Plagioclase",
+            "Omber",
+            "Kernite"
+          ],
+          "nameExcludes": [
+            "Compressed",
+            "II-Grade",
+            "III-Grade",
+            "IV-Grade",
+            "Asteroid Mining Crystal",
+            "Banidine",
+            "Augumene",
+            "Mercium",
+            "Lyavite"
+          ],
+          "weight": 4,
+          "quantityMin": 100,
+          "quantityMax": 1200
+        },
+        {
+          "kind": "cargo",
+          "groupNames": [
+            "Ice Product"
+          ],
+          "weight": 1,
+          "quantityMin": 50,
+          "quantityMax": 400
+        },
+        {
+          "kind": "cargo",
+          "groupNames": [
+            "Commodities"
+          ],
+          "nameIncludes": [
+            "Metal Scraps",
+            "Construction Tools",
+            "Excavation Equipment"
+          ],
+          "weight": 1,
+          "quantityMin": 1,
+          "quantityMax": 20
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_freighter_cargo",
+      "name": "LU Mission Loot - Freighter Cargo",
+      "description": "Cargo-style loot for mission freighters and Orcas: bigger stacks of minerals and ordinary ore than the hauler table, a few high-end minerals, and ice products.",
+      "mode": "rule",
+      "minEntries": 3,
+      "maxEntries": 5,
+      "emptyChance": 0.05,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "cargo",
+          "groupNames": [
+            "Mineral"
+          ],
+          "nameIncludes": [
+            "Tritanium",
+            "Pyerite",
+            "Mexallon",
+            "Isogen"
+          ],
+          "weight": 6,
+          "quantityMin": 1500,
+          "quantityMax": 10000
+        },
+        {
+          "kind": "cargo",
+          "groupNames": [
+            "Mineral"
+          ],
+          "nameIncludes": [
+            "Nocxium",
+            "Zydrine",
+            "Megacyte"
+          ],
+          "weight": 1,
+          "quantityMin": 50,
+          "quantityMax": 400
+        },
+        {
+          "kind": "ore",
+          "categoryIDs": [
+            25
+          ],
+          "nameIncludes": [
+            "Veldspar",
+            "Scordite",
+            "Pyroxeres",
+            "Plagioclase",
+            "Omber",
+            "Kernite"
+          ],
+          "nameExcludes": [
+            "Compressed",
+            "II-Grade",
+            "III-Grade",
+            "IV-Grade",
+            "Asteroid Mining Crystal",
+            "Banidine",
+            "Augumene",
+            "Mercium",
+            "Lyavite"
+          ],
+          "weight": 4,
+          "quantityMin": 300,
+          "quantityMax": 3000
+        },
+        {
+          "kind": "cargo",
+          "groupNames": [
+            "Ice Product"
+          ],
+          "weight": 2,
+          "quantityMin": 100,
+          "quantityMax": 800
+        },
+        {
+          "kind": "cargo",
+          "groupNames": [
+            "Commodities"
+          ],
+          "nameIncludes": [
+            "Metal Scraps",
+            "Construction Tools",
+            "Excavation Equipment"
+          ],
+          "weight": 1,
+          "quantityMin": 1,
+          "quantityMax": 40
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_lu_mission_drone_salvage",
+      "name": "LU Mission Loot - Drone and Fighter Salvage",
+      "description": "Salvage only: a stack of salvaged materials or metal scraps now and then. Drones, fighters and civilians carry no modules or cargo.",
+      "mode": "rule",
+      "minEntries": 1,
+      "maxEntries": 2,
+      "emptyChance": 0.35,
+      "allowDuplicates": false,
+      "selectors": [
+        {
+          "kind": "trash",
+          "tier": "low",
+          "weight": 1,
+          "quantityMin": 1,
+          "quantityMax": 3
+        }
+      ]
+    }
+  ],
+  "profiles": {
+    "parity_mission_special_entities_10110_thukker_follower": "loot_lu_mission_thukker_small",
+    "parity_mission_special_entities_11714_gallente_transport_ship": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_11947_khanid_fighter": "loot_lu_mission_khanid_small",
+    "parity_mission_special_entities_11948_khanid_officer": "loot_lu_mission_khanid_medium",
+    "parity_mission_special_entities_12029_khanid_elite_fighter": "loot_lu_mission_khanid_small",
+    "parity_mission_special_entities_12047_khanid_slave_trader": "loot_lu_mission_khanid_medium",
+    "parity_mission_special_entities_12392_khanid_mashtori": "loot_lu_mission_khanid_large",
+    "parity_mission_special_entities_15395_construction_freight": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_16019_mordus_rookie": "loot_lu_mission_mordu_small",
+    "parity_mission_special_entities_16020_mordus_sabre": "loot_lu_mission_mordu_small",
+    "parity_mission_special_entities_16021_mordus_rapier": "loot_lu_mission_mordu_small",
+    "parity_mission_special_entities_16022_mordus_gladius": "loot_lu_mission_mordu_small",
+    "parity_mission_special_entities_16023_mordus_katana": "loot_lu_mission_mordu_small",
+    "parity_mission_special_entities_16024_mordus_squad_leader": "loot_lu_mission_mordu_small",
+    "parity_mission_special_entities_16027_mordus_bobcat": "loot_lu_mission_mordu_medium",
+    "parity_mission_special_entities_16028_mordus_cheetah": "loot_lu_mission_mordu_medium",
+    "parity_mission_special_entities_16030_mordus_puma": "loot_lu_mission_mordu_medium",
+    "parity_mission_special_entities_16031_mordus_leopard": "loot_lu_mission_mordu_medium",
+    "parity_mission_special_entities_16033_mordus_lion": "loot_lu_mission_mordu_medium",
+    "parity_mission_special_entities_16034_mordus_phanti": "loot_lu_mission_mordu_large",
+    "parity_mission_special_entities_16035_mordus_sequestor": "loot_lu_mission_mordu_large",
+    "parity_mission_special_entities_16036_mordus_gigamar": "loot_lu_mission_mordu_large",
+    "parity_mission_special_entities_16037_mordus_mammoth": "loot_lu_mission_mordu_large",
+    "parity_mission_special_entities_16038_mordus_raid_leader": "loot_lu_mission_mordu_medium",
+    "parity_mission_special_entities_16039_mordus_fleet_commander": "loot_lu_mission_mordu_large",
+    "parity_mission_special_entities_16040_mordus_bounty_hunter": "loot_lu_mission_mordu_small",
+    "parity_mission_special_entities_16102_ore_supply_freight": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_16104_concord_surveillance_drone": null,
+    "parity_mission_special_entities_16105_ded_soldier_3rd_class": null,
+    "parity_mission_special_entities_16106_ded_soldier_2nd_class": null,
+    "parity_mission_special_entities_16107_ded_soldier_1st_class": null,
+    "parity_mission_special_entities_16108_ded_special_ops_piranha": null,
+    "parity_mission_special_entities_16109_ded_special_ops_panther": null,
+    "parity_mission_special_entities_16110_ded_officer_3rd_class": null,
+    "parity_mission_special_entities_16111_ded_officer_2nd_class": null,
+    "parity_mission_special_entities_16112_ded_officer_1st_class": null,
+    "parity_mission_special_entities_16115_ded_special_ops_raptor": null,
+    "parity_mission_special_entities_16116_ded_army_colonel": null,
+    "parity_mission_special_entities_16117_ded_army_general": null,
+    "parity_mission_special_entities_16160_gallente_personnel_transport": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_16170_khanid_personnel_transport": "loot_lu_mission_khanid_large",
+    "parity_mission_special_entities_16171_khanid_rookie": "loot_lu_mission_khanid_small",
+    "parity_mission_special_entities_16172_khanid_sparrow": "loot_lu_mission_khanid_small",
+    "parity_mission_special_entities_16173_khanid_hawk": "loot_lu_mission_khanid_medium",
+    "parity_mission_special_entities_16174_khanid_eagle": "loot_lu_mission_khanid_medium",
+    "parity_mission_special_entities_16175_khanid_warbird": "loot_lu_mission_khanid_medium",
+    "parity_mission_special_entities_16176_khanid_high_commander": "loot_lu_mission_khanid_large",
+    "parity_mission_special_entities_16177_khanid_kazmaar": "loot_lu_mission_khanid_large",
+    "parity_mission_special_entities_16178_khanid_scout": "loot_lu_mission_khanid_small",
+    "parity_mission_special_entities_16212_khanid_wingman": "loot_lu_mission_khanid_small",
+    "parity_mission_special_entities_16615_concord_starship": null,
+    "parity_mission_special_entities_16616_concord_ship": null,
+    "parity_mission_special_entities_16703_mordur_bloodsworn": "loot_lu_mission_mordu_small",
+    "parity_mission_special_entities_2045_saro_frigate": null,
+    "parity_mission_special_entities_2224_tolmaks_zealots": null,
+    "parity_mission_special_entities_22753_khanid_kazmaar_2": "loot_lu_mission_khanid_large",
+    "parity_mission_special_entities_23955_thukker_mercenary_fighter": "loot_lu_mission_thukker_small",
+    "parity_mission_special_entities_23956_thukker_mercenary_captain": "loot_lu_mission_thukker_medium",
+    "parity_mission_special_entities_23957_thukker_mercenary_eliminator": "loot_lu_mission_thukker_medium",
+    "parity_mission_special_entities_23958_thukker_mercenary_rookie": "loot_lu_mission_thukker_small",
+    "parity_mission_special_entities_23959_thukker_mercenary_elite_fighter": "loot_lu_mission_thukker_small",
+    "parity_mission_special_entities_24754_a_hired_saboteur": "loot_lu_mission_drone_salvage",
+    "parity_mission_special_entities_27287_pirate_capsule": null,
+    "parity_mission_special_entities_27898_imperial_fighter": null,
+    "parity_mission_special_entities_27899_state_fighter": null,
+    "parity_mission_special_entities_27900_federation_fighter": null,
+    "parity_mission_special_entities_27901_republic_fighter": null,
+    "parity_mission_special_entities_2877_federation_freighter_vessel": "loot_lu_mission_freighter_cargo",
+    "parity_mission_special_entities_2878_federation_hauler": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_2879_imperial_freighter_vessel": "loot_lu_mission_freighter_cargo",
+    "parity_mission_special_entities_2882_state_freighter_vessel": "loot_lu_mission_freighter_cargo",
+    "parity_mission_special_entities_2883_state_hauler": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_2884_republic_hauler": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_2885_imperial_hauler": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_29025_outpost_defender": "loot_lu_mission_drone_salvage",
+    "parity_mission_special_entities_29200_athran_agent": "loot_lu_mission_khanid_small",
+    "parity_mission_special_entities_29201_athran_operative": "loot_lu_mission_khanid_small",
+    "parity_mission_special_entities_29228_concord_battleship": null,
+    "parity_mission_special_entities_29234_amarr_frigate_vessel": null,
+    "parity_mission_special_entities_29235_amarr_cruiser_vessel": null,
+    "parity_mission_special_entities_29236_amarr_battleship_vessel": null,
+    "parity_mission_special_entities_29237_caldari_battleship_vessel": null,
+    "parity_mission_special_entities_29238_caldari_cruiser_vessel": null,
+    "parity_mission_special_entities_29239_caldari_frigate_vessel": null,
+    "parity_mission_special_entities_29240_gallente_battleship_vessel": null,
+    "parity_mission_special_entities_29241_gallente_cruiser_vessel": null,
+    "parity_mission_special_entities_29242_gallente_frigate_vessel": null,
+    "parity_mission_special_entities_29243_minmatar_battleship_vessel": null,
+    "parity_mission_special_entities_29244_minmatar_cruiser_vessel": null,
+    "parity_mission_special_entities_29245_minmatar_frigate_vessel": null,
+    "parity_mission_special_entities_29466_the_incredible_hulk": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_3070_orca_civilian": "loot_lu_mission_freighter_cargo",
+    "parity_mission_special_entities_30948_state_transport": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_30995_gallente_federation_civilians": null,
+    "parity_mission_special_entities_32230_republic_freighter_vessels": "loot_lu_mission_freighter_cargo",
+    "parity_mission_special_entities_32348_agent_rulie_isoryn": null,
+    "parity_mission_special_entities_32388_angel_recovery_team": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_32447_civilian_hulk": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_32449_civilian_orca": "loot_lu_mission_freighter_cargo",
+    "parity_mission_special_entities_32455_ishukone_hauler": "loot_lu_mission_hauler_cargo",
+    "parity_mission_special_entities_32456_mordus_escort": "loot_lu_mission_mordu_medium",
+    "parity_mission_special_entities_32457_ishukone_escort": null,
+    "parity_mission_special_entities_32784_karsten_lundhams_typhoon": null,
+    "parity_mission_special_entities_32785_rohan_shadraks_scythe": null,
+    "parity_mission_special_entities_32786_patrikia_noirilds_reaper": null,
+    "parity_mission_special_entities_33805_ded_officer_1st_class_vessel": null,
+    "parity_mission_special_entities_33806_concord_starship_vessel": null,
+    "parity_mission_special_entities_36846_burner_dragonfly": "loot_lu_mission_drone_salvage",
+    "parity_mission_special_entities_36847_burner_mantis": "loot_lu_mission_drone_salvage",
+    "parity_mission_special_entities_64404_concord_fleet_commander": null
+  },
+  "paperPrices": {
+    "22054": {
+      "name": "Thukker Loot",
+      "priceISK": 58624
+    },
+    "28511": {
+      "name": "Khanid Navy Rocket Launcher",
+      "priceISK": 1500000
+    },
+    "28513": {
+      "name": "Khanid Navy Torpedo Launcher",
+      "priceISK": 15000000
+    },
+    "28520": {
+      "name": "Khanid Navy Multispectrum Coating",
+      "priceISK": 15000000
+    },
+    "28522": {
+      "name": "Khanid Navy EM Armor Hardener",
+      "priceISK": 15000000
+    },
+    "28524": {
+      "name": "Khanid Navy Explosive Armor Hardener",
+      "priceISK": 15000000
+    },
+    "28526": {
+      "name": "Khanid Navy Kinetic Armor Hardener",
+      "priceISK": 15000000
+    },
+    "28528": {
+      "name": "Khanid Navy Thermal Armor Hardener",
+      "priceISK": 15000000
+    },
+    "28530": {
+      "name": "Khanid Navy Cap Recharger",
+      "priceISK": 1500000
+    },
+    "28532": {
+      "name": "Khanid Navy Capacitor Power Relay",
+      "priceISK": 5000000
+    },
+    "28534": {
+      "name": "Khanid Navy Multispectrum Energized Membrane",
+      "priceISK": 15000000
+    },
+    "28544": {
+      "name": "Khanid Navy Large Armor Repairer",
+      "priceISK": 15000000
+    },
+    "28545": {
+      "name": "Khanid Navy Large EMP Smartbomb",
+      "priceISK": 15000000
+    },
+    "28547": {
+      "name": "Khanid Navy Kinetic Coating",
+      "priceISK": 5000000
+    },
+    "28549": {
+      "name": "Khanid Navy Medium Armor Repairer",
+      "priceISK": 5000000
+    },
+    "28550": {
+      "name": "Khanid Navy Medium EMP Smartbomb",
+      "priceISK": 5000000
+    },
+    "28552": {
+      "name": "Khanid Navy Explosive Coating",
+      "priceISK": 5000000
+    },
+    "28554": {
+      "name": "Khanid Navy EM Coating",
+      "priceISK": 5000000
+    },
+    "28556": {
+      "name": "Khanid Navy Small Armor Repairer",
+      "priceISK": 1500000
+    },
+    "28557": {
+      "name": "Khanid Navy Small EMP Smartbomb",
+      "priceISK": 1500000
+    },
+    "28559": {
+      "name": "Khanid Navy Thermal Coating",
+      "priceISK": 5000000
+    },
+    "28561": {
+      "name": "Khanid Navy Co-Processor",
+      "priceISK": 1500000
+    },
+    "28563": {
+      "name": "Khanid Navy Ballistic Control System",
+      "priceISK": 5000000
+    },
+    "28565": {
+      "name": "Khanid Navy Heavy Assault Missile Launcher",
+      "priceISK": 5000000
+    },
+    "28739": {
+      "name": "Thukker Power Diagnostic System",
+      "priceISK": 5000000
+    },
+    "28740": {
+      "name": "Thukker Micro Auxiliary Power Core",
+      "priceISK": 1500000
+    },
+    "28742": {
+      "name": "Thukker Small Shield Extender",
+      "priceISK": 1500000
+    },
+    "28746": {
+      "name": "Thukker Medium Shield Extender",
+      "priceISK": 5000000
+    }
+  }
+}

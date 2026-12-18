@@ -1,0 +1,135 @@
+/* b23 O6: the player Monitor's view rules. The palette, controls, tables and panels are the shared
+   sheet's (playerTheme.css, loaded first); everything here uses its tokens, no colour of its own. */
+.rtable { margin-bottom: 1rem; background: var(--surface); }
+.pager { display: flex; gap: .5rem; align-items: center; margin-top: .5rem; color: var(--muted); }
+.intro { color: var(--muted); }
+
+/* ---- Atlas (unchanged behaviour; owner 18 Nov) ---- */
+.atlas-wrap { position: relative; flex: 1; min-height: 0; background: #05080c; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; }
+#atlas { width: 100%; height: 100%; display: block; cursor: grab; }
+.atlas-card { position: absolute; left: .7rem; top: .7rem; background: var(--surface); border: 1px solid var(--line-strong);
+  padding: .4rem .7rem; border-radius: .4rem; }
+
+/* ---- Sandbox options (#561: cards; features in a panel beside them on wide screens) ---- */
+.sbgrid { display: grid; gap: 1.2rem; grid-template-columns: 1fr; align-items: start; margin-top: .8rem; }
+@media (min-width: 1500px) { .sbgrid { grid-template-columns: 2fr 1fr; } }
+.sbgrid h3 { margin: 0 0 .5rem; }
+.cards { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); }
+.setting { padding: .8rem 1rem; }
+.setting h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 .3rem; font-size: 1rem; }
+.setting .now { font-size: 1.4rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.setting .row { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin-top: .6rem; }
+.setting .row input { width: 7rem; }
+.setting .note { font-size: .9rem; }
+.setting.locked .note.bad { color: var(--buy); }
+.features { padding: .3rem 1rem .6rem; }
+.features h4 { margin: .7rem 0 .2rem; }
+/* A row: label and notes on the left, an on/off button on the right. A row of size buttons is too wide
+   for that column (it squeezed the text to a word per line, owner 22 Nov), so a .stacked row puts its
+   buttons under the label and the notes under them. */
+.feature { padding: .55rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1rem; align-items: start; }
+.feature:last-child { border-bottom: 0; }
+.feature > .fhead, .feature > .notes { grid-column: 1; }
+.feature > .fctl { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; justify-content: flex-end; }
+.feature.stacked { grid-template-columns: minmax(0, 1fr); }
+.feature.stacked > .fctl { grid-column: 1; grid-row: 2; justify-content: flex-start; }
+.feature.stacked > .notes { grid-row: 3; }
+.feature .fctl input { width: 6rem; }
+.feature .notes { margin: 0; font-size: .88rem; }
+.feature .lastresize { margin-top: .3rem; }
+.feature .pilotchoices { margin: .3rem 0 0; padding-left: 1.2rem; }
+.feature .pilotchoices li + li { margin-top: .15rem; }
+.feature .pilotchoices li.current { color: var(--text); }
+.feature.locked { opacity: .6; }
+.feature .applies { display: inline-block; font-size: .78rem; line-height: 1.35; border: 1px solid var(--line-strong); border-radius: .25rem; padding: 0 .35rem; color: var(--muted); margin-left: .4rem; }
+.feature .applies.restart, .feature .applies.newWorld { border-color: var(--buy); color: var(--buy); }
+.feature .value { font-weight: 600; }
+
+/* ---- Killmails ---- */
+.kills td.ship { font-weight: 600; }
+.kills { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .5rem; }
+.kills > .scroll { flex: 1; }
+.kmpanel { flex: 1; padding: .8rem 1rem 1rem; }
+
+/* ---- #558 Market A: the traded-item tree on the left, the book on the right ---- */
+.field-inline { display: inline-flex; gap: .45rem; align-items: center; font-size: .92rem; color: var(--muted); }
+.search .kbd { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); font-size: .75rem;
+  border: 1px solid var(--line-strong); border-radius: .25rem; padding: 0 .35rem; color: var(--muted); }
+.small { font-size: .85rem; }
+.pulse { padding: 0; flex: none; }
+.pulse > header { display: flex; align-items: center; gap: .7rem; padding: .3rem .6rem .3rem .5rem; }
+.pulse h3 { font-size: 1rem; white-space: nowrap; }
+.pulse .hl { color: var(--muted); font-size: .9rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pulse .hl b { color: var(--text); font-weight: 600; }
+.pulse .body { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0 .9rem .8rem; }
+.pulse .body h4 { margin: 0 0 .2rem; }
+.pulse .body td, .pulse .body th { padding: .22rem .5rem; }
+.split { flex: 1; min-height: 0; display: grid; gap: .8rem; grid-template-columns: minmax(19rem, 25rem) 1fr; }
+@media (min-width: 1900px) { .split { grid-template-columns: minmax(22rem, 27rem) 1fr; } }
+.itemlist { display: flex; flex-direction: column; min-height: 0; }
+.itemlist .rows { overflow: auto; min-height: 0; flex: 1; }
+.listhead { display: flex; gap: .6rem; justify-content: space-between; align-items: baseline; padding: .5rem .8rem;
+  border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+.listhead b { color: var(--text); }
+.grow { display: flex; align-items: baseline; gap: .45rem; padding: .38rem .8rem .38rem calc(.6rem + var(--lvl, 0) * 1.1rem);
+  border-bottom: 1px solid var(--line); cursor: pointer; font-weight: 600; user-select: none; }
+.grow:hover { background: var(--hover-bg); }
+.grow .tw { color: var(--muted); width: .8rem; flex: none; }
+.grow .gn { flex: 1; }
+.grow .n { font-size: .78rem; font-weight: 500; color: var(--muted); background: var(--surface3); border-radius: 1rem; padding: 0 .45rem; }
+.grow.static { cursor: default; color: var(--muted); background: var(--surface2); }
+.irow { display: grid; grid-template-columns: 1fr auto; gap: 0 .6rem; padding: .4rem .8rem .4rem calc(.8rem + var(--lvl, 0) * 1.1rem);
+  border-bottom: 1px solid var(--line); cursor: pointer; align-items: baseline; }
+.irow:hover { background: var(--hover-bg); }
+.irow.sel { background: var(--sel-bg); box-shadow: inset .25rem 0 0 var(--accent); }
+.irow .t { font-weight: 600; }
+.irow .s { grid-column: 1; font-size: .84rem; color: var(--muted); }
+.irow .p { grid-row: 1 / span 2; grid-column: 2; text-align: right; align-self: center; font-variant-numeric: tabular-nums; }
+.irow.none .t { color: var(--muted); font-weight: 500; }
+.detail { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.detail .pane { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.detail .pane[hidden] { display: none !important; }
+.dhead { display: flex; align-items: flex-start; gap: .8rem; padding: .7rem .9rem .5rem; border-bottom: 1px solid var(--line); }
+.dhead h2 { font-size: 1.25rem; }
+.dhead .back { display: none; }
+.dbody { overflow: auto; padding: .8rem .9rem 1rem; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: .9rem; }
+.dbody > .empty { margin: auto; }
+.hist { background: var(--surface2); border: 1px solid var(--line); border-radius: .4rem; padding: .5rem .7rem; }
+.hist h4 { margin-top: 0; }
+.books { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.book { min-width: 0; overflow-x: auto; }
+@media (min-width: 2300px) { .books { grid-template-columns: 1fr 1fr; } }
+.books h3 { margin: 0 0 .3rem; font-size: 1rem; display: flex; gap: .6rem; align-items: center; }
+.books h3 .mark { display: inline-block; width: .75rem; height: .75rem; }
+.books h3 .mark.sell { background: var(--sell); border-radius: 50%; }
+.books h3 .mark.buy { background: var(--buy); transform: rotate(45deg); }
+.books td:first-child { background: linear-gradient(90deg, color-mix(in srgb, var(--bar, var(--sell)) 22%, transparent) var(--depth),
+  transparent var(--depth)); }
+.books .buys td:first-child { --bar: var(--buy); }
+.books .empty { padding: 1rem; text-align: left; }
+td.st { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1100px) {
+  .split { grid-template-columns: 1fr; }
+  .split .detail { display: none; }
+  .split.open .itemlist, .split.station .itemlist { display: none; }
+  .split.open .detail, .split.station .detail { display: flex; }
+  .dhead .back { display: inline-block; }
+}
+
+/* ---- #531: the All regions table and the station view still use these ---- */
+td.sell { color: var(--sell); }
+td.buy { color: var(--buy); }
+
+/* ---- #531 M4: price history ---- */
+.pcwrap { position: relative; max-width: 44rem; }
+.pchart { width: 100%; height: auto; display: block; }
+.pcgrid { stroke: var(--line); stroke-width: 1; }
+.pcaxis { fill: var(--muted); font-size: 10px; }
+.pcline { fill: none; stroke: var(--sell); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pcband { fill: var(--sell); opacity: .12; stroke: none; }
+.pcdot { fill: var(--sell); stroke: var(--bg); stroke-width: 2; }
+.pcbar { fill: var(--faint); opacity: .7; }
+.pccross { stroke: var(--muted); stroke-width: 1; }
+.pctip { position: absolute; top: .5rem; background: var(--surface2); border: 1px solid var(--line-strong); border-radius: .35rem;
+  padding: .25rem .5rem; font-size: .85rem; pointer-events: none; min-width: 10rem; }
+.pctip b { color: var(--text); }

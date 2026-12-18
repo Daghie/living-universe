@@ -1,0 +1,6628 @@
+{
+ "schema": "evejs.content-pack.v1",
+ "manifest": {
+  "id": "evejs.fractured-legacy",
+  "version": "1.0.3",
+  "title": "Fractured Legacy",
+  "description": "Three captured mining epic-arc sites: native rooms, gates, surveyed resources, support actors, data containers and research hazards. Stage runtime is authored from native objectives and captured interactions; full server choreography is unrecovered.",
+  "contentApi": 1,
+  "engine": {
+   "minVersion": "0.12.7",
+   "maxVersionExclusive": "0.13.0"
+  },
+  "capabilities": [
+   "dungeon.exact-client-encounters",
+   "dungeon.exact-client-environment-props",
+   "dungeon.exact-client-gates",
+   "dungeon.exact-client-mining-rocks",
+   "dungeon.exact-client-containers",
+   "dungeon.gate-type-list-restrictions",
+   "fractured-legacy-v1",
+   "epic-scene-actions-v1",
+   "epic-branch-effects-v1"
+  ],
+  "builtAgainst": {
+   "serverSdeBuild": 3396210
+  },
+  "counts": {
+   "dungeonTemplates": 3,
+   "spawnProfiles": 0
+  },
+  "provenance": {
+   "builder": "tools/FracturedLegacy/extract-scenes.js",
+   "evidence": "tools/FracturedLegacy/scenes.generated.json",
+   "nativeClientVerified": false,
+   "retailSourceContext": {
+    "schema": "evejs.retail-source-context.v1",
+    "captureClient": {
+     "releaseChannel": "Tranquility",
+     "lineage": "latest-retail-at-capture",
+     "authority": "operator clarification on 2026-11-03",
+     "exactBuild": null,
+     "exactBuildAuthority": "Not inferred from a different installation or from the server SDE build"
+    },
+    "compatibilityTarget": {
+     "clientBuild": 3396210,
+     "purpose": "EveJS protocol and client compatibility; not the build that produced the retail recordings"
+    },
+    "nativeDefinitions": {
+     "authority": "Selected native records with their original resource and loader SHA-256 values",
+     "exactBuild": null,
+     "hashDifferenceFromCompatibilityClientIsExpected": true
+    }
+   },
+   "sourceHashes": [
+    "3b15bb89263a46ada42736fb6c57ba22a4bc5550db00579e9a87ba782aaa78b9",
+    "73b57a767bf1daca35986ebb7f59b077d0e6b289550e620cc41e20b78e323baa",
+    "4fbde6fb761df2814ce08b1e9b3cacf4cf6b77438cf056910998e15c938cad01"
+   ]
+  },
+  "payloadSha256": "95a77f6a8b1c0da231e17cdb12d275c4d20254d4da1b033238f1901dba8bec64"
+ },
+ "payload": {
+  "dungeon": {
+   "templatesByID": {
+    "client-dungeon:13338": {
+     "templateID": "client-dungeon:13338",
+     "sourceDungeonID": 13338,
+     "missionPresentation": {
+      "bookmarkDeadspace": true,
+      "bookmarkHint": "UI/Agents/Bookmarks/Encounter/Deadspace"
+     },
+     "missionSetupByMissionID": {
+      "17130": {
+       "sourceAgentID": 3020089,
+       "sourceSolarSystemID": 30000141,
+       "missionSolarSystemID": 30021407,
+       "missionPosition": {
+        "x": 1519327641600,
+        "y": -161662894080,
+        "z": -1215230115840
+       },
+       "reward": {
+        "normalReward": {
+         "typeID": 89240,
+         "quantity": 1
+        },
+        "bonusReward": {
+         "typeID": 29,
+         "quantity": 500000,
+         "timeIntervalMinutes": 180
+        },
+        "loyaltyPoints": 0
+       }
+      }
+     },
+     "populationHints": {
+      "source": "fractured_legacy_retail_reconstruction",
+      "siteFamily": "mission",
+      "siteKind": "mining",
+      "missionID": 17130,
+      "missionName": "The Missing Pilot",
+      "sourceDungeonID": 13338,
+      "goldenLogSources": [
+       "Epic Arcs/Fractured Legacy/mission1.lsw"
+      ],
+      "exactContentCaps": {
+       "environmentProps": 91,
+       "encounterNpcs": 9,
+       "killableStructures": 0,
+       "triggerNotifications": 0
+      },
+      "encounters": [
+       {
+        "key": "ore-mining-fleet",
+        "label": "ore mining fleet",
+        "supported": true,
+        "exact": true,
+        "spawnQuery": "90453",
+        "amount": 9,
+        "maxSpawnEntries": 9,
+        "deadspace": true,
+        "roomKey": "room:32463",
+        "trigger": "on_room_active",
+        "waveIndex": 1,
+        "spawnEntries": [
+         {
+          "key": "ore-mining-fleet:1",
+          "entityKind": "npc",
+          "typeID": 90453,
+          "label": "ORE Retriever",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 146153.99,
+           "y": 2161.2,
+           "z": 2086.27
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "ore-mining-fleet:2",
+          "entityKind": "npc",
+          "typeID": 90453,
+          "label": "ORE Retriever",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 147752.11,
+           "y": 5874.73,
+           "z": -2214.52
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "ore-mining-fleet:3",
+          "entityKind": "npc",
+          "typeID": 90453,
+          "label": "ORE Retriever",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 148264.86,
+           "y": 1829.11,
+           "z": 546.16
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "ore-mining-fleet:4",
+          "entityKind": "npc",
+          "typeID": 90453,
+          "label": "ORE Retriever",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 146812.84,
+           "y": -536.4,
+           "z": -780.92
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "ore-mining-fleet:5",
+          "entityKind": "npc",
+          "typeID": 90454,
+          "label": "ORE Pioneer",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 148846.57,
+           "y": 1420.68,
+           "z": -2848.62
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "ore-mining-fleet:6",
+          "entityKind": "npc",
+          "typeID": 90454,
+          "label": "ORE Pioneer",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 151914.86,
+           "y": 4923.36,
+           "z": -867.25
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "ore-mining-fleet:7",
+          "entityKind": "npc",
+          "typeID": 90455,
+          "label": "ORE Venture",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 150906.67,
+           "y": 2801.43,
+           "z": 640.06
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "ore-mining-fleet:8",
+          "entityKind": "npc",
+          "typeID": 90455,
+          "label": "ORE Venture",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 148445.65,
+           "y": 2175.17,
+           "z": -1413.28
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "ore-mining-fleet:9",
+          "entityKind": "npc",
+          "typeID": 90456,
+          "label": "Director Becker's Rorqual",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 150774.21,
+           "y": 2597.74,
+           "z": 2128.86
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 564082,
+           "position": "captured_ball_position"
+          }
+         }
+        ],
+        "notes": [
+         "Captured non-hostile actor; not a kill prerequisite. The stage owner gates Becker's arrival on research-structure proximity."
+        ],
+        "sourceLog": "Epic Arcs/Fractured Legacy/mission1.lsw"
+       }
+      ],
+      "containers": [
+       {
+        "key": "container:1347607",
+        "contentKey": "container:1347607",
+        "role": "data",
+        "analyzer": "data",
+        "count": 1,
+        "typeID": 90333,
+        "label": "ORE Communication Array",
+        "ownerID": 500014,
+        "roomKey": "room:32463",
+        "dunObjectID": 1347607,
+        "positionOffset": {
+         "x": 320158.31,
+         "y": -8318.79,
+         "z": -74819.7
+        },
+        "dunRotation": [
+         95.37455749511719,
+         0,
+         0
+        ],
+        "explicitLoot": [
+         {
+          "typeID": 90354,
+          "quantity": 1
+         }
+        ],
+        "sourceEvidence": {
+         "row": 564082
+        }
+       }
+      ],
+      "hazards": [],
+      "environmentProps": [
+       {
+        "key": "environment_001",
+        "exact": true,
+        "typeID": 79465,
+        "label": "ORE Small Structure 03a",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342509,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -12523.76,
+         "y": -64.06,
+         "z": 18040.21
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         199.38107299804688,
+         0.000024159273380064406,
+         -0.0000942998958635144
+        ]
+       },
+       {
+        "key": "environment_002",
+        "exact": true,
+        "typeID": 64041,
+        "label": "Asteroid Set 2 Xlarge 3",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342516,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": -33648.19,
+         "z": -1307489.62
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         132.56175231933594,
+         -55.576759338378906,
+         30.17810821533203
+        ]
+       },
+       {
+        "key": "environment_003",
+        "exact": true,
+        "typeID": 79466,
+        "label": "ORE Small Structure 05a",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342523,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -44869.83,
+         "y": -4749.68,
+         "z": -29944.48
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         341.3981628417969,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_004",
+        "exact": true,
+        "typeID": 79908,
+        "label": "ORE Banner 01a",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342530,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 2695.75,
+         "y": 0,
+         "z": 5692.85
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         270.0000305175781,
+         -3.256886947633486e-12,
+         0
+        ]
+       },
+       {
+        "key": "environment_005",
+        "exact": true,
+        "typeID": 79466,
+        "label": "ORE Small Structure 05a",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342524,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -27238.3,
+         "y": -4749.68,
+         "z": -24010.15
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         341.3981628417969,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_006",
+        "exact": true,
+        "typeID": 54196,
+        "label": "Perimeter lights",
+        "roomKey": "room:entry",
+        "ownerID": 1,
+        "dunObjectID": null,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": -1857.18
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_007",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342000,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -52378.55,
+         "y": 8480.8,
+         "z": -16852.22
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         341.7635498046875,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_008",
+        "exact": true,
+        "typeID": 64044,
+        "label": "Asteroid Set 2 Large 1",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342511,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 303994.88,
+         "y": -466585.5,
+         "z": -4825.87
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         359.76654052734375,
+         -54.07484436035156,
+         -79.0963363647461
+        ]
+       },
+       {
+        "key": "environment_009",
+        "exact": true,
+        "typeID": 52364,
+        "label": "ENV_RedFog_01a",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342525,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": -13875.65,
+         "z": -792.32
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_010",
+        "exact": true,
+        "typeID": 64047,
+        "label": "Asteroid Set 2 Large 4",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342512,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 92203.66,
+         "y": 7228.48,
+         "z": 360335.69
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         79.78067779541016,
+         -2.914219379425049,
+         38.87126159667969
+        ]
+       },
+       {
+        "key": "environment_011",
+        "exact": true,
+        "typeID": 79466,
+        "label": "ORE Small Structure 05a",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342506,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -60280.84,
+         "y": -4749.68,
+         "z": -35131.43
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         341.3981628417969,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_012",
+        "exact": true,
+        "typeID": 64048,
+        "label": "Asteroid Set 2 Large 5",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342513,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 789666.31,
+         "y": -77221.38,
+         "z": -406411.69
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_013",
+        "exact": true,
+        "typeID": 79908,
+        "label": "ORE Banner 01a",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1354295,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 2695.75,
+         "y": 0,
+         "z": -8795.03
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         270.0000305175781,
+         -3.256886947633486e-12,
+         0
+        ]
+       },
+       {
+        "key": "environment_014",
+        "exact": true,
+        "typeID": 76147,
+        "label": "Generic Mining Boombox",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1323202,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_015",
+        "exact": true,
+        "typeID": 79459,
+        "label": "ORE Plinth",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342508,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -7211.02,
+         "y": -606.6,
+         "z": -17447
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         133.26776123046875,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_016",
+        "exact": true,
+        "typeID": 64053,
+        "label": "Asteroid Set 2 Medium 5",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1342515,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 152510.92,
+         "y": 14502.63,
+         "z": 73724.91
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         254.0953369140625,
+         19.186250686645508,
+         -31.45609474182129
+        ]
+       },
+       {
+        "key": "environment_017",
+        "exact": true,
+        "typeID": 90465,
+        "label": "Phased Asteroid - Fake Collapsed",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1350274,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 74286.7,
+         "y": 1522.2,
+         "z": 16490.89
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_018",
+        "exact": true,
+        "typeID": 64059,
+        "label": "Asteroid Set 2 Small 3",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362234,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 231670.06,
+         "y": -19499.94,
+         "z": -6290.38
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         5.382972240447998,
+         49.97551727294922,
+         -161.10414123535156
+        ]
+       },
+       {
+        "key": "environment_019",
+        "exact": true,
+        "typeID": 90449,
+        "label": "Phased Asteroid - Fake Breached",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1350275,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 198716.45,
+         "y": -11717.62,
+         "z": -9043.05
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_020",
+        "exact": true,
+        "typeID": 64062,
+        "label": "Asteroid Set 2 Small 6",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362235,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 246858.13,
+         "y": -10251.59,
+         "z": -1900.05
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         5.382972240447998,
+         49.97551727294922,
+         -161.10414123535156
+        ]
+       },
+       {
+        "key": "environment_021",
+        "exact": true,
+        "typeID": 90447,
+        "label": "Phased Asteroid - Fake Latent",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1350276,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 319921.91,
+         "y": -8578.76,
+         "z": 23299.85
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_022",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362236,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 257214.28,
+         "y": -22486.33,
+         "z": -17812.11
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         5.382972240447998,
+         49.97551727294922,
+         -161.10414123535156
+        ]
+       },
+       {
+        "key": "environment_023",
+        "exact": true,
+        "typeID": 90447,
+        "label": "Phased Asteroid - Fake Latent",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1350277,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 428228.72,
+         "y": -32312.02,
+         "z": -3010.31
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_024",
+        "exact": true,
+        "typeID": 90179,
+        "label": "Non Interactable ORE Pioneer R&D Station (Do Not Translate)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1351243,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 314740.56,
+         "y": -6541.41,
+         "z": -102788.91
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         277.76849365234375,
+         0.0000020108650460315403,
+         -0.000007281374109879835
+        ]
+       },
+       {
+        "key": "environment_025",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362237,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 325024.94,
+         "y": -14400.84,
+         "z": 7931.02
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         256.5020751953125,
+         85.08928680419922,
+         -75.5746841430664
+        ]
+       },
+       {
+        "key": "environment_026",
+        "exact": true,
+        "typeID": 64059,
+        "label": "Asteroid Set 2 Small 3",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362238,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 308559.69,
+         "y": -11453.87,
+         "z": 2393.9
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         256.5020751953125,
+         85.08928680419922,
+         -75.5746841430664
+        ]
+       },
+       {
+        "key": "environment_027",
+        "exact": true,
+        "typeID": 90444,
+        "label": "Fracture (STATIC - FOR VISUAL ONLY)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1350279,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 198213.22,
+         "y": -7231.07,
+         "z": 3257.79
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         270,
+         -10.999996185302734,
+         0.191988006234169
+        ]
+       },
+       {
+        "key": "environment_028",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362239,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 281653.75,
+         "y": -8080.2,
+         "z": 133.35
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         256.5020751953125,
+         85.08928680419922,
+         -75.5746841430664
+        ]
+       },
+       {
+        "key": "environment_029",
+        "exact": true,
+        "typeID": 64062,
+        "label": "Asteroid Set 2 Small 6",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362240,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 289491.63,
+         "y": -8583.69,
+         "z": 11706.36
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         256.5020751953125,
+         85.08928680419922,
+         -75.5746841430664
+        ]
+       },
+       {
+        "key": "environment_030",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362241,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 311008.69,
+         "y": -6424.41,
+         "z": -3911.09
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         256.5020751953125,
+         85.08928680419922,
+         -75.5746841430664
+        ]
+       },
+       {
+        "key": "environment_031",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362242,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 411829.94,
+         "y": -31568.77,
+         "z": -14459.09
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         181.9092254638672,
+         -39.356346130371094,
+         -142.8038787841797
+        ]
+       },
+       {
+        "key": "environment_032",
+        "exact": true,
+        "typeID": 64059,
+        "label": "Asteroid Set 2 Small 3",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362243,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 396517.38,
+         "y": -26157.97,
+         "z": -7625.89
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         181.9092254638672,
+         -39.356346130371094,
+         -142.8038787841797
+        ]
+       },
+       {
+        "key": "environment_033",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362244,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 370334,
+         "y": -21705.91,
+         "z": -1706.91
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         181.9092254638672,
+         -39.356346130371094,
+         -142.8038787841797
+        ]
+       },
+       {
+        "key": "environment_034",
+        "exact": true,
+        "typeID": 64062,
+        "label": "Asteroid Set 2 Small 6",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362245,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 382839.25,
+         "y": -28116.09,
+         "z": 256.88
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         181.9092254638672,
+         -39.356346130371094,
+         -142.8038787841797
+        ]
+       },
+       {
+        "key": "environment_035",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362246,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 402887,
+         "y": -43072.64,
+         "z": -146.17
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         181.9092254638672,
+         -39.356346130371094,
+         -142.8038787841797
+        ]
+       },
+       {
+        "key": "environment_036",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362247,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 447262.81,
+         "y": -47002.95,
+         "z": -3995.79
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         150.25833129882812,
+         13.292825698852539,
+         19.4008846282959
+        ]
+       },
+       {
+        "key": "environment_037",
+        "exact": true,
+        "typeID": 64059,
+        "label": "Asteroid Set 2 Small 3",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362248,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 461226.38,
+         "y": -49638.92,
+         "z": 6421.48
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         150.25833129882812,
+         13.292825698852539,
+         19.4008846282959
+        ]
+       },
+       {
+        "key": "environment_038",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362249,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 484464.31,
+         "y": -47702.71,
+         "z": 20445.6
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         150.25833129882812,
+         13.292825698852539,
+         19.4008846282959
+        ]
+       },
+       {
+        "key": "environment_039",
+        "exact": true,
+        "typeID": 64062,
+        "label": "Asteroid Set 2 Small 6",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362250,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 470361.13,
+         "y": -46848.3,
+         "z": 19142.85
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         150.25833129882812,
+         13.292825698852539,
+         19.4008846282959
+        ]
+       },
+       {
+        "key": "environment_040",
+        "exact": true,
+        "typeID": 49110,
+        "label": "ENV_Asteroid_Colony_01a",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1342563,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -1869.59,
+         "y": -2122.19,
+         "z": -5717.48
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_041",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362251,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 446621.56,
+         "y": -40023.41,
+         "z": 15188.88
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         150.25833129882812,
+         13.292825698852539,
+         19.4008846282959
+        ]
+       },
+       {
+        "key": "environment_042",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362252,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 314914.38,
+         "y": -12182.77,
+         "z": -45773.54
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         70.81810760498047,
+         62.60477066040039,
+         82.21578216552734
+        ]
+       },
+       {
+        "key": "environment_043",
+        "exact": true,
+        "typeID": 90525,
+        "label": "Mobile Phase Anchor Collapsed (Non-Interactable)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354387,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 70476.96,
+         "y": 1713.6,
+         "z": -2214.15
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         22.914228439331055,
+         2.6135172843933105,
+         -3.0568013191223145
+        ]
+       },
+       {
+        "key": "environment_044",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362253,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 274957.72,
+         "y": -16501.84,
+         "z": -26889.79
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         117.67708587646484,
+         71.2745132446289,
+         100.43512725830078
+        ]
+       },
+       {
+        "key": "environment_045",
+        "exact": true,
+        "typeID": 90525,
+        "label": "Mobile Phase Anchor Collapsed (Non-Interactable)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354388,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 78704.23,
+         "y": 0,
+         "z": -2181.95
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         345.1379089355469,
+         2.6135404109954834,
+         -3.0568134784698486
+        ]
+       },
+       {
+        "key": "environment_046",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362254,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 322320.59,
+         "y": -13779.12,
+         "z": -35461.18
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         168.30747985839844,
+         67.6524658203125,
+         126.54108428955078
+        ]
+       },
+       {
+        "key": "environment_047",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1329457,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 21200.89,
+         "y": -12359.49,
+         "z": -44027.5
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_048",
+        "exact": true,
+        "typeID": 90525,
+        "label": "Mobile Phase Anchor Collapsed (Non-Interactable)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354389,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 82890.75,
+         "y": 913.56,
+         "z": 809.56
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         323.1305236816406,
+         2.613546133041382,
+         -3.0568180084228516
+        ]
+       },
+       {
+        "key": "environment_049",
+        "exact": true,
+        "typeID": 64059,
+        "label": "Asteroid Set 2 Small 3",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362255,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 303697.91,
+         "y": -13443.23,
+         "z": -34483.95
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         69.10611724853516,
+         70.7090835571289,
+         69.31982421875
+        ]
+       },
+       {
+        "key": "environment_050",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354298,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 90750.19,
+         "y": -4268.19,
+         "z": 7748.01
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_051",
+        "exact": true,
+        "typeID": 90520,
+        "label": "[GREAD] Non-Interactable Mobile Phase Anchor Breached (DO NOT TRANSLATE)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354390,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 186722.73,
+         "y": -14214.81,
+         "z": -18652.57
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         63.803707122802734,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_052",
+        "exact": true,
+        "typeID": 64062,
+        "label": "Asteroid Set 2 Small 6",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362256,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 288864.78,
+         "y": -10464.78,
+         "z": -20969.98
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         124.2557144165039,
+         42.78302001953125,
+         95.46022033691406
+        ]
+       },
+       {
+        "key": "environment_053",
+        "exact": true,
+        "typeID": 64059,
+        "label": "Asteroid Set 2 Small 3",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354299,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 117740.86,
+         "y": -5048.11,
+         "z": 11108.7
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_054",
+        "exact": true,
+        "typeID": 90520,
+        "label": "[GREAD] Non-Interactable Mobile Phase Anchor Breached (DO NOT TRANSLATE)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354391,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 189520.59,
+         "y": -13795.92,
+         "z": -21238.22
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         50.59567642211914,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_055",
+        "exact": true,
+        "typeID": 64042,
+        "label": "Asteroid Set 2 Xlarge 4",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362257,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 3313603,
+         "y": -1400744.75,
+         "z": 1792714.13
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         278.94158935546875,
+         -23.011789321899414,
+         121.64457702636719
+        ]
+       },
+       {
+        "key": "environment_056",
+        "exact": true,
+        "typeID": 64062,
+        "label": "Asteroid Set 2 Small 6",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354300,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 103997.09,
+         "y": -6658.53,
+         "z": 3261.87
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_057",
+        "exact": true,
+        "typeID": 90520,
+        "label": "[GREAD] Non-Interactable Mobile Phase Anchor Breached (DO NOT TRANSLATE)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354392,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 192595.16,
+         "y": -12524.21,
+         "z": -23492.95
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         23.807504653930664,
+         -0.00009603133366908878,
+         -0.00005306221646605991
+        ]
+       },
+       {
+        "key": "environment_058",
+        "exact": true,
+        "typeID": 64040,
+        "label": "Asteroid Set 2 Xlarge 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362258,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 1521384.5,
+         "y": 46322.64,
+         "z": 1499940.75
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         237.72254943847656,
+         -25.208885192871094,
+         123.76966857910156
+        ]
+       },
+       {
+        "key": "environment_059",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354301,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 127192.56,
+         "y": -5359.11,
+         "z": -6014.22
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_060",
+        "exact": true,
+        "typeID": 64043,
+        "label": "Asteroid Set 2 Xlarge 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362259,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 2541628.5,
+         "y": 1512067.38,
+         "z": 1005424.75
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         76.52980041503906,
+         59.76631546020508,
+         149.3712615966797
+        ]
+       },
+       {
+        "key": "environment_061",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354302,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 136947.73,
+         "y": -5271.3,
+         "z": -28471.66
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_062",
+        "exact": true,
+        "typeID": 64042,
+        "label": "Asteroid Set 2 Xlarge 4",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362260,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 739028.75,
+         "y": 51211.12,
+         "z": -1724230.62
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         57.8456916809082,
+         31.602882385253906,
+         50.68281936645508
+        ]
+       },
+       {
+        "key": "environment_063",
+        "exact": true,
+        "typeID": 64071,
+        "label": "Asteroid Set 2 Xsmall 9",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354303,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 83273.77,
+         "y": -9853.87,
+         "z": 18982.66
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_064",
+        "exact": true,
+        "typeID": 64040,
+        "label": "Asteroid Set 2 Xlarge 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362261,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 2857290.25,
+         "y": -437374.75,
+         "z": -908131.62
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         53.50044250488281,
+         -5.70974063873291,
+         34.30994415283203
+        ]
+       },
+       {
+        "key": "environment_065",
+        "exact": true,
+        "typeID": 64070,
+        "label": "Asteroid Set 2 Xsmall 8",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354304,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 96483.95,
+         "y": -11075.78,
+         "z": 26409.02
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_066",
+        "exact": true,
+        "typeID": 90747,
+        "label": "Non Interactable ORE Technologies Applied Research Center (Do Not Translate)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362216,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 467414.09,
+         "y": -27762.57,
+         "z": -100320.79
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         153.03414916992188,
+         0.000002015856807702221,
+         -0.000002363452267672983
+        ]
+       },
+       {
+        "key": "environment_067",
+        "exact": true,
+        "typeID": 64043,
+        "label": "Asteroid Set 2 Xlarge 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362262,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 3780297.25,
+         "y": 543808.06,
+         "z": -2180604
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         269.0843200683594,
+         -4.391523838043213,
+         -134.10696411132812
+        ]
+       },
+       {
+        "key": "environment_068",
+        "exact": true,
+        "typeID": 64069,
+        "label": "Asteroid Set 2 Xsmall 7",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354305,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 98139.69,
+         "y": -10119.89,
+         "z": 15102.41
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_069",
+        "exact": true,
+        "typeID": 64070,
+        "label": "Asteroid Set 2 Xsmall 8",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362217,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 33419.09,
+         "y": -2159.95,
+         "z": 14941.57
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         338.6015319824219,
+         21.3801212310791,
+         -14.597683906555176
+        ]
+       },
+       {
+        "key": "environment_070",
+        "exact": true,
+        "typeID": 76147,
+        "label": "Generic Mining Boombox",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1329466,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_071",
+        "exact": true,
+        "typeID": 64066,
+        "label": "Asteroid Set 2 Xsmall 4",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354306,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 113477.3,
+         "y": -10000.11,
+         "z": 21978.76
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_072",
+        "exact": true,
+        "typeID": 64059,
+        "label": "Asteroid Set 2 Small 3",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362218,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 42606.86,
+         "y": -1264.83,
+         "z": 16909.52
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         8.497686386108398,
+         -29.99633026123047,
+         17.974075317382812
+        ]
+       },
+       {
+        "key": "environment_073",
+        "exact": true,
+        "typeID": 64053,
+        "label": "Asteroid Set 2 Medium 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1354307,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 848862.56,
+         "y": -1606235.25,
+         "z": 907369.44
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         355.9660949707031,
+         -21.069026947021484,
+         20.424720764160156
+        ]
+       },
+       {
+        "key": "environment_074",
+        "exact": true,
+        "typeID": 64062,
+        "label": "Asteroid Set 2 Small 6",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362219,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 32468.23,
+         "y": -4167.03,
+         "z": 4999.81
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         316.8896179199219,
+         -2.7515525817871094,
+         26.095680236816406
+        ]
+       },
+       {
+        "key": "environment_075",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362220,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 57213.98,
+         "y": -669.89,
+         "z": 3913.29
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         305.6186828613281,
+         -29.684001922607422,
+         23.351327896118164
+        ]
+       },
+       {
+        "key": "environment_076",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1350307,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 150496.17,
+         "y": 1670.01,
+         "z": -537.86
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_077",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362221,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 57951.12,
+         "y": 4005.69,
+         "z": 23782.29
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         287.8485107421875,
+         -49.60881805419922,
+         48.12129211425781
+        ]
+       },
+       {
+        "key": "environment_078",
+        "exact": true,
+        "typeID": 64071,
+        "label": "Asteroid Set 2 Xsmall 9",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362222,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 23387.46,
+         "y": -2192.44,
+         "z": 3517.03
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         9.571198463439941,
+         -14.619152069091797,
+         -4.0518598556518555
+        ]
+       },
+       {
+        "key": "environment_079",
+        "exact": true,
+        "typeID": 64069,
+        "label": "Asteroid Set 2 Xsmall 7",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362223,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 38656.98,
+         "y": -1045.83,
+         "z": 4801.55
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         59.23192596435547,
+         -51.02838134765625,
+         -0.0542018786072731
+        ]
+       },
+       {
+        "key": "environment_080",
+        "exact": true,
+        "typeID": 64066,
+        "label": "Asteroid Set 2 Xsmall 4",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362224,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 50748.48,
+         "y": 524.09,
+         "z": 16371.77
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         23.584022521972656,
+         -29.559247970581055,
+         29.005525588989258
+        ]
+       },
+       {
+        "key": "environment_081",
+        "exact": true,
+        "typeID": 64053,
+        "label": "Asteroid Set 2 Medium 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362225,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 588685.56,
+         "y": -1519241.5,
+         "z": 1144919.25
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         41.08940505981445,
+         24.1999568939209,
+         21.693424224853516
+        ]
+       },
+       {
+        "key": "environment_082",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362226,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 18325.98,
+         "y": -3045.62,
+         "z": 4757.81
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         0.00011263789201620966,
+         -0.001047526951879263,
+         0.00008289216930279508
+        ]
+       },
+       {
+        "key": "environment_083",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362227,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 174745.41,
+         "y": -16686.52,
+         "z": 502.45
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         160.44032287597656,
+         -24.706649780273438,
+         -177.920654296875
+        ]
+       },
+       {
+        "key": "environment_084",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362228,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 147202.73,
+         "y": -126.47,
+         "z": 750.25
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         160.44032287597656,
+         -24.706649780273438,
+         -177.920654296875
+        ]
+       },
+       {
+        "key": "environment_085",
+        "exact": true,
+        "typeID": 64059,
+        "label": "Asteroid Set 2 Small 3",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362229,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 176139.16,
+         "y": -13096.27,
+         "z": -19189.31
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         160.44032287597656,
+         -24.706649780273438,
+         -177.920654296875
+        ]
+       },
+       {
+        "key": "environment_086",
+        "exact": true,
+        "typeID": 64062,
+        "label": "Asteroid Set 2 Small 6",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362230,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 156370.89,
+         "y": -14645.97,
+         "z": -16349.27
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         160.44032287597656,
+         -24.706649780273438,
+         -177.920654296875
+        ]
+       },
+       {
+        "key": "environment_087",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362231,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 120269.07,
+         "y": -12814.17,
+         "z": -11960.99
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         160.44032287597656,
+         -24.706649780273438,
+         -177.920654296875
+        ]
+       },
+       {
+        "key": "environment_088",
+        "exact": true,
+        "typeID": 90747,
+        "label": "Non Interactable ORE Technologies Applied Research Center (Do Not Translate)",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1351238,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 173666.72,
+         "y": -22050.17,
+         "z": -159412.37
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         185.05203247070312,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_089",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362232,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 221896.5,
+         "y": -10507.36,
+         "z": -20651.4
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         5.382972240447998,
+         49.97551727294922,
+         -161.10414123535156
+        ]
+       },
+       {
+        "key": "environment_090",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1350503,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -3038.56,
+         "y": -1542.54,
+         "z": 1221.46
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_091",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1362233,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 213977,
+         "y": -20592.8,
+         "z": -832.43
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         344.6271057128906,
+         46.80149459838867,
+         126.64639282226562
+        ]
+       }
+      ],
+      "miningRocks": [
+       {
+        "key": "rock:1348032",
+        "exact": true,
+        "typeID": 1228,
+        "oreTypeID": 1228,
+        "label": "Scordite",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1348032,
+        "dunObjectNameID": 1021188,
+        "nameID": 1021188,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 7500,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 319459.5,
+         "y": -12525.52,
+         "z": -55624.8
+        },
+        "dunRotation": [
+         86.63371276855469,
+         8.261058807373047,
+         -33.54981994628906
+        ]
+       },
+       {
+        "key": "rock:1386447",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386447,
+        "dunObjectNameID": 1021189,
+        "nameID": 1021189,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 103770.05,
+         "y": -2830.05,
+         "z": -13249.46
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386448",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386448,
+        "dunObjectNameID": 1021189,
+        "nameID": 1021189,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 110505.18,
+         "y": -10934.68,
+         "z": 3435.73
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386449",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386449,
+        "dunObjectNameID": 1021189,
+        "nameID": 1021189,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 125403.52,
+         "y": -212.58,
+         "z": -13547.99
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386450",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386450,
+        "dunObjectNameID": 1021189,
+        "nameID": 1021189,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 147947.23,
+         "y": -5811.58,
+         "z": -17520.8
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386452",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386452,
+        "dunObjectNameID": 1021190,
+        "nameID": 1021190,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 160646.09,
+         "y": -4812.2,
+         "z": -16509.67
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386453",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386453,
+        "dunObjectNameID": 1021190,
+        "nameID": 1021190,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 205553.2,
+         "y": -20748.75,
+         "z": -40771.22
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386454",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386454,
+        "dunObjectNameID": 1021190,
+        "nameID": 1021190,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 230075.3,
+         "y": -14585.6,
+         "z": -31824.23
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386455",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386455,
+        "dunObjectNameID": 1021190,
+        "nameID": 1021190,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 243208.95,
+         "y": -11582.34,
+         "z": -22973.15
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386456",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386456,
+        "dunObjectNameID": 1021191,
+        "nameID": 1021191,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 264924.41,
+         "y": -7868.23,
+         "z": -15687.36
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386457",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386457,
+        "dunObjectNameID": 1021191,
+        "nameID": 1021191,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 280891.03,
+         "y": -17265.52,
+         "z": -24369.33
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386458",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386458,
+        "dunObjectNameID": 1021191,
+        "nameID": 1021191,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 279574.59,
+         "y": -6360.85,
+         "z": -36796.02
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1386459",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1386459,
+        "dunObjectNameID": 1021191,
+        "nameID": 1021191,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 322859.47,
+         "y": -14364.73,
+         "z": -48000.25
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1342532",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1342532,
+        "dunObjectNameID": 1021189,
+        "nameID": 1021189,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 92048.63,
+         "y": -405.46,
+         "z": -3739.09
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1342533",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1342533,
+        "dunObjectNameID": 1021190,
+        "nameID": 1021190,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 142298.39,
+         "y": 3808.64,
+         "z": -13827.47
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       },
+       {
+        "key": "rock:1342534",
+        "exact": true,
+        "typeID": 1230,
+        "oreTypeID": 1230,
+        "label": "Veldspar",
+        "roomKey": "room:32463",
+        "ownerID": 500014,
+        "dunObjectID": 1342534,
+        "dunObjectNameID": 1021191,
+        "nameID": 1021191,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 1400,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 578396
+        },
+        "positionOffset": {
+         "x": 248018.44,
+         "y": -7868.23,
+         "z": -4174
+        },
+        "dunRotation": [
+         115.47022247314453,
+         8.26104736328125,
+         -33.54969787597656
+        ]
+       }
+      ],
+      "resourceFamily": "ore",
+      "resourceYieldKind": "ore",
+      "objectiveMarkers": [
+       {
+        "role": "objective",
+        "label": "Eliminate hostile defenders",
+        "key": "eliminate_hostile_defenders",
+        "icon": null,
+        "analyzer": null
+       }
+      ],
+      "resources": {
+       "oreTypeIDs": [
+        1228,
+        1230
+       ],
+       "gasTypeIDs": [],
+       "iceTypeIDs": []
+      },
+      "auditCounts": {
+       "combatEntities": 9,
+       "killableStructures": 1,
+       "environmentProps": 91,
+       "accelerationGates": 1,
+       "resourceProps": 16
+      },
+      "epicSceneActionsVersion": 1,
+      "completeObjectiveOnEncounterClear": false,
+      "completion": {
+       "mode": "fractured_legacy",
+       "logTruthObjective": {
+        "mode": "captured_mining_survey_delivery_hacking",
+        "note": "Dedicated stage owner resolves the native objective chain. NPC or structure clearance never completes these missions."
+       }
+      }
+     },
+     "siteSceneProfile": {
+      "source": "fractured_legacy_retail_reconstruction",
+      "confidence": {
+       "label": "Golden TQ Log",
+       "score": 100
+      },
+      "evidence": [
+       "Epic Arcs/Fractured Legacy/mission1.lsw"
+      ],
+      "roomProfiles": [
+       {
+        "roomKey": "room:entry",
+        "roomID": 32333,
+        "label": "Entry Pocket",
+        "source": "tq_mission_log_decoder",
+        "initialState": "active",
+        "position": [
+         1519327641600,
+         -161662894080,
+         -1215230115840
+        ],
+        "objectiveKeys": []
+       },
+       {
+        "roomKey": "room:32463",
+        "roomID": 32463,
+        "label": "Pocket 2",
+        "source": "tq_mission_log_decoder",
+        "initialState": "pending",
+        "position": [
+         1519359098880,
+         -161631436800,
+         -1215230115840
+        ],
+        "objectiveKeys": []
+       }
+      ],
+      "gateProfiles": [
+       {
+        "key": "gate_001",
+        "exact": true,
+        "typeID": 17831,
+        "label": "Acceleration Gate",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1329456,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": -1857.18
+        },
+        "dunRotation": [
+         82.85955810546875,
+         -21.063976287841797,
+         2.577998399734497
+        ],
+        "suppressSlimName": true,
+        "gateKey": "gate:1329456",
+        "typeNameCandidates": [
+         "Acceleration Gate"
+        ],
+        "source": "tq_mission_log_decoder",
+        "evidence": [
+         "slimItem"
+        ],
+        "destinationRoomKey": "room:32463",
+        "destinationEvidence": "gate_activation",
+        "dunToGateID": 1329457,
+        "dunWipeNPC": 0,
+        "activatedInLog": true,
+        "initialState": "unlocked",
+        "keyLock": 0,
+        "keyTypeID": null,
+        "keyQuantity": null,
+        "requiredItemTypeID": null,
+        "requiredItemQuantity": null,
+        "allowedShipsList": 340,
+        "allowedRaces": []
+       }
+      ],
+      "structureProfiles": [],
+      "objectiveVisualProfiles": [
+       {
+        "role": "objective",
+        "label": "Eliminate hostile defenders",
+        "key": "eliminate_hostile_defenders",
+        "icon": null,
+        "analyzer": null
+       }
+      ],
+      "authoritativeRoomProfiles": true
+     },
+     "source": "client",
+     "sourcePriority": 100,
+     "sourceConfidence": {
+      "label": "TQ Mission Log",
+      "score": 100
+     },
+     "siteFamily": "mission",
+     "siteKind": "mining",
+     "siteOrigin": "client_dungeon",
+     "difficulty": 1,
+     "resolvedName": "The Missing Pilot",
+     "entryRoomKey": "room:entry",
+     "requiresMechanics": [
+      "fractured-legacy-v1",
+      "epic-scene-actions-v1"
+     ],
+     "fracturedLegacy": {
+      "version": 1,
+      "epicArcID": 128,
+      "missionID": 17130,
+      "objectiveRoomKey": "room:32463",
+      "mining": {
+       "initialObjectIDs": [
+        1386447,
+        1386448,
+        1386449,
+        1386450,
+        1386452,
+        1386453,
+        1386454,
+        1386455,
+        1386456,
+        1386457,
+        1386458,
+        1386459,
+        1342532,
+        1342533,
+        1342534
+       ],
+       "finalObjectID": 1348032
+      },
+      "hack": {
+       "containerObjectID": 1347607,
+       "itemTypeID": 90354
+      },
+      "sceneActions": {
+       "version": 1,
+       "companions": {
+        "version": 1,
+        "orbits": [
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:1"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "rangeMeters": 10000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:2"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "rangeMeters": 10000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:3"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "rangeMeters": 10000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:4"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "rangeMeters": 10000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:5"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "rangeMeters": 10000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:6"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "rangeMeters": 10000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:7"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "rangeMeters": 10000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:8"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "rangeMeters": 10000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:9"
+          },
+          "target": {
+           "objectID": 1354390
+          },
+          "rangeMeters": 5000,
+          "speedFraction": 1,
+          "sourceRow": 564100
+         }
+        ],
+        "effects": [
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:9"
+          },
+          "target": null,
+          "guid": "effects.WarfareLinkMining",
+          "durationMs": 20000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": 90456,
+          "otherTypeID": null,
+          "active": true,
+          "sourceRow": 564082
+         },
+         {
+          "actor": {
+           "objectID": 1354390
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.phaseLinkDeployable2PhasedObjectFAKE",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:1"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.Laser",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:2"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.Laser",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:3"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.Laser",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:4"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.Laser",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:5"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.Laser",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:6"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.Laser",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:7"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.Laser",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:8"
+          },
+          "target": {
+           "objectID": 1350275
+          },
+          "guid": "effects.Laser",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": true,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         },
+         {
+          "actor": {
+           "contentKey": "ore-mining-fleet:9"
+          },
+          "target": {
+           "objectID": 1354390
+          },
+          "guid": "effects.phaseLinkShip2DeployableFAKE",
+          "durationMs": 10000,
+          "repeat": 999999999,
+          "moduleOnActor": false,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "active": false,
+          "sourceRow": 564100
+         }
+        ],
+        "authority": "Captured native Orbit, SetSpeedFraction and OnSpecialFX; beams are the recorded visual mining/phase links and do not grant player ore."
+       }
+      }
+     }
+    },
+    "client-dungeon:13339": {
+     "templateID": "client-dungeon:13339",
+     "sourceDungeonID": 13339,
+     "missionPresentation": {
+      "bookmarkDeadspace": true,
+      "bookmarkHint": "UI/Agents/Bookmarks/Encounter/Deadspace"
+     },
+     "missionSetupByMissionID": {
+      "17131": {
+       "sourceAgentID": 3020089,
+       "sourceSolarSystemID": 30000141,
+       "missionSolarSystemID": 30000138,
+       "missionPosition": {
+        "x": -1632314327040,
+        "y": 966536724480,
+        "z": -260800512000
+       },
+       "reward": {
+        "normalReward": {
+         "typeID": 29,
+         "quantity": 6500000
+        },
+        "bonusReward": {
+         "typeID": 29,
+         "quantity": 500000,
+         "timeIntervalMinutes": 180
+        },
+        "loyaltyPoints": 0
+       }
+      }
+     },
+     "populationHints": {
+      "source": "fractured_legacy_retail_reconstruction",
+      "siteFamily": "mission",
+      "siteKind": "mining",
+      "missionID": 17131,
+      "missionName": "Pioneering Spirit",
+      "sourceDungeonID": 13339,
+      "goldenLogSources": [
+       "Epic Arcs/Fractured Legacy/mission2.lsw"
+      ],
+      "exactContentCaps": {
+       "environmentProps": 25,
+       "encounterNpcs": 1,
+       "killableStructures": 0,
+       "triggerNotifications": 0
+      },
+      "encounters": [
+       {
+        "key": "soe-odysseus",
+        "label": "soe odysseus",
+        "supported": true,
+        "exact": true,
+        "spawnQuery": "90423",
+        "amount": 1,
+        "maxSpawnEntries": 1,
+        "deadspace": true,
+        "roomKey": "room:32334",
+        "trigger": "on_room_active",
+        "waveIndex": 1,
+        "spawnEntries": [
+         {
+          "key": "soe-odysseus:1",
+          "entityKind": "npc",
+          "typeID": 90423,
+          "label": "SOE Odysseus",
+          "ownerID": 1000130,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": 93023.02,
+           "y": -11926.1,
+           "z": 66952.3
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 146579,
+           "position": "captured_ball_position"
+          }
+         }
+        ],
+        "notes": [
+         "Captured non-hostile actor; not a kill prerequisite. The stage owner gates Becker's arrival on research-structure proximity."
+        ],
+        "sourceLog": "Epic Arcs/Fractured Legacy/mission2.lsw"
+       }
+      ],
+      "containers": [],
+      "hazards": [],
+      "environmentProps": [
+       {
+        "key": "environment_001",
+        "exact": true,
+        "typeID": 54196,
+        "label": "Perimeter lights",
+        "roomKey": "room:entry",
+        "ownerID": 1,
+        "dunObjectID": null,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 12720.16,
+         "y": 20385.3,
+         "z": -28151.69
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_002",
+        "exact": true,
+        "typeID": 77360,
+        "label": "VDB_Cloud_Vortex_01f",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1354501,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 28168.88,
+         "y": 19570.74,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_003",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1350259,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -8576.46,
+         "y": 28409.39,
+         "z": -36633.61
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_004",
+        "exact": true,
+        "typeID": 47413,
+        "label": "Large asteroid environment",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1354500,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 1196.37,
+         "z": -20718.16
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         293.68524169921875,
+         -22.85179328918457,
+         -48.423030853271484
+        ]
+       },
+       {
+        "key": "environment_005",
+        "exact": true,
+        "typeID": 64060,
+        "label": "Asteroid Set 2 Small 4",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354512,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -1989.12,
+         "y": -8043.06,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         15.547115325927734,
+         -30.892044067382812,
+         12.792858123779297
+        ]
+       },
+       {
+        "key": "environment_006",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354513,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 138461.98,
+         "y": -16839.56,
+         "z": 40742.16
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         14.241988182067871,
+         -38.30663299560547,
+         -38.49589157104492
+        ]
+       },
+       {
+        "key": "environment_007",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354514,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -625,
+         "y": 21250.46,
+         "z": -19508.05
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         113.7933120727539,
+         -44.286903381347656,
+         -101.49498748779297
+        ]
+       },
+       {
+        "key": "environment_008",
+        "exact": true,
+        "typeID": 64061,
+        "label": "Asteroid Set 2 Small 5",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354515,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 88093.75,
+         "y": -2746.55,
+         "z": 17799.84
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         11.23568344116211,
+         -7.78267765045166,
+         -31.0954647064209
+        ]
+       },
+       {
+        "key": "environment_009",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350292,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_010",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354516,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 48351.88,
+         "y": 20749.09,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         31.686426162719727,
+         -37.52304458618164,
+         2.6229355335235596
+        ]
+       },
+       {
+        "key": "environment_011",
+        "exact": true,
+        "typeID": 64622,
+        "label": "ENV_DarkExploration_01a",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1323233,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -86896.35,
+         "y": 247794.5,
+         "z": 53515.84
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_012",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354517,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 30837.39,
+         "y": 17625.56,
+         "z": 0.01
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         148.36741638183594,
+         -69.61309051513672,
+         -97.61681365966797
+        ]
+       },
+       {
+        "key": "environment_013",
+        "exact": true,
+        "typeID": 84879,
+        "label": "Particle_Cloud_Sphere_RayBlob_TealPurple_01a",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1323234,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 106987.77,
+         "y": -89347.18,
+         "z": 44355.15
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_014",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350258,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -38182.2,
+         "y": -7374.45,
+         "z": 106093.7
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_015",
+        "exact": true,
+        "typeID": 64054,
+        "label": "Asteroid Set 2 Medium 6",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354506,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -22843.61,
+         "y": -9467.24,
+         "z": 250654.64
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         87.76820373535156,
+         63.482154846191406,
+         103.4434814453125
+        ]
+       },
+       {
+        "key": "environment_016",
+        "exact": true,
+        "typeID": 64058,
+        "label": "Asteroid Set 2 Small 2",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354518,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -33255.49,
+         "y": 35035.45,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         31.686426162719727,
+         -37.52304458618164,
+         2.6229355335235596
+        ]
+       },
+       {
+        "key": "environment_017",
+        "exact": true,
+        "typeID": 76147,
+        "label": "Generic Mining Boombox",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1323235,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_018",
+        "exact": true,
+        "typeID": 64051,
+        "label": "Asteroid Set 2 Medium 3",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354507,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 98317.43,
+         "y": -41444.76,
+         "z": -35785.46
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         19.744699478149414,
+         27.997079849243164,
+         5.744809150695801
+        ]
+       },
+       {
+        "key": "environment_019",
+        "exact": true,
+        "typeID": 64057,
+        "label": "Asteroid Set 2 Small 1",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354519,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 43753.51,
+         "y": -2837.78,
+         "z": 91190.55
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         81.68274688720703,
+         -57.96723556518555,
+         -52.874637603759766
+        ]
+       },
+       {
+        "key": "environment_020",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350260,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 89047.22,
+         "y": -11226.88,
+         "z": 64002.03
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_021",
+        "exact": true,
+        "typeID": 64049,
+        "label": "Asteroid Set 2 Medium 1",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354508,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -56315.45,
+         "y": -91418.02,
+         "z": -17403.66
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         18.830520629882812,
+         46.17778396606445,
+         96.86908721923828
+        ]
+       },
+       {
+        "key": "environment_022",
+        "exact": true,
+        "typeID": 64050,
+        "label": "Asteroid Set 2 Medium 2",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354509,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 203641.38,
+         "y": -70735.22,
+         "z": -71353.41
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         25.028217315673828,
+         36.91495895385742,
+         108.81702423095703
+        ]
+       },
+       {
+        "key": "environment_023",
+        "exact": true,
+        "typeID": 64045,
+        "label": "Asteroid Set 2 Large 2",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354510,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 37798.55,
+         "y": -283112.5,
+         "z": 68549.47
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         22.25398826599121,
+         -21.242990493774414,
+         36.03581619262695
+        ]
+       },
+       {
+        "key": "environment_024",
+        "exact": true,
+        "typeID": 64048,
+        "label": "Asteroid Set 2 Large 5",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354511,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 210903.8,
+         "y": -137385.8,
+         "z": 460653.78
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         329.7132873535156,
+         -43.418983459472656,
+         73.22320556640625
+        ]
+       },
+       {
+        "key": "environment_025",
+        "exact": true,
+        "typeID": 47414,
+        "label": "Asteroid Set 1 Large 3 Abyssal",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1354523,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 125815.33,
+         "y": -80241.71,
+         "z": 162621.83
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         294.35540771484375,
+         -8.63334846496582,
+         6.8655500411987305
+        ]
+       }
+      ],
+      "miningRocks": [
+       {
+        "key": "rock:1350252",
+        "exact": true,
+        "typeID": 90421,
+        "oreTypeID": 90421,
+        "label": "Veldspar Isotope",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350252,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 2100,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 150373
+        },
+        "positionOffset": {
+         "x": 183743.3,
+         "y": -56363.19,
+         "z": 88450.4
+        },
+        "dunRotation": [
+         301.64801025390625,
+         -7.265528202056885,
+         -81.28065490722656
+        ]
+       },
+       {
+        "key": "rock:1350253",
+        "exact": true,
+        "typeID": 90422,
+        "oreTypeID": 90422,
+        "label": "Veldspar Isotope",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350253,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 3000,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 150373
+        },
+        "positionOffset": {
+         "x": 172030.13,
+         "y": -51844.15,
+         "z": 73433.91
+        },
+        "dunRotation": [
+         292.43267822265625,
+         -56.487586975097656,
+         48.60877227783203
+        ]
+       },
+       {
+        "key": "rock:1350254",
+        "exact": true,
+        "typeID": 90422,
+        "oreTypeID": 90422,
+        "label": "Veldspar Isotope",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350254,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 3000,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 150373
+        },
+        "positionOffset": {
+         "x": 27818.79,
+         "y": -56716.73,
+         "z": 148558.66
+        },
+        "dunRotation": [
+         279.42303466796875,
+         -44.88238525390625,
+         33.640193939208984
+        ]
+       },
+       {
+        "key": "rock:1350255",
+        "exact": true,
+        "typeID": 90421,
+        "oreTypeID": 90421,
+        "label": "Veldspar Isotope",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350255,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 2100,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 150373
+        },
+        "positionOffset": {
+         "x": 17071.92,
+         "y": -41721.68,
+         "z": 105286.3
+        },
+        "dunRotation": [
+         50.86088180541992,
+         -30.049028396606445,
+         33.48740768432617
+        ]
+       },
+       {
+        "key": "rock:1350256",
+        "exact": true,
+        "typeID": 90422,
+        "oreTypeID": 90422,
+        "label": "Veldspar Isotope",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350256,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 3000,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 150373
+        },
+        "positionOffset": {
+         "x": 31135.95,
+         "y": -4164.98,
+         "z": 157368.81
+        },
+        "dunRotation": [
+         316.62945556640625,
+         -46.98967742919922,
+         3.247756242752075
+        ]
+       },
+       {
+        "key": "rock:1350249",
+        "exact": true,
+        "typeID": 90421,
+        "oreTypeID": 90421,
+        "label": "Veldspar Isotope",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350249,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 2100,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 150373
+        },
+        "positionOffset": {
+         "x": 107250.95,
+         "y": 1435.75,
+         "z": 2885.38
+        },
+        "dunRotation": [
+         18.86489486694336,
+         -31.590335845947266,
+         40.71698760986328
+        ]
+       },
+       {
+        "key": "rock:1350250",
+        "exact": true,
+        "typeID": 90422,
+        "oreTypeID": 90422,
+        "label": "Veldspar Isotope",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350250,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 3000,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 150373
+        },
+        "positionOffset": {
+         "x": 45189.16,
+         "y": -22375.99,
+         "z": 14350.95
+        },
+        "dunRotation": [
+         325.2084045410156,
+         -57.1956901550293,
+         61.451690673828125
+        ]
+       },
+       {
+        "key": "rock:1350251",
+        "exact": true,
+        "typeID": 90421,
+        "oreTypeID": 90421,
+        "label": "Veldspar Isotope",
+        "roomKey": "room:32334",
+        "ownerID": 500014,
+        "dunObjectID": 1350251,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 2100,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 150373
+        },
+        "positionOffset": {
+         "x": 109508.04,
+         "y": -68380.62,
+         "z": 76595.96
+        },
+        "dunRotation": [
+         25.552631378173828,
+         -33.818782806396484,
+         24.551239013671875
+        ]
+       }
+      ],
+      "resourceFamily": "ore",
+      "resourceYieldKind": "ore",
+      "objectiveMarkers": [
+       {
+        "role": "objective",
+        "label": "Eliminate hostile defenders",
+        "key": "eliminate_hostile_defenders",
+        "icon": null,
+        "analyzer": null
+       }
+      ],
+      "resources": {
+       "oreTypeIDs": [
+        90421,
+        90422
+       ],
+       "gasTypeIDs": [],
+       "iceTypeIDs": []
+      },
+      "auditCounts": {
+       "combatEntities": 1,
+       "killableStructures": 0,
+       "environmentProps": 25,
+       "accelerationGates": 1,
+       "resourceProps": 8
+      },
+      "epicSceneActionsVersion": 1,
+      "completeObjectiveOnEncounterClear": false,
+      "completion": {
+       "mode": "fractured_legacy",
+       "logTruthObjective": {
+        "mode": "captured_mining_survey_delivery_hacking",
+        "note": "Dedicated stage owner resolves the native objective chain. NPC or structure clearance never completes these missions."
+       }
+      }
+     },
+     "siteSceneProfile": {
+      "source": "fractured_legacy_retail_reconstruction",
+      "confidence": {
+       "label": "Golden TQ Log",
+       "score": 100
+      },
+      "evidence": [
+       "Epic Arcs/Fractured Legacy/mission2.lsw"
+      ],
+      "roomProfiles": [
+       {
+        "roomKey": "room:entry",
+        "roomID": 32510,
+        "label": "Entry Pocket",
+        "source": "tq_mission_log_decoder",
+        "initialState": "active",
+        "position": [
+         -1632314327040,
+         966536724480,
+         -260800512000
+        ],
+        "objectiveKeys": []
+       },
+       {
+        "roomKey": "room:32334",
+        "roomID": 32334,
+        "label": "Pocket 2",
+        "source": "tq_mission_log_decoder",
+        "initialState": "pending",
+        "position": [
+         -1632219955200,
+         966536724480,
+         -260769054720
+        ],
+        "objectiveKeys": []
+       }
+      ],
+      "gateProfiles": [
+       {
+        "key": "gate_001",
+        "exact": true,
+        "typeID": 17831,
+        "label": "Acceleration Gate",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1350257,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 12720.16,
+         "y": 20385.3,
+         "z": -28151.69
+        },
+        "suppressSlimName": true,
+        "gateKey": "gate:1350257",
+        "typeNameCandidates": [
+         "Acceleration Gate"
+        ],
+        "source": "tq_mission_log_decoder",
+        "evidence": [
+         "slimItem"
+        ],
+        "destinationRoomKey": "room:32334",
+        "destinationEvidence": "gate_activation",
+        "dunToGateID": 1350258,
+        "dunWipeNPC": 0,
+        "activatedInLog": true,
+        "initialState": "unlocked",
+        "gateActivationRange": 10000,
+        "keyLock": 0,
+        "keyTypeID": null,
+        "keyQuantity": null,
+        "requiredItemTypeID": null,
+        "requiredItemQuantity": null,
+        "allowedShipsList": 902,
+        "allowedRaces": []
+       }
+      ],
+      "structureProfiles": [],
+      "objectiveVisualProfiles": [
+       {
+        "role": "objective",
+        "label": "Eliminate hostile defenders",
+        "key": "eliminate_hostile_defenders",
+        "icon": null,
+        "analyzer": null
+       }
+      ],
+      "authoritativeRoomProfiles": true
+     },
+     "source": "client",
+     "sourcePriority": 100,
+     "sourceConfidence": {
+      "label": "TQ Mission Log",
+      "score": 100
+     },
+     "siteFamily": "mission",
+     "siteKind": "mining",
+     "siteOrigin": "client_dungeon",
+     "difficulty": 1,
+     "resolvedName": "Pioneering Spirit",
+     "entryRoomKey": "room:entry",
+     "requiresMechanics": [
+      "fractured-legacy-v1",
+      "epic-scene-actions-v1"
+     ],
+     "fracturedLegacy": {
+      "version": 1,
+      "epicArcID": 128,
+      "missionID": 17131,
+      "objectiveRoomKey": "room:32334",
+      "mining": {
+       "targetTypeID": 90421
+      },
+      "delivery": {
+       "containerTypeID": 90423,
+       "ownerID": 1000130,
+       "oreTypeID": 90421,
+       "quantity": 4000,
+       "goalVolume": 4000,
+       "flagID": 5,
+       "rangeMeters": 2500
+      },
+      "sceneActions": {
+       "version": 1,
+       "companions": {
+        "version": 1,
+        "orbits": [
+         {
+          "actor": {
+           "contentKey": "soe-odysseus:1"
+          },
+          "target": {
+           "objectID": 1350253
+          },
+          "rangeMeters": 15000,
+          "speedFraction": 0.2,
+          "sourceRow": 231959
+         }
+        ],
+        "effects": [],
+        "authority": "Captured native Orbit, SetSpeedFraction and OnSpecialFX; beams are the recorded visual mining/phase links and do not grant player ore."
+       },
+       "receiverDeparture": {
+        "durationMs": 23000,
+        "destinationOffset": {
+         "x": -46122187360451.36,
+         "y": -32999402579.213135,
+         "z": 13509122711119.191
+        },
+        "warpRow": 232116,
+        "removalRow": 233801
+       }
+      }
+     }
+    },
+    "client-dungeon:13340": {
+     "templateID": "client-dungeon:13340",
+     "sourceDungeonID": 13340,
+     "missionPresentation": {
+      "bookmarkDeadspace": true,
+      "bookmarkHint": "UI/Agents/Bookmarks/Encounter/Deadspace"
+     },
+     "missionSetupByMissionID": {
+      "17132": {
+       "sourceAgentID": 3020089,
+       "sourceSolarSystemID": 30000141,
+       "missionSolarSystemID": 30030141,
+       "missionPosition": {
+        "x": -97812480000,
+        "y": 449953136640,
+        "z": -547093217280
+       },
+       "reward": {
+        "normalReward": {
+         "typeID": 90039,
+         "quantity": 1,
+         "blueprintInfo": {
+          "copy": true,
+          "licensedProductionRunsRemaining": 1,
+          "materialLevel": 2,
+          "productivityLevel": 2
+         }
+        },
+        "bonusReward": {
+         "typeID": 29,
+         "quantity": 1500000,
+         "timeIntervalMinutes": 180
+        },
+        "loyaltyPoints": 0
+       }
+      }
+     },
+     "populationHints": {
+      "source": "fractured_legacy_retail_reconstruction",
+      "siteFamily": "mission",
+      "siteKind": "mining",
+      "missionID": 17132,
+      "missionName": "Shattered Catalyst",
+      "sourceDungeonID": 13340,
+      "goldenLogSources": [
+       "Epic Arcs/Fractured Legacy/mission3.lsw"
+      ],
+      "exactContentCaps": {
+       "environmentProps": 45,
+       "encounterNpcs": 9,
+       "killableStructures": 9,
+       "triggerNotifications": 0
+      },
+      "encounters": [
+       {
+        "key": "becker-arrival",
+        "label": "becker arrival",
+        "supported": true,
+        "exact": true,
+        "spawnQuery": "90427",
+        "amount": 1,
+        "maxSpawnEntries": 1,
+        "deadspace": true,
+        "roomKey": "room:32335",
+        "trigger": "timer",
+        "delaySeconds": 0,
+        "waveIndex": 1,
+        "spawnEntries": [
+         {
+          "key": "becker-arrival:1",
+          "entityKind": "npc",
+          "typeID": 90427,
+          "label": "Director Becker's Outrider",
+          "ownerID": 500014,
+          "dunObjectID": null,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -100797.28,
+           "y": 1111.11,
+           "z": 32317.47
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 112594,
+           "position": "captured_warp_destination"
+          }
+         }
+        ],
+        "notes": [
+         "Captured non-hostile actor; not a kill prerequisite. The stage owner gates Becker's arrival on research-structure proximity."
+        ],
+        "sourceLog": "Epic Arcs/Fractured Legacy/mission3.lsw"
+       },
+       {
+        "key": "upwell-research-site",
+        "label": "Upwell research site",
+        "supported": true,
+        "exact": true,
+        "spawnQuery": "90428",
+        "amount": 9,
+        "maxSpawnEntries": 9,
+        "deadspace": true,
+        "roomKey": "room:32335",
+        "trigger": "on_room_active",
+        "waveIndex": 1,
+        "spawnEntries": [
+         {
+          "key": "structure:1350299",
+          "entityKind": "killableStructure",
+          "typeID": 90428,
+          "label": "Upwell Proximity Mine",
+          "ownerID": 500014,
+          "dunObjectID": 1350299,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -81461.77,
+           "y": 503.17,
+           "z": 131948.42
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           115.47022247314453,
+           8.26104736328125,
+           -33.54969787597656
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "structure:1350300",
+          "entityKind": "killableStructure",
+          "typeID": 90428,
+          "label": "Upwell Proximity Mine",
+          "ownerID": 500014,
+          "dunObjectID": 1350300,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -62127.68,
+           "y": 1024.38,
+           "z": 119911.04
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           115.47022247314453,
+           8.26104736328125,
+           -33.54969787597656
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "structure:1350301",
+          "entityKind": "killableStructure",
+          "typeID": 90428,
+          "label": "Upwell Proximity Mine",
+          "ownerID": 500014,
+          "dunObjectID": 1350301,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -72697.69,
+           "y": 11189.55,
+           "z": 103953.78
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           115.47022247314453,
+           8.26104736328125,
+           -33.54969787597656
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "structure:1350302",
+          "entityKind": "killableStructure",
+          "typeID": 90428,
+          "label": "Upwell Proximity Mine",
+          "ownerID": 500014,
+          "dunObjectID": 1350302,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -17170.97,
+           "y": 14442.56,
+           "z": 110787.65
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           115.47022247314453,
+           8.26104736328125,
+           -33.54969787597656
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "structure:1350303",
+          "entityKind": "killableStructure",
+          "typeID": 90428,
+          "label": "Upwell Proximity Mine",
+          "ownerID": 500014,
+          "dunObjectID": 1350303,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -47978.71,
+           "y": 1835.24,
+           "z": 106407.54
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           115.47022247314453,
+           8.26104736328125,
+           -33.54969787597656
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "structure:1350304",
+          "entityKind": "killableStructure",
+          "typeID": 90428,
+          "label": "Upwell Proximity Mine",
+          "ownerID": 500014,
+          "dunObjectID": 1350304,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -47799,
+           "y": -6775.43,
+           "z": 163299.89
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           115.47022247314453,
+           8.26104736328125,
+           -33.54969787597656
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "structure:1350305",
+          "entityKind": "killableStructure",
+          "typeID": 90428,
+          "label": "Upwell Proximity Mine",
+          "ownerID": 500014,
+          "dunObjectID": 1350305,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -23708.72,
+           "y": 18866.42,
+           "z": 142305.3
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           115.47022247314453,
+           8.26104736328125,
+           -33.54969787597656
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "structure:1350291",
+          "entityKind": "killableStructure",
+          "typeID": 90428,
+          "label": "Upwell Proximity Mine",
+          "ownerID": 500014,
+          "dunObjectID": 1350291,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -52293.05,
+           "y": 26711.16,
+           "z": 134460.42
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           115.47022247314453,
+           8.26104736328125,
+           -33.54969787597656
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         },
+         {
+          "key": "structure:1350293",
+          "entityKind": "killableStructure",
+          "typeID": 90424,
+          "label": "Upwell Research Structure",
+          "ownerID": 500014,
+          "dunObjectID": 1350293,
+          "nameID": null,
+          "dunObjectNameID": null,
+          "positionOffset": {
+           "x": -45673.15,
+           "y": 852.24,
+           "z": 134460.42
+          },
+          "suppressSlimName": true,
+          "slimName": "",
+          "blocksEncounterProgress": false,
+          "dunRotation": [
+           24.279869079589844,
+           0.0000011633709391389857,
+           0.000010165332241740543
+          ],
+          "behaviorOverrides": {
+           "autoAggro": false,
+           "autoActivateWeapons": false,
+           "autoAggroTargetClasses": [],
+           "allowFriendlyNpcTargets": false,
+           "returnToHomeWhenIdle": false
+          },
+          "sourceEvidence": {
+           "row": 76004,
+           "position": "captured_ball_position"
+          }
+         }
+        ],
+        "notes": [
+         "Captured research structure and proximity mines; neither is a mission kill prerequisite."
+        ],
+        "sourceLog": "Epic Arcs/Fractured Legacy/mission3.lsw"
+       }
+      ],
+      "containers": [
+       {
+        "key": "container:1354485",
+        "contentKey": "container:1354485",
+        "role": "data",
+        "analyzer": "data",
+        "count": 1,
+        "typeID": 90560,
+        "label": "Emergency Purge Initiator",
+        "ownerID": 500014,
+        "roomKey": "room:32335",
+        "dunObjectID": 1354485,
+        "positionOffset": {
+         "x": -44870.08,
+         "y": 552.36,
+         "z": 132184.77
+        },
+        "dunRotation": [
+         24.279869079589844,
+         0.0000011633709391389857,
+         0.000010165332241740543
+        ],
+        "explicitLoot": [
+         {
+          "typeID": 90565,
+          "quantity": 1
+         }
+        ],
+        "sourceEvidence": {
+         "row": 76004
+        }
+       },
+       {
+        "key": "container:1354486",
+        "contentKey": "container:1354486",
+        "role": "data",
+        "analyzer": "data",
+        "count": 1,
+        "typeID": 90561,
+        "label": "Interstellar Gravimetric Transmitter",
+        "ownerID": 500014,
+        "roomKey": "room:32335",
+        "dunObjectID": 1354486,
+        "positionOffset": {
+         "x": -47181.89,
+         "y": 2623.71,
+         "z": 132428.7
+        },
+        "dunRotation": [
+         24.279869079589844,
+         0.0000011633709391389857,
+         0.000010165332241740543
+        ],
+        "explicitLoot": [
+         {
+          "typeID": 90566,
+          "quantity": 1
+         }
+        ],
+        "sourceEvidence": {
+         "row": 76004
+        }
+       }
+      ],
+      "hazards": [],
+      "environmentProps": [
+       {
+        "key": "environment_001",
+        "exact": true,
+        "typeID": 47428,
+        "label": "Huge pillar environment",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1354530,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": -9993.44,
+         "z": 74537.12
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         280.1167297363281,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_002",
+        "exact": true,
+        "typeID": 54196,
+        "label": "Perimeter lights",
+        "roomKey": "room:entry",
+        "ownerID": 1,
+        "dunObjectID": null,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_003",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1350289,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -6090.14,
+         "y": 4236.33,
+         "z": -8836.91
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_004",
+        "exact": true,
+        "typeID": 47426,
+        "label": "Huge pillar environment",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1354529,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 3060.09,
+         "z": -63933.2
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         316.27728271484375,
+         0.000014047764125280082,
+         0.00005193372635403648
+        ]
+       },
+       {
+        "key": "environment_005",
+        "exact": true,
+        "typeID": 57685,
+        "label": "ENV_Wrecksite_01a",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1354533,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 7787.58,
+         "y": -3025.94,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_006",
+        "exact": true,
+        "typeID": 90709,
+        "label": "Non Interactable Drifter Structure Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361682,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -58419.2,
+         "y": -6733.87,
+         "z": 100539.79
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         99.43792724609375,
+         -19.993305206298828,
+         9.25204849243164
+        ]
+       },
+       {
+        "key": "environment_007",
+        "exact": true,
+        "typeID": 90709,
+        "label": "Non Interactable Drifter Structure Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361684,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -36657.58,
+         "y": 852.24,
+         "z": 156499.17
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         326.1837463378906,
+         39.48316955566406,
+         41.27684020996094
+        ]
+       },
+       {
+        "key": "environment_008",
+        "exact": true,
+        "typeID": 90709,
+        "label": "Non Interactable Drifter Structure Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361685,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -73631.89,
+         "y": 4286.96,
+         "z": 127362.34
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         48.769386291503906,
+         21.874481201171875,
+         -15.342351913452148
+        ]
+       },
+       {
+        "key": "environment_009",
+        "exact": true,
+        "typeID": 90709,
+        "label": "Non Interactable Drifter Structure Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361688,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -62656.72,
+         "y": 4286.96,
+         "z": 157548.42
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         156.12022399902344,
+         32.164608001708984,
+         -4.203453540802002
+        ]
+       },
+       {
+        "key": "environment_010",
+        "exact": true,
+        "typeID": 90706,
+        "label": "Non Interactable Fortizar Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361692,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 35533.38,
+         "y": -16307.39,
+         "z": 129023.58
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         83.88984680175781,
+         -48.13822555541992,
+         -174.32176208496094
+        ]
+       },
+       {
+        "key": "environment_011",
+        "exact": true,
+        "typeID": 90706,
+        "label": "Non Interactable Fortizar Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361693,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -11083.95,
+         "y": -32607.09,
+         "z": 52257.09
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         143.76443481445312,
+         -3.0280516147613525,
+         -19.826997756958008
+        ]
+       },
+       {
+        "key": "environment_012",
+        "exact": true,
+        "typeID": 90465,
+        "label": "Phased Asteroid - Fake Collapsed",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361643,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -223362.47,
+         "y": -50394.82,
+         "z": 446190.03
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         68.23516082763672,
+         2.0009570121765137,
+         4.301530361175537
+        ]
+       },
+       {
+        "key": "environment_013",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361656,
+        "dunObjectNameID": 1022669,
+        "nameID": 1022669,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -216909.14,
+         "y": -54728.98,
+         "z": 458966.88
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         188.8448028564453,
+         53.15911865234375,
+         -0.000001423917751708359
+        ]
+       },
+       {
+        "key": "environment_014",
+        "exact": true,
+        "typeID": 76147,
+        "label": "Generic Mining Boombox",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1323248,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_015",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361657,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -231022.2,
+         "y": -46710.91,
+         "z": 428634.72
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         191.96817016601562,
+         -50.627647399902344,
+         42.9544792175293
+        ]
+       },
+       {
+        "key": "environment_016",
+        "exact": true,
+        "typeID": 84887,
+        "label": "Particle_Cloud_Sphere_SmokeRay_Teal_01a",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1323249,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 3597.87,
+         "y": -9085.14,
+         "z": 209412.91
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_017",
+        "exact": true,
+        "typeID": 90465,
+        "label": "Phased Asteroid - Fake Collapsed",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361645,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -181726.37,
+         "y": -20333.29,
+         "z": 60646.95
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         243.7578125,
+         8.800759315490723,
+         1.5587824583053589
+        ]
+       },
+       {
+        "key": "environment_018",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361658,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -224990.42,
+         "y": -56409.14,
+         "z": 431335.59
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         319.6163330078125,
+         -21.04169273376465,
+         -30.688631057739258
+        ]
+       },
+       {
+        "key": "environment_019",
+        "exact": true,
+        "typeID": 57685,
+        "label": "ENV_Wrecksite_01a",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1323250,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": -613.44
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_020",
+        "exact": true,
+        "typeID": 90465,
+        "label": "Phased Asteroid - Fake Collapsed",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361646,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -239764.78,
+         "y": -62151.34,
+         "z": 272394.06
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         326.08453369140625,
+         8.80074691772461,
+         1.5587763786315918
+        ]
+       },
+       {
+        "key": "environment_021",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361647,
+        "dunObjectNameID": 1022669,
+        "nameID": 1022669,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -153889.09,
+         "y": -56839.77,
+         "z": -143552.83
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_022",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361648,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -156531.95,
+         "y": -55916.48,
+         "z": -152635.69
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         288.7313232421875,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_023",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361653,
+        "dunObjectNameID": 1022669,
+        "nameID": 1022669,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -211384.44,
+         "y": -62151.34,
+         "z": 272394.06
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         289.2005920410156,
+         39.29502487182617,
+         10.06103515625
+        ]
+       },
+       {
+        "key": "environment_024",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361649,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -153621.64,
+         "y": -54008.48,
+         "z": -134595
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         29.497934341430664,
+         -21.537227630615234,
+         -24.79808807373047
+        ]
+       },
+       {
+        "key": "environment_025",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361655,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -211179.97,
+         "y": -58494.56,
+         "z": 276664.31
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         60.75690841674805,
+         -53.69660568237305,
+         -86.23238372802734
+        ]
+       },
+       {
+        "key": "environment_026",
+        "exact": true,
+        "typeID": 90465,
+        "label": "Phased Asteroid - Fake Collapsed",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361644,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -174754.73,
+         "y": -56839.77,
+         "z": -143552.83
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         45.71429443359375,
+         8.800760269165039,
+         1.5587844848632812
+        ]
+       },
+       {
+        "key": "environment_027",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361654,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -215809.23,
+         "y": -55174.76,
+         "z": 264483.34
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         330.2602233886719,
+         -43.16686248779297,
+         -0.38508012890815735
+        ]
+       },
+       {
+        "key": "environment_028",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361650,
+        "dunObjectNameID": 1022669,
+        "nameID": 1022669,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -167915,
+         "y": -35521.76,
+         "z": 61574.02
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         0,
+         53.15910339355469,
+         0
+        ]
+       },
+       {
+        "key": "environment_029",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361651,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -165389.75,
+         "y": -18163.65,
+         "z": 70347.59
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         351.748779296875,
+         0,
+         0
+        ]
+       },
+       {
+        "key": "environment_030",
+        "exact": true,
+        "typeID": 90708,
+        "label": "Non Interactable Mobile Phase Anchor Wreck",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361652,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -163336.73,
+         "y": -24672.96,
+         "z": 68668.62
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         42.87873077392578,
+         -26.413774490356445,
+         -39.46684265136719
+        ]
+       },
+       {
+        "key": "environment_031",
+        "exact": true,
+        "typeID": 90706,
+        "label": "Non Interactable Fortizar Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1354336,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 3597.87,
+         "y": -9085.14,
+         "z": 209412.91
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         232.90896606445312,
+         42.41960144042969,
+         19.58830451965332
+        ]
+       },
+       {
+        "key": "environment_032",
+        "exact": true,
+        "typeID": 80855,
+        "label": "Asteroid Set 4 Xlarge 3",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1354356,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 112279.33,
+         "y": -1000000.37,
+         "z": 297747.31
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         356.3996887207031,
+         -13.05473518371582,
+         -29.55414390563965
+        ]
+       },
+       {
+        "key": "environment_033",
+        "exact": true,
+        "typeID": 80860,
+        "label": "Asteroid Set 4 Xlarge 7",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1354357,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -770956,
+         "y": 111794.53,
+         "z": -121425.74
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         178.50674438476562,
+         -10.412690162658691,
+         -0.07011611759662628
+        ]
+       },
+       {
+        "key": "environment_034",
+        "exact": true,
+        "typeID": 90205,
+        "label": "Non-interactable Upwell Research Complex Wreck (DO NOT TRANSLATE)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361673,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -250715.97,
+         "y": -63587.29,
+         "z": -81603.42
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         144.0845489501953,
+         -59.823692321777344,
+         122.60114288330078
+        ]
+       },
+       {
+        "key": "environment_035",
+        "exact": true,
+        "typeID": 90748,
+        "label": "Non Interactable Sovereignty Hub Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1362263,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -74128.87,
+         "y": -10386.71,
+         "z": 365424.56
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         330.31878662109375,
+         42.419654846191406,
+         19.588333129882812
+        ]
+       },
+       {
+        "key": "environment_036",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1350287,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -101294.51,
+         "y": 1115,
+         "z": 32369.95
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_037",
+        "exact": true,
+        "typeID": 80862,
+        "label": "Asteroid Set 4 Xlarge 8",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1354358,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 856385.5,
+         "y": 111794.53,
+         "z": -121425.74
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         175.4203338623047,
+         21.35875129699707,
+         -158.721923828125
+        ]
+       },
+       {
+        "key": "environment_038",
+        "exact": true,
+        "typeID": 80860,
+        "label": "Asteroid Set 4 Xlarge 7",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361674,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -770956,
+         "y": 111794.53,
+         "z": -121425.74
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         178.50674438476562,
+         -10.412690162658691,
+         -0.07011613249778748
+        ]
+       },
+       {
+        "key": "environment_039",
+        "exact": true,
+        "typeID": 90205,
+        "label": "Non-interactable Upwell Research Complex Wreck (DO NOT TRANSLATE)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1362264,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -255660.06,
+         "y": -80370.41,
+         "z": 625344.81
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         29.428646087646484,
+         -49.626216888427734,
+         -6.736290454864502
+        ]
+       },
+       {
+        "key": "environment_040",
+        "exact": true,
+        "typeID": 2894,
+        "label": "Invisible Cloud",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1350288,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false
+       },
+       {
+        "key": "environment_041",
+        "exact": true,
+        "typeID": 80860,
+        "label": "Asteroid Set 4 Xlarge 7",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1354359,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -833034.62,
+         "y": 9413.92,
+         "z": 1350517.13
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         178.50674438476562,
+         -10.412690162658691,
+         -0.07011611759662628
+        ]
+       },
+       {
+        "key": "environment_042",
+        "exact": true,
+        "typeID": 80862,
+        "label": "Asteroid Set 4 Xlarge 8",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1354360,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 794306.88,
+         "y": 9413.92,
+         "z": 1350517.13
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         190.22796630859375,
+         57.037452697753906,
+         144.97625732421875
+        ]
+       },
+       {
+        "key": "environment_043",
+        "exact": true,
+        "typeID": 90205,
+        "label": "Non-interactable Upwell Research Complex Wreck (DO NOT TRANSLATE)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361679,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -255660.06,
+         "y": -80370.41,
+         "z": 625344.81
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         29.42864227294922,
+         -49.626216888427734,
+         -6.736290454864502
+        ]
+       },
+       {
+        "key": "environment_044",
+        "exact": true,
+        "typeID": 90205,
+        "label": "Non-interactable Upwell Research Complex Wreck (DO NOT TRANSLATE)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361680,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -327977.78,
+         "y": -63587.29,
+         "z": 267995.06
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         272.3380432128906,
+         -30.2376708984375,
+         2.723097085952759
+        ]
+       },
+       {
+        "key": "environment_045",
+        "exact": true,
+        "typeID": 90709,
+        "label": "Non Interactable Drifter Structure Wreck (Do Not Translate)",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1361681,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": -21990.75,
+         "y": -3837.31,
+         "z": 102803.21
+        },
+        "suppressSlimName": true,
+        "suppressSlimGraphicID": false,
+        "dunRotation": [
+         120.92035675048828,
+         0.420818567276001,
+         -34.745792388916016
+        ]
+       }
+      ],
+      "miningRocks": [
+       {
+        "key": "rock:1350295",
+        "exact": true,
+        "typeID": 90426,
+        "oreTypeID": 90426,
+        "label": "Rubble",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1350295,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 600,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 85104
+        },
+        "positionOffset": {
+         "x": -43820.25,
+         "y": 20450.66,
+         "z": 162915.05
+        },
+        "dunRotation": [
+         77.03271484375,
+         36.321617126464844,
+         14.878332138061523
+        ]
+       },
+       {
+        "key": "rock:1350296",
+        "exact": true,
+        "typeID": 90426,
+        "oreTypeID": 90426,
+        "label": "Rubble",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1350296,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 600,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 85104
+        },
+        "positionOffset": {
+         "x": -73902.9,
+         "y": 31377.9,
+         "z": 111978.55
+        },
+        "dunRotation": [
+         203.1228485107422,
+         29.022396087646484,
+         -28.7203369140625
+        ]
+       },
+       {
+        "key": "rock:1350297",
+        "exact": true,
+        "typeID": 90426,
+        "oreTypeID": 90426,
+        "label": "Rubble",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1350297,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 600,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 85104
+        },
+        "positionOffset": {
+         "x": -40379.07,
+         "y": 30105.44,
+         "z": 127272.98
+        },
+        "dunRotation": [
+         82.89894104003906,
+         -45.735931396484375,
+         -72.67204284667969
+        ]
+       },
+       {
+        "key": "rock:1350298",
+        "exact": true,
+        "typeID": 90426,
+        "oreTypeID": 90426,
+        "label": "Rubble",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1350298,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 600,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 85104
+        },
+        "positionOffset": {
+         "x": -87403.26,
+         "y": 166.35,
+         "z": 109600.77
+        },
+        "dunRotation": [
+         125.5604476928711,
+         -35.49190902709961,
+         -178.03579711914062
+        ]
+       },
+       {
+        "key": "rock:1323251",
+        "exact": true,
+        "typeID": 90426,
+        "oreTypeID": 90426,
+        "label": "Rubble",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1323251,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 600,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 85104
+        },
+        "positionOffset": {
+         "x": -83495.23,
+         "y": 12466.53,
+         "z": 145553.36
+        },
+        "dunRotation": [
+         3.314418315887451,
+         24.34464454650879,
+         117.4842529296875
+        ]
+       },
+       {
+        "key": "rock:1362270",
+        "exact": true,
+        "typeID": 90426,
+        "oreTypeID": 90426,
+        "label": "Rubble",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1362270,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 600,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 85104
+        },
+        "positionOffset": {
+         "x": -39885.43,
+         "y": 8203.14,
+         "z": 99795.48
+        },
+        "dunRotation": [
+         121.72660827636719,
+         -28.98627471923828,
+         -93.75728607177734
+        ]
+       },
+       {
+        "key": "rock:1350294",
+        "exact": true,
+        "typeID": 90426,
+        "oreTypeID": 90426,
+        "label": "Rubble",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1350294,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 600,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 85104
+        },
+        "positionOffset": {
+         "x": -8843.73,
+         "y": 3505.25,
+         "z": 132660.27
+        },
+        "dunRotation": [
+         129.3721923828125,
+         -27.870466232299805,
+         -165.78807067871094
+        ]
+       },
+       {
+        "key": "rock:1362271",
+        "exact": true,
+        "typeID": 90426,
+        "oreTypeID": 90426,
+        "label": "Rubble",
+        "roomKey": "room:32335",
+        "ownerID": 500014,
+        "dunObjectID": 1362271,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "count": 1,
+        "yieldKind": "ore",
+        "quantity": 600,
+        "quantityEvidence": {
+         "source": "captured_survey_scan",
+         "sourceRow": 85104
+        },
+        "positionOffset": {
+         "x": -44450.21,
+         "y": -21093.17,
+         "z": 143539.44
+        },
+        "dunRotation": [
+         71.11402130126953,
+         -82.19923400878906,
+         -133.4275665283203
+        ]
+       }
+      ],
+      "resourceFamily": "ore",
+      "resourceYieldKind": "ore",
+      "objectiveMarkers": [
+       {
+        "role": "objective",
+        "label": "Eliminate hostile defenders",
+        "key": "eliminate_hostile_defenders",
+        "icon": null,
+        "analyzer": null
+       }
+      ],
+      "resources": {
+       "oreTypeIDs": [
+        90426
+       ],
+       "gasTypeIDs": [],
+       "iceTypeIDs": []
+      },
+      "auditCounts": {
+       "combatEntities": 1,
+       "killableStructures": 11,
+       "environmentProps": 45,
+       "accelerationGates": 1,
+       "resourceProps": 8
+      },
+      "epicSceneActionsVersion": 1,
+      "epicBranchEffectsVersion": 1,
+      "completeObjectiveOnEncounterClear": false,
+      "completion": {
+       "mode": "fractured_legacy",
+       "logTruthObjective": {
+        "mode": "captured_mining_survey_delivery_hacking",
+        "note": "Dedicated stage owner resolves the native objective chain. NPC or structure clearance never completes these missions."
+       }
+      }
+     },
+     "siteSceneProfile": {
+      "source": "fractured_legacy_retail_reconstruction",
+      "confidence": {
+       "label": "Golden TQ Log",
+       "score": 100
+      },
+      "evidence": [
+       "Epic Arcs/Fractured Legacy/mission3.lsw"
+      ],
+      "roomProfiles": [
+       {
+        "roomKey": "room:entry",
+        "roomID": 32514,
+        "label": "Entry Pocket",
+        "source": "tq_mission_log_decoder",
+        "initialState": "active",
+        "position": [
+         -97812480000,
+         449953136640,
+         -547093217280
+        ],
+        "objectiveKeys": []
+       },
+       {
+        "roomKey": "room:32335",
+        "roomID": 32335,
+        "label": "Pocket 2",
+        "source": "tq_mission_log_decoder",
+        "initialState": "pending",
+        "position": [
+         -97718108160,
+         449953136640,
+         -547061760000
+        ],
+        "objectiveKeys": []
+       }
+      ],
+      "gateProfiles": [
+       {
+        "key": "gate_001",
+        "exact": true,
+        "typeID": 17831,
+        "label": "Acceleration Gate",
+        "roomKey": "room:entry",
+        "ownerID": 500014,
+        "dunObjectID": 1350285,
+        "dunObjectNameID": null,
+        "nameID": null,
+        "objectiveTargetGroup": null,
+        "positionOffset": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "suppressSlimName": true,
+        "gateKey": "gate:1350285",
+        "typeNameCandidates": [
+         "Acceleration Gate"
+        ],
+        "source": "tq_mission_log_decoder",
+        "evidence": [
+         "slimItem"
+        ],
+        "destinationRoomKey": "room:32335",
+        "destinationEvidence": "gate_activation",
+        "dunToGateID": 1350287,
+        "dunWipeNPC": 0,
+        "activatedInLog": true,
+        "initialState": "unlocked",
+        "gateActivationRange": 10000,
+        "keyLock": 0,
+        "keyTypeID": null,
+        "keyQuantity": null,
+        "requiredItemTypeID": null,
+        "requiredItemQuantity": null,
+        "allowedShipsList": 902,
+        "allowedRaces": []
+       }
+      ],
+      "structureProfiles": [],
+      "objectiveVisualProfiles": [
+       {
+        "role": "objective",
+        "label": "Eliminate hostile defenders",
+        "key": "eliminate_hostile_defenders",
+        "icon": null,
+        "analyzer": null
+       }
+      ],
+      "authoritativeRoomProfiles": true
+     },
+     "source": "client",
+     "sourcePriority": 100,
+     "sourceConfidence": {
+      "label": "TQ Mission Log",
+      "score": 100
+     },
+     "siteFamily": "mission",
+     "siteKind": "mining",
+     "siteOrigin": "client_dungeon",
+     "difficulty": 1,
+     "resolvedName": "Shattered Catalyst",
+     "entryRoomKey": "room:entry",
+     "requiresMechanics": [
+      "fractured-legacy-v1",
+      "epic-scene-actions-v1",
+      "epic-branch-effects-v1"
+     ],
+     "fracturedLegacy": {
+      "version": 1,
+      "epicArcID": 128,
+      "missionID": 17132,
+      "objectiveRoomKey": "room:32335",
+      "mining": {
+       "rockObjectIDs": [
+        1350295,
+        1350296,
+        1350297,
+        1350298,
+        1323251,
+        1362270,
+        1350294,
+        1362271
+       ]
+      },
+      "navigation": {
+       "structureObjectID": 1350293,
+       "rangeMeters": 12000
+      },
+      "hacking": {
+       "transmitObjectID": 1354486,
+       "destroyObjectID": 1354485,
+       "transmitItemTypeID": 90566,
+       "destroyItemTypeID": 90565
+      },
+      "sceneActions": {
+       "version": 1,
+       "companions": {
+        "version": 1,
+        "orbits": [],
+        "effects": [],
+        "authority": "Captured native Orbit, SetSpeedFraction and OnSpecialFX; beams are the recorded visual mining/phase links and do not grant player ore."
+       },
+       "branchEffects": {
+        "version": 1,
+        "branch": "transmit",
+        "source": {
+         "path": "Epic Arcs/Fractured Legacy/mission3.lsw",
+         "sha256": "4fbde6fb761df2814ce08b1e9b3cacf4cf6b77438cf056910998e15c938cad01"
+        },
+        "milestones": {
+         "branchStartedAtMs": {
+          "state": "HackedTransmit",
+          "row": 121647
+         },
+         "completedAtMs": {
+          "state": "Success",
+          "row": 122768
+         }
+        },
+        "effects": [
+         {
+          "actor": {
+           "objectID": 1350293
+          },
+          "anchor": "branchStartedAtMs",
+          "delayMs": 1983,
+          "delayAuthority": "Observed arrival-time delta from the captured milestone; not a universal server delay",
+          "guid": "effects.PulseSphereAOE",
+          "durationMs": 5000,
+          "repeat": 1,
+          "start": true,
+          "active": false,
+          "offensive": false,
+          "moduleOnActor": false,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "sourceRow": 122312,
+          "serverTick": 68922,
+          "removalRow": 123312,
+          "observedLifetimeMs": 9993
+         },
+         {
+          "actor": {
+           "objectID": 1354486
+          },
+          "anchor": "branchStartedAtMs",
+          "delayMs": 1984,
+          "delayAuthority": "Observed arrival-time delta from the captured milestone; not a universal server delay",
+          "guid": "effects.PulseSphereAOE",
+          "durationMs": 5000,
+          "repeat": 1,
+          "start": true,
+          "active": false,
+          "offensive": false,
+          "moduleOnActor": false,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "sourceRow": 122328,
+          "serverTick": 68922,
+          "removalRow": 123317,
+          "observedLifetimeMs": 10012
+         },
+         {
+          "actor": {
+           "objectID": 1354486
+          },
+          "anchor": "completedAtMs",
+          "delayMs": 782,
+          "delayAuthority": "Observed arrival-time delta from the captured milestone; not a universal server delay",
+          "guid": "effects.PulseSphere30K",
+          "durationMs": 6000,
+          "repeat": 1,
+          "start": true,
+          "active": false,
+          "offensive": false,
+          "moduleOnActor": false,
+          "moduleTypeID": null,
+          "otherTypeID": null,
+          "sourceRow": 122898,
+          "serverTick": 68925,
+          "removalRow": 123656,
+          "observedLifetimeMs": 12005
+         }
+        ],
+        "authority": "Captured successful transmit route only. Effect flags, server ticks and durations are observed; milestone-to-effect arrival delays are bounded observations rather than universal server timing rules."
+       },
+       "researchObjectID": 1350293,
+       "mines": {
+        "typeID": 90428,
+        "objectIDs": [
+         1350299,
+         1350300,
+         1350301,
+         1350302,
+         1350303,
+         1350304,
+         1350305,
+         1350291
+        ],
+        "rangeMeters": 10000,
+        "triggerDelayMs": 1000,
+        "radiusMeters": 10,
+        "rawDamage": {
+         "em": 350,
+         "explosive": 350,
+         "kinetic": 350,
+         "thermal": 350
+        },
+        "explosionEffect": {
+         "guid": "effects.ProximityTrapExplosiveAOE",
+         "durationMs": 15000,
+         "deathTimerSeconds": 8,
+         "blastScale": 10000
+        },
+        "rangeAuthority": "Supported build 3396210 proximityTrap.triggerRange=10000; the existing surface-distance convention remains authored because the server component consumer is unavailable",
+        "delayAuthority": "Supported build 3396210 proximityTrap.triggerDelay=1, interpreted as seconds; no captured detonation or recovered server consumer independently establishes the unit",
+        "damageAuthority": "Supported build 3396210 native type-dogma attributes 114/116/117/118",
+        "evidence": "tools/FracturedLegacy/scene-actions-evidence.json"
+       }
+      }
+     }
+    }
+   },
+   "spawnProfilesByFamily": {}
+  }
+ }
+}

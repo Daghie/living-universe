@@ -1,0 +1,94 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "R3 (owner Idea 2, sign H): get the 15-minute faction timer of the miners' faction F (lock+fire one of F's haulers in a neighbour system), then enter the LOW-sec system with F's miners: LOG reason=local, F's miners leave. INSTALLER PRE-STEP: bridge GET /fleets?all=1 -> pick a flight in the state below (record /fleet?id=<flightID>), copy this file and replace living_flight_REPLACE with its flightID in the `trigger materialize` step (no trigger fleet: a claimed flight flies at normal pace and never arrives). Precondition rows that never match = INVALID (not a code fail). RED-FIRST on b13a22a2 (no warnings): the same setup must show NO WARP/LEAVE; green on the final ipl-warnings head (local/ipl-warnings-20261029 @ 93c1e6be). Reason names are final: lock|landing|local (state ->alerted), orcaLeaveCall, salvageDeferred, salvageAbort, ladder reason=warp. TWO PICKS: (1) HAULER flight H of faction F in a low-sec system next to the target (replace living_flight_REPLACE); (2) a MINER flight M of the SAME faction F, already mining/holding in the target low-sec system (replace living_miner_REPLACE; not 'trigger fleet to X', which never arrives). PRECONDITION: the faction timer log line names F and F == M's homeFactionID (/fleet?id=M), else INVALID.",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: living_flight_REPLACE = the flight picked by the pre-step"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 10000,
+      "try": true,
+      "note": "closes to the flight if it is on another grid"
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt",
+      "timeout": 60
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "the BOUND flight, not 'nearest npc'. the faction timer needs one volley"
+    },
+    {
+      "activate": "weapons",
+      "target": "$prey",
+      "once": true,
+      "note": "ONE volley = the faction timer on this player"
+    },
+    {
+      "waitFor": "LOG text~timer",
+      "timeout": 20,
+      "note": "precondition: timer for F, and F == the miners' faction (Installer checks the two ids), else INVALID"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_miner_REPLACE",
+      "go": true,
+      "as": "miners",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: the same-faction miner flight, already in the target system"
+    },
+    {
+      "wait": 5
+    },
+    {
+      "teleport": "Amamake",
+      "note": "the session join = playerEnteredSystem; Installer: replace Amamake by the miners' low-sec system"
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~reason=local"
+    ],
+    "timeout": 120,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=local",
+      "count": 1,
+      "after": "ACTION action=activate",
+      "note": "warning sign H (once for the bound miners)"
+    },
+    {
+      "match": "LEAVE members.itemID=$miners",
+      "note": "the bound miners leave the grid (dock or warp)"
+    }
+  ]
+}

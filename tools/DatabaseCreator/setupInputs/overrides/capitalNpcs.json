@@ -1,0 +1,2021 @@
+{
+  "owner": "Capital NPC encounter runtime",
+  "purpose": "Author the existing capital encounter selections, display names, fittings, AI, loot choices, wrecks and special abilities. Generate item properties, bounties, faction affiliations and Dogma from the matching SDE.",
+  "recoveredFromSha256": "847180392a23e365698f5756cdbc93d576ef6d8d35d7b2902e9fe104a3731c7d",
+  "profiles": [
+    {
+      "profileID": "capital_blood_dreadnought",
+      "name": "Blood Dreadnought",
+      "shortName": "Blood Dread",
+      "description": "Blood Raiders capital brawler fitted with real faction XL pulse lasers.",
+      "aliases": [
+        "blood dread",
+        "blood dreadnought",
+        "blooddread"
+      ],
+      "faction": {
+        "id": "blood",
+        "name": "Blood Raiders",
+        "corporationID": 1000134,
+        "hardwareFamily": "bloodRaiders"
+      },
+      "classID": "dreadnought",
+      "rarity": "standard",
+      "shipTypeID": 37463,
+      "spawnDistanceMeters": 75000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41103,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17686,
+            "quantityPerModule": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_blood_dreadnought_behavior",
+        "name": "Blood Dreadnought",
+        "thinkIntervalMs": 400,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 20000,
+        "followRangeMeters": 14000,
+        "aggressionRangeMeters": 350000,
+        "leashRangeMeters": 500000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 6000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Blood Dreadnought Loot",
+        "minEntries": 1,
+        "maxEntries": 2,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17686,
+            "quantity": 6,
+            "singleton": false,
+            "flagID": 5
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41103,
+            "weight": 7,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41501,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41488,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41690,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_dark_blood_dreadnought",
+      "name": "Dark Blood Dreadnought",
+      "shortName": "Dark Blood Dread",
+      "description": "Dark Blood capital line ship fitted with real faction XL beam lasers.",
+      "aliases": [
+        "dark blood dread",
+        "dark blood dreadnought",
+        "darkblooddread"
+      ],
+      "faction": {
+        "id": "blood",
+        "name": "Blood Raiders",
+        "corporationID": 1000134,
+        "hardwareFamily": "bloodRaiders"
+      },
+      "classID": "dreadnought",
+      "rarity": "elite",
+      "shipTypeID": 41397,
+      "spawnDistanceMeters": 95000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41118,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17680,
+            "quantityPerModule": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_dark_blood_dreadnought_behavior",
+        "name": "Dark Blood Dreadnought",
+        "thinkIntervalMs": 450,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 45000,
+        "followRangeMeters": 32000,
+        "aggressionRangeMeters": 400000,
+        "leashRangeMeters": 550000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 6000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Dark Blood Dreadnought Loot",
+        "minEntries": 2,
+        "maxEntries": 3,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17680,
+            "quantity": 6,
+            "singleton": false,
+            "flagID": 5
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41118,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41501,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41467,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 40664,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41690,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_dark_blood_titan",
+      "name": "Dark Blood Titan",
+      "shortName": "Dark Blood Titan",
+      "description": "Dark Blood titan fitted with faction capital lasers and a real Amarr doomsday.",
+      "aliases": [
+        "dark blood titan",
+        "blood titan",
+        "bloodtitan"
+      ],
+      "faction": {
+        "id": "blood",
+        "name": "Blood Raiders",
+        "corporationID": 1000134,
+        "hardwareFamily": "bloodRaiders"
+      },
+      "classID": "titan",
+      "rarity": "officer",
+      "shipTypeID": 37464,
+      "spawnDistanceMeters": 140000,
+      "titanSuperweaponHullTypeID": 11567,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 24550,
+            "flagIDs": [
+              11
+            ],
+            "moduleRole": "weapon",
+            "ignoreChargeValidation": true
+          },
+          {
+            "typeID": 41118,
+            "flagIDs": [
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17680,
+            "quantityPerModule": 1,
+            "singleton": true
+          }
+        ],
+        "cargo": [
+          {
+            "typeID": 16274,
+            "quantity": 50000,
+            "singleton": false,
+            "flagID": 5
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_dark_blood_titan_behavior",
+        "name": "Dark Blood Titan",
+        "thinkIntervalMs": 500,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 55000,
+        "followRangeMeters": 42000,
+        "aggressionRangeMeters": 450000,
+        "leashRangeMeters": 650000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 8000,
+        "autoActivateWeapons": true,
+        "capitalSuperweaponModuleTypeID": 24550,
+        "capitalSuperweaponTargetMode": "item"
+      },
+      "lootTable": {
+        "name": "Dark Blood Titan Loot",
+        "minEntries": 2,
+        "maxEntries": 4,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17680,
+            "minQuantity": 8,
+            "maxQuantity": 12,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41118,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41501,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41488,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 40664,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41691,
+      "specialAbility": {
+        "kind": "superweapon",
+        "moduleTypeID": 24550,
+        "targetMode": "item"
+      }
+    },
+    {
+      "profileID": "capital_serpentis_dreadnought",
+      "name": "Serpentis Dreadnought",
+      "shortName": "Serpentis Dread",
+      "description": "Serpentis capital brawler fitted with real faction XL blasters.",
+      "aliases": [
+        "serpentis dread",
+        "serpentis dreadnought",
+        "serpentisdread"
+      ],
+      "faction": {
+        "id": "serpentis",
+        "name": "Serpentis",
+        "corporationID": 1000135,
+        "hardwareFamily": "serpentis"
+      },
+      "classID": "dreadnought",
+      "rarity": "standard",
+      "shipTypeID": 37468,
+      "spawnDistanceMeters": 65000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41130,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17648,
+            "quantityPerModule": 24,
+            "singleton": false
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_serpentis_dreadnought_behavior",
+        "name": "Serpentis Dreadnought",
+        "thinkIntervalMs": 375,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 15000,
+        "followRangeMeters": 10000,
+        "aggressionRangeMeters": 300000,
+        "leashRangeMeters": 450000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 6000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Serpentis Dreadnought Loot",
+        "minEntries": 1,
+        "maxEntries": 2,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17648,
+            "minQuantity": 24,
+            "maxQuantity": 48,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41130,
+            "weight": 7,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41502,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41468,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41699,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_shadow_serpentis_dreadnought",
+      "name": "Shadow Serpentis Dreadnought",
+      "shortName": "Shadow Serpentis Dread",
+      "description": "Shadow Serpentis capital rail platform fitted with real faction XL rails.",
+      "aliases": [
+        "shadow serpentis dread",
+        "shadow serpentis dreadnought",
+        "shadowserpentisdread"
+      ],
+      "faction": {
+        "id": "serpentis",
+        "name": "Serpentis",
+        "corporationID": 1000135,
+        "hardwareFamily": "serpentis"
+      },
+      "classID": "dreadnought",
+      "rarity": "elite",
+      "shipTypeID": 41400,
+      "spawnDistanceMeters": 100000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41142,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 41328,
+            "quantityPerModule": 18,
+            "singleton": false
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_shadow_serpentis_dreadnought_behavior",
+        "name": "Shadow Serpentis Dreadnought",
+        "thinkIntervalMs": 425,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 48000,
+        "followRangeMeters": 35000,
+        "aggressionRangeMeters": 425000,
+        "leashRangeMeters": 550000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 6000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Shadow Serpentis Dreadnought Loot",
+        "minEntries": 2,
+        "maxEntries": 3,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 41328,
+            "minQuantity": 24,
+            "maxQuantity": 42,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41142,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41502,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41200,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41699,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_shadow_serpentis_titan",
+      "name": "Shadow Serpentis Titan",
+      "shortName": "Shadow Serpentis Titan",
+      "description": "Shadow Serpentis titan fitted with faction XL rails and a Gallente doomsday.",
+      "aliases": [
+        "shadow serpentis titan",
+        "serpentis titan",
+        "serpentistitan"
+      ],
+      "faction": {
+        "id": "serpentis",
+        "name": "Serpentis",
+        "corporationID": 1000135,
+        "hardwareFamily": "serpentis"
+      },
+      "classID": "titan",
+      "rarity": "officer",
+      "shipTypeID": 40637,
+      "spawnDistanceMeters": 140000,
+      "titanSuperweaponHullTypeID": 671,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 24554,
+            "flagIDs": [
+              11
+            ],
+            "moduleRole": "weapon",
+            "ignoreChargeValidation": true
+          },
+          {
+            "typeID": 41142,
+            "flagIDs": [
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 41328,
+            "quantityPerModule": 18,
+            "singleton": false
+          }
+        ],
+        "cargo": [
+          {
+            "typeID": 17887,
+            "quantity": 50000,
+            "singleton": false,
+            "flagID": 5
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_shadow_serpentis_titan_behavior",
+        "name": "Shadow Serpentis Titan",
+        "thinkIntervalMs": 500,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 60000,
+        "followRangeMeters": 45000,
+        "aggressionRangeMeters": 450000,
+        "leashRangeMeters": 650000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 8000,
+        "autoActivateWeapons": true,
+        "capitalSuperweaponModuleTypeID": 24554,
+        "capitalSuperweaponTargetMode": "item"
+      },
+      "lootTable": {
+        "name": "Shadow Serpentis Titan Loot",
+        "minEntries": 2,
+        "maxEntries": 4,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 41328,
+            "minQuantity": 24,
+            "maxQuantity": 42,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41142,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41502,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41468,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41200,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41700,
+      "specialAbility": {
+        "kind": "superweapon",
+        "moduleTypeID": 24554,
+        "targetMode": "item"
+      }
+    },
+    {
+      "profileID": "capital_guristas_dreadnought",
+      "name": "Guristas Dreadnought",
+      "shortName": "Guristas Dread",
+      "description": "Guristas capital missile platform fitted with real faction XL cruise launchers.",
+      "aliases": [
+        "guristas dread",
+        "guristas dreadnought",
+        "guristasdread"
+      ],
+      "faction": {
+        "id": "guristas",
+        "name": "Guristas",
+        "corporationID": 1000127,
+        "hardwareFamily": "guristasLaunchers"
+      },
+      "classID": "dreadnought",
+      "rarity": "standard",
+      "shipTypeID": 37465,
+      "spawnDistanceMeters": 110000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41174,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 32442,
+            "quantityPerModule": 36,
+            "singleton": false
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_guristas_dreadnought_behavior",
+        "name": "Guristas Dreadnought",
+        "thinkIntervalMs": 425,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 65000,
+        "followRangeMeters": 48000,
+        "aggressionRangeMeters": 425000,
+        "leashRangeMeters": 550000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 7000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Guristas Dreadnought Loot",
+        "minEntries": 1,
+        "maxEntries": 2,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 32442,
+            "minQuantity": 24,
+            "maxQuantity": 48,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41174,
+            "weight": 7,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41509,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41461,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41692,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_dread_guristas_dreadnought",
+      "name": "Dread Guristas Dreadnought",
+      "shortName": "Dread Guristas Dread",
+      "description": "Dread Guristas capital torpedo ship fitted with real faction XL torpedo launchers.",
+      "aliases": [
+        "dread guristas dread",
+        "dread guristas dreadnought",
+        "dreadguristasdread"
+      ],
+      "faction": {
+        "id": "guristas",
+        "name": "Guristas",
+        "corporationID": 1000127,
+        "hardwareFamily": "guristasLaunchers"
+      },
+      "classID": "dreadnought",
+      "rarity": "elite",
+      "shipTypeID": 41398,
+      "spawnDistanceMeters": 80000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41182,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17857,
+            "quantityPerModule": 24,
+            "singleton": false
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_dread_guristas_dreadnought_behavior",
+        "name": "Dread Guristas Dreadnought",
+        "thinkIntervalMs": 375,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 35000,
+        "followRangeMeters": 22000,
+        "aggressionRangeMeters": 375000,
+        "leashRangeMeters": 500000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 7000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Dread Guristas Dreadnought Loot",
+        "minEntries": 2,
+        "maxEntries": 3,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17857,
+            "minQuantity": 18,
+            "maxQuantity": 36,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41182,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41509,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41473,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41692,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_dread_guristas_titan",
+      "name": "Dread Guristas Titan",
+      "shortName": "Dread Guristas Titan",
+      "description": "Dread Guristas titan fitted with XL cruise launchers and a real Caldari doomsday.",
+      "aliases": [
+        "dread guristas titan",
+        "guristas titan",
+        "guristastitan"
+      ],
+      "faction": {
+        "id": "guristas",
+        "name": "Guristas",
+        "corporationID": 1000127,
+        "hardwareFamily": "guristasLaunchers"
+      },
+      "classID": "titan",
+      "rarity": "officer",
+      "shipTypeID": 37466,
+      "spawnDistanceMeters": 145000,
+      "titanSuperweaponHullTypeID": 3764,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 24552,
+            "flagIDs": [
+              11
+            ],
+            "moduleRole": "weapon",
+            "ignoreChargeValidation": true
+          },
+          {
+            "typeID": 41174,
+            "flagIDs": [
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 32442,
+            "quantityPerModule": 36,
+            "singleton": false
+          }
+        ],
+        "cargo": [
+          {
+            "typeID": 17888,
+            "quantity": 50000,
+            "singleton": false,
+            "flagID": 5
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_dread_guristas_titan_behavior",
+        "name": "Dread Guristas Titan",
+        "thinkIntervalMs": 500,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 70000,
+        "followRangeMeters": 55000,
+        "aggressionRangeMeters": 450000,
+        "leashRangeMeters": 650000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 8000,
+        "autoActivateWeapons": true,
+        "capitalSuperweaponModuleTypeID": 24552,
+        "capitalSuperweaponTargetMode": "item"
+      },
+      "lootTable": {
+        "name": "Dread Guristas Titan Loot",
+        "minEntries": 2,
+        "maxEntries": 4,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 32442,
+            "minQuantity": 24,
+            "maxQuantity": 48,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41174,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41509,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41461,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41473,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41693,
+      "specialAbility": {
+        "kind": "superweapon",
+        "moduleTypeID": 24552,
+        "targetMode": "item"
+      }
+    },
+    {
+      "profileID": "capital_angel_dreadnought",
+      "name": "Angel Dreadnought",
+      "shortName": "Angel Dread",
+      "description": "Angel Cartel capital brawler fitted with real faction XL autocannons.",
+      "aliases": [
+        "angel dread",
+        "angel dreadnought",
+        "angeldread"
+      ],
+      "faction": {
+        "id": "angels",
+        "name": "Angel Cartel",
+        "corporationID": 1000138,
+        "hardwareFamily": "angelCartel"
+      },
+      "classID": "dreadnought",
+      "rarity": "standard",
+      "shipTypeID": 37461,
+      "spawnDistanceMeters": 60000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41083,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17670,
+            "quantityPerModule": 36,
+            "singleton": false
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_angel_dreadnought_behavior",
+        "name": "Angel Dreadnought",
+        "thinkIntervalMs": 350,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 18000,
+        "followRangeMeters": 12000,
+        "aggressionRangeMeters": 325000,
+        "leashRangeMeters": 450000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 6000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Angel Dreadnought Loot",
+        "minEntries": 1,
+        "maxEntries": 2,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17670,
+            "minQuantity": 24,
+            "maxQuantity": 48,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41083,
+            "weight": 7,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41510,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41462,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41688,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_domination_dreadnought",
+      "name": "Domination Dreadnought",
+      "shortName": "Domination Dread",
+      "description": "Domination capital artillery platform fitted with real faction XL artillery.",
+      "aliases": [
+        "domination dread",
+        "domination dreadnought",
+        "dominationdread"
+      ],
+      "faction": {
+        "id": "angels",
+        "name": "Angel Cartel",
+        "corporationID": 1000138,
+        "hardwareFamily": "angelCartel"
+      },
+      "classID": "dreadnought",
+      "rarity": "elite",
+      "shipTypeID": 41396,
+      "spawnDistanceMeters": 110000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41160,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17678,
+            "quantityPerModule": 20,
+            "singleton": false
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_domination_dreadnought_behavior",
+        "name": "Domination Dreadnought",
+        "thinkIntervalMs": 425,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 55000,
+        "followRangeMeters": 42000,
+        "aggressionRangeMeters": 425000,
+        "leashRangeMeters": 550000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 6000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Domination Dreadnought Loot",
+        "minEntries": 2,
+        "maxEntries": 3,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17678,
+            "minQuantity": 16,
+            "maxQuantity": 32,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41160,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41510,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41462,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41474,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41688,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_domination_titan",
+      "name": "Domination Titan",
+      "shortName": "Domination Titan",
+      "description": "Domination titan fitted with faction XL artillery and a real Minmatar doomsday.",
+      "aliases": [
+        "domination titan",
+        "angel titan",
+        "angeltitan"
+      ],
+      "faction": {
+        "id": "angels",
+        "name": "Angel Cartel",
+        "corporationID": 1000138,
+        "hardwareFamily": "angelCartel"
+      },
+      "classID": "titan",
+      "rarity": "officer",
+      "shipTypeID": 37462,
+      "spawnDistanceMeters": 145000,
+      "titanSuperweaponHullTypeID": 23773,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 23674,
+            "flagIDs": [
+              11
+            ],
+            "moduleRole": "weapon",
+            "ignoreChargeValidation": true
+          },
+          {
+            "typeID": 41160,
+            "flagIDs": [
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17678,
+            "quantityPerModule": 20,
+            "singleton": false
+          }
+        ],
+        "cargo": [
+          {
+            "typeID": 17889,
+            "quantity": 50000,
+            "singleton": false,
+            "flagID": 5
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_domination_titan_behavior",
+        "name": "Domination Titan",
+        "thinkIntervalMs": 500,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 75000,
+        "followRangeMeters": 58000,
+        "aggressionRangeMeters": 450000,
+        "leashRangeMeters": 650000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 8000,
+        "autoActivateWeapons": true,
+        "capitalSuperweaponModuleTypeID": 23674,
+        "capitalSuperweaponTargetMode": "item"
+      },
+      "lootTable": {
+        "name": "Domination Titan Loot",
+        "minEntries": 2,
+        "maxEntries": 4,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17678,
+            "minQuantity": 16,
+            "maxQuantity": 32,
+            "singleton": false
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41160,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41510,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41462,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41474,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41689,
+      "specialAbility": {
+        "kind": "superweapon",
+        "moduleTypeID": 23674,
+        "targetMode": "item"
+      }
+    },
+    {
+      "profileID": "capital_sanshas_dreadnought",
+      "name": "Sansha's Dreadnought",
+      "shortName": "Sansha Dread",
+      "description": "Sansha capital brawler fitted with real faction XL pulse lasers.",
+      "aliases": [
+        "sansha dread",
+        "sansha dreadnought",
+        "sanshas dreadnought",
+        "sanshadread"
+      ],
+      "faction": {
+        "id": "sanshas",
+        "name": "Sansha's Nation",
+        "corporationID": 1000162,
+        "hardwareFamily": "sanshasNation"
+      },
+      "classID": "dreadnought",
+      "rarity": "standard",
+      "shipTypeID": 37467,
+      "spawnDistanceMeters": 78000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41104,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17686,
+            "quantityPerModule": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_sanshas_dreadnought_behavior",
+        "name": "Sansha's Dreadnought",
+        "thinkIntervalMs": 400,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 24000,
+        "followRangeMeters": 17000,
+        "aggressionRangeMeters": 350000,
+        "leashRangeMeters": 500000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 6000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "Sansha's Dreadnought Loot",
+        "minEntries": 1,
+        "maxEntries": 2,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17686,
+            "quantity": 6,
+            "singleton": false,
+            "flagID": 5
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41104,
+            "weight": 7,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41508,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41460,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41696,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_true_sanshas_dreadnought",
+      "name": "True Sansha's Dreadnought",
+      "shortName": "True Sansha Dread",
+      "description": "True Sansha capital beam platform fitted with real faction XL beam lasers.",
+      "aliases": [
+        "true sansha dread",
+        "true sansha dreadnought",
+        "truesanshadread"
+      ],
+      "faction": {
+        "id": "sanshas",
+        "name": "Sansha's Nation",
+        "corporationID": 1000162,
+        "hardwareFamily": "sanshasNation"
+      },
+      "classID": "dreadnought",
+      "rarity": "elite",
+      "shipTypeID": 41399,
+      "spawnDistanceMeters": 105000,
+      "loadout": {
+        "modules": [
+          {
+            "typeID": 41119,
+            "flagIDs": [
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "charges": [
+          {
+            "typeID": 17680,
+            "quantityPerModule": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_true_sanshas_dreadnought_behavior",
+        "name": "True Sansha's Dreadnought",
+        "thinkIntervalMs": 450,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 48000,
+        "followRangeMeters": 35000,
+        "aggressionRangeMeters": 425000,
+        "leashRangeMeters": 550000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 6000,
+        "autoActivateWeapons": true
+      },
+      "lootTable": {
+        "name": "True Sansha's Dreadnought Loot",
+        "minEntries": 2,
+        "maxEntries": 3,
+        "allowDuplicates": false,
+        "guaranteedEntries": [
+          {
+            "typeID": 17680,
+            "quantity": 6,
+            "singleton": false,
+            "flagID": 5
+          }
+        ],
+        "entries": [
+          {
+            "typeID": 41119,
+            "weight": 8,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41508,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41460,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41472,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41696,
+      "specialAbility": {
+        "kind": "standardWeapons"
+      }
+    },
+    {
+      "profileID": "capital_true_sanshas_supercarrier",
+      "name": "True Sansha's Supercarrier",
+      "shortName": "True Sansha Supercarrier",
+      "description": "True Sansha supercarrier that launches real fighter squadrons on the NPC runtime.",
+      "aliases": [
+        "true sansha supercarrier",
+        "sansha supercarrier",
+        "sanshasuper"
+      ],
+      "faction": {
+        "id": "sanshas",
+        "name": "Sansha's Nation",
+        "corporationID": 1000162,
+        "hardwareFamily": "sanshasNation"
+      },
+      "classID": "supercarrier",
+      "rarity": "officer",
+      "shipTypeID": 40671,
+      "spawnDistanceMeters": 120000,
+      "loadout": {
+        "modules": [],
+        "charges": [],
+        "cargo": []
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_true_sanshas_supercarrier_behavior",
+        "name": "True Sansha's Supercarrier",
+        "thinkIntervalMs": 500,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 40000,
+        "followRangeMeters": 32000,
+        "aggressionRangeMeters": 400000,
+        "leashRangeMeters": 600000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 8000,
+        "autoActivateWeapons": true,
+        "capitalFighterWingTypeIDs": [
+          {
+            "typeID": 32340,
+            "tubeFlagID": 159
+          },
+          {
+            "typeID": 32340,
+            "tubeFlagID": 160
+          },
+          {
+            "typeID": 32340,
+            "tubeFlagID": 161
+          },
+          {
+            "typeID": 37599,
+            "tubeFlagID": 162
+          },
+          {
+            "typeID": 23055,
+            "tubeFlagID": 163
+          }
+        ],
+        "capitalFighterAbilitySlotID": 0,
+        "capitalFighterLaunchOnce": true
+      },
+      "lootTable": {
+        "name": "True Sansha's Supercarrier Loot",
+        "minEntries": 2,
+        "maxEntries": 4,
+        "allowDuplicates": false,
+        "entries": [
+          {
+            "typeID": 41508,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41460,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 41472,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 32340,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": false
+          },
+          {
+            "typeID": 37599,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": false
+          }
+        ]
+      },
+      "wreckTypeID": 3260,
+      "specialAbility": {
+        "kind": "fighters",
+        "abilitySlotID": 0,
+        "launchOnce": true,
+        "wing": [
+          {
+            "typeID": 32340,
+            "tubeFlagID": 159
+          },
+          {
+            "typeID": 32340,
+            "tubeFlagID": 160
+          },
+          {
+            "typeID": 32340,
+            "tubeFlagID": 161
+          },
+          {
+            "typeID": 37599,
+            "tubeFlagID": 162
+          },
+          {
+            "typeID": 23055,
+            "tubeFlagID": 163
+          }
+        ]
+      }
+    },
+    {
+      "profileID": "capital_infested_carrier",
+      "name": "Infested Carrier",
+      "shortName": "Infested Carrier",
+      "description": "Rogue-drone carrier that launches real fighter squadrons on the NPC runtime.",
+      "aliases": [
+        "infested carrier",
+        "rogue carrier",
+        "roguecarrier"
+      ],
+      "faction": {
+        "id": "rogueDrones",
+        "name": "Rogue Drones",
+        "corporationID": 0,
+        "hardwareFamily": "rogueDrones"
+      },
+      "classID": "supercarrier",
+      "rarity": "standard",
+      "shipTypeID": 37470,
+      "spawnDistanceMeters": 110000,
+      "loadout": {
+        "modules": [],
+        "charges": [],
+        "cargo": []
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_infested_carrier_behavior",
+        "name": "Infested Carrier",
+        "thinkIntervalMs": 500,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 38000,
+        "followRangeMeters": 30000,
+        "aggressionRangeMeters": 375000,
+        "leashRangeMeters": 550000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 8000,
+        "autoActivateWeapons": true,
+        "capitalFighterWingTypeIDs": [
+          {
+            "typeID": 2948,
+            "tubeFlagID": 159
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 160
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 161
+          }
+        ],
+        "capitalFighterAbilitySlotID": 0,
+        "capitalFighterLaunchOnce": true
+      },
+      "lootTable": {
+        "name": "Infested Carrier Loot",
+        "minEntries": 1,
+        "maxEntries": 2,
+        "allowDuplicates": false,
+        "entries": [
+          {
+            "typeID": 2948,
+            "weight": 6,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": false
+          },
+          {
+            "typeID": 41417,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41694,
+      "specialAbility": {
+        "kind": "fighters",
+        "abilitySlotID": 0,
+        "launchOnce": true,
+        "wing": [
+          {
+            "typeID": 2948,
+            "tubeFlagID": 159
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 160
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 161
+          }
+        ]
+      }
+    },
+    {
+      "profileID": "capital_sentient_infested_carrier",
+      "name": "Sentient Infested Carrier",
+      "shortName": "Sentient Infested Carrier",
+      "description": "Sentient rogue-drone carrier that launches heavier real fighter squadrons.",
+      "aliases": [
+        "sentient infested carrier",
+        "sentient carrier",
+        "sentientcarrier"
+      ],
+      "faction": {
+        "id": "rogueDrones",
+        "name": "Rogue Drones",
+        "corporationID": 0,
+        "hardwareFamily": "rogueDrones"
+      },
+      "classID": "supercarrier",
+      "rarity": "elite",
+      "shipTypeID": 41401,
+      "spawnDistanceMeters": 115000,
+      "loadout": {
+        "modules": [],
+        "charges": [],
+        "cargo": []
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_sentient_infested_carrier_behavior",
+        "name": "Sentient Infested Carrier",
+        "thinkIntervalMs": 500,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 40000,
+        "followRangeMeters": 32000,
+        "aggressionRangeMeters": 400000,
+        "leashRangeMeters": 575000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 8000,
+        "autoActivateWeapons": true,
+        "capitalFighterWingTypeIDs": [
+          {
+            "typeID": 2948,
+            "tubeFlagID": 159
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 160
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 161
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 162
+          }
+        ],
+        "capitalFighterAbilitySlotID": 0,
+        "capitalFighterLaunchOnce": true
+      },
+      "lootTable": {
+        "name": "Sentient Infested Carrier Loot",
+        "minEntries": 2,
+        "maxEntries": 3,
+        "allowDuplicates": false,
+        "entries": [
+          {
+            "typeID": 2948,
+            "weight": 6,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": false
+          },
+          {
+            "typeID": 41417,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 33848,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41694,
+      "specialAbility": {
+        "kind": "fighters",
+        "abilitySlotID": 0,
+        "launchOnce": true,
+        "wing": [
+          {
+            "typeID": 2948,
+            "tubeFlagID": 159
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 160
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 161
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 162
+          }
+        ]
+      }
+    },
+    {
+      "profileID": "capital_sentient_infested_supercarrier",
+      "name": "Sentient Infested Supercarrier",
+      "shortName": "Sentient Infested Supercarrier",
+      "description": "Sentient rogue-drone supercarrier that launches a full heavy-fighter wing.",
+      "aliases": [
+        "sentient infested supercarrier",
+        "rogue supercarrier",
+        "roguesuper"
+      ],
+      "faction": {
+        "id": "rogueDrones",
+        "name": "Rogue Drones",
+        "corporationID": 0,
+        "hardwareFamily": "rogueDrones"
+      },
+      "classID": "supercarrier",
+      "rarity": "officer",
+      "shipTypeID": 37471,
+      "spawnDistanceMeters": 120000,
+      "loadout": {
+        "modules": [],
+        "charges": [],
+        "cargo": []
+      },
+      "behaviorProfile": {
+        "behaviorProfileID": "capital_sentient_infested_supercarrier_behavior",
+        "name": "Sentient Infested Supercarrier",
+        "thinkIntervalMs": 500,
+        "autoAggroTargetClasses": [
+          "player"
+        ],
+        "targetPreference": "preferredTargetThenNearestPlayer",
+        "autoAggro": true,
+        "movementMode": "orbit",
+        "orbitDistanceMeters": 42000,
+        "followRangeMeters": 34000,
+        "aggressionRangeMeters": 425000,
+        "leashRangeMeters": 600000,
+        "returnToHomeWhenIdle": true,
+        "homeArrivalMeters": 8000,
+        "autoActivateWeapons": true,
+        "capitalFighterWingTypeIDs": [
+          {
+            "typeID": 2948,
+            "tubeFlagID": 159
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 160
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 161
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 162
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 163
+          }
+        ],
+        "capitalFighterAbilitySlotID": 0,
+        "capitalFighterLaunchOnce": true
+      },
+      "lootTable": {
+        "name": "Sentient Infested Supercarrier Loot",
+        "minEntries": 2,
+        "maxEntries": 4,
+        "allowDuplicates": false,
+        "entries": [
+          {
+            "typeID": 2948,
+            "weight": 6,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": false
+          },
+          {
+            "typeID": 41417,
+            "weight": 5,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 33848,
+            "weight": 4,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          },
+          {
+            "typeID": 33826,
+            "weight": 3,
+            "minQuantity": 1,
+            "maxQuantity": 1,
+            "singleton": true
+          }
+        ]
+      },
+      "wreckTypeID": 41695,
+      "specialAbility": {
+        "kind": "fighters",
+        "abilitySlotID": 0,
+        "launchOnce": true,
+        "wing": [
+          {
+            "typeID": 2948,
+            "tubeFlagID": 159
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 160
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 161
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 162
+          },
+          {
+            "typeID": 2948,
+            "tubeFlagID": 163
+          }
+        ]
+      }
+    }
+  ]
+}

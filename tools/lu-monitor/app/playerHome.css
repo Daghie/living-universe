@@ -1,0 +1,528 @@
+/* The landing page and the full-window Atlas, from the owner's Figma draft. Loaded after
+   player.css. The Market, Killmails and Sandbox views are not touched. */
+
+/* Neither has the header or the status line: the view takes the whole window. */
+body.on-home .top, body.on-home .ctx, body.on-atlas .top, body.on-atlas .ctx, body.on-market .top, body.on-market .ctx, body.on-kills .top, body.on-kills .ctx, body.on-sandbox .top, body.on-sandbox .ctx { display: none; }
+body.on-home .app, body.on-atlas .app, body.on-market .app, body.on-kills .app, body.on-sandbox .app { height: 100vh; grid-template-rows: minmax(0, 1fr); }
+body.on-home #view-home, body.on-atlas #view-atlas, body.on-market #view-market, body.on-kills #view-kills, body.on-sandbox #view-sandbox { padding: 0; position: relative; overflow: hidden; }
+body.on-market, body.on-kills, body.on-sandbox { background: #1a1b1f; }
+
+.homebtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; }
+.homebtn:hover:not(:disabled) { background: none; opacity: .75; }
+
+/* ---- landing page ---- */
+.home { --door: rgba(24, 42, 56, .86);
+  /* The draft's drop shadow (y -5, blur 10, #294252) plus a soft blue halo, so it reads on the dark art. */
+  --glow: 0 -5px 10px #294252, 0 0 22px 2px rgba(62, 140, 196, .5), inset 0 0 0 1px rgba(120, 190, 235, .16);
+  --glow-hover: 0 -5px 12px #294252, 0 0 32px 5px rgba(70, 165, 230, .66), inset 0 0 0 1px rgba(140, 210, 250, .3);
+  font-family: Bahnschrift, "Segoe UI", system-ui, sans-serif; }
+.home-bg { position: absolute; inset: 0; background: #1b2b37 url(playerHome.webp) center / cover no-repeat;
+  animation: home-drift 48s ease-in-out infinite alternate; }
+.home-title { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: max(17rem, 34vw);
+  padding: .2em 1rem .25em; line-height: 1.2; text-align: center; font-size: clamp(1.4rem, 2.1vw, 2.8rem); font-weight: 500;
+  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; color: #fff;
+  background: var(--door); border-radius: 0 0 1.7rem 1.7rem;
+  box-shadow: 0 5px 10px #294252, 0 0 22px 2px rgba(62, 140, 196, .5), inset 0 0 0 1px rgba(120, 190, 235, .16);
+  animation: home-drop .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+.home-nav { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: flex-end; }
+.door { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .5rem;
+  width: max(9rem, 18vw); height: max(8rem, 18vh); padding: .7rem .5rem 0; border: 0; border-radius: 1.4rem 1.4rem 0 0;
+  background: var(--door); color: #fff; font-size: clamp(1.1rem, 1.9vw, 2.4rem); text-transform: uppercase;
+  letter-spacing: .04em; box-shadow: var(--glow); transition: background-color .25s, height .25s, box-shadow .25s;
+  animation: home-rise .65s cubic-bezier(.2, .8, .2, 1) .12s backwards; }
+.door.mid { height: max(10.5rem, 25vh); z-index: 1; animation-delay: .24s; }
+/* Square where the side doors meet the Atlas. */
+.door:first-child { border-top-right-radius: 0; }
+.door:last-child { border-top-left-radius: 0; }
+.door:last-child { animation-delay: .36s; }
+.door img { height: 45%; max-width: 60%; transition: transform .3s cubic-bezier(.2, .8, .2, 1), filter .3s; }
+.door.mid img { height: 52%; animation: home-float 6s ease-in-out infinite; }
+.door:hover:not(:disabled), .door:focus-visible { background: rgba(38, 66, 88, .95); height: max(8.6rem, 19.5vh);
+  box-shadow: var(--glow-hover); }
+.door.mid:hover:not(:disabled), .door.mid:focus-visible { height: max(11.1rem, 26.5vh); }
+.door:hover img, .door:focus-visible img { transform: scale(1.08); filter: drop-shadow(0 0 .5rem rgba(56, 189, 248, .55)); }
+
+/* Where the Atlas has its status: bottom right, no backing, the button above it. */
+.home-corner { position: absolute; right: .7rem; bottom: .45rem; display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
+.home-corner .mapstatus { position: static; }
+.home-corner .btn { font-size: .8rem; }
+
+/* ---- Atlas: the map fills the window ---- */
+body.on-atlas .atlas-wrap { border: 0; border-radius: 0; background: #17181c; }
+body.on-atlas #atlas { animation: fade-in .6s ease-out backwards; }
+body.on-atlas .atlas-card { left: auto; right: .8rem; top: .8rem; background: rgba(32, 48, 60, .9); border: 0;
+  animation: fade-in .2s ease-out; }
+
+.mapnav { position: fixed; left: 0; top: 0; z-index: 6; display: none; align-items: stretch; height: 4rem;
+  background: rgba(61, 86, 102, .94); border-radius: 0 0 1.1rem 0; box-shadow: var(--shadow); }
+.mapnav button { background: none; border: 0; border-radius: 0; color: #fff; }
+.mapnav button:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.mapnav .logo { padding: 0 1.4rem; display: flex; align-items: center; }
+.mapnav .logo img { height: 2rem; display: block; }
+.mapnav .links { display: flex; max-width: 0; overflow: hidden; opacity: 0;
+  transition: max-width .4s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+.mapnav:hover .links, .mapnav:focus-within .links, body.on-market .mapnav .links, body.on-kills .mapnav .links, body.on-sandbox .mapnav .links { max-width: 46rem; opacity: 1; }
+body.on-atlas .mapnav, body.on-market .mapnav, body.on-kills .mapnav, body.on-sandbox .mapnav { display: flex; }
+body.on-market .mapnav .links button[aria-current="page"], body.on-kills .mapnav .links button[aria-current="page"], body.on-sandbox .mapnav .links button[aria-current="page"] { font-weight: 600; }
+.mapnav .links button { position: relative; padding: 0 1.3rem; text-transform: uppercase; letter-spacing: .03em;
+  border-left: 1px solid rgba(255, 255, 255, .28); margin: 1.1rem 0; }
+.mapnav .links button[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: -.75rem;
+  width: .7rem; height: .7rem; transform: translateX(-50%); background: url(playerSelected.svg) center / contain no-repeat; }
+.mapnav .links .minor { font-size: .82rem; text-transform: none; color: #d5e0ea; }
+.mapnav .links button:last-child { padding-right: 1.6rem; }
+/* The Sandbox options button is a gear: no words, no underline, a roomy target. */
+.mapnav .links .gearbtn { display: flex; align-items: center; text-decoration: none; color: #d5e0ea; }
+.mapnav .links .gearbtn .gear { width: 1.3rem; height: 1.3rem; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.mapnav .links .gearbtn:hover .gear, .mapnav .links .gearbtn:focus-visible .gear { transform: rotate(60deg); }
+.mapnav .links .gearbtn[aria-current="page"] { color: #fff; }
+
+.maphint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  padding: .8rem 2.4rem; border-radius: .4rem; font-size: 1.6rem; background: rgba(61, 86, 102, .82); white-space: nowrap;
+  animation: fade-in .6s ease-out backwards; transition: opacity 1.6s ease; }
+/* Set by the first drag or scroll: it fades out slowly. */
+.maphint.gone { opacity: 0; }
+
+.mapstats { position: absolute; left: 1.2rem; bottom: 0; z-index: 2; width: max(12rem, 18vw);
+  background: rgba(61, 86, 102, .94); border-radius: 1.1rem 1.1rem 0 0; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; }
+.mapstats > button { background: none; border: 0; border-radius: 1.1rem 1.1rem 0 0; color: #fff; padding: .25rem 1rem .2rem;
+  display: flex; flex-direction: column; align-items: center; }
+.mapstats > button:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.mapstats > button img { width: 1.4rem; transform: rotate(180deg); transition: transform .35s; }
+.mapstats.open > button img { transform: none; }
+/* The arrow sits under the title when closed and at the foot of the panel when open. */
+.mapstats.open > button { display: contents; }
+.mapstats.open .stitle { order: -1; text-align: center; padding: .45rem 0 .1rem; }
+.mapstats.open > button img { order: 2; align-self: stretch; width: 100%; height: 2.4rem; margin: 0; padding: .5rem 0; box-sizing: border-box;
+  object-fit: contain; cursor: pointer; transition: transform .35s, background .2s; }
+/* The whole strip around the arrow is the click target, not just the arrow itself. */
+.mapstats.open > button img:hover { background: rgba(255, 255, 255, .08); }
+.mapstats .sbody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1); }
+.mapstats.open .sbody { grid-template-rows: 1fr; }
+.mapstats .sbody > div { overflow: hidden; min-height: 0; }
+.mapstats dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin: 0; padding: .7rem 1.1rem .5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .5); font-variant-numeric: tabular-nums; }
+.mapstats dt { color: #d5e0ea; }
+.mapstats dd { margin: 0; text-align: right; font-weight: 600; }
+
+.mapstatus.global { position: fixed; z-index: 6; display: none; }
+body.on-atlas .mapstatus.global, body.on-market .mapstatus.global, body.on-kills .mapstatus.global, body.on-sandbox .mapstatus.global { display: block; }
+.mapstatus { position: absolute; right: .7rem; bottom: .45rem; font-size: .8rem; color: var(--muted); pointer-events: none; }
+.mapstatus b { font-weight: 600; margin-left: .2rem; }
+.mapstatus b::after { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%;
+  background: currentColor; margin-left: .35rem; }
+.mapstatus b.good::after { animation: status-pulse 2.8s ease-in-out infinite; }
+.mapstatus > span + span:not(:empty) { margin-left: .4rem; }
+
+/* The other views only fade in. */
+#view-market, #view-kills, #view-sandbox { animation: fade-in .3s ease-out; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes home-drift { to { transform: scale(1.045); } }
+@keyframes home-drop { from { opacity: 0; transform: translate(-50%, -100%); } }
+@keyframes home-rise { from { opacity: 0; transform: translateY(100%); } }
+@keyframes home-float { 50% { translate: 0 -.3rem; } }
+@keyframes status-pulse { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-bg, .home-title, .door, .door img, .door.mid img, #view-market, #view-kills, #view-sandbox,
+  body.on-atlas #atlas, body.on-atlas .atlas-card, .mapstatus b.good::after { animation: none; }
+  .door, .door img, .mapnav .links, .mapnav .links .gearbtn .gear, .mapstats .sbody, .mapstats > button img { transition: none; }
+}
+
+/* ---- the character in the corner: name, wallet, portrait ---- */
+.charbox { position: fixed; right: 1.8rem; top: 1.1rem; z-index: 6; display: none; align-items: center; gap: .9rem;
+  text-align: right; font-size: .95rem; text-transform: uppercase; }
+.charbox[hidden] { display: none !important; }
+.charbox.loggedout { cursor: pointer; }
+.charbox.loggedout #charwallet { text-decoration: underline; }
+.charbox.loggedout img:not([src]) { visibility: hidden; }
+body.on-market .charbox, body.on-kills .charbox, body.on-sandbox .charbox { display: flex; animation: fade-in .4s ease-out; }
+body.on-atlas .charbox:not([hidden]) { display: flex; opacity: 0; pointer-events: none; transition: opacity .35s; }
+body.on-atlas:has(.mapnav:hover) .charbox, body.on-atlas:has(.mapnav:focus-within) .charbox { opacity: 1; }
+.charbox img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; background: #2b2d31; }
+#charname { font-weight: 500; }
+
+/* ---- the Market: the game's Regional Market window ---- */
+#view-market { --mk-panel: #363638; --mk-inner: #313133; --mk-field: #1f2023; --mk-sel: #4a4a4e; --mk-muted: #55788d;
+  --mk-good: #3bd93b; --mk-bad: #e5393a; --mk-gold: #f4c430;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #fff; display: flex; flex-direction: column;
+  padding: 5.3rem 1.8rem 3.6rem !important; gap: 0; }
+#view-market button { background: none; border: 0; border-radius: 0; color: inherit; padding: 0; font: inherit; }
+#view-market button:hover:not(:disabled) { background: none; opacity: .8; }
+#view-market button:focus-visible, #view-market input:focus-visible { outline: .15rem solid #7fb5d6; outline-offset: .1rem; }
+/* Clickable text is underlined (owner, 15 Dec). Icon-only controls (star, close, chevrons) and the landing tiles are not. */
+#view-market button:not(.mk-star):not(.mk-x):not(.mk-morebtn),
+.mapnav .links button, .home-corner .btn, #statsbtn .stitle, .mk-table a[data-mstation] {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
+.mk-table a[data-mstation] { color: inherit; }
+/* Security shows as its colour and number only: no H, L or N letter after it. */
+#view-market .sec-hi::after, #view-market .sec-lo::after, #view-market .sec-null::after { content: none; }
+
+.mk-head { position: relative; display: flex; align-items: center; min-height: 3.2rem; padding: 0 0 .2rem 1.2rem; flex: none; margin-bottom: .5rem; }
+.mk-title { margin: 0; display: flex; gap: .5em; align-items: baseline; font: 400 2.35rem/1.15 Bahnschrift, "Segoe UI", system-ui, sans-serif;
+  text-transform: uppercase; white-space: nowrap; padding-right: 1.4rem; border-right: 2px solid #fff; }
+.mk-regionbtn { font: inherit !important; text-transform: uppercase; text-decoration-thickness: 2px !important; text-underline-offset: .22em !important; }
+.mk-services { display: flex; align-items: center; margin-left: 1.3rem; font-size: 1.55rem; }
+.mk-morebtn { display: inline-flex; align-items: center; /* a roomy invisible target around the words and arrow, without moving anything */
+  padding: 1rem 1.4rem !important; margin: -1rem -1.4rem; }
+.mk-morelabel { display: inline-block; max-width: 14rem; overflow: hidden; white-space: nowrap; padding-right: .6rem; opacity: 1;
+  transition: max-width .45s cubic-bezier(.2, .8, .2, 1), padding .45s, opacity .25s; }
+.mk-services.open .mk-morelabel { max-width: 0; padding-right: 0; opacity: 0; }
+.mk-chev { display: inline-block; width: .55rem; height: .55rem; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg); transition: transform .3s; }
+.mk-services.open .mk-chev { transform: rotate(135deg); }
+.mk-servicelist { display: flex; max-width: 0; overflow: hidden; opacity: 0; transition: max-width .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+.mk-services.open .mk-servicelist { max-width: 46rem; opacity: 1; }
+.mk-servicelist button { padding: 0 1.3rem !important; height: 3.2rem; white-space: nowrap; }
+.mk-servicelist button + button { border-left: 2px solid #fff !important; }
+.mk-servicelist button:first-child { padding-left: 0 !important; }
+.mk-services.open .mk-servicelist + .mk-morebtn { margin-left: -.2rem; }
+.mk-refresh { margin-bottom: .55rem; margin-left: auto; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; padding-right: .1rem; }
+#view-kills .mk-refresh button { text-decoration: underline; text-underline-offset: .2em; }
+.mk-refresh button { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+#mrefreshage { font-size: .5rem; }
+
+.mk-menu { position: absolute; left: 1.2rem; top: 100%; z-index: 7; width: 22rem; max-height: 26rem; display: flex; flex-direction: column;
+  background: #2a2c30; border: 1px solid #4b5563; border-radius: .4rem; box-shadow: 0 .8rem 2rem rgba(0, 0, 0, .55); padding: .5rem; gap: .4rem; }
+.mk-menu[hidden] { display: none; }
+.mk-menu input { background: var(--mk-field); border: 0; border-radius: .2rem; padding: .4rem .6rem; color: #fff; }
+#mregionlist { overflow: auto; display: flex; flex-direction: column; }
+.mk-regionopt { text-align: left; padding: .3rem .5rem !important; font-size: .95rem; }
+.mk-regionopt.on { background: var(--mk-sel) !important; }
+.mk-regionopt:hover { background: #3a3c41 !important; opacity: 1 !important; }
+
+/* The two notes: they point at what changes things, and go after ten seconds or on first use. */
+.mk-hint { position: absolute; z-index: 5; pointer-events: none; padding: .75rem 1.4rem; border-radius: .3rem; font-size: 1.15rem; white-space: nowrap;
+  background: rgba(61, 86, 102, .94); box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .4); animation: fade-in .6s ease-out; transition: opacity 1s ease; }
+.mk-hint::before { content: ""; position: absolute; left: 1rem; top: -.55rem; border: .55rem solid transparent; border-top: 0; border-bottom-color: rgba(61, 86, 102, .94); }
+.mk-hint.gone { opacity: 0; }
+#mhintregion { left: 12.5rem; top: 4.3rem; }
+#mhintsystem { right: 1.2rem; top: 100%; margin-top: .55rem; }
+
+.mk-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 24rem minmax(0, 1fr); }
+.mk-list { background: #29292b; padding: 1rem 1rem 1rem; display: flex; flex-direction: column; min-height: 0; }
+.mk-listtabs { display: flex; align-items: center; justify-content: center; gap: 1.4rem; padding: .6rem 0 1.5rem; border-bottom: 2px solid #fff; margin-bottom: 1rem; font-size: 1.7rem; }
+.mk-sep { width: 2px; align-self: stretch; background: #fff; min-height: 1.6rem; }
+.mk-listtabs button, .mk-itemtabs button[data-mtab] { position: relative; opacity: .75; }
+.mk-listtabs button[aria-selected="true"], .mk-itemtabs button[aria-selected="true"] { opacity: 1; }
+.mk-listtabs button[aria-selected="true"]::after, .mk-itemtabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 50%; bottom: -1.05rem;
+  width: .9rem; height: .9rem; transform: translateX(-50%); background: url(playerSelected.svg) center / contain no-repeat; text-decoration: none; }
+.mk-search input { width: 100%; background: var(--mk-field); border: 0; border-radius: .15rem; padding: .35rem .6rem; color: #fff; font-size: .95rem; }
+.mk-search input::placeholder { color: #9aa3ab; }
+.mk-tree { flex: 1; min-height: 0; overflow: auto; margin-top: .7rem; background: var(--mk-inner); padding: .6rem .4rem; }
+
+.mk-gicon { width: 1.25rem; height: 1.25rem; flex: none; object-fit: contain; }
+.mk-group, .mk-item { display: flex; align-items: center; gap: .55rem; padding: .22rem .5rem .22rem calc(.5rem + var(--lvl, 0) * 1.3rem); cursor: pointer; font-size: 1rem; user-select: none; }
+.mk-item { padding-left: calc(1.6rem + var(--lvl, 0) * 1.3rem); }
+.mk-item:hover, .mk-group:hover { background: #3a3a3d; }
+.mk-item.sel { background: var(--mk-sel); }
+.mk-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-sub { color: var(--mk-muted); font-size: .8em; margin-left: .4em; }
+.mk-chev-sizer, .mk-group .mk-chev { width: .6rem; height: .6rem; flex: none; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg); transition: transform .2s; margin: 0 .3rem 0 .2rem; }
+.mk-group.open .mk-chev { transform: rotate(45deg); }
+.mk-note { padding: .6rem .8rem; color: #aab4bd; font-size: .9rem; }
+.mk-note.bad { color: #ff9a8a; }
+
+/* The star: very simple. An outline until saved, then gold; pressing it again removes it (also from the Quickbar). */
+.mk-star { flex: none; display: inline-flex; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; color: #8f9aa4; opacity: .55 !important; transition: color .2s, opacity .2s, transform .2s; }
+.mk-item:hover .mk-star, .mk-star:focus-visible, .mk-itemhead .mk-star { opacity: 1 !important; }
+.mk-star:hover { color: #ffe08a; transform: scale(1.12); }
+.mk-starsvg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.mk-star[aria-pressed="true"] { color: var(--mk-gold); opacity: 1 !important; }
+.mk-star[aria-pressed="true"] .mk-starsvg { fill: var(--mk-gold); stroke: var(--mk-gold); }
+/* The Market button reset (#view-market button) outranks the classes above, so the star colours are restated with the id. */
+#view-market .mk-star { color: #8f9aa4; }
+#view-market .mk-star:hover { color: #ffe08a; }
+#view-market .mk-star[aria-pressed="true"] { color: var(--mk-gold); }
+
+.mk-itempanel { background: var(--mk-panel); padding: .9rem 1.4rem 1rem; display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative; }
+.mk-itemtop { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex: none; padding-bottom: 1.2rem; }
+.mk-itemtabs { display: flex; align-items: center; gap: 1rem; font-size: 1.1rem; }
+.mk-itemtabs .mk-sep { min-height: 1.4rem; }
+.mk-x { font-size: 1.1rem; line-height: 1; opacity: .7; margin-left: -.5rem; }
+/* A service (Station View, Inventory Pricer, Fit Finder) is a window of its own inside the Market view. */
+#view-market.service > .mk-head, #view-market.service > .mk-body { display: none; }
+.mk-servicepage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mk-servicepage .mk-head { margin-bottom: .5rem; gap: 1.6rem; }
+.mk-serviceback { font-size: 1.1rem; }
+.mk-servicebody { flex: 1; min-height: 0; background: var(--mk-panel); padding: .9rem 1.4rem 1rem; display: flex; flex-direction: column; position: relative; }
+.mk-servicebody .mk-pane { flex: 1; }
+.mk-servicebody input, .mk-servicebody select { background: var(--mk-field); border: 0; border-radius: .15rem; padding: .35rem .6rem; color: #fff; }
+.mk-servicebody input::placeholder { color: #9aa3ab; }
+.mk-servicebody .filters label, .mk-servicebody .field { color: var(--mk-muted); }
+.mk-servicebody .mk-pane.scrolly { overflow: auto; display: block; }
+.mk-servicebody .mk-empty-big { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; }
+.mk-origin { display: flex; align-items: center; gap: .8rem; font-size: .95rem; color: #fff; }
+.mk-origin input { width: 21rem; background: var(--mk-field); border: 0; border-radius: .15rem; padding: .35rem .6rem; color: #fff; font-size: .9rem; }
+.mk-origin input::placeholder { color: #9aa3ab; }
+.mk-origin input.invalid { box-shadow: 0 0 0 2px var(--mk-bad); }
+.mk-origin input.shake { animation: mk-shake .35s ease-in-out; }
+@keyframes mk-shake { 20%, 60% { transform: translateX(-.25rem); } 40%, 80% { transform: translateX(.25rem); } }
+.mk-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mk-pane[hidden] { display: none; }
+.mk-pane.scrolly { overflow: auto; display: block; }
+
+.mk-itemhead { display: flex; align-items: center; gap: .9rem; flex: none; margin-bottom: .6rem; }
+.mk-icon { width: 4rem; height: 4rem; border-radius: .3rem; flex: none; }
+.mk-crumb { color: var(--mk-muted); font-size: .72rem; }
+.mk-itemname { min-width: 0; }
+/* The name and its star share one row box, centred on each other. */
+.mk-namerow { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.mk-itemname h2 { margin: 0; line-height: 2rem; font-size: 1.65rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-crumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-itemhead .mk-star { margin-left: 0; width: 2rem; height: 2rem; flex: none; }
+.mk-itemhead .mk-starsvg { width: 1.5rem; height: 1.5rem; }
+
+.mk-books { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.1rem; }
+.mk-side { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mk-side h3 { display: flex; align-items: center; gap: .7rem; margin: 0 0 .5rem; font-size: 1.65rem; font-weight: 500; }
+.mk-count { color: var(--mk-muted); font-size: .95rem; font-weight: 400; }
+.mk-dot { display: inline-block; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--mk-muted); }
+.mk-side h3 > span { line-height: 1.15; }
+.mk-spacer { flex: 1; }
+.mk-best { font-size: 1rem; font-weight: 600; letter-spacing: .01em; }
+.mk-best.good { color: var(--mk-good); }
+.mk-best.bad { color: var(--mk-bad); }
+.mk-minitabs { display: flex; align-items: center; gap: .5rem; font-size: .75rem; margin-bottom: .35rem; }
+.mk-minitabs button { color: #b9c0c7 !important; }
+.mk-minitabs button[aria-pressed="true"] { color: #fff !important; font-weight: 600; }
+.mk-bar { width: 1px; height: .8rem; background: #fff; }
+.mk-box { flex: 1; min-height: 0; overflow: auto; background: var(--mk-inner); position: relative; }
+.mk-box.tall { display: flex; flex-direction: column; }
+.mk-box > .mk-empty-big:only-child { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; }
+#mpane-groups:has(#mgroups > .mk-empty-big:only-child) { display: flex; }
+#mgroups:has(> .mk-empty-big:only-child) { flex: 1; display: flex; }
+.mk-empty-big { margin: auto; padding: 1rem; font-size: 2.3rem; color: #4a4b50; text-align: center; letter-spacing: .02em; }
+
+/* Fixed layout so a dragged width holds; Location takes what is left. Long text is cut with an ellipsis (hover for the whole name). */
+.mk-table { width: 100%; min-width: 64rem; table-layout: fixed; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.mk-table th, .mk-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-resize { position: absolute; top: 0; right: -4px; width: 9px; height: 100%; cursor: col-resize; z-index: 2; touch-action: none; }
+.mk-resize:hover, .mk-resize:active { background: rgba(127, 181, 214, .35); }
+.mk-table th { position: sticky; top: 0; z-index: 1; background: #2a2a2c; text-align: left; font-weight: 400; padding: .2rem .4rem; border-left: 1px solid rgba(255, 255, 255, .75); height: 1.4rem; }
+.mk-table th:first-child { border-left: 0; }
+.mk-table th button { font-size: .8rem !important; display: inline-flex; align-items: center; gap: .3rem; }
+.mk-arrow { font-size: .85em; text-decoration: none; display: inline-block; }
+.mk-table td { padding: .12rem .4rem; white-space: nowrap; border: 0; border-bottom: 0; }
+.mk-table .c-qty, .mk-table .c-price, .mk-table .c-pj, .mk-table .c-min { text-align: right; }
+.mk-table th.c-qty, .mk-table th.c-price, .mk-table th.c-pj, .mk-table th.c-min { text-align: right; }
+.mk-table th.c-qty button, .mk-table th.c-price button, .mk-table th.c-pj button, .mk-table th.c-min button { flex-direction: row-reverse; }
+.mk-table .c-jumps { width: 6rem; } .mk-table .c-qty { width: 6rem; } .mk-table .c-price { width: 12rem; }
+.mk-table .c-range { width: 8rem; } .mk-table .c-min { width: 6rem; } .mk-table .c-pj { width: 10rem; } .mk-table .c-exp { width: 12rem; }
+.mk-table .c-loc { min-width: 8rem; }
+.mk-row:nth-child(odd) td { background: rgba(255, 255, 255, .03); }
+.mk-row:hover td { background: #424247; }
+.mk-row.best-sell .c-price { color: var(--mk-good); font-weight: 600; }
+.mk-row .c-pj.best-pj { color: var(--mk-good); font-weight: 600; }
+.mk-row.best-buy .c-price { color: var(--mk-bad); font-weight: 600; }
+.mk-best-star { color: var(--mk-gold); }
+.mk-tag { display: inline-block; margin-left: .5rem; padding: 0 .4rem; border: 1px solid #7a8794; border-radius: .2rem; font-size: .62rem; color: #cfd8df; letter-spacing: .03em; }
+.mk-more { display: block; width: 100%; padding: .5rem !important; color: #cfd8df !important; }
+.mk-more span { color: var(--mk-muted); margin-left: .5rem; }
+.mk-grouptitle { margin: 0 0 .6rem; font-size: 1.4rem; font-weight: 500; }
+#mgroups .mk-item { padding-left: .6rem; }
+
+.mk-chart, .mk-chart.pcwrap { flex: 1; min-height: 0; max-width: none; padding: .8rem 1rem 0; display: flex; align-items: center; justify-content: center; }
+.mk-chart .pchart { width: 100%; max-width: 62rem; height: auto; max-height: 100%; }
+.mk-ranges { display: flex; align-items: center; gap: 1.1rem; padding: .7rem 1rem .8rem; font-size: .85rem; flex: none; }
+.mk-ranges button { color: #b9c0c7 !important; }
+.mk-ranges button[aria-pressed="true"] { color: #fff !important; font-weight: 700; }
+.mk-rangenote { margin-left: auto; color: var(--mk-muted); font-size: .75rem; }
+
+/* Market motion: soft and short. Only things that are not redrawn on every poll move on their own. */
+.mk-row td, .mk-item, .mk-group, .mk-itempanel .mk-ranges button, #view-market button, .charbox { transition: background-color .18s, opacity .18s, color .18s; }
+.mk-star { transition: color .2s, transform .15s, opacity .2s; }
+.mk-starsvg { transition: fill .25s; }
+.mk-star:active { transform: scale(.82); }
+.mk-menu:not([hidden]) { animation: mk-drop .22s cubic-bezier(.2, .8, .2, 1); }
+.mk-table tbody { animation: mk-settle .3s ease-out; }
+.mk-chart .pchart, .mk-empty-big { animation: fade-in .4s ease-out; }
+.mk-itemhead { animation: mk-settle .3s ease-out; }
+.mk-refresh button:active { transform: translateY(1px); }
+@keyframes mk-drop { from { opacity: 0; transform: translateY(-.4rem); } }
+@keyframes mk-settle { from { opacity: .45; } }
+
+/* ---- Killmails, in the Market's look: one dark window, the same title, underlined buttons ---- */
+#view-kills { --surface: #313133; --surface2: #2a2a2c; --surface3: #3a3a3d; --line: #3d3d41; --line-strong: #55555a;
+  --hover-bg: #424247; --sel-bg: #4a4a4e; --panel: #313133; --panel-2: #2a2a2c; --muted: #a9b3bc; --dim: #a9b3bc;
+  --mk-panel: #363638; --mk-field: #1f2023; --mk-muted: #55788d;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #fff; display: flex; flex-direction: column;
+  padding: 5.3rem 1.8rem 3.6rem !important; gap: 0; }
+#view-kills .mk-title { border-right: 0; padding-right: 0; }
+#view-kills .kills { background: var(--mk-panel); padding: .9rem 1.2rem 1rem; gap: .7rem; }
+#view-kills .kmpanel { background: var(--mk-panel); padding: .9rem 1.2rem 1rem; }
+#view-kills .panel { background: #313133; border: 0; border-radius: 0; }
+#view-kills .kmpanel.panel { background: var(--mk-panel); }
+#view-kills table { font-size: .8rem; }
+#view-kills th { background: #2a2a2c; color: #fff; font-weight: 400; border: 0; border-left: 1px solid #4a4a4e; padding: .2rem .5rem; }
+#view-kills th:first-child { border-left: 0; }
+#view-kills td { border: 0; padding: .14rem .5rem; }
+#view-kills tbody tr:nth-child(odd) td { background: rgba(255, 255, 255, .03); }
+#view-kills tbody tr.pick:hover td { background: #424247; }
+#view-kills .search input { background: var(--mk-field); border: 0; border-radius: .15rem; color: #fff; }
+#view-kills .search input::placeholder { color: #9aa3ab; }
+#view-kills .empty { color: #4a4b50; font-size: 1.6rem; padding: 4rem 1rem; letter-spacing: .02em; }
+#view-kills .notes, #view-kills .muted { color: var(--mk-muted); }
+#view-kills button { background: none; border: 0; border-radius: 0; padding: 0; color: inherit; text-decoration: underline;
+  text-underline-offset: .2em; cursor: pointer; transition: opacity .18s; }
+#view-kills button:hover:not(:disabled) { background: none; opacity: .8; }
+#view-kills button:disabled { opacity: .4; cursor: default; }
+#view-kills .seg { border: 0; border-radius: 0; gap: 1rem; }
+#view-kills .seg button { background: none; border: 0; color: #b9c0c7; }
+#view-kills .seg button[aria-pressed="true"] { background: none; color: #fff; font-weight: 700; }
+#view-kills .pager { color: var(--mk-muted); gap: 1rem; }
+#view-kills .kmkind, #view-kills .badge { border-color: #55555a; }
+#view-kills .sec-hi::after, #view-kills .sec-lo::after, #view-kills .sec-null::after { content: none; }
+
+/* ---- Sandbox options, in the Market's look ---- */
+#view-sandbox { --surface: #313133; --surface2: #2a2a2c; --surface3: #3a3a3d; --line: #3d3d41; --line-strong: #55555a;
+  --hover-bg: #424247; --sel-bg: #4a4a4e; --panel: #313133; --panel-2: #2a2a2c; --muted: #a9b3bc; --dim: #a9b3bc;
+  --mk-panel: #363638; --mk-field: #1f2023; --mk-muted: #55788d;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #fff; display: flex; flex-direction: column;
+  overflow: hidden !important; padding: 5.3rem 1.8rem 3.6rem !important; gap: 0; }
+#view-sandbox .mk-title { border-right: 0; padding-right: 0; }
+#view-sandbox .sbbody { flex: 1; min-height: 0; overflow: auto; background: var(--mk-panel); padding: .9rem 1.2rem 1.3rem; }
+#view-sandbox .sbbody > * + * { margin-top: .8rem; }
+#view-sandbox .callout { background: #2a2a2c; border: 0; border-left: .25rem solid var(--mk-muted); border-radius: 0; color: #d5dde3; }
+#view-sandbox .sbgrid h3 { font-size: 1.65rem; font-weight: 500; margin: 0 0 .6rem; }
+#view-sandbox .panel { background: #313133; border: 0; border-radius: 0; }
+#view-sandbox .setting h3 { font-size: 1.05rem; }
+#view-sandbox .setting .now { color: #fff; }
+#view-sandbox .notes, #view-sandbox .note, #view-sandbox .muted { color: var(--mk-muted); }
+#view-sandbox .feature { border-bottom-color: #3d3d41; }
+#view-sandbox .applies { border-color: #55555a; }
+#view-sandbox button { background: none; border: 0; border-radius: 0; padding: 0; color: inherit; text-decoration: underline;
+  text-underline-offset: .2em; cursor: pointer; transition: opacity .18s; }
+#view-sandbox button:hover:not(:disabled) { background: none; opacity: .8; }
+#view-sandbox button:disabled { opacity: .4; cursor: default; text-decoration: none; }
+#view-sandbox .chip, #view-sandbox .seg button { background: none; border: 0; border-radius: 0; padding: 0; color: #b9c0c7; }
+#view-sandbox .chip[aria-pressed="true"], #view-sandbox .seg button[aria-pressed="true"] { background: none; color: #fff; font-weight: 700; }
+#view-sandbox .chip[aria-pressed="true"]::before { content: none; }
+#view-sandbox .seg { border: 0; border-radius: 0; gap: 1rem; }
+#view-sandbox input, #view-sandbox select { background: var(--mk-field); border: 0; border-radius: .15rem; padding: .3rem .55rem; color: #fff; }
+#view-sandbox input::placeholder { color: #9aa3ab; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-hint, .charbox, .mk-chev, .mk-servicelist, .mk-morelabel, .mk-star, .mk-menu, .mk-origin input.shake, .mk-table tbody, .mk-chart .pchart, .mk-empty-big, .mk-itemhead { animation: none !important; transition: none !important; }
+}
+
+/* ---- Killmails redesign: top six, the sortable table, and the kill page ---- */
+body.on-kills #view-kills { overflow: auto; }
+#view-kills .kills { flex: none; overflow: visible; }
+#view-kills .ktop { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2.2vw; padding: 0 2vw 1rem; border-bottom: 2px solid #fff; }
+#view-kills .ktop .empty { grid-column: 1 / -1; }
+.kcard { display: flex; flex-direction: column; align-items: center; gap: .2rem; text-align: center; color: #fff; text-decoration: none; min-width: 0; transition: transform .2s; }
+.kcard:hover { transform: translateY(-3px); }
+.kcard span { max-width: 100%; }
+.kcard-ship { font-size: 1.15rem; }
+.kcard-art { position: relative; width: 100%; aspect-ratio: 1; background: #2f2f31; }
+.kcard-art .kship, .kfit-ship .kship { display: block; width: 100%; height: 100%; background-size: cover; }
+.kcard-isk, .kcard-who { font-size: .85rem; overflow-wrap: anywhere; }
+.kbadges { position: absolute; right: .5rem; bottom: .4rem; display: flex; flex-direction: column; gap: .3rem; }
+.kbadge { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: .6rem; font-weight: 700; color: #fff; }
+.kbadge.vk { background: #5a1f9e; }
+.kbadge.lu { background: #0e5f8f; }
+#view-kills .kdrop { color: #3ec43e; }
+#view-kills .kdestroy { color: #e5383b; }
+#view-kills .ktable { width: 100%; }
+#view-kills .ktable th button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+#view-kills .ktable th button:focus-visible { outline: 2px solid #6cb6e6; }
+.karrow { margin-left: .5rem; font-size: .65em; }
+#view-kills .kmtitle { margin: .4rem 0 0; font-size: 1.9rem; }
+.kmwhen { color: #9a9aa0; font-size: .85rem; margin-bottom: 1rem; }
+.kmcols { display: flex; gap: .8rem; align-items: flex-start; }
+.kmleft { flex: 0 0 24rem; min-width: 0; }
+.kmright { flex: 1; min-width: 0; }
+.kmcols h3 { font-weight: 400; margin: .8rem 0 .4rem; }
+.kmcols h4 { font-weight: 400; margin: .6rem 0 .5rem; border-bottom: 2px solid #fff; padding-bottom: .2rem; }
+.kbox { background: #313133; padding: .8rem; }
+/* Rigs left, high above, mid right, low below; the ship in the middle. */
+.kfit { display: grid; grid-template-columns: 2.1rem 17rem 2.1rem; grid-template-areas: ". high ." "rig ship med" "sub ship med" ". low ."; grid-template-rows: auto auto 1fr auto; gap: .4rem; justify-content: center; }
+.kfit-ship { grid-area: ship; position: relative; width: 17rem; min-height: 17rem; align-self: start; aspect-ratio: 1; }
+.krack { display: flex; gap: 2px; justify-content: center; }
+.krack.high { grid-area: high; }
+.krack.low { grid-area: low; }
+.krack.med { grid-area: med; flex-direction: column; }
+.krack.rig { grid-area: rig; flex-direction: column; justify-content: flex-start; }
+.krack.subsystem { grid-area: sub; flex-direction: column; justify-content: flex-start; }
+.kslot { position: relative; width: 2.05rem; height: 2.05rem; flex: none; background: #222326; border: 1px solid #55555a; box-sizing: border-box; }
+.kslot.destroyed { border-color: #8d2b2e; }
+.kslot.dropped { border-color: #2f7d32; }
+.kslot-back, .kslot-item { position: absolute; inset: 0; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.kslot-back { inset: 18%; opacity: .55; }
+.kslot.destroyed .kslot-back, .kslot.dropped .kslot-back { opacity: .2; }
+.kslot-text { position: absolute; inset: 0; overflow: hidden; font-size: .45rem; line-height: 1.1; }
+.kpilot { display: flex; gap: .6rem; margin-bottom: .7rem; font-size: .8rem; }
+.kface { width: 3.6rem; height: 3.6rem; flex: none; border-radius: 50%; object-fit: cover; background: #222326 center / cover no-repeat; }
+.kpilot-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.klogo { width: 1rem; height: 1rem; vertical-align: -.2rem; margin-right: .3rem; }
+.kdamage { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.ktotals { display: flex; flex-wrap: wrap; gap: .4rem 2rem; font-size: 1.15rem; border-bottom: 2px solid #fff; padding-bottom: .5rem; margin-bottom: .4rem; }
+.ktotals span + span { border-left: 2px solid #fff; padding-left: 1rem; }
+.kgroup h4 { border: 0; margin: 1.4rem 0 .5rem; font-size: 1.1rem; }
+#view-kills .kgroup table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+#view-kills .kgroup th { background: none; border-bottom: 1px solid #6a6a70; text-align: left; }
+#view-kills .kgroup th:nth-child(2) { width: 8rem; }
+#view-kills .kgroup th:nth-child(3) { width: 12rem; }
+#view-kills .kgroup td { border-bottom: 1px solid #4a4a4e; padding: .25rem .4rem; overflow: hidden; text-overflow: ellipsis; }
+#view-kills .kgroup td.num { text-align: right; }
+#view-kills .kgroup tr.kmdestroyed td { color: #e5383b; }
+#view-kills .kgroup tr.kmdropped td { color: #3ec43e; }
+#view-kills .kgroup tr.nested td:first-child { padding-left: 1.8rem; }
+@media (max-width: 1100px) { .kmcols { flex-direction: column; } .kmleft, .kmright { flex: none; width: 100%; } #view-kills .ktop { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .kcard { transition: none; } .kcard:hover { transform: none; } }
+#view-kills #killtools { align-items: center; flex-wrap: wrap; }
+#view-kills #killtools .search { display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
+#view-kills #killtools .search input { width: 20rem; }
+#view-kills #killtools .search::before, #view-kills #killtools .search::after { content: none; }
+#view-kills #killtools .search input { padding-left: .7rem; }
+#myorders h3 { font-weight: 400; margin: 1rem 0 .4rem; }
+#myorders .mk-orders { width: 100%; border-collapse: collapse; }
+#myorders .mk-orders th { text-align: left; border-bottom: 1px solid #6a6a70; font-weight: 400; }
+#myorders .mk-orders td, #myorders .mk-orders th { padding: .3rem .6rem; }
+#myorders .mk-orders td { border-bottom: 1px solid #4a4a4e; }
+#myorders .mk-orders .num { text-align: right; }
+#myorders img { vertical-align: middle; }
+/* Station View and My Orders: each side scrolls like the kill table, headings staying put. */
+#stationview .orderbox, #myorders .orderbox { max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; }
+#stationview .orderbox table { width: 100%; margin-bottom: 0; }
+#stationview .sthead { display: flex; align-items: center; gap: 1rem; margin: .6rem 0 .3rem; }
+#stationview .sthead h4 { margin: 0; min-width: 11rem; }
+#stationform label { max-width: 100%; }
+#stationform input { width: 52rem; max-width: 100%; }
+#stationview .orderbox th, #myorders .orderbox th { position: sticky; top: 0; z-index: 1; background: var(--mk-panel); }
+/* One line a kill; a long place or name is cut. */
+#view-kills .ktable td { white-space: nowrap; max-width: 24rem; overflow: hidden; text-overflow: ellipsis; }
+/* The table scrolls on its own, headings staying put, so the page fits a 1080p screen. */
+#view-kills #killtable { flex: none; max-height: 17rem; overflow-y: auto; overscroll-behavior: contain; }
+#view-kills .ktable th { position: sticky; top: 0; z-index: 1; }
+#view-kills .kmpanel .callout { color: #e5383b; background: #313133; border: 0; padding: .3rem .5rem; margin: 0 0 .6rem; font-size: .65rem; }
+/* The pricer's route pop-up. */
+#troute .routebox { width: min(42rem, 92vw); max-height: 80vh; overflow-y: auto; max-width: none; }
+#troute .routehead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+#troute .routehead h3 { margin: 0; }
+#troute #trouteClose { background: none; border: 0; color: #fff; cursor: pointer; font-size: 1.6rem; line-height: 1; padding: 0 .3rem; }
+#troute #trouteClose:focus-visible { outline: 2px solid #6cb6e6; }
+#troute ol { margin: .6rem 0 0; padding-left: 1.4rem; }
+#troute li { margin: 0 0 .6rem; }
+/* Fit Finder and Inventory Pricer. */
+.tl-bar { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; margin: .5rem 0; }
+.tl-bar select, .tl-bar input, .tl-fit { background: #222326; color: #fff; border: 1px solid #55555a; padding: .3rem .5rem; font: inherit; }
+.tl-bar input { width: 6rem; }
+.tl-fit { width: 100%; min-height: 10rem; box-sizing: border-box; resize: vertical; }
+#view-market .tl-link, #view-market .tl-item { all: unset; cursor: pointer; }
+#view-market .tl-link { text-decoration: underline; text-underline-offset: .2em; }
+#view-market .tl-item:hover { color: #6cb6e6; }
+#view-market .tl-link:focus-visible, #view-market .tl-item:focus-visible { outline: 2px solid #6cb6e6; }
+.tl-item img { vertical-align: middle; }
+.tl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; margin: .8rem 0; }
+.tl-card { background: #313133; padding: .7rem .9rem; }
+.tl-label { color: #9a9aa0; font-size: .75rem; }
+.tl-value { font-size: 1.15rem; margin: .2rem 0; }
+.tl-sub { font-size: .75rem; }
+.tl-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.tl-table th { text-align: left; font-weight: 400; border-bottom: 1px solid #6a6a70; padding: .3rem .5rem; }
+.tl-table td { border-bottom: 1px solid #4a4a4e; padding: .3rem .5rem; vertical-align: top; }
+.tl-table .num { text-align: right; white-space: nowrap; }
+.tl-good { color: #3ec43e; }

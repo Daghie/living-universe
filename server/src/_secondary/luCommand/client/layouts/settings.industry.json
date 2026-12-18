@@ -1,0 +1,18 @@
+{
+  "page": "settings",
+  "tab": "industry",
+  "version": 1,
+  "blocks": [
+    {"type": "settings_side"},
+    {"type": "scroll", "key": "settings", "blocks": [
+      {"type": "card", "title": "Industry", "blocks": [
+        {"type": "settings_head", "when": "rows"},
+        {"type": "repeat", "in": "rows", "as": "entry", "blocks": [
+          {"type": "settings_row"}
+        ]},
+        {"type": "settings_empty", "unless": "rows"},
+        {"type": "settings_member_note", "unless": "corp.isCEO"}
+      ]}
+    ]}
+  ]
+}

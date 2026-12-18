@@ -1,0 +1,12 @@
+{
+  "populationRevision": 21,
+  "territoryVersion": 1,
+  "storageSchemaVersion": 6,
+  "legacyStorageSchemaVersions": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "rowSplitRevision": 2
+}

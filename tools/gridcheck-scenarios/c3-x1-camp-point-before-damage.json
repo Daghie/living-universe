@@ -1,0 +1,88 @@
+{
+  "description": "C3 X1: you jump into a lowsec gate camp in a Rifter: the tackle ship on the gate points/scrams you within seconds and the other ships only fire after the point (X1 ordering). RED ROW: 'the camp names its tackler' (no state=camp->tackle line on d9675436). INSTALLER PRE-STEP (Test Orch review 31 Oct): pick from /fleets?all=1 a pirate flight in state camp (gate camp: gate G in system S; belt camp: its belt) and write an installer copy with literal ids replacing {{CAMP_SYSTEM}} (S), {{CAMP_FLIGHT}} (flight id), {{NEIGHBOUR}} (system on the far side of G), {{CAMP_FLIGHT}} (flight id, bound as $camp), {{GATE_NAME}} (name~ of G), {{TACKLER_HULL}} (ship name on grid of the camp's tackle hull, e.g. Dramiel, from the picked camp flight). SYNTAX UNVERIFIED: the rows follow the Test Orch review (object rows with before/count/absent); run --check on vendored gridcheck e4a0278f in a /tmp tree before use. Needs gridcheck-ext (MODULE/before/count). RED: run each on W1 FINAL d9675436 (no W4) - the named red row must fail there.",
+  "recipe": "starter",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingGateTravel|LivingArrival",
+    "every": 0.5,
+    "ranges": true
+  },
+  "setup": [
+    "undock",
+    {
+      "teleport": "{{NEIGHBOUR}}"
+    },
+    {
+      "waitFor": "GRID systemName={{NEIGHBOUR}}",
+      "timeout": 30
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{CAMP_FLIGHT}}",
+      "as": "camp",
+      "note": "binds $camp to the picked camp/gang flight (NO go: the pilot is not moved)"
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    }
+  ],
+  "during": [
+    {
+      "jump": "kind=stargate name~{{GATE_NAME}}",
+      "note": "real arrival into the camp's system: it is observed, the camp is physical"
+    },
+    {
+      "wait": 5
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self"
+    ],
+    "timeout": 180,
+    "grace": 20
+  },
+  "expect": [
+    {
+      "match": "ARRIVE flightID=$camp",
+      "note": "the camp is on the grid"
+    },
+    {
+      "match": "LOG text~state=camp->tackle text~reason=fastest-locker",
+      "count": 1,
+      "after": "SYSTEM",
+      "note": "RED ROW: the camp named its tackler once"
+    },
+    {
+      "match": "MODULE targetLabel=self moduleType=scram on",
+      "after": "ARRIVE flightID=$camp",
+      "note": "a point/scram lands on self"
+    },
+    {
+      "match": "MODULE targetLabel=self moduleType=scram on",
+      "before": "DAMAGE self",
+      "note": "X1: the point comes BEFORE the first damage on self"
+    },
+    {
+      "match": "RANGE label~\"{{TACKLER_HULL}}\" targetLabel=self",
+      "stat": "median rangeMeters <= 12km",
+      "note": "the camp tackler orbits inside its tackle reach"
+    }
+  ]
+}

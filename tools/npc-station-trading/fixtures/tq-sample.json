@@ -1,0 +1,5089 @@
+{
+  "provenance": {
+    "etag": "f61937ae389ff914e76853ee46c45293",
+    "last_modified": "2026-09-15T18:19:55.799Z",
+    "name": "market-orders-latest.v3.csv.bz2",
+    "size": 20553247,
+    "type": "market-orders",
+    "url": "https://data.everef.net/market-orders/market-orders-latest.v3.csv.bz2",
+    "sha256": "57b8dbce728ba405fd30b2f92afd7767f4dd5db9c708f25024dc0f7d63887a40",
+    "csvSha256": "f842363cd4ee33bd0f2a24e301845c37ead00384a9d643b6fb72ac5be6452d2c",
+    "scannedRows": 1603101,
+    "coverage": "All rows in the pinned archive for the two named station hubs and the named recipe; no history sample",
+    "staticData": {
+      "provider": "CCP public static-data JSONL",
+      "authority": "eve-online-static-data-3396210-jsonl",
+      "buildNumber": 3396210,
+      "sdeUrl": "https://developers.eveonline.com/static-data/tranquility/eve-online-static-data-3396210-jsonl.zip",
+      "releaseDate": "2026-06-16T12:43:42Z",
+      "generatedAt": "2026-09-08T20:07:41.494Z",
+      "generatedBy": "tools/DatabaseCreator"
+    },
+    "blueprintData": {
+      "provider": "CCP public static-data JSONL",
+      "authority": "eve-online-static-data-3396210-jsonl",
+      "buildNumber": 3396210,
+      "sdeUrl": "https://developers.eveonline.com/static-data/tranquility/eve-online-static-data-3396210-jsonl.zip",
+      "releaseDate": "2026-06-16T12:43:42Z",
+      "generatedAt": "2026-09-08T20:07:41.494Z",
+      "generatedBy": "tools/DatabaseCreator"
+    },
+    "historyAvailable": false
+  },
+  "hubs": [
+    {
+      "station": "60003760",
+      "name": "Jita IV - Moon 4 - Caldari Navy Assembly Plant",
+      "systemID": 30000142,
+      "regionID": 10000002,
+      "constellationID": 20000020,
+      "owner": "90001"
+    },
+    {
+      "station": "60011866",
+      "name": "Dodixie IX - Moon 20 - Federation Navy Assembly Plant",
+      "systemID": 30002659,
+      "regionID": 10000032,
+      "constellationID": 20000389,
+      "owner": "90002"
+    }
+  ],
+  "items": [
+    {
+      "item": "Tritanium",
+      "typeID": 34,
+      "volume": 0.01
+    },
+    {
+      "item": "Pyerite",
+      "typeID": 35,
+      "volume": 0.01
+    },
+    {
+      "item": "Nocxium",
+      "typeID": 38,
+      "volume": 0.01
+    },
+    {
+      "item": "Antimatter Charge S",
+      "typeID": 222,
+      "volume": 0.0025
+    }
+  ],
+  "recipe": {
+    "item": "Antimatter Charge S",
+    "blueprint": "Antimatter Charge S Blueprint",
+    "quantity": 100,
+    "inputs": {
+      "Tritanium": 204,
+      "Pyerite": 17,
+      "Nocxium": 1
+    }
+  },
+  "rows": [
+    {
+      "orderID": "7314147431",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 123456789,
+      "priceCents": 544,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7314151920",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 34541651,
+      "priceCents": 496,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7362937996",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 44521,
+      "priceCents": 5017,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7363970887",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 1,
+      "priceCents": 30070,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7365269817",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 391862,
+      "priceCents": 36500,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7374506618",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 775762137,
+      "priceCents": 406,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7380592559",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 800487,
+      "priceCents": 408,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7382354832",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 1310204,
+      "priceCents": 409,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7382364073",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 20906449,
+      "priceCents": 425,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7383316115",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 3000,
+      "priceCents": 412,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7383614549",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 36271,
+      "priceCents": 3800000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7384385572",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 146590,
+      "priceCents": 430,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7388474832",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 41850,
+      "priceCents": 450,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7389035624",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 10000,
+      "priceCents": 500,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7394662667",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 9649114,
+      "priceCents": 997,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7396442273",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 4081910,
+      "priceCents": 410,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7399538592",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 18020179,
+      "priceCents": 430,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7403396964",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 400,
+      "priceCents": 1300,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7416070472",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 4190475,
+      "priceCents": 416,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420167950",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 884126,
+      "priceCents": 443,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420308505",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 26875562,
+      "priceCents": 421,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422380353",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 1,
+      "priceCents": 30010000000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422917504",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 10000000,
+      "priceCents": 450,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423086709",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 96641284,
+      "priceCents": 410,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423086808",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 3639462,
+      "priceCents": 410,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423107664",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 601576853,
+      "priceCents": 405,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423149069",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 104190471,
+      "priceCents": 405,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423305701",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 12779468,
+      "priceCents": 408,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423313299",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 1139429,
+      "priceCents": 537,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423318447",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 1139429,
+      "priceCents": 534,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423323643",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 164926,
+      "priceCents": 664,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423337372",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 136397717,
+      "priceCents": 404,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423337463",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 441532451,
+      "priceCents": 403,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7037207337",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 2142525360,
+      "priceCents": 295,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7324094305",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 499243985,
+      "priceCents": 321,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7328832488",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 500000000,
+      "priceCents": 299,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7345659769",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 2147483647,
+      "priceCents": 161,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7365309625",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 9304990,
+      "priceCents": 324,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7367372213",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 50000000,
+      "priceCents": 325,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7368172112",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 500000000,
+      "priceCents": 343,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7368768489",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 6000000,
+      "priceCents": 338,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7371447517",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 5000000,
+      "priceCents": 338,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7371929015",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1000000,
+      "priceCents": 350,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7373180400",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 403814590,
+      "priceCents": 359,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7385517485",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1000,
+      "priceCents": 200,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7387150014",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 46489478,
+      "priceCents": 215,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7392683869",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 16000000,
+      "priceCents": 300,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7397162705",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1000000000,
+      "priceCents": 1,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402596961",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 10000000,
+      "priceCents": 360,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402626547",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 30000000,
+      "priceCents": 360,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7404875082",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1000000,
+      "priceCents": 100,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7408955501",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1000000,
+      "priceCents": 150,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7410671164",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1200000,
+      "priceCents": 359,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414145213",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 800000,
+      "priceCents": 346,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414338656",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1000000,
+      "priceCents": 360,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414561988",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 20000000,
+      "priceCents": 100,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415791351",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 200000000,
+      "priceCents": 1,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418769805",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 25000000,
+      "priceCents": 360,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419331078",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 39999710,
+      "priceCents": 352,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419435962",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 640498,
+      "priceCents": 365,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419629109",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1728000,
+      "priceCents": 366,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419629444",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1728000,
+      "priceCents": 355,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420024357",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 17463519,
+      "priceCents": 368,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420054688",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 16600178,
+      "priceCents": 363,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421001439",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 71567982,
+      "priceCents": 380,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421412376",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 436471545,
+      "priceCents": 381,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422075049",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 72000000,
+      "priceCents": 370,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422131644",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 250000000,
+      "priceCents": 356,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422306752",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 200000000,
+      "priceCents": 350,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422317689",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 27265858,
+      "priceCents": 382,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422317709",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 50000000,
+      "priceCents": 367,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422364764",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 20000000,
+      "priceCents": 150,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422826844",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 2000000,
+      "priceCents": 366,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423151077",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1410000,
+      "priceCents": 325,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423177698",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 63469168,
+      "priceCents": 390,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423273817",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 9356229,
+      "priceCents": 385,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423288017",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 72796528,
+      "priceCents": 386,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423303028",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 155667019,
+      "priceCents": 388,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423315456",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 31976388,
+      "priceCents": 389,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423321053",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 49248750,
+      "priceCents": 392,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423338978",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 1000000,
+      "priceCents": 392,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423347693",
+      "station": "60003760",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 500000,
+      "priceCents": 384,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7372600941",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 23651898,
+      "priceCents": 2800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7372601493",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 23669625,
+      "priceCents": 3498,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7372770762",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 5079477,
+      "priceCents": 2553,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7372826814",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 9999424,
+      "priceCents": 2505,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7372876322",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 4787200,
+      "priceCents": 2248,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7374282812",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 19293028,
+      "priceCents": 2157,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7374314551",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 6992406,
+      "priceCents": 2154,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7374902954",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 15620818,
+      "priceCents": 2139,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7374933188",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 54999675,
+      "priceCents": 2144,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7374964102",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 15279981,
+      "priceCents": 2140,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7375305937",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 4374175,
+      "priceCents": 2105,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7375358230",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 40432886,
+      "priceCents": 2102,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7375378781",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 53135950,
+      "priceCents": 2099,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7375391627",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 2534950,
+      "priceCents": 2088,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7375633815",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 37854988,
+      "priceCents": 2076,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7375714422",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 35606698,
+      "priceCents": 2070,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7376113695",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 45664599,
+      "priceCents": 2069,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7376129066",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 140000000,
+      "priceCents": 2068,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7376191496",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 793408,
+      "priceCents": 2077,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7376964492",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1166628,
+      "priceCents": 2050,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7377560834",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1026541,
+      "priceCents": 2041,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7377611980",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 416539,
+      "priceCents": 2043,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7377667479",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 46382348,
+      "priceCents": 2022,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7378177828",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 18160563,
+      "priceCents": 2019,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7378378647",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1604230,
+      "priceCents": 2013,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7378395017",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 23304227,
+      "priceCents": 2100,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7378576551",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 29585040,
+      "priceCents": 2011,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7378636751",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 41184846,
+      "priceCents": 2003,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7378737211",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 2806704,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7379942895",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 24661538,
+      "priceCents": 1978,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7379957973",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 7403531,
+      "priceCents": 1977,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7380592560",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 436374,
+      "priceCents": 1985,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7381067368",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 45167,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7382363153",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1864632,
+      "priceCents": 2049,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7382490900",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 29925000,
+      "priceCents": 1963,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7382579109",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 733902,
+      "priceCents": 1976,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7382924844",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1011595,
+      "priceCents": 1967,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7383132583",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 477483,
+      "priceCents": 2940,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7383143562",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 5140164,
+      "priceCents": 1944,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7383614818",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 33022,
+      "priceCents": 200000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7384552093",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 39334270,
+      "priceCents": 1932,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7384586884",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 91220671,
+      "priceCents": 1906,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7384648705",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 745908111,
+      "priceCents": 1905,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7385004226",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 58604827,
+      "priceCents": 1902,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7385993441",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 987346,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7387318666",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 49186075,
+      "priceCents": 1898,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7387335175",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 28396937,
+      "priceCents": 1891,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7387347147",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1219368,
+      "priceCents": 1900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7387445226",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 49434986,
+      "priceCents": 1892,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7387452633",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 67260502,
+      "priceCents": 1889,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7389443265",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 12568189,
+      "priceCents": 1888,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7391874392",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 100000000,
+      "priceCents": 2400,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7393045359",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 77228,
+      "priceCents": 1998,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7398486819",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 50000000,
+      "priceCents": 1904,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7398818775",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 6937287,
+      "priceCents": 1900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7399235929",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 8255581,
+      "priceCents": 1876,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7399516831",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 23543265,
+      "priceCents": 1959,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7404418174",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 5000,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7411286528",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 20594,
+      "priceCents": 1950,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7411510176",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 142782,
+      "priceCents": 17330,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414365881",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 42199911,
+      "priceCents": 1899,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414598170",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 15008,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414676265",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 68735085,
+      "priceCents": 1886,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415075760",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 168124331,
+      "priceCents": 1880,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415084995",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 392474680,
+      "priceCents": 1879,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415113582",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 4919948,
+      "priceCents": 1878,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415364458",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 95540496,
+      "priceCents": 1804,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415445217",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 998174,
+      "priceCents": 1873,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415447497",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 46093,
+      "priceCents": 1873,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415644543",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 7168345,
+      "priceCents": 1872,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415742362",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 53517201,
+      "priceCents": 1871,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415757015",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 792130772,
+      "priceCents": 1870,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415772708",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 45151219,
+      "priceCents": 1869,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415790052",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 10428201,
+      "priceCents": 1868,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415986209",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 199499893,
+      "priceCents": 1865,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7416259472",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 50277908,
+      "priceCents": 1864,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7416384511",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 10,
+      "priceCents": 1855,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7416392361",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 79603952,
+      "priceCents": 1854,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417576827",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 18879779,
+      "priceCents": 1852,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417601490",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 184895,
+      "priceCents": 1848,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417609339",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 14017168,
+      "priceCents": 1847,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417686675",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 163645150,
+      "priceCents": 1845,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417745071",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 143752541,
+      "priceCents": 1837,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417793174",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 241,
+      "priceCents": 1845,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418171568",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 8485863,
+      "priceCents": 1844,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418384087",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 239111531,
+      "priceCents": 1833,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418413549",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 31893612,
+      "priceCents": 1830,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418413831",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 50000000,
+      "priceCents": 1850,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418542896",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 479779,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418563150",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 477000,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418571723",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 20157782,
+      "priceCents": 1831,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418595260",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1174975,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418735442",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 12694735,
+      "priceCents": 1829,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418745766",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 227908036,
+      "priceCents": 1828,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418976888",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 2112099,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419010375",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1114248,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419052486",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1999370,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419062209",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 5433389,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419138023",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1828807,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419208659",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1079259,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419217827",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1859064,
+      "priceCents": 1849,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419373815",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 578601,
+      "priceCents": 1864,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419546049",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 4988779,
+      "priceCents": 1826,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419683958",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 38117688,
+      "priceCents": 1811,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419953119",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 1500081,
+      "priceCents": 1927,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420099306",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 113444,
+      "priceCents": 1824,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420241332",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 4667087,
+      "priceCents": 1806,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420250314",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 54422067,
+      "priceCents": 1805,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420258087",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 118158387,
+      "priceCents": 1804,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420274679",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 397924673,
+      "priceCents": 1840,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420278630",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 146744,
+      "priceCents": 1802,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420320830",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 175429,
+      "priceCents": 1841,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420825375",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 107134361,
+      "priceCents": 1799,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420938629",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 14405,
+      "priceCents": 1800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420990301",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 6435,
+      "priceCents": 1800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421241255",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 72747140,
+      "priceCents": 1806,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421280807",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 95085850,
+      "priceCents": 1806,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421365813",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 404924,
+      "priceCents": 1807,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421756915",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 5067686,
+      "priceCents": 1800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421780462",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 4399478,
+      "priceCents": 1900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423185311",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 2571557,
+      "priceCents": 1798,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423211890",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 19546903,
+      "priceCents": 1797,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423246996",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 49982883,
+      "priceCents": 1796,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423250548",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 9917874,
+      "priceCents": 1795,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423297083",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 179243071,
+      "priceCents": 1795,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423337594",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 222267101,
+      "priceCents": 1794,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7397165153",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 999889791,
+      "priceCents": 1,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7399420878",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 250000,
+      "priceCents": 830,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7408959094",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 1000000,
+      "priceCents": 800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7410676127",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 20000000,
+      "priceCents": 1572,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7410719036",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 18850401,
+      "priceCents": 1574,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7411594102",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 52824434,
+      "priceCents": 1589,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414338413",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 500000,
+      "priceCents": 1590,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415589493",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 29953345,
+      "priceCents": 1644,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415791564",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 100000000,
+      "priceCents": 1,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418164118",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 293902448,
+      "priceCents": 1668,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418604353",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 19950539,
+      "priceCents": 100,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421271375",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 324000,
+      "priceCents": 1668,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422136151",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 50000000,
+      "priceCents": 1645,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422364997",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 10000000,
+      "priceCents": 1311,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423178092",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 19232199,
+      "priceCents": 1675,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423273425",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 38392793,
+      "priceCents": 1670,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423286978",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 14876870,
+      "priceCents": 1672,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423288291",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 26000000,
+      "priceCents": 1672,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423302936",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 75846079,
+      "priceCents": 1673,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423309477",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 49843191,
+      "priceCents": 1674,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423321230",
+      "station": "60003760",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 16428235,
+      "priceCents": 1676,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7164186203",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 567564,
+      "priceCents": 209900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7296698620",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 970362,
+      "priceCents": 85710,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7324678118",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 133245,
+      "priceCents": 81990,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7327421672",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1456185,
+      "priceCents": 78400,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7327511517",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 48829,
+      "priceCents": 78240,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7330387069",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 42820747,
+      "priceCents": 78390,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7360288075",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 37276,
+      "priceCents": 75820,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7362469866",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 17085,
+      "priceCents": 75800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7385993440",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 106647,
+      "priceCents": 75800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7387395908",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2000000,
+      "priceCents": 76900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7391527566",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1000000,
+      "priceCents": 90000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7392233729",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 754571,
+      "priceCents": 77200,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7393454668",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1811565,
+      "priceCents": 74840,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7393851082",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 193909,
+      "priceCents": 75000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7393902304",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 360428,
+      "priceCents": 74880,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7394507147",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 557851,
+      "priceCents": 74680,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7394575641",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 10982007,
+      "priceCents": 74630,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7394662784",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 563902,
+      "priceCents": 74590,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7394855702",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 38811,
+      "priceCents": 74390,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7395460249",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2944193,
+      "priceCents": 73940,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7395583640",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1572932,
+      "priceCents": 73600,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7395951284",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2904477,
+      "priceCents": 73700,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7395999603",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 733,
+      "priceCents": 73750,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7396197395",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2729862,
+      "priceCents": 71690,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7396703182",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 7000000,
+      "priceCents": 73500,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7396782104",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 7538,
+      "priceCents": 73460,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7396782885",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 47678,
+      "priceCents": 73460,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7396992350",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1336891,
+      "priceCents": 73410,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7397059700",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 582799,
+      "priceCents": 73390,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7398014487",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 5810,
+      "priceCents": 72170,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7399687233",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2997153,
+      "priceCents": 74620,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402894739",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1416175,
+      "priceCents": 73400,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7405223078",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 12999140,
+      "priceCents": 71680,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7407395845",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1000000,
+      "priceCents": 94380,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7411285520",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 15978,
+      "priceCents": 80120,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7412002973",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 4983,
+      "priceCents": 72000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7412030370",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2000000,
+      "priceCents": 78000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414009091",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 4583,
+      "priceCents": 6613000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7416422258",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 12612661,
+      "priceCents": 71630,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417369676",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2996704,
+      "priceCents": 200000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417403772",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2383691,
+      "priceCents": 71570,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418536138",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 3034775,
+      "priceCents": 71550,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418558933",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 870690,
+      "priceCents": 71530,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418765586",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 3346087,
+      "priceCents": 71540,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418796324",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 283045,
+      "priceCents": 71510,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418796342",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 4427024,
+      "priceCents": 66990,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418801519",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 20676560,
+      "priceCents": 71490,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419431874",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 524774,
+      "priceCents": 71450,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419577653",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 164122,
+      "priceCents": 70900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419958232",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 4768,
+      "priceCents": 70550,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420167966",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 6528,
+      "priceCents": 76490,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420224371",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 5000000,
+      "priceCents": 70990,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420274678",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 9140,
+      "priceCents": 71130,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420320829",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 7,
+      "priceCents": 71110,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420448605",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 3849111,
+      "priceCents": 70800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421111832",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 13344128,
+      "priceCents": 70800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421241253",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2004933,
+      "priceCents": 70500,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421281898",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1649392,
+      "priceCents": 70330,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421308762",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 26777,
+      "priceCents": 70600,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421443807",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 6474443,
+      "priceCents": 70320,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421452931",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 8328000,
+      "priceCents": 68970,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421457132",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 23686295,
+      "priceCents": 70380,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421679859",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 16567509,
+      "priceCents": 70350,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421736810",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1835643,
+      "priceCents": 76000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421761654",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 64259,
+      "priceCents": 70310,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421797909",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 183448,
+      "priceCents": 70290,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421801441",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 237613,
+      "priceCents": 70280,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421828928",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 205140,
+      "priceCents": 70270,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421844490",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 634731,
+      "priceCents": 69650,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421849863",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 45774,
+      "priceCents": 70260,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421902690",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1096440,
+      "priceCents": 68930,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421957261",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 799660,
+      "priceCents": 69800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421991183",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 95869,
+      "priceCents": 76670,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421992276",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1536207,
+      "priceCents": 69800,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422046090",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 858637,
+      "priceCents": 69680,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422064306",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 40660,
+      "priceCents": 69660,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422183022",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 67532,
+      "priceCents": 68990,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422208110",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 218164,
+      "priceCents": 68980,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422248790",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 24074272,
+      "priceCents": 67020,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422248813",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 5952792,
+      "priceCents": 68950,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422435891",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 274799,
+      "priceCents": 68940,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422489992",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 5193618,
+      "priceCents": 67050,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422583571",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 44562,
+      "priceCents": 68940,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422694552",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 3310003,
+      "priceCents": 67010,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423032736",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 3160961,
+      "priceCents": 67000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423296738",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 6208134,
+      "priceCents": 69000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423337876",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1148349,
+      "priceCents": 66980,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423348749",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2773628,
+      "priceCents": 66960,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7365244118",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 794229,
+      "priceCents": 10000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7365306102",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 500000,
+      "priceCents": 50200,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7370530571",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 1300000,
+      "priceCents": 32110,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7385853980",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 10000,
+      "priceCents": 30000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7392329324",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 100000000,
+      "priceCents": 1,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7413387862",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 10000,
+      "priceCents": 41340,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418604655",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 10000000,
+      "priceCents": 100,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422850919",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 199196,
+      "priceCents": 55310,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422856408",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 357317,
+      "priceCents": 56470,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422856465",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 165061,
+      "priceCents": 59530,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422856817",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 889995,
+      "priceCents": 56310,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422858049",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 624334,
+      "priceCents": 59940,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422862031",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 1300000,
+      "priceCents": 56330,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422881056",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 6259,
+      "priceCents": 50460,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422889239",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 149922,
+      "priceCents": 60210,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422998451",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 20000,
+      "priceCents": 54000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423005701",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 1293087,
+      "priceCents": 55200,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423011426",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 192145,
+      "priceCents": 56130,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423021495",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 150000,
+      "priceCents": 54150,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423037233",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 50000,
+      "priceCents": 54190,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423037235",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 994696,
+      "priceCents": 55300,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423041378",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 299996,
+      "priceCents": 54220,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423051577",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 9980,
+      "priceCents": 55000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423073233",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 983823,
+      "priceCents": 60300,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423137321",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 13748,
+      "priceCents": 59850,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423137839",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 1490264,
+      "priceCents": 60320,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423152221",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 16920,
+      "priceCents": 55000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423160273",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 1486634,
+      "priceCents": 60100,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423177308",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 477711,
+      "priceCents": 60240,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423178554",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 1496068,
+      "priceCents": 59900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423193841",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 1499480,
+      "priceCents": 56200,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423235465",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 99139,
+      "priceCents": 60010,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423273229",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 291264,
+      "priceCents": 59980,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423289449",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 208000,
+      "priceCents": 60030,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423302562",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 468000,
+      "priceCents": 60060,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423311612",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 129982,
+      "priceCents": 60200,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423321652",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 200000,
+      "priceCents": 60250,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423349660",
+      "station": "60003760",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 200000,
+      "priceCents": 56500,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7334669321",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1129656,
+      "priceCents": 3742,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7364098518",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 10000,
+      "priceCents": 2638,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7364155887",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 54818,
+      "priceCents": 2636,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7364678481",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 100,
+      "priceCents": 3110,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7366352775",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 22178,
+      "priceCents": 2600,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7371401667",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1000,
+      "priceCents": 2900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7371849478",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 2000000,
+      "priceCents": 2600,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7376365395",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 14465698,
+      "priceCents": 3900,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7398997092",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 14160000,
+      "priceCents": 2590,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7399546557",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 10237,
+      "priceCents": 2586,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7399928173",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 118482,
+      "priceCents": 2569,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7400077319",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 72387,
+      "priceCents": 2400,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7400545195",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 9316,
+      "priceCents": 2385,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7400666876",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 40000,
+      "priceCents": 2400,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7400840060",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1802,
+      "priceCents": 2370,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7400924419",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 3761200,
+      "priceCents": 2368,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7400949753",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 30000,
+      "priceCents": 2380,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7400949754",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 509080,
+      "priceCents": 2350,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7400979466",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 95000,
+      "priceCents": 2340,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7401592497",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 530000,
+      "priceCents": 2350,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402172351",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 100,
+      "priceCents": 2296,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402185060",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 393266,
+      "priceCents": 2290,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402276344",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 17120,
+      "priceCents": 2280,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402287780",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 20000,
+      "priceCents": 2280,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402311384",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 477755,
+      "priceCents": 2279,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7403129631",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 100000,
+      "priceCents": 2490,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7403973552",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 400,
+      "priceCents": 2263,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7404398429",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 622943,
+      "priceCents": 2247,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7404565643",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 100,
+      "priceCents": 2246,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7404624256",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 59904,
+      "priceCents": 2246,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7405969316",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 50000,
+      "priceCents": 2230,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7406091991",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 65040,
+      "priceCents": 2220,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7406177806",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 60993,
+      "priceCents": 2210,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7406854932",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 396262,
+      "priceCents": 2144,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7406979158",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 350000,
+      "priceCents": 2139,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7407813515",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 2422426,
+      "priceCents": 2085,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7407990738",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 292756,
+      "priceCents": 2129,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7409407132",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1879170,
+      "priceCents": 2115,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7409887886",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 565884,
+      "priceCents": 2110,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7411010643",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 9088,
+      "priceCents": 2993,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7411259907",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 19528903,
+      "priceCents": 2084,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7412300353",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1001124,
+      "priceCents": 2269,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414900146",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1095000,
+      "priceCents": 2100,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7415040071",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 97565,
+      "priceCents": 2400,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7417391273",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 2036007,
+      "priceCents": 2085,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7418636165",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1180,
+      "priceCents": 2084,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419201432",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 996173,
+      "priceCents": 2080,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7419718168",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 24000,
+      "priceCents": 2082,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420528640",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 4900,
+      "priceCents": 2065,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420560441",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 374515,
+      "priceCents": 2062,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420819196",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 23390,
+      "priceCents": 2060,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7420826289",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 63246,
+      "priceCents": 2059,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421057853",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 112800,
+      "priceCents": 2049,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421059859",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 200,
+      "priceCents": 2049,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421066042",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 881518,
+      "priceCents": 2048,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421146525",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 700000,
+      "priceCents": 2045,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421149411",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 97628,
+      "priceCents": 2040,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421178749",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 72979,
+      "priceCents": 2038,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421223400",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 495720,
+      "priceCents": 2036,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421247256",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1570883,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421657591",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 100,
+      "priceCents": 2221,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421715727",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 29850,
+      "priceCents": 2030,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421718241",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 2810,
+      "priceCents": 6000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421840037",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 11185,
+      "priceCents": 2015,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7421878580",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 360100,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422036104",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 6900,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422677874",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 5244256,
+      "priceCents": 1948,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422683814",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 10000,
+      "priceCents": 2000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422686812",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 95823,
+      "priceCents": 1980,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422704611",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 319166,
+      "priceCents": 1950,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422893272",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 218965,
+      "priceCents": 1990,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423089994",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1259686,
+      "priceCents": 1949,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423310971",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 386576,
+      "priceCents": 1947,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7423317916",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 388320,
+      "priceCents": 1946,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7337616614",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 917324,
+      "priceCents": 450,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7385517804",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 100,
+      "priceCents": 1000,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7394363594",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 1000000,
+      "priceCents": 1513,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7397244950",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 1181504,
+      "priceCents": 1657,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7398970429",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 9880176,
+      "priceCents": 441,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402311474",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 5530755,
+      "priceCents": 1665,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7402494733",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 327224,
+      "priceCents": 1701,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7411259019",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 4964939,
+      "priceCents": 1757,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7411928258",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 77846,
+      "priceCents": 1718,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414181634",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 24696,
+      "priceCents": 451,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7414525959",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 1615102,
+      "priceCents": 1770,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7422678009",
+      "station": "60003760",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 5250000,
+      "priceCents": 1771,
+      "capturedAt": "2026-09-15T18:10:30Z"
+    },
+    {
+      "orderID": "7359486422",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 13244279,
+      "priceCents": 433,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7414914303",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 241153754,
+      "priceCents": 432,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7418311282",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 70830910,
+      "priceCents": 425,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423137163",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 8366842,
+      "priceCents": 424,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423202150",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 93177,
+      "priceCents": 424,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423223548",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 73330052,
+      "priceCents": 411,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423224474",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 15439217,
+      "priceCents": 418,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423275251",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 16818169,
+      "priceCents": 412,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423290167",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 13000000,
+      "priceCents": 411,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423294590",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 103709533,
+      "priceCents": 410,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423317507",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 13265877,
+      "priceCents": 409,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423341552",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 72561782,
+      "priceCents": 399,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423362271",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": false,
+      "quantity": 9050,
+      "priceCents": 500,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7360018783",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 13162286,
+      "priceCents": 250,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7372465304",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 187714082,
+      "priceCents": 220,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7372498182",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 94006955,
+      "priceCents": 288,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7372866162",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 28304577,
+      "priceCents": 293,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7393211574",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 116096933,
+      "priceCents": 302,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7413721681",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 2598513,
+      "priceCents": 315,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7413721806",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 73427663,
+      "priceCents": 320,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7415785740",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 7584430,
+      "priceCents": 339,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7417725705",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 100000000,
+      "priceCents": 305,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7418239281",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 9885113,
+      "priceCents": 345,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421531914",
+      "station": "60011866",
+      "typeID": 34,
+      "bid": true,
+      "quantity": 18135797,
+      "priceCents": 354,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7400632811",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 98644395,
+      "priceCents": 2300,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7413223081",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 2268864,
+      "priceCents": 4645,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423115619",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 79138898,
+      "priceCents": 2599,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423189837",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 65403375,
+      "priceCents": 2300,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423304871",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 713033,
+      "priceCents": 2299,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423317605",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": false,
+      "quantity": 13887452,
+      "priceCents": 2298,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7298455407",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 12267746,
+      "priceCents": 850,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7407732124",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 6419602,
+      "priceCents": 1486,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7411259497",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 4566215,
+      "priceCents": 1601,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7411286538",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 29426384,
+      "priceCents": 1482,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7412177619",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 5000000,
+      "priceCents": 1423,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7412692817",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 50000000,
+      "priceCents": 1440,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7415054239",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 286930,
+      "priceCents": 1621,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7415785107",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 1422738,
+      "priceCents": 1572,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7417556931",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 21155608,
+      "priceCents": 1609,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421600616",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 67553437,
+      "priceCents": 1600,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421817092",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 10000000,
+      "priceCents": 1585,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422010374",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 13334092,
+      "priceCents": 1603,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422324031",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 9890422,
+      "priceCents": 901,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422489033",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 20375780,
+      "priceCents": 1619,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423094923",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 3990241,
+      "priceCents": 1610,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423199395",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 2435448,
+      "priceCents": 1617,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423273076",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 1350000,
+      "priceCents": 1613,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423279289",
+      "station": "60011866",
+      "typeID": 35,
+      "bid": true,
+      "quantity": 950279,
+      "priceCents": 1622,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7295506031",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 464479,
+      "priceCents": 109600,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7295506248",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2000000,
+      "priceCents": 140000,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7306602046",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1813812,
+      "priceCents": 109100,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7322661004",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 40028,
+      "priceCents": 95460,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7325865239",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 31290,
+      "priceCents": 85260,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7362340659",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2500,
+      "priceCents": 95000,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7366740431",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 29516,
+      "priceCents": 84770,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7367503307",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 407203,
+      "priceCents": 84740,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7369613226",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 49307,
+      "priceCents": 84000,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7416244030",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 2470000,
+      "priceCents": 84700,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422046781",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 3860000,
+      "priceCents": 84700,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422198535",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 697640,
+      "priceCents": 80400,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422251955",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 31486,
+      "priceCents": 80140,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422421866",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 3673105,
+      "priceCents": 81000,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422442060",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 537528,
+      "priceCents": 80730,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422477734",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 98210,
+      "priceCents": 80130,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422572757",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 358951,
+      "priceCents": 80110,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422583210",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 6790,
+      "priceCents": 80890,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422606079",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 42261,
+      "priceCents": 80870,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422634210",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 37703,
+      "priceCents": 80820,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422674016",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 471302,
+      "priceCents": 80770,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422705272",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 254328,
+      "priceCents": 80190,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422727324",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 340000,
+      "priceCents": 80760,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422763158",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 1183538,
+      "priceCents": 80120,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422855352",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 330,
+      "priceCents": 118700,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423045236",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 200000,
+      "priceCents": 80600,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423079810",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 196820,
+      "priceCents": 80200,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423195031",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 31211,
+      "priceCents": 80100,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423209463",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 47150,
+      "priceCents": 80170,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423221312",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 87032,
+      "priceCents": 80160,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423342281",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": false,
+      "quantity": 300000,
+      "priceCents": 80110,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7326139342",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 10000000,
+      "priceCents": 60000,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7368626977",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 500000,
+      "priceCents": 59970,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422712289",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 250000,
+      "priceCents": 68660,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422788881",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 226164,
+      "priceCents": 69050,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423177555",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 142833,
+      "priceCents": 69080,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423253709",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 150000,
+      "priceCents": 69070,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423282057",
+      "station": "60011866",
+      "typeID": 38,
+      "bid": true,
+      "quantity": 6273,
+      "priceCents": 69110,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7379841537",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 20000,
+      "priceCents": 2970,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7386316263",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 15580,
+      "priceCents": 2500,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7386593244",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 220000,
+      "priceCents": 2449,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7386755836",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 386269,
+      "priceCents": 2443,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7388524414",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 112255,
+      "priceCents": 2094,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7389863259",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 40000,
+      "priceCents": 2079,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7390803548",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 972426,
+      "priceCents": 2053,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7393079992",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 200,
+      "priceCents": 2055,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7397550079",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 250000,
+      "priceCents": 2027,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7399597430",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 95859,
+      "priceCents": 2043,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7400115669",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 26000,
+      "priceCents": 2040,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7400725078",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 22000,
+      "priceCents": 2041,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7400754086",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 5109,
+      "priceCents": 2039,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7412386127",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1815974,
+      "priceCents": 2027,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7417994919",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 30203,
+      "priceCents": 1998,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7418024214",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 134509,
+      "priceCents": 1999,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7419596040",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 1978,
+      "priceCents": 2271,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421278363",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 100000,
+      "priceCents": 1997,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421281288",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 218073,
+      "priceCents": 1785,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421356107",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 300600,
+      "priceCents": 1859,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421446842",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 2946,
+      "priceCents": 1837,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421573594",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 12700,
+      "priceCents": 1850,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7421837465",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 8398,
+      "priceCents": 1848,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7422199653",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 150000,
+      "priceCents": 1832,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7423120724",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": false,
+      "quantity": 16845285,
+      "priceCents": 1850,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7411300796",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 22077,
+      "priceCents": 1302,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7415929621",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 1452271,
+      "priceCents": 1468,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7419489844",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 45376,
+      "priceCents": 1470,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    },
+    {
+      "orderID": "7420736768",
+      "station": "60011866",
+      "typeID": 222,
+      "bid": true,
+      "quantity": 32734,
+      "priceCents": 1478,
+      "capturedAt": "2026-09-15T18:14:46Z"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "description": "G1 (go1q-30 gridcheck pilots, owner addendum 2 Dec 2026): a low-sec pirate wing FINDS and engages a player parked at a belt, using the previous hunt logic - public destinations + its own 250 km sensors - with NO combat probes. Deterministic by environment: gank chance 100 %, hidden 0, dwell 5 s, search 10 min, roll debounce 0. The player teleports to Sendaya (30000015, Angel Cartel hunting ground, the C1 choice) and warps to an asteroid belt; a real point-carrying pirate scout is triggered and its arrival rolls the gank. PASS: the roll line, the search line, the sighting line; no probe line and no old 'scanning' phase line. A run where the wing ends 'lost:not_found' with the player still at the belt is INVALID (the chosen wing's scan sector missed the belt), not red: record the system and rerun. Model: c1-hunt-scout-no-backup-leaves.json (draft for the LU extended dialect: run --check first).",
+  "up": {
+    "env": {
+      "EVEJS_LIVING_UNIVERSE_GANK_ENABLED": "true",
+      "EVEJS_LIVING_UNIVERSE_GANK_LOW_CHANCE_PERCENT": "100",
+      "EVEJS_LIVING_UNIVERSE_GANK_HIDDEN_MINUTES": "0",
+      "EVEJS_LIVING_UNIVERSE_GANK_DWELL_SECONDS": "5",
+      "EVEJS_LIVING_UNIVERSE_GANK_SEARCH_MINUTES": "10",
+      "EVEJS_LIVING_UNIVERSE_GANK_ROLL_DEBOUNCE_MINUTES": "0"
+    }
+  },
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "hostile wing|gank |PirateHunt|LivingPilot",
+    "every": 1
+  },
+  "recipe": "starter",
+  "setup": [
+    "undock",
+    {
+      "teleport": "Sendaya",
+      "note": "0.3 lowsec, an Angel Cartel hunting ground one jump from their home: a scout is certain to reach it (same choice as c1-hunt-scout-no-backup-leaves)"
+    },
+    {
+      "waitFor": "GRID systemName=Sendaya",
+      "timeout": 60
+    },
+    {
+      "warpTo": "kind=asteroidBelt",
+      "note": "the mark sits at a PUBLIC destination: the first candidate the wing can visit"
+    },
+    "stop",
+    {
+      "trigger": "scout",
+      "as": "scout",
+      "retry": {
+        "every": 15,
+        "for": 300
+      },
+      "note": "a fresh world may have no free scout for the first minutes (C1 note)"
+    },
+    {
+      "waitFor": "ENTER flightID=$scout",
+      "timeout": 300,
+      "note": "the scout reaches the player's system; on its arrival the gank rolls at 100 %"
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~\"ended: \"",
+      "DESTROYED self"
+    ],
+    "timeout": 900,
+    "grace": 30
+  },
+  "expect": [
+    {
+      "match": "LOG text~\"hostile wing\" text~\"rolled on character\"",
+      "count": 1,
+      "note": "one roll, one hunting wing: 'hostile wing <op> rolled on character <id> (<band>, searching)'"
+    },
+    {
+      "match": "LOG text~\"searching \"",
+      "after": "LOG text~\"hostile wing\" text~\"rolled on character\"",
+      "note": "the previous logic started a real search of public destinations (count in the line)"
+    },
+    {
+      "match": "LOG text~\"sighted character\"",
+      "after": "LOG text~\"searching \"",
+      "note": "the wing reached the mark's public destination and its own sensors saw the player: the commit"
+    },
+    {
+      "match": "TARGET self",
+      "after": "LOG text~\"sighted character\"",
+      "note": "the hunt order's tackler locks the player after the sighting"
+    },
+    {
+      "match": "LOG text~\"probe\"",
+      "absent": true,
+      "note": "owner 2 Dec: no probe launchers, no combat scanner probes, no synthetic probe layer"
+    },
+    {
+      "match": "LOG text~\"scanning \"",
+      "absent": true,
+      "note": "the old hidden->scanning (probe) phase line is gone; the new phase is 'searching'"
+    }
+  ]
+}

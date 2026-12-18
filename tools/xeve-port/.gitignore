@@ -1,0 +1,13 @@
+# Per-run artifact of run-verify.js; regenerated every run, not a port record.
+verify-run.json
+
+# A saved run kept only to diff the next one against. Same 96 KB of generated output as
+# verify-run.json; re-make it with `run-verify.js` when you need a comparison point.
+verify-run.baseline.json
+
+# Measurement output. classify-hooks.js writes inline-sites.json, classify-inline-shape.js
+# reads that and writes inline-shape.json, measure-drift.js reads that and writes drift.json.
+# Each is reproducible from the tree in seconds; none is a record of a decision.
+inline-sites.json
+inline-shape.json
+drift.json

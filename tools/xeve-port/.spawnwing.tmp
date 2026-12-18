@@ -1,0 +1,6 @@
+function spawnTransientNpcDroneWing(
+  scene,
+  controllerEntity,
+  targetEntity,
+  entries = [],
+  options = {},

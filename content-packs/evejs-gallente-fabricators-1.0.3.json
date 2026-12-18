@@ -1,0 +1,1976 @@
+{
+  "schema": "evejs.content-pack.v1",
+  "manifest": {
+    "id": "evejs.gallente-fabricators",
+    "version": "1.0.3",
+    "title": "Rampant Drone Fabricators",
+    "description": "Permanent C1-C6 wormhole combat signatures, with election-only lowsec/Pochven availability and authored replay encounter tuning.",
+    "contentApi": 1,
+    "engine": {
+      "minVersion": "0.12.7",
+      "maxVersionExclusive": "0.13.0"
+    },
+    "capabilities": [
+      "dungeon.template-security-bands",
+      "dungeon.content-pack-template-selection"
+    ],
+    "builtAgainst": {
+      "serverSdeBuild": 3396210
+    },
+    "counts": {
+      "dungeonTemplates": 1,
+      "spawnProfiles": 1
+    },
+    "provenance": {
+      "builder": "scripts/ContentPacks/build-gallente-fabricators-pack.js",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Rampant_Drone_Fabricator",
+        "https://www.eveonline.com/news/view/rampant-drone-fabricator-sites-are-back",
+        "https://wiki.eveuniversity.org/Gallente_Election_YC128#Rampant_Drone_Fabricator"
+      ]
+    },
+    "payloadSha256": "2b060e7633f5a77998423524a35e4ee66daaf399a1cb710827f76f694ed6ee32"
+  },
+  "payload": {
+    "dungeon": {
+      "templatesByID": {
+        "evejs-election:fabricator:replay": {
+          "templateID": "evejs-election:fabricator:replay",
+          "source": "authored",
+          "sourcePriority": 200,
+          "sourceConfidence": {
+            "label": "Documented rules with authored replay layout",
+            "score": 50
+          },
+          "siteFamily": "combat",
+          "siteKind": "signature",
+          "siteOrigin": "universe_dungeon",
+          "spawnFamilyKey": "gallente_fabricator",
+          "resolvedName": "Rampant Drone Fabricator",
+          "sourceDungeonID": 13890,
+          "objectivesID": 81,
+          "clientObjectives": {
+            "blackboardParameters": [],
+            "nodeGraphID": 1000,
+            "objectiveChainID": 129
+          },
+          "objectiveMetadata": {
+            "objectivesID": 81,
+            "objectiveRecord": null,
+            "objectiveChainID": 129,
+            "objectiveChain": {
+              "contextParameters": [
+                {
+                  "parameterType": "floatType",
+                  "isRequired": 0,
+                  "parameterKey": "wave_number"
+                },
+                {
+                  "parameterType": "floatType",
+                  "isRequired": 0,
+                  "parameterKey": "wave_number_max"
+                },
+                {
+                  "parameterType": "unionDictType",
+                  "isRequired": 0,
+                  "parameterKey": "initial_timer"
+                },
+                {
+                  "parameterType": "unionDictType",
+                  "isRequired": 0,
+                  "parameterKey": "cooldown_timer"
+                },
+                {
+                  "parameterType": "floatType",
+                  "isRequired": 0,
+                  "parameterKey": "stability"
+                },
+                {
+                  "parameterType": "floatType",
+                  "isRequired": 0,
+                  "parameterKey": "stability_max"
+                },
+                {
+                  "parameterType": "integerType",
+                  "isRequired": 0,
+                  "parameterKey": "structure_object_id"
+                },
+                {
+                  "parameterType": "stringType",
+                  "isRequired": 0,
+                  "defaultValue": "horde_target",
+                  "parameterKey": "objective_target_group"
+                },
+                {
+                  "parameterType": "integerType",
+                  "isRequired": 0,
+                  "parameterKey": "duration_start_time"
+                },
+                {
+                  "parameterType": "boolType",
+                  "isRequired": 0,
+                  "parameterKey": "duration_stop_timer"
+                },
+                {
+                  "parameterType": "integerListType",
+                  "isRequired": 0,
+                  "parameterKey": "buff_structure_vulnerable_list"
+                },
+                {
+                  "parameterType": "boolType",
+                  "isRequired": 0,
+                  "defaultValue": 1,
+                  "parameterKey": "hide_easy"
+                },
+                {
+                  "parameterType": "agentLevelType",
+                  "isRequired": 0,
+                  "defaultValue": 1,
+                  "parameterKey": "hide_medium"
+                },
+                {
+                  "parameterType": "agentLevelType",
+                  "isRequired": 0,
+                  "defaultValue": 1,
+                  "parameterKey": "hide_hard"
+                }
+              ],
+              "objectives": [
+                {
+                  "startActive": 0,
+                  "title": "UI/Objectives/Titles/warping",
+                  "inputParametersMap": {},
+                  "triggers": {},
+                  "showCompleted": 0,
+                  "objectiveType": 3,
+                  "key": "warping"
+                },
+                {
+                  "groups": [
+                    "in_dungeon",
+                    "situational"
+                  ],
+                  "startActive": 0,
+                  "description": "UI/Objectives/Descriptions/hordeModeCooldown",
+                  "title": "UI/Objectives/Titles/hordeModeCooldown",
+                  "inputParametersMap": {
+                    "dungeon_object_ids": "structure_object_id",
+                    "timer": "cooldown_timer"
+                  },
+                  "triggers": {},
+                  "tooltip": "UI/Objectives/Descriptions/hordeModeCooldownTooltip",
+                  "showCompleted": 1,
+                  "objectiveType": 109,
+                  "key": "cooldown"
+                },
+                {
+                  "groups": [
+                    "in_dungeon",
+                    "situational"
+                  ],
+                  "startActive": 0,
+                  "description": "UI/Objectives/Descriptions/hordeModeInitialising",
+                  "title": "UI/Objectives/Titles/hordeModeInitialising",
+                  "inputParametersMap": {
+                    "timer": "initial_timer"
+                  },
+                  "triggers": {},
+                  "showCompleted": 1,
+                  "objectiveType": 32,
+                  "key": "initialising"
+                },
+                {
+                  "groups": [
+                    "in_dungeon",
+                    "situational"
+                  ],
+                  "startActive": 0,
+                  "description": "UI/Objectives/Descriptions/destroyHostilesToProgress",
+                  "triggers": {},
+                  "inputParametersMap": {
+                    "hide_easy": "hide_easy",
+                    "hide_medium": "hide_medium",
+                    "hide_hard": "hide_hard",
+                    "objective_target_groups": "objective_target_group"
+                  },
+                  "showCompleted": 1,
+                  "objectiveType": 116,
+                  "key": "destroy_wave",
+                  "renderingOrder": 3
+                },
+                {
+                  "groups": [
+                    "in_dungeon"
+                  ],
+                  "startActive": 0,
+                  "description": "UI/Objectives/Descriptions/hordeModeWaveCounter",
+                  "triggers": {},
+                  "inputParametersMap": {
+                    "stability_max": "stability_max",
+                    "wave_number_max": "wave_number_max",
+                    "stability": "stability",
+                    "wave_number": "wave_number",
+                    "duration_start_time": "duration_start_time",
+                    "duration_stop_timer": "duration_stop_timer"
+                  },
+                  "tooltip": "UI/Objectives/Descriptions/hordeModeWaveCounterTooltip",
+                  "showCompleted": 1,
+                  "objectiveType": 111,
+                  "key": "wave_counter",
+                  "renderingOrder": 1
+                },
+                {
+                  "groups": [
+                    "in_dungeon",
+                    "situational"
+                  ],
+                  "startActive": 0,
+                  "description": "UI/Objectives/Descriptions/hordeModeSuccess",
+                  "title": "UI/Objectives/Titles/hordeModeSuccess",
+                  "inputParametersMap": {
+                    "dungeon_object_ids": "structure_object_id"
+                  },
+                  "triggers": {},
+                  "showCompleted": 1,
+                  "objectiveType": 82,
+                  "key": "destroy_structure"
+                },
+                {
+                  "groups": [
+                    "in_dungeon",
+                    "situational"
+                  ],
+                  "startActive": 0,
+                  "description": "UI/Objectives/Descriptions/hordeModeDestroyBuffStructure",
+                  "title": "UI/Objectives/Titles/hordeModeDestroyBuffStructure",
+                  "inputParametersMap": {
+                    "dungeon_object_ids": "buff_structure_vulnerable_list"
+                  },
+                  "triggers": {},
+                  "tooltip": "UI/Objectives/Descriptions/hordeModeDestroyBuffStructureTooltip",
+                  "showCompleted": 1,
+                  "taskOverrides": {
+                    "targets": {
+                      "icon": "drone"
+                    }
+                  },
+                  "objectiveType": 82,
+                  "key": "destroy_buff_structure",
+                  "renderingOrder": 2
+                }
+              ],
+              "tags": [
+                "dungeon"
+              ]
+            },
+            "objectiveTypeIDs": [
+              3,
+              32,
+              82,
+              109,
+              111,
+              116
+            ],
+            "objectiveTypesByID": {
+              "3": {
+                "tasks": [],
+                "title": "UI/Objectives/Titles/Objective",
+                "tags": [],
+                "inputParameters": []
+              },
+              "32": {
+                "tasks": [
+                  {
+                    "startActive": 1,
+                    "triggers": {},
+                    "inputParameters": {
+                      "timer": "timer"
+                    },
+                    "showCompleted": 1,
+                    "key": "timer",
+                    "taskType": 30
+                  }
+                ],
+                "title": "UI/Objectives/Titles/Timer",
+                "tags": [],
+                "inputParameters": [
+                  {
+                    "parameterType": "unionDictType",
+                    "isRequired": 1,
+                    "parameterKey": "timer"
+                  }
+                ]
+              },
+              "82": {
+                "tasks": [
+                  {
+                    "startActive": 1,
+                    "triggers": {},
+                    "inputParameters": {
+                      "type_list_id": "type_list_id",
+                      "group_ids": "group_ids",
+                      "item_ids": "item_ids",
+                      "objective_target_groups": "objective_target_groups",
+                      "dungeon_object_ids": "dungeon_object_ids",
+                      "type_ids": "type_ids"
+                    },
+                    "showCompleted": 1,
+                    "key": "targets",
+                    "taskType": 52
+                  }
+                ],
+                "title": "UI/Objectives/Titles/DestroyTargets",
+                "tags": [],
+                "inputParameters": [
+                  {
+                    "parameterType": "stringListType",
+                    "isRequired": 0,
+                    "parameterKey": "objective_target_groups"
+                  },
+                  {
+                    "parameterType": "eveTypeListIdType",
+                    "isRequired": 0,
+                    "parameterKey": "type_list_id"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "type_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "group_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "item_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "dungeon_object_ids"
+                  }
+                ]
+              },
+              "109": {
+                "tasks": [
+                  {
+                    "startActive": 1,
+                    "triggers": {},
+                    "inputParameters": {
+                      "type_list_id": "type_list_id",
+                      "group_ids": "group_ids",
+                      "item_ids": "item_ids",
+                      "objective_target_groups": "objective_target_groups",
+                      "dungeon_object_ids": "dungeon_object_ids",
+                      "type_ids": "type_ids"
+                    },
+                    "showCompleted": 1,
+                    "key": "targets",
+                    "taskType": 52
+                  },
+                  {
+                    "startActive": 1,
+                    "triggers": {},
+                    "inputParameters": {
+                      "timer": "timer"
+                    },
+                    "showCompleted": 1,
+                    "key": "timer",
+                    "taskType": 30
+                  }
+                ],
+                "title": "UI/Objectives/Titles/DestroyTargets",
+                "tags": [],
+                "inputParameters": [
+                  {
+                    "parameterType": "stringListType",
+                    "isRequired": 0,
+                    "parameterKey": "objective_target_groups"
+                  },
+                  {
+                    "parameterType": "eveTypeListIdType",
+                    "isRequired": 0,
+                    "parameterKey": "type_list_id"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "type_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "group_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "item_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "dungeon_object_ids"
+                  },
+                  {
+                    "parameterType": "unionDictType",
+                    "isRequired": 1,
+                    "parameterKey": "timer"
+                  }
+                ]
+              },
+              "111": {
+                "tasks": [
+                  {
+                    "startActive": 1,
+                    "title": "UI/Objectives/Titles/currentWave",
+                    "taskType": 9,
+                    "showCompleted": 1,
+                    "key": "wave",
+                    "inputParameters": {
+                      "current_value": "wave_number",
+                      "display_percentage": "wave_display_percentage",
+                      "goal_value": "wave_number_max"
+                    },
+                    "triggers": {},
+                    "icon": "ratio"
+                  },
+                  {
+                    "startActive": 1,
+                    "triggers": {},
+                    "inputParameters": {
+                      "start_time": "duration_start_time",
+                      "stop_timer": "duration_stop_timer"
+                    },
+                    "showCompleted": 1,
+                    "key": "duration",
+                    "taskType": 69
+                  },
+                  {
+                    "startActive": 1,
+                    "title": "UI/Objectives/Titles/stability",
+                    "taskType": 9,
+                    "showCompleted": 0,
+                    "key": "stability",
+                    "inputParameters": {
+                      "current_value": "stability",
+                      "display_percentage": "stability_display_percentage",
+                      "goal_value": "stability_max"
+                    },
+                    "triggers": {},
+                    "icon": "link"
+                  }
+                ],
+                "title": "UI/Objectives/Titles/wavesSurvived",
+                "tags": [],
+                "inputParameters": [
+                  {
+                    "parameterType": "floatType",
+                    "isRequired": 1,
+                    "parameterKey": "wave_number"
+                  },
+                  {
+                    "parameterType": "floatType",
+                    "isRequired": 1,
+                    "parameterKey": "wave_number_max"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "wave_display_percentage"
+                  },
+                  {
+                    "parameterType": "floatType",
+                    "isRequired": 1,
+                    "parameterKey": "stability"
+                  },
+                  {
+                    "parameterType": "floatType",
+                    "isRequired": 1,
+                    "parameterKey": "stability_max"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "stability_display_percentage"
+                  },
+                  {
+                    "parameterType": "integerType",
+                    "isRequired": 1,
+                    "parameterKey": "duration_start_time"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "duration_stop_timer"
+                  }
+                ]
+              },
+              "116": {
+                "tasks": [
+                  {
+                    "startActive": 1,
+                    "title": "UI/Objectives/Titles/threatLevelMinimal",
+                    "taskType": 74,
+                    "showCompleted": 0,
+                    "key": "easy",
+                    "inputParameters": {
+                      "hide": "hide_easy"
+                    },
+                    "triggers": {},
+                    "icon": "difficulty"
+                  },
+                  {
+                    "startActive": 1,
+                    "title": "UI/Objectives/Titles/threatLevelModerate",
+                    "taskType": 74,
+                    "showCompleted": 0,
+                    "key": "medium",
+                    "inputParameters": {
+                      "hide": "hide_medium"
+                    },
+                    "triggers": {},
+                    "icon": "difficulty"
+                  },
+                  {
+                    "startActive": 1,
+                    "title": "UI/Objectives/Titles/threatLevelCritical",
+                    "taskType": 74,
+                    "showCompleted": 0,
+                    "key": "hard",
+                    "inputParameters": {
+                      "hide": "hide_hard"
+                    },
+                    "triggers": {},
+                    "icon": "difficulty"
+                  },
+                  {
+                    "startActive": 1,
+                    "triggers": {},
+                    "inputParameters": {
+                      "objective_target_groups": "objective_target_groups"
+                    },
+                    "showCompleted": 0,
+                    "key": "destroy_targets",
+                    "taskType": 45
+                  }
+                ],
+                "title": "UI/Objectives/Titles/destroyHostiles",
+                "tags": [],
+                "inputParameters": [
+                  {
+                    "parameterType": "stringListType",
+                    "isRequired": 0,
+                    "parameterKey": "objective_target_groups"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "hide_easy"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "hide_medium"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "hide_hard"
+                  }
+                ]
+              }
+            },
+            "objectiveTaskTypeIDs": [
+              9,
+              30,
+              45,
+              52,
+              69,
+              74
+            ],
+            "objectiveTaskTypesByID": {
+              "9": {
+                "inputParameters": [
+                  {
+                    "parameterType": "floatType",
+                    "isRequired": 1,
+                    "parameterKey": "current_value"
+                  },
+                  {
+                    "parameterType": "floatType",
+                    "isRequired": 1,
+                    "parameterKey": "goal_value"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "display_percentage"
+                  }
+                ],
+                "tags": [],
+                "icon": "more_horizontal"
+              },
+              "30": {
+                "title": "UI/Objectives/Titles/TimeRemaining",
+                "inputParameters": [
+                  {
+                    "parameterType": "unionDictType",
+                    "isRequired": 1,
+                    "parameterKey": "timer"
+                  }
+                ],
+                "tags": [],
+                "icon": "hourglass"
+              },
+              "45": {
+                "title": "UI/Objectives/Titles/targetsRemaining",
+                "inputParameters": [
+                  {
+                    "parameterType": "stringListType",
+                    "isRequired": 0,
+                    "parameterKey": "objective_target_groups"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "type_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "group_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "entity_group_ids"
+                  },
+                  {
+                    "parameterType": "eveTypeListIdType",
+                    "isRequired": 0,
+                    "parameterKey": "type_list_id"
+                  }
+                ],
+                "tags": [],
+                "icon": "target"
+              },
+              "52": {
+                "inputParameters": [
+                  {
+                    "parameterType": "stringListType",
+                    "isRequired": 0,
+                    "parameterKey": "objective_target_groups"
+                  },
+                  {
+                    "parameterType": "eveTypeListIdType",
+                    "isRequired": 0,
+                    "parameterKey": "type_list_id"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "type_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "group_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "item_ids"
+                  },
+                  {
+                    "parameterType": "integerListType",
+                    "isRequired": 0,
+                    "parameterKey": "dungeon_object_ids"
+                  }
+                ],
+                "tags": [],
+                "icon": "target"
+              },
+              "69": {
+                "title": "UI/Objectives/Titles/Duration",
+                "inputParameters": [
+                  {
+                    "parameterType": "integerType",
+                    "isRequired": 1,
+                    "parameterKey": "start_time"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "stop_timer"
+                  }
+                ],
+                "tags": [],
+                "icon": "hourglass"
+              },
+              "74": {
+                "tags": [],
+                "inputParameters": [
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "hide"
+                  },
+                  {
+                    "parameterType": "boolType",
+                    "isRequired": 0,
+                    "parameterKey": "complete"
+                  }
+                ]
+              }
+            },
+            "nodeGraphID": 1000,
+            "nodeGraph": {
+              "nodes": {
+                "32b36d48-9535-4fb0-a610-1c61f0aaa32d": {
+                  "connections": {
+                    "on_failure": [],
+                    "on_success": [
+                      "8d4291aa-be5f-4bf9-abc9-41521a2b08c6"
+                    ]
+                  },
+                  "position": [
+                    12,
+                    8
+                  ],
+                  "nodeType": 9,
+                  "nodeParameters": {
+                    "is_not": {
+                      "value": 1
+                    },
+                    "atom_id": {
+                      "value": 116
+                    }
+                  }
+                },
+                "6bcbb562-ed5b-4295-aaa8-a3877b3d1c3e": {
+                  "connections": {
+                    "on_failure": [
+                      "b4d225c7-47ea-4727-badc-b92dd4c36966"
+                    ],
+                    "on_success": [
+                      "ac42065d-ffa9-4466-90b2-11f838932ff6"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 22,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "Wave"
+                    },
+                    "blackboard_key": {
+                      "value": "dungeon_state"
+                    }
+                  },
+                  "position": [
+                    24,
+                    4
+                  ]
+                },
+                "ac42065d-ffa9-4466-90b2-11f838932ff6": {
+                  "connections": {
+                    "output": [
+                      "61d5e5e7-8811-42fe-8c33-81182a801241",
+                      "628cf1aa-ed17-4044-ac60-c30832ac4309"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "show_objective"
+                    },
+                    "message_value": {
+                      "value": "destroy_wave"
+                    }
+                  },
+                  "position": [
+                    28,
+                    4
+                  ]
+                },
+                "0ac12c64-3a4d-4c68-a73b-e62d1aea5bb2": {
+                  "connections": {
+                    "output": [
+                      "f89998d7-8087-489c-8108-2311c228d064"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "{\"WaveLimitReached\": 4083, \"FailureResigned\": 4082, \"FailureAbandoned\": 4084}"
+                    },
+                    "blackboard_key": {
+                      "value": "event_conversations"
+                    }
+                  },
+                  "position": [
+                    12,
+                    0
+                  ]
+                },
+                "41abcc0a-e6bf-46ab-b1a7-fe093601e03e": {
+                  "connections": {
+                    "output": [
+                      "8d4291aa-be5f-4bf9-abc9-41521a2b08c6"
+                    ],
+                    "validation": []
+                  },
+                  "atomParameters": {},
+                  "nodeType": 31,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "start_objectives"
+                    },
+                    "keep_listening": {
+                      "value": 1
+                    }
+                  },
+                  "position": [
+                    4,
+                    4
+                  ]
+                },
+                "59a4fd43-8f17-4534-bdf7-9e197ab60f2a": {
+                  "connections": {
+                    "output": [
+                      "3b76db62-e501-4170-92dd-0c7fc1186027",
+                      "41abcc0a-e6bf-46ab-b1a7-fe093601e03e",
+                      "26b4e366-6b35-4aba-9caa-c1e43085bfbb"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 1,
+                  "nodeParameters": {},
+                  "position": [
+                    0,
+                    4
+                  ]
+                },
+                "17114123-8104-4c13-ad42-93b39dcde2bf": {
+                  "connections": {
+                    "output": []
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "show_objective"
+                    },
+                    "message_value": {
+                      "value": "destroy_buff_structure"
+                    }
+                  },
+                  "position": [
+                    36,
+                    4
+                  ]
+                },
+                "ad74f86c-8d3c-4809-b3ee-d6cf56aa90bd": {
+                  "connections": {
+                    "output": []
+                  },
+                  "position": [
+                    44,
+                    16
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "False"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_hard"
+                    }
+                  }
+                },
+                "cbffa056-9a8d-4365-b772-713707d5ba79": {
+                  "connections": {
+                    "output": [
+                      "b3b8518c-1a97-4060-b94e-1c5a953cb3f0"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "[WaveLimitReached, FailureResigned]"
+                    },
+                    "blackboard_key": {
+                      "value": "persistent_dungeon_states"
+                    }
+                  },
+                  "position": [
+                    4,
+                    0
+                  ]
+                },
+                "2b603926-0ac7-4a87-9cef-76312547eb5c": {
+                  "connections": {
+                    "output": [
+                      "a91fbf9f-7b58-438b-b6a0-66d071bd6158"
+                    ]
+                  },
+                  "position": [
+                    40,
+                    12
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "False"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_medium"
+                    }
+                  }
+                },
+                "e0c44a1b-9c96-4c12-8fb8-1bffa1445d09": {
+                  "connections": {
+                    "output": [
+                      "cbffa056-9a8d-4365-b772-713707d5ba79"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 1,
+                  "nodeParameters": {},
+                  "position": [
+                    0,
+                    0
+                  ]
+                },
+                "61d5e5e7-8811-42fe-8c33-81182a801241": {
+                  "connections": {
+                    "on_failure": [
+                      "038f05e1-7e3e-48c4-963b-477529e12990"
+                    ],
+                    "on_success": [
+                      "2bf14ec4-1396-4492-8300-2fc3aff57ce8"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 22,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "Easy"
+                    },
+                    "blackboard_key": {
+                      "value": "difficulty_tier"
+                    }
+                  },
+                  "position": [
+                    32,
+                    8
+                  ]
+                },
+                "038f05e1-7e3e-48c4-963b-477529e12990": {
+                  "connections": {
+                    "on_failure": [
+                      "21cdab59-2367-44f8-9624-f0c265301ece"
+                    ],
+                    "on_success": [
+                      "3b87522d-cd74-497e-aed5-be5f856a735a"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 22,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "Medium"
+                    },
+                    "blackboard_key": {
+                      "value": "difficulty_tier"
+                    }
+                  },
+                  "position": [
+                    32,
+                    12
+                  ]
+                },
+                "baa5fdff-f032-4b7d-9db3-21f04dde3ea2": {
+                  "connections": {
+                    "output": [
+                      "32b36d48-9535-4fb0-a610-1c61f0aaa32d"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "stop_objective"
+                    },
+                    "message_value": {
+                      "value": "destroy_buff_structure"
+                    }
+                  },
+                  "position": [
+                    8,
+                    12
+                  ]
+                },
+                "2a518784-883d-44df-b77f-b6bd1428062f": {
+                  "connections": {
+                    "on_failure": [],
+                    "on_success": [
+                      "5e8b864e-8eaa-470a-924e-adff6ecf2b97"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 22,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "WaveLimitReached"
+                    },
+                    "blackboard_key": {
+                      "value": "dungeon_state"
+                    }
+                  },
+                  "position": [
+                    24,
+                    28
+                  ]
+                },
+                "b218b6f3-d085-4746-9e41-c33ecf721746": {
+                  "connections": {
+                    "output": [
+                      "9058b974-6c7c-4e41-800e-817a10574603"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "stop_objective"
+                    },
+                    "message_value": {
+                      "value": "destroy_wave"
+                    }
+                  },
+                  "position": [
+                    28,
+                    20
+                  ]
+                },
+                "26b4e366-6b35-4aba-9caa-c1e43085bfbb": {
+                  "connections": {
+                    "output": [
+                      "baa5fdff-f032-4b7d-9db3-21f04dde3ea2"
+                    ],
+                    "validation": []
+                  },
+                  "atomParameters": {},
+                  "nodeType": 21,
+                  "nodeParameters": {
+                    "blackboard_key": {
+                      "value": "buff_structure_active"
+                    },
+                    "keep_listening": {
+                      "value": 1
+                    }
+                  },
+                  "position": [
+                    4,
+                    12
+                  ]
+                },
+                "79503a01-3b51-4732-a3d4-2c357bbe82b9": {
+                  "connections": {
+                    "output": [
+                      "6bcbb562-ed5b-4295-aaa8-a3877b3d1c3e"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "hide_group"
+                    },
+                    "message_value": {
+                      "value": "situational"
+                    }
+                  },
+                  "position": [
+                    20,
+                    4
+                  ]
+                },
+                "270794f3-bb9a-438d-aa41-5a551593f229": {
+                  "connections": {
+                    "on_failure": [
+                      "2a518784-883d-44df-b77f-b6bd1428062f"
+                    ],
+                    "on_success": [
+                      "e7729bae-e7a1-471b-83ed-8f8cb88d4f1b"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 22,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "Initialising"
+                    },
+                    "blackboard_key": {
+                      "value": "dungeon_state"
+                    }
+                  },
+                  "position": [
+                    24,
+                    24
+                  ]
+                },
+                "9058b974-6c7c-4e41-800e-817a10574603": {
+                  "connections": {
+                    "output": []
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "show_objective"
+                    },
+                    "message_value": {
+                      "value": "cooldown"
+                    }
+                  },
+                  "position": [
+                    32,
+                    20
+                  ]
+                },
+                "3b76db62-e501-4170-92dd-0c7fc1186027": {
+                  "connections": {
+                    "output": [
+                      "32b36d48-9535-4fb0-a610-1c61f0aaa32d"
+                    ],
+                    "validation": []
+                  },
+                  "atomParameters": {},
+                  "nodeType": 21,
+                  "nodeParameters": {
+                    "blackboard_key": {
+                      "value": "dungeon_state"
+                    },
+                    "keep_listening": {
+                      "value": 1
+                    }
+                  },
+                  "position": [
+                    4,
+                    8
+                  ]
+                },
+                "628cf1aa-ed17-4044-ac60-c30832ac4309": {
+                  "connections": {
+                    "on_failure": [],
+                    "on_success": [
+                      "17114123-8104-4c13-ad42-93b39dcde2bf"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 22,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "1"
+                    },
+                    "blackboard_key": {
+                      "value": "buff_structure_active"
+                    }
+                  },
+                  "position": [
+                    32,
+                    4
+                  ]
+                },
+                "21cdab59-2367-44f8-9624-f0c265301ece": {
+                  "connections": {
+                    "on_failure": [],
+                    "on_success": [
+                      "04cfc35f-8dfe-4a4d-8421-b0808c5bd3dc"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 22,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "Hard"
+                    },
+                    "blackboard_key": {
+                      "value": "difficulty_tier"
+                    }
+                  },
+                  "position": [
+                    32,
+                    16
+                  ]
+                },
+                "252c9c21-91a5-439a-ba59-55338c75624c": {
+                  "connections": {
+                    "output": [
+                      "ad74f86c-8d3c-4809-b3ee-d6cf56aa90bd"
+                    ]
+                  },
+                  "position": [
+                    40,
+                    16
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "True"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_medium"
+                    }
+                  }
+                },
+                "e7729bae-e7a1-471b-83ed-8f8cb88d4f1b": {
+                  "connections": {
+                    "output": []
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "show_objective"
+                    },
+                    "message_value": {
+                      "value": "initialising"
+                    }
+                  },
+                  "position": [
+                    28,
+                    24
+                  ]
+                },
+                "b3b8518c-1a97-4060-b94e-1c5a953cb3f0": {
+                  "connections": {
+                    "output": [
+                      "0ac12c64-3a4d-4c68-a73b-e62d1aea5bb2"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "{\"Default\": 4080, \"Complete\": 4081}"
+                    },
+                    "blackboard_key": {
+                      "value": "enter_conversations"
+                    }
+                  },
+                  "position": [
+                    8,
+                    0
+                  ]
+                },
+                "5e8b864e-8eaa-470a-924e-adff6ecf2b97": {
+                  "connections": {
+                    "output": []
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "show_objective"
+                    },
+                    "message_value": {
+                      "value": "destroy_structure"
+                    }
+                  },
+                  "position": [
+                    28,
+                    28
+                  ]
+                },
+                "2bf14ec4-1396-4492-8300-2fc3aff57ce8": {
+                  "connections": {
+                    "output": [
+                      "96beaf66-8691-4943-b7e7-efef26e7991e"
+                    ]
+                  },
+                  "position": [
+                    36,
+                    8
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "False"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_easy"
+                    }
+                  }
+                },
+                "3b87522d-cd74-497e-aed5-be5f856a735a": {
+                  "connections": {
+                    "output": [
+                      "2b603926-0ac7-4a87-9cef-76312547eb5c"
+                    ]
+                  },
+                  "position": [
+                    36,
+                    12
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "True"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_easy"
+                    }
+                  }
+                },
+                "a91fbf9f-7b58-438b-b6a0-66d071bd6158": {
+                  "connections": {
+                    "output": []
+                  },
+                  "position": [
+                    44,
+                    12
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "True"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_hard"
+                    }
+                  }
+                },
+                "9418ac06-98f1-426d-98c7-6578d3f6bfff": {
+                  "connections": {
+                    "output": []
+                  },
+                  "position": [
+                    44,
+                    8
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "True"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_hard"
+                    }
+                  }
+                },
+                "b4d225c7-47ea-4727-badc-b92dd4c36966": {
+                  "connections": {
+                    "on_failure": [
+                      "270794f3-bb9a-438d-aa41-5a551593f229"
+                    ],
+                    "on_success": [
+                      "b218b6f3-d085-4746-9e41-c33ecf721746"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 22,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "Cooldown"
+                    },
+                    "blackboard_key": {
+                      "value": "dungeon_state"
+                    }
+                  },
+                  "position": [
+                    24,
+                    20
+                  ]
+                },
+                "f89998d7-8087-489c-8108-2311c228d064": {
+                  "connections": {},
+                  "atomParameters": {},
+                  "nodeType": 13,
+                  "nodeParameters": {
+                    "node_graph_id": {
+                      "value": 669
+                    }
+                  },
+                  "position": [
+                    16,
+                    0
+                  ]
+                },
+                "96beaf66-8691-4943-b7e7-efef26e7991e": {
+                  "connections": {
+                    "output": [
+                      "9418ac06-98f1-426d-98c7-6578d3f6bfff"
+                    ]
+                  },
+                  "position": [
+                    40,
+                    8
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "True"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_medium"
+                    }
+                  }
+                },
+                "8d4291aa-be5f-4bf9-abc9-41521a2b08c6": {
+                  "connections": {
+                    "output": [
+                      "79503a01-3b51-4732-a3d4-2c357bbe82b9"
+                    ]
+                  },
+                  "atomParameters": {},
+                  "nodeType": 42,
+                  "nodeParameters": {
+                    "message_key": {
+                      "value": "start_group"
+                    },
+                    "message_value": {
+                      "value": "in_dungeon"
+                    }
+                  },
+                  "position": [
+                    16,
+                    4
+                  ]
+                },
+                "04cfc35f-8dfe-4a4d-8421-b0808c5bd3dc": {
+                  "connections": {
+                    "output": [
+                      "252c9c21-91a5-439a-ba59-55338c75624c"
+                    ]
+                  },
+                  "position": [
+                    36,
+                    16
+                  ],
+                  "nodeType": 19,
+                  "nodeParameters": {
+                    "blackboard_value": {
+                      "value": "True"
+                    },
+                    "blackboard_key": {
+                      "value": "hide_easy"
+                    }
+                  }
+                }
+              },
+              "name": "Horde Mode",
+              "tags": [
+                "client",
+                "dungeon"
+              ]
+            },
+            "nodeTypeIDs": [
+              1,
+              9,
+              13,
+              19,
+              21,
+              22,
+              31,
+              42
+            ],
+            "nodeTypesByID": {
+              "1": {
+                "description": "Gets triggered when the node graph starts",
+                "parameters": {
+                  "inputs": [],
+                  "outputs": []
+                },
+                "tags": [
+                  "client",
+                  "server"
+                ],
+                "color": [
+                  1,
+                  0.31765,
+                  1,
+                  1
+                ],
+                "ports": {
+                  "outPorts": [
+                    "output"
+                  ],
+                  "inPorts": []
+                },
+                "name": "Root"
+              },
+              "9": {
+                "color": [
+                  1,
+                  0.64706,
+                  0.21176,
+                  1
+                ],
+                "tags": [
+                  "client",
+                  "server"
+                ],
+                "name": "ValidationNode",
+                "parameters": {
+                  "inputs": [
+                    {
+                      "parameterType": "atomIdType",
+                      "isRequired": 1,
+                      "description": "Condition atom id",
+                      "parameterKey": "atom_id"
+                    },
+                    {
+                      "parameterType": "boolType",
+                      "isRequired": 0,
+                      "defaultValue": 0,
+                      "parameterKey": "is_not"
+                    }
+                  ],
+                  "outputs": []
+                },
+                "ports": {
+                  "outPorts": [
+                    "on_success",
+                    "on_failure"
+                  ],
+                  "inPorts": [
+                    "input"
+                  ]
+                }
+              },
+              "13": {
+                "subtitle": {
+                  "text": "{node_graph:node_graph_id}"
+                },
+                "description": "Starts the specified Node Graph as a subgraph of the current Node Graph",
+                "parameters": {
+                  "inputs": [
+                    {
+                      "parameterType": "nodeGraphIdType",
+                      "isRequired": 1,
+                      "parameterKey": "node_graph_id"
+                    },
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 0,
+                      "description": "Exclusive key will make sure only one graph with the key will be running at a time within this graph.",
+                      "parameterKey": "exclusive_key"
+                    }
+                  ],
+                  "outputs": []
+                },
+                "tags": [
+                  "client",
+                  "server"
+                ],
+                "color": [
+                  1,
+                  0.31765,
+                  1,
+                  1
+                ],
+                "ports": {
+                  "outPorts": [
+                    "on_start",
+                    "on_stop"
+                  ],
+                  "inPorts": [
+                    "input"
+                  ]
+                },
+                "name": "Subgraph"
+              },
+              "19": {
+                "description": "Sets the value of the specified key from the blackboard",
+                "parameters": {
+                  "inputs": [
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 1,
+                      "parameterKey": "blackboard_key"
+                    },
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 0,
+                      "description": "Can be used to write a value into the blackboard value in the case that it's an object/dictionary/list",
+                      "parameterKey": "object_path"
+                    },
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 0,
+                      "parameterKey": "blackboard_value"
+                    },
+                    {
+                      "parameterType": "boolType",
+                      "isRequired": 0,
+                      "defaultValue": 0,
+                      "description": "Forces an event to be scatter even if the value is not changing",
+                      "parameterKey": "force_scatter"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "parameterType": "objectType",
+                      "parameterKey": "blackboard_value"
+                    }
+                  ]
+                },
+                "tags": [
+                  "client",
+                  "server"
+                ],
+                "color": [
+                  0.2,
+                  0.50588,
+                  1,
+                  1
+                ],
+                "ports": {
+                  "outPorts": [
+                    "output"
+                  ],
+                  "inPorts": [
+                    "input"
+                  ]
+                },
+                "name": "Blackboard Write"
+              },
+              "21": {
+                "description": "Triggered when a specific blackboard key changes value",
+                "parameters": {
+                  "inputs": [
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 1,
+                      "parameterKey": "blackboard_key"
+                    },
+                    {
+                      "parameterType": "boolType",
+                      "isRequired": 0,
+                      "defaultValue": 0,
+                      "description": "Runs through the validation nodes, and outputs if valid, as soon as the node activates.",
+                      "parameterKey": "validate_on_start"
+                    },
+                    {
+                      "parameterType": "boolType",
+                      "isRequired": 0,
+                      "defaultValue": 0,
+                      "description": "Keeps listening to events until the node is stopped. Otherwise the node will stop when first valid event gets through.",
+                      "parameterKey": "keep_listening"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "parameterType": "stringType",
+                      "parameterKey": "blackboard_value"
+                    }
+                  ]
+                },
+                "tags": [
+                  "client",
+                  "server"
+                ],
+                "color": [
+                  1,
+                  0.24314,
+                  0.24314,
+                  1
+                ],
+                "ports": {
+                  "outPorts": [
+                    "output",
+                    "validation"
+                  ],
+                  "inPorts": [
+                    "input"
+                  ]
+                },
+                "name": "Blackboard Changed"
+              },
+              "22": {
+                "description": "Checks if the value for the specified blackboard key matches the value provided",
+                "parameters": {
+                  "inputs": [
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 1,
+                      "parameterKey": "blackboard_key"
+                    },
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 0,
+                      "description": "The path of the property to get. The path is split by a dot.<br>Example: \"item.quantity\"",
+                      "parameterKey": "object_path"
+                    },
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 1,
+                      "parameterKey": "blackboard_value"
+                    },
+                    {
+                      "parameterType": "operatorType",
+                      "isRequired": 0,
+                      "defaultValue": "equalTo",
+                      "parameterKey": "operator"
+                    },
+                    {
+                      "parameterType": "boolType",
+                      "isRequired": 0,
+                      "defaultValue": 0,
+                      "description": "Flips the comparison values. 'a in b' -> 'b in a'",
+                      "parameterKey": "flipped"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "parameterType": "stringType",
+                      "parameterKey": "blackboard_value"
+                    }
+                  ]
+                },
+                "tags": [
+                  "client",
+                  "server"
+                ],
+                "color": [
+                  1,
+                  0.64706,
+                  0.21176,
+                  1
+                ],
+                "ports": {
+                  "outPorts": [
+                    "on_success",
+                    "on_failure"
+                  ],
+                  "inPorts": [
+                    "input"
+                  ]
+                },
+                "name": "Blackboard Value"
+              },
+              "31": {
+                "description": "Listens to messages sent to this node graph, e.g. remote messages.",
+                "parameters": {
+                  "inputs": [
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 1,
+                      "parameterKey": "message_key"
+                    },
+                    {
+                      "parameterType": "boolType",
+                      "isRequired": 0,
+                      "defaultValue": 0,
+                      "description": "Keeps listening to events until the node is stopped. Otherwise the node will stop when first valid event gets through.",
+                      "parameterKey": "keep_listening"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "parameterType": "stringType",
+                      "parameterKey": "key"
+                    },
+                    {
+                      "parameterType": "stringType",
+                      "parameterKey": "value"
+                    }
+                  ]
+                },
+                "tags": [
+                  "client",
+                  "server"
+                ],
+                "color": [
+                  1,
+                  0.31765,
+                  1,
+                  1
+                ],
+                "ports": {
+                  "outPorts": [
+                    "output",
+                    "validation"
+                  ],
+                  "inPorts": [
+                    "input"
+                  ]
+                },
+                "name": "Node Graph Message Listener"
+              },
+              "42": {
+                "subtitle": {
+                  "text": "{message_key}: {message_value}"
+                },
+                "description": "Sends a message to the current node graph",
+                "parameters": {
+                  "inputs": [
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 1,
+                      "description": "Message key that is sent to the current node graph.",
+                      "parameterKey": "message_key"
+                    },
+                    {
+                      "parameterType": "stringType",
+                      "isRequired": 0,
+                      "parameterKey": "message_value"
+                    }
+                  ],
+                  "outputs": []
+                },
+                "tags": [
+                  "client",
+                  "server"
+                ],
+                "color": [
+                  1,
+                  0.31765,
+                  1,
+                  1
+                ],
+                "ports": {
+                  "outPorts": [
+                    "output"
+                  ],
+                  "inPorts": [
+                    "input"
+                  ]
+                },
+                "name": "Send Message To Node Graph"
+              }
+            }
+          },
+          "dungeonNameID": 1034169,
+          "descriptionID": 1035902,
+          "archetypeID": 24,
+          "entryObjectTypeID": 19728,
+          "difficulty": 2,
+          "securityBands": [
+            "lowsec",
+            "nullsec",
+            "wormhole"
+          ],
+          "wormholeClasses": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "entryRoomKey": "room:entry",
+          "rooms": [
+            {
+              "roomKey": "room:entry",
+              "label": "Rampant Drone Fabricator",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "stage": "entry",
+              "initialState": "active"
+            }
+          ],
+          "connections": {},
+          "populationHints": {
+            "source": "authored_election_replay",
+            "siteFamily": "combat",
+            "siteKind": "signature",
+            "encounters": [],
+            "entityAnchors": [],
+            "hazards": [],
+            "environmentProps": [],
+            "containers": []
+          },
+          "provenance": {
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Rampant_Drone_Fabricator",
+              "https://www.eveonline.com/news/view/rampant-drone-fabricator-sites-are-back",
+              "https://wiki.eveuniversity.org/Gallente_Election_YC128#Rampant_Drone_Fabricator"
+            ],
+            "sourceDungeonID": 13890,
+            "clientPresentationSource": "tools/DatabaseCreator/staticTables/dungeonAuthority/data.json#client-dungeon:13890",
+            "assumptions": [
+              "April event mechanics, authored wave populations and local SDE NPC combat stats.",
+              "Native dungeon identity, objective chain 129 and nodegraph 1000 supply the client wave panel and portrait conversations.",
+              "Replay quantities and spawn frequency are authored; original probabilities unavailable.",
+              "Persistent wave/break/cash-out/stability engine; permanent C1-C6 wormhole availability with election-only lowsec and Pochven placements."
+            ]
+          }
+        }
+      },
+      "spawnProfilesByFamily": {
+        "gallente_fabricator": {
+          "version": 1,
+          "enabled": true,
+          "selectionAuthority": "content_pack_templates",
+          "templateIDs": [
+            "evejs-election:fabricator:replay"
+          ],
+          "bands": [
+            "lowsec",
+            "nullsec",
+            "wormhole"
+          ],
+          "siteLifetimeMinutes": 1440,
+          "siteOrigin": "universe_dungeon",
+          "systemSpawnChance": 0.15,
+          "bandTuning": {
+            "lowsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "nullsec": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            },
+            "wormhole": {
+              "difficultyRange": [
+                1,
+                5
+              ]
+            }
+          },
+          "templateFilters": {
+            "siteFamilies": [
+              "combat"
+            ],
+            "siteKinds": [
+              "signature"
+            ],
+            "nameIncludesAny": [],
+            "nameExcludesAny": []
+          },
+          "provenance": {
+            "kind": "authored",
+            "sourceRefs": [
+              "https://wiki.eveuniversity.org/Rampant_Drone_Fabricator",
+              "https://www.eveonline.com/news/view/rampant-drone-fabricator-sites-are-back",
+              "https://wiki.eveuniversity.org/Gallente_Election_YC128#Rampant_Drone_Fabricator"
+            ],
+            "assumptions": [
+              "One slot in a deterministic 15% of eligible systems; 24-hour lifetime and engine clear/rotation lifecycle are replay choices.",
+              "C1-C6 wormhole placements are permanently enabled independently of campaignTrailEnabled and election schedules.",
+              "Lowsec and Pochven placements require the active Gallente election event; other systems remain ineligible."
+            ]
+          }
+        }
+      }
+    }
+  }
+}

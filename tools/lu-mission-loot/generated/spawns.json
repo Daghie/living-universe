@@ -1,0 +1,468 @@
+{
+  "schema": "lu-mission-loot-spawns/1",
+  "generatedBy": "tools/lu-mission-loot/buildSpawns.js; do not edit by hand",
+  "templatesScanned": 975,
+  "templates": [
+    {
+      "templateID": "security-mission:899",
+      "level": 4,
+      "rats": {
+        "loot_belt_normal_large": 2,
+        "loot_belt_normal_medium": 6,
+        "loot_belt_normal_small": 12,
+        "loot_lu_mission_mordu_medium": 10,
+        "loot_lu_mission_mordu_small": 8
+      }
+    },
+    {
+      "templateID": "security-mission:1176",
+      "level": 1,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 2
+      }
+    },
+    {
+      "templateID": "security-mission:1200",
+      "level": 1,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 12
+      }
+    },
+    {
+      "templateID": "security-mission:1201",
+      "level": 2,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 32
+      }
+    },
+    {
+      "templateID": "security-mission:1565",
+      "level": 1,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 12
+      }
+    },
+    {
+      "templateID": "security-mission:1566",
+      "level": 2,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 32
+      }
+    },
+    {
+      "templateID": "security-mission:1567",
+      "level": 1,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 2
+      }
+    },
+    {
+      "templateID": "security-mission:2090",
+      "level": 2,
+      "rats": {
+        "loot_belt_normal_small": 1,
+        "loot_lu_mission_thukker_medium": 1,
+        "loot_lu_mission_thukker_small": 32
+      }
+    },
+    {
+      "templateID": "security-mission:2110",
+      "level": 3,
+      "rats": {
+        "loot_belt_normal_small": 1.5,
+        "loot_lu_mission_thukker_medium": 12.5,
+        "loot_lu_mission_thukker_small": 11
+      }
+    },
+    {
+      "templateID": "security-mission:2191",
+      "level": 4,
+      "rats": {
+        "loot_belt_normal_large": 6,
+        "loot_belt_normal_medium": 12,
+        "loot_belt_normal_small": 6,
+        "loot_lu_mission_khanid_large": 2
+      }
+    },
+    {
+      "templateID": "security-mission:2201",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 2,
+        "loot_lu_mission_mordu_small": 24
+      }
+    },
+    {
+      "templateID": "security-mission:2202",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 4,
+        "loot_lu_mission_mordu_small": 26
+      }
+    },
+    {
+      "templateID": "security-mission:2203",
+      "level": 2,
+      "rats": {
+        "loot_belt_normal_medium": 15,
+        "loot_lu_mission_mordu_medium": 6,
+        "loot_lu_mission_mordu_small": 75
+      }
+    },
+    {
+      "templateID": "security-mission:2204",
+      "level": 2,
+      "rats": {
+        "loot_belt_normal_medium": 14,
+        "loot_lu_mission_mordu_small": 6
+      }
+    },
+    {
+      "templateID": "security-mission:2205",
+      "level": 3,
+      "rats": {
+        "loot_belt_normal_medium": 26,
+        "loot_lu_mission_mordu_medium": 2,
+        "loot_lu_mission_mordu_small": 6
+      }
+    },
+    {
+      "templateID": "security-mission:2206",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 4,
+        "loot_lu_mission_mordu_small": 26
+      }
+    },
+    {
+      "templateID": "security-mission:2207",
+      "level": 3,
+      "rats": {
+        "loot_belt_normal_medium": 12,
+        "loot_belt_normal_small": 1,
+        "loot_lu_mission_mordu_medium": 17,
+        "loot_lu_mission_mordu_small": 13
+      }
+    },
+    {
+      "templateID": "security-mission:2208",
+      "level": 3,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 5,
+        "loot_lu_mission_mordu_small": 21
+      }
+    },
+    {
+      "templateID": "security-mission:2209",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 2,
+        "loot_lu_mission_mordu_small": 24
+      }
+    },
+    {
+      "templateID": "security-mission:2210",
+      "level": 3,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 5,
+        "loot_lu_mission_mordu_small": 21
+      }
+    },
+    {
+      "templateID": "security-mission:2250",
+      "level": 3,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 16
+      }
+    },
+    {
+      "templateID": "security-mission:2251",
+      "level": 3,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 16
+      }
+    },
+    {
+      "templateID": "security-mission:2254",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_thukker_small": 14
+      }
+    },
+    {
+      "templateID": "security-mission:2256",
+      "level": 2,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 14
+      }
+    },
+    {
+      "templateID": "security-mission:2257",
+      "level": 2,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 14
+      }
+    },
+    {
+      "templateID": "security-mission:2259",
+      "level": 4,
+      "rats": {
+        "loot_belt_normal_large": 4,
+        "loot_belt_normal_medium": 3,
+        "loot_belt_normal_small": 7,
+        "loot_lu_mission_hauler_cargo": 4
+      }
+    },
+    {
+      "templateID": "security-mission:2260",
+      "level": 4,
+      "rats": {
+        "loot_belt_normal_large": 4,
+        "loot_belt_normal_medium": 3,
+        "loot_belt_normal_small": 7,
+        "loot_lu_mission_hauler_cargo": 4
+      }
+    },
+    {
+      "templateID": "security-mission:2261",
+      "level": 4,
+      "rats": {
+        "loot_belt_normal_large": 4,
+        "loot_belt_normal_medium": 3,
+        "loot_belt_normal_small": 7,
+        "loot_lu_mission_hauler_cargo": 4
+      }
+    },
+    {
+      "templateID": "security-mission:2354",
+      "level": 3,
+      "rats": {
+        "loot_belt_normal_medium": 6,
+        "loot_belt_normal_small": 6,
+        "loot_lu_mission_khanid_large": 6
+      }
+    },
+    {
+      "templateID": "security-mission:2453",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_khanid_medium": 2,
+        "loot_lu_mission_khanid_small": 34
+      }
+    },
+    {
+      "templateID": "security-mission:2550",
+      "level": 1,
+      "rats": {
+        "loot_lu_mission_mordu_small": 12
+      }
+    },
+    {
+      "templateID": "security-mission:2551",
+      "level": 1,
+      "rats": {
+        "loot_lu_mission_mordu_small": 12
+      }
+    },
+    {
+      "templateID": "security-mission:2552",
+      "level": 1,
+      "rats": {
+        "loot_lu_mission_mordu_small": 12
+      }
+    },
+    {
+      "templateID": "security-mission:2553",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 1,
+        "loot_lu_mission_mordu_small": 28
+      }
+    },
+    {
+      "templateID": "security-mission:2554",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 1,
+        "loot_lu_mission_mordu_small": 28
+      }
+    },
+    {
+      "templateID": "security-mission:2555",
+      "level": 2,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 1,
+        "loot_lu_mission_mordu_small": 28
+      }
+    },
+    {
+      "templateID": "security-mission:2557",
+      "level": 3,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 17,
+        "loot_lu_mission_mordu_small": 32
+      }
+    },
+    {
+      "templateID": "security-mission:2558",
+      "level": 3,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 17,
+        "loot_lu_mission_mordu_small": 32
+      }
+    },
+    {
+      "templateID": "security-mission:2560",
+      "level": 3,
+      "rats": {
+        "loot_lu_mission_mordu_medium": 17,
+        "loot_lu_mission_mordu_small": 32
+      }
+    },
+    {
+      "templateID": "security-mission:2561",
+      "level": 4,
+      "rats": {
+        "loot_lu_mission_mordu_large": 18,
+        "loot_lu_mission_mordu_medium": 53,
+        "loot_lu_mission_mordu_small": 50
+      }
+    },
+    {
+      "templateID": "security-mission:2562",
+      "level": 4,
+      "rats": {
+        "loot_lu_mission_mordu_large": 18,
+        "loot_lu_mission_mordu_medium": 53,
+        "loot_lu_mission_mordu_small": 50
+      }
+    },
+    {
+      "templateID": "security-mission:2564",
+      "level": 4,
+      "rats": {
+        "loot_lu_mission_mordu_large": 18,
+        "loot_lu_mission_mordu_medium": 53,
+        "loot_lu_mission_mordu_small": 50
+      }
+    },
+    {
+      "templateID": "security-mission:2929",
+      "level": 1,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 56
+      }
+    },
+    {
+      "templateID": "security-mission:2930",
+      "level": 1,
+      "rats": {
+        "parity_mission_special_entities_pending_loot": 56
+      }
+    },
+    {
+      "templateID": "security-mission:2949",
+      "level": 4,
+      "rats": {
+        "parity_ambient_pve_entities_pending_loot": 4,
+        "parity_mission_special_entities_pending_loot": 51
+      }
+    },
+    {
+      "templateID": "security-mission:2950",
+      "level": 4,
+      "rats": {
+        "parity_ambient_pve_entities_pending_loot": 4,
+        "parity_mission_special_entities_pending_loot": 51
+      }
+    },
+    {
+      "templateID": "security-mission:3399",
+      "level": 5,
+      "rats": {
+        "loot_lu_mission_mordu_large": 49,
+        "loot_lu_mission_mordu_medium": 18,
+        "loot_lu_mission_mordu_small": 39
+      }
+    },
+    {
+      "templateID": "security-mission:3400",
+      "level": 5,
+      "rats": {
+        "loot_lu_mission_mordu_large": 49,
+        "loot_lu_mission_mordu_medium": 18,
+        "loot_lu_mission_mordu_small": 39
+      }
+    },
+    {
+      "templateID": "security-mission:4748",
+      "level": 1,
+      "rats": {
+        "loot_lu_mission_thukker_small": 15
+      }
+    },
+    {
+      "templateID": "security-mission:13449",
+      "level": 4,
+      "rats": {
+        "loot_lu_mission_mordu_large": 23,
+        "loot_lu_mission_mordu_medium": 20,
+        "loot_lu_mission_mordu_small": 6
+      }
+    },
+    {
+      "templateID": "security-mission:13464",
+      "level": 1,
+      "rats": {
+        "loot_lu_mission_khanid_small": 4
+      }
+    },
+    {
+      "templateID": "security-mission:13465",
+      "level": 1,
+      "rats": {
+        "loot_lu_mission_khanid_small": 19
+      }
+    },
+    {
+      "templateID": "security-mission:13466",
+      "level": 1,
+      "rats": {
+        "loot_lu_mission_khanid_small": 20
+      }
+    },
+    {
+      "templateID": "security-mission:13471",
+      "level": 1,
+      "rats": {
+        "loot_belt_normal_small": 2,
+        "loot_lu_mission_khanid_small": 16
+      }
+    },
+    {
+      "templateID": "security-mission:13497",
+      "level": 1,
+      "rats": {
+        "loot_belt_normal_small": 16,
+        "parity_mission_special_entities_pending_loot": 26
+      }
+    },
+    {
+      "templateID": "security-mission:13754",
+      "level": 3,
+      "rats": {
+        "loot_lu_mission_mordu_large": 1,
+        "loot_lu_mission_mordu_medium": 12,
+        "loot_lu_mission_mordu_small": 11.5
+      }
+    },
+    {
+      "templateID": "security-mission:15195",
+      "level": 3,
+      "rats": {
+        "loot_belt_normal_medium": 27,
+        "parity_mission_special_entities_pending_loot": 8
+      }
+    }
+  ]
+}

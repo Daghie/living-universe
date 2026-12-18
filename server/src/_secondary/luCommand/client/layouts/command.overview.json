@@ -1,0 +1,12 @@
+{
+  "page": "command",
+  "tab": "overview",
+  "version": 1,
+  "blocks": [
+    {"type": "overview_head"},
+    {"type": "overview_others"},
+    {"type": "overview_rocks"},
+    {"type": "overview_ships"},
+    {"type": "overview_note"}
+  ]
+}

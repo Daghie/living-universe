@@ -1,0 +1,265 @@
+{
+  "version": "v2",
+  "reason": "LU Standard Market v2: Upwell Quantum Cores (owner decisions 17 Nov 2026 10:41  via MA)",
+  "status": "OWNER-APPROVED 17 Nov 2026: all regional hubs, 10 medium / 3 large / 1 XL per hub, SDE base price x 1.25, 48 h NPC restock refills them, also added to the owner's current world at the next install (server stopped, backup first). The station list is generated: node tools/standard-market/list-regional-hubs.js tools/standard-market/v2-citadel-cores.json --write",
+  "priceFactor": 1.25,
+  "stations": [
+    {
+      "stationID": 60006484,
+      "name": "Hasateem V - Moon 11 - Imperial Armaments Factory",
+      "regionID": 10000001,
+      "regionName": "Derelik"
+    },
+    {
+      "stationID": 60003760,
+      "name": "Jita IV-4 Caldari Navy Assembly Plant",
+      "regionID": 10000002,
+      "regionName": "The Forge"
+    },
+    {
+      "stationID": 60014059,
+      "name": "M-MD3B X - Moon 3 - Thukker Mix Factory",
+      "regionID": 10000011,
+      "regionName": "Great Wildlands"
+    },
+    {
+      "stationID": 60012202,
+      "name": "HLW-HP VI - Moon 1 - Archangels Assembly Plant",
+      "regionID": 10000012,
+      "regionName": "Curse"
+    },
+    {
+      "stationID": 60012568,
+      "name": "H-PA29 V - Moon 1 - Guristas Assembly Plant",
+      "regionID": 10000015,
+      "regionName": "Venal"
+    },
+    {
+      "stationID": 60003862,
+      "name": "Nonni I - Caldari Navy Assembly Plant",
+      "regionID": 10000016,
+      "regionName": "Lonetrek"
+    },
+    {
+      "stationID": 60001093,
+      "name": "Hilaban III - Moon 3 - Kaalakiota Corporation Factory",
+      "regionID": 10000020,
+      "regionName": "Tash-Murkon"
+    },
+    {
+      "stationID": 60014155,
+      "name": "37S-KO VI - Moon 14 - True Creations Assembly Plant",
+      "regionID": 10000022,
+      "regionName": "Stain"
+    },
+    {
+      "stationID": 60012595,
+      "name": "X-7OMU IV - Moon 3 - Sisters of EVE Academy",
+      "regionID": 10000023,
+      "regionName": "Pure Blind"
+    },
+    {
+      "stationID": 60005344,
+      "name": "Gulfonodi VIII - Moon 15 - Minmatar Mining Corporation Mineral Reserve",
+      "regionID": 10000028,
+      "regionName": "Molden Heath"
+    },
+    {
+      "stationID": 60012730,
+      "name": "FDZ4-A VIII - Moon 3 - Society of Conscious Thought School",
+      "regionID": 10000029,
+      "regionName": "Geminate"
+    },
+    {
+      "stationID": 60004588,
+      "name": "Rens VI - Moon 8 - Brutor Tribe Treasury",
+      "regionID": 10000030,
+      "regionName": "Heimatar"
+    },
+    {
+      "stationID": 60011866,
+      "name": "Dodixie IX - Moon 20 - Federation Navy Assembly Plant",
+      "regionID": 10000032,
+      "regionName": "Sinq Laison"
+    },
+    {
+      "stationID": 60002833,
+      "name": "Kusomonmon II - Moon 12 - Sukuuvestaa Corporation Production Plant",
+      "regionID": 10000033,
+      "regionName": "The Citadel"
+    },
+    {
+      "stationID": 60001174,
+      "name": "Lisudeh VI - Moon 2 - Kaalakiota Corporation Factory",
+      "regionID": 10000036,
+      "regionName": "Devoid"
+    },
+    {
+      "stationID": 60001369,
+      "name": "Olide V - Moon 10 - Wiyrkomi Corporation Factory",
+      "regionID": 10000037,
+      "regionName": "Everyshore"
+    },
+    {
+      "stationID": 60001282,
+      "name": "Komaa VII - Moon 1 - Wiyrkomi Corporation Factory",
+      "regionID": 10000038,
+      "regionName": "The Bleak Lands"
+    },
+    {
+      "stationID": 60014446,
+      "name": "T22-QI IV - Moon 8 - Trust Partners Warehouse",
+      "regionID": 10000041,
+      "regionName": "Syndicate"
+    },
+    {
+      "stationID": 60005686,
+      "name": "Hek VIII - Moon 12 - Boundless Creation Factory",
+      "regionID": 10000042,
+      "regionName": "Metropolis"
+    },
+    {
+      "stationID": 60008494,
+      "name": "Amarr VIII - Emperor Family Academy",
+      "regionID": 10000043,
+      "regionName": "Domain"
+    },
+    {
+      "stationID": 60009499,
+      "name": "Octanneve V - Material Acquisition Mineral Reserve",
+      "regionID": 10000044,
+      "regionName": "Solitude"
+    },
+    {
+      "stationID": 60005134,
+      "name": "Vivanier VII - Moon 12 - Republic Security Services Assembly Plant",
+      "regionID": 10000048,
+      "regionName": "Placid"
+    },
+    {
+      "stationID": 60013933,
+      "name": "Kihtaled VIII - Moon 7 - Royal Khanid Navy Assembly Plant",
+      "regionID": 10000049,
+      "regionName": "Khanid"
+    },
+    {
+      "stationID": 60006979,
+      "name": "Ghesis II - Inherent Implants Biotech Production",
+      "regionID": 10000052,
+      "regionName": "Kador"
+    },
+    {
+      "stationID": 60001294,
+      "name": "Fihrneh VI - Moon 8 - Wiyrkomi Corporation Factory",
+      "regionID": 10000054,
+      "regionName": "Aridia"
+    },
+    {
+      "stationID": 60010825,
+      "name": "4C-B7X V - Moon 7 - Chemal Tech Factory",
+      "regionID": 10000057,
+      "regionName": "Outer Ring"
+    },
+    {
+      "stationID": 60012247,
+      "name": "Serpentis Prime II - Archangels Testing Facilities",
+      "regionID": 10000058,
+      "regionName": "Fountain"
+    },
+    {
+      "stationID": 60014942,
+      "name": "KFIE-Z III - Moon 7 - Blood Raiders Assembly Plant",
+      "regionID": 10000060,
+      "regionName": "Delve"
+    },
+    {
+      "stationID": 60011737,
+      "name": "Oursulaert VII - Moon 1 - Federation Navy Testing Facilities",
+      "regionID": 10000064,
+      "regionName": "Essence"
+    },
+    {
+      "stationID": 60006643,
+      "name": "Nahyeen VII - Zoar and Sons Factory",
+      "regionID": 10000065,
+      "regionName": "Kor-Azor"
+    },
+    {
+      "stationID": 60008401,
+      "name": "Pashanai III - Moon 2 - Amarr Navy Assembly Plant",
+      "regionID": 10000067,
+      "regionName": "Genesis"
+    },
+    {
+      "stationID": 60005212,
+      "name": "Alenia V - Moon 5 - Republic Security Services Assembly Plant",
+      "regionID": 10000068,
+      "regionName": "Verge Vendor"
+    },
+    {
+      "stationID": 60015115,
+      "name": "Samanuni III - Wiyrkomi Corporation Factory",
+      "regionID": 10000069,
+      "regionName": "Black Rise"
+    },
+    {
+      "stationID": 60000556,
+      "name": "Kaunokka IV - Veles Clade Semiosis Theater",
+      "regionID": 10000070,
+      "regionName": "Pochven"
+    },
+    {
+      "stationID": 60015187,
+      "name": "Zarzakh - Star - Deathless Custodians - The Fulcrum",
+      "regionID": 10001000,
+      "regionName": "Yasna Zakh"
+    },
+    {
+      "stationID": 60015249,
+      "name": "Manifest V - AIR Laboratories Trade Center",
+      "regionID": 10001004,
+      "regionName": "Exordium"
+    },
+    {
+      "stationID": 60015148,
+      "name": "Thera XII - The Sanctuary Institute of Paleocybernetics",
+      "regionID": 11000031,
+      "regionName": "G-R00031"
+    }
+  ],
+  "items": [
+    {
+      "name": "Astrahus Upwell Quantum Core",
+      "quantity": 10
+    },
+    {
+      "name": "Athanor Upwell Quantum Core",
+      "quantity": 10
+    },
+    {
+      "name": "Raitaru Upwell Quantum Core",
+      "quantity": 10
+    },
+    {
+      "name": "Azbel Upwell Quantum Core",
+      "quantity": 3
+    },
+    {
+      "name": "Tatara Upwell Quantum Core",
+      "quantity": 3
+    },
+    {
+      "name": "Fortizar Upwell Quantum Core",
+      "quantity": 3
+    },
+    {
+      "name": "Sotiyo Upwell Quantum Core",
+      "quantity": 1
+    },
+    {
+      "name": "Keepstar Upwell Quantum Core",
+      "quantity": 1
+    }
+  ],
+  "stationsSource": "catalog regional hubs (livingEconomyCatalog REGIONAL_HUBS), generated by list-regional-hubs.js"
+}

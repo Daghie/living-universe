@@ -1,0 +1,17 @@
+# Search scope inside the worktree. Read by ripgrep (and the agent tools built on it); NOT a
+# .gitignore -- both paths below are tracked, and this changes nothing about that.
+#
+# ripgrep stops looking for ignore files at the repository root, so the workspace-level
+# C:\LU\.ignore does not apply to a search scoped to dev/. These two are the mirrors that
+# live inside the repository, and they are the ones that mislead rather than merely duplicate.
+#
+# To search them on purpose, pass --no-ignore (rg -u) or name the path directly.
+
+# The generated install overlay: built from this tree by tools/overlay/build-overlay.js. Every
+# hit is a line you also just found in the real file, one build behind. Never edit here.
+packaging/patches/files/
+
+# Frozen pre-port artifact: the source as it stood before the 0.12.6 port, carried as an
+# 80k-line diff. Its `+` lines are live symbol names and read exactly like real callers, so a
+# "still referenced, don't remove" conclusion drawn from this file is wrong and looks right.
+packaging/legacy/patches/

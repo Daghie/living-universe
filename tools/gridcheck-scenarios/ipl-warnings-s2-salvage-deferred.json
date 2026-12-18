@@ -1,0 +1,85 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "S2 (owner Idea 11): kill an LU ship in LOW sec and STAY on its wreck grid: the salvage fleet does not claim the site while a hostile is on the grid (LOG reason=salvageDeferred). Then warp to a planet: the salvager is allowed and arrives. Slow: the salvage economy pass must run (minutes). INSTALLER PRE-STEP: bridge GET /fleets?all=1 -> pick a flight in the state below (record /fleet?id=<flightID>), copy this file and replace living_flight_REPLACE with its flightID in the `trigger materialize` step (no trigger fleet: a claimed flight flies at normal pace and never arrives). Precondition rows that never match = INVALID (not a code fail). RED-FIRST on b13a22a2 (no warnings): the same setup must show NO WARP/LEAVE; green on the final ipl-warnings head (local/ipl-warnings-20261029 @ 93c1e6be). Reason names are final: lock|landing|local (state ->alerted), orcaLeaveCall, salvageDeferred, salvageAbort, ladder reason=warp. PICK: a HAULER in station dwell in a low-sec system (the victim), bound as $flt.",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: living_flight_REPLACE = the flight picked by the pre-step"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 10000,
+      "try": true,
+      "note": "closes to the flight if it is on another grid"
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt station.distanceMeters<=10000",
+      "timeout": 60,
+      "note": "precondition: at/near its station (it would stay there), else INVALID"
+    },
+    {
+      "lock": "flight=$flt",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      },
+      "note": "the BOUND flight, not 'nearest npc'. kill it"
+    },
+    {
+      "activate": "weapons",
+      "target": "$prey",
+      "note": "kill it (repeat volleys until DESTROYED)"
+    },
+    {
+      "waitFor": "DESTROYED itemID=$prey",
+      "timeout": 180
+    },
+    {
+      "wait": 120,
+      "note": "stay on the wreck grid: salvageDeferred"
+    },
+    {
+      "warpTo": "kind=planet",
+      "range": 0,
+      "note": "leave the grid"
+    }
+  ],
+  "until": {
+    "any": [
+      "ARRIVE family=salvage"
+    ],
+    "timeout": 900,
+    "grace": 15
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=salvageDeferred",
+      "count": ">=1",
+      "after": "DESTROYED itemID=$prey",
+      "note": "deferred while we are on the grid (carries flight= of the salvager)"
+    },
+    {
+      "match": "ARRIVE family=salvage",
+      "after": "LOG text~reason=salvageDeferred",
+      "note": "arrives after we left"
+    }
+  ]
+}

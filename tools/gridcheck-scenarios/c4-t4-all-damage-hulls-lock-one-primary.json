@@ -1,0 +1,99 @@
+{
+  "description": "C4 T4 (combat-w2): every ship of the wing locks the ONE primary (the pilot) and no damage reaches the pilot before the point is on. RED on d9675436: the 'no DAMAGE before the point' row (without W2 the damage ships fire as soon as they are in range). Checked with vendored Gridcheck e4a0278 (run --check). UNRUN: Test Orch 8e591a4a runs it (red on W1 FINAL d9675436, green x3 on the W2 FINAL head). Code lanes stand on 3cb4da0f. LOWSEC ANCHOR SETUP (internal-docs/reviewers/testing/tasks/SPEC-c4-c1-lowsec-anchor-setup-20261031.md; Yrmori is highsec, CONCORD kills the shooter): the installer fills {placeholders} from /fleets?all=1: {{POLICE_FLIGHT}} = a police/combat a flight HOLDING (not crossing) in a LOWSEC system (security < 0.45) with positionAnchor set, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize --go (moves the pilot to the system) -> warpTo the anchor 10 km -> ARRIVE (INVALID if it never comes). Expectations unchanged.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation",
+    "every": 0.5,
+    "ranges": true
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT}}",
+      "go": true,
+      "as": "police",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "warpTo": "{{ANCHOR_ITEMID}}",
+      "range": 10000
+    },
+    {
+      "waitFor": "ARRIVE flightID=$police",
+      "timeout": 60
+    }
+  ],
+  "during": [
+    {
+      "lock": "flight=$police",
+      "as": "mark",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark"
+    },
+    {
+      "orbit": "$mark",
+      "range": 2000
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5,
+      "note": "keep the ship alive through the fight"
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self",
+      "DESTROYED flightID=$police"
+    ],
+    "timeout": 420,
+    "grace": 45
+  },
+  "expect": [
+    {
+      "match": "TARGET self locked",
+      "after": "ARRIVE flightID=$police",
+      "per": "members.itemID=sourceID",
+      "note": "all members lock the pilot"
+    },
+    {
+      "match": "MODULE flightID=$police moduleType=point on",
+      "after": "ARRIVE flightID=$police",
+      "note": "the point"
+    },
+    {
+      "match": "DAMAGE self",
+      "before": "MODULE flightID=$police moduleType=point on",
+      "absent": true,
+      "note": "nothing hurts the pilot before the point"
+    },
+    {
+      "match": "DAMAGE self",
+      "after": "MODULE flightID=$police moduleType=point on",
+      "note": "and the damage ships open once it is on"
+    },
+    "no LOG text~escape_"
+  ],
+  "recipe": "starter"
+}

@@ -1,0 +1,19 @@
+{
+  "page": "recruitment",
+  "tab": "main",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "columns",
+      "share": 0.54,
+      "left": [
+        {"type": "recruit_applications"},
+        {"type": "recruit_bonus"}
+      ],
+      "right": [
+        {"type": "recruit_reputation"},
+        {"type": "recruit_campaigns"}
+      ]
+    }
+  ]
+}

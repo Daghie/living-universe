@@ -1,0 +1,9 @@
+# Files red on a v35 store at R6 01cd6bf9e (run tip1, 28 Nov). NOT in the pinned list; each reason is INFERRED unless stated.
+# Run them with INCLUDE_EXCLUDED=1 to re-check. Remove a row when its file is fixed to be v35-aware.
+corpGoalSaveAck.test.js	writes a minimal corporationGoals fixture row; typed store refuses it (log: Invalid corporation_goals field or shape) -> fixture shape, INFERRED
+playerCorpProjectNativeWorld.test.js	same refused corporationGoals goal row (project goal work stays PROJECT_GOAL_WORK_PENDING), INFERRED
+corpWalletReceiptTrimRuntimeStore.test.js	in-process keyed trim asserts legacy row write shape, INFERRED (not yet read)
+miningRowSplit.test.js	asserts the legacy mining rock row split (systems<id>entities<n> keys); rowSubsplit is OFF on typed tables by design (sqliteStore.js:1291)
+runtimeStoreSqlite.test.js	asserts partial-flush journal layout of legacy tables (industryJobs, structures, planetRuntimeState...); typed tables flush differently by design
+corpGoalSaveAck.test.js	red on R6 (LU workReceipts goal field not in typed schema); GREEN on R7-pre f8844cc6c (goal7 5/5, refused-check v3 CLEAN) -> pin when R7 is the base
+playerCorpProjectNativeWorld.test.js	same as corpGoalSaveAck (goal7 green on R7-pre) -> pin when R7 is the base

@@ -1,0 +1,341 @@
+{
+  "schema": "evejs.ore-unchanged-template-upgrade.v1",
+  "previous": {
+    "id": "evejs.ore-anomalies",
+    "version": "1.1.0",
+    "packSha256": "43bdf881ca141f166e2795b9aa45799d65c275376acb5030b1deb8cd41df324b",
+    "payloadSha256": "0f110a78980e47c629a9647a13ac4ec2ef5bac1c4cceaefae344f0140f955afc"
+  },
+  "next": {
+    "id": "evejs.ore-anomalies",
+    "version": "1.3.0",
+    "packSha256": "bdb9661c767b57bbebfc7002fe35a781aa443d3a679757768f90142e0ce20e6f",
+    "payloadSha256": "ecc07a199692d36be8b314588220d789f6b468a2df9a957e02054023d810306f"
+  },
+  "hashesByTemplateID": {
+    "client-dungeon:13341": [
+      74726693,
+      595096315
+    ],
+    "client-dungeon:13342": [
+      74726693,
+      595096315
+    ],
+    "client-dungeon:4088": [
+      21106324,
+      1457073065
+    ],
+    "client-dungeon:6366": [
+      2643268748,
+      601719432
+    ],
+    "eve-university:Average_Arkonor_and_Bistot_Deposit": [
+      927955976,
+      2785911555
+    ],
+    "eve-university:Average_Crokite_and_Dark_Ochre_Deposit": [
+      2671374623,
+      154682232
+    ],
+    "eve-university:Average_Dark_Ochre_and_Gneiss_Deposit": [
+      764342514,
+      102554707
+    ],
+    "eve-university:Average_Frontier_Deposit": [
+      3931153606,
+      473861136
+    ],
+    "eve-university:Average_Gneiss_Deposit": [
+      1323084854,
+      3697522124
+    ],
+    "eve-university:Average_Hedbergite_Hemorphite_and_Jaspet_Deposit": [
+      2573635535,
+      2935566249
+    ],
+    "eve-university:Average_Hemorphite_Jaspet_and_Kernite_Deposit": [
+      412036726,
+      1237612286
+    ],
+    "eve-university:Average_Jaspet_Deposit": [
+      2806637763,
+      1280360968
+    ],
+    "eve-university:Average_Jaspet_Kernite_and_Omber_Deposit": [
+      2040303572,
+      2060648942
+    ],
+    "eve-university:Average_Kernite_and_Omber_Deposit": [
+      4284905464,
+      1566449915
+    ],
+    "eve-university:Average_Mercoxit_Deposit": [
+      4121707357,
+      1931680019
+    ],
+    "eve-university:Average_Omber_Dark_Ochre_and_Gneiss_Deposit": [
+      4098045087,
+      770268810
+    ],
+    "eve-university:Average_Omber_Deposit": [
+      3066905206,
+      2617071906
+    ],
+    "eve-university:Average_Spodumain_Crokite_and_Dark_Ochre_Deposit": [
+      470723529,
+      699208888
+    ],
+    "eve-university:Colossal_Asteroid_Cluster": [
+      3270943731,
+      3032746099
+    ],
+    "eve-university:Common_Perimeter_Deposit": [
+      475999065,
+      3826200015
+    ],
+    "eve-university:Empire_Border_Rare_Asteroids": [
+      3817027370,
+      4079849900
+    ],
+    "eve-university:Enormous_Asteroid_Cluster": [
+      2692738606,
+      1107223770
+    ],
+    "eve-university:Enormous_Mercoxit_Deposit": [
+      2361729422,
+      1067648157
+    ],
+    "eve-university:Exceptional_Core_Deposit": [
+      1999795836,
+      3790981106
+    ],
+    "eve-university:Griemeer_Deposit": [
+      788237362,
+      583946219
+    ],
+    "eve-university:Hezorime_Deposit": [
+      1917825680,
+      1292056253
+    ],
+    "eve-university:Hidden_Gneiss_Deposit": [
+      1082601615,
+      4028388002
+    ],
+    "eve-university:Hidden_Omber_Deposit": [
+      135815448,
+      4206898837
+    ],
+    "eve-university:Infrequent_Core_Deposit": [
+      2242368852,
+      3226931883
+    ],
+    "eve-university:Interstitial_Ore_Deposit": [
+      3831452979,
+      2339304407
+    ],
+    "eve-university:Isolated_Core_Deposit": [
+      3597580849,
+      2568406716
+    ],
+    "eve-university:Kylixium_Deposit": [
+      1315653679,
+      3699282919
+    ],
+    "eve-university:Large_Arkonor_and_Bistot_Deposit": [
+      3982909620,
+      1960055865
+    ],
+    "eve-university:Large_Asteroid_Cluster": [
+      4148332447,
+      4015097326
+    ],
+    "eve-university:Large_Bistot_Deposit": [
+      1031624200,
+      628046561
+    ],
+    "eve-university:Large_Crokite_Dark_Ochre_and_Gneiss_Deposit": [
+      2323105384,
+      882404723
+    ],
+    "eve-university:Large_Dark_Ochre_and_Gneiss_Deposit": [
+      1309423399,
+      1546764265
+    ],
+    "eve-university:Large_Gneiss_Deposit": [
+      395127353,
+      1442318410
+    ],
+    "eve-university:Large_Griemeer_Deposit": [
+      3478832412,
+      3514504388
+    ],
+    "eve-university:Large_Hedbergite_Hemorphite_and_Jaspet_Deposit": [
+      2772691250,
+      2136203211
+    ],
+    "eve-university:Large_Hemorphite_Jaspet_and_Kernite_Deposit": [
+      655599818,
+      1903916320
+    ],
+    "eve-university:Large_Hezorime_Deposit": [
+      3272824117,
+      2355339588
+    ],
+    "eve-university:Large_Jaspet_Kernite_and_Omber_Deposit": [
+      1364451691,
+      4062315484
+    ],
+    "eve-university:Large_Kernite_and_Omber_Deposit": [
+      1329128863,
+      830651651
+    ],
+    "eve-university:Large_Kylixium_Deposit": [
+      1317508285,
+      1176097537
+    ],
+    "eve-university:Large_Mercoxit_Deposit": [
+      2178174520,
+      329945224
+    ],
+    "eve-university:Large_Mordunium_Deposit": [
+      2743744233,
+      160740274
+    ],
+    "eve-university:Large_Omber_Deposit": [
+      1498617301,
+      1160883089
+    ],
+    "eve-university:Large_Ueganite_Deposit": [
+      1946824003,
+      762918490
+    ],
+    "eve-university:Large_Veldspar_Deposit": [
+      3376318501,
+      563122068
+    ],
+    "eve-university:Medium_Arkonor_and_Bistot_Deposit": [
+      2320741307,
+      940115682
+    ],
+    "eve-university:Medium_Asteroid_Cluster": [
+      3042259904,
+      1576158200
+    ],
+    "eve-university:Mordunium_Deposit": [
+      628405153,
+      2463008560
+    ],
+    "eve-university:Nocxite_Deposit": [
+      2695498354,
+      2558510398
+    ],
+    "eve-university:Nullsec_Blue_A0_Rare_Asteroids": [
+      3425531074,
+      1396178792
+    ],
+    "eve-university:Nullsec_Border_Rare_Asteroids": [
+      1183737543,
+      335881063
+    ],
+    "eve-university:Ordinary_Perimeter_Deposit": [
+      2189441619,
+      3647366215
+    ],
+    "eve-university:Rarified_Core_Deposit": [
+      851246006,
+      2828207894
+    ],
+    "eve-university:Shattered_Debris_Field": [
+      229942808,
+      407510675
+    ],
+    "eve-university:Small_Arkonor_and_Bistot_Deposit": [
+      3178949925,
+      2579167470
+    ],
+    "eve-university:Small_Asteroid_Cluster": [
+      3522895517,
+      2569394920
+    ],
+    "eve-university:Small_Crokite_Dark_Ochre_and_Gneiss_Deposit": [
+      4268984841,
+      582345852
+    ],
+    "eve-university:Small_Crokite_and_Dark_Ochre_Deposit": [
+      822966419,
+      4231299099
+    ],
+    "eve-university:Small_Dark_Ochre_and_Gneiss_Deposit": [
+      699926795,
+      2683204495
+    ],
+    "eve-university:Small_Gneiss_Deposit": [
+      2152441864,
+      1980562943
+    ],
+    "eve-university:Small_Hedbergite_Hemorphite_and_Jaspet_Deposit": [
+      1445576150,
+      1502947503
+    ],
+    "eve-university:Small_Hemorphite_Jaspet_and_Kernite_Deposit": [
+      1897565504,
+      3107497588
+    ],
+    "eve-university:Small_Hezorime_Deposit": [
+      4101304407,
+      2654743758
+    ],
+    "eve-university:Small_Jaspet_Kernite_and_Omber_Deposit": [
+      2441748687,
+      1359329186
+    ],
+    "eve-university:Small_Kernite_and_Omber_Deposit": [
+      859933575,
+      129373210
+    ],
+    "eve-university:Small_Mercoxit_Deposit": [
+      1714396152,
+      604664560
+    ],
+    "eve-university:Small_Omber_Deposit": [
+      1447228144,
+      3022169672
+    ],
+    "eve-university:Small_Spodumain_Crokite_and_Dark_Ochre_Deposit": [
+      2761098767,
+      1626141603
+    ],
+    "eve-university:Small_Ueganite_Deposit": [
+      922471220,
+      3477708111
+    ],
+    "eve-university:Ueganite_Deposit": [
+      500110106,
+      67998069
+    ],
+    "eve-university:Uncommon_Core_Deposit": [
+      358185116,
+      359697673
+    ],
+    "eve-university:Unexceptional_Frontier_Deposit": [
+      2595197974,
+      986216338
+    ],
+    "eve-university:Unusual_Core_Deposit": [
+      2041674996,
+      203012741
+    ],
+    "eve-university:Veiled_Asteroid_Field": [
+      1465102157,
+      2200783850
+    ],
+    "eve-university:Veldspar_Deposit": [
+      3479628813,
+      235875661
+    ],
+    "eve-university:W-Space_Blue_A0_Rare_Asteroids": [
+      1041970462,
+      1503373654
+    ]
+  }
+}

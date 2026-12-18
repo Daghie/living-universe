@@ -1,0 +1,67 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "PlayerCorpFlights|PlayerCorpOps|combatMissions|LivingPilot",
+    "every": 0.5
+  },
+  "description": "C87 (item 87 lane C, design P2/P6): a corp combat pilot on a mission window flies the real corp flight to its agent's station, DOCKS to accept, UNDOCKS, runs at the unreachable point, returns, and DOCKS again to deliver. NOT a code row until the installer stages it: INSTALLER PRE-STEP (owner game-off window, GRIDCHECK-FULLPASS-PREP section E recipe): fresh gridcheck world with EVEJS_PLAYER_CORP_DEV_COMMANDS_ENABLED=true, playerCorpFlightsEnabled ON, playerCorpCombatMissions ON; /corpcreate at Jita IV-4 60003760; /corpmember add combat veteran hull <frigate>; /corpmember ladder seed; set the combat member's operation-center radius to 5 (SetCenter, 0-5) with an ordinary Security encounter agent inside 5 jumps of the member's base and a mission level the hull can fly. The member must be docked at its home station when the window opens. PRECONDITION rows that never match = INVALID (setup), not a code fail. RED-FIRST on c5c8a9344: there is no corp flight at all (no [PlayerCorpFlights] line, the member never leaves home), so the DOCK/UNDOCK expectations below never match. The station-guest calls (gateway /call station.GetGuests, TLS XMPP roster) are the go1q39 method; this file only pins the flight/Local observable lines the gridcheck dialect already has (ARRIVE/LEAVE/LOG); the installer adds the guest-list assertions from the Gridcheck repo, which is not vendored in this tree.",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/corpcreate",
+      "note": "INSTALLER: create the corporation at the current station (HQ Jita IV-4 60003760 in the proven recipe)"
+    },
+    {
+      "slash": "/corpmember add combat veteran hull <frigate>",
+      "note": "INSTALLER: replace <frigate> with a hull the seeded SP can fly (proven: a corvette needs none); one combat member"
+    },
+    {
+      "slash": "/corpmember ladder seed",
+      "note": "INSTALLER: saves the step-1 fits and plans (needs playerCorpDevCommandsEnabled)"
+    },
+    {
+      "slash": "/corpmember set <characterID> radius 5",
+      "note": "INSTALLER: the operation-center radius (SetCenter) that Q5 makes the agent range; exact SetCenter call from the installer"
+    },
+    {
+      "wait": 30,
+      "note": "the first idle window opens and the mission flight is assigned (window-start intent): home -> agent station"
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~PlayerCorpFlights text~mission",
+      "ARRIVE members.typeName~\"<mission hull>\""
+    ],
+    "timeout": 600,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "LOG text~combatMissions text~accepted",
+      "count": 1,
+      "note": "INSTALLER: the touchpoint line at the agent-station dock (accept); the flight is docked, Local shows docked_online at the agent station"
+    },
+    {
+      "match": "LEAVE members.typeName~\"<mission hull>\"",
+      "after": "LOG text~combatMissions text~accepted",
+      "within": "120s",
+      "note": "undock after the accept dwell: the member is in space in the agent's system (unreachable point run)"
+    },
+    {
+      "match": "LOG text~combatMissions text~delivered",
+      "after": "LEAVE members.typeName~\"<mission hull>\"",
+      "within": "600s",
+      "note": "the return dock at the agent station (deliver); station guest list shows the member again"
+    },
+    {
+      "match": "DESTROYED",
+      "absent": true,
+      "note": "the touchpoint never loses the hull (no site, no fight)"
+    }
+  ]
+}

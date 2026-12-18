@@ -1,0 +1,2541 @@
+{
+  "version": 1,
+  "spec": "internal-docs/reviewers/missions/SPEC-LU-missions-sample-20261109.md",
+  "station": {
+    "stationID": 60003925,
+    "stationTypeID": 1529,
+    "solarSystemID": 30001363,
+    "name": "Sobaseki X - Moon 1 - Caldari Navy Assembly Plant"
+  },
+  "agents": [
+    {
+      "agentID": 3990001,
+      "ownerTypeID": 1373,
+      "ownerName": "Haruki Kaalaki",
+      "gender": 1,
+      "agentTypeID": 2,
+      "divisionID": 24,
+      "level": 1,
+      "isLocator": false,
+      "corporationID": 1000035,
+      "factionID": 500001,
+      "stationID": 60003925,
+      "stationTypeID": 1529,
+      "solarSystemID": 30001363,
+      "isInSpace": false,
+      "raceID": 1,
+      "bloodlineID": 1,
+      "missionKind": "encounter",
+      "missionTypeLabel": "UI/Agents/MissionTypes/Encounter",
+      "missionPoolKey": "lu-mission-sample:3990001",
+      "missionTemplateIDs": [],
+      "importantMission": false,
+      "portraitSourceAgentID": 3012022,
+      "conversationMetadata": {
+        "placeholder": false,
+        "source": "luMissionSample"
+      }
+    },
+    {
+      "agentID": 3990002,
+      "ownerTypeID": 1373,
+      "ownerName": "Mai Otsada",
+      "gender": 0,
+      "agentTypeID": 2,
+      "divisionID": 23,
+      "level": 1,
+      "isLocator": false,
+      "corporationID": 1000035,
+      "factionID": 500001,
+      "stationID": 60003925,
+      "stationTypeID": 1529,
+      "solarSystemID": 30001363,
+      "isInSpace": false,
+      "raceID": 1,
+      "bloodlineID": 2,
+      "missionKind": "mining",
+      "missionTypeLabel": "UI/Agents/MissionTypes/Mining",
+      "missionPoolKey": "lu-mission-sample:3990002",
+      "missionTemplateIDs": [],
+      "importantMission": false,
+      "portraitSourceAgentID": 3012018,
+      "conversationMetadata": {
+        "placeholder": false,
+        "source": "luMissionSample"
+      }
+    },
+    {
+      "agentID": 3990003,
+      "ownerTypeID": 1373,
+      "ownerName": "Kenji Raata",
+      "gender": 1,
+      "agentTypeID": 2,
+      "divisionID": 22,
+      "level": 1,
+      "isLocator": false,
+      "corporationID": 1000035,
+      "factionID": 500001,
+      "stationID": 60003925,
+      "stationTypeID": 1529,
+      "solarSystemID": 30001363,
+      "isInSpace": false,
+      "raceID": 1,
+      "bloodlineID": 1,
+      "missionKind": "courier",
+      "missionTypeLabel": "UI/Agents/MissionTypes/Courier",
+      "missionPoolKey": "lu-mission-sample:3990003",
+      "missionTemplateIDs": [],
+      "importantMission": false,
+      "portraitSourceAgentID": 3012023,
+      "conversationMetadata": {
+        "placeholder": false,
+        "source": "luMissionSample"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "missionID": 910000001,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicKillMission",
+      "nameID": null,
+      "contentTags": [],
+      "messages": {},
+      "localizedName": {
+        "messageID": null,
+        "text": "LU - Guristas Listening Post",
+        "metadata": null,
+        "tokens": null
+      },
+      "localizedMessages": {
+        "messages.mission.offered.agentsays": {
+          "messageID": null,
+          "text": "Navy listening stations picked up Guristas chatter coming out of a deadspace pocket near here. They have set up a listening post to spy on our convoys out of Sobaseki.<br><br>Warp to the location I am sending you. Expect a picket of three frigates at the beacon. Clear it, then take the acceleration gate to the post itself, where two more frigates guard the Listening Post Commander. I need every one of them destroyed, the picket at the beacon too: if you gate past it, come back and finish it before you report in.<br><br>Be warned: Guristas pilots like to jam targeting systems. Bring a ship that can take a few hits while you wait for your locks.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.briefing": {
+          "messageID": null,
+          "text": "Navy listening stations picked up Guristas chatter coming out of a deadspace pocket near here. They have set up a listening post to spy on our convoys out of Sobaseki.<br><br>Warp to the location I am sending you. Expect a picket of three frigates at the beacon. Clear it, then take the acceleration gate to the post itself, where two more frigates guard the Listening Post Commander. I need every one of them destroyed, the picket at the beacon too: if you gate past it, come back and finish it before you report in.<br><br>Be warned: Guristas pilots like to jam targeting systems. Bring a ship that can take a few hits while you wait for your locks.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.accepted.agentsays": {
+          "messageID": null,
+          "text": "Good. The bookmark is in your Agent Missions folder. Clear the picket at the beacon and everything behind the gate.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.root.missioninprogress.agentsays": {
+          "messageID": null,
+          "text": "The listening post is still transmitting. Destroy every Guristas ship at the beacon and behind the gate, then come back.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.completed.agentsays": {
+          "messageID": null,
+          "text": "The post has gone quiet. Good work, capsuleer. The Navy will remember it.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.declined.agentsays": {
+          "messageID": null,
+          "text": "Very well. I will find another pilot.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.quitted.agentsays": {
+          "messageID": null,
+          "text": "Unfortunate. The Guristas will keep listening, then.",
+          "metadata": null,
+          "tokens": null
+        }
+      },
+      "hasStandingRewards": false,
+      "fixedLpRewardAlpha": 0,
+      "fixedLpRewardOmega": 0,
+      "expirationTime": 10080,
+      "agentTypeID": null,
+      "corporationID": null,
+      "factionID": 500001,
+      "initialAgentGiftTypeID": null,
+      "initialAgentGiftQuantity": null,
+      "nodeGraphID": null,
+      "missionTemplateID": "lu-missions:sample-combat-1",
+      "killMission": {
+        "dungeonID": 213,
+        "objectiveQuantity": 0
+      },
+      "courierMission": null,
+      "missionRewards": null,
+      "clientObjectives": null,
+      "extraStandings": null,
+      "remoteCompletable": null,
+      "missionKind": "encounter",
+      "missionFlavor": "basic",
+      "isEpicArc": false,
+      "isHeraldry": false,
+      "isResearch": false,
+      "isStoryline": false,
+      "isGenericStoryline": false,
+      "isAgentInteraction": false,
+      "isTalkToAgent": false
+    },
+    {
+      "missionID": 910000002,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicMiningMission",
+      "nameID": null,
+      "contentTags": [],
+      "messages": {},
+      "localizedName": {
+        "messageID": null,
+        "text": "LU - Navy Survey Claim",
+        "metadata": null,
+        "tokens": null
+      },
+      "localizedMessages": {
+        "messages.mission.offered.agentsays": {
+          "messageID": null,
+          "text": "The Navy needs a survey claim made on a Banidine deposit we charted in a quiet pocket nearby. Under State law a claim only holds once ore has actually been taken from it.<br><br>Warp to the bookmark and mine 5,000 units of Banidine (about 500 m3). Bring it back to me here in your ship's cargo hold, or drop it in your item hangar at this station. Ore left only in an ore hold will not be counted, so move it to the cargo hold before you hand it in.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.briefing": {
+          "messageID": null,
+          "text": "The Navy needs a survey claim made on a Banidine deposit we charted in a quiet pocket nearby. Under State law a claim only holds once ore has actually been taken from it.<br><br>Warp to the bookmark and mine 5,000 units of Banidine (about 500 m3). Bring it back to me here in your ship's cargo hold, or drop it in your item hangar at this station. Ore left only in an ore hold will not be counted, so move it to the cargo hold before you hand it in.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.accepted.agentsays": {
+          "messageID": null,
+          "text": "The claim site is in your Agent Missions folder. 5,000 units of Banidine, in your cargo hold or my station's hangar.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.root.missioninprogress.agentsays": {
+          "messageID": null,
+          "text": "I still need the 5,000 units of Banidine, in your cargo hold or in your item hangar here.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.completed.agentsays": {
+          "messageID": null,
+          "text": "The claim is registered. Thank you; the Navy pays its surveyors well.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.declined.agentsays": {
+          "messageID": null,
+          "text": "Another time, then.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.quitted.agentsays": {
+          "messageID": null,
+          "text": "Pity. Someone else will stake that claim.",
+          "metadata": null,
+          "tokens": null
+        }
+      },
+      "hasStandingRewards": false,
+      "fixedLpRewardAlpha": 0,
+      "fixedLpRewardOmega": 0,
+      "expirationTime": 10080,
+      "agentTypeID": null,
+      "corporationID": null,
+      "factionID": 500001,
+      "initialAgentGiftTypeID": null,
+      "initialAgentGiftQuantity": null,
+      "nodeGraphID": null,
+      "missionTemplateID": "lu-missions:sample-mining-1",
+      "killMission": {
+        "dungeonID": 2449,
+        "objectiveTypeID": 28617,
+        "objectiveQuantity": 5000
+      },
+      "courierMission": null,
+      "missionRewards": null,
+      "clientObjectives": null,
+      "extraStandings": null,
+      "remoteCompletable": null,
+      "missionKind": "mining",
+      "missionFlavor": "basic",
+      "isEpicArc": false,
+      "isHeraldry": false,
+      "isResearch": false,
+      "isStoryline": false,
+      "isGenericStoryline": false,
+      "isAgentInteraction": false,
+      "isTalkToAgent": false
+    },
+    {
+      "missionID": 910000003,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "nameID": null,
+      "contentTags": [],
+      "messages": {},
+      "localizedName": {
+        "messageID": null,
+        "text": "LU - Sealed Navy Dispatches",
+        "metadata": null,
+        "tokens": null
+      },
+      "localizedMessages": {
+        "messages.mission.offered.agentsays": {
+          "messageID": null,
+          "text": "I have five sealed dispatch cases that must reach another Navy office without passing through the public couriers. They are small, about half a cubic metre in all, so any ship will do.<br><br>The cases are waiting in your item hangar. Take them to the station named in this mission and report in, either there or back here with me. Do not open them.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.briefing": {
+          "messageID": null,
+          "text": "I have five sealed dispatch cases that must reach another Navy office without passing through the public couriers. They are small, about half a cubic metre in all, so any ship will do.<br><br>The cases are waiting in your item hangar. Take them to the station named in this mission and report in, either there or back here with me. Do not open them.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.accepted.agentsays": {
+          "messageID": null,
+          "text": "The dispatch cases are in your item hangar. The drop-off station is in your Agent Missions folder.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.root.missioninprogress.agentsays": {
+          "messageID": null,
+          "text": "The dispatches have not arrived yet. Carry all five cases to the drop-off station.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.completed.agentsays": {
+          "messageID": null,
+          "text": "Delivered and sealed. That is how I like it. Thank you.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.declined.agentsays": {
+          "messageID": null,
+          "text": "I will find another courier.",
+          "metadata": null,
+          "tokens": null
+        },
+        "messages.mission.quitted.agentsays": {
+          "messageID": null,
+          "text": "Then bring the cases back unopened, please.",
+          "metadata": null,
+          "tokens": null
+        }
+      },
+      "hasStandingRewards": false,
+      "fixedLpRewardAlpha": 0,
+      "fixedLpRewardOmega": 0,
+      "expirationTime": 10080,
+      "agentTypeID": null,
+      "corporationID": null,
+      "factionID": 500001,
+      "initialAgentGiftTypeID": null,
+      "initialAgentGiftQuantity": null,
+      "nodeGraphID": null,
+      "missionTemplateID": "",
+      "killMission": null,
+      "courierMission": {
+        "objectiveSingleton": 0,
+        "objectiveTypeID": 3814,
+        "objectiveQuantity": 5
+      },
+      "missionRewards": null,
+      "clientObjectives": null,
+      "extraStandings": null,
+      "remoteCompletable": null,
+      "missionKind": "courier",
+      "missionFlavor": "basic",
+      "isEpicArc": false,
+      "isHeraldry": false,
+      "isResearch": false,
+      "isStoryline": false,
+      "isGenericStoryline": false,
+      "isAgentInteraction": false,
+      "isTalkToAgent": false
+    }
+  ],
+  "agentMissions": {
+    "3990001": [
+      910000001
+    ],
+    "3990002": [
+      910000002
+    ],
+    "3990003": [
+      910000003
+    ]
+  },
+  "templates": {
+    "lu-missions:sample-combat-1": {
+      "templateID": "lu-missions:sample-combat-1",
+      "source": "lu_mission_sample",
+      "sourcePriority": 0,
+      "sourceConfidence": "authored",
+      "siteFamily": "mission",
+      "siteKind": "combat",
+      "siteOrigin": "agentMission",
+      "sourceDungeonID": 213,
+      "resolvedName": "LU - Guristas Listening Post",
+      "title": "LU - Guristas Listening Post",
+      "name": "LU - Guristas Listening Post",
+      "factionID": 500010,
+      "difficulty": 1,
+      "entryRoomKey": "room:lu-entry",
+      "siteSceneProfile": {
+        "source": "lu_mission_sample",
+        "roomProfiles": [
+          {
+            "roomKey": "room:lu-entry",
+            "label": "Listening Post Picket",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "initialState": "active",
+            "objectiveKeys": []
+          },
+          {
+            "roomKey": "room:lu-post",
+            "label": "Listening Post",
+            "position": [
+              31457280,
+              0,
+              0
+            ],
+            "initialState": "pending",
+            "objectiveKeys": []
+          }
+        ],
+        "gateProfiles": [
+          {
+            "key": "gate_001",
+            "gateKey": "gate:lu-post",
+            "typeID": 17831,
+            "label": "Acceleration Gate",
+            "roomKey": "room:lu-entry",
+            "typeNameCandidates": [
+              "Acceleration Gate"
+            ],
+            "positionOffset": {
+              "x": 0,
+              "y": 0,
+              "z": 9000
+            },
+            "destinationRoomKey": "room:lu-post",
+            "initialState": "unlocked",
+            "allowedShipsList": null,
+            "allowedRaces": []
+          }
+        ],
+        "structureProfiles": []
+      },
+      "populationHints": {
+        "source": "lu_mission_sample",
+        "siteFamily": "mission",
+        "siteKind": "combat",
+        "encounters": [
+          {
+            "key": "wave_01",
+            "label": "Listening Post Picket",
+            "supported": true,
+            "deadspace": true,
+            "trigger": "on_load",
+            "roomKey": "room:lu-entry",
+            "waveIndex": 1,
+            "amount": 3,
+            "maxSpawnEntries": 3,
+            "spawnQuery": "parity_guristas_missile_frigate",
+            "spawnEntries": [
+              {
+                "key": "npc_001",
+                "entityKind": "npc",
+                "profileID": "parity_guristas_missile_frigate",
+                "spawnQuery": "parity_guristas_missile_frigate",
+                "typeID": 2382,
+                "label": "Guristas Arrogator",
+                "ownerID": 500010,
+                "positionOffset": {
+                  "x": 18000,
+                  "y": 0,
+                  "z": 9000
+                }
+              },
+              {
+                "key": "npc_002",
+                "entityKind": "npc",
+                "profileID": "parity_guristas_missile_frigate",
+                "spawnQuery": "parity_guristas_missile_frigate",
+                "typeID": 2382,
+                "label": "Guristas Arrogator",
+                "ownerID": 500010,
+                "positionOffset": {
+                  "x": 19500,
+                  "y": 800,
+                  "z": 11000
+                }
+              },
+              {
+                "key": "npc_003",
+                "entityKind": "npc",
+                "profileID": "parity_guristas_rail_frigate",
+                "spawnQuery": "parity_guristas_rail_frigate",
+                "typeID": 2384,
+                "label": "Guristas Imputor",
+                "ownerID": 500010,
+                "positionOffset": {
+                  "x": 21000,
+                  "y": -600,
+                  "z": 8000
+                }
+              }
+            ]
+          },
+          {
+            "key": "wave_02",
+            "label": "Listening Post Guard",
+            "supported": true,
+            "deadspace": true,
+            "trigger": "on_room_active",
+            "roomKey": "room:lu-post",
+            "waveIndex": 2,
+            "amount": 3,
+            "maxSpawnEntries": 3,
+            "spawnQuery": "parity_guristas_missile_frigate",
+            "spawnEntries": [
+              {
+                "key": "npc_004",
+                "entityKind": "npc",
+                "profileID": "parity_guristas_missile_frigate",
+                "spawnQuery": "parity_guristas_missile_frigate",
+                "typeID": 2382,
+                "label": "Guristas Arrogator",
+                "ownerID": 500010,
+                "positionOffset": {
+                  "x": 15000,
+                  "y": 0,
+                  "z": 12000
+                }
+              },
+              {
+                "key": "npc_005",
+                "entityKind": "npc",
+                "profileID": "parity_guristas_missile_frigate",
+                "spawnQuery": "parity_guristas_missile_frigate",
+                "typeID": 2382,
+                "label": "Guristas Arrogator",
+                "ownerID": 500010,
+                "positionOffset": {
+                  "x": 16500,
+                  "y": 900,
+                  "z": 13500
+                }
+              },
+              {
+                "key": "npc_006",
+                "entityKind": "npc",
+                "profileID": "parity_guristas_missile_destroyer",
+                "spawnQuery": "parity_guristas_missile_destroyer",
+                "typeID": 23313,
+                "label": "Listening Post Commander",
+                "ownerID": 500010,
+                "positionOffset": {
+                  "x": 20000,
+                  "y": 0,
+                  "z": 15000
+                }
+              }
+            ]
+          }
+        ],
+        "containers": [],
+        "hazards": [],
+        "environmentProps": [
+          {
+            "key": "lu-dressing:entry-1",
+            "source": "lu_mission_sample",
+            "exact": true,
+            "role": "environment",
+            "roomKey": "room:lu-entry",
+            "typeID": 10141,
+            "typeName": "Debris - Broken Engine",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 2,
+            "objectNameID": 192115,
+            "objectName": "Debris",
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": null,
+            "positionOffset": {
+              "x": -8000,
+              "y": 1500,
+              "z": 2000
+            },
+            "dunRotation": null,
+            "suppressSlimName": false,
+            "suppressSlimGraphicID": true,
+            "label": "Debris",
+            "dunObjectNameID": 192115,
+            "nameID": 192115
+          },
+          {
+            "key": "lu-dressing:entry-2",
+            "source": "lu_mission_sample",
+            "exact": true,
+            "role": "environment",
+            "roomKey": "room:lu-entry",
+            "typeID": 10143,
+            "typeName": "Debris - Twisted Metal",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 3,
+            "objectNameID": 192116,
+            "objectName": "Debris",
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": null,
+            "positionOffset": {
+              "x": 6000,
+              "y": -2500,
+              "z": -4000
+            },
+            "dunRotation": null,
+            "suppressSlimName": false,
+            "suppressSlimGraphicID": true,
+            "label": "Debris",
+            "dunObjectNameID": 192116,
+            "nameID": 192116
+          },
+          {
+            "key": "lu-dressing:53004",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "structure",
+            "objectID": 53004,
+            "dunObjectID": 53004,
+            "roomKey": "room:lu-post",
+            "typeID": 16796,
+            "typeName": "Guristas Bunker",
+            "groupID": 319,
+            "categoryID": 11,
+            "groupTag": "default",
+            "order": null,
+            "objectNameID": 148468,
+            "objectName": "Guristas Bunker",
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": [
+              7245,
+              0,
+              -2
+            ],
+            "positionOffset": {
+              "x": 7245,
+              "y": -750,
+              "z": -2
+            },
+            "dunRotation": null,
+            "suppressSlimName": false,
+            "suppressSlimGraphicID": true,
+            "label": "Guristas Bunker",
+            "dunObjectNameID": 148468,
+            "nameID": 148468
+          },
+          {
+            "key": "lu-dressing:53005",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "structure",
+            "objectID": 53005,
+            "dunObjectID": 53005,
+            "roomKey": "room:lu-post",
+            "typeID": 16729,
+            "typeName": "Cargo Rig",
+            "groupID": 319,
+            "categoryID": 11,
+            "groupTag": "default",
+            "order": 1,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": [
+              -33519,
+              -100,
+              18
+            ],
+            "positionOffset": {
+              "x": -33519,
+              "y": -850,
+              "z": 18
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          },
+          {
+            "key": "lu-dressing:53006",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53006,
+            "dunObjectID": 53006,
+            "roomKey": "room:lu-post",
+            "typeID": 10141,
+            "typeName": "Debris - Broken Engine",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 2,
+            "objectNameID": 192115,
+            "objectName": "Debris",
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": [
+              -1217,
+              6442,
+              157
+            ],
+            "positionOffset": {
+              "x": -1217,
+              "y": 5692,
+              "z": 157
+            },
+            "dunRotation": null,
+            "suppressSlimName": false,
+            "suppressSlimGraphicID": true,
+            "label": "Debris",
+            "dunObjectNameID": 192115,
+            "nameID": 192115
+          },
+          {
+            "key": "lu-dressing:53007",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53007,
+            "dunObjectID": 53007,
+            "roomKey": "room:lu-post",
+            "typeID": 10143,
+            "typeName": "Debris - Twisted Metal",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 3,
+            "objectNameID": 192116,
+            "objectName": "Debris",
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": [
+              0,
+              -4872,
+              0
+            ],
+            "positionOffset": {
+              "x": 0,
+              "y": -5622,
+              "z": 0
+            },
+            "dunRotation": null,
+            "suppressSlimName": false,
+            "suppressSlimGraphicID": true,
+            "label": "Debris",
+            "dunObjectNameID": 192116,
+            "nameID": 192116
+          },
+          {
+            "key": "lu-dressing:53008",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "structure",
+            "objectID": 53008,
+            "dunObjectID": 53008,
+            "roomKey": "room:lu-post",
+            "typeID": 16735,
+            "typeName": "Landing Pad",
+            "groupID": 319,
+            "categoryID": 11,
+            "groupTag": "default",
+            "order": 4,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": [
+              6348,
+              160,
+              322
+            ],
+            "positionOffset": {
+              "x": 6348,
+              "y": -590,
+              "z": 322
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          },
+          {
+            "key": "lu-dressing:53009",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53009,
+            "dunObjectID": 53009,
+            "roomKey": "room:lu-post",
+            "typeID": 2612,
+            "typeName": "Hollow Asteroid",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 5,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": [
+              -40231,
+              6120,
+              173
+            ],
+            "positionOffset": {
+              "x": -40231,
+              "y": 5370,
+              "z": 173
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          },
+          {
+            "key": "lu-dressing:53010",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53010,
+            "dunObjectID": 53010,
+            "roomKey": "room:lu-post",
+            "typeID": 10065,
+            "typeName": "Dark Cloud",
+            "groupID": 227,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 6,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": 30000,
+            "sourcePosition": [
+              0,
+              38174,
+              0
+            ],
+            "positionOffset": {
+              "x": 0,
+              "y": 37424,
+              "z": 0
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          },
+          {
+            "key": "lu-dressing:53011",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53011,
+            "dunObjectID": 53011,
+            "roomKey": "room:lu-post",
+            "typeID": 10124,
+            "typeName": "Beacon",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 7,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": null,
+            "sourcePosition": [
+              -55905,
+              24,
+              159
+            ],
+            "positionOffset": {
+              "x": -55905,
+              "y": -726,
+              "z": 159
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          },
+          {
+            "key": "lu-dressing:53012",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53012,
+            "dunObjectID": 53012,
+            "roomKey": "room:lu-post",
+            "typeID": 10785,
+            "typeName": "Sharded Rock",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 8,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": 1000,
+            "sourcePosition": [
+              0,
+              45181,
+              0
+            ],
+            "positionOffset": {
+              "x": 0,
+              "y": 44431,
+              "z": 0
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          },
+          {
+            "key": "lu-dressing:53013",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53013,
+            "dunObjectID": 53013,
+            "roomKey": "room:lu-post",
+            "typeID": 10785,
+            "typeName": "Sharded Rock",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 9,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": 1000,
+            "sourcePosition": [
+              -58,
+              10805,
+              177
+            ],
+            "positionOffset": {
+              "x": -58,
+              "y": 10055,
+              "z": 177
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          },
+          {
+            "key": "lu-dressing:53014",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53014,
+            "dunObjectID": 53014,
+            "roomKey": "room:lu-post",
+            "typeID": 10785,
+            "typeName": "Sharded Rock",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 10,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": 1000,
+            "sourcePosition": [
+              0,
+              30733,
+              0
+            ],
+            "positionOffset": {
+              "x": 0,
+              "y": 29983,
+              "z": 0
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          },
+          {
+            "key": "lu-dressing:53015",
+            "source": "lu_mission_sample:security-mission:875",
+            "exact": true,
+            "role": "environment",
+            "objectID": 53015,
+            "dunObjectID": 53015,
+            "roomKey": "room:lu-post",
+            "typeID": 10785,
+            "typeName": "Sharded Rock",
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "default",
+            "order": 11,
+            "objectNameID": null,
+            "objectName": null,
+            "localName": null,
+            "objectTriggerSpawn": false,
+            "sourceRadius": 1000,
+            "sourcePosition": [
+              -15288,
+              18538,
+              177
+            ],
+            "positionOffset": {
+              "x": -15288,
+              "y": 17788,
+              "z": 177
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true
+          }
+        ],
+        "completion": {
+          "mode": "kill_all",
+          "completeOnEncounterClear": true
+        }
+      }
+    },
+    "lu-missions:sample-mining-1": {
+      "resolvedName": "LU - Navy Survey Claim",
+      "archetypeID": 20,
+      "dungeonNameID": 112105,
+      "descriptionID": null,
+      "factionID": 500021,
+      "difficulty": 1,
+      "entryObjectTypeID": 10124,
+      "missionBriefingID": null,
+      "objectivesID": null,
+      "useDefaultSpaceMusic": false,
+      "connections": [],
+      "archetype": {
+        "descriptionID": null,
+        "contentTags": null,
+        "location": "Mission Specific",
+        "titleID": null
+      },
+      "clientObjectives": null,
+      "objectiveMetadata": null,
+      "environmentTemplates": null,
+      "resourceComposition": {
+        "oreTypeIDs": [
+          28617
+        ],
+        "gasTypeIDs": [],
+        "iceTypeIDs": [],
+        "hasAnyResources": true
+      },
+      "resourceHints": {
+        "oreTypesByDungeonIDAvailable": true,
+        "gasTypesByDungeonIDAvailable": false,
+        "iceTypesByDungeonIDAvailable": false
+      },
+      "templateID": "lu-missions:sample-mining-1",
+      "source": "lu_mission_sample",
+      "sourcePriority": 100,
+      "sourceConfidence": {
+        "label": "Exact Client Extract",
+        "score": 100
+      },
+      "sourceDungeonID": 2449,
+      "siteFamily": "mission",
+      "siteKind": "signature",
+      "siteOrigin": "agentMission",
+      "missionPresentation": {
+        "bookmarkDeadspace": false,
+        "bookmarkHint": "UI/Agents/Bookmarks/Mining/Mining"
+      },
+      "populationHints": {
+        "siteFamily": "mission",
+        "siteKind": "mining",
+        "missionID": 910000002,
+        "sourceDungeonID": 2449,
+        "goldenLogSources": [
+          "Starting Simple Level 1.txt"
+        ],
+        "exactContentCaps": {
+          "encounterNpcs": 0,
+          "killableStructures": 0,
+          "triggerNotifications": 0,
+          "miningRocks": 1,
+          "environmentProps": 6
+        },
+        "encounters": [],
+        "containers": [],
+        "hazards": [],
+        "objectiveMarkers": [
+          {
+            "role": "objective",
+            "label": "Mine the objective ore",
+            "key": "mine_the_objective_ore",
+            "icon": null,
+            "analyzer": null
+          }
+        ],
+        "auditCounts": {
+          "combatEntities": 0,
+          "killableStructures": 0,
+          "environmentProps": 8,
+          "accelerationGates": 0,
+          "resourceProps": 1
+        },
+        "missionName": "LU - Navy Survey Claim",
+        "source": "client_static_3724492",
+        "exactClientContent": true,
+        "resourceFamily": "ore",
+        "resourceYieldKind": "ore",
+        "miningRocks": [
+          {
+            "key": "client-object:867587",
+            "source": "client_static_3724492",
+            "exact": true,
+            "objectID": 867587,
+            "dunObjectID": 867587,
+            "roomID": 19516,
+            "roomKey": "room:19516",
+            "typeID": 28617,
+            "groupTag": "Mission Ore",
+            "order": 0,
+            "count": 1,
+            "quantity": 5000,
+            "sourcePosition": [
+              9602.21484375,
+              -188.84097290039062,
+              -6616.1640625
+            ],
+            "positionOffset": {
+              "x": 8235.21484375,
+              "y": -185.8409729,
+              "z": -7449.1640625
+            },
+            "dunRotation": null,
+            "yieldKind": "ore"
+          }
+        ],
+        "environmentProps": [
+          {
+            "key": "client-object:867578",
+            "source": "client_static_3724492",
+            "exact": true,
+            "objectID": 867578,
+            "dunObjectID": 867578,
+            "roomID": 19516,
+            "roomKey": "room:19516",
+            "typeID": 70999,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "sourceRadius": null,
+            "sourcePosition": [
+              11236,
+              -5189,
+              -15014
+            ],
+            "positionOffset": {
+              "x": 9869,
+              "y": -5186,
+              "z": -15847
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true,
+            "ownerID": 500021
+          },
+          {
+            "key": "client-object:867579",
+            "source": "client_static_3724492",
+            "exact": true,
+            "objectID": 867579,
+            "dunObjectID": 867579,
+            "roomID": 19516,
+            "roomKey": "room:19516",
+            "typeID": 70999,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "sourceRadius": null,
+            "sourcePosition": [
+              17317,
+              1527,
+              -4295
+            ],
+            "positionOffset": {
+              "x": 15950,
+              "y": 1530,
+              "z": -5128
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true,
+            "ownerID": 500021
+          },
+          {
+            "key": "client-object:867582",
+            "source": "client_static_3724492",
+            "exact": true,
+            "objectID": 867582,
+            "dunObjectID": 867582,
+            "roomID": 19516,
+            "roomKey": "room:19516",
+            "typeID": 57871,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "sourceRadius": null,
+            "sourcePosition": [
+              21318.78515625,
+              782.5669555664062,
+              -16765.908203125
+            ],
+            "positionOffset": {
+              "x": 19951.78515625,
+              "y": 785.56695557,
+              "z": -17598.90820312
+            },
+            "dunRotation": [
+              305.36407470703125,
+              0,
+              0
+            ],
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true,
+            "ownerID": 500021
+          },
+          {
+            "key": "client-object:867626",
+            "source": "client_static_3724492",
+            "exact": true,
+            "objectID": 867626,
+            "dunObjectID": 867626,
+            "roomID": 19516,
+            "roomKey": "room:19516",
+            "typeID": 59364,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "sourceRadius": null,
+            "sourcePosition": [
+              16927,
+              0,
+              -2822
+            ],
+            "positionOffset": {
+              "x": 15560,
+              "y": 3,
+              "z": -3655
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true,
+            "ownerID": 500021
+          },
+          {
+            "key": "client-object:867630",
+            "source": "client_static_3724492",
+            "exact": true,
+            "objectID": 867630,
+            "dunObjectID": 867630,
+            "roomID": 19516,
+            "roomKey": "room:19516",
+            "typeID": 84869,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "sourceRadius": 20,
+            "sourcePosition": [
+              18276,
+              -5845,
+              -9375
+            ],
+            "positionOffset": {
+              "x": 16909,
+              "y": -5842,
+              "z": -10208
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true,
+            "ownerID": 500021
+          },
+          {
+            "key": "client-object:1347408",
+            "source": "client_static_3724492",
+            "exact": true,
+            "objectID": 1347408,
+            "dunObjectID": 1347408,
+            "roomID": 19516,
+            "roomKey": "room:19516",
+            "typeID": 47406,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "sourceRadius": null,
+            "sourcePosition": [
+              20705.193359375,
+              -4037.211669921875,
+              -2822
+            ],
+            "positionOffset": {
+              "x": 19338.19335938,
+              "y": -4034.21166992,
+              "z": -3655
+            },
+            "dunRotation": null,
+            "suppressSlimName": true,
+            "suppressSlimGraphicID": true,
+            "ownerID": 500021
+          }
+        ],
+        "controllers": [
+          {
+            "objectID": 1170990,
+            "roomID": 19516,
+            "typeID": 76312,
+            "groupID": 227,
+            "categoryID": 2,
+            "groupTag": "Boombox",
+            "order": 0,
+            "role": "controller",
+            "radius": null,
+            "objectNameID": null,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              0,
+              0,
+              0
+            ],
+            "position": [
+              -1367,
+              3,
+              -833
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Boombox",
+              "objectID": 1170990,
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "roomID": 19516,
+              "typeID": 76312
+            }
+          }
+        ],
+        "entityAnchors": [],
+        "guardCommands": [
+          {
+            "objectID": 867513,
+            "roomID": 19516,
+            "sourceFields": {
+              "aggressionRange": 30000,
+              "entityDelaySpawn": 0,
+              "entityMaxRespawnDelay": 86400,
+              "entityMinRespawnDelay": 86400,
+              "entitySpawnOnce": 0,
+              "objectDelaySpawn": 0,
+              "objectMaxRespawnDelay": 86400,
+              "objectMinRespawnDelay": 86400,
+              "objectTriggerSpawn": 0,
+              "orbitRange": 1500
+            }
+          }
+        ],
+        "triggers": [],
+        "resources": {
+          "oreTypeIDs": [
+            28617
+          ],
+          "gasTypeIDs": [],
+          "iceTypeIDs": []
+        },
+        "objectiveTypeID": 28617,
+        "objectiveQuantity": 5000,
+        "missionLevel": 1
+      },
+      "provenance": {
+        "copiedFrom": "evejs.mining-missions 1.3.1 client-dungeon:2449",
+        "change": "rock quantity 5000, objective 5000 Banidine"
+      },
+      "metadataOnly": false,
+      "rooms": [
+        {
+          "roomKey": "room:19516",
+          "roomID": 19516,
+          "label": "Mission Lobby (no gate)",
+          "shortName": "room1",
+          "grid": [
+            1,
+            0,
+            0
+          ],
+          "position": [
+            31457280,
+            0,
+            0
+          ],
+          "stage": "entry",
+          "initialState": "active",
+          "source": "client_static_3724492"
+        }
+      ],
+      "entryRoomKey": "room:19516",
+      "missionResource": {
+        "resourceFamily": "ore",
+        "yieldKind": "ore",
+        "objectiveTypeID": 28617,
+        "objectiveQuantity": 5000,
+        "missionLevel": 1,
+        "missionIDs": [
+          910000002
+        ]
+      },
+      "siteSceneProfile": {
+        "source": "client_static_3724492",
+        "exactClientContent": true,
+        "roomProfiles": [
+          {
+            "roomKey": "room:19516",
+            "roomID": 19516,
+            "label": "Mission Lobby (no gate)",
+            "shortName": "room1",
+            "grid": [
+              1,
+              0,
+              0
+            ],
+            "position": [
+              31457280,
+              0,
+              0
+            ],
+            "stage": "entry",
+            "initialState": "active",
+            "source": "client_static_3724492"
+          }
+        ],
+        "gateProfiles": [],
+        "structureProfiles": []
+      },
+      "clientDungeonContent": {
+        "source": "client_static_3724492",
+        "clientBuild": 3724492,
+        "dungeonID": 2449,
+        "entryObjectID": 867513,
+        "entryObject": {
+          "objectID": 867513,
+          "roomID": 19516,
+          "typeID": 10124,
+          "groupID": 226,
+          "categoryID": 2,
+          "groupTag": "Dungeon Triggers",
+          "order": 0,
+          "role": "entry",
+          "radius": null,
+          "objectNameID": null,
+          "localName": null,
+          "notes": null,
+          "sourcePosition": [
+            1367,
+            -3,
+            833
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": null,
+          "guardCommand": {
+            "aggressionRange": 30000,
+            "entityDelaySpawn": 0,
+            "entityMaxRespawnDelay": 86400,
+            "entityMinRespawnDelay": 86400,
+            "entitySpawnOnce": 0,
+            "objectDelaySpawn": 0,
+            "objectMaxRespawnDelay": 86400,
+            "objectMinRespawnDelay": 86400,
+            "objectTriggerSpawn": 0,
+            "orbitRange": 1500
+          },
+          "entities": null,
+          "sourceFields": {
+            "groupTag": "Dungeon Triggers",
+            "guardCommand": {
+              "aggressionRange": 30000,
+              "entityDelaySpawn": 0,
+              "entityMaxRespawnDelay": 86400,
+              "entityMinRespawnDelay": 86400,
+              "entitySpawnOnce": 0,
+              "objectDelaySpawn": 0,
+              "objectMaxRespawnDelay": 86400,
+              "objectMinRespawnDelay": 86400,
+              "objectTriggerSpawn": 0,
+              "orbitRange": 1500
+            },
+            "objectID": 867513,
+            "position": [
+              1367,
+              -3,
+              833
+            ],
+            "roomID": 19516,
+            "typeID": 10124
+          }
+        },
+        "useDefaultSpaceMusic": 0,
+        "rawDungeonRecord": {
+          "_key": 2449,
+          "archetypeID": 20,
+          "difficulty": 1,
+          "dungeonID": 2449,
+          "dungeonNameID": 112105,
+          "entryObjectID": 867513,
+          "entryTypeID": 10124,
+          "factionID": 500021,
+          "rooms": {
+            "19516": {
+              "messageIcon": "",
+              "objects": {
+                "867513": {
+                  "groupTag": "Dungeon Triggers",
+                  "guardCommand": {
+                    "aggressionRange": 30000,
+                    "entityDelaySpawn": 0,
+                    "entityMaxRespawnDelay": 86400,
+                    "entityMinRespawnDelay": 86400,
+                    "entitySpawnOnce": 0,
+                    "objectDelaySpawn": 0,
+                    "objectMaxRespawnDelay": 86400,
+                    "objectMinRespawnDelay": 86400,
+                    "objectTriggerSpawn": 0,
+                    "orbitRange": 1500
+                  },
+                  "objectID": 867513,
+                  "position": [
+                    1367,
+                    -3,
+                    833
+                  ],
+                  "roomID": 19516,
+                  "typeID": 10124
+                },
+                "867578": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867578,
+                  "objectNameID": 185127,
+                  "position": [
+                    11236,
+                    -5189,
+                    -15014
+                  ],
+                  "roomID": 19516,
+                  "typeID": 70999
+                },
+                "867579": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867579,
+                  "objectNameID": 185128,
+                  "position": [
+                    17317,
+                    1527,
+                    -4295
+                  ],
+                  "roomID": 19516,
+                  "typeID": 70999
+                },
+                "867582": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867582,
+                  "pitch": 0,
+                  "position": [
+                    21318.78515625,
+                    782.5669555664062,
+                    -16765.908203125
+                  ],
+                  "roll": 0,
+                  "roomID": 19516,
+                  "typeID": 57871,
+                  "yaw": 305.36407470703125
+                },
+                "867587": {
+                  "groupTag": "Mission Ore",
+                  "objectID": 867587,
+                  "position": [
+                    9602.21484375,
+                    -188.84097290039062,
+                    -6616.1640625
+                  ],
+                  "radius": 20000,
+                  "roomID": 19516,
+                  "typeID": 28617
+                },
+                "867626": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867626,
+                  "objectNameID": 185129,
+                  "position": [
+                    16927,
+                    0,
+                    -2822
+                  ],
+                  "roomID": 19516,
+                  "typeID": 59364
+                },
+                "867630": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867630,
+                  "position": [
+                    18276,
+                    -5845,
+                    -9375
+                  ],
+                  "radius": 20,
+                  "roomID": 19516,
+                  "typeID": 84869
+                },
+                "1170990": {
+                  "groupTag": "Boombox",
+                  "objectID": 1170990,
+                  "position": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "roomID": 19516,
+                  "typeID": 76312
+                },
+                "1347408": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 1347408,
+                  "position": [
+                    20705.193359375,
+                    -4037.211669921875,
+                    -2822
+                  ],
+                  "roomID": 19516,
+                  "typeID": 47406
+                }
+              },
+              "roomID": 19516,
+              "roomName": "﻿Mission Lobby (no gate)",
+              "shortName": "room1",
+              "x": 1,
+              "y": 0,
+              "z": 0
+            }
+          },
+          "useDefaultSpaceMusic": 0
+        },
+        "sourceDungeonFields": {
+          "_key": 2449,
+          "archetypeID": 20,
+          "difficulty": 1,
+          "dungeonID": 2449,
+          "dungeonNameID": 112105,
+          "entryObjectID": 867513,
+          "entryTypeID": 10124,
+          "factionID": 500021,
+          "useDefaultSpaceMusic": 0
+        },
+        "rooms": [
+          {
+            "roomKey": "room:19516",
+            "roomID": 19516,
+            "label": "Mission Lobby (no gate)",
+            "shortName": "room1",
+            "grid": [
+              1,
+              0,
+              0
+            ],
+            "position": [
+              31457280,
+              0,
+              0
+            ],
+            "stage": "entry",
+            "initialState": "active",
+            "source": "client_static_3724492",
+            "sourceFields": {
+              "messageIcon": "",
+              "roomID": 19516,
+              "roomName": "﻿Mission Lobby (no gate)",
+              "shortName": "room1",
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "objects": [
+              {
+                "objectID": 867513,
+                "roomID": 19516,
+                "typeID": 10124,
+                "groupID": 226,
+                "categoryID": 2,
+                "groupTag": "Dungeon Triggers",
+                "order": 0,
+                "role": "entry",
+                "radius": null,
+                "objectNameID": null,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  1367,
+                  -3,
+                  833
+                ],
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": null,
+                "guardCommand": {
+                  "aggressionRange": 30000,
+                  "entityDelaySpawn": 0,
+                  "entityMaxRespawnDelay": 86400,
+                  "entityMinRespawnDelay": 86400,
+                  "entitySpawnOnce": 0,
+                  "objectDelaySpawn": 0,
+                  "objectMaxRespawnDelay": 86400,
+                  "objectMinRespawnDelay": 86400,
+                  "objectTriggerSpawn": 0,
+                  "orbitRange": 1500
+                },
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Dungeon Triggers",
+                  "guardCommand": {
+                    "aggressionRange": 30000,
+                    "entityDelaySpawn": 0,
+                    "entityMaxRespawnDelay": 86400,
+                    "entityMinRespawnDelay": 86400,
+                    "entitySpawnOnce": 0,
+                    "objectDelaySpawn": 0,
+                    "objectMaxRespawnDelay": 86400,
+                    "objectMinRespawnDelay": 86400,
+                    "objectTriggerSpawn": 0,
+                    "orbitRange": 1500
+                  },
+                  "objectID": 867513,
+                  "position": [
+                    1367,
+                    -3,
+                    833
+                  ],
+                  "roomID": 19516,
+                  "typeID": 10124
+                }
+              },
+              {
+                "objectID": 867578,
+                "roomID": 19516,
+                "typeID": 70999,
+                "groupID": 1975,
+                "categoryID": 2,
+                "groupTag": "Cosmetic Dungeon Dressing",
+                "order": 0,
+                "role": "environment",
+                "radius": null,
+                "objectNameID": 185127,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  11236,
+                  -5189,
+                  -15014
+                ],
+                "position": [
+                  9869,
+                  -5186,
+                  -15847
+                ],
+                "rotation": null,
+                "guardCommand": null,
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867578,
+                  "objectNameID": 185127,
+                  "position": [
+                    11236,
+                    -5189,
+                    -15014
+                  ],
+                  "roomID": 19516,
+                  "typeID": 70999
+                }
+              },
+              {
+                "objectID": 867579,
+                "roomID": 19516,
+                "typeID": 70999,
+                "groupID": 1975,
+                "categoryID": 2,
+                "groupTag": "Cosmetic Dungeon Dressing",
+                "order": 0,
+                "role": "environment",
+                "radius": null,
+                "objectNameID": 185128,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  17317,
+                  1527,
+                  -4295
+                ],
+                "position": [
+                  15950,
+                  1530,
+                  -5128
+                ],
+                "rotation": null,
+                "guardCommand": null,
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867579,
+                  "objectNameID": 185128,
+                  "position": [
+                    17317,
+                    1527,
+                    -4295
+                  ],
+                  "roomID": 19516,
+                  "typeID": 70999
+                }
+              },
+              {
+                "objectID": 867582,
+                "roomID": 19516,
+                "typeID": 57871,
+                "groupID": 1975,
+                "categoryID": 2,
+                "groupTag": "Cosmetic Dungeon Dressing",
+                "order": 0,
+                "role": "environment",
+                "radius": null,
+                "objectNameID": null,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  21318.78515625,
+                  782.5669555664062,
+                  -16765.908203125
+                ],
+                "position": [
+                  19951.78515625,
+                  785.56695557,
+                  -17598.90820312
+                ],
+                "rotation": [
+                  305.36407470703125,
+                  0,
+                  0
+                ],
+                "guardCommand": null,
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867582,
+                  "pitch": 0,
+                  "position": [
+                    21318.78515625,
+                    782.5669555664062,
+                    -16765.908203125
+                  ],
+                  "roll": 0,
+                  "roomID": 19516,
+                  "typeID": 57871,
+                  "yaw": 305.36407470703125
+                }
+              },
+              {
+                "objectID": 867587,
+                "roomID": 19516,
+                "typeID": 28617,
+                "groupID": 462,
+                "categoryID": 25,
+                "groupTag": "Mission Ore",
+                "order": 0,
+                "role": "mining_rock",
+                "radius": 20000,
+                "objectNameID": null,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  9602.21484375,
+                  -188.84097290039062,
+                  -6616.1640625
+                ],
+                "position": [
+                  8235.21484375,
+                  -185.8409729,
+                  -7449.1640625
+                ],
+                "rotation": null,
+                "guardCommand": null,
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Mission Ore",
+                  "objectID": 867587,
+                  "position": [
+                    9602.21484375,
+                    -188.84097290039062,
+                    -6616.1640625
+                  ],
+                  "radius": 20000,
+                  "roomID": 19516,
+                  "typeID": 28617
+                }
+              },
+              {
+                "objectID": 867626,
+                "roomID": 19516,
+                "typeID": 59364,
+                "groupID": 1975,
+                "categoryID": 2,
+                "groupTag": "Cosmetic Dungeon Dressing",
+                "order": 0,
+                "role": "environment",
+                "radius": null,
+                "objectNameID": 185129,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  16927,
+                  0,
+                  -2822
+                ],
+                "position": [
+                  15560,
+                  3,
+                  -3655
+                ],
+                "rotation": null,
+                "guardCommand": null,
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867626,
+                  "objectNameID": 185129,
+                  "position": [
+                    16927,
+                    0,
+                    -2822
+                  ],
+                  "roomID": 19516,
+                  "typeID": 59364
+                }
+              },
+              {
+                "objectID": 867630,
+                "roomID": 19516,
+                "typeID": 84869,
+                "groupID": 4579,
+                "categoryID": 2,
+                "groupTag": "Cosmetic Dungeon Dressing",
+                "order": 0,
+                "role": "environment",
+                "radius": 20,
+                "objectNameID": null,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  18276,
+                  -5845,
+                  -9375
+                ],
+                "position": [
+                  16909,
+                  -5842,
+                  -10208
+                ],
+                "rotation": null,
+                "guardCommand": null,
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 867630,
+                  "position": [
+                    18276,
+                    -5845,
+                    -9375
+                  ],
+                  "radius": 20,
+                  "roomID": 19516,
+                  "typeID": 84869
+                }
+              },
+              {
+                "objectID": 1170990,
+                "roomID": 19516,
+                "typeID": 76312,
+                "groupID": 227,
+                "categoryID": 2,
+                "groupTag": "Boombox",
+                "order": 0,
+                "role": "controller",
+                "radius": null,
+                "objectNameID": null,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  0,
+                  0,
+                  0
+                ],
+                "position": [
+                  -1367,
+                  3,
+                  -833
+                ],
+                "rotation": null,
+                "guardCommand": null,
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Boombox",
+                  "objectID": 1170990,
+                  "position": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "roomID": 19516,
+                  "typeID": 76312
+                }
+              },
+              {
+                "objectID": 1347408,
+                "roomID": 19516,
+                "typeID": 47406,
+                "groupID": 1975,
+                "categoryID": 2,
+                "groupTag": "Cosmetic Dungeon Dressing",
+                "order": 0,
+                "role": "environment",
+                "radius": null,
+                "objectNameID": null,
+                "localName": null,
+                "notes": null,
+                "sourcePosition": [
+                  20705.193359375,
+                  -4037.211669921875,
+                  -2822
+                ],
+                "position": [
+                  19338.19335938,
+                  -4034.21166992,
+                  -3655
+                ],
+                "rotation": null,
+                "guardCommand": null,
+                "entities": null,
+                "sourceFields": {
+                  "groupTag": "Cosmetic Dungeon Dressing",
+                  "objectID": 1347408,
+                  "position": [
+                    20705.193359375,
+                    -4037.211669921875,
+                    -2822
+                  ],
+                  "roomID": 19516,
+                  "typeID": 47406
+                }
+              }
+            ]
+          }
+        ],
+        "connections": [],
+        "dungeonObjective": null,
+        "objects": [
+          {
+            "objectID": 867513,
+            "roomID": 19516,
+            "typeID": 10124,
+            "groupID": 226,
+            "categoryID": 2,
+            "groupTag": "Dungeon Triggers",
+            "order": 0,
+            "role": "entry",
+            "radius": null,
+            "objectNameID": null,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              1367,
+              -3,
+              833
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": null,
+            "guardCommand": {
+              "aggressionRange": 30000,
+              "entityDelaySpawn": 0,
+              "entityMaxRespawnDelay": 86400,
+              "entityMinRespawnDelay": 86400,
+              "entitySpawnOnce": 0,
+              "objectDelaySpawn": 0,
+              "objectMaxRespawnDelay": 86400,
+              "objectMinRespawnDelay": 86400,
+              "objectTriggerSpawn": 0,
+              "orbitRange": 1500
+            },
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Dungeon Triggers",
+              "guardCommand": {
+                "aggressionRange": 30000,
+                "entityDelaySpawn": 0,
+                "entityMaxRespawnDelay": 86400,
+                "entityMinRespawnDelay": 86400,
+                "entitySpawnOnce": 0,
+                "objectDelaySpawn": 0,
+                "objectMaxRespawnDelay": 86400,
+                "objectMinRespawnDelay": 86400,
+                "objectTriggerSpawn": 0,
+                "orbitRange": 1500
+              },
+              "objectID": 867513,
+              "position": [
+                1367,
+                -3,
+                833
+              ],
+              "roomID": 19516,
+              "typeID": 10124
+            }
+          },
+          {
+            "objectID": 867578,
+            "roomID": 19516,
+            "typeID": 70999,
+            "groupID": 1975,
+            "categoryID": 2,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "role": "environment",
+            "radius": null,
+            "objectNameID": 185127,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              11236,
+              -5189,
+              -15014
+            ],
+            "position": [
+              9869,
+              -5186,
+              -15847
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Cosmetic Dungeon Dressing",
+              "objectID": 867578,
+              "objectNameID": 185127,
+              "position": [
+                11236,
+                -5189,
+                -15014
+              ],
+              "roomID": 19516,
+              "typeID": 70999
+            }
+          },
+          {
+            "objectID": 867579,
+            "roomID": 19516,
+            "typeID": 70999,
+            "groupID": 1975,
+            "categoryID": 2,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "role": "environment",
+            "radius": null,
+            "objectNameID": 185128,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              17317,
+              1527,
+              -4295
+            ],
+            "position": [
+              15950,
+              1530,
+              -5128
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Cosmetic Dungeon Dressing",
+              "objectID": 867579,
+              "objectNameID": 185128,
+              "position": [
+                17317,
+                1527,
+                -4295
+              ],
+              "roomID": 19516,
+              "typeID": 70999
+            }
+          },
+          {
+            "objectID": 867582,
+            "roomID": 19516,
+            "typeID": 57871,
+            "groupID": 1975,
+            "categoryID": 2,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "role": "environment",
+            "radius": null,
+            "objectNameID": null,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              21318.78515625,
+              782.5669555664062,
+              -16765.908203125
+            ],
+            "position": [
+              19951.78515625,
+              785.56695557,
+              -17598.90820312
+            ],
+            "rotation": [
+              305.36407470703125,
+              0,
+              0
+            ],
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Cosmetic Dungeon Dressing",
+              "objectID": 867582,
+              "pitch": 0,
+              "position": [
+                21318.78515625,
+                782.5669555664062,
+                -16765.908203125
+              ],
+              "roll": 0,
+              "roomID": 19516,
+              "typeID": 57871,
+              "yaw": 305.36407470703125
+            }
+          },
+          {
+            "objectID": 867587,
+            "roomID": 19516,
+            "typeID": 28617,
+            "groupID": 462,
+            "categoryID": 25,
+            "groupTag": "Mission Ore",
+            "order": 0,
+            "role": "mining_rock",
+            "radius": 20000,
+            "objectNameID": null,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              9602.21484375,
+              -188.84097290039062,
+              -6616.1640625
+            ],
+            "position": [
+              8235.21484375,
+              -185.8409729,
+              -7449.1640625
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Mission Ore",
+              "objectID": 867587,
+              "position": [
+                9602.21484375,
+                -188.84097290039062,
+                -6616.1640625
+              ],
+              "radius": 20000,
+              "roomID": 19516,
+              "typeID": 28617
+            }
+          },
+          {
+            "objectID": 867626,
+            "roomID": 19516,
+            "typeID": 59364,
+            "groupID": 1975,
+            "categoryID": 2,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "role": "environment",
+            "radius": null,
+            "objectNameID": 185129,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              16927,
+              0,
+              -2822
+            ],
+            "position": [
+              15560,
+              3,
+              -3655
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Cosmetic Dungeon Dressing",
+              "objectID": 867626,
+              "objectNameID": 185129,
+              "position": [
+                16927,
+                0,
+                -2822
+              ],
+              "roomID": 19516,
+              "typeID": 59364
+            }
+          },
+          {
+            "objectID": 867630,
+            "roomID": 19516,
+            "typeID": 84869,
+            "groupID": 4579,
+            "categoryID": 2,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "role": "environment",
+            "radius": 20,
+            "objectNameID": null,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              18276,
+              -5845,
+              -9375
+            ],
+            "position": [
+              16909,
+              -5842,
+              -10208
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Cosmetic Dungeon Dressing",
+              "objectID": 867630,
+              "position": [
+                18276,
+                -5845,
+                -9375
+              ],
+              "radius": 20,
+              "roomID": 19516,
+              "typeID": 84869
+            }
+          },
+          {
+            "objectID": 1170990,
+            "roomID": 19516,
+            "typeID": 76312,
+            "groupID": 227,
+            "categoryID": 2,
+            "groupTag": "Boombox",
+            "order": 0,
+            "role": "controller",
+            "radius": null,
+            "objectNameID": null,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              0,
+              0,
+              0
+            ],
+            "position": [
+              -1367,
+              3,
+              -833
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Boombox",
+              "objectID": 1170990,
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "roomID": 19516,
+              "typeID": 76312
+            }
+          },
+          {
+            "objectID": 1347408,
+            "roomID": 19516,
+            "typeID": 47406,
+            "groupID": 1975,
+            "categoryID": 2,
+            "groupTag": "Cosmetic Dungeon Dressing",
+            "order": 0,
+            "role": "environment",
+            "radius": null,
+            "objectNameID": null,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              20705.193359375,
+              -4037.211669921875,
+              -2822
+            ],
+            "position": [
+              19338.19335938,
+              -4034.21166992,
+              -3655
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Cosmetic Dungeon Dressing",
+              "objectID": 1347408,
+              "position": [
+                20705.193359375,
+                -4037.211669921875,
+                -2822
+              ],
+              "roomID": 19516,
+              "typeID": 47406
+            }
+          }
+        ],
+        "controllers": [
+          {
+            "objectID": 1170990,
+            "roomID": 19516,
+            "typeID": 76312,
+            "groupID": 227,
+            "categoryID": 2,
+            "groupTag": "Boombox",
+            "order": 0,
+            "role": "controller",
+            "radius": null,
+            "objectNameID": null,
+            "localName": null,
+            "notes": null,
+            "sourcePosition": [
+              0,
+              0,
+              0
+            ],
+            "position": [
+              -1367,
+              3,
+              -833
+            ],
+            "rotation": null,
+            "guardCommand": null,
+            "entities": null,
+            "sourceFields": {
+              "groupTag": "Boombox",
+              "objectID": 1170990,
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "roomID": 19516,
+              "typeID": 76312
+            }
+          }
+        ],
+        "entityAnchors": [],
+        "guardCommands": [
+          {
+            "objectID": 867513,
+            "roomID": 19516,
+            "sourceFields": {
+              "aggressionRange": 30000,
+              "entityDelaySpawn": 0,
+              "entityMaxRespawnDelay": 86400,
+              "entityMinRespawnDelay": 86400,
+              "entitySpawnOnce": 0,
+              "objectDelaySpawn": 0,
+              "objectMaxRespawnDelay": 86400,
+              "objectMinRespawnDelay": 86400,
+              "objectTriggerSpawn": 0,
+              "orbitRange": 1500
+            }
+          }
+        ],
+        "triggers": [],
+        "audit": {
+          "valid": true,
+          "errors": [],
+          "sourceObjectCount": 9,
+          "roomCount": 1,
+          "miningRockCount": 1,
+          "environmentPropCount": 6,
+          "controllerCount": 1,
+          "gateCount": 0,
+          "entityAnchorCount": 0,
+          "guardCommandCount": 1,
+          "triggerCount": 0,
+          "authoredQuantity": 20000,
+          "resourceCountsByRoomAndType": {
+            "19516": {
+              "28617": 1
+            }
+          }
+        }
+      },
+      "title": "LU - Navy Survey Claim",
+      "name": "LU - Navy Survey Claim"
+    }
+  }
+}

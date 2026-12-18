@@ -1,0 +1,247 @@
+Widget @0,0 1180x760 align=TOPLEFT
+  Container @0,0 1180x58 align=TOTOP
+    Container @0,57 1180x1 align=TOBOTTOM bg=#ffffff
+    Container @0,0 44x57 align=TOLEFT bg=#1a4c6b
+      Frame @16,11 28x35 align=TOALL color=#ffffff
+      Widget @27,20 6x16 align=CENTER text="?"
+    Container @1091,0 89x57 align=TORIGHT
+      Container @1091,12 1x33 align=TOLEFT bg=#ffffff
+      Container @1106,12 74x33 align=TOALL
+        Widget @1106,12 74x16 align=TOPLEFT color=#8fa0b1 text="REPUTATION"
+        Widget @1106,44 74x16 align=TOPLEFT color=#8fa0b1 text="41  Known"
+    Container @978,0 113x57 align=TORIGHT
+      Container @978,12 1x33 align=TOLEFT bg=#ffffff
+      Container @993,12 98x33 align=TOALL
+        Widget @993,12 98x16 align=TOPLEFT color=#8fa0b1 text="EARNED 24H"
+        Widget @993,44 98x16 align=TOPLEFT color=#8fa0b1 text="34.46M  tax 0%"
+    Container @913,0 65x57 align=TORIGHT
+      Container @913,12 1x33 align=TOLEFT bg=#ffffff
+      Container @928,12 50x33 align=TOALL
+        Widget @928,12 50x16 align=TOPLEFT color=#8fa0b1 text="WALLET"
+        Widget @928,44 50x16 align=TOPLEFT text="0"
+    Container @830,0 83x57 align=TORIGHT
+      Container @830,12 1x33 align=TOLEFT bg=#ffffff
+      Container @845,12 68x33 align=TOALL
+        Widget @845,12 68x16 align=TOPLEFT color=#8fa0b1 text="MEMBERS"
+        Widget @845,44 68x16 align=TOPLEFT color=#8fa0b1 text="9  of 100"
+    Container @56,0 774x57 align=TOALL
+      Widget @56,10 774x16 align=TOTOP color=#8fa0b1 text="None  [None]"
+      Widget @56,27 774x16 align=TOTOP color=#8fa0b1 text="no HQ station  \u00b7  You are CEO"
+  Container @0,58 200x702 align=TOLEFT bg=#0b1015
+    ContainerAutoSize @0,58 200x474 align=TOTOP
+      Widget @20,76 184x16 align=TOTOP color=#8fa0b1 text="CORP"
+      Widget @8,96 184x30 align=TOTOP bg=#000000
+        Sprite @20,104 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @164,102 20x18 align=CENTERRIGHT bg=#ff8a80
+          Widget @171,103 6x16 align=CENTERLEFT color=#ff8a80 text="4"
+        Widget @44,103 114x16 align=CENTERLEFT color=#8fa0b1 text="Overview"
+      Widget @8,127 184x30 align=TOTOP bg=#000000
+        Sprite @20,134 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @164,133 20x18 align=CENTERRIGHT bg=#1c2834
+          Widget @171,134 6x16 align=CENTERLEFT color=#8fa0b1 text="9"
+        Widget @44,134 114x16 align=CENTERLEFT color=#8fa0b1 text="Members"
+      Widget @8,158 184x30 align=TOTOP bg=#000000
+        Sprite @20,166 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,165 54x16 align=CENTERLEFT color=#8fa0b1 text="My miners"
+      Widget @8,189 184x30 align=TOTOP bg=#000000
+        Sprite @20,196 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @164,195 20x18 align=CENTERRIGHT bg=#ff8a80
+          Widget @171,196 6x16 align=CENTERLEFT color=#ff8a80 text="1"
+        Widget @44,196 114x16 align=CENTERLEFT color=#8fa0b1 text="Centers"
+      Widget @8,220 184x30 align=TOTOP bg=#000000
+        Sprite @20,228 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @164,226 20x18 align=CENTERRIGHT bg=#ff8a80
+          Widget @171,227 6x16 align=CENTERLEFT color=#ff8a80 text="6"
+        Widget @44,227 114x16 align=CENTERLEFT color=#8fa0b1 text="Ladders"
+      Widget @8,251 184x30 align=TOTOP bg=#000000
+        Sprite @20,258 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,258 66x16 align=CENTERLEFT color=#8fa0b1 text="Recruitment"
+      Widget @20,294 184x16 align=TOTOP color=#8fa0b1 text="WORK"
+      Widget @8,314 184x30 align=TOTOP bg=#59c7ff
+        Container @8,314 2x30 align=TOLEFT bg=#59c7ff
+        Sprite @20,322 15x15 align=CENTERLEFT color=#59c7ff
+        Container @164,320 20x18 align=CENTERRIGHT bg=#ff8a80
+          Widget @171,321 6x16 align=CENTERLEFT color=#ff8a80 text="1"
+        Widget @44,321 114x16 align=CENTERLEFT text="Production"
+      Widget @8,345 184x30 align=TOTOP bg=#000000
+        Sprite @20,352 15x15 align=CENTERLEFT color=#5e6b7a
+        Container @164,351 20x18 align=CENTERRIGHT bg=#1c2834
+          Widget @171,352 6x16 align=CENTERLEFT color=#8fa0b1 text="2"
+        Widget @44,352 114x16 align=CENTERLEFT color=#8fa0b1 text="Work Queue"
+      Widget @8,376 184x30 align=TOTOP bg=#000000
+        Sprite @20,384 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,383 60x16 align=CENTERLEFT color=#8fa0b1 text="Operations"
+      Widget @20,419 184x16 align=TOTOP color=#8fa0b1 text="MONEY"
+      Widget @8,439 184x30 align=TOTOP bg=#000000
+        Sprite @20,446 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,446 42x16 align=CENTERLEFT color=#8fa0b1 text="Finance"
+      Widget @8,470 184x30 align=TOTOP bg=#000000
+        Sprite @20,478 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,477 36x16 align=CENTERLEFT color=#8fa0b1 text="Market"
+      Widget @8,501 184x30 align=TOTOP bg=#000000
+        Sprite @20,508 15x15 align=CENTERLEFT color=#5e6b7a
+        Widget @44,508 48x16 align=CENTERLEFT color=#8fa0b1 text="Programs"
+    Container @0,730 200x30 align=TOBOTTOM
+      Sprite @18,742 200x6 align=TOPLEFT color=#5e6b7a
+      Widget @30,756 200x16 align=TOPLEFT color=#5d6b7b text="Loading..."
+    Widget @8,700 200x30 align=TOBOTTOM
+      Widget @20,707 102x16 align=CENTERLEFT color=#8fa0b1 text="Open LU Command \u2192"
+    Widget @8,669 200x30 align=TOBOTTOM bg=#000000
+      Sprite @20,676 15x15 align=CENTERLEFT color=#5e6b7a
+      Widget @44,676 48x16 align=CENTERLEFT color=#8fa0b1 text="Settings"
+  Container @200,58 1x702 align=TOLEFT bg=#ffffff
+  Container @201,58 979x702 align=TOALL
+    Container @217,72 947x28 align=TOTOP
+      Widget @217,72 76x28 align=TOLEFT bg=#000000
+        Widget @227,78 30x16 align=CENTERLEFT color=#8fa0b1 text="Goals"
+        Container @263,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @270,78 6x16 align=CENTERLEFT color=#8fa0b1 text="1"
+      Widget @297,72 100x28 align=TOLEFT bg=#000000
+        Widget @307,78 48x16 align=CENTERLEFT color=#8fa0b1 text="Blockers"
+        Container @361,77 26x18 align=CENTERLEFT bg=#ff8a80
+          Widget @368,78 12x16 align=CENTERLEFT color=#ff8a80 text="28"
+      Container @401,72 70x28 align=TOLEFT bg=#1c2834
+        Widget @411,78 24x16 align=CENTERLEFT text="Jobs"
+        Container @441,77 20x18 align=CENTERLEFT bg=#59c7ff
+          Widget @448,78 6x16 align=CENTERLEFT color=#59c7ff text="4"
+      Widget @475,72 116x28 align=TOLEFT bg=#000000
+        Widget @485,78 96x16 align=CENTERLEFT color=#8fa0b1 text="Hulls & ammo"
+      Widget @595,72 124x28 align=TOLEFT bg=#000000
+        Widget @605,78 78x16 align=CENTERLEFT color=#8fa0b1 text="Other offices"
+        Container @689,77 20x18 align=CENTERLEFT bg=#1c2834
+          Widget @696,78 6x16 align=CENTERLEFT color=#8fa0b1 text="3"
+      Widget @723,72 152x28 align=TOLEFT bg=#000000
+        Widget @733,78 132x16 align=CENTERLEFT color=#8fa0b1 text="Couriers & R&D"
+      Container @1108,72 56x28 align=TORIGHT
+        Widget @1108,75 56x22 align=CENTERLEFT bg=#1c2834
+          Widget @1115,78 42x16 align=CENTERLEFT color=#8fa0b1 text="Taken 2"
+      Container @1031,72 74x28 align=TORIGHT
+        Widget @1031,75 74x22 align=CENTERLEFT bg=#1c2834
+          Widget @1038,78 60x16 align=CENTERLEFT color=#8fa0b1 text="Waiting 24"
+      Container @972,72 56x28 align=TORIGHT
+        Widget @972,75 56x22 align=CENTERLEFT bg=#1c2834
+          Widget @979,78 42x16 align=CENTERLEFT color=#8fa0b1 text="Ready 4"
+      Container @919,72 50x28 align=TORIGHT
+        Widget @919,75 50x22 align=CENTERLEFT bg=#59c7ff
+          Widget @926,78 36x16 align=CENTERLEFT color=#59c7ff text="All 30"
+    ScrollContainer @217,110 644x646 align=TOLEFT_PROP
+      ContainerAutoSize @217,110 644x316 align=TOTOP bg=#121a23
+        Frame @217,110 644x316 align=TOALL color=#ffffff
+        ContainerAutoSize @217,110 644x316 align=TOTOP
+          Container @231,122 616x30 align=TOTOP bg=#1c2834
+            Container @723,122 114x30 align=TORIGHT
+              Widget @723,129 114x16 align=CENTERRIGHT color=#5d6b7b text="1 line on this page"
+            Container @241,122 474x30 align=TOALL
+              Widget @241,129 102x16 align=CENTERLEFT text="Ships for members"
+          Container @231,156 616x22 align=TOTOP
+            Container @231,177 616x1 align=TOBOTTOM bg=#ffffff
+            Container @767,156 80x21 align=TORIGHT
+              Widget @767,158 30x16 align=CENTERLEFT color=#5d6b7b text="STATE"
+            Container @699,156 60x21 align=TORIGHT
+              Widget @699,158 24x16 align=CENTERLEFT color=#5d6b7b text="JOBS"
+            Container @257,156 277x21 align=TOLEFT_PROP
+              Widget @257,158 18x16 align=CENTERLEFT color=#5d6b7b text="FOR"
+            Container @544,156 147x21 align=TOALL
+              Widget @544,158 36x16 align=CENTERLEFT color=#5d6b7b text="BUILDS"
+          Widget @231,178 616x24 align=TOTOP
+            Container @231,201 616x1 align=TOBOTTOM bg=#ffffff
+            Container @767,178 80x23 align=TORIGHT
+              Container @767,178 44x23 align=TOLEFT
+                Container @767,180 44x18 align=CENTERLEFT bg=#80e0a6
+                  Widget @774,182 30x16 align=CENTERLEFT color=#7fe0a6 text="ready"
+            Container @699,178 60x23 align=TORIGHT
+              Widget @699,182 6x16 align=CENTERLEFT text="4"
+            Container @231,178 277x23 align=TOLEFT_PROP
+              Widget @239,182 6x16 align=CENTERLEFT color=#8fa0b1 text="\u25be"
+              Widget @257,182 42x16 align=CENTERLEFT text="Pilot 0"
+            Container @518,178 173x23 align=TOALL
+              Widget @518,182 114x16 align=CENTERLEFT text="Venture + 3 modules"
+          Container @231,210 616x30 align=TOTOP bg=#1c2834
+            Container @723,210 114x30 align=TORIGHT
+              Widget @723,217 114x16 align=CENTERRIGHT color=#5d6b7b text="1 line on this page"
+            Container @241,210 474x30 align=TOALL
+              Widget @241,217 420x16 align=CENTERLEFT text="Goal: A very long project name that will not fit beside the line count"
+          Container @231,244 616x22 align=TOTOP
+            Container @231,265 616x1 align=TOBOTTOM bg=#ffffff
+            Container @767,244 80x21 align=TORIGHT
+              Widget @767,246 30x16 align=CENTERLEFT color=#5d6b7b text="STATE"
+            Container @699,244 60x21 align=TORIGHT
+              Widget @699,246 24x16 align=CENTERLEFT color=#5d6b7b text="RUNS"
+            Container @257,244 277x21 align=TOLEFT_PROP
+              Widget @257,246 18x16 align=CENTERLEFT color=#5d6b7b text="JOB"
+            Container @544,244 147x21 align=TOALL
+              Widget @544,246 54x16 align=CENTERLEFT color=#5d6b7b text="WHY / WHO"
+          Container @231,266 616x24 align=TOTOP
+            Container @231,289 616x1 align=TOBOTTOM bg=#ffffff
+            Container @767,266 80x23 align=TORIGHT
+              Container @767,266 56x23 align=TOLEFT
+                Container @767,268 56x18 align=CENTERLEFT bg=#ffb26b
+                  Widget @774,270 42x16 align=CENTERLEFT color=#ffb36b text="waiting"
+            Container @699,266 60x23 align=TORIGHT
+              Widget @699,270 6x16 align=CENTERLEFT text="1"
+            Container @231,266 277x23 align=TOLEFT_PROP
+              Widget @257,270 277x16 align=CENTERLEFT text="Standup Manufacturing Plant I blueprint, invention"
+            Container @518,266 173x23 align=TOALL
+              Widget @518,270 173x16 align=CENTERLEFT color=#5d6b7b text="no blueprint for this item in any corporation hangar the planner can reach"
+          Container @231,298 616x30 align=TOTOP bg=#1c2834
+            Container @723,298 114x30 align=TORIGHT
+              Widget @723,305 114x16 align=CENTERRIGHT color=#5d6b7b text="1 line on this page"
+            Container @241,298 474x30 align=TOALL
+              Widget @241,305 30x16 align=CENTERLEFT text="Taken"
+          Container @231,332 616x22 align=TOTOP
+            Container @231,353 616x1 align=TOBOTTOM bg=#ffffff
+            Container @767,332 80x21 align=TORIGHT
+              Widget @767,334 30x16 align=CENTERLEFT color=#5d6b7b text="STATE"
+            Container @699,332 60x21 align=TORIGHT
+              Widget @699,334 24x16 align=CENTERLEFT color=#5d6b7b text="RUNS"
+            Container @257,332 277x21 align=TOLEFT_PROP
+              Widget @257,334 18x16 align=CENTERLEFT color=#5d6b7b text="JOB"
+            Container @544,332 147x21 align=TOALL
+              Widget @544,334 54x16 align=CENTERLEFT color=#5d6b7b text="WHY / WHO"
+          Container @231,354 616x24 align=TOTOP
+            Container @231,377 616x1 align=TOBOTTOM bg=#ffffff
+            Container @767,354 80x23 align=TORIGHT
+              Container @767,354 44x23 align=TOLEFT
+                Container @767,356 44x18 align=CENTERLEFT bg=#59c7ff
+                  Widget @774,358 30x16 align=CENTERLEFT color=#59c7ff text="taken"
+            Container @699,354 60x23 align=TORIGHT
+              Widget @699,358 6x16 align=CENTERLEFT text="2"
+            Container @231,354 277x23 align=TOLEFT_PROP
+              Widget @257,358 36x16 align=CENTERLEFT text="Rifter"
+            Container @518,354 173x23 align=TOALL
+              Widget @518,358 42x16 align=CENTERLEFT color=#5d6b7b text="Flyer 1"
+          Container @231,388 616x26 align=TOTOP
+            Container @821,388 26x26 align=TORIGHT
+              Container @821,389 26x24 align=CENTERRIGHT
+                Button @821,389 26x24 align=TORIGHT
+                Button @789,389 26x24 align=TORIGHT
+            Widget @231,393 90x16 align=CENTERLEFT color=#5d6b7b text="Jobs 1-15 of 30"
+    ScrollContainer @875,110 289x646 align=TOALL
+      ContainerAutoSize @875,110 289x92 align=TOTOP bg=#121a23
+        Frame @875,110 289x92 align=TOALL color=#ffffff
+        ContainerAutoSize @875,110 289x92 align=TOTOP
+          Container @889,122 261x22 align=TOTOP
+            Widget @889,126 54x18 align=TOLEFT color=#8fa0b1 text="JOB BOARD"
+          Container @889,152 261x8 align=TOTOP
+            Container @889,152 35x8 align=TOLEFT_PROP bg=#80e0a6
+            Container @926,152 209x8 align=TOLEFT_PROP bg=#ffb26b
+            Container @1137,152 17x8 align=TOLEFT_PROP bg=#59c7ff
+          Container @889,168 261x22 align=TOTOP
+            Container @889,168 56x22 align=TOLEFT
+              Container @889,170 56x18 align=CENTERLEFT bg=#80e0a6
+                Widget @896,171 42x16 align=CENTERLEFT color=#7fe0a6 text="4 ready"
+            Container @949,168 74x22 align=TOLEFT
+              Container @949,170 74x18 align=CENTERLEFT bg=#ffb26b
+                Widget @956,171 60x16 align=CENTERLEFT color=#ffb36b text="24 waiting"
+            Container @1027,168 56x22 align=TOLEFT
+              Container @1027,170 56x18 align=CENTERLEFT bg=#1c2834
+                Widget @1034,171 42x16 align=CENTERLEFT color=#8fa0b1 text="2 taken"
+      ContainerAutoSize @875,214 289x110 align=TOTOP bg=#121a23
+        Frame @875,214 289x110 align=TOALL color=#ffffff
+        ContainerAutoSize @875,214 289x110 align=TOTOP
+          Container @889,226 261x22 align=TOTOP
+            Widget @889,230 84x18 align=TOLEFT color=#8fa0b1 text="MINERALS SHORT"
+          Container @889,256 261x20 align=TOTOP
+            Widget @1144,258 6x16 align=CENTERRIGHT color=#ff8a80 text="5"
+            Widget @889,258 54x16 align=CENTERLEFT text="Tritanium"
+          Widget @889,280 261x32 align=TOTOP color=#5d6b7b text="Miners start with ore for these minerals. Bought ore goes to Industry."

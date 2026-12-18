@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "source": {
+    "groupRewardID": 87,
+    "comparisonBuild": 3503375,
+    "resource": "res:/staticdata/groupRewards.fsdbinary",
+    "existingExtractionSHA256": "e5279f7a508d4e1bfd8cd1502a5f7ff3251bb734fbdf996418fbafac24a5bb46",
+    "selectedNativeRecordSHA256": "62d68be801ee4fc16c6dbbf0f1e9f04bc3152bd868f222fd3ad4eac0a62c8604",
+    "scope": "Existing local comparison-client extraction, corroborated by CCP's 150m ISK optimum before the supported June 16, 2026 snapshot. Qualification is separate server policy. The later September 22, 2026 optimum of twelve is deliberately excluded.",
+    "officialNotes": "https://www.eveonline.com/news/view/patch-notes-version-23-01"
+  },
+  "rewardingNpcCorporationID": 1000298,
+  "corporationStandingPercent": 6,
+  "minimumContribution": 0,
+  "iskByPlayerCount": [0,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,125000000,104166670,86805560,72337970,60281640,50234700,41862250,34885210,29071010,24225840,20188200,16823500,14019580,11682980,9735820,0]
+}

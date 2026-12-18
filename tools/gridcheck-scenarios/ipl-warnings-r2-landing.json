@@ -1,0 +1,71 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "R2 (owner Idea 2, sign N): LU miners mine on a LOW-sec belt grid; the pilot WARPS IN to them and lands (any player not of their faction): LOG reason=landing, the miners MODE WARP away, none DESTROYED. INSTALLER PRE-STEP: bridge GET /fleets?all=1 -> pick a flight in the state below (record /fleet?id=<flightID>), copy this file and replace living_flight_REPLACE with its flightID in the `trigger materialize` step (no trigger fleet: a claimed flight flies at normal pace and never arrives). Precondition rows that never match = INVALID (not a code fail). RED-FIRST on b13a22a2 (no warnings): the same setup must show NO WARP/LEAVE; green on the final ipl-warnings head (local/ipl-warnings-20261029 @ 93c1e6be). Reason names are final: lock|landing|local (state ->alerted), orcaLeaveCall, salvageDeferred, salvageAbort, ladder reason=warp. PICK: a MINER flight in a LOW-sec system, phase mining/holding at a belt (not warping). The pilot first leaves the grid, then warps back TO THE FLIGHT (range 0..10 km), not to 'an asteroid belt'.",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "as": "flt",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: living_flight_REPLACE = the flight picked by the pre-step"
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 5000,
+      "try": true
+    },
+    {
+      "waitFor": "ARRIVE flightID=$flt",
+      "timeout": 60,
+      "note": "precondition: the miners are on the grid, at a belt, in low sec (else INVALID)"
+    },
+    {
+      "warpTo": "kind=planet",
+      "range": 0,
+      "note": "leave their grid; the miners stay (mining)"
+    },
+    {
+      "wait": 20
+    },
+    {
+      "warpTo": "flight=$flt",
+      "range": 5000,
+      "note": "land on their grid again: the landing event"
+    }
+  ],
+  "until": {
+    "any": [
+      "MODE groupKey=flight:$flt to=WARP",
+      "DESTROYED self"
+    ],
+    "timeout": 120,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=landing",
+      "after": "ACTION action=warpTo",
+      "note": "warning sign N (carries flight= and src=)"
+    },
+    {
+      "match": "MODE groupKey=flight:$flt to=WARP",
+      "after": "LOG text~reason=landing",
+      "within": "25s",
+      "note": "the bound flight's miners leave before a lock could finish"
+    },
+    "no DESTROYED family=miner"
+  ]
+}

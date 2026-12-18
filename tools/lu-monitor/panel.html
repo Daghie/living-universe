@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<!-- The page is markup only. The stylesheet is app/panel.css and every line
+     of behaviour is an ES module under app/, entered at app/main.js -- this
+     file used to carry all three, at 7,625 lines.
+
+     panel.js substitutes the poll interval into data-poll-ms below, and
+     core.js reads it from there: `document.currentScript` is null inside a
+     module, so the old script-tag attribute had nowhere to be read from. -->
+<html lang="en" data-poll-ms="__POLL_MS__">
+<head>
+<meta charset="utf-8">
+<title>LU Monitor</title>
+<link rel="stylesheet" href="app/panel.css">
+<script type="module" src="app/main.js"></script>
+</head>
+<body>
+<header>
+  <h1>LU Monitor</h1>
+  <!-- The seven workspaces. Each is one question, and the inspector opens any
+       entity over any of them. README.md § Workspaces. -->
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Workspaces">
+    <button role="tab" data-ws="atlas" aria-selected="true">Atlas</button>
+    <button role="tab" data-ws="population" aria-selected="false">Population</button>
+    <button role="tab" data-ws="economy" aria-selected="false">Economy</button>
+    <button role="tab" data-ws="market" aria-selected="false">Market</button>
+    <button role="tab" data-ws="conflict" aria-selected="false">Conflict</button>
+    <button role="tab" data-ws="crews" aria-selected="false">My crews</button>
+    <button role="tab" data-ws="server" aria-selected="false">Server</button>
+  </nav>
+  <!-- Everything else on the page reads. The Sandbox and the Atlas's Author mode
+       are the two things that write, and both are drawn in the warning colour. -->
+  <button class="frz" id="palopen" title="Find a system, fleet, pilot or corporation">Find <span class="kbd">Ctrl K</span></button>
+  <button class="frz tools" id="sandopen" title="Spawn rats and stage battles on your grid">Sandbox</button>
+  <span class="src" id="src"></span>
+  <button class="frz" id="refresh" title="Read once, now">Refresh</button>
+  <button class="frz" id="freeze" aria-pressed="false">Freeze</button>
+  <span class="pulse" id="pulse">connecting...</span>
+  <!-- b23 O6: back to the player Monitor (market, killmails, Atlas, sandbox options). -->
+  <button class="frz" id="playerview" title="Back to the player Monitor">Player view</button>
+</header>
+
+<div class="ctxbar" id="ctxbar"></div>
+<!-- The watchlist: the inspector's Watch button pins an entity here. Painted
+     by watch.js; hidden while nothing is watched. -->
+<div class="watchbar" id="watchbar" hidden></div>
+
+<div id="alerts"></div>
+<div id="linknote"></div>
+
+<!-- The inspector: one column that opens any entity a workspace mentions. A sibling
+     of the workspaces rather than a child of one, so a switch never repaints it.
+     Fixed to the right edge; body.inspecting makes room for it. -->
+<aside class="insp" id="insp" hidden aria-label="Inspector">
+  <div class="insp-nav" id="inspnav"></div>
+  <div class="insp-head" id="insphead"></div>
+  <div class="insp-tabs" id="insptabs"></div>
+  <div class="insp-body" id="inspbody"></div>
+  <div class="insp-actions" id="inspact"></div>
+</aside>
+
+<section id="ws-crews" hidden>
+  <div class="srcline" id="crewssrc"></div>
+  <div class="totals" id="totals" hidden></div>
+  <div class="shead" id="crewshead" hidden><h2>My crews</h2><span class="count"></span></div>
+  <div class="cards" id="cards"></div>
+  <div id="message"></div>
+  <section class="drawer" id="hire" hidden></section>
+</section>
+
+<!-- Population: who is out there, as one table per question. The view switch
+     and the source line are painted; every control below them is markup,
+     because its listener is bound once at import and a repaint would drop it. -->
+<section id="ws-population" hidden>
+  <div class="pophead">
+    <div class="seg" id="popseg" role="tablist" aria-label="Population views"></div>
+    <div class="srcline" id="popsrc"></div>
+  </div>
+
+  <!-- Pilots and Workforce: one server-filtered, paged table with two row
+       shapes. Workforce is the Manufacturer role, which has no ship. -->
+  <div id="poppeople">
+    <div class="ptools">
+      <label><span class="k">Search</span>
+        <input type="search" id="psearch" placeholder="name, hull, corporation"></label>
+      <label><span class="k">System</span>
+        <input type="search" id="psystem" placeholder="name or ID"></label>
+      <!-- Ships whose fit carries a module: "scrambler", "Expanded Probe Launcher". Combines with every other filter. -->
+      <label><span class="k">Module</span>
+        <input type="search" id="pmodule" placeholder="e.g. warp scrambler"></label>
+      <label><span class="k">Role</span><select id="pfrole"></select></label>
+      <label><span class="k">Hull</span><select id="pfhull"></select></label>
+      <label><span class="k">Corporation</span><select id="pfcorp"></select></label>
+      <!-- Relabelled and repopulated on Workforce: an industrialist has no
+           ship, so real-or-virtual is not a question about them, and the same
+           slot carries what they are building instead. -->
+      <label><span class="k" id="pfpresencek">Presence</span><select id="pfpresence">
+        <option value="">Everyone</option>
+        <option value="real">Real ships</option>
+        <option value="virtual">Virtual</option>
+      </select></label>
+      <label><span class="k">Cargo</span><select id="pfcargo">
+        <option value="">Anything</option>
+        <option value="carrying">Carrying cargo</option>
+      </select></label>
+      <!-- Uncovered: the protection layer is tracking the flight and no escort
+           is on station. A flight that never asked for cover is not in it. -->
+      <label><span class="k">Cover</span><select id="pfcover">
+        <option value="">Anyone</option>
+        <option value="uncovered">Waiting for cover</option>
+      </select></label>
+      <!-- What the pilot is doing, from the freight-job and work-contract
+           records. Ships only: on Workforce the Presence slot already carries
+           the workers' own activity, so this one is greyed there. -->
+      <label><span class="k">Activity</span><select id="pfactivity">
+        <option value="">Anything</option>
+      </select></label>
+      <label><span class="k">Per page</span><select id="ppagesize">
+        <option value="50">50</option>
+        <option value="100" selected>100</option>
+        <option value="250">250</option>
+        <option value="500">500</option>
+      </select></label>
+      <span class="pcount" id="pcount"></span>
+    </div>
+    <div class="psaved" id="psaved"></div>
+    <div class="ppolicy" id="ppolicy" hidden></div>
+    <div class="regions" id="pregions" hidden></div>
+    <div class="rwrap" id="pwrap" hidden></div>
+    <div class="pager" id="ppager" hidden></div>
+    <div id="pmessage"></div>
+  </div>
+
+  <div id="popfleets" hidden>
+    <div class="ptools">
+      <label><span class="k">Family</span><select id="ffamily"></select></label>
+      <label><span class="k">State</span><select id="fstate"></select></label>
+      <label><span class="k">Corporation</span><select id="fcorp"></select></label>
+      <label><span class="k">Where</span>
+        <input type="search" id="fwhere" placeholder="system or region"></label>
+      <label><span class="k">Hulls</span><select id="fhulls">
+        <option value="0">Any</option>
+        <option value="2">2 or more</option>
+        <option value="5">5 or more</option>
+        <option value="10">10 or more</option>
+      </select></label>
+      <label><span class="k">Cargo worth</span><select id="fvalue">
+        <option value="0">Anything</option>
+        <option value="100000000">100 M or more</option>
+        <option value="1000000000">1 B or more</option>
+        <option value="10000000000">10 B or more</option>
+      </select></label>
+      <span class="pcount" id="fcount"></span>
+    </div>
+    <div class="rwrap" id="fwrap" hidden></div>
+    <div class="pager" id="fpager" hidden></div>
+    <div id="fmessage"></div>
+  </div>
+
+  <div id="popcorps" hidden>
+    <div class="ptools">
+      <label><span class="k">Search</span>
+        <input type="search" id="csearch" placeholder="corporation or HQ system"></label>
+      <span class="pcount" id="ccount"></span>
+    </div>
+    <div class="rwrap" id="cwrap" hidden></div>
+    <div id="cmessage"></div>
+  </div>
+
+  <!-- Doctrines: every fit the tree authors, with the two lint rules and who
+       flies each. Re-read every 30 s while open, for the pilot counts. -->
+  <div id="popdoctrines" hidden>
+    <div class="ptools">
+      <label><span class="k">Search</span>
+        <input type="search" id="dsearch" placeholder="doctrine, hull or class"></label>
+      <label><span class="k">Lint</span><select id="dlint">
+        <option value="">Every doctrine</option>
+        <option value="flagged">Flagged only</option>
+      </select></label>
+      <span class="pcount" id="dcount"></span>
+    </div>
+    <div class="ppolicy" id="dnote" hidden></div>
+    <div class="rwrap" id="dwrap" hidden></div>
+    <div id="dmessage"></div>
+  </div>
+</section>
+
+<!-- Server: the world as a whole and the process running it. Was Universe. -->
+<section id="ws-server" hidden>
+  <div class="srcline" id="srvsrc"></div>
+  <div class="sysbar" id="unibar"></div>
+  <div class="band" id="unitotals" hidden></div>
+  <div class="band" id="unihealth" hidden></div>
+  <section class="drawer" id="unisettings" hidden></section>
+  <div class="band" id="uniroutes" hidden></div>
+  <div class="band" id="unichips" hidden></div>
+  <div class="band" id="uniallocation" hidden></div>
+  <div class="band" id="uniprocess" hidden></div>
+  <div id="unimessage"></div>
+</section>
+
+<!-- Economy: the gather-to-build chain. Was Industry, less its Losses view,
+     which is Conflict's loss list now. -->
+<section id="ws-economy" hidden>
+  <div class="srcline" id="econsrc"></div>
+  <div class="indfoot" id="indfoot" hidden></div>
+  <div class="indbody" id="indbody" hidden>
+    <!-- The rail's head holds a search box, so it is its own paint node: the
+         rows below it re-filter on every keystroke without the caret's own
+         markup being touched. -->
+    <div class="indrail">
+      <div class="railhead" id="indrailhead"></div>
+      <div class="railscroll" id="indraillist"></div>
+      <div class="railfoot" id="indrailfoot"></div>
+    </div>
+    <div class="inddetail">
+      <div class="indhead" id="indhead"></div>
+      <div class="subnav" id="indsubnav"></div>
+      <div class="indview" id="indview"></div>
+    </div>
+  </div>
+  <div id="indmessage"><div class="empty">Reading the chain...</div></div>
+</section>
+
+<!-- The Atlas: the page's one map. The stage is markup rather than something a
+     module paints, because createMapView binds its pointer handlers to these
+     nodes once at import, and a canvas painted into a node replaced on every
+     poll would have its listeners thrown away. Two left-hand panels, one per
+     mode: the layers, and the authoring tools. .authoring on #atlas is the
+     dashed frame that says the stage now writes. -->
+<section id="ws-atlas">
+  <div class="atlas" id="atlas">
+    <aside class="layers" id="atlaslayers" aria-label="Atlas layers"></aside>
+    <aside class="layers authaside" id="atlasauthor" hidden aria-label="Authoring tools">
+      <div class="authbar" id="authbar"></div>
+      <div id="authside"></div>
+    </aside>
+    <div class="stagecol">
+      <div class="mapbar" id="atlasbar"></div>
+      <div id="atlasalerts"></div>
+      <div id="authalerts"></div>
+      <div class="mapstage" id="atlasstage">
+        <canvas id="atlascanvas"></canvas>
+        <div class="maptip" id="atlastip" hidden></div>
+        <div class="authsave" id="atlassave" hidden></div>
+        <div class="mapkey" id="atlaskey"></div>
+        <div class="mapzoom" id="atlaszoom"></div>
+      </div>
+      <!-- The activity window and its replay. timebar.js paints it. -->
+      <div class="timebar" id="atlastime"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Market (b23 C1 + C3): the order book, read-only and live-only. market.js paints it; its
+     filter bar is its own node so a typed filter keeps its caret while the table repaints. -->
+<section id="ws-market" hidden>
+  <div class="srcline" id="mktsrc"></div>
+  <div class="card">
+    <div class="rhead"><b>Market orders</b><span class="n">pick a region or a station to load every order there</span></div>
+    <div class="evebar" id="mktbar"></div>
+    <div class="rwrap"><div id="mktfaction"></div></div>
+    <div id="mktfpager"></div>
+    <div class="rwrap"><div id="mktphantom"></div></div>
+  </div>
+  <!-- #531: the item browser, like the game's market window (playerMarketBrowser.js, mounted by market.js). -->
+  <div class="card">
+    <div class="rhead"><b>Browse items</b><span class="n">market groups and search; one item's sellers and buyers in one region</span></div>
+    <div id="mktbrowser"></div>
+  </div>
+  <!-- b26 L5: one station's orders and NPC shop stock (playerStation.js, mounted by market.js). -->
+  <div class="card">
+    <div class="rhead"><b>Station</b><span class="n">every order and the NPC shop stock at one station, on request</span></div>
+    <div class="evebar" id="mktstform"></div>
+    <div class="rwrap"><div id="mktstview"></div></div>
+  </div>
+  <div class="card" id="mktc3">
+    <div class="rhead"><b>Checks</b><span class="n">on request only</span></div>
+    <div id="mktids"></div>
+    <div><label>Shop stock spot check, station ID <input id="mktspotstation" size="10"></label>
+      <button type="button" data-spot="">Check</button>
+      <span class="muted">the economy's cached stock against the market's own answer, up to 25 goods</span></div>
+    <div id="mktspot"></div>
+  </div>
+</section>
+
+<!-- Conflict: who is fighting whom. Engagements, hunts, hottest systems, every
+     corporation's losses and the alliance war. Was Territory's Hunts, the
+     Alliances tab and Industry's Losses view. -->
+<section id="ws-conflict" hidden>
+  <div class="srcline" id="confsrc"></div>
+  <div id="confstrip"></div>
+  <div class="conf">
+    <div class="colc">
+      <div class="card"><div class="rhead"><b>Engagements now</b>
+        <span class="n">both sides link to their fleets</span></div>
+        <div id="engage"></div></div>
+      <div class="card"><div class="rhead"><b>Alliance war</b></div>
+        <div id="allymessage"></div><div class="cards" id="allycards"></div></div>
+    </div>
+    <div class="colc">
+      <div class="card"><div class="terrbar" id="terrbar"></div>
+        <div class="terrbody" id="terrbody"></div><div id="terrmessage"></div></div>
+      <div class="card" id="hotsys"></div>
+    </div>
+  </div>
+  <!-- Battles: every fight on record, each one a report in the inspector.
+       battles.js paints it; its filter bar is its own node, like the losses'. -->
+  <div class="card lossview battleview">
+    <div class="rhead"><b>Battles</b><span class="n">killmails on grid, the loss log off grid; newest first</span></div>
+    <div id="battlemessage"></div>
+    <div class="rwrap"><div class="evebar" id="battlebar"></div><div id="battletable"></div></div>
+  </div>
+  <!-- The loss list's controls live in their own paint node, so a filter box
+       keeps its caret while the poll redraws the table under it. -->
+  <div class="card lossview">
+    <div class="rhead"><b>Losses</b><span class="n">the runtime's loss ring, newest first</span></div>
+    <div id="lossmessage"></div>
+    <div id="lossstrip"></div>
+    <div class="rwrap"><div class="evebar" id="lossbar"></div><div id="losstable"></div></div>
+    <div id="lossroll"></div>
+  </div>
+</section>
+
+<!-- The Sandbox: a slide-over rather than a workspace, so it opens over
+     whatever is showing. Everything on it changes the running world. -->
+<aside class="slideover" id="sandbox" hidden aria-label="Sandbox">
+  <div class="sohead">
+    <h2>Sandbox</h2>
+    <span class="count">changes the running world &middot; only skill training speed and LU features are saved to disk</span>
+    <button type="button" class="frz" id="sandclose">Close</button>
+  </div>
+  <div id="sandtarget"></div>
+  <div class="toolgrid" id="rats"></div>
+  <div id="sandtraining"></div>
+  <!-- b26 #530: the outside-PR features' settings, every whitelisted key (playerFeatures.js). -->
+  <details class="card" id="sandfeatwrap"><summary><b>LU features</b> <span class="muted">solo pilots, ore anomalies, mining orders, LU Corp</span></summary>
+    <div id="sandfeatures"></div>
+  </details>
+</aside>
+
+<!-- The activity feed: along the bottom of every workspace. feed.js paints it. -->
+<div class="feed" id="feed" aria-label="Activity">
+  <div class="fh" id="feedhead"></div>
+  <div class="fl" id="feedlist"></div>
+</div>
+
+<!-- The command palette, Ctrl K. The box is markup so its listener survives the
+     results repainting under it. -->
+<div class="scrim" id="palette" hidden>
+  <div class="palette" role="dialog" aria-label="Find">
+    <div class="q"><input type="search" id="palq" placeholder="System, fleet, pilot or corporation"
+      autocomplete="off" spellcheck="false" aria-label="Find"><span class="kbd">Esc</span></div>
+    <div id="palres"></div>
+    <div class="foot"><span>&uarr;&darr; move</span><span>Enter open</span>
+      <span class="r">pilots are searched on the server; everything else is on this page</span></div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1755 @@
+{
+  "source": {
+    "provider": "Recovered client static data",
+    "clientBuild": 3670638,
+    "dungeonID": 8922,
+    "sourceFile": "dungeons.json",
+    "sourceSha256": "c634dbe68c72d98a5ee88b0823223b89f2f85051096e59de3990a921a01732c5",
+    "roomGridScaleMeters": 31457280,
+    "sourceObjectCount": 104
+  },
+  "entryObjectID": 1098366,
+  "roomOffset": {
+    "x": -62915560,
+    "y": 0,
+    "z": 157334400
+  },
+  "roomProfiles": [
+    {
+      "roomKey": "room:lobby",
+      "pocketID": 27464,
+      "initialState": "active",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "roomKey": "room:observatory",
+      "pocketID": 27462,
+      "initialState": "pending",
+      "position": {
+        "x": -62915560,
+        "y": 0,
+        "z": 157334400
+      }
+    }
+  ],
+  "gate": {
+    "key": "client-object:1098354",
+    "dunObjectID": 1098354,
+    "typeID": 53328,
+    "roomKey": "room:lobby",
+    "positionOffset": {
+      "x": -40000,
+      "y": 0,
+      "z": 45000
+    }
+  },
+  "observatory": {
+    "key": "client-object:1098378",
+    "dunObjectID": 1098378,
+    "typeID": 53047,
+    "roomKey": "room:observatory",
+    "positionOffset": {
+      "x": 0,
+      "y": 0,
+      "z": -12000
+    }
+  },
+  "pylons": [
+    {
+      "key": "client-object:1098382",
+      "dunObjectID": 1098382,
+      "typeID": 52700,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -27000,
+        "y": 1000,
+        "z": -12500
+      }
+    },
+    {
+      "key": "client-object:1098401",
+      "dunObjectID": 1098401,
+      "typeID": 52700,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 27000,
+        "y": 1000,
+        "z": -12500
+      }
+    }
+  ],
+  "friendlyDread": {
+    "key": "client-object:1098290",
+    "dunObjectID": 1098290,
+    "typeID": 86280,
+    "roomKey": "room:observatory",
+    "positionOffset": {
+      "x": -244.10060119628906,
+      "y": 7963.7919921875,
+      "z": -51005.3984375
+    },
+    "sourceRadius": 1
+  },
+  "cache": {
+    "key": "client-object:1098297",
+    "dunObjectID": 1098297,
+    "typeID": 53294,
+    "roomKey": "room:observatory",
+    "positionOffset": {
+      "x": 2700,
+      "y": 3000,
+      "z": -39000
+    }
+  },
+  "sentries": [
+    {
+      "key": "client-object:1260053",
+      "dunObjectID": 1260053,
+      "typeID": 86100,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -60000,
+        "y": 0,
+        "z": -12000
+      },
+      "dunRotation": [
+        89.99999237060547,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1260054",
+      "dunObjectID": 1260054,
+      "typeID": 86100,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 60000,
+        "y": 0,
+        "z": -12000
+      },
+      "dunRotation": [
+        270,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1260055",
+      "dunObjectID": 1260055,
+      "typeID": 86100,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 0,
+        "y": -60000,
+        "z": -12000
+      },
+      "dunRotation": [
+        180.00001525878906,
+        -89.94766235351562,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1260056",
+      "dunObjectID": 1260056,
+      "typeID": 86100,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 0,
+        "y": 60000,
+        "z": -12000
+      },
+      "dunRotation": [
+        0,
+        89.9720230102539,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1260057",
+      "dunObjectID": 1260057,
+      "typeID": 86100,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 0,
+        "y": 0,
+        "z": -72000
+      }
+    },
+    {
+      "key": "client-object:1260058",
+      "dunObjectID": 1260058,
+      "typeID": 86100,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 48000
+      },
+      "dunRotation": [
+        180.00001525878906,
+        0,
+        0
+      ]
+    }
+  ],
+  "environmentProps": [
+    {
+      "key": "client-object:1098285",
+      "dunObjectID": 1098285,
+      "typeID": 47403,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 25210.0390625,
+        "y": -6627.4970703125,
+        "z": -1346.474609375
+      },
+      "dunRotation": [
+        197.7274627685547,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1098286",
+      "dunObjectID": 1098286,
+      "typeID": 47413,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 430124.5,
+        "y": 298519.9375,
+        "z": -531813.0625
+      },
+      "dunRotation": [
+        307.56964111328125,
+        -3.7815794944763184,
+        9.805974960327148
+      ]
+    },
+    {
+      "key": "client-object:1098287",
+      "dunObjectID": 1098287,
+      "typeID": 52365,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -221.8477783203125,
+        "y": -367262.40625,
+        "z": 31555.39453125
+      },
+      "dunRotation": [
+        125.56036376953125,
+        13.882611274719238,
+        0.00002154685353161767
+      ]
+    },
+    {
+      "key": "client-object:1098288",
+      "dunObjectID": 1098288,
+      "typeID": 47405,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -14647.71484375,
+        "y": 22470.494140625,
+        "z": -107893.7734375
+      },
+      "dunRotation": [
+        265.22314453125,
+        20.740482330322266,
+        -0.6343045234680176
+      ]
+    },
+    {
+      "key": "client-object:1098289",
+      "dunObjectID": 1098289,
+      "typeID": 52365,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -510601.96875,
+        "y": 48520.73828125,
+        "z": 464989.65625
+      },
+      "dunRotation": [
+        0,
+        0,
+        170.82989501953125
+      ]
+    },
+    {
+      "key": "client-object:1098291",
+      "dunObjectID": 1098291,
+      "typeID": 52365,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 641094.1875,
+        "y": -503633.84375,
+        "z": -109171.96875
+      },
+      "dunRotation": [
+        58.952919006347656,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1098293",
+      "dunObjectID": 1098293,
+      "typeID": 47413,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -642101.75,
+        "y": 5233.90869140625,
+        "z": 381568.5
+      },
+      "dunRotation": [
+        224.00579833984375,
+        -77.66828918457031,
+        -22.027313232421875
+      ]
+    },
+    {
+      "key": "client-object:1098294",
+      "dunObjectID": 1098294,
+      "typeID": 47404,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 517.6006469726562,
+        "y": -2666.7744140625,
+        "z": 14315.53125
+      },
+      "dunRotation": [
+        90.54947662353516,
+        -3.00880765914917,
+        -17.40158462524414
+      ]
+    },
+    {
+      "key": "client-object:1098296",
+      "dunObjectID": 1098296,
+      "typeID": 47404,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -40775.0546875,
+        "y": 20459.76171875,
+        "z": -104181.359375
+      },
+      "dunRotation": [
+        115.48857116699219,
+        -6.7163872718811035,
+        -3.191272258758545
+      ]
+    },
+    {
+      "key": "client-object:1098298",
+      "dunObjectID": 1098298,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 25998.732421875,
+        "y": -4046.402099609375,
+        "z": -19629.7958984375
+      },
+      "dunRotation": [
+        335.5285339355469,
+        8.330963134765625,
+        -1.691846251487732
+      ]
+    },
+    {
+      "key": "client-object:1098301",
+      "dunObjectID": 1098301,
+      "typeID": 47403,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -4701.92578125,
+        "y": 17624.90625,
+        "z": 14990.212890625
+      },
+      "dunRotation": [
+        24.89638900756836,
+        20.848478317260742,
+        -47.36750793457031
+      ]
+    },
+    {
+      "key": "client-object:1098304",
+      "dunObjectID": 1098304,
+      "typeID": 47413,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 653370.1875,
+        "y": -411423.90625,
+        "z": -91316.1875
+      },
+      "dunRotation": [
+        123.92694854736328,
+        -80.1139907836914,
+        31.558462142944336
+      ]
+    },
+    {
+      "key": "client-object:1098305",
+      "dunObjectID": 1098305,
+      "typeID": 47403,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -14872.0380859375,
+        "y": -8265.916015625,
+        "z": 12286.890625
+      },
+      "dunRotation": [
+        65.2362289428711,
+        -18.140769958496094,
+        -118.36522674560547
+      ]
+    },
+    {
+      "key": "client-object:1098307",
+      "dunObjectID": 1098307,
+      "typeID": 47405,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 23390.2734375,
+        "y": -6269.248046875,
+        "z": -6629.75146484375
+      },
+      "dunRotation": [
+        21.397624969482422,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1098313",
+      "dunObjectID": 1098313,
+      "typeID": 47405,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -44561.5078125,
+        "y": 18027.09765625,
+        "z": -99210.390625
+      },
+      "dunRotation": [
+        121.61180877685547,
+        -2.0587563514709473,
+        -63.88846969604492
+      ]
+    },
+    {
+      "key": "client-object:1098314",
+      "dunObjectID": 1098314,
+      "typeID": 47403,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -21190.560546875,
+        "y": 18219.95703125,
+        "z": -104098.2890625
+      },
+      "dunRotation": [
+        281.56817626953125,
+        7.283425807952881,
+        51.22996139526367
+      ]
+    },
+    {
+      "key": "client-object:1098316",
+      "dunObjectID": 1098316,
+      "typeID": 52364,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 0,
+        "y": 0,
+        "z": -12000
+      }
+    },
+    {
+      "key": "client-object:1098318",
+      "dunObjectID": 1098318,
+      "typeID": 47403,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -7449.162109375,
+        "y": 18880.35546875,
+        "z": 5787.197265625
+      },
+      "dunRotation": [
+        6.955380916595459,
+        -5.975406169891357,
+        -68.21843719482422
+      ]
+    },
+    {
+      "key": "client-object:1098319",
+      "dunObjectID": 1098319,
+      "typeID": 47403,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -22882.208984375,
+        "y": -12645.3330078125,
+        "z": 5480.357421875
+      },
+      "dunRotation": [
+        57.716190338134766,
+        -21.260202407836914,
+        12.902995109558105
+      ]
+    },
+    {
+      "key": "client-object:1098376",
+      "dunObjectID": 1098376,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -8781.9580078125,
+        "y": -6097.39208984375,
+        "z": 11949.56640625
+      },
+      "dunRotation": [
+        252.75131225585938,
+        16.99962615966797,
+        -179.9998779296875
+      ]
+    },
+    {
+      "key": "client-object:1098377",
+      "dunObjectID": 1098377,
+      "typeID": 47405,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -3927.50927734375,
+        "y": -4267.24609375,
+        "z": 13687.94140625
+      },
+      "dunRotation": [
+        246.4839324951172,
+        18.439640045166016,
+        -110.63237762451172
+      ]
+    },
+    {
+      "key": "client-object:1098379",
+      "dunObjectID": 1098379,
+      "typeID": 47412,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 404507,
+        "y": -465327.09375,
+        "z": -257519.28125
+      },
+      "dunRotation": [
+        339.7342224121094,
+        4.264514446258545,
+        -8.424505233764648
+      ]
+    },
+    {
+      "key": "client-object:1098380",
+      "dunObjectID": 1098380,
+      "typeID": 47406,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 32530.34375,
+        "y": -2812.06787109375,
+        "z": -32122.2890625
+      },
+      "dunRotation": [
+        336.3940124511719,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1098381",
+      "dunObjectID": 1098381,
+      "typeID": 47404,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 23283.841796875,
+        "y": -5254.8037109375,
+        "z": -12000
+      }
+    },
+    {
+      "key": "client-object:1098384",
+      "dunObjectID": 1098384,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -32181.267578125,
+        "y": 18503.095703125,
+        "z": -105984.6640625
+      },
+      "dunRotation": [
+        291.9742736816406,
+        7.18520975112915,
+        -178.19406127929688
+      ]
+    },
+    {
+      "key": "client-object:1098389",
+      "dunObjectID": 1098389,
+      "typeID": 47405,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -6537.0234375,
+        "y": 17381.31640625,
+        "z": 2093.138671875
+      },
+      "dunRotation": [
+        358.7361145019531,
+        -3.046889305114746,
+        -1.001932332655997e-7
+      ]
+    },
+    {
+      "key": "client-object:1098398",
+      "dunObjectID": 1098398,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -35333.23828125,
+        "y": 15847.9306640625,
+        "z": -101719.78125
+      },
+      "dunRotation": [
+        289.31182861328125,
+        6.762685775756836,
+        -176.08407592773438
+      ]
+    },
+    {
+      "key": "client-object:1098400",
+      "dunObjectID": 1098400,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -6550.64599609375,
+        "y": 17672.6328125,
+        "z": 7821.634765625
+      },
+      "dunRotation": [
+        355.017822265625,
+        -3.9426891803741455,
+        -40.68141555786133
+      ]
+    },
+    {
+      "key": "client-object:1098402",
+      "dunObjectID": 1098402,
+      "typeID": 52365,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 318947.90625,
+        "y": 248957.15625,
+        "z": -378016.28125
+      },
+      "dunRotation": [
+        344.47198486328125,
+        6.691598892211914,
+        -1.6118056578307005e-7
+      ]
+    },
+    {
+      "key": "client-object:1098407",
+      "dunObjectID": 1098407,
+      "typeID": 47404,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -50384.47265625,
+        "y": 17708.677734375,
+        "z": -94991.921875
+      },
+      "dunRotation": [
+        298.7322998046875,
+        6.526128768920898,
+        3.565401554107666
+      ]
+    },
+    {
+      "key": "client-object:1098413",
+      "dunObjectID": 1098413,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -16714.017578125,
+        "y": -9344.4736328125,
+        "z": 8363.39453125
+      },
+      "dunRotation": [
+        246.60110473632812,
+        21.37925910949707,
+        134.50172424316406
+      ]
+    },
+    {
+      "key": "client-object:1098414",
+      "dunObjectID": 1098414,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 47084.2734375,
+        "y": 5821.20068359375,
+        "z": -38013.1328125
+      },
+      "dunRotation": [
+        295.46588134765625,
+        2.703256607055664,
+        5.527045726776123
+      ]
+    },
+    {
+      "key": "client-object:1098415",
+      "dunObjectID": 1098415,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": 51624.859375,
+        "y": 1289.2451171875,
+        "z": -29809.630859375
+      },
+      "dunRotation": [
+        115.29660034179688,
+        -29.744653701782227,
+        -177.39108276367188
+      ]
+    },
+    {
+      "key": "client-object:1098417",
+      "dunObjectID": 1098417,
+      "typeID": 47402,
+      "roomKey": "room:observatory",
+      "positionOffset": {
+        "x": -26721.41796875,
+        "y": 22451.55078125,
+        "z": -105890.40625
+      },
+      "dunRotation": [
+        296.4698791503906,
+        6.660883903503418,
+        32.087890625
+      ]
+    },
+    {
+      "key": "client-object:1098327",
+      "dunObjectID": 1098327,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 48486.24609375,
+        "y": -202647.8125,
+        "z": -246547.59375
+      },
+      "dunRotation": [
+        80.8167724609375,
+        -1.8008220195770264,
+        -6.7892303466796875
+      ]
+    },
+    {
+      "key": "client-object:1098330",
+      "dunObjectID": 1098330,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -147264.21875,
+        "y": 7853.580078125,
+        "z": 125810.75
+      },
+      "dunRotation": [
+        221.5755615234375,
+        7.463151454925537,
+        28.716758728027344
+      ]
+    },
+    {
+      "key": "client-object:1098336",
+      "dunObjectID": 1098336,
+      "typeID": 52365,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -51282.2421875,
+        "y": -227878.359375,
+        "z": -455585.4375
+      },
+      "dunRotation": [
+        213.4685821533203,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "client-object:1098337",
+      "dunObjectID": 1098337,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -67869.4375,
+        "y": -56276.58203125,
+        "z": 72249.21484375
+      },
+      "dunRotation": [
+        43.5904541015625,
+        -17.731916427612305,
+        -22.22341537475586
+      ]
+    },
+    {
+      "key": "client-object:1098343",
+      "dunObjectID": 1098343,
+      "typeID": 47965,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 16698.201171875,
+        "y": -19207.44140625,
+        "z": 126574
+      },
+      "dunRotation": [
+        100.7197036743164,
+        3.130521059036255,
+        163.11788940429688
+      ]
+    },
+    {
+      "key": "client-object:1098346",
+      "dunObjectID": 1098346,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 155631.65625,
+        "y": 15612.37890625,
+        "z": 204460.125
+      },
+      "dunRotation": [
+        290.45379638671875,
+        -10.471503257751465,
+        27.460901260375977
+      ]
+    },
+    {
+      "key": "client-object:1098350",
+      "dunObjectID": 1098350,
+      "typeID": 47965,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 118075.34375,
+        "y": -18904.455078125,
+        "z": 117942.3984375
+      },
+      "dunRotation": [
+        316.4941711425781,
+        38.68663024902344,
+        24.17959213256836
+      ]
+    },
+    {
+      "key": "client-object:1098351",
+      "dunObjectID": 1098351,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -11554.3408203125,
+        "y": -109207.5546875,
+        "z": -58936.015625
+      },
+      "dunRotation": [
+        269.3076477050781,
+        -2.233677387237549,
+        22.514404296875
+      ]
+    },
+    {
+      "key": "client-object:1098360",
+      "dunObjectID": 1098360,
+      "typeID": 47965,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 37953.04296875,
+        "y": -184552.53125,
+        "z": -189125.125
+      },
+      "dunRotation": [
+        264.5567626953125,
+        2.9231467247009277,
+        20.880067825317383
+      ]
+    },
+    {
+      "key": "client-object:1098362",
+      "dunObjectID": 1098362,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 9125.328125,
+        "y": -120767.984375,
+        "z": -44463.1171875
+      },
+      "dunRotation": [
+        274.95648193359375,
+        6.539882183074951,
+        28.510414123535156
+      ]
+    },
+    {
+      "key": "client-object:1098363",
+      "dunObjectID": 1098363,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -6972.953125,
+        "y": 8339.0556640625,
+        "z": 182882.5625
+      },
+      "dunRotation": [
+        266.9173583984375,
+        -1.7678617238998413,
+        15.357190132141113
+      ]
+    },
+    {
+      "key": "client-object:1098368",
+      "dunObjectID": 1098368,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -2477.6185302734375,
+        "y": -141393.34375,
+        "z": -86414.609375
+      },
+      "dunRotation": [
+        272.0286865234375,
+        1.3115040063858032,
+        31.890419006347656
+      ]
+    },
+    {
+      "key": "client-object:1098369",
+      "dunObjectID": 1098369,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 27340.19921875,
+        "y": -150922.25,
+        "z": -96112.953125
+      },
+      "dunRotation": [
+        70.89328002929688,
+        -9.841498374938965,
+        -32.79520034790039
+      ]
+    },
+    {
+      "key": "client-object:1098372",
+      "dunObjectID": 1098372,
+      "typeID": 47939,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 5899.5234375,
+        "y": 1546.5673828125,
+        "z": 156768.0078125
+      },
+      "dunRotation": [
+        331.5799865722656,
+        12.227066993713379,
+        63.414100646972656
+      ]
+    },
+    {
+      "key": "client-object:1098375",
+      "dunObjectID": 1098375,
+      "typeID": 47965,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -7533.4150390625,
+        "y": -23297.3203125,
+        "z": 121065.453125
+      },
+      "dunRotation": [
+        299.1589660644531,
+        40.0536994934082,
+        -123.97264862060547
+      ]
+    },
+    {
+      "key": "client-object:1098395",
+      "dunObjectID": 1098395,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 66144.546875,
+        "y": -44126.4609375,
+        "z": 72537.69140625
+      },
+      "dunRotation": [
+        139.08070373535156,
+        13.025613784790039,
+        -24.489530563354492
+      ]
+    },
+    {
+      "key": "client-object:1098429",
+      "dunObjectID": 1098429,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -52246.453125,
+        "y": -181581.84375,
+        "z": -169387.703125
+      },
+      "dunRotation": [
+        282.1493225097656,
+        -17.771751403808594,
+        6.574295520782471
+      ]
+    },
+    {
+      "key": "client-object:1098441",
+      "dunObjectID": 1098441,
+      "typeID": 47945,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -6567.462890625,
+        "y": -198433.375,
+        "z": -219893.0625
+      },
+      "dunRotation": [
+        270.10699462890625,
+        -12.847384452819824,
+        -94.91482543945312
+      ]
+    },
+    {
+      "key": "client-object:1098448",
+      "dunObjectID": 1098448,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -1443.3369140625,
+        "y": -88329.9140625,
+        "z": 4457.5859375
+      },
+      "dunRotation": [
+        87.16621398925781,
+        4.933570384979248,
+        152.665771484375
+      ]
+    },
+    {
+      "key": "client-object:1098450",
+      "dunObjectID": 1098450,
+      "typeID": 52364,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -6144.650390625,
+        "y": -23796.1640625,
+        "z": -35113.0546875
+      }
+    },
+    {
+      "key": "client-object:1098452",
+      "dunObjectID": 1098452,
+      "typeID": 47943,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 49773.87109375,
+        "y": -186068.9375,
+        "z": -197049.90625
+      },
+      "dunRotation": [
+        282.9802551269531,
+        30.448808670043945,
+        -69.07258605957031
+      ]
+    },
+    {
+      "key": "client-object:1098453",
+      "dunObjectID": 1098453,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 25385.95703125,
+        "y": -68664,
+        "z": 35212.7578125
+      },
+      "dunRotation": [
+        105.94564819335938,
+        5.507474899291992,
+        -27.214828491210938
+      ]
+    },
+    {
+      "key": "client-object:1098466",
+      "dunObjectID": 1098466,
+      "typeID": 47941,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -1382.37109375,
+        "y": -31285.884765625,
+        "z": 100613.70703125
+      },
+      "dunRotation": [
+        6.571785926818848,
+        -16.311527252197266,
+        -141.54415893554688
+      ]
+    },
+    {
+      "key": "client-object:1098468",
+      "dunObjectID": 1098468,
+      "typeID": 47964,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -24741.779296875,
+        "y": -81778.0859375,
+        "z": 18156.009765625
+      },
+      "dunRotation": [
+        60.76848602294922,
+        -3.6655917167663574,
+        -24.28157615661621
+      ]
+    },
+    {
+      "key": "client-object:1098471",
+      "dunObjectID": 1098471,
+      "typeID": 47965,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 93548.21875,
+        "y": -21157.263671875,
+        "z": 137148.53125
+      },
+      "dunRotation": [
+        77.14386749267578,
+        59.47335433959961,
+        -48.452239990234375
+      ]
+    },
+    {
+      "key": "client-object:1098476",
+      "dunObjectID": 1098476,
+      "typeID": 47965,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -105288.546875,
+        "y": -25917.84765625,
+        "z": 84573.96484375
+      },
+      "dunRotation": [
+        19.538671493530273,
+        21.98944664001465,
+        -34.871273040771484
+      ]
+    },
+    {
+      "key": "client-object:1098479",
+      "dunObjectID": 1098479,
+      "typeID": 47965,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": -23065.978515625,
+        "y": -160273.859375,
+        "z": -101868.0625
+      },
+      "dunRotation": [
+        19.476736068725586,
+        61.643585205078125,
+        99.51888275146484
+      ]
+    },
+    {
+      "key": "client-object:1098483",
+      "dunObjectID": 1098483,
+      "typeID": 52363,
+      "roomKey": "room:lobby",
+      "positionOffset": {
+        "x": 124033.921875,
+        "y": 163042.703125,
+        "z": 408882.96875
+      },
+      "dunRotation": [
+        3.1058666706085205,
+        57.88064956665039,
+        170.7537384033203
+      ]
+    }
+  ],
+  "spawners": [
+    {
+      "typeID": 86145,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 1,
+      "maxPointAmount": 1,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 806,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86146,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 1,
+      "maxPointAmount": 1,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 800,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86147,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 1,
+      "maxPointAmount": 1,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 805,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86148,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 1,
+      "maxPointAmount": 1,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 801,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86159,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 210,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 400,
+      "maxPointAmount": 400,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 75,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 45,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 792,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86160,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 210,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 400,
+      "maxPointAmount": 400,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 75,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 45,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 807,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86161,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 210,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 400,
+      "maxPointAmount": 400,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 75,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 45,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 798,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86162,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 210,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 400,
+      "maxPointAmount": 400,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 75,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 45,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 795,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86163,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 450,
+      "maxPointAmount": 900,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 100,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 60,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 30,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 792,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86164,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 450,
+      "maxPointAmount": 900,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 100,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 60,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 30,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 807,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86165,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 450,
+      "maxPointAmount": 900,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 100,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 60,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 30,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 798,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86166,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 450,
+      "maxPointAmount": 900,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 100,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 60,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 30,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 795,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86167,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 120,
+      "maxPointAmount": 450,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 120,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 803,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86168,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 120,
+      "maxPointAmount": 450,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 120,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 804,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86169,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 120,
+      "maxPointAmount": 450,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 120,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 793,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86170,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 120,
+      "maxPointAmount": 450,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 120,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 796,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86171,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 375,
+      "maxPointAmount": 750,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 100,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 60,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 30,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 792,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86172,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 375,
+      "maxPointAmount": 750,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 100,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 60,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 30,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 807,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86173,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 375,
+      "maxPointAmount": 750,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 100,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 60,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 30,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 798,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86174,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 209,
+      "friendlyResponseThreshold": 2,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -0.0010000000474974513,
+      "initialPointAmount": 375,
+      "maxPointAmount": 750,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 100,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 60,
+      "ownerID": 500027,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 30,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 795,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86279,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 211,
+      "friendlyResponseThreshold": 3,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -11,
+      "initialPointAmount": 100,
+      "maxPointAmount": 300,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 20,
+      "minPointAmount": 80,
+      "minSpawnIntervalSeconds": 10,
+      "ownerID": 500026,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 0.5,
+      "spawnTableID": 802,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    },
+    {
+      "typeID": 86280,
+      "bountyPayoutMultiplier": 1,
+      "combatTargetSetAddressName": "",
+      "combatTargetSetAddressScope": "",
+      "fleetCounterTableID": 116,
+      "friendlyResponseThreshold": 3,
+      "fwAttackMethod": "None",
+      "hostileResponseThreshold": -11,
+      "initialPointAmount": 1,
+      "initialSpawnNpcFleetTypeID": 2426,
+      "maxPointAmount": 1,
+      "maxSensorDriftMeters": 20000,
+      "maxSpawnIntervalSeconds": 0,
+      "minPointAmount": 0,
+      "minSpawnIntervalSeconds": 0,
+      "ownerID": 500026,
+      "reactToDisapproval": 0,
+      "sensorUpdateTimeSeconds": 60,
+      "shouldMatchPlayerPoints": 0,
+      "spawnPointThreshold": 1,
+      "spawnTableID": 794,
+      "standingsEnabled": 1,
+      "threatRangeMeters": 250000,
+      "threatTimeoutSeconds": 900,
+      "trackedTypeListID": 337
+    }
+  ]
+}

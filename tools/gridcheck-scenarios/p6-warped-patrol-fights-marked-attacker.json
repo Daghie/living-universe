@@ -1,0 +1,120 @@
+{
+  "description": "C5 P6 (combat-w5): a police patrol that has toured >150 km from where it spawned still fights the marked attacker (leash re-homed at the warp landing; before, it was beyond its 150 km leash and idled). INSTALLER COPY: living_flight_REPLACE = a police flight on its tour in a LOWSEC system (else INVALID). Steps: materialize it, shoot it once (mark: W3's live call / 15-min mark), wait out the 60 s weapons timer, warp OFF grid to a planet, wait for the wing's own 'hold->tour' line (it warped on to another stop, far from its spawn; or advance the clock), warp back to its grid. Expect 'watch->engage reason=marked' and TARGET self + DAMAGE self. Runs on the integration head (W3 marks). RED on d9675436/3cb4da0f: no 'reason=marked' engage line and no DAMAGE self after the return.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingCall",
+    "every": 1
+  },
+  "recipe": "starter",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "living_flight_REPLACE",
+      "go": true,
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: replace every living_flight_REPLACE with the id of a police flight ON ITS TOUR in a LOWSEC system (/fleets?all=1, state tour/hold; CONCORD in highsec). No 'trigger fleet' (it would claim an e2e trip). Stands its hulls up, moves the pilot there"
+    },
+    {
+      "wait": 8
+    },
+    {
+      "waitFor": "ARRIVE flightID=living_flight_REPLACE",
+      "timeout": 60,
+      "note": "its hulls are on the pilot's grid"
+    },
+    {
+      "lock": "flight=living_flight_REPLACE",
+      "as": "mark",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "once": true,
+      "note": "one volley marks the pilot for the patrol's faction"
+    },
+    {
+      "wait": 65,
+      "note": "the pilot's weapons timer lapses (else the warp is refused)"
+    },
+    {
+      "warpTo": "kind=planet",
+      "note": "leave the grid"
+    },
+    {
+      "waitFor": "LOG text~\"state=hold->tour reason=next\"",
+      "timeout": 420,
+      "note": "the wing has warped on to another stop, far from its spawn"
+    }
+  ],
+  "during": [
+    {
+      "warpTo": "flight=living_flight_REPLACE",
+      "range": 0,
+      "note": "come back to the wing's grid"
+    },
+    {
+      "lock": "flight=living_flight_REPLACE",
+      "as": "mark2",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 60
+      }
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self",
+      "DESTROYED flightID=living_flight_REPLACE"
+    ],
+    "timeout": 240,
+    "grace": 30
+  },
+  "expect": [
+    {
+      "match": "LOG text~\"watch->engage reason=marked\"",
+      "count": 1,
+      "after": "ARRIVE flightID=living_flight_REPLACE",
+      "note": "the touring patrol fights the marked pilot where it landed"
+    },
+    {
+      "match": "TARGET self flightID=living_flight_REPLACE locked",
+      "after": "LOG text~\"watch->engage reason=marked\"",
+      "note": "TARGET self"
+    },
+    {
+      "match": "DAMAGE self",
+      "after": "LOG text~\"watch->engage reason=marked\"",
+      "note": "DAMAGE self"
+    },
+    "no LOG text~escape_"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "x-eve.living-universe.lowsec-corridor-policy.v1",
+  "revision": 2,
+  "build": 3396210,
+  "note": [
+    "Authored placement policy for the lowsec conflict zones described in docs/LOWSEC-RESOURCE-POLICY.md.",
+    "Region IDs describe where to look; only individual systems that classify as lowsec and pass the",
+    "gate-graph reachability checks in livingLowsecCorridors.js are admitted. Home regions must stay",
+    "distinct from the lowsec catchment. Distances are derived from reciprocal stargates at runtime.",
+    "Each pirate works several regions rather than one, and every region gets the same quota of work",
+    "systems, so a faction spreads across its theatre instead of stacking on the nearest pocket.",
+    "The route out of the home is a cost search, not a jump count: a highsec jump costs",
+    "highsecJumpCost, so a null/lowsec route always wins where one exists inside the budget and a",
+    "highsec crossing is taken only when it is the way through. Camps and work systems stay lowsec.",
+    "Where a pirate works and where the ore worth stealing is are separate: half of each region's",
+    "work systems carry the advanced families and the moon fields, and pirates roam all of them.",
+    "Ammatar and Khanid highsec are not empire territory in the audited ownership map, so they act as",
+    "foreign highsec: never an expedition entry, and crossing them costs the same as any highsec.",
+    "Security bands are NOT declared here. server/src/space/securityBands.js is the one derivation,",
+    "and livingLowsecCorridors.validatePolicy refuses a document that restates them."
+  ],
+  "exclusions": {
+    "regionIDs": [10000004, 10000017, 10000019, 10000070],
+    "specialRegionFloor": 10001000,
+    "wormholeSystemFloor": 31000000,
+    "systemFactionIDs": [500026, 500029]
+  },
+  "empireFactionIDs": [500001, 500002, 500003, 500004],
+  "defaults": {
+    "maxJumpsFromPirateHome": 28,
+    "maxLowsecJumpsFromEmpireHighsec": 8,
+    "maxStagingJumps": 36,
+    "highsecJumpCost": 3,
+    "maxSystemsPerRegion": 8,
+    "minimumSystemSpacing": 4,
+    "enrichedSystemsPerRegion": 4
+  },
+  "corridors": [
+    {
+      "corridorID": "guristas-caldari",
+      "pirateFactionKey": "guristas",
+      "pirateFactionID": 500010,
+      "homeRegionIDs": [10000015],
+      "lowsecRegionIDs": [10000069, 10000016, 10000033, 10000002],
+      "empireFactionIDs": [500001],
+      "maxJumpsFromPirateHome": 28
+    },
+    {
+      "corridorID": "angels-minmatar",
+      "pirateFactionKey": "angels",
+      "pirateFactionID": 500011,
+      "homeRegionIDs": [10000012],
+      "lowsecRegionIDs": [10000001, 10000028, 10000030, 10000042],
+      "empireFactionIDs": [500003, 500002],
+      "maxJumpsFromPirateHome": 28,
+      "maxLowsecJumpsFromEmpireHighsec": 9
+    },
+    {
+      "corridorID": "blood-khanid",
+      "pirateFactionKey": "blood",
+      "pirateFactionID": 500012,
+      "homeRegionIDs": [10000060],
+      "lowsecRegionIDs": [10000049, 10000065, 10000054],
+      "empireFactionIDs": [500003],
+      "maxJumpsFromPirateHome": 32
+    },
+    {
+      "corridorID": "sanshas-amarr",
+      "pirateFactionKey": "sanshas",
+      "pirateFactionID": 500019,
+      "homeRegionIDs": [10000022],
+      "lowsecRegionIDs": [10000036, 10000038, 10000043, 10000020],
+      "empireFactionIDs": [500003],
+      "maxJumpsFromPirateHome": 36
+    },
+    {
+      "corridorID": "serpentis-gallente",
+      "pirateFactionKey": "serpentis",
+      "pirateFactionID": 500020,
+      "homeRegionIDs": [10000058],
+      "lowsecRegionIDs": [10000044, 10000048, 10000067, 10000068],
+      "empireFactionIDs": [500004, 500003],
+      "maxJumpsFromPirateHome": 32,
+      "maxStagingJumps": 48
+    }
+  ],
+  "hosting": []
+}

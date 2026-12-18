@@ -1,0 +1,25 @@
+{
+  "hooks": [
+    "familyEstate.entityDestroyed",
+    "industrialHireling.sceneObserved",
+    "industrialHireling.sceneUnobserved",
+    "industrialHireling.sessionDetaching",
+    "livingModuleHost.tickAll",
+    "telemetry.maybeCapture"
+  ],
+  "calls": [
+    "familyEstate.entityDestroyed(<scene>, <entity:familyEstatePrologue,itemID>, {attackerEntity,nowMs})",
+    "industrialHireling.sceneObserved(<scene>, <session>, {nowMs})",
+    "industrialHireling.sceneUnobserved(<scene>, {nowMs})",
+    "industrialHireling.sessionDetaching(<session>, {nowMs,reason})",
+    "livingModuleHost.tickAll(<spaceRuntime>, number)",
+    "telemetry.maybeCapture(<spaceRuntime>, number)"
+  ],
+  "drivers": [
+    "entityDestroyed:ok",
+    "sceneObserved:ok",
+    "sceneUnobserved:ok",
+    "sessionDetaching:ok",
+    "tickHooks:ok"
+  ]
+}

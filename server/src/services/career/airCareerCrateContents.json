@@ -1,0 +1,651 @@
+{
+  "schema": "evejs.air-career-crate-contents.v1",
+  "source": "Moved unchanged from the contentsByRace of the AIR career goal rewards in the former careerCatalog.data.json (evejs.air-career-program.13).",
+  "authority": "EveJS-authored racial contents. The 24.02 client lists these crates in crates.fsdbinary as fixed loot by character race (lootTableByRace), but the loot tables themselves are server data and were not recovered; blueprint copies follow the captured overrides in airCareerCrates.js.",
+  "crates": {
+    "63770": {
+      "1": [
+        {
+          "typeID": 3331,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 3328,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 3330,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 3329,
+          "quantity": 1
+        }
+      ]
+    },
+    "63771": {
+      "1": [
+        {
+          "typeID": 29248,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 607,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 605,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 586,
+          "quantity": 1
+        }
+      ]
+    },
+    "63772": {
+      "1": [
+        {
+          "typeID": 685,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 3767,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ],
+      "4": [
+        {
+          "typeID": 2162,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ],
+      "8": [
+        {
+          "typeID": 956,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ]
+    },
+    "63773": {
+      "1": [
+        {
+          "typeID": 32877,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 16243,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ],
+      "4": [
+        {
+          "typeID": 16237,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ],
+      "8": [
+        {
+          "typeID": 32873,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ]
+    },
+    "63774": {
+      "1": [
+        {
+          "typeID": 687,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 974,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ],
+      "4": [
+        {
+          "typeID": 2007,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ],
+      "8": [
+        {
+          "typeID": 971,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ]
+    },
+    "63775": {
+      "1": [
+        {
+          "typeID": 984,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 987,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ],
+      "4": [
+        {
+          "typeID": 1945,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ],
+      "8": [
+        {
+          "typeID": 989,
+          "quantity": 1,
+          "blueprintPolicy": "authored-one-run-fallback-v1",
+          "blueprintRuns": 1,
+          "materialEfficiency": 0,
+          "timeEfficiency": 0
+        }
+      ]
+    },
+    "63776": {
+      "1": [
+        {
+          "typeID": 3340,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 3343,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 3341,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 3342,
+          "quantity": 1
+        }
+      ]
+    },
+    "63777": {
+      "1": [
+        {
+          "typeID": 2464,
+          "quantity": 2
+        }
+      ],
+      "2": [
+        {
+          "typeID": 2486,
+          "quantity": 2
+        }
+      ],
+      "4": [
+        {
+          "typeID": 2203,
+          "quantity": 2
+        }
+      ],
+      "8": [
+        {
+          "typeID": 2454,
+          "quantity": 2
+        }
+      ]
+    },
+    "63778": {
+      "1": [
+        {
+          "typeID": 33093,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 33091,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 33094,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 33092,
+          "quantity": 1
+        }
+      ]
+    },
+    "63779": {
+      "1": [
+        {
+          "typeID": 3328,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 3331,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 3329,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 3330,
+          "quantity": 1
+        }
+      ]
+    },
+    "63780": {
+      "1": [
+        {
+          "typeID": 594,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 597,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 587,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 603,
+          "quantity": 1
+        }
+      ]
+    },
+    "63781": {
+      "1": [
+        {
+          "typeID": 12365,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 12365,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 22807,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 22807,
+          "quantity": 1
+        }
+      ]
+    },
+    "63782": {
+      "1": [
+        {
+          "typeID": 603,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 587,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 597,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 594,
+          "quantity": 1
+        }
+      ]
+    },
+    "63783": {
+      "1": [
+        {
+          "typeID": 3329,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 3330,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 3328,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 3331,
+          "quantity": 1
+        }
+      ]
+    },
+    "63784": {
+      "1": [
+        {
+          "typeID": 583,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 585,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 589,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 593,
+          "quantity": 1
+        }
+      ]
+    },
+    "63785": {
+      "1": [
+        {
+          "typeID": 582,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 599,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 590,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 592,
+          "quantity": 1
+        }
+      ]
+    },
+    "63786": {
+      "1": [
+        {
+          "typeID": 56131,
+          "quantity": 1
+        },
+        {
+          "typeID": 56132,
+          "quantity": 1
+        },
+        {
+          "typeID": 56133,
+          "quantity": 1
+        },
+        {
+          "typeID": 56134,
+          "quantity": 1
+        },
+        {
+          "typeID": 56136,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 56131,
+          "quantity": 1
+        },
+        {
+          "typeID": 56132,
+          "quantity": 1
+        },
+        {
+          "typeID": 56133,
+          "quantity": 1
+        },
+        {
+          "typeID": 56134,
+          "quantity": 1
+        },
+        {
+          "typeID": 56136,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 56131,
+          "quantity": 1
+        },
+        {
+          "typeID": 56132,
+          "quantity": 1
+        },
+        {
+          "typeID": 56133,
+          "quantity": 1
+        },
+        {
+          "typeID": 56134,
+          "quantity": 1
+        },
+        {
+          "typeID": 56136,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 56131,
+          "quantity": 1
+        },
+        {
+          "typeID": 56132,
+          "quantity": 1
+        },
+        {
+          "typeID": 56133,
+          "quantity": 1
+        },
+        {
+          "typeID": 56134,
+          "quantity": 1
+        },
+        {
+          "typeID": 56136,
+          "quantity": 1
+        }
+      ]
+    },
+    "63787": {
+      "1": [
+        {
+          "typeID": 47765,
+          "quantity": 1
+        },
+        {
+          "typeID": 47762,
+          "quantity": 1
+        },
+        {
+          "typeID": 47761,
+          "quantity": 1
+        },
+        {
+          "typeID": 47763,
+          "quantity": 1
+        },
+        {
+          "typeID": 47764,
+          "quantity": 1
+        }
+      ],
+      "2": [
+        {
+          "typeID": 47765,
+          "quantity": 1
+        },
+        {
+          "typeID": 47762,
+          "quantity": 1
+        },
+        {
+          "typeID": 47761,
+          "quantity": 1
+        },
+        {
+          "typeID": 47763,
+          "quantity": 1
+        },
+        {
+          "typeID": 47764,
+          "quantity": 1
+        }
+      ],
+      "4": [
+        {
+          "typeID": 47765,
+          "quantity": 1
+        },
+        {
+          "typeID": 47762,
+          "quantity": 1
+        },
+        {
+          "typeID": 47761,
+          "quantity": 1
+        },
+        {
+          "typeID": 47763,
+          "quantity": 1
+        },
+        {
+          "typeID": 47764,
+          "quantity": 1
+        }
+      ],
+      "8": [
+        {
+          "typeID": 47765,
+          "quantity": 1
+        },
+        {
+          "typeID": 47762,
+          "quantity": 1
+        },
+        {
+          "typeID": 47761,
+          "quantity": 1
+        },
+        {
+          "typeID": 47763,
+          "quantity": 1
+        },
+        {
+          "typeID": 47764,
+          "quantity": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "colors": [
+    "text",
+    "dim",
+    "faint",
+    "good",
+    "bad",
+    "accent",
+    "idle_rgba",
+    "accent_rgba",
+    "aside_rgba",
+    "card_rgba",
+    "field_rgba",
+    "good_rgba",
+    "line_rgba",
+    "line2_rgba",
+    "raise_rgba",
+    "track_rgba",
+    "tones",
+    "careers"
+  ],
+  "fonts": [
+    "label",
+    "large"
+  ],
+  "icons": [
+    "circle"
+  ],
+  "spacing": [
+    "card_padding",
+    "card_gap",
+    "card_title_height",
+    "card_title_gap",
+    "chip_height",
+    "kpi_height"
+  ]
+}

@@ -1,0 +1,68 @@
+# The fast lane, on every PR into dev.
+#
+# This is the only suite that is runner-shaped. The world lane, the verify suite and the panel
+# suite all need a generated gameStore, the CCP static data export, or both -- none of which are in
+# the repository, and neither of the two that are CCP's is ours to put on a runner. The fast lane is
+# built to skip those cases and say so, which is what makes it the one that can run here.
+#
+# What it actually guards: whether somebody pulled server/src/space/runtime.js into the require
+# graph of a test that used to stay out of it. Merely requiring that file constructs the world and
+# starts the 100 ms tick, and 140 of the 206 services reach it transitively -- so the fast lane
+# stops being fast, and on a runner with no world it stops passing at all. That regression is
+# invisible locally to whoever causes it and obvious here.
+#
+# A skipped case is a case whose lane nobody ran, not a pass. This job does not assert on the skip
+# count, because the world lane is legitimately off here; it asserts that nothing fails.
+
+name: fast lane
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The changelog sweep resolves every (`hash`) against the repository, so a shallow clone
+          # would report every entry as naming a commit that does not exist.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # `prepare` installs the git hooks and is a deliberate no-op off Windows, so this is just a
+      # dependency install here.
+      - name: Install dependencies
+        run: |
+          npm ci --prefix server
+          npm ci
+
+      - name: Check LU route geometry types
+        run: npm --prefix server run typecheck:route-geometry
+
+      # The no-undef lint (tools/lint-no-undef.js) runs once, inside the fast lane below
+      # (server/tests/noUndefLint.test.js); a second CI step would pay its ~25 s twice.
+
+      - name: Fast lane
+        run: npm --prefix server test
+
+      # Files that restart a real store across processes left the fast lane for the world lane,
+      # which needs data this runner does not have. They need none themselves, so they run here.
+      - name: Restart files
+        run: node tools/fast-lane.js --restart
+
+      - name: Line-ending guard's own suite
+        run: node tools/eol-guard.test.js
+
+      # The launcher helper is Windows-facing, but the quoting rules it encodes are pure string
+      # work and the suite asserts on built command lines rather than on opening anything.
+      - name: Tab launcher's own suite
+        run: node tools/dev-terminal.test.js

@@ -1,0 +1,2156 @@
+[
+  {
+    "site": "server/src/_secondary/capsuleerRecovery/state.js|createRecoveryStorage > put|handoffOrSync|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/_secondary/capsuleerRecovery/state.js|createRecoveryStorage > syncFence|flushTableSync|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/_secondary/chat/chatStore.js|writeRuntimeTable|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/_secondary/express/evejsWebGatewayRuntime.js|getDefaultCharacterRuntimes > handler|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/_secondary/express/evejsWebGatewayRuntime.js|getDefaultCharacterRuntimes > handler|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/_secondary/luMissions/chainProgress.js|createChainProgressRecorder > onEvent|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "+510 missions P2 chain progress: one flush per completed/quit/declined mission-part event, after the stock completion flush; the progress row would otherwise be lost"
+  },
+  {
+    "site": "server/src/_secondary/miningMissions/miningMissionAuthority.js|createMiningMissionAuthority > persistMission|flush|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/_secondary/miningMissions/miningMissionStore.js|createMiningMissionStore > flush|flushTableSync|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/pi/piPickups.js|createPiPickups > takeInputs|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/playerCorpMemberStore.js|createPlayerCorpMemberStore > flushTrainingRows|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/playerCorpMemberStore.js|createPlayerCorpMemberStore > flushWallets|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/wiring.js|seedLegacyLadders > durable|flushTableSync|1",
+    "tag": "boot"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/wiring.js|buildCareerLadders > durable|flushTableSync|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/wiring.js|buildPlanning > flushTable|flushTableSync|1",
+    "tag": "tick-opted-in",
+    "note": "W1 wages (R34 W-a/W-b): the bounded #430 fence (syncWaitMs = getSyncWaitMs()) the wage intent record and the member credit use; a pending answer returns {pending:true}, never blocks past the bounded wait, and is retried on the same key"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/adapters/tableRepo.js|createTableRepo > flushTableSync|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/wiring.js|buildMemberWrecks > flushWrecks|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/abyssal/runtime/abyssalRecoveryTombstones.js|commitAbyssalRecoveryTombstonePathDeletes|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/abyssal/state/abyssalFilamentCompensationStore.js|persistClaim|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/abyssal/state/abyssalFilamentCompensationStore.js|resetForTests|flushTableSync|1",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/gameStore/durableHandoff.js|handoffFence|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/gameStore/durableHandoff.js|handoffOrSync|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/gameStore/durableRootStore.js|createDurableRootStore > writeRoot|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/gameStore/importPlayers.js|main|flushTablesSync|1",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/gameStore/index.js|flushAllSync|flushTableSync|1",
+    "tag": "stop"
+  },
+  {
+    "site": "server/src/gameStore/index.js|flushAllSync > attempt|flushTableSync|1",
+    "tag": "stop"
+  },
+  {
+    "site": "server/src/gameStore/index.js|flushDirtyTablesForShutdown|flushAllSync|1",
+    "tag": "stop"
+  },
+  {
+    "site": "server/src/gameStore/index.js|flushTableAsync|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/gameStore/index.js|flushTableDurable|flushTableSync|1",
+    "tag": "tick-capable-stock",
+    "note": "fallback when no worker/non-SQLite table; flushTableDurable is awaited by crimewatch combat refresh (combat path), career and industry install"
+  },
+  {
+    "site": "server/src/gameStore/index.js|flushTablesSync|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/gameStore/migrateJsonToSqlite.js|migrateTable|flushTableSync|1",
+    "tag": "migration"
+  },
+  {
+    "site": "server/src/gameStore/tableRepository.js|createTableRepository > flushAllSync|flushAllSync|1",
+    "tag": "stop"
+  },
+  {
+    "site": "server/src/gameStore/tableRepository.js|createTableRepository > flushTablesSync|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/gameStore/tableRepository.js|createTableRepository > flushTableSync|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/_shared/identityAllocator.js|readIdentityState|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/_shared/identityAllocator.js|readIdentityState|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/_shared/identityAllocator.js|reserveAccountID|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/_shared/identityAllocator.js|reserveCharacterID|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/_shared/identityAllocator.js|reserveFleetSerial|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/_shared/identityAllocator.js|reserveItemIDs|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/billRuntimeState.js|createBill|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/nodeGraphReward.js|grantTaxedIskOnce > refused|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/nodeGraphReward.js|grantTaxedIskOnce|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/nodeGraphReward.js|grantTaxedIskOnce|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/nodeGraphReward.js|grantTaxedIskOnce|flushTableSync|3",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/nodeGraphReward.js|grantTaxedIskOnce|flushTableSync|4",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/productionWalletAuthorityRuntime.js|createProductionWalletAuthorityRuntime > start > <callback>|flushAllSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/walletAuthorityOwnerState.js|flushSync|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/account/walletMarketTransactionRetention.js|pruneOwnedMarketTransactions|flushTableSync|1",
+    "tag": "boot",
+    "note": "only caller wallet authority process onStart; G3b WATCH: boot ms on a converted 10k world"
+  },
+  {
+    "site": "server/src/services/account/walletState.js|adjustCharacterBalanceAsync|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/achievement/achievementState.js|flushCheckpoint|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/activity/voidReplayRuntime.js|settleCollapseLoss|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/activity/voidReplayRuntime.js|syncCharacterLocation|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/activity/voidSystems.js|closeSite|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/activity/voidSystems.js|leave|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/activity/voidSystems.js|save|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/activity/voidSystems.js|sweep|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/activity/voidSystems.js|sweep|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|commitMissionStandingEvent|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "player mission decline/quit/fail, one characters flush per action"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|finalizeMissionCompletion|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|finalizeMissionCompletion|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|flushMissionLifecycleTransition|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/missionRewardSettlementState.js|payRecipientLegs|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/visionsCrates.js|save|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/visionsCrates.js|settle|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/visionsCrates.js|wasDelivered|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/bounty/bountyRuntime.js|persistPendingChanges|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/bounty/bountyRuntime.js|retryPendingRollback|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/bounty/playerBountyState.js|flushStateDurably|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/campaign/gallenteElectionLoginCampaign.js|flush|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/campaign/loginCampaignRedemption.js|settleUnlocked|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/campaign/loginCampaignRuntime.js|flush|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/career/airCareerCrates.js|save|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/career/airCareerCrates.js|settle|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/accessGroupStore.js|flushAccessGroups|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/characterDeletionRuntime.js|cancelCharacterDeletePrepare|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/characterDeletionRuntime.js|deleteCharacter|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/characterDeletionRuntime.js|prepareCharacterForDelete|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/characterEnergyState.js|flushCharacterEnergyState|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/characterEnergyState.js|restoreCharacterEnergyState|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/characterResculpt.js|flush|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/charMgrService.js|upsertPersonalContact|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/charService.js|Handle_CreateCharacterWithDoll|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/homeStationSelfDestructRuntime.js|complete|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/homeStationSelfDestructRuntime.js|complete|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/homeStationSelfDestructRuntime.js|complete|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/homeStationSelfDestructRuntime.js|complete|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/homeStationSelfDestructRuntime.js|save|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/paperDollServerService.js|persistPaperDollCharacter|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/paperDollServerService.js|persistPaperDollCharacter|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/projectDiscoveryRewards.js|createRankRewards > flush|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/projectDiscoveryRewards.js|createRewards > flush|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/character/projectDiscoveryRuntime.js|write|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/chat/commands/chatColors.js|persistSessionChatRole|flushAllSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/contracts/contractRuntimeState.js|prepareContractCreationSettlement|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/contracts/contractRuntimeState.js|putContractRecordDurably|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceAffiliationSettlement.js|fence|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceApplicationEffectiveState.js|flushAffiliationTables|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceApplicationEffectiveState.js|flushAllianceRuntime|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceApplicationState.js|flushCanonicalState|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceDepartureState.js|flushTables|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceFoundingState.js|settleAllianceFoundingInternal|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceFoundingState.js|settleAllianceFoundingInternal|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceGovernanceState.js|flushGovernanceTable|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceWarInheritance.js|handleAllianceClosed|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceWarInheritance.js|inheritAllianceWarsForCorporation|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceWarInheritance.js|inheritAllianceWarsForCorporation|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/allianceWarInheritance.js|inheritAllianceWarsForCorporation|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corpAutoRemoval.js|saveRemovals|flushTableSync|1",
+    "tag": "tick-capable-stock",
+    "note": "queueRemoval = player kick; handleJob = durable scheduler job at downtime, once per removed member (rare)"
+  },
+  {
+    "site": "server/src/services/corporation/corpGoalFunding.js|flushWalletTables|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corpMemberActionState.js|flushRuntime|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corpMemberActionState.js|settleCorporationMemberActionInternal|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corporationDividendState.js|flushRuntime|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corporationDividendState.js|settleCorporationDividendInternal|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corporationFoundingState.js|settleCorporationFoundingInternal|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corporationLiquidationState.js|applyMembershipAndDeletion|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corporationLiquidationState.js|settleCorporationLiquidationInternal|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corporationLiquidationState.js|transferLiquidationShares|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corporationState.js|setCharacterAffiliation|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corpWalletState.js|adjustCorporationWalletDivisionBalanceAsync|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corpWalletState.js|applyCorporationWalletOperation|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/corpWalletState.js|confirmSigningWallet|handoffOrSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/corporation/lpWalletState.js|adjustCharacterWalletLPBalanceDurable|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/warDeclarationState.js|commitRuntime|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/warRuntimeState.js|createWarRecord|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/warRuntimeState.js|createWarRecord|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/corporation/warRuntimeState.js|emitWarDeclarationNotifications|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/dailyGoals/dailyGoalsState.js|grantEvermarks|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/dailyGoals/dailyGoalsState.js|grantSkillPoints|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/dailyGoals/dailyGoalsState.js|writeRoot|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/dungeon/careerLessonRuntime.js|moduleCycle|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonRuntimeState.js|applyPersistedDiff|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonRuntimeState.js|rollbackPersistedDiff|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|materializeContainerEntity|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|pruneOrphanedSiteBlueprintLootReceipts|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|pruneOrphanedSiteBlueprintLootReceipts|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|pruneOrphanedSiteBlueprintLootReceipts|flushTableSync|3",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|rematerializeStoredDungeonEncounterEntities|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|spawnEncounterPlan > rollbackVisionsSpawns|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|spawnEncounterPlan|flushTablesSync|1",
+    "tag": "tick-capable-stock",
+    "note": "behind legacyRecovery only (rare recovery of pre-existing NPC rows); not the normal spawn path"
+  },
+  {
+    "site": "server/src/services/dynamic/essRepository.js|write|flushTableSync|1",
+    "tag": "tick-opted-in",
+    "note": "X1-c2 (r93): the bounded #430 fence of write(next, { bounded: true }), used only by the dynamic-bounty maintain; pending keeps memory, no restore"
+  },
+  {
+    "site": "server/src/services/dynamic/essRepository.js|write|flushTableSync|2",
+    "tag": "stock-event",
+    "note": "the full fence every other writer (settlement intents included) keeps"
+  },
+  {
+    "site": "server/src/services/estate/familyEstateProjectState.js|createStateStore > writeState|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/evermarks/evermarkPurchaseState.js|refundPurchaseCosts|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/evermarks/evermarkPurchaseState.js|settleEvermarkPurchaseInternal|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/evermarks/evermarkPurchaseState.js|settleEvermarkPurchaseInternal|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/evermarks/lpStorePurchaseState.js|compensateRejectedPurchase|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/evermarks/lpStorePurchaseState.js|settleLpStorePurchaseInternal|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/freelance/freelanceFunding.js|createFreelanceFunding > flushWallet|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/freelance/freelanceProjectState.js|writeRoot|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/freelance/freelanceSettlement.js|createFreelanceSettlement > flushWallet|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/homefront/homefrontRewards.js|reconcileProgress > <callback>|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/homefront/homefrontStore.js|writeRows|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/incursion/incursionCivilianDrops.js|removeHull|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionCivilianDrops.js|save|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionEncounterRuntime.js|initializeActor|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionEncounterRuntime.js|reconcileFailure|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionFactory.js|close|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionFriendlyActors.js|settleRemoval|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionLifecycleStore.js|mutate|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionRewards.js|deliver|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionRewardStore.js|transaction|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionSiteRuntime.js|retireCompletions|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionSiteSlots.js|readFailure|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/incursion/incursionTerminalRuntime.js|run|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/industry/industryRuntimeState.js|cancelIndustryJob|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/industry/industryRuntimeState.js|cancelIndustryJobsMatching|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/industry/industryRuntimeState.js|finalizePreparedIndustryInstall|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/industry/industryRuntimeState.js|flushIndustryTableSync|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/industry/industryRuntimeState.js|migrateIndustryInstalledLocationSchema|flushTableSync|1",
+    "tag": "migration"
+  },
+  {
+    "site": "server/src/services/industry/industryRuntimeState.js|persistPreparedIndustryInstall|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/industry/industryRuntimeState.js|persistPreparedIndustryInstall|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/industry/industryRuntimeState.js|reserveIndustryJobID|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/insurance/insuranceRuntime.js|insureShipSerialized|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/blueprintRewardState.js|ensureGrantedBlueprintCopyState|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/incursionCombatOutcomes.js|acknowledge|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/incursionCombatOutcomes.js|fence|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/incursionCombatOutcomes.js|readNpcOutcome|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|clearShipSkinrApplication|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|commitIncursionLogisticsRepair|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|flushIncursionCombatOutcomeReceipts|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|flushIdempotentGrantReceiptBoundary|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|flushInventoryMoveBatch|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|getIdempotentGrantReceipt|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|getIncursionFactoryWithdrawal|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|setPlasticWrapVolumeDurably|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/itemStore.js|trackItemCustodyRevision|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/inventory/missionRescueCargo.js|getDurableDeliveryQuantity|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/inventory/missionSalvageItemCustody.js|retire|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/killmail/killmailState.js|createKillmailRecordIdempotent|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/killmail/killmailState.js|createKillmailRecordIdempotent|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/login/accountStore.js|flushAccounts|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/mail/mailState.js|sendMail|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/map/solarSystemInterferenceState.js|flushSolarSystemInterferenceState|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/map/solarSystemInterferenceState.js|restoreSolarSystemInterferenceState|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/market/marketEscrowState.js|flushEscrowTableSync|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/market/marketProxyService.js|flushCharacterWalletSagaBoundary|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/market/marketProxyService.js|flushMarketWalletSagaBoundary|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "market order placement/refund fee saga boundary, player command; returns early when the wallet authority process owns the write"
+  },
+  {
+    "site": "server/src/services/mining/airMiningSettlement.js|persist|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningCargoCommits.js|write|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningCargoCommits.js|write|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningCustodyStore.js|createMiningCustodyStore > flush|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningRuntimeState.js|commitCargoDepletion|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningRuntimeState.js|handOffBaselineFlush|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningRuntimeState.js|prepareCareerGasStock|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningRuntimeState.js|prepareRetailMiningStock|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/virtualMiningTransactions.js|createVirtualMiningTransactionService > flushDurably|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/newEdenStore/rewardRedeemTokens.js|grantOnce|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/newEdenStore/storePurchaseSettlementState.js|flushSkillPointFulfillment|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/newEdenStore/storeState.js|acknowledgeLicenseNotice|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/newEdenStore/storeState.js|applyRuntimeAccountFulfillmentOnce|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/newEdenStore/storeState.js|commitRuntimeAccount|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/newEdenStore/storeState.js|finalizePurchaseOnce|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/newEdenStore/storeState.js|saveEditorAuthority|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/nodegraph/nodeGraphRuntime.js|createNodeGraphRuntime > flush|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/notifications/notificationState.js|persistDurableNotification|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airCombatRuntime.js|acceptDeath|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airCombatRuntime.js|settleDeath|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEconomyRuntime.js|save|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterJobs.js|update|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|createBoardingHull|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|dockAtBirthStation|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|ensureSite|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|handleJob|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|handleJob|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|leaveVoidSystem|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|prepareEntryCapsule|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|prepareEntryCapsule|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|prepareForSelection|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|prepareForSelection|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|restartAfterAbsence|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|retireSites|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|retireSites|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airEncounterRuntime.js|takeBackBoardingHull|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airMiningRuntime.js|ensureSite|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airMiningRuntime.js|ensureSite|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airMiningRuntime.js|ensureSite|flushTableSync|3",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airMiningRuntime.js|persist|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airMiningRuntime.js|purgeSite|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airMiningRuntime.js|saveCharacter|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airNpeRuntime.js|cleanupNow|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airNpeRuntime.js|ensureRetrievalSite|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/airNpeRuntime.js|save|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/npe/tutorialRuntime.js|markCharacterTutorialCompleted|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/observatoryFlashpoint/flashpointRewards.js|recoverPending > <callback>|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/observatoryFlashpoint/flashpointRewards.js|transaction|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/planet/planetOrbitalPlacement.js|flushInventoryItems|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "player customs-office anchoring (beginOrbitalState ANCHORING), flushes items once"
+  },
+  {
+    "site": "server/src/services/planet/planetOrbitalState.js|flushStateToDisk|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/planet/planetRuntimeStore.js|flushStateToDisk|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/planet/skyhookOfficeReplacement.js|resume|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/planet/skyhookOfficeReplacement.js|resume|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/raffles/raffleRuntime.js|_persistRaffleSettlementBoundary|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/seasons/campaignTrailRewards.js|grantOnce|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/seasons/campaignTrailRuntime.js|saveProgress|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/seasons/eventLifecycle.js|write|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/seasons/gallenteMissionRuntime.js|reconcileProgress|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/seasons/gallenteMissionRuntime.js|reconcileProgress|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/seasons/warpathMissionRuntime.js|claim|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/seasons/warpathMissionRuntime.js|saveClaim|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/security/contrabandPenaltyState.js|settleContrabandPenaltyInternal|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/security/crimewatchRuntimeState.js|flushBoundary|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/security/crimewatchRuntimeState.js|flushQueuedCharacterState|flushTableSync|1",
+    "tag": "tick-capable-stock",
+    "note": "assistance flag change / remote assistance delivery (combat, can run in a module cycle); small crimewatchRuntime table, only when the flag changed"
+  },
+  {
+    "site": "server/src/services/security/crimewatchState.js|setCharacterSecurityStatus|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "only with a securityTagExchangeID (station exchange)"
+  },
+  {
+    "site": "server/src/services/security/customsInspectionCaseStore.js|saveCase|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/security/customsInspectionRuntime.js|sendNotices|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/security/customsInspectionRuntime.js|sendNotices|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/security/customsInspectionRuntime.js|sendNotices|flushTableSync|3",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/security/customsInspectionRuntime.js|sendNotices|flushTableSync|4",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/security/securityTagExchange.js|save|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "station security-tag exchange, player action"
+  },
+  {
+    "site": "server/src/services/security/securityTagExchange.js|settle|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "station security-tag exchange, player action"
+  },
+  {
+    "site": "server/src/services/ship/breacherPodDeathRuntime.js|accept|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/breacherPodDeathRuntime.js|save|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/breacherPodDeathRuntime.js|settle|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/breacherPodDeathRuntime.js|settle|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|dropBeaconRewards|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|payForBeaconLink|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|payForBeaconLink|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|payForBeaconLink|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|processBeaconEncounter|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|rollbackLinkPayment|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|rollbackLinkPayment|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|saveBeaconEncounter|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/mobileAnalysisBeaconRuntime.js|spawnBeaconWave|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/rookieShipRuntime.js|spawnRookieShipForCharacter|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/selfDestructRuntime.js|complete|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/selfDestructRuntime.js|save|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/shipCosmeticsState.js|applySkinToShip|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/shipCosmeticsState.js|setCharacterSkinOverride|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/shipCosmeticsState.js|setCharacterSkinOverride|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/shipCosmeticsState.js|setCharacterSkinOverride|flushTableSync|3",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/shipKillCounterState.js|incrementItemKillCountPlayer|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/shipKillCounterState.js|incrementItemKillCountPlayer|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/ship/shipSkinState.js|write|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|flushTableSync|3",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/expertSystems/expertSystemState.js|upsertCharacterExpertSystemOnce|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/skillState.js|grantCharacterSkillLevelsOnce|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/skillState.js|grantCharacterSkillLevelsOnce|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/skillState.js|grantFreeSkillPointsOnce|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/skillState.js|grantFreeSkillPointsOnce|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/training/skillQueueRuntime.js|refreshAccountEntitlement|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/sovereignty/allianceSovereigntyLifecycle.js|flushLifecycleTables|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/skyhookRaidRuntime.js|cleanupRecord|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/skyhookRaidRuntime.js|deliverAlert|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/skyhookRaidRuntime.js|deliverAlert|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/skyhookRaidRuntime.js|deliverWindowNotice|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/skyhookRaidRuntime.js|deliverWindowNotice|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/skyhookRaidRuntime.js|settleRaidReceipt|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/skyhookRaidRuntime.js|settleRaidReceipt|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovHubFuelDeposit.js|persist|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovHubUpgradeInstall.js|persist|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovModernState.js|extractSkyhookReagents|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovModernState.js|flushHubFuel|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovModernState.js|mutateSkyhookRaid|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovModernState.js|releaseSkyhookExtraction|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovState.js|commitSovereigntyStructureDestruction|flushTablesSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovState.js|commitSovereigntyStructureDestruction|flushTablesSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/sovereignty/sovState.js|commitSovereigntyStructureDestruction|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/spaceComponents/nativeItemTraderRuntime.js|writePending|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|applyCloneActivationState|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|clearActiveImplantsForPodDeath|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|commitWalletProjectionForCloneActivation|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|persistCloneActivationSettlement|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|prepareCloneActivation|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|removeCloneActivationSettlement|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|settlePendingCloneActivationInternal|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|settlePendingCloneActivationInternal|flushTableSync|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/station/jumpCloneRuntime.js|writeSettlementCounter|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/structure/moonExtractionsService.js|persistCalendarExtractionState|flushTableSync|1",
+    "tag": "tick-capable-stock",
+    "note": "calendar withdraw also runs from tickExtractions (tick) as well as player request/cancel; once per extraction"
+  },
+  {
+    "site": "server/src/services/structure/structureAssetSafetyRecovery.js|flushWallet|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureAssetSafetyState.js|createAssetSafetyMovedNotifications|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureAssetSafetyState.js|ensureWrapTableDurable|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureAssetSafetyState.js|writeWrapTable|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureDeliveryRuntimeState.js|allocateOperationIDDurable|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureDeliveryRuntimeState.js|flushTableSync|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureDeliveryRuntimeState.js|putOperationDurable|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureDeliveryRuntimeState.js|removeOperationDurable|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureDeliverySaga.js|executeOperation|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeCapacitor.js|flushStructures|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "jump bridge charge spend/refund, player jump"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeMgrService.js|commitWalletProjectionForJumpBridge|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeMgrService.js|flushStructureTable|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeMgrService.js|settlePendingJumpBridgeInternal|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeMgrService.js|settlePendingJumpBridgeInternal|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeMgrService.js|settlePendingJumpBridgeInternal|flushTableSync|3",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeMgrService.js|settlePendingJumpBridgeInternal|flushTableSync|4",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeMgrService.js|synchronizeInventoryFuelCounter|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureJumpBridgeMgrService.js|writeJumpBridgeSettlementRoot|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureSelfDestructRuntime.js|complete|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureState.js|incrementStructureLiquidOzoneIdempotent|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureState.js|incrementStructureLiquidOzoneIdempotent|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/structure/structureState.js|persistStructures|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/trade/tradeMgrService.js|_persistCharacterWalletBoundary|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/trade/tradeRuntimeState.js|allocateTradeContainerIDDurable|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/trade/tradeRuntimeState.js|flushTableSync|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/trade/tradeRuntimeState.js|putTradeRecordDurable|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/trade/tradeRuntimeState.js|removeTradeRecordDurable|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/user/mctCertificateActivation.js|flush|flushTableSync|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/xEve/xEveEventBridge.js|drainBeforeSourceReset|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveEventBridge.js|reconcileRecentLivingEconomyEvents|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveLedger.js|createLedger > commit|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveLedger.js|createLedger > commit|flushDurably|2",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveLedger.js|createLedger > commit|flushDurably|3",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveLedger.js|createLedger > createAccount|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveLedger.js|createLedger > createAccount|flushDurably|2",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveLedger.js|createLedger > createAccount|flushDurably|3",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveLedger.js|createLedger > ensureInitialized|flushDurably|1",
+    "tag": "boot"
+  },
+  {
+    "site": "server/src/services/xEve/xEveLedger.js|createLedger > recover|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|flushDurably|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|flushDurably|flushDurably|2",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|ingestEvent|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|ingestEvent|flushDurably|2",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|ingestEvent|flushDurably|3",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|recoverPersistence|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|runDueWork|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|runDueWork|flushDurably|2",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|runDueWork|flushDurably|3",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|scheduleWork|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|scheduleWork|flushDurably|2",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|scheduleWork|flushDurably|3",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|start|flushDurably|1",
+    "tag": "boot"
+  },
+  {
+    "site": "server/src/services/xEve/xEveRuntime.js|stop|flushDurably|1",
+    "tag": "stop"
+  },
+  {
+    "site": "server/src/services/xEve/xEveState.js|createStateStore > flushDurably|flushTableSync|1",
+    "tag": "tick-opted-in",
+    "note": "Converted resumable owner, or explicit opt-in through a shared wrapper; lifecycle/default callers remain 5 s."
+  },
+  {
+    "site": "server/src/services/xEve/xEveState.js|createStateStore > requestDurableHandoff|flushDurably|1",
+    "tag": "tick-opted-in",
+    "note": "Converted resumable owner, or explicit opt-in through a shared wrapper; lifecycle/default callers remain 5 s."
+  },
+  {
+    "site": "server/src/services/xEve/xEveState.js|createStateStore|port:flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingCorporationStock.js|createCorporationStockLedger > fenceStock|flushStock|1",
+    "tag": "tick-opted-in",
+    "note": "Converted resumable owner, or explicit opt-in through a shared wrapper; lifecycle/default callers remain 5 s."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingCorporationStock.js|createCorporationStockLedger > flushStock|handoffOrSync|1",
+    "tag": "tick-opted-in",
+    "note": "Converted resumable owner, or explicit opt-in through a shared wrapper; lifecycle/default callers remain 5 s."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingCorporationStock.js|createCorporationStockLedger > flushStock|flushTableSync|1",
+    "tag": "tick-opted-in",
+    "note": "go1q 76 row-scoped custody fence, go1q 85 classified: the direct lane is taken ONLY when the named scope is smaller than the table's dirty set (gameStore getDirtyRowCount); at or above it the store would flush the whole table anyway, so the fence keeps handoffOrSync's queued lane (durable with no wait while the worker is free, 5 s sync deadline only when it is busy)."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingCorporationStock.js|createCorporationStockLedger > markGenesisComplete|flushTableSync|1",
+    "tag": "boot-reconcile"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js|createLivingEconomyRuntime > addEvent|flushSourceJournalDurably|1",
+    "tag": "tick-opted-in",
+    "note": "#438: an owned job identity (durable producerKey) queues on the shared 250 ms bucket and goes pending; a jobless or overflow event keeps the 5 s foreground fence, caller economy.source-addEvent-438 (no key to resume from)."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js|createLivingEconomyRuntime > addEvent|flushSourceJournalDurably|2",
+    "tag": "tick-opted-in",
+    "note": "#438: an owned job identity (durable producerKey) queues on the shared 250 ms bucket and goes pending; a jobless or overflow event keeps the 5 s foreground fence, caller economy.source-addEvent-438 (no key to resume from)."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js|createLivingEconomyRuntime > sweepOrphanedSourceIntents|flushSourceJournalDurably|1",
+    "tag": "tick-capable-stock",
+    "note": "#452 S1e: background (queued, no sync fallback) durability check before releasing orphaned intent keys."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js|createLivingEconomyRuntime > checkpointXEveSourceJournal|flushSourceJournalDurably|1",
+    "tag": "tick-capable-stock",
+    "note": "Background and owned-producer (#438) checkpoints queue without sync fallback; jobless/overflow producers and forced foreground checkpoints retain 5 s."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js|createLivingEconomyRuntime > fenceEconomyState|flushDurably|1",
+    "tag": "tick-opted-in",
+    "note": "Explicit retryable owners only; default callers remain 5 s under #438."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js|createLivingEconomyRuntime > reset|flushDurably|1",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js|createLivingEconomyRuntime > rollbackPreparedReset|flushDurably|1",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyRuntime.js|createLivingEconomyRuntime > stageStateDurably|flushDurably|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyState.js||port:flushDurably|1",
+    "tag": "tick-opted-in",
+    "note": "Converted resumable owner, or explicit opt-in through a shared wrapper; lifecycle/default callers remain 5 s."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyState.js||port:flushSourceJournalDurably|1",
+    "tag": "tick-capable-stock",
+    "note": "Background and owned-producer (#438) checkpoints queue without sync fallback; jobless/overflow producers and forced foreground checkpoints retain 5 s."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyState.js|flushDurably|flushTableSync|1",
+    "tag": "tick-opted-in",
+    "note": "Converted resumable owner, or explicit opt-in through a shared wrapper; lifecycle/default callers remain 5 s."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyState.js|flushSourceJournalDurably|flushTableSync|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438",
+    "note": "STAYS 5 s (#438): jobless/overflow producers (no durable key to resume from, caller economy.source-addEvent-438) and forced admin/recovery. Owned job producers queue instead."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingEconomyState.js|replaceSourceJournal|flushTableSync|1",
+    "tag": "tick-sync-5s-430d",
+    "followUp": "438"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > checkpoint|flushDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > checkpoint|flushDurably|2",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > fenceSync|persistStateDurably|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > progressRetirements|fenceResumable|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > progressRetirements|fenceResumable|2",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > progressRetirements|fenceResumable|3",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > progressRetirements|fenceResumable|4",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > progressRetirements|fenceResumable|5",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > releaseSettledRetirements|fenceResumable|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > releaseSettledRetirements|fenceResumable|2",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > releaseSettledRetirements|fenceSync|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > releaseSettledRetirements|persistStateDurably|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > resolveRetirement|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > resolveRetirement|persistStateDurably|2",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > resumeDeferredPopulationReconciliation|fenceSync|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime|port:persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > cancelTask|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > checkpoint|flushDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > checkpoint|flushDurably|2",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > checkpoint|flushDurably|3",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > checkpoint|checkpointBounded|1",
+    "tag": "tick-opted-in",
+    "followUp": "430 b31: lowsec site ledgers, shared 250 ms budget"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > checkpoint|checkpointBounded|2",
+    "tag": "tick-opted-in",
+    "followUp": "430 b31: ice-expedition resumable boundaries, shared 250 ms budget (iceCheckpointPolicy)"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > checkpoint|persistStateDurably|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > checkpointKnownSpaceIce > <callback>|flushDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > persistStartupDurably|persistStateDurably|1",
+    "tag": "boot"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingRetirementRuntime.js|createRetirementRuntime > persistStartupDurably|persistStateDurably|2",
+    "tag": "boot"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > completeVirtualMiningDuty|flushDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > consume|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > consume|persistStateDurably|2",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > consume|persistStateDurably|3",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > dispatchEconomy > notifyFetchFreightLoss|luCheckpoint|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > flush|persistStateDurably|1",
+    "tag": "tick-opted-in",
+    "note": "Capsuleer fence cap fallback (option b): at most one per pass, only after a row waited 2 persist intervals; replaces a sync checkpoint per loss batch and per rejoin."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > flushNative|flushTableSync|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > getShipFetch|luCheckpoint|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > holdWork|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > onCompleted|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > parkHistoricalFit|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > persist|checkpointBounded|1",
+    "tag": "tick-opted-in",
+    "followUp": "owner hitch: budget port collections waits from the shared 250 ms budget (resumable, checkpointBudgetPorts)"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > persist|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > persistLossStateDurably|persistRetirementStateDurably|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > persistQueued > queued|persistRetirementStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > persistState|flushDurably|1",
+    "tag": "migration"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > persistStateDurably|persistRetirementStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > persistStateDurably > <callback>|persistRetirementStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c",
+    "note": "b31 P4a: the labelled checkpoint measured inside a capsuleer recovery visit (same fence as the line above)."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > luCheckpoint > <callback>|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c",
+    "note": "b31 P4a: a port checkpoint with its module label bound; the ports are the luCheckpoint sites."
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > prepareConflictResolution|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > releaseWork|persistStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > reset|flushDurably|1",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > reset|flushDurably|2",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > resizePopulation|persistStateDurably|1",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > resizePopulation|persistStateDurably|2",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > resizePopulation|persistStateDurably|3",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime > resizePopulation|persistStateDurably|4",
+    "tag": "admin"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime|port:persistRetirementStateDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime|luCheckpoint|1",
+    "tag": "tick-opted-in"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime|luCheckpoint|2",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime|luCheckpoint|3",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseRuntime.js|createLivingUniverseRuntime|luCheckpoint|4",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseState.js||port:flushDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseState.js||port:flushHandoff|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseState.js|flushDurably|flushTableSync|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseState.js|flushHandoff|flushDurably|1",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/ambientTraffic/livingUniverseState.js|flushHandoff|flushDurably|2",
+    "tag": "tick-sync-5s-430c",
+    "followUp": "430c"
+  },
+  {
+    "site": "server/src/space/npc/incursionDeathWrecks.js|prepare|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/incursionDeathWrecks.js|publish|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/incursionDeathWrecks.js|publish|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/incursionDeathWrecks.js|publish|flushTableSync|3",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcDeathWrecks.js|commit|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcDeathWrecks.js|fenceActor|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|bindNpcOperation|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|commitIncursionDamageOutcome|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|commitIncursionDamageOutcome|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|commitIncursionLogisticsRepair|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|commitNativeNpcShieldRepair|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|commitNativeNpcShieldRepair|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|consumeNativeNpcBurst|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|persistRequiredDungeonActor|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|reserveNativeNpcAbilityCycle|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|reserveNativeNpcAbilityCycle|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|commitMiningCargoWreckTransfer|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|flushNativeCargoSync|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|flushNativeRemoval|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|flushNativeWreckItemsSync|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|setNativeWreckLootAbandoned|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|setNativeWreckLootAbandoned|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|setNativeWreckOwner|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|setNativeWreckOwner|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|setNativeWreckPosition|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|setNativeWreckPosition|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|settleMiningCargoWreckTransfer|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcStore.js|settleMiningCargoWreckTransfer|flushTablesSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcWreckService.js|flush|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/npcLoot.js|seedNpcShipLoot > compensate|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/runtime/inventoryLootRights.js|persistInventoryLootAbandoned|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/runtime/inventoryLootRights.js|persistInventoryLootAbandoned|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/runtime/siteHazardDamage.js|retireEvents|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/runtime/siteHazardDamage.js|settleDeath|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/shipDestruction.js|finishDurablePodDeath|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/transitions.js|jumpSessionToSolarSystem|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/transitions.js|rebuildDockedSessionAtStation|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/transitions.js|rebuildDockedSessionAtStation|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/jobs/ammoUse.js|createAmmoUse > settleDraws|flushTableSync|1",
+    "tag": "tick-opted-in",
+    "note": "Ops ammo plan uses the shared wait budget and its saved path. A pending result holds the debit."
+  },
+  {
+    "site": "server/src/_secondary/playerCorporations/wiring.js|buildRuntime > createCombat > <callback> > checkpointIssuedHullConditions|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningCargoCommits.js|admitPaidCorpMining|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningCargoCommits.js|commitPaidCorpRearm|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningCargoCommits.js|finishPaidCorpMining|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/mining/miningCargoCommits.js|restoreRearmScope|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcDeathWrecks.js|commitAuthored|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcDeathWrecks.js|publishManifest|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcDeathWrecks.js|publishManifest|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/npc/nativeNpcService.js|flushRequiredDungeonActorCheckpoint|flushTablesSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/runtime/targetDamageApplication.js|applyWeaponDamageToTarget|flushTableSync|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/space/runtime/targetDamageApplication.js|applyWeaponDamageToTarget|flushTableSync|2",
+    "tag": "tick-capable-stock"
+  }
+]

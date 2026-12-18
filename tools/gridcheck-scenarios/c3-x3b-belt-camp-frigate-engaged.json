@@ -1,0 +1,61 @@
+{
+  "description": "C3 X3 variant B: the same belt camp DOES engage a lone frigate (winnable): camp->tackle within seconds. INSTALLER PRE-STEP (Test Orch review 31 Oct): pick from /fleets?all=1 a pirate flight in state camp (gate camp: gate G in system S; belt camp: its belt) and write an installer copy with literal ids replacing {{CAMP_SYSTEM}} (S), {{CAMP_FLIGHT}} (flight id), {{NEIGHBOUR}} (system on the far side of G), {{CAMP_FLIGHT}} (flight id, bound as $camp), {{GATE_NAME}} (name~ of G). SYNTAX UNVERIFIED: the rows follow the Test Orch review (object rows with before/count/absent); run --check on vendored gridcheck e4a0278f in a /tmp tree before use. Needs gridcheck-ext (MODULE/before/count). RED: run each on W1 FINAL d9675436 (no W4) - the named red row must fail there.",
+  "recipe": "starter",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingGateTravel|LivingArrival",
+    "every": 0.5,
+    "ranges": true
+  },
+  "setup": [
+    "undock",
+    {
+      "teleport": "{{CAMP_SYSTEM}}"
+    },
+    {
+      "waitFor": "GRID systemName={{CAMP_SYSTEM}}",
+      "timeout": 30
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{CAMP_FLIGHT}}",
+      "as": "camp",
+      "note": "binds $camp to the picked camp/gang flight (NO go: the pilot is not moved)"
+    },
+    {
+      "slash": "/heal"
+    }
+  ],
+  "during": [
+    {
+      "warpTo": "{{BELT_ITEM}}"
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self"
+    ],
+    "timeout": 120,
+    "grace": 15
+  },
+  "expect": [
+    {
+      "match": "LOG text~state=camp->tackle text~reason=fastest-locker",
+      "count": 1,
+      "note": "RED ROW: it engages (no belt camp on d9675436)"
+    },
+    {
+      "match": "MODULE targetLabel=self moduleType=scram on",
+      "after": "ARRIVE flightID=$camp"
+    }
+  ]
+}

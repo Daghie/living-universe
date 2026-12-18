@@ -1,0 +1,20 @@
+{
+  "page": "miners",
+  "tab": "main",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "miners",
+      "blocks": [
+        {"type": "hint", "value": "Where my miners are: each miner's last window, grouped by system.", "padTop": 0, "padBottom": 12},
+        {"type": "empty", "unless": "members", "title": "No miners yet",
+         "sub": "Accept an applicant in Recruitment, or add one with /corpmember add miner."},
+        {"type": "repeat", "in": "groups", "as": "group", "blocks": [
+          {"type": "miners_group"}
+        ]},
+        {"type": "miners_note", "when": "groups"}
+      ]
+    }
+  ]
+}

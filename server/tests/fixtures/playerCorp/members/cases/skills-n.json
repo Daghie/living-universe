@@ -1,0 +1,1325 @@
+{
+  "corp": {
+    "careers": [
+      {
+        "ladder": [
+          {
+            "closed": null,
+            "fit": "Fit 1",
+            "hullName": "Venture",
+            "inheritedFit": false,
+            "label": "X 1",
+            "plan": "Plan 1",
+            "planSkills": 22,
+            "rungID": "m1",
+            "step": 1
+          },
+          {
+            "closed": null,
+            "fit": "Fit 2",
+            "hullName": "Pioneer",
+            "inheritedFit": false,
+            "label": "X 2",
+            "plan": "Plan 2",
+            "planSkills": 33,
+            "rungID": "m2",
+            "step": 2
+          }
+        ],
+        "role": "miner",
+        "subs": [
+          {
+            "inUse": false,
+            "key": "mininglogistics",
+            "ladder": [
+              {
+                "closed": null,
+                "fit": "Fit 1",
+                "hullName": "Porpoise",
+                "inheritedFit": false,
+                "label": "X 1",
+                "plan": "Plan 1",
+                "planSkills": 56,
+                "rungID": "ml1",
+                "step": 1
+              },
+              {
+                "closed": null,
+                "fit": "Fit 2",
+                "hullName": "Porpoise",
+                "inheritedFit": false,
+                "label": "X 2",
+                "plan": "Plan 2",
+                "planSkills": 89,
+                "rungID": "ml2",
+                "step": 2
+              }
+            ],
+            "word": "Mining Logistics"
+          }
+        ],
+        "word": "Miner"
+      },
+      {
+        "ladder": [
+          {
+            "closed": null,
+            "fit": "Fit 1",
+            "hullName": "Tristan",
+            "inheritedFit": false,
+            "label": "X 1",
+            "plan": "Plan 1",
+            "planSkills": 20,
+            "rungID": "c1",
+            "step": 1
+          }
+        ],
+        "role": "combat",
+        "subs": [],
+        "word": "Combat"
+      },
+      {
+        "ladder": [
+          {
+            "closed": "NO_FIT",
+            "fit": null,
+            "hullName": null,
+            "inheritedFit": false,
+            "label": "X 1",
+            "plan": null,
+            "planSkills": 0,
+            "rungID": "l1",
+            "step": 1
+          }
+        ],
+        "role": "logistics",
+        "subs": [
+          {
+            "inUse": true,
+            "key": "salvager",
+            "ladder": [
+              {
+                "closed": null,
+                "fit": "Fit 1",
+                "hullName": "Heron",
+                "inheritedFit": false,
+                "label": "X 1",
+                "plan": "Plan 1",
+                "planSkills": 31,
+                "rungID": "s1",
+                "step": 1
+              },
+              {
+                "closed": null,
+                "fit": "Fit 2",
+                "hullName": "Noctis",
+                "inheritedFit": false,
+                "label": "X 2",
+                "plan": "Plan 2",
+                "planSkills": 29,
+                "rungID": "s2",
+                "step": 2
+              },
+              {
+                "closed": null,
+                "fit": "Fit 3",
+                "hullName": "Noctis",
+                "inheritedFit": false,
+                "label": "X 3",
+                "plan": "Plan 3",
+                "planSkills": 52,
+                "rungID": "s3",
+                "step": 3
+              }
+            ],
+            "secondShip": true,
+            "word": "Salvager"
+          }
+        ],
+        "word": "Fleet Logistics"
+      },
+      {
+        "ladder": [
+          {
+            "closed": null,
+            "fit": "Fit 1",
+            "hullName": "Heron",
+            "inheritedFit": false,
+            "label": "X 1",
+            "plan": "Plan 1",
+            "planSkills": 39,
+            "rungID": "e1",
+            "step": 1
+          },
+          {
+            "closed": null,
+            "fit": "Fit 2",
+            "hullName": "Heron",
+            "inheritedFit": true,
+            "label": "X 2",
+            "plan": "Plan 2",
+            "planSkills": 42,
+            "rungID": "e2",
+            "step": 2
+          }
+        ],
+        "role": "explorer",
+        "subs": [],
+        "word": "Explorer"
+      },
+      {
+        "ladder": [
+          {
+            "closed": null,
+            "fit": "Fit 1",
+            "hullName": "Kryos",
+            "inheritedFit": false,
+            "label": "X 1",
+            "plan": "Plan 1",
+            "planSkills": 14,
+            "rungID": "i1",
+            "step": 1
+          }
+        ],
+        "role": "industrialist",
+        "subs": [
+          {
+            "inUse": true,
+            "key": "hauler",
+            "ladder": [
+              {
+                "closed": null,
+                "fit": "Fit 1",
+                "holds": "ore 55k",
+                "hullName": "Kryos",
+                "inheritedFit": false,
+                "label": "X 1",
+                "plan": "Plan 1",
+                "planSkills": 22,
+                "rungID": "h1a",
+                "step": 1
+              },
+              {
+                "closed": null,
+                "fit": "Fit 1",
+                "holds": "ore 70k",
+                "hullName": "Tayra",
+                "inheritedFit": false,
+                "label": "X 1",
+                "plan": "Plan 1",
+                "planSkills": 11,
+                "rungID": "h1b",
+                "step": 1
+              }
+            ],
+            "variants": true,
+            "word": "Hauler"
+          },
+          {
+            "inUse": true,
+            "key": "scientist",
+            "ladder": [
+              {
+                "closed": "NO_FIT",
+                "fit": null,
+                "hullName": null,
+                "inheritedFit": false,
+                "label": "X 1",
+                "plan": null,
+                "planSkills": 0,
+                "rungID": "sc1",
+                "step": 1
+              }
+            ],
+            "word": "Scientist"
+          }
+        ],
+        "word": "Industrial"
+      }
+    ],
+    "isCEO": true,
+    "ladderSetup": {
+      "allPlans": [
+        {
+          "name": "All 1",
+          "skills": 31,
+          "step": 1
+        }
+      ],
+      "available": true,
+      "piLine": "No [Auto Corp] PI 1 fit; PI pilots have no PI ship; PI pilots: Pilot One (step 2), Pilot Two (step 1)",
+      "warnings": [
+        {
+          "fix": "Save a fit.",
+          "key": "logistics",
+          "kind": "NO_FIT",
+          "message": "Fleet Logistics 1 has no fit",
+          "step": 1
+        },
+        {
+          "fix": "Add Shield Upgrades IV",
+          "key": "industrialist",
+          "kind": "FIT_WONT_ONLINE",
+          "message": "fit needs 145.5 MW, plan gives 126.5",
+          "step": 1
+        },
+        {
+          "fix": "Add them",
+          "key": "industrialist",
+          "kind": "SKILL_NOT_IN_PLAN",
+          "message": "misses 5 skills",
+          "step": 1
+        },
+        {
+          "fix": "Save a fit.",
+          "key": "scientist",
+          "kind": "NO_FIT",
+          "message": "Scientist 1 has no fit",
+          "step": 1
+        },
+        {
+          "fix": "Add CPU skills",
+          "inUse": false,
+          "key": "mininglogistics",
+          "kind": "FIT_WONT_ONLINE",
+          "message": "Mining Logistics 2 needs 348 tf, plan gives 311.9",
+          "step": 2
+        },
+        {
+          "fix": "Put them in All 1",
+          "key": "all",
+          "kind": "MAGIC_14",
+          "message": "Magic 14 missing",
+          "step": 1
+        },
+        {
+          "info": true,
+          "key": "miner",
+          "kind": "SAME_HOLDS",
+          "message": "note",
+          "step": 1
+        },
+        {
+          "fix": "Save a fit named [Auto Corp] PI 1 in the Fitting window (Corporation fittings).",
+          "key": "pi",
+          "kind": "PI_NO_FIT",
+          "message": "No [Auto Corp] PI 1 fit; PI pilots have no PI ship",
+          "step": 1
+        }
+      ]
+    },
+    "members": [
+      {
+        "base": {
+          "reason": "Lowest-security mining base its Venture survives.",
+          "stationName": "Obe VII",
+          "waiting": false
+        },
+        "careerRole": "miner",
+        "characterID": 0,
+        "idle": {
+          "lastWindow": {
+            "gross": 394000,
+            "systemName": "Obe"
+          },
+          "nextWindowInSeconds": 600
+        },
+        "joinedAtMs": 1794000000000,
+        "lossCount": 1,
+        "name": "M0",
+        "schedule": {
+          "late": false,
+          "state": "online"
+        },
+        "skills": {
+          "ladder": [
+            {
+              "hullName": "Venture",
+              "label": "Miner 1 (Venture)",
+              "met": true,
+              "rungID": "miner_1",
+              "step": 1
+            },
+            {
+              "hullName": "Retriever",
+              "label": "Miner 2 (Retriever)",
+              "met": false,
+              "rungID": "miner_2",
+              "step": 2
+            },
+            {
+              "hullName": "Covetor With A Very Long Hull Name",
+              "label": "Miner 3 (Covetor) With A Very Long Hull Name",
+              "met": false,
+              "rungID": "miner_3",
+              "step": 3
+            }
+          ],
+          "nextRung": {
+            "hullName": "Retriever",
+            "label": "Miner 2 (Retriever)",
+            "progress": 0.35,
+            "remainingSeconds": 7200,
+            "requirements": [
+              {
+                "level": 3,
+                "name": "Mining",
+                "trainedLevel": 3
+              },
+              {
+                "level": 2,
+                "name": "Astrogeology",
+                "trainedLevel": 1
+              },
+              {
+                "level": 2,
+                "name": "Mining Upgrades With A Very Long Skill Name That Will Not Fit",
+                "trainedLevel": 0
+              }
+            ],
+            "rungID": "miner_2",
+            "step": 2
+          }
+        },
+        "tier": "veteran"
+      },
+      {
+        "base": {
+          "reason": "No safe base.",
+          "stationName": null,
+          "waiting": true
+        },
+        "careerRole": "miner",
+        "characterID": 1,
+        "name": "M1",
+        "schedule": {
+          "late": false,
+          "state": "break"
+        },
+        "skills": {
+          "flyingRungID": "m1"
+        }
+      },
+      {
+        "careerRole": "miner",
+        "characterID": 2,
+        "name": "M2",
+        "schedule": {
+          "late": false,
+          "state": "offline"
+        },
+        "skills": {
+          "flyingRungID": "m1"
+        }
+      },
+      {
+        "careerRole": "miner",
+        "characterID": 3,
+        "name": "M3",
+        "schedule": {
+          "late": false,
+          "state": "online"
+        },
+        "skills": {
+          "flyingRungID": "m1"
+        }
+      },
+      {
+        "careerRole": "miner",
+        "characterID": 4,
+        "name": "M4",
+        "schedule": {
+          "late": false,
+          "state": "break"
+        },
+        "skills": {
+          "flyingRungID": "m1"
+        }
+      },
+      {
+        "careerRole": "miner",
+        "characterID": 5,
+        "name": "M5",
+        "schedule": {
+          "late": false,
+          "state": "offline"
+        },
+        "skills": {
+          "flyingRungID": "m1"
+        }
+      },
+      {
+        "careerRole": "miner",
+        "characterID": 6,
+        "name": "M6",
+        "schedule": {
+          "late": false,
+          "state": "online"
+        },
+        "skills": {
+          "flyingRungID": "m1"
+        }
+      },
+      {
+        "careerRole": "miner",
+        "characterID": 7,
+        "name": "M7",
+        "schedule": {
+          "late": false,
+          "state": "break"
+        },
+        "skills": {
+          "flyingRungID": "m1"
+        }
+      },
+      {
+        "careerRole": "industrialist",
+        "characterID": 20,
+        "name": "Ind",
+        "schedule": {
+          "late": false,
+          "state": "offline"
+        },
+        "skills": {
+          "flyingRungID": "h1b"
+        }
+      }
+    ],
+    "ops": {
+      "isCEO": true,
+      "limits": {
+        "maxOpen": 5
+      },
+      "live": true,
+      "ops": [],
+      "reports": []
+    },
+    "plans": {
+      "ammo": [
+        {
+          "have": 20,
+          "name": "Scourge Light Missile",
+          "short": 80,
+          "target": 100,
+          "typeID": 1
+        }
+      ],
+      "blockedNotices": {
+        "on": true
+      },
+      "blueprintFund": {
+        "balance": 0,
+        "division": 1,
+        "target": 0
+      },
+      "centers": {
+        "blockers": [],
+        "bottleneck": {
+          "kind": "haulers",
+          "previousMin": 60,
+          "since": 1000,
+          "text": "Deliveries wait 95 min for a Hauler and it keeps rising. One more Hauler pilot would help.",
+          "waitMin": 95
+        },
+        "counts": {
+          "60000001": {
+            "combat": 0,
+            "miner": 0
+          },
+          "60000002": {
+            "combat": 0,
+            "miner": 1
+          },
+          "hq": {
+            "combat": 2,
+            "miner": 3
+          }
+        },
+        "distribution": {
+          "even": false,
+          "hint": "Off: each pilot takes the lowest-security base its hull survives in (today). Default: off.",
+          "mode": "auto",
+          "overrides": {
+            "60000001": {
+              "combat": 2
+            },
+            "hq": {
+              "mining": 3
+            }
+          }
+        },
+        "floors": {
+          "combat": {
+            "battlecruiser": -0.3,
+            "battleship": -1.0,
+            "cruiser": 0.1,
+            "destroyer": 0.3,
+            "frigate": 0.5
+          },
+          "mining": {
+            "barge": 0.0,
+            "exhumer": -0.3,
+            "industrial_command": 0.0,
+            "mining_frigate": 0.7
+          }
+        },
+        "list": [
+          {
+            "decommissioned": false,
+            "distribution": {
+              "fields": [
+                [
+                  "mining",
+                  "Miners here",
+                  "At least this many stay here; the rest follow the split. 0 = no minimum."
+                ],
+                [
+                  "manufacturing",
+                  "Manufacturing here",
+                  "Builders move here to meet this minimum."
+                ]
+              ],
+              "hint": "At least this many stay here; the rest follow the split. 0 = no minimum.",
+              "ignored": [],
+              "minimums": {
+                "mining": 3
+              }
+            },
+            "guards": 0,
+            "isHQ": true,
+            "key": "hq",
+            "lost": false,
+            "officeID": 5,
+            "radius": 1,
+            "roles": [
+              "mining",
+              "manufacturing"
+            ],
+            "security": 0.9,
+            "solarSystemID": 1,
+            "stationID": 60003760,
+            "stationName": "Jita IV - Moon 4",
+            "systemName": "Jita"
+          },
+          {
+            "decommissioned": false,
+            "distribution": {
+              "fields": [
+                [
+                  "combat",
+                  "Combat here",
+                  "At least this many stay here; the rest follow the split. 0 = no minimum."
+                ]
+              ],
+              "hint": "At least this many stay here; the rest follow the split. 0 = no minimum.",
+              "ignored": [
+                "Combat staging: 2 kept; the center is not usable, so it is ignored."
+              ],
+              "minimums": {
+                "combat": 2
+              }
+            },
+            "guards": 3,
+            "isHQ": false,
+            "key": "60000001",
+            "lost": true,
+            "officeID": 6,
+            "radius": 2,
+            "roles": [
+              "combat"
+            ],
+            "security": 0.3,
+            "solarSystemID": 2,
+            "stationID": 60000001,
+            "stationName": "Obe VII",
+            "systemName": "Obe"
+          },
+          {
+            "decommissioned": true,
+            "distribution": {
+              "fields": [],
+              "hint": "At least this many stay here; the rest follow the split. 0 = no minimum.",
+              "ignored": [],
+              "minimums": {}
+            },
+            "guards": 0,
+            "isHQ": false,
+            "key": "60000002",
+            "lost": false,
+            "officeID": 7,
+            "radius": 1,
+            "roles": [],
+            "security": -0.1,
+            "solarSystemID": 3,
+            "stationID": 60000002,
+            "stationName": "Hek II",
+            "systemName": "Hek"
+          }
+        ],
+        "notes": {
+          "60000001": [
+            "Wants 2 combat pilots, has 0.",
+            "Auto: Hek (-0.1) is the lowest-security combat base; it takes them."
+          ]
+        },
+        "options": [
+          {
+            "label": "HQ - Jita IV - Moon 4 (0.9)",
+            "stationID": 60003760
+          },
+          {
+            "label": "Obe VII (0.3)",
+            "stationID": 60000001
+          },
+          {
+            "label": "Perimeter I (0.9)",
+            "stationID": 60000005
+          }
+        ],
+        "placements": {}
+      },
+      "ceoBlockers": [
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 0",
+          "typeID": 1000
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 0",
+          "typeID": 2000
+        },
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 1",
+          "typeID": 1001
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 1",
+          "typeID": 2001
+        },
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 2",
+          "typeID": 1002
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 2",
+          "typeID": 2002
+        },
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 3",
+          "typeID": 1003
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 3",
+          "typeID": 2003
+        },
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 4",
+          "typeID": 1004
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 4",
+          "typeID": 2004
+        },
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 5",
+          "typeID": 1005
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 5",
+          "typeID": 2005
+        },
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 6",
+          "typeID": 1006
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 6",
+          "typeID": 2006
+        },
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 7",
+          "typeID": 1007
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 7",
+          "typeID": 2007
+        },
+        {
+          "code": "NO_BLUEPRINT",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "BP 8",
+          "typeID": 1008
+        },
+        {
+          "code": "NO_SKILLED_MEMBER",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Build 8",
+          "typeID": 2008
+        },
+        {
+          "code": "OUT_OF_SCOPE",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Part 0",
+          "typeID": 3000
+        },
+        {
+          "code": "OUT_OF_SCOPE",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Part 1",
+          "typeID": 3001
+        },
+        {
+          "code": "OUT_OF_SCOPE",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Part 2",
+          "typeID": 3002
+        },
+        {
+          "code": "OUT_OF_SCOPE",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Part 3",
+          "typeID": 3003
+        },
+        {
+          "code": "OUT_OF_SCOPE",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Part 4",
+          "typeID": 3004
+        },
+        {
+          "code": "OUT_OF_SCOPE",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Part 5",
+          "typeID": 3005
+        },
+        {
+          "code": "OUT_OF_SCOPE",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Part 6",
+          "typeID": 3006
+        },
+        {
+          "code": "OUT_OF_SCOPE",
+          "goals": [
+            "Athanor for reactions"
+          ],
+          "name": "Part 7",
+          "typeID": 3007
+        },
+        {
+          "code": "CENTER_NO_SAFE_BASE",
+          "goals": [],
+          "name": "3 miners in mining frigates",
+          "reason": "have no safe base. Open an office in highsec near Jita.",
+          "typeID": 70
+        },
+        {
+          "code": "CENTER_NO_OFFICE",
+          "goals": [],
+          "name": "Obe VII",
+          "reason": "no office",
+          "typeID": 60000001
+        }
+      ],
+      "combatMissions": {
+        "maxLevel": 4,
+        "rangeJumps": 3
+      },
+      "divisions": {
+        "assets": 4,
+        "blueprints": 3,
+        "consumables": 5,
+        "industry": 2
+      },
+      "explore": {
+        "jumps": 1,
+        "maxSystems": 6
+      },
+      "funding": {
+        "blocked": [],
+        "floor": 1000000,
+        "sales": []
+      },
+      "goals": [
+        {
+          "goalID": 1,
+          "kind": "manufacture",
+          "name": "Athanor for reactions",
+          "plan": {
+            "bill": [
+              {
+                "inStock": 5,
+                "name": "Tritanium",
+                "needed": 10,
+                "short": 5,
+                "typeID": 34
+              }
+            ],
+            "blockers": [
+              {
+                "code": "MATERIALS_SHORT",
+                "name": "Tritanium",
+                "reason": "5 short"
+              }
+            ],
+            "estimates": {
+              "jobTimeSeconds": 3600
+            },
+            "status": "blocked",
+            "tree": {
+              "children": [
+                {
+                  "name": "BP 3",
+                  "runs": 3,
+                  "typeID": 1003
+                }
+              ],
+              "name": "Athanor",
+              "needed": 1,
+              "runs": 1,
+              "typeID": 35835
+            }
+          },
+          "quantity": 1,
+          "reason": "Needs blueprints",
+          "status": "blocked",
+          "typeID": 35835,
+          "typeName": "Athanor"
+        }
+      ],
+      "jobs": {
+        "claimed": 1,
+        "lines": [
+          {
+            "goal": "Ship order",
+            "name": "Venture",
+            "runs": 1,
+            "status": "ready"
+          },
+          {
+            "member": "Flyer 1",
+            "name": "Kryos",
+            "runs": 1,
+            "status": "claimed"
+          }
+        ],
+        "minerals": [
+          {
+            "name": "Tritanium",
+            "short": 5,
+            "typeID": 34
+          }
+        ],
+        "ready": 2,
+        "waiting": 1
+      },
+      "shipBuying": {
+        "available": false,
+        "enabled": false
+      },
+      "shipOrders": [
+        {
+          "characterID": 1,
+          "goalID": "ship:1",
+          "memberName": "Pilot 0",
+          "name": "Ship for Pilot 0: Venture",
+          "orderKind": "starter",
+          "plan": {
+            "bill": [
+              {
+                "inStock": 5,
+                "name": "Tritanium",
+                "needed": 10,
+                "short": 5,
+                "typeID": 34
+              }
+            ],
+            "blockers": [
+              {
+                "code": "MATERIALS_SHORT",
+                "name": "Tritanium",
+                "reason": "5 short"
+              }
+            ],
+            "estimates": {
+              "jobTimeSeconds": 3600
+            },
+            "status": "blocked",
+            "tree": {
+              "children": [
+                {
+                  "name": "BP 3",
+                  "runs": 3,
+                  "typeID": 1003
+                }
+              ],
+              "name": "Athanor",
+              "needed": 1,
+              "runs": 1,
+              "typeID": 35835
+            }
+          },
+          "status": "short",
+          "typeName": "Venture"
+        }
+      ],
+      "stock": {
+        "otherOffices": [
+          {
+            "activeDeliveries": 1,
+            "centerKey": "60000002",
+            "decommissioned": false,
+            "kinds": [
+              {
+                "inTransit": 1,
+                "kind": "ore",
+                "quantity": 900,
+                "stacks": 3,
+                "volume": 90
+              },
+              {
+                "inTransit": 0,
+                "kind": "items",
+                "quantity": 2,
+                "stacks": 1,
+                "volume": 10
+              }
+            ],
+            "security": 0.5,
+            "stationID": 60000002,
+            "stationName": "Hek II",
+            "systemName": "Hek",
+            "waitingDeliveries": 2
+          },
+          {
+            "activeDeliveries": 0,
+            "centerKey": null,
+            "decommissioned": false,
+            "kinds": [
+              {
+                "inTransit": 0,
+                "kind": "minerals",
+                "quantity": 5,
+                "stacks": 1,
+                "volume": 1
+              }
+            ],
+            "security": 0.9,
+            "stationID": 60000009,
+            "stationName": "Rens VI",
+            "systemName": "Rens",
+            "waitingDeliveries": 0
+          },
+          {
+            "activeDeliveries": 0,
+            "centerKey": "60000010",
+            "decommissioned": true,
+            "kinds": [
+              {
+                "inTransit": 0,
+                "kind": "salvage",
+                "quantity": 8,
+                "stacks": 2,
+                "volume": 4
+              }
+            ],
+            "security": -0.2,
+            "stationID": 60000010,
+            "stationName": "Old Base",
+            "systemName": "Old",
+            "waitingDeliveries": 1
+          }
+        ]
+      },
+      "stockpile": {
+        "goals": [
+          {
+            "fit": "Hauler 1",
+            "goalID": "stock:648",
+            "have": 0,
+            "name": "Kryos",
+            "plan": {
+              "bill": [
+                {
+                  "inStock": 5,
+                  "name": "Tritanium",
+                  "needed": 10,
+                  "short": 5,
+                  "typeID": 34
+                }
+              ],
+              "blockers": [
+                {
+                  "code": "MATERIALS_SHORT",
+                  "name": "Tritanium",
+                  "reason": "5 short"
+                }
+              ],
+              "estimates": {
+                "jobTimeSeconds": 3600
+              },
+              "status": "blocked",
+              "tree": {
+                "children": [
+                  {
+                    "name": "BP 3",
+                    "runs": 3,
+                    "typeID": 1003
+                  }
+                ],
+                "name": "Athanor",
+                "needed": 1,
+                "runs": 1,
+                "typeID": 35835
+              }
+            },
+            "quantity": 1,
+            "status": "blocked"
+          }
+        ],
+        "spares": 1
+      },
+      "wage": {
+        "perJob": 10000
+      },
+      "walletLayout": {
+        "layout": {
+          "jobFees": 1000,
+          "opPayouts": 1000,
+          "reprocessTax": 1000,
+          "taxIncome": 1000,
+          "wages": 1002
+        },
+        "warnings": []
+      },
+      "work": {
+        "couriers": {
+          "active": [],
+          "blocked": [],
+          "recent": []
+        },
+        "research": {
+          "projects": [],
+          "recent": []
+        }
+      }
+    },
+    "programs": {
+      "buyback": {
+        "divisionBalance": 3480000000,
+        "divisionNumber": 1,
+        "percent": 90
+      },
+      "claims": {
+        "open": [
+          {
+            "amount": 500000,
+            "claimID": "c1",
+            "memberName": "Pilot 0",
+            "shipName": "Venture",
+            "status": "pending"
+          }
+        ],
+        "recent": [
+          {
+            "amount": 500000,
+            "characterID": 0,
+            "hullName": "Venture",
+            "status": "paid"
+          }
+        ]
+      },
+      "hasOffice": true,
+      "isCEO": true,
+      "srp": {
+        "autoApproveLimit": 10000000,
+        "basis": "percent",
+        "classes": [
+          {
+            "fixed": 1000000,
+            "hullClass": "frigate",
+            "label": "Frigates"
+          }
+        ],
+        "coverIdle": false,
+        "divisionBalance": 100000000,
+        "divisionNumber": 2,
+        "enabled": true,
+        "percent": 100
+      },
+      "week": {
+        "buyback": {
+          "paid": 34460000,
+          "quantity": 164650,
+          "value": 38000000,
+          "windows": 3
+        },
+        "srp": {
+          "denied": 0,
+          "overdue": 0,
+          "paid": 1
+        }
+      }
+    },
+    "recruitment": {
+      "applications": [],
+      "applicationsPerDay": 3,
+      "cap": {
+        "free": 64,
+        "limit": 100,
+        "members": 36,
+        "skills": []
+      },
+      "history": [],
+      "reputation": {
+        "score": 41,
+        "tier": "Known"
+      },
+      "veteranShare": 0.2
+    },
+    "taxRate": 0,
+    "treasury": {
+      "byMember": [
+        {
+          "characterID": 0,
+          "gross": 21320000,
+          "lastWindowSecondsAgo": 300,
+          "windows": 37
+        }
+      ],
+      "lastDay": {
+        "gross": 34460000
+      },
+      "recent": [
+        {
+          "activity": "mining",
+          "characterID": 0,
+          "gross": 394000,
+          "systemID": 30002187,
+          "windowEndMs": 1794400000000
+        },
+        {
+          "activity": "mining",
+          "characterID": 0,
+          "gross": 394000,
+          "systemID": 30002187,
+          "windowEndMs": 1794400900000
+        },
+        {
+          "activity": "mining",
+          "characterID": 0,
+          "gross": 394000,
+          "systemID": 30002187,
+          "windowEndMs": 1794401800000
+        },
+        {
+          "activity": "mining",
+          "characterID": 0,
+          "gross": 394000,
+          "systemID": 30002187,
+          "windowEndMs": 1794402700000
+        },
+        {
+          "activity": "mining",
+          "characterID": 0,
+          "gross": 394000,
+          "systemID": 30002187,
+          "windowEndMs": 1794403600000
+        },
+        {
+          "activity": "mining",
+          "characterID": 0,
+          "gross": 394000,
+          "systemID": 30002187,
+          "windowEndMs": 1794404500000
+        }
+      ]
+    },
+    "workQueue": {
+      "assigned": 1,
+      "oldestWaitMin": 80,
+      "open": 2
+    }
+  }
+}

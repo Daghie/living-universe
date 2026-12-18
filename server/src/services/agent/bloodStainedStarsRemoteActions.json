@@ -1,0 +1,13 @@
+{
+  "source": "Retail Blood-Stained Stars GetMyJournalDetails reply fields 7 and 8, read independently for 52 mission IDs",
+  "examples": [
+    { "capture": "Mission 12.lsw", "messagesRowID": 31315, "missionID": 14129, "flags": [1, 1] },
+    { "capture": "Mission 13.lsw", "messagesRowID": 84188, "missionID": 14130, "flags": [1, 0] },
+    { "capture": "Mission 16.lsw", "messagesRowID": 3811, "missionID": 14132, "flags": [0, 0] },
+    { "capture": "Mission 23.lsw", "messagesRowID": 146519, "missionID": 14141, "flags": [0, 0] }
+  ],
+  "remoteAcceptOnly": [14118, 14130, 14137, 14390, 14401, 14407, 14451],
+  "remoteTurnInOnly": [14117, 14128, 14135, 14389, 14399, 14406],
+  "remoteAcceptAndTurnIn": [14129],
+  "inPerson": [14119, 14120, 14121, 14122, 14123, 14124, 14125, 14126, 14127, 14131, 14132, 14133, 14134, 14136, 14138, 14140, 14141, 14142, 14388, 14391, 14392, 14393, 14394, 14396, 14397, 14398, 14403, 14404, 14405, 14413, 14414, 14415, 14416, 14422, 14442, 14445, 14455, 14469]
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "evejs.drone-native-binding-upgrade.v1",
+  "previous": {
+    "id": "evejs.drone-anomalies",
+    "version": "1.4.0",
+    "packSha256": "580c75d6b33e60cdb9ef0318b7e4ee85ed2a6a6e7b0db0a895c7a1078964a0b9",
+    "payloadSha256": "4b7b4fe750131a56f845cf6168f67479f84c285bca82397e7d64a04dd15bbc05"
+  },
+  "next": {
+    "id": "evejs.drone-anomalies",
+    "version": "1.5.0",
+    "packSha256": "3773f5e91be84107294dd510683d0a11e257ea1c91455bc4feca75f0749a41ac",
+    "payloadSha256": "4d06c4a85a40da8391ba5e5d9a505241f2e8a931d365c3abdb742ac80b687990"
+  },
+  "hashesByTemplateID": {
+    "client-dungeon:14215": [
+      2054826868,
+      293714368
+    ],
+    "client-dungeon:14216": [
+      2132398322,
+      707810560
+    ],
+    "client-dungeon:2188": [
+      691537903,
+      4198485976
+    ],
+    "client-dungeon:2193": [
+      2390214146,
+      486737129
+    ],
+    "client-dungeon:2198": [
+      2088461308,
+      2419095540
+    ],
+    "client-dungeon:2201": [
+      3811133654,
+      1139499432
+    ],
+    "client-dungeon:2213": [
+      1062931765,
+      2005245163
+    ],
+    "client-dungeon:2215": [
+      1032829954,
+      789315495
+    ],
+    "client-dungeon:2216": [
+      3976609899,
+      777809334
+    ],
+    "client-dungeon:2221": [
+      4216223699,
+      1809194233
+    ],
+    "client-dungeon:2339": [
+      2384972585,
+      4195709358
+    ],
+    "client-dungeon:2341": [
+      2963900551,
+      1114373163
+    ],
+    "client-dungeon:2345": [
+      3940250349,
+      2532364563
+    ],
+    "client-dungeon:2347": [
+      3595162206,
+      756301685
+    ],
+    "client-dungeon:2349": [
+      1504716849,
+      3725690281
+    ],
+    "client-dungeon:2351": [
+      2837103630,
+      2527200697
+    ],
+    "client-dungeon:2352": [
+      42277844,
+      2327327016
+    ],
+    "client-dungeon:2353": [
+      1912342392,
+      1800422638
+    ],
+    "client-dungeon:2354": [
+      1276060429,
+      3803966125
+    ],
+    "client-dungeon:2355": [
+      1951429631,
+      3182748187
+    ],
+    "client-dungeon:2356": [
+      495204362,
+      2028876905
+    ],
+    "client-dungeon:2357": [
+      2832942122,
+      2230954517
+    ]
+  }
+}

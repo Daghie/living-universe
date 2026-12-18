@@ -1,0 +1,62 @@
+{
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingPilot|LivingFlee|LivingCall",
+    "every": 0.5
+  },
+  "description": "E2: a hauler shot at its exit gate jumps on (reason=jump).",
+  "setup": [
+    "undock",
+    {
+      "teleport": "Siseide",
+      "note": "lands the ship on a stargate"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/population stage gate 1 60 busiest",
+      "note": "one LU hauler parked in gate dwell at this gate for 60 s; `busiest` picks the gate most eligible flights leave by and moves the pilot beside it (needs the base-fix2 stage hook, f9b2b3b4 line; absent on b13a22a2)"
+    },
+    {
+      "lock": "npc family=hauler",
+      "as": "prey",
+      "timeout": 30,
+      "retry": {
+        "every": 2,
+        "for": 30
+      },
+      "note": "the hauler; $prey also names its flight"
+    },
+    {
+      "activate": "weapons",
+      "target": "$prey",
+      "once": true,
+      "note": "ONE volley: the hit"
+    }
+  ],
+  "until": {
+    "any": [
+      "LEAVE members.itemID=$prey"
+    ],
+    "timeout": 60,
+    "grace": 5
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingPilot text~reason=jump ",
+      "note": "escape-jump (the line also carries ship= and target=<gate>)"
+    },
+    {
+      "match": "LEAVE members.itemID=$prey",
+      "after": "LOG text~reason=jump",
+      "within": "10s"
+    },
+    "no DESTROYED"
+  ]
+}

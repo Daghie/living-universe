@@ -1,0 +1,20 @@
+{
+  "page": "members",
+  "tab": "summary",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "columns",
+      "share": 0.5,
+      "left": [
+        {"type": "members_summary_ladder"},
+        {"type": "members_summary_attention"}
+      ],
+      "right": [
+        {"type": "members_summary_now"},
+        {"type": "members_summary_hours"},
+        {"type": "members_summary_earned"}
+      ]
+    }
+  ]
+}

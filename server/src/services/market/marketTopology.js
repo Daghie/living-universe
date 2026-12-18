@@ -1,0 +1,401 @@
+"use strict";
+
+const path = require("path");
+
+const worldData = require(path.join(__dirname, "../../space/worldData"));
+
+const RANGE_STATION = -1;
+const RANGE_SOLAR_SYSTEM = 0;
+const RANGE_CONSTELLATION = 4; // Legacy client constant. Order range 4 means four jumps.
+const RANGE_REGION = 32767;
+
+let adjacency = null;
+// b29 perf L8: bounded LRU (was unbounded Maps that only grew with the distinct system pairs asked). Sized above the
+// working set of a 5,000-pilot world (measure with getRouteCacheStats); a miss only costs one more breadth-first search.
+const { createBoundedLruMap } = require(path.join(__dirname, "../../_secondary/boundedLruMap"));
+const JUMP_CACHE_MAX = 100_000;
+const PATH_CACHE_MAX = 20_000;
+let jumpCache = createBoundedLruMap(JUMP_CACHE_MAX);
+let pathCache = createBoundedLruMap(PATH_CACHE_MAX);
+
+function normalizePositiveInteger(value, fallback = 0) {
+  const numericValue = Number(value);
+  if (Number.isFinite(numericValue) && numericValue > 0) {
+    return Math.trunc(numericValue);
+  }
+  return fallback;
+}
+
+function ensureAdjacency() {
+  if (adjacency) {
+    return adjacency;
+  }
+
+  adjacency = new Map();
+  for (const solarSystem of worldData.getSolarSystems()) {
+    adjacency.set(normalizePositiveInteger(solarSystem && solarSystem.solarSystemID), new Set());
+  }
+
+  for (const solarSystem of worldData.getSolarSystems()) {
+    const sourceSystemID = normalizePositiveInteger(
+      solarSystem && solarSystem.solarSystemID,
+    );
+    if (!sourceSystemID) {
+      continue;
+    }
+
+    for (const stargate of worldData.getStargatesForSystem(sourceSystemID)) {
+      const destinationSystemID = normalizePositiveInteger(
+        stargate && stargate.destinationSolarSystemID,
+      );
+      if (!destinationSystemID) {
+        continue;
+      }
+
+      if (!adjacency.has(sourceSystemID)) {
+        adjacency.set(sourceSystemID, new Set());
+      }
+      if (!adjacency.has(destinationSystemID)) {
+        adjacency.set(destinationSystemID, new Set());
+      }
+
+      adjacency.get(sourceSystemID).add(destinationSystemID);
+      adjacency.get(destinationSystemID).add(sourceSystemID);
+    }
+  }
+
+  return adjacency;
+}
+
+function getStation(stationID) {
+  return worldData.getStationByID(normalizePositiveInteger(stationID, 0));
+}
+
+function getSolarSystem(solarSystemID) {
+  return worldData.getSolarSystemByID(normalizePositiveInteger(solarSystemID, 0));
+}
+
+function getStationSolarSystemID(stationID) {
+  return normalizePositiveInteger(
+    getStation(stationID) && getStation(stationID).solarSystemID,
+    0,
+  );
+}
+
+function getStationConstellationID(stationID) {
+  return normalizePositiveInteger(
+    getStation(stationID) && getStation(stationID).constellationID,
+    0,
+  );
+}
+
+function getStationRegionID(stationID) {
+  return normalizePositiveInteger(
+    getStation(stationID) && getStation(stationID).regionID,
+    0,
+  );
+}
+
+function getSolarSystemConstellationID(solarSystemID) {
+  return normalizePositiveInteger(
+    getSolarSystem(solarSystemID) && getSolarSystem(solarSystemID).constellationID,
+    0,
+  );
+}
+
+function getSolarSystemRegionID(solarSystemID) {
+  return normalizePositiveInteger(
+    getSolarSystem(solarSystemID) && getSolarSystem(solarSystemID).regionID,
+    0,
+  );
+}
+
+function getJumpCount(fromSolarSystemID, toSolarSystemID) {
+  const sourceSystemID = normalizePositiveInteger(fromSolarSystemID, 0);
+  const destinationSystemID = normalizePositiveInteger(toSolarSystemID, 0);
+
+  if (!sourceSystemID || !destinationSystemID) {
+    return RANGE_REGION;
+  }
+  if (sourceSystemID === destinationSystemID) {
+    return 0;
+  }
+
+  const cacheKey = `${sourceSystemID}:${destinationSystemID}`;
+  if (jumpCache.has(cacheKey)) {
+    return jumpCache.get(cacheKey);
+  }
+
+  const graph = ensureAdjacency();
+  const visited = new Set([sourceSystemID]);
+  const queue = [{ systemID: sourceSystemID, jumps: 0 }];
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+    if (!current) {
+      break;
+    }
+
+    const neighbors = graph.get(current.systemID) || new Set();
+    for (const neighborSystemID of neighbors) {
+      if (visited.has(neighborSystemID)) {
+        continue;
+      }
+
+      const nextJumps = current.jumps + 1;
+      if (neighborSystemID === destinationSystemID) {
+        jumpCache.set(cacheKey, nextJumps);
+        jumpCache.set(`${destinationSystemID}:${sourceSystemID}`, nextJumps);
+        return nextJumps;
+      }
+
+      visited.add(neighborSystemID);
+      queue.push({
+        systemID: neighborSystemID,
+        jumps: nextJumps,
+      });
+    }
+  }
+
+  jumpCache.set(cacheKey, RANGE_REGION);
+  jumpCache.set(`${destinationSystemID}:${sourceSystemID}`, RANGE_REGION);
+  return RANGE_REGION;
+}
+
+// The gate neighbours of one system, from the same adjacency the jump counts use.
+// Read-only: callers that walk the graph (one breadth-first pass for a whole
+// class of stations) need it without asking for a path per pair.
+function getNeighborSystemIDs(solarSystemID) {
+  const systemID = normalizePositiveInteger(solarSystemID, 0);
+  return systemID ? ensureAdjacency().get(systemID) || new Set() : new Set();
+}
+
+// options.avoidSystems (a Set or array of system IDs): breadth-first on the gate graph without
+// those systems (the origin and destination are always allowed); [] when no other way exists.
+// Not cached here: the danger map caches its detours with their expiry.
+function getShortestPathAvoiding(sourceSystemID, destinationSystemID, avoidSystems) {
+  const avoid = new Set(avoidSystems);
+  avoid.delete(sourceSystemID);
+  avoid.delete(destinationSystemID);
+  const graph = ensureAdjacency();
+  const previous = new Map([[sourceSystemID, 0]]);
+  const queue = [sourceSystemID];
+  let cursor = 0;
+  while (cursor < queue.length && !previous.has(destinationSystemID)) {
+    const currentSystemID = queue[cursor++];
+    for (const neighborSystemID of graph.get(currentSystemID) || []) {
+      if (previous.has(neighborSystemID) || avoid.has(neighborSystemID)) continue;
+      previous.set(neighborSystemID, currentSystemID);
+      queue.push(neighborSystemID);
+    }
+  }
+  if (!previous.has(destinationSystemID)) return [];
+  const route = [];
+  for (let at = destinationSystemID; at; at = previous.get(at) || 0) {
+    route.push(at);
+    if (at === sourceSystemID) break;
+  }
+  return route.reverse();
+}
+
+function getShortestPath(fromSolarSystemID, toSolarSystemID, options = null) {
+  const sourceSystemID = normalizePositiveInteger(fromSolarSystemID, 0);
+  const destinationSystemID = normalizePositiveInteger(toSolarSystemID, 0);
+  if (!sourceSystemID || !destinationSystemID) {
+    return [];
+  }
+  if (sourceSystemID === destinationSystemID) {
+    return [sourceSystemID];
+  }
+  if (options && options.avoidSystems && (options.avoidSystems.size || options.avoidSystems.length)) {
+    return getShortestPathAvoiding(sourceSystemID, destinationSystemID, options.avoidSystems);
+  }
+
+  const cacheKey = `${sourceSystemID}:${destinationSystemID}`;
+  if (pathCache.has(cacheKey)) {
+    return [...pathCache.get(cacheKey)];
+  }
+
+  const graph = ensureAdjacency();
+  const previous = new Map([[sourceSystemID, 0]]);
+  const queue = [sourceSystemID];
+  let cursor = 0;
+
+  while (cursor < queue.length && !previous.has(destinationSystemID)) {
+    const currentSystemID = queue[cursor++];
+    for (const neighborSystemID of graph.get(currentSystemID) || []) {
+      if (previous.has(neighborSystemID)) {
+        continue;
+      }
+      previous.set(neighborSystemID, currentSystemID);
+      queue.push(neighborSystemID);
+      if (neighborSystemID === destinationSystemID) {
+        break;
+      }
+    }
+  }
+
+  if (!previous.has(destinationSystemID)) {
+    pathCache.set(cacheKey, []);
+    return [];
+  }
+
+  const route = [];
+  let currentSystemID = destinationSystemID;
+  while (currentSystemID) {
+    route.push(currentSystemID);
+    if (currentSystemID === sourceSystemID) {
+      break;
+    }
+    currentSystemID = previous.get(currentSystemID) || 0;
+  }
+  route.reverse();
+
+  pathCache.set(cacheKey, route);
+  pathCache.set(`${destinationSystemID}:${sourceSystemID}`, [...route].reverse());
+  const jumpCount = Math.max(0, route.length - 1);
+  jumpCache.set(cacheKey, jumpCount);
+  jumpCache.set(`${destinationSystemID}:${sourceSystemID}`, jumpCount);
+  return [...route];
+}
+
+function getOrderJumpDistance({
+  currentStationID = 0,
+  currentSolarSystemID = 0,
+  orderStationID = 0,
+  orderSolarSystemID = 0,
+} = {}) {
+  const numericCurrentStationID = normalizePositiveInteger(currentStationID, 0);
+  const numericOrderStationID = normalizePositiveInteger(orderStationID, 0);
+  if (
+    numericCurrentStationID > 0 &&
+    numericOrderStationID > 0 &&
+    numericCurrentStationID === numericOrderStationID
+  ) {
+    return -1;
+  }
+
+  return getJumpCount(currentSolarSystemID, orderSolarSystemID);
+}
+
+function isBidOrderInRange(orderRow, sellerStationID, sellerSolarSystemID) {
+  const orderRange = Number(orderRow && (orderRow.range_value ?? orderRow.range ?? 0));
+  const bidStationID = normalizePositiveInteger(
+    orderRow && (orderRow.station_id ?? orderRow.stationID),
+    0,
+  );
+  const bidSolarSystemID = normalizePositiveInteger(
+    orderRow && (orderRow.solar_system_id ?? orderRow.solarSystemID),
+    0,
+  );
+
+  if (orderRange === RANGE_REGION) {
+    const bidRegionID = normalizePositiveInteger(
+      orderRow && (orderRow.region_id ?? orderRow.regionID),
+      getSolarSystemRegionID(bidSolarSystemID),
+    );
+    // A player structure is not in the static station table, so its region
+    // comes from the seller's solar system.
+    const sellerRegionID =
+      getStationRegionID(sellerStationID) || getSolarSystemRegionID(sellerSolarSystemID);
+    return bidRegionID > 0 && bidRegionID === sellerRegionID;
+  }
+
+  if (orderRange === RANGE_STATION) {
+    return bidStationID > 0 && bidStationID === normalizePositiveInteger(sellerStationID, 0);
+  }
+
+  if (orderRange === RANGE_SOLAR_SYSTEM) {
+    return (
+      bidSolarSystemID > 0 &&
+      bidSolarSystemID === normalizePositiveInteger(sellerSolarSystemID, 0)
+    );
+  }
+
+  if (orderRange > 0) {
+    return getJumpCount(bidSolarSystemID, sellerSolarSystemID) <= orderRange;
+  }
+
+  return false;
+}
+
+function isSellOrderInRange(orderRow, buyerStationID, buyerSolarSystemID, buyRange) {
+  const orderRange = Number(buyRange);
+  const askStationID = normalizePositiveInteger(
+    orderRow && (orderRow.station_id ?? orderRow.stationID),
+    0,
+  );
+  const askSolarSystemID = normalizePositiveInteger(
+    orderRow && (orderRow.solar_system_id ?? orderRow.solarSystemID),
+    getStationSolarSystemID(askStationID),
+  );
+  const normalizedBuyerStationID = normalizePositiveInteger(buyerStationID, 0);
+  const normalizedBuyerSolarSystemID = normalizePositiveInteger(
+    buyerSolarSystemID,
+    getStationSolarSystemID(normalizedBuyerStationID),
+  );
+
+  if (orderRange === RANGE_REGION) {
+    const askRegionID = normalizePositiveInteger(
+      orderRow && (orderRow.region_id ?? orderRow.regionID),
+      getStationRegionID(askStationID),
+    );
+    const buyerRegionID =
+      getStationRegionID(normalizedBuyerStationID) ||
+      getSolarSystemRegionID(normalizedBuyerSolarSystemID);
+    if (askRegionID > 0 && buyerRegionID > 0) {
+      return askRegionID === buyerRegionID;
+    }
+    return true;
+  }
+
+  if (orderRange === RANGE_STATION) {
+    return askStationID > 0 && askStationID === normalizedBuyerStationID;
+  }
+
+  if (orderRange === RANGE_SOLAR_SYSTEM) {
+    return (
+      askSolarSystemID > 0 &&
+      askSolarSystemID === normalizedBuyerSolarSystemID
+    );
+  }
+
+  if (orderRange > 0) {
+    return getJumpCount(normalizedBuyerSolarSystemID, askSolarSystemID) <= orderRange;
+  }
+
+  return false;
+}
+
+// Holder sizes and eviction counts of the two route caches (runtime-performance holder sizes, tests).
+function getRouteCacheStats() {
+  return { jump: jumpCache.stats(), path: pathCache.stats() };
+}
+
+module.exports = {
+  RANGE_STATION,
+  RANGE_SOLAR_SYSTEM,
+  RANGE_CONSTELLATION,
+  RANGE_REGION,
+  getStationSolarSystemID,
+  getStationConstellationID,
+  getStationRegionID,
+  getSolarSystemConstellationID,
+  getSolarSystemRegionID,
+  getJumpCount,
+  getNeighborSystemIDs,
+  getShortestPath,
+  getRouteCacheStats,
+  getOrderJumpDistance,
+  isBidOrderInRange,
+  isSellOrderInRange,
+  _testing: {
+    JUMP_CACHE_MAX,
+    PATH_CACHE_MAX,
+    // Fresh caches with other bounds (a test thrashes a tiny cache against the real graph).
+    resetCaches(jumpMax = JUMP_CACHE_MAX, pathMax = PATH_CACHE_MAX) {
+      jumpCache = createBoundedLruMap(jumpMax);
+      pathCache = createBoundedLruMap(pathMax);
+    },
+  },
+};

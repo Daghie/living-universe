@@ -1,0 +1,87 @@
+{
+  "description": "G2 (go1q-30 gridcheck pilots, OWNER ADDITION 2 Dec 2026): a pirate wing finds and engages a player INSIDE AN ACTIVE ORE ANOMALY. The owner's LXQ2-T Angel Cartel group never entered his ore anomaly; the scan now treats an active anomaly as a public warp destination (hunterIntel PUBLIC_CANDIDATE_KINDS), and the wing still commits only on a real 250 km sighting. The TO fills {{ANOMALY_SYSTEM}} with a LOW-SEC system (sec < 0.45) that has an ACTIVE ore anomaly and is a pirate hunting ground, and {{ANOMALY_ROCK_ID}} with one of that anomaly's rocks (the /tr me pattern from hireling-ore-anomaly-crew.json). Values come from the run, never from a world/market DB read by an agent. PASS: roll + search + sighting while the player stays in the anomaly; no probe line, no old 'scanning' phase line. A run where the wing ends 'lost:not_found' with the player still in the anomaly FAILS this row (the owner's exact complaint). DRAFT for the LU extended dialect: run --check first.",
+  "up": {
+    "env": {
+      "EVEJS_LIVING_UNIVERSE_GANK_ENABLED": "true",
+      "EVEJS_LIVING_UNIVERSE_GANK_LOW_CHANCE_PERCENT": "100",
+      "EVEJS_LIVING_UNIVERSE_GANK_HIDDEN_MINUTES": "0",
+      "EVEJS_LIVING_UNIVERSE_GANK_DWELL_SECONDS": "5",
+      "EVEJS_LIVING_UNIVERSE_GANK_SEARCH_MINUTES": "10",
+      "EVEJS_LIVING_UNIVERSE_GANK_ROLL_DEBOUNCE_MINUTES": "0"
+    }
+  },
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "hostile wing|gank |PirateHunt|LivingPilot",
+    "every": 1
+  },
+  "recipe": "starter",
+  "setup": [
+    "undock",
+    {
+      "teleport": "{{ANOMALY_SYSTEM}}",
+      "note": "TO: a low-sec (sec < 0.45) pirate hunting ground with an ACTIVE ore anomaly"
+    },
+    {
+      "waitFor": "GRID systemName={{ANOMALY_SYSTEM}}",
+      "timeout": 60
+    },
+    {
+      "slash": "/tr me {{ANOMALY_ROCK_ID}}",
+      "note": "onto one rock of the anomaly (hireling-ore-anomaly-crew.json: a stable site content ID); the mark must stay here"
+    },
+    "stop",
+    {
+      "trigger": "scout",
+      "as": "scout",
+      "retry": {
+        "every": 15,
+        "for": 300
+      },
+      "note": "a free point-carrying pirate scout in reach; its arrival rolls the gank at 100 %"
+    },
+    {
+      "waitFor": "ENTER flightID=$scout",
+      "timeout": 300
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~\"ended: \"",
+      "DESTROYED self"
+    ],
+    "timeout": 900,
+    "grace": 30
+  },
+  "expect": [
+    {
+      "match": "LOG text~\"hostile wing\" text~\"rolled on character\"",
+      "count": 1
+    },
+    {
+      "match": "LOG text~\"searching \"",
+      "after": "LOG text~\"hostile wing\" text~\"rolled on character\"",
+      "note": "the anomaly must be one of the public destinations the wing searches"
+    },
+    {
+      "match": "LOG text~\"sighted character\"",
+      "after": "LOG text~\"searching \"",
+      "note": "the wing reached the anomaly and its own sensors saw the player inside it"
+    },
+    {
+      "match": "TARGET self",
+      "after": "LOG text~\"sighted character\"",
+      "note": "the tackler locks the player after the sighting"
+    },
+    {
+      "match": "LOG text~\"probe\"",
+      "absent": true,
+      "note": "no combat probes: an anomaly is public, a signature would not be"
+    },
+    {
+      "match": "LOG text~\"scanning \"",
+      "absent": true
+    }
+  ]
+}

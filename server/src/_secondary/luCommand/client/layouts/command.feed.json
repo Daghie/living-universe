@@ -1,0 +1,10 @@
+{
+  "page": "command",
+  "tab": "feed",
+  "version": 1,
+  "blocks": [
+    {"type": "feed_head"},
+    {"type": "feed_rows"},
+    {"type": "feed_more"}
+  ]
+}

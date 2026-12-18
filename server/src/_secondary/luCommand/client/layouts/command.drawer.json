@@ -1,0 +1,9 @@
+{
+  "page": "command",
+  "tab": "drawer",
+  "version": 1,
+  "blocks": [
+    {"type": "drawer_head"},
+    {"type": "drawer_list"}
+  ]
+}

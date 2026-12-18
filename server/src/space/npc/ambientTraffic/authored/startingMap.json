@@ -1,0 +1,30 @@
+{
+  "schema": "x-eve.living-universe.authored-map.v1",
+  "revision": 1,
+  "build": 3396210,
+  "note": [
+    "The hand-authored starting map. Drawn in lu-monitor's Author tab, reviewed as a diff, and",
+    "consumed the next time the NPC world is reset -- nothing here reaches a world that already",
+    "exists. See docs/MAP-AUTHORING-PLAN.md.",
+    "Every layer here is additive and none of it bypasses a filter. An authored hunting-ground",
+    "system still has to classify as lowsec, still has to be reachable from the pirate home and",
+    "from the owning empire's own highsec, and an authored camp gate still has to be a real",
+    "reciprocal stargate off an admitted system. A system the filters reject is reported in the",
+    "corridor audit, never silently dropped.",
+    "All four layers are consumed. A territory claim covers highsec or it covers nothing, and it",
+    "carries the region beside the system because owner() checks the pairing -- a claim whose",
+    "region is wrong is inert, and is reported as region-mismatch rather than left to look like a",
+    "claim that worked. Naming a station in bases is the hosting grant and is the only thing it",
+    "grants: faction ownership, the security band and whether the base has work of its specialty",
+    "to do are all still asked, and a refused placement is named with its reason rather than",
+    "replaced by a scored one.",
+    "Bases are hand-written here rather than drawn in the Author tab. Which faction owns a station",
+    "is answered by the affiliation registry out of the game database, which the panel does not",
+    "read, so the editor could not refuse an illegal placement. Read the refusals in the corporate",
+    "territory audit after a world reset."
+  ],
+  "territory": [],
+  "bases": [],
+  "huntingGrounds": [],
+  "camps": []
+}

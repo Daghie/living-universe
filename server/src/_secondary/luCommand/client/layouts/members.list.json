@@ -1,0 +1,17 @@
+{
+  "page": "members",
+  "tab": "list",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "members_body",
+      "blocks": [
+        {"type": "empty", "unless": "members", "title": "No NPC members yet",
+         "sub": "Accept an applicant in Recruitment. Test seed: /corpmember add miner."},
+        {"type": "members_toolbar", "when": "members"},
+        {"type": "members_head", "when": "members"},
+        {"type": "members_rows", "when": "members"}
+      ]
+    }
+  ]
+}

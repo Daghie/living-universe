@@ -1,0 +1,20 @@
+{
+  "owner": "Local storefronts",
+  "purpose": "Start storefronts and catalogues empty; retain local service configuration and support user-authored offers.",
+  "newEdenStoreConfig": {
+    "enabled": true,
+    "fastCheckoutEnabled": true,
+    "fakeCashPurchasesEnabled": true,
+    "fakeFastCheckoutResponse": "OK",
+    "fakeChinaFunnelEnabled": false,
+    "fakeBuyPlexOfferUrl": "",
+    "useShellExecuteToBuyPlexOffer": true,
+    "centsPerPlex": 100,
+    "defaultCashTaxRatePoints": 0,
+    "editorPort": 26008
+  },
+  "skinStorePolicy": {
+    "sellerRole": "gm",
+    "renewBeforeSeconds": 86400
+  }
+}

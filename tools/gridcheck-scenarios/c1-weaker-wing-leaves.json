@@ -1,0 +1,96 @@
+{
+  "description": "C1 F2 (combat-w1): a wing that is weaker than the player's ship, shot once, LEAVES instead of fighting. The player flies a big ship (the wing is cruisers; a battleship out-weighs three of them); the wing logs state=idle->leave reason=assess, never locks the player, then escapes: a dock at a station it may use (no weapons timer: it never fires) or a warp to a celestial. Retest points: no TARGET self lock from the wing; LOG verdict leave; MODE to=WARP or a DOCKED/LEAVE of the wing. The waitFor requires a FRIGATE wing, so this cannot pass as F1. LOWSEC ANCHOR SETUP (internal-docs/reviewers/testing/tasks/SPEC-c4-c1-lowsec-anchor-setup-20261031.md; Yrmori is highsec, CONCORD kills the shooter): the installer fills {placeholders} from /fleets?all=1: {{POLICE_FLIGHT}} = a police/combat a flight HOLDING (not crossing) in a LOWSEC system (security < 0.45) with positionAnchor set, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize --go (moves the pilot to the system) -> warpTo the anchor 10 km -> ARRIVE (INVALID if it never comes). Expectations unchanged.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation",
+    "every": 1
+  },
+  "setup": [
+    "undock",
+    {
+      "loadout": {
+        "ship": "Apocalypse",
+        "modules": [
+          "Mega Pulse Laser II x7"
+        ],
+        "charges": [
+          "Multifrequency L"
+        ]
+      },
+      "note": "a battleship: sqrt(mass/1e6) ~ 10, more than a police cruiser wing"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT}}",
+      "go": true,
+      "as": "police",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "warpTo": "{{ANCHOR_ITEMID}}",
+      "range": 10000
+    },
+    {
+      "waitFor": "ARRIVE flightID=$police members.typeName~\"Merlin|Kestrel|Executioner|Punisher|Slasher|Rifter|Incursus|Tristan|Condor|Atron|Imicus\"",
+      "timeout": 60
+    }
+  ],
+  "during": [
+    {
+      "wait": 5,
+      "note": "the wing lands out of warp"
+    },
+    {
+      "lock": "flight=$police",
+      "as": "mark",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "once": true,
+      "note": "ONE volley is the first hit"
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5
+    }
+  ],
+  "until": {
+    "any": [
+      "LEAVE flightID=$police",
+      "DOCKED",
+      "DESTROYED self"
+    ],
+    "timeout": 300,
+    "grace": 20
+  },
+  "expect": [
+    {
+      "match": "LOG text~\"state=idle->leave\"",
+      "note": "C1 verdict=leave: own= hostile= n="
+    },
+    {
+      "match": "LOG text~\"reason=(dock|warp)\"",
+      "note": "fighter escape reason (dock or warp; burnOut if disrupted)"
+    },
+    {
+      "match": "MODE flightID=$police to=WARP",
+      "note": "the wing warps off (MODE to=WARP) - or it docks: then LEAVE below"
+    },
+    "no TARGET self flightID=$police locked",
+    "no DAMAGE self"
+  ],
+  "recipe": "starter"
+}

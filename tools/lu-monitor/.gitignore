@@ -1,0 +1,10 @@
+names.json
+icons.json
+fixture-gamestore.sqlite
+fixture-gamestore.sqlite-wal
+fixture-gamestore.sqlite-shm
+*.log
+table.json
+__pycache__/
+map.json
+marketTree.json

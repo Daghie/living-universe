@@ -1,0 +1,113 @@
+{
+  "schema": "evejs.homefront-native-binding-upgrade.v1",
+  "previous": {
+    "id": "evejs.homefront",
+    "version": "1.0.5",
+    "packSha256": "08d68126f99fc0d6d4d64a82b2ed68d33ec38ef3ee6ab1cf65b836a697b90203",
+    "payloadSha256": "26fd412679ab9f0b5f3f263e6d9915bebbfabff43783741fb8c1f8a9db44ff64"
+  },
+  "next": {
+    "id": "evejs.homefront",
+    "version": "1.1.0",
+    "packSha256": "6d015dbfcdac86c050d547cfd0f1e7caf5b555c96b34b1d1d94974379eaa8d7c",
+    "payloadSha256": "2141e9b8252641ba68a39661c2caee129b9a5f8fd929d1af5e7873eb8a164796"
+  },
+  "hashesByTemplateID": {
+    "evejs-homefront:emergency_aid:10238": [
+      3494796037,
+      1375866467
+    ],
+    "evejs-homefront:suspicious_signal:10309": [
+      1802098678,
+      2331572447
+    ],
+    "evejs-homefront:metaliminal_meteoroid:10312": [
+      1987920317,
+      108237066
+    ],
+    "evejs-homefront:dread_assault:10320": [
+      2533736918,
+      2253351895
+    ],
+    "evejs-homefront:abyssal_artifact_recovery:10346": [
+      2699924540,
+      3785614352
+    ],
+    "evejs-homefront:raid:10347": [
+      2399420982,
+      1470436556
+    ],
+    "evejs-homefront:suspicious_signal:10367": [
+      1921490375,
+      554669541
+    ],
+    "evejs-homefront:suspicious_signal:10368": [
+      3270652412,
+      1942739493
+    ],
+    "evejs-homefront:suspicious_signal:10369": [
+      2547291557,
+      539363010
+    ],
+    "evejs-homefront:emergency_aid:10373": [
+      4155110638,
+      1518390369
+    ],
+    "evejs-homefront:emergency_aid:10376": [
+      870543339,
+      1381707279
+    ],
+    "evejs-homefront:raid:10377": [
+      3824973693,
+      1386376944
+    ],
+    "evejs-homefront:raid:10378": [
+      1421522889,
+      3669359238
+    ],
+    "evejs-homefront:raid:10379": [
+      1672588502,
+      741688879
+    ],
+    "evejs-homefront:emergency_aid:10380": [
+      702859391,
+      1775041886
+    ],
+    "evejs-homefront:dread_assault:10381": [
+      2324893813,
+      2558107145
+    ],
+    "evejs-homefront:dread_assault:10383": [
+      1550509184,
+      2960107447
+    ],
+    "evejs-homefront:dread_assault:10384": [
+      3984753481,
+      2784801419
+    ],
+    "evejs-homefront:metaliminal_meteoroid:10387": [
+      1150213995,
+      1918083281
+    ],
+    "evejs-homefront:metaliminal_meteoroid:10388": [
+      1345406700,
+      1510783347
+    ],
+    "evejs-homefront:metaliminal_meteoroid:10389": [
+      3723209746,
+      3722750015
+    ],
+    "evejs-homefront:traffic_stop:10705": [
+      2026559993,
+      668139785
+    ],
+    "evejs-homefront:salvage_research:10713": [
+      3742026134,
+      3304453236
+    ],
+    "evejs-homefront:stabilize_rift:10714": [
+      968324739,
+      2644066310
+    ]
+  }
+}

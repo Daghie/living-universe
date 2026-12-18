@@ -1,0 +1,74 @@
+{
+  "description": "BASE presence (owner Idea 1, example 2): the player jumps through a REAL gate into a system while LU haulers are mid-crossing there. the ship first approaches the gate (45 s) (the jump then takes ~5-8 s; the 33.5 s of round 1 was the approach from 12 km), then /population stage crossing 4 30s @gate puts 4 LU haulers on their crossing leg with 30 s of it left (crossings shorter than 30 s are skipped; the reply lists each crossing's length) in the system behind the gate the player is beside (virtual: nobody is there yet). On arrival (SPACE_SCENE_OBSERVED sweep) they must be found in warp toward their real gate - nothing pops at the arrival gate - and the four are all in the system. Needs 4 LU flights with a crossing leg through that system; if /population stage answers fewer, pick another gate.",
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingArrival|LivingMaterialize|LivingPresence",
+    "offgridEvery": 2
+  },
+  "setup": [
+    "undock",
+    {
+      "teleport": "Siseide",
+      "note": "lands the ship on a stargate"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "approach": "kind=stargate within=30km",
+      "note": "fly at the nearest gate (the same one @gate and the jump use) BEFORE staging: the jump itself then takes ~5-8 s instead of ~34 s"
+    },
+    {
+      "wait": 45,
+      "note": "the approach from ~12 km takes ~30 s: this puts the ship at the gate surface (a lock on a gate cannot be used as the proof: Gridcheck lock = AddTarget and a gate may refuse it)"
+    },
+    {
+      "slash": "/population stage crossing 4 30s @gate",
+      "note": "4 haulers with 30 s of their leg left (crossings shorter than 30 s are skipped) in the system behind this gate; the jump from here takes ~5-8 s"
+    }
+  ],
+  "during": [
+    {
+      "jump": "kind=stargate within=30km",
+      "note": "a real gate jump into the staged system"
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~LivingArrival.*at=warp.*reason=observed"
+    ],
+    "timeout": 90,
+    "grace": 25
+  },
+  "expect": [
+    {
+      "match": "SYSTEM",
+      "note": "arrived"
+    },
+    {
+      "match": "ARRIVE who=npc gate.distanceMeters<=15km !warpIn !stillWarping",
+      "after": "SYSTEM",
+      "within": "8s",
+      "absent": true,
+      "note": "nothing pops at the arrival gate (distance from the gate, not from the ship)"
+    },
+    {
+      "match": "LOG text~LivingArrival.*at=warp.*reason=observed",
+      "after": "ACTION action=approach",
+      "within": "120s",
+      "count": ">=4",
+      "note": "all four haulers are found mid-warp toward their own exit gate on arrival (crossings are never on the pilot's grid, so the proof is the server's LivingArrival line, not an ARRIVE row). Anchored on the approach ACTION (t+4 s), not on SYSTEM or the jump ACTION: the server logs the first arrival ~1 s BEFORE the SYSTEM event, and the jump ACTION is written when the jump FINISHES, after the arrival lines (base-fix4 live run: 4 lines at t+53/55/55/56 s, SYSTEM at t+54 s, jump ACTION t+53 s). The only at=warp reason=observed lines come from the pilot's own arrival"
+    },
+    {
+      "match": "HERE count>=4",
+      "after": "SYSTEM",
+      "note": "off-grid watch (lu plugin): >= 4 LU flights are in the arrival system but not on the pilot's grid"
+    },
+    "no DIVERGE reason=server-only"
+  ]
+}

@@ -1,0 +1,92 @@
+/* b26 #532: the player Monitor's killmail page. The ring and slot rules are copied from
+   panel.css (the fitting ring the operator inspector draws, app/fitting.js); keep them in step. */
+.ringwrap {
+  display: flex; align-items: center; justify-content: center; min-width: 0;
+}
+.ring {
+  position: relative; width: 100%; max-width: 620px; margin: 6px auto 0;
+  aspect-ratio: 1; container-type: size;
+}
+.ring .chrome {
+  position: absolute; inset: 0; background: center/contain no-repeat;
+  opacity: .16; pointer-events: none;
+  filter: brightness(.75) sepia(1) hue-rotate(170deg) saturate(2.4);
+}
+.ring .hull {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 88%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: #0a0f14 center/cover no-repeat;
+  box-shadow: 0 0 0 1px var(--line), 0 0 40px rgba(0, 0, 0, .8) inset;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.ring .hull .hullname { padding: 0 12px; font-size: 13px; color: var(--dim); }
+.slot {
+  position: absolute;
+  --slotsize: calc(7.419cqw * var(--slotscale, 1));
+  width: var(--slotsize); height: var(--slotsize);
+  transform: translate(-50%, -50%) rotate(var(--deg, 0deg));
+  border-radius: calc(var(--slotsize) * .065);
+  background: rgba(10, 16, 22, .82) center/contain no-repeat;
+  border: 1px solid var(--line); cursor: default;
+  display: flex; align-items: center; justify-content: center;
+}
+.slot .art {
+  width: calc(var(--slotsize) * .826); height: calc(var(--slotsize) * .826);
+  background: center/contain no-repeat;
+  transform: rotate(calc(-1 * var(--deg, 0deg)));
+}
+.slot .name {
+  font-size: calc(var(--slotsize) * .185); line-height: 1.15; color: var(--dim);
+  padding: calc(var(--slotsize) * .043); text-align: center; overflow: hidden;
+  transform: rotate(calc(-1 * var(--deg, 0deg)));
+}
+.slot .frame {
+  position: absolute; inset: calc(var(--slotsize) * -.065);
+  background: center/contain no-repeat; opacity: .85;
+}
+.slot.high { border-color: #4d6f8e; }
+.slot.med { border-color: #4f8e7d; }
+.slot.low { border-color: #8e7a4d; }
+.slot.rig { border-color: #6d5b8e; }
+.slot.subsystem { border-color: #8e5b6d; }
+.slot.service { border-color: #5b6d8e; }
+.slot.empty { padding: 0; background: rgba(10, 16, 22, .35); opacity: .34; }
+.slot.off { opacity: .42; filter: grayscale(1); }
+.slot .charge {
+  position: absolute;
+  right: calc(var(--slotsize) * -.065); bottom: calc(var(--slotsize) * -.065);
+  min-width: calc(var(--slotsize) * .326); height: calc(var(--slotsize) * .326);
+  padding: 0 calc(var(--slotsize) * .065);
+  border-radius: calc(var(--slotsize) * .174); background: var(--panel-2);
+  border: 1px solid var(--line); color: var(--accent);
+  font-size: calc(var(--slotsize) * .196); line-height: calc(var(--slotsize) * .283);
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.slot .dmg {
+  position: absolute;
+  left: calc(var(--slotsize) * .065); right: calc(var(--slotsize) * .065);
+  bottom: calc(var(--slotsize) * .043); height: calc(var(--slotsize) * .043);
+  background: var(--bad); border-radius: 1px;
+}
+
+.killmail h3 { font-size: 1.05rem; margin: 1.1rem 0 .4rem; }
+.kmhead { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: .8rem; }
+.kmvictim { display: flex; gap: .8rem; align-items: flex-start; }
+.kmship { width: 6rem; height: 6rem; flex: 0 0 6rem; background: #0a0f14 center/cover no-repeat;
+  border: 1px solid var(--line-strong); border-radius: .4rem; }
+.kmicon { display: inline-block; width: 1.25rem; height: 1.25rem; margin-right: .4rem; vertical-align: middle;
+  background: center/contain no-repeat; }
+.kmvalues { width: auto; min-width: 18rem; }
+.kmvalues td { padding: .15rem .6rem; }
+.kmtotal td { font-weight: 600; border-top: 1px solid var(--line); }
+.kmbody { display: grid; grid-template-columns: minmax(16rem, 26rem) 1fr; gap: 1.2rem; align-items: start; }
+@media (max-width: 900px) { .kmbody { grid-template-columns: 1fr; } }
+.kmfit .ring { max-width: 26rem; }
+.kmitems table, .kmattackers { width: 100%; }
+.kmgroup th { text-align: left; color: var(--accent); padding-top: .5rem; background: none; }
+tr.nested td:first-child { padding-left: 1.6rem; }
+.kmdropped, tr.kmdropped td:first-child { color: var(--good); }
+.kmdestroyed, tr.kmdestroyed td:first-child { color: var(--bad); }
+.kmtag { font-size: .74rem; border-radius: .25rem; padding: 0 .35rem; }
+.kmtag.final { color: var(--bad); border: 1px solid var(--bad); }
+.kmtag.top { color: var(--accent); border: 1px solid var(--accent); }

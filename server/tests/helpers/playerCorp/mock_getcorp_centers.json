@@ -1,0 +1,218 @@
+{
+  "corp": {
+    "isCEO": true,
+    "members": [],
+    "plans": {
+      "centers": {
+        "blockers": [],
+        "counts": {
+          "60000001": {
+            "combat": 0,
+            "miner": 0
+          },
+          "60000002": {
+            "combat": 0,
+            "miner": 1
+          },
+          "hq": {
+            "combat": 2,
+            "miner": 3
+          }
+        },
+        "distribution": {
+          "even": false,
+          "hint": "Off: each pilot takes the lowest-security base its hull survives in (today). Default: off.",
+          "mode": "auto",
+          "overrides": {
+            "60000001": {
+              "combat": 2
+            },
+            "hq": {
+              "mining": 3
+            }
+          }
+        },
+        "floors": {
+          "combat": {
+            "battlecruiser": -0.3,
+            "battleship": -1.0,
+            "cruiser": 0.1,
+            "destroyer": 0.3,
+            "frigate": 0.5
+          },
+          "mining": {
+            "barge": 0.0,
+            "exhumer": -0.3,
+            "industrial_command": 0.0,
+            "mining_frigate": 0.7
+          }
+        },
+        "list": [
+          {
+            "decommissioned": false,
+            "distribution": {
+              "fields": [
+                [
+                  "mining",
+                  "Miners here",
+                  "At least this many stay here; the rest follow the split. 0 = no minimum."
+                ],
+                [
+                  "manufacturing",
+                  "Manufacturing here",
+                  "Builders move here to meet this minimum."
+                ],
+                [
+                  "refining",
+                  "Refining here",
+                  "not used for placement yet."
+                ],
+                [
+                  "trade",
+                  "Trade here",
+                  "not used for placement yet."
+                ]
+              ],
+              "hint": "At least this many stay here; the rest follow the split. 0 = no minimum.",
+              "ignored": [],
+              "minimums": {
+                "mining": 3
+              }
+            },
+            "guards": 0,
+            "isHQ": true,
+            "key": "hq",
+            "lost": false,
+            "officeID": 5,
+            "radius": 1,
+            "roles": [
+              "mining",
+              "manufacturing",
+              "refining",
+              "trade"
+            ],
+            "security": 0.9,
+            "solarSystemID": 1,
+            "stationID": 60003760,
+            "stationName": "Jita IV - Moon 4",
+            "systemName": "Jita",
+            "work": {
+              "batches": 155,
+              "building": 6,
+              "researching": 16,
+              "selling": 0
+            }
+          },
+          {
+            "decommissioned": false,
+            "distribution": {
+              "fields": [
+                [
+                  "combat",
+                  "Combat here",
+                  "At least this many stay here; the rest follow the split. 0 = no minimum."
+                ]
+              ],
+              "hint": "At least this many stay here; the rest follow the split. 0 = no minimum.",
+              "ignored": [
+                "Combat staging: 2 kept; the center is not usable, so it is ignored."
+              ],
+              "minimums": {
+                "combat": 2
+              }
+            },
+            "guards": 3,
+            "isHQ": false,
+            "key": "60000001",
+            "lost": true,
+            "officeID": 6,
+            "radius": 2,
+            "roles": [
+              "combat"
+            ],
+            "security": 0.3,
+            "solarSystemID": 2,
+            "stationID": 60000001,
+            "stationName": "Obe VII",
+            "systemName": "Obe",
+            "work": {
+              "batches": 0,
+              "building": 0,
+              "researching": 0,
+              "selling": 0
+            }
+          },
+          {
+            "decommissioned": true,
+            "distribution": {
+              "fields": [],
+              "hint": "At least this many stay here; the rest follow the split. 0 = no minimum.",
+              "ignored": [],
+              "minimums": {}
+            },
+            "guards": 0,
+            "isHQ": false,
+            "key": "60000002",
+            "lost": false,
+            "officeID": 7,
+            "radius": 1,
+            "roles": [
+              "trade"
+            ],
+            "security": -0.1,
+            "solarSystemID": 3,
+            "stationID": 60000002,
+            "stationName": "Hek II",
+            "systemName": "Hek",
+            "work": {
+              "batches": 0,
+              "building": 0,
+              "researching": 0,
+              "selling": 1
+            }
+          }
+        ],
+        "notes": {
+          "60000001": [
+            "Wants 2 combat pilots, has 0.",
+            "Auto: Hek (-0.1) is the lowest-security combat base; it takes them."
+          ]
+        },
+        "options": [
+          {
+            "label": "HQ - Jita IV - Moon 4 (0.9)",
+            "stationID": 60003760
+          },
+          {
+            "label": "Obe VII (0.3)",
+            "stationID": 60000001
+          },
+          {
+            "label": "Perimeter I (0.9)",
+            "stationID": 60000005
+          }
+        ],
+        "placements": {},
+        "shortfalls": {
+          "60000001": {
+            "held": 2,
+            "hull": 0,
+            "range": 0,
+            "short": 2
+          },
+          "hq": {
+            "held": 0,
+            "hull": 2,
+            "range": 1,
+            "short": 3
+          }
+        }
+      },
+      "ceoBlockers": [],
+      "explore": {
+        "jumps": 1,
+        "maxSystems": 6
+      }
+    }
+  }
+}

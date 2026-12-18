@@ -1,0 +1,7 @@
+names.json
+fixture-gamestore.sqlite
+fixture-gamestore.sqlite-wal
+fixture-gamestore.sqlite-shm
+*.log
+table.json
+__pycache__/

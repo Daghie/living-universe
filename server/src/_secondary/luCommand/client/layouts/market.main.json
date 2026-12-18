@@ -1,0 +1,17 @@
+{
+  "page": "market",
+  "tab": "main",
+  "version": 1,
+  "blocks": [
+    {"type": "market_kpis"},
+    {
+      "type": "scroll",
+      "key": "market",
+      "blocks": [
+        {"type": "repeat", "in": "cards", "as": "entry", "blocks": [
+          {"type": "market_card"}
+        ]}
+      ]
+    }
+  ]
+}

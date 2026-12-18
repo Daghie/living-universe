@@ -1,0 +1,70 @@
+{
+  "description": "C5 P5 (combat-w5): a police patrol lands at a gate, holds, moves on. INSTALLER COPY: {{POLICE_FLIGHT}} = a police flight on its tour in a LOWSEC system (else INVALID, not failed). The pilot sits ON GRID at the gate, so it is a BUSY gate: 'state=tour->hold reason=busy', then 'state=hold->tour reason=next' between 2 and 5 minutes later (absent row = not earlier than 119 s). Optional second run with the pilot off grid (warp to a planet first): hold 30-60 s, reason=next. 'Up to 3 stops, ends at the outgoing gate' is proven by livingPoliceTour*.test.js, not here. RED on d9675436/3cb4da0f: no 'tour->hold' lines (the wing jumps on after its 8 s dwell).",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot",
+    "every": 1
+  },
+  "recipe": "starter",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT}}",
+      "go": true,
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "INSTALLER COPY: replace every {{POLICE_FLIGHT}} with the id of a police flight ON ITS TOUR in a LOWSEC system (/fleets?all=1, state tour/hold; CONCORD in highsec). No 'trigger fleet' (it would claim an e2e trip). Stands its hulls up, moves the pilot there"
+    },
+    {
+      "wait": 8
+    },
+    {
+      "waitFor": "ARRIVE flightID={{POLICE_FLIGHT}}",
+      "timeout": 60,
+      "note": "its hulls are on the pilot's grid"
+    }
+  ],
+  "during": [
+    {
+      "wait": 330,
+      "note": "stay on grid at the gate; do nothing"
+    }
+  ],
+  "until": {
+    "any": [
+      "LOG text~\"flight={{POLICE_FLIGHT}}.*hold->tour reason=next\""
+    ],
+    "timeout": 400,
+    "grace": 15
+  },
+  "expect": [
+    {
+      "match": "LOG text~\"flight={{POLICE_FLIGHT}}.*tour->hold reason=busy\"",
+      "count": 1,
+      "after": "ARRIVE flightID={{POLICE_FLIGHT}}",
+      "note": "a player on grid makes it a busy gate"
+    },
+    {
+      "match": "LOG text~\"flight={{POLICE_FLIGHT}}.*hold->tour reason=next\"",
+      "count": 1,
+      "after": "LOG text~\"flight={{POLICE_FLIGHT}}.*tour->hold reason=busy\"",
+      "within": "300s",
+      "note": "busy hold is at most 5 min"
+    },
+    {
+      "match": "LOG text~\"flight={{POLICE_FLIGHT}}.*hold->tour reason=next\"",
+      "after": "LOG text~\"flight={{POLICE_FLIGHT}}.*tour->hold reason=busy\"",
+      "within": "119s",
+      "absent": true,
+      "note": "and not earlier than 2 min"
+    },
+    "no LOG text~flight={{POLICE_FLIGHT}}.*hold->watch"
+  ]
+}

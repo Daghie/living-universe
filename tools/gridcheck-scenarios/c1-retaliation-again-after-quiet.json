@@ -1,0 +1,129 @@
+{
+  "description": "R1 regression (combat-w1): shoot a police wing of faction X, wait until it stands down (>60 s quiet), then shoot ANOTHER wing of the same faction. The second wing must wake and fight again: LOG LivingRetaliation for the second flight, a fresh state=->fight line, a lock on the ship. Before the H-wake rebuild a hull already promoted by presence never got its wake, so the second fight was silent (R1). Two wings of one faction are called with the fleet trigger (count 2). The ship is healed all through the quiet spell (a bounded /heal repeat instead of a bare wait): a ship that dies before the second volley proves nothing (c1 live runs 31 Oct: dead at t+1:32, second volley never fired). All friends on the grid join the first fight (C1), so wing B fights from the first volley on; what the second volley proves is the fresh wake (LivingRetaliation for wing B) and that wing B shoots back again. LOWSEC ANCHOR SETUP (SPEC-c4-c1-lowsec-anchor-setup-20261031, Fold-back): the installer picks two police flights of ONE faction HOLDING in the SAME lowsec system (security < 0.45) with the same positionAnchor from /fleets?all=1: {{POLICE_FLIGHT_A}}, {{POLICE_FLIGHT_B}}, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize A --go -> materialize B -> warpTo the anchor 10 km -> ARRIVE for both (INVALID if either never comes). Rows unchanged.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation"
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT_A}}",
+      "go": true,
+      "as": "wingA",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT_B}}",
+      "as": "wingB",
+      "retry": {
+        "every": 5,
+        "for": 60
+      },
+      "note": "NO go: the pilot is already moved by wingA; both wings must be of the same faction and hold the same positionAnchor in one lowsec system"
+    },
+    {
+      "warpTo": "{{ANCHOR_ITEMID}}",
+      "range": 10000
+    },
+    {
+      "waitFor": "ARRIVE flightID=$wingA",
+      "timeout": 60
+    },
+    {
+      "waitFor": "ARRIVE flightID=$wingB",
+      "timeout": 60,
+      "note": "two DIFFERENT wings of the same faction are on the grid"
+    }
+  ],
+  "during": [
+    {
+      "wait": 5
+    },
+    {
+      "lock": "flight=$wingA",
+      "as": "first",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$first",
+      "once": true,
+      "note": "first fight against wing A"
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5,
+      "times": 18,
+      "note": "quiet for 90 s (no volley): keep the ship alive meanwhile - in the first live runs the ship died at t+1:32 and the second volley was never fired"
+    },
+    {
+      "unlock": "$first"
+    },
+    {
+      "lock": "flight=$wingB",
+      "as": "second",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$second",
+      "once": true,
+      "note": "second shot, on ANOTHER wing, long after the first fight"
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self"
+    ],
+    "timeout": 260,
+    "grace": 30
+  },
+  "expect": [
+    {
+      "match": "LOG text~LivingRetaliation",
+      "count": ">=2",
+      "note": "the flight is woken for the second fight too"
+    },
+    {
+      "match": "TARGET self flightID=$wingB locked",
+      "after": "TARGET sourceLabel=self targetID=$second locked",
+      "note": "wing B locks the ship back AFTER the second volley"
+    },
+    {
+      "match": "DAMAGE self",
+      "after": "TARGET sourceLabel=self targetID=$second locked"
+    }
+  ],
+  "recipe": "starter"
+}

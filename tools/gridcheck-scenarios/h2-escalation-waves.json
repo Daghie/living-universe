@@ -1,0 +1,150 @@
+{
+  "description": "C2 H2 (combat-w3): the escalation. After the first shot (wave 0) advance the sim clock 2 min -> wave 1 (one class step heavier), +5 min -> wave 2, +5 min -> wave 3; never more than 12 wing lines. Needs the sim-clock port (570a7bcc in bundle 17, e4a0278 step { clock: advance }); the waves run on the world clock, so no real waiting. RED on d9675436: no 'event=wave' lines at all. PRECONDITION (else the run is INVALID, not failed): the picked hauler's system is LOWSEC or NULL (security < 0.5): `trigger materialize --go` moves the pilot to wherever the picked hauler flight is, which may not be Yrmori; record the system in the report. In highsec CONCORD may kill the pilot when he shoots an LU hauler - the c1-* runs will show whether it does on this tree. The faction's free police/combat wings must be in reach (else 'event=wave ... reason=no-wing' and every wing row fails: INVALID). Pattern of ipl-escape-e3: `trigger fleet` only PICKS the flight, `trigger materialize --go` stands it up and moves the pilot, the lock is bound to the flight. LOWSEC ANCHOR SETUP (internal-docs/reviewers/testing/tasks/SPEC-c4-c1-lowsec-anchor-setup-20261031.md; Yrmori is highsec, CONCORD kills the shooter): the installer fills {placeholders} from /fleets?all=1: {{HAUL_FLIGHT}} = a HAULER a flight HOLDING (not crossing) in a LOWSEC system (security < 0.45) with positionAnchor set, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize --go (moves the pilot to the system) -> warpTo the anchor 10 km -> ARRIVE (INVALID if it never comes). Expectations unchanged. [stage: faction=empire family=hauler (406498a6)]",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingCall|LivingPilot|LivingRetaliation",
+    "every": 1,
+    "ranges": true
+  },
+  "recipe": "starter",
+  "setup": [
+    "undock",
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "teleport": "Siseide",
+      "note": "0.3 lowsec with network traffic (the E6 system)"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/population stage gate 1 120 celestial faction=empire family=hauler",
+      "note": "one LU hauler held 120 s beside a celestial: >=20 km from every gate, >=15 km from every station, >=10 km from other NPCs; the pilot is put 15 km from it"
+    },
+    {
+      "wait": 8,
+      "note": "let the stage hook's pilot move land before the approach (the move cancels an earlier approach)"
+    },
+    {
+      "approach": "npc family=hauler within=16km",
+      "as": "mark",
+      "retry": {
+        "every": 2,
+        "for": 20
+      },
+      "note": "close to scram range (~9 km) BEFORE the lock: the lock is the warning, the scram must land before its warp"
+    },
+    {
+      "waitFor": "RANGE targetID=$mark rangeMeters<=8km",
+      "timeout": 40,
+      "note": "Warp Scrambler II = 9 km: the scram is activated at <= 8 km"
+    },
+    "stop",
+    {
+      "lock": "$mark",
+      "timeout": 30,
+      "retry": {
+        "every": 1,
+        "for": 15
+      }
+    },
+    {
+      "activate": "name~Scrambler",
+      "target": "$mark",
+      "note": "at once after the lock (Tristan scram is fine)"
+    }
+  ],
+  "during": [
+    {
+      "activate": "weapons",
+      "target": "$mark"
+    },
+    {
+      "wait": 5
+    },
+    {
+      "clock": "advance",
+      "by": "2m"
+    },
+    {
+      "wait": 15
+    },
+    {
+      "clock": "advance",
+      "by": "5m"
+    },
+    {
+      "wait": 15
+    },
+    {
+      "clock": "advance",
+      "by": "5m"
+    },
+    {
+      "wait": 15
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5,
+      "note": "keep the ship alive"
+    }
+  ],
+  "until": {
+    "any": [
+      "DESTROYED self"
+    ],
+    "timeout": 150,
+    "grace": 20
+  },
+  "expect": [
+    {
+      "match": "LOG text~\"event=wave wave=0\""
+    },
+    {
+      "match": "LOG text~\"event=wave wave=1\"",
+      "absent": true,
+      "before": "CLOCK",
+      "note": "no second wave before the first clock advance"
+    },
+    {
+      "match": "LOG text~\"event=wave wave=1\"",
+      "after": "CLOCK",
+      "within": "30s",
+      "note": "wave 1 comes from the +2 min advance"
+    },
+    {
+      "match": "LOG text~\"event=wave wave=2\"",
+      "after": "LOG text~\"event=wave wave=1\"",
+      "note": "at +7 min"
+    },
+    {
+      "match": "LOG text~\"event=wave wave=3\"",
+      "after": "LOG text~\"event=wave wave=2\"",
+      "note": "at +12 min (may read reason=cap/no-wing when the faction has no more free wings)"
+    },
+    {
+      "match": "LOG text~\"event=wave\" text~\"to=\"",
+      "count": "<=12",
+      "note": "never more than 12 wing lines for the call"
+    },
+    {
+      "match": "LOG text~\"event=open\"",
+      "count": "=1"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "description": "BASE presence (owner Idea 1, example 1): an LU hauler jumps through the gate the player is beside, the player jumps ONE second later, and the same hauler is on the far side 11-14 km off the gate, under its jump cloak, then aligns/warps on. Staged with /population stage gate 1 20 busiest: the hook picks the gate of this system that the most eligible LU flights leave by, moves the ship beside it and parks one LU hauler in gate dwell there for 20 s, then it jumps by itself (no shots, so no weapons timer blocks the follower's jump). The hauler is bound by its flight (groupKey) because the hull is a new ball on the far side.",
+  "recipe": "starter",
+  "watch": {
+    "log": true,
+    "grep": "LivingGateTravel|LivingArrival|LivingPilot",
+    "every": 0.5
+  },
+  "setup": [
+    "undock",
+    {
+      "teleport": "Siseide",
+      "note": "lands the ship on a stargate"
+    },
+    {
+      "waitFor": "GRID systemName=Siseide",
+      "timeout": 30
+    },
+    {
+      "slash": "/heal"
+    },
+    {
+      "slash": "/population stage gate 1 20 busiest",
+      "note": "one LU hauler, parked at the busiest gate of this system for 20 s; the ship is moved beside that gate"
+    },
+    {
+      "approach": "npc family=hauler within=30km",
+      "as": "prey",
+      "retry": {
+        "every": 2,
+        "for": 30
+      },
+      "note": "binds the staged hauler WITHOUT a lock: on int1 a lock is an ipl-warnings warning (gate_dwell->alerted reason=lock) and the hauler would jump before the pilot. approach binds the same itemID a lock binds; the busiest hook leaves exactly one staged hauler, 1-2.5 km off the gate surface"
+    },
+    "stop",
+    {
+      "waitFor": "LEAVE members.itemID=$prey",
+      "timeout": 60,
+      "note": "it jumped"
+    },
+    {
+      "wait": 1,
+      "note": "the owner jumps one second behind it"
+    }
+  ],
+  "during": [
+    {
+      "jump": "kind=stargate within=30km",
+      "note": "the player's own gate jump, right behind the hauler (no far-side lock: a lock is a warning and the cloak case cannot be reached by a follower, LU Logic)"
+    }
+  ],
+  "until": {
+    "any": [
+      "SYSTEM toSystemName!=Siseide"
+    ],
+    "timeout": 90,
+    "grace": 25,
+    "graceMin": 20
+  },
+  "expect": [
+    {
+      "match": "SYSTEM toSystemName!=Siseide",
+      "note": "the follower is on the far side"
+    },
+    {
+      "match": "LOG text~LivingGateTravel text~jumpIn",
+      "after": "LEAVE members.itemID=$prey",
+      "within": "30s",
+      "note": "the server put the jumped hauler's hull on the far side (new itemID)"
+    },
+    {
+      "match": "LOG text~LivingArrival text~at=gate",
+      "after": "LEAVE members.itemID=$prey",
+      "within": "30s",
+      "note": "one arrival line for it at the far gate"
+    },
+    {
+      "match": "MODE groupKey~flight_ to=WARP",
+      "after": "SYSTEM toSystemName!=Siseide",
+      "within": "20s",
+      "note": "it aligns/warps on"
+    },
+    {
+      "match": "LOG text~NpcDestruction.*reason=(virtualize|cleanup)",
+      "absent": true,
+      "note": "not torn down while the follower is there"
+    },
+    "no DIVERGE reason=server-only"
+  ]
+}

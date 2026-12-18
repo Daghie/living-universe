@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crews and local space</title>
+<style>
+  :root {
+    --bg: #0c1014;
+    --panel: #141a21;
+    --panel-2: #1a222b;
+    --line: #26313d;
+    --text: #d6dee7;
+    --dim: #7d8b9a;
+    --accent: #f0a848;
+    --good: #57b87a;
+    --warn: #e0b341;
+    --bad: #d4614e;
+    --idle: #5b6b7c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    background: var(--bg); color: var(--text);
+    font: 13px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  a { color: var(--accent); }
+
+  header {
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 16px;
+  }
+  .src { color: var(--dim); font-size: 11px; font-family: Consolas, monospace; }
+  .pulse { margin-left: auto; font-size: 11px; color: var(--dim); }
+  .pulse.stale { color: var(--bad); }
+
+  .totals {
+    display: flex; flex-wrap: wrap; gap: 1px;
+    background: var(--line); border: 1px solid var(--line);
+    border-radius: 6px; overflow: hidden; margin-bottom: 18px;
+  }
+  .tot { flex: 1 1 120px; background: var(--panel); padding: 10px 14px; }
+  .tot .k { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+  .tot .v { font-size: 17px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tot .n { color: var(--dim); font-size: 10px; }
+
+  .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 6px; overflow: hidden;
+    align-self: start; /* size to content; do not stretch to the tallest in the row */
+  }
+  .card.paused { opacity: .72; }
+  .card.ending { border-color: var(--warn); }
+
+  .chead { padding: 11px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line); }
+  .ctitle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cname { font-weight: 600; font-size: 14px; }
+  .csub { color: var(--dim); font-size: 11px; margin-top: 3px; }
+  .cref { font-family: Consolas, monospace; color: var(--dim); font-size: 11px; }
+
+  .badge {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
+    padding: 2px 7px; border-radius: 3px; border: 1px solid currentColor; line-height: 1.5;
+  }
+  .b-active { color: var(--good); } .b-paused { color: var(--warn); }
+  .b-expired, .b-lost, .b-dismissed { color: var(--bad); }
+  .b-order { color: var(--accent); } .b-standby { color: var(--idle); }
+  .b-threat { color: var(--bad); }
+
+  .sect { padding: 10px 14px; border-top: 1px solid var(--line); }
+  .sect:first-of-type { border-top: 0; }
+  .lbl { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+  .kv dt { color: var(--dim); }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+  .roster { display: grid; gap: 3px; }
+  .crewman { display: grid; grid-template-columns: 8px 1fr auto; gap: 8px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--idle); }
+  .dot.live { background: var(--good); }
+  .dot.lost { background: var(--bad); }
+  .hull { color: var(--text); }
+  .chief { color: var(--accent); }
+  .mrole { color: var(--dim); font-size: 11px; }
+
+  .sec-hi { color: var(--good); } .sec-lo { color: var(--warn); } .sec-null { color: var(--bad); }
+  .muted { color: var(--dim); }
+  .warnv { color: var(--warn); } .badv { color: var(--bad); }
+  .note { color: var(--dim); font-size: 10px; font-style: italic; margin-top: 6px; }
+
+  .empty, .errbox {
+    padding: 18px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--panel); color: var(--dim);
+  }
+  .errbox { border-color: var(--bad); color: var(--bad); margin-bottom: 14px; }
+
+  /* ---- Hiring ---- */
+  .hire {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 6px; margin-bottom: 18px; overflow: hidden;
+  }
+  .hhead {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line);
+  }
+  .hhead h2 { font-size: 13px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  .hbody { padding: 12px 14px; }
+  .hoff { padding: 12px 14px; color: var(--dim); }
+
+  select, button {
+    font: inherit; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 4px; padding: 4px 8px;
+  }
+  select:focus-visible, button:focus-visible { outline: 1px solid var(--accent); }
+
+  .pilot { margin-left: auto; color: var(--dim); font-size: 11px; }
+  .pilot strong { color: var(--text); font-weight: 500; }
+
+  .tiers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .tier {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 5px; padding: 10px 12px;
+  }
+  .tier.blocked { opacity: .55; }
+  .tname { font-weight: 600; }
+  .tname .troman { color: var(--accent); font-weight: 500; margin-right: 6px; }
+  .tcomp { grid-column: 1; color: var(--dim); font-size: 11px; }
+  .tcost { grid-column: 1; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .tband { grid-column: 1; font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+  .tact { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+  .twhy { grid-column: 2; grid-row: 3 / span 2; text-align: right; font-size: 10px; color: var(--warn); max-width: 130px; }
+
+  button.hirebtn { background: var(--panel); border-color: var(--accent); color: var(--accent); cursor: pointer; }
+  button.hirebtn:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
+  button:disabled { cursor: not-allowed; color: var(--dim); border-color: var(--line); }
+
+  .legacy { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .legacy button { cursor: pointer; margin-right: 8px; }
+
+  .hresult { margin-top: 12px; padding: 9px 11px; border-radius: 4px; border: 1px solid var(--line); }
+  .hresult.ok { border-color: var(--good); color: var(--good); }
+  .hresult.no { border-color: var(--warn); color: var(--warn); }
+  .hresult.err { border-color: var(--bad); color: var(--bad); }
+  .hresult .cmd { display: block; margin-top: 4px; font-family: Consolas, monospace; color: var(--dim); font-size: 11px; }
+
+  /* ---- Tabs ---- */
+  nav.tabs { display: flex; gap: 2px; }
+  nav.tabs button {
+    background: transparent; border: 1px solid transparent; border-bottom: 0;
+    border-radius: 5px 5px 0 0; padding: 5px 14px; cursor: pointer; color: var(--dim);
+  }
+  nav.tabs button[aria-selected="true"] {
+    background: var(--panel); border-color: var(--line); color: var(--text);
+  }
+  nav.tabs button:hover:not([aria-selected="true"]) { color: var(--text); }
+
+  /* ---- Local space ---- */
+  .sysbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .sysbar h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .sysbar .where { color: var(--dim); font-size: 11px; }
+  .sysfind { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; }
+  input[type="search"] {
+    font: inherit; color: var(--text); width: 190px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 4px; padding: 4px 8px;
+  }
+  input[type="search"]:focus-visible { outline: 1px solid var(--accent); }
+  .hits {
+    position: absolute; top: 100%; right: 0; margin-top: 4px; z-index: 5;
+    min-width: 240px; max-height: 260px; overflow-y: auto;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px;
+  }
+  .hits button {
+    display: block; width: 100%; text-align: left; border: 0; border-radius: 0;
+    background: transparent; cursor: pointer; padding: 5px 10px;
+  }
+  .hits button:hover { background: var(--panel); color: var(--accent); }
+  .snap { font-size: 11px; color: var(--dim); font-family: Consolas, monospace; }
+  .snap.old { color: var(--warn); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 3px 11px; font-size: 11px;
+  }
+  .chip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .chip.hostile { border-color: var(--bad); color: var(--bad); }
+  .chip.grid { border-color: var(--accent); color: var(--accent); }
+
+  .fight {
+    border: 1px solid var(--bad); border-left-width: 3px; border-radius: 6px;
+    background: var(--panel); padding: 10px 14px; margin-bottom: 14px;
+  }
+  .fight .lbl { color: var(--bad); }
+
+  .card.bot.hostile { border-left: 3px solid var(--bad); }
+  .card.bot.grid { border-left: 3px solid var(--accent); }
+  .card.bot.docked { opacity: .6; }
+  .b-grid { color: var(--accent); }
+  .b-hostile { color: var(--bad); }
+  .b-virtual { color: var(--idle); }
+
+  .crowd { display: grid; gap: 2px; }
+  .bot-pilot { display: grid; grid-template-columns: 8px 1fr auto auto; gap: 8px; align-items: baseline; }
+  .pname { color: var(--text); }
+  .phull { color: var(--dim); font-size: 11px; }
+  .ptrips { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .fold { margin-top: 14px; }
+  .fold > summary {
+    cursor: pointer; color: var(--dim); font-size: 11px;
+    text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px;
+  }
+  .fold > summary:hover { color: var(--text); }
+
+  .busiest { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line);
+             border-radius: 6px; overflow: hidden; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .busiest button {
+    border: 0; border-radius: 0; background: var(--panel); cursor: pointer;
+    text-align: left; padding: 9px 12px;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .busiest button:hover { background: var(--panel-2); }
+  .busiest .bn { flex: 1; }
+  .busiest .bc { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Crews and local space</h1>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-tab="crews" aria-selected="true">Crews</button>
+    <button role="tab" data-tab="local" aria-selected="false">Local space</button>
+  </nav>
+  <span class="src" id="src"></span>
+  <span class="pulse" id="pulse">connecting...</span>
+</header>
+
+<div id="alerts"></div>
+
+<section id="tab-crews">
+  <section class="hire" id="hire" hidden></section>
+  <div class="totals" id="totals" hidden></div>
+  <div class="cards" id="cards"></div>
+  <div id="message"></div>
+</section>
+
+<section id="tab-local" hidden>
+  <div class="sysbar" id="sysbar"></div>
+  <div id="botalerts"></div>
+  <div class="chips" id="botchips" hidden></div>
+  <div class="cards" id="botcards"></div>
+  <div id="botmessage"></div>
+</section>
+
+<script data-poll-ms="__POLL_MS__">
+"use strict";
+
+// panel.py substitutes __POLL_MS__; an unsubstituted token is NaN and falls
+// back to the same default the server uses.
+const POLL_MS = Number(document.currentScript.dataset.pollMs) || 5000;
+
+// Offset between this browser's clock and the server's, so countdowns tick
+// smoothly between polls instead of jumping.
+let clockSkewMs = 0;
+let lastGoodAtMs = 0;
+let latest = null;
+
+const el = (id) => document.getElementById(id);
+
+function iskShort(value) {
+  const n = Number(value) || 0;
+  const abs = Math.abs(n);
+  if (abs >= 1e12) return (n / 1e12).toFixed(2) + "T";
+  if (abs >= 1e9) return (n / 1e9).toFixed(2) + "B";
+  if (abs >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (abs >= 1e3) return (n / 1e3).toFixed(0) + "K";
+  return n.toFixed(0);
+}
+
+function m3(value) {
+  const n = Number(value) || 0;
+  return n.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m3";
+}
+
+function duration(ms) {
+  if (ms === null || ms === undefined) return "--";
+  const negative = ms < 0;
+  let seconds = Math.floor(Math.abs(ms) / 1000);
+  const days = Math.floor(seconds / 86400); seconds -= days * 86400;
+  const hours = Math.floor(seconds / 3600); seconds -= hours * 3600;
+  const minutes = Math.floor(seconds / 60); seconds -= minutes * 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  const text = days > 0
+    ? days + "d " + pad(hours) + ":" + pad(minutes) + ":" + pad(seconds)
+    : pad(hours) + ":" + pad(minutes) + ":" + pad(seconds);
+  return negative ? "-" + text : text;
+}
+
+function secClass(security) {
+  if (security === null || security === undefined) return "";
+  if (security >= 0.45) return "sec-hi";
+  if (security > 0.0) return "sec-lo";
+  return "sec-null";
+}
+
+function esc(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function systemText(system) {
+  if (!system) return '<span class="muted">unknown</span>';
+  const sec = system.security === null || system.security === undefined
+    ? ""
+    : ' <span class="' + secClass(system.security) + '">' + system.security.toFixed(1) + "</span>";
+  const region = system.region ? ' <span class="muted">- ' + esc(system.region) + "</span>" : "";
+  return esc(system.name) + sec + region;
+}
+
+function renderTotals(totals, panel) {
+  const soonest = totals.soonestExpiryAtMs
+    ? '<span data-countdown="' + totals.soonestExpiryAtMs + '">--</span>'
+    : "--";
+  const tiles = [
+    ["Crews on contract", totals.activeCount, totals.workingCount + " working"],
+    ["Ships", totals.crewCount, totals.hullLosses + " hulls lost"],
+    ["Payroll rate", iskShort(totals.payrollPerHour) + " /hr", "quoted, not charged"],
+    ["Notional spend", iskShort(totals.notionalAccrued), "rate x time elapsed"],
+    ["Escrow held", iskShort(totals.lossEscrow), iskShort(totals.mobilizationFee) + " mobilization"],
+    ["First expiry", soonest, ""],
+    ["Ore mined", m3(totals.oreMinedM3), m3(totals.cargoHauledM3) + " hauled"],
+  ];
+  el("totals").innerHTML = tiles.map(([k, v, n]) =>
+    '<div class="tot"><div class="k">' + esc(k) + '</div><div class="v">' + v +
+    '</div><div class="n">' + esc(n) + "</div></div>"
+  ).join("");
+  el("totals").hidden = false;
+}
+
+function renderCrew(contract) {
+  const crew = contract.crew;
+  if (!crew.isCrew) {
+    return '<div class="sect"><div class="lbl">Pilot</div>' +
+      '<div class="muted">Legacy single-pilot contract - this schema carries no roster.</div></div>';
+  }
+  const rows = crew.members.map((member) => {
+    const cls = member.state === "lost" ? "lost" : (member.materialized ? "live" : "");
+    const chief = member.isCrewChief ? ' <span class="chief">*</span>' : "";
+    return '<div class="crewman"><span class="dot ' + cls + '"></span>' +
+      '<span class="hull">' + esc(member.shipTypeName || "?") + chief + "</span>" +
+      '<span class="mrole">' + esc(member.role) + " / " + esc(member.state) + "</span></div>";
+  }).join("");
+  const summary = crew.alive + " of " + crew.total + " hulls" +
+    (crew.lost ? ' <span class="badv">(' + crew.lost + " lost)</span>" : "");
+  return '<div class="sect"><div class="lbl">Crew - ' + summary + "</div>" +
+    '<div class="roster">' + rows + "</div>" +
+    '<div class="note">"unmaterialized" is normal: crews only become real ships while you are on grid.</div></div>';
+}
+
+function renderLocation(contract) {
+  const loc = contract.location;
+  const nav = loc.navigation;
+  const rows = [];
+  if (nav && nav.inTransit) {
+    // legCount is route length minus one, and a route that was never computed
+    // leaves it at zero -- do not render "leg 1 of 0".
+    const legs = nav.legCount > 0
+      ? "leg " + (nav.legIndex + 1) + " of " + nav.legCount + ", arrives "
+      : "arrives ";
+    rows.push(["In transit", legs +
+      '<span data-countdown="' + nav.arrivalAtMs + '">--</span>']);
+    rows.push(["Heading to", systemText(nav.destinationSystem)]);
+  } else {
+    rows.push(["Location", systemText(loc.currentSystem)]);
+  }
+  if (loc.assignedSystem) rows.push(["Assigned", systemText(loc.assignedSystem)]);
+  if (loc.homeStation) rows.push(["Home", esc(loc.homeStation.name)]);
+  if (loc.destinationStation && (!loc.homeStation || loc.destinationStation.id !== loc.homeStation.id)) {
+    rows.push(["Destination", esc(loc.destinationStation.name)]);
+  }
+  return '<div class="sect"><div class="lbl">Position</div><dl class="kv">' +
+    rows.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>").join("") +
+    "</dl></div>";
+}
+
+function renderCargo(contract) {
+  const cargo = contract.cargo;
+  const rows = [["Status", esc(cargo.status || "n/a")]];
+  if (cargo.hasDetail) {
+    rows.push(["Miner holds", m3(cargo.minerHoldM3)]);
+    rows.push(["Sealed cans", cargo.sealedCanCount + " (" + m3(cargo.sealedCanM3) + ")"]);
+    rows.push(["Hauler load", m3(cargo.haulerLoadM3)]);
+    if (cargo.activeTrip) rows.push(["Active trip", "yes"]);
+  }
+  if (cargo.activeManifestID) rows.push(["Manifest", '<span class="cref">' + esc(cargo.activeManifestID) + "</span>"]);
+  const stats = contract.statistics || {};
+  rows.push(["Lifetime", m3(stats.oreMinedM3 || 0) + " mined / " + m3(stats.cargoHauledM3 || 0) +
+    " hauled / " + (stats.tripsCompleted || 0) + " trips"]);
+  return '<div class="sect"><div class="lbl">Cargo</div><dl class="kv">' +
+    rows.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>").join("") +
+    "</dl></div>";
+}
+
+function renderMoneyAndTime(contract) {
+  const money = contract.money;
+  const time = contract.time;
+  const rows = [];
+  if (money.payrollPerHour) {
+    rows.push(["Payroll", iskShort(money.payrollPerHour) + " /hr"]);
+    rows.push(["Notional spend", iskShort(money.notionalAccrued)]);
+    rows.push(["Mobilization", iskShort(money.mobilizationFee)]);
+    rows.push(["Loss escrow", iskShort(money.lossEscrow)]);
+  }
+  rows.push(["Expires in", '<span data-countdown="' + time.expiresAtMs + '">--</span>']);
+  const note = money.payrollPerHour
+    ? '<div class="note">Quoted rates. Living Universe 0.3.0 never debits a wallet for these.</div>'
+    : "";
+  return '<div class="sect"><div class="lbl">Contract</div><dl class="kv">' +
+    rows.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>").join("") +
+    "</dl>" + note + "</div>";
+}
+
+function renderCard(contract) {
+  const ENDING_SOON_MS = 30 * 60 * 1000;
+  const ending = contract.time.expiresInMs !== null && contract.time.expiresInMs < ENDING_SOON_MS;
+  const classes = ["card", contract.state === "paused" ? "paused" : "", ending ? "ending" : ""];
+
+  const orderClass = contract.order === "standby" ? "b-standby" : "b-order";
+  const badges =
+    '<span class="badge b-' + esc(contract.state) + '">' + esc(contract.stateLabel) + "</span>" +
+    '<span class="badge ' + orderClass + '">' + esc(contract.orderLabel) + "</span>" +
+    (contract.threatState && contract.threatState !== "clear"
+      ? '<span class="badge b-threat">' + esc(contract.threatState) + "</span>" : "");
+
+  const serial = String(contract.serial).padStart(4, "0");
+  const name = contract.crewName || contract.packageName ||
+    ((contract.role ? contract.role[0].toUpperCase() + contract.role.slice(1) : "Contract") +
+      " #" + serial);
+  const subtitle = contract.isCrewContract
+    ? "Tier " + esc(contract.tierLabel || contract.tier) + " - " + esc(contract.composition || "")
+    : "Legacy " + esc(contract.role) + " contract";
+
+  return '<div class="' + classes.filter(Boolean).join(" ") + '">' +
+    '<div class="chead"><div class="ctitle"><span class="cname">' + esc(name) + "</span>" + badges + "</div>" +
+    '<div class="csub">' + subtitle + "</div>" +
+    '<div class="cref">#' + contract.serial + " - " + esc(contract.contractID) +
+    " - owner " + contract.owner.characterID + "</div></div>" +
+    renderLocation(contract) +
+    renderCrew(contract) +
+    renderCargo(contract) +
+    renderMoneyAndTime(contract) +
+    "</div>";
+}
+
+// ---- Hiring ----
+// The catalog, the feature switches and the list of who is logged in all come
+// from the in-server bridge. Every reason a Hire button is greyed out is
+// recomputed from that data on each poll, so a button never claims to be
+// possible after you have undocked.
+
+let hiring = null;              // last good /api/hiring response
+let chosenCharacterID = 0;      // survives re-renders; 0 means "first pilot"
+let hireInFlight = false;
+let hireResult = null;          // { tone, message, command }
+
+function chosenPilot() {
+  const pilots = (hiring && hiring.pilots) || [];
+  if (!pilots.length) return null;
+  return pilots.find((pilot) => pilot.characterID === chosenCharacterID) || pilots[0];
+}
+
+function blockReason(tier, pilot) {
+  if (!pilot) return "No character online";
+  if (!pilot.docked) return "Dock to hire";
+  if (pilot.atContractLimit) {
+    return "At the " + pilot.maxActiveContracts + " contract limit";
+  }
+  // securityBand is null when the docked system's security is unknown; the
+  // server still enforces the rule, so do not invent a block here.
+  if (pilot.securityBand && !tier.allowedSecurityClasses.includes(pilot.securityBand)) {
+    return "Not permitted in " + pilot.securityBand;
+  }
+  return null;
+}
+
+function renderPilotChooser(pilot) {
+  const pilots = (hiring && hiring.pilots) || [];
+  if (!pilots.length) {
+    return '<span class="pilot">Nobody is logged in. Hiring acts as a character, ' +
+      "so one has to be online and docked.</span>";
+  }
+  const options = pilots.map((entry) =>
+    '<option value="' + entry.characterID + '"' +
+    (entry.characterID === pilot.characterID ? " selected" : "") + ">" +
+    esc(entry.characterName) + "</option>"
+  ).join("");
+  const where = pilot.docked
+    ? "docked at " + esc(pilot.dockedLocationName || pilot.dockedLocationKind)
+    : '<span class="warnv">undocked</span> in ' + esc(pilot.systemName || pilot.systemID);
+  const sec = pilot.security === null || pilot.security === undefined
+    ? ""
+    : ' <span class="' + secClass(pilot.security) + '">' + pilot.security.toFixed(1) + "</span>";
+  return (pilots.length > 1
+    ? '<select id="pilotpick" aria-label="Character to hire as">' + options + "</select>"
+    : '<strong>' + esc(pilot.characterName) + "</strong>") +
+    '<span class="pilot">' + where + sec + " &middot; <strong>" + pilot.activeContracts +
+    " of " + pilot.maxActiveContracts + "</strong> contracts in use</span>";
+}
+
+function renderTier(tier, pilot) {
+  const why = blockReason(tier, pilot);
+  const upfront = iskShort(tier.pricing.upfrontISK);
+  const rate = iskShort(tier.pricing.activePayrollISKPerHour);
+  const hulls = tier.hulls.map((row) => row.count + " " + esc(row.shipTypeName)).join(", ");
+  return '<div class="tier' + (why ? " blocked" : "") + '">' +
+    '<div class="tname"><span class="troman">' + esc(tier.tierLabel) + "</span>" + esc(tier.name) + "</div>" +
+    '<div class="tact"><button class="hirebtn" data-crew="' + esc(tier.crewTypeID) + '"' +
+      (why || hireInFlight ? " disabled" : "") + ">Hire</button></div>" +
+    '<div class="tcomp">' + hulls + " &middot; " + tier.hullCount + " hulls</div>" +
+    '<div class="tcost">' + upfront + " up front &middot; " + rate + " /hr</div>" +
+    '<div class="tband">' + tier.allowedSecurityClasses.map(esc).join(" ") + "</div>" +
+    (why ? '<div class="twhy">' + esc(why) + "</div>" : "") +
+    "</div>";
+}
+
+function renderHiring() {
+  const node = el("hire");
+  node.hidden = false;
+
+  if (!hiring || hiring.online !== true) {
+    node.innerHTML = '<div class="hhead"><h2>Hire a crew</h2></div>' +
+      '<div class="hoff">' + esc((hiring && hiring.error) ||
+        "Checking whether the server is up...") + "</div>";
+    return;
+  }
+  if (!hiring.hirelingsEnabled) {
+    node.innerHTML = '<div class="hhead"><h2>Hire a crew</h2></div>' +
+      '<div class="hoff">Industrial hirelings are switched off on this server ' +
+      "(livingUniverseEnabled and industrialHirelingsEnabled).</div>";
+    return;
+  }
+
+  const pilot = chosenPilot();
+  const tiers = hiring.crewModeEnabled
+    ? '<div class="tiers">' +
+        hiring.catalog.map((tier) => renderTier(tier, pilot)).join("") + "</div>"
+    : '<div class="hoff">Complete mining crews are switched off on this server.</div>';
+
+  const legacy = hiring.legacyHiringEnabled
+    ? '<div class="legacy">' +
+        '<button data-role="miner"' + (!pilot || !pilot.docked || hireInFlight ? " disabled" : "") +
+          ">Hire a single miner</button>" +
+        '<button data-role="hauler"' + (!pilot || !pilot.docked || hireInFlight ? " disabled" : "") +
+          ">Hire a single hauler</button>" +
+        '<span class="note">Legacy individual contracts. One pilot, one hull, no roster.</span>' +
+      "</div>"
+    : "";
+
+  const result = hireResult
+    ? '<div class="hresult ' + hireResult.tone + '">' + esc(hireResult.message) +
+        (hireResult.command ? '<span class="cmd">' + esc(hireResult.command) + "</span>" : "") +
+      "</div>"
+    : "";
+
+  node.innerHTML =
+    '<div class="hhead"><h2>Hire a crew</h2>' + renderPilotChooser(pilot) + "</div>" +
+    '<div class="hbody">' + tiers + legacy + result +
+      '<div class="note">Prices are quoted. Living Universe 0.3.0 never debits a ' +
+      "wallet for a crew, so hiring one costs nothing.</div></div>";
+}
+
+async function sendHire(payload) {
+  hireInFlight = true;
+  hireResult = { tone: "", message: "Talking to the server...", command: "" };
+  renderHiring();
+  try {
+    const response = await fetch("api/hire", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const answer = await response.json();
+    hireResult = answer.online !== true
+      ? { tone: "err", message: answer.error || "The bridge could not be reached.", command: "" }
+      : {
+          tone: answer.success ? "ok" : "no",
+          message: answer.message || (answer.success ? "Hired." : "The server refused."),
+          command: answer.command || "",
+        };
+  } catch (error) {
+    hireResult = { tone: "err", message: "Hire request failed: " + error.message, command: "" };
+  }
+  hireInFlight = false;
+  // A hire changes both halves of the page: the contract appears in the game
+  // store and the pilot's remaining allowance drops.
+  await Promise.all([pollHiring(), poll()]);
+}
+
+el("hire").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-crew], button[data-role]");
+  if (!button || button.disabled) return;
+  const pilot = chosenPilot();
+  if (!pilot) return;
+  sendHire(button.dataset.crew
+    ? { characterID: pilot.characterID, crewTypeID: button.dataset.crew }
+    : { characterID: pilot.characterID, role: button.dataset.role });
+});
+
+el("hire").addEventListener("change", (event) => {
+  if (event.target.id !== "pilotpick") return;
+  chosenCharacterID = Number(event.target.value) || 0;
+  hireResult = null;
+  renderHiring();
+});
+
+async function pollHiring() {
+  try {
+    const response = await fetch("api/hiring", { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    hiring = await response.json();
+  } catch (error) {
+    hiring = { online: false, error: "Cannot reach the panel server: " + error.message };
+  }
+  // A hire in flight owns the section; repainting under it would re-enable the
+  // buttons mid-request.
+  if (!hireInFlight) renderHiring();
+}
+
+// ---- Local space ----
+// Who is in a system and what each of them is doing, read straight out of the
+// game store. No bridge involved, so this half keeps working with the server
+// down -- all it loses then is the "follow my pilot" system default.
+//
+// Everything here is a snapshot. Living Universe persists the population every
+// 25 s at the shipped size of 5,000, so a row can be half a minute behind what
+// the server has in memory. That is why nothing on this tab counts down: the
+// due time on a stale row has usually already passed, and a ticking negative
+// number would look like a bug rather than like old data.
+
+let botsSystemID = 0;
+let followPilot = true;          // until the player picks a system by hand
+let bots = null;                 // last good /api/bots response
+let traffic = null;              // last good /api/traffic response
+let systemHits = null;           // open search results, or null
+let searchTimer = 0;
+
+function relative(ms) {
+  if (ms === null || ms === undefined) return "";
+  const abs = Math.abs(ms);
+  const text = abs < 90 * 1000
+    ? Math.round(abs / 1000) + "s"
+    : (abs < 90 * 60 * 1000
+        ? Math.round(abs / 60000) + "m"
+        : Math.round(abs / 3600000) + "h");
+  return ms < 0 ? text + " ago" : "in " + text;
+}
+
+function pilotSystemID() {
+  const pilot = chosenPilot();
+  return (pilot && Number(pilot.systemID)) || 0;
+}
+
+function effectiveSystemID() {
+  return followPilot ? (pilotSystemID() || botsSystemID) : botsSystemID;
+}
+
+function renderSysBar() {
+  const system = (bots && bots.system) || null;
+  const snapshot = (bots && bots.snapshot) || null;
+  const chosen = effectiveSystemID();
+  const title = system
+    ? esc(system.name) + (system.security === null || system.security === undefined
+        ? ""
+        : ' <span class="' + secClass(system.security) + '">' +
+          system.security.toFixed(1) + "</span>")
+    : "No system chosen";
+  const where = system && system.region
+    ? esc(system.region) + " &middot; " + chosen
+    : (chosen ? String(chosen) : "");
+
+  let follow = "";
+  if (pilotSystemID()) {
+    follow = followPilot
+      ? '<span class="where">following ' + esc(chosenPilot().characterName) + "</span>"
+      : '<button data-follow="1">Follow my pilot</button>';
+  }
+
+  const snap = snapshot && snapshot.updatedAtMs
+    ? '<span class="snap' + (snapshot.stale ? " old" : "") + '">snapshot ' +
+      relative(-snapshot.ageMs) + " &middot; gen " + snapshot.generation + "</span>"
+    : '<span class="snap">no snapshot</span>';
+
+  el("sysbar").innerHTML =
+    "<h2>" + title + "</h2>" +
+    '<span class="where">' + where + "</span>" + follow + snap +
+    '<span class="sysfind">' +
+      '<input type="search" id="sysq" placeholder="Find a system" ' +
+        'autocomplete="off" spellcheck="false" aria-label="Find a solar system">' +
+      (systemHits ? renderHits() : "") +
+    "</span>";
+}
+
+function renderHits() {
+  if (!systemHits.length) {
+    return '<span class="hits"><button disabled>No system by that name</button></span>';
+  }
+  return '<span class="hits">' + systemHits.map((system) =>
+    '<button data-system="' + system.id + '">' + esc(system.name) +
+    '<span class="bc"> ' + (system.region ? esc(system.region) : "") + "</span></button>"
+  ).join("") + "</span>";
+}
+
+function renderChips(totals) {
+  const node = el("botchips");
+  const chips = [
+    ["In space", totals.inSpacePilots, "pilots", ""],
+    ["Real ships on grid", totals.physicalPilots, "", totals.physicalPilots ? "grid" : ""],
+    ["Docked", totals.dockedPilots, "not in Local", ""],
+    ["Pirates", totals.hostilePilots, "", totals.hostilePilots ? "hostile" : ""],
+  ];
+  if (totals.campingFlights) chips.push(["Gate camps", totals.campingFlights, "", "hostile"]);
+  if (totals.activeEncounters) chips.push(["Fights", totals.activeEncounters, "", "hostile"]);
+
+  const activity = Object.entries(totals.activities || {})
+    .sort((left, right) => right[1] - left[1]);
+
+  node.innerHTML =
+    chips.map(([label, value, note, tone]) =>
+      '<span class="chip ' + tone + '">' + esc(label) + " <b>" + value + "</b>" +
+      (note ? ' <span class="muted">' + esc(note) + "</span>" : "") + "</span>"
+    ).join("") +
+    activity.map(([name, count]) =>
+      '<span class="chip"><span class="muted">' +
+      esc(ACTIVITY_TEXT[name] || name) + "</span> <b>" + count + "</b></span>"
+    ).join("");
+  node.hidden = false;
+}
+
+// Mirrors the labels bots.py sends, for the activity chips, which only carry a
+// key. Kept short here because a chip has no room for a sentence.
+const ACTIVITY_TEXT = {
+  combat: "fighting", gate_camp: "camping", counter_roam: "hunting",
+  roaming: "roaming", freight: "freight", mining: "mining",
+  patrol: "patrol", escort: "escort", raiding: "raiding",
+  courier: "courier", hauler: "hauling", idle: "idle",
+};
+
+function renderFights(encounters) {
+  if (!encounters.length) { el("botalerts").innerHTML = ""; return; }
+  el("botalerts").innerHTML = encounters.map((fight) => {
+    const bits = [
+      fight.attackerCount + " attacking",
+      fight.defenderCount + " defending",
+    ];
+    if (fight.victimCount) bits.push('<span class="badv">' + fight.victimCount + " lost</span>");
+    if (fight.gate) bits.push("at " + esc(fight.gate.name));
+    if (fight.campaignName) bits.push(esc(fight.campaignName));
+    if (!fight.materialized) bits.push('<span class="muted">off grid</span>');
+    return '<div class="fight"><div class="lbl">' +
+      esc(fight.phase === "active" ? "Fight in progress" : "Fight " + fight.phase) +
+      (fight.battleClass ? " &middot; " + esc(fight.battleClass) : "") + "</div>" +
+      bits.join(" &middot; ") +
+      '<div class="note">' + esc(fight.encounterID) + " &middot; " + esc(fight.kind || "") +
+      (fight.distressBeaconActive ? " &middot; distress beacon up, /population rescue warps you to it" : "") +
+      "</div></div>";
+  }).join("");
+}
+
+function renderPilots(flight) {
+  const rows = flight.pilots.map((pilot) => {
+    const live = pilot.state === "materialized";
+    const history = [];
+    if (pilot.tripsCompleted) history.push(pilot.tripsCompleted + " trips");
+    if (pilot.losses) history.push('<span class="badv">' + pilot.losses + " lost</span>");
+    return '<div class="bot-pilot"><span class="dot' + (live ? " live" : "") + '"></span>' +
+      '<span class="pname">' + esc(pilot.name || pilot.actorID) + "</span>" +
+      '<span class="phull">' + esc(pilot.hull ? pilot.hull.name : "?") +
+        (pilot.equipmentBand ? " &middot; " + esc(pilot.equipmentBand) : "") + "</span>" +
+      '<span class="ptrips">' + (history.join(" &middot; ") || "") + "</span></div>";
+  }).join("");
+  return '<div class="sect"><div class="lbl">' + flight.pilotCount + " aboard</div>" +
+    '<div class="crowd">' + rows + "</div></div>";
+}
+
+function renderJob(flight) {
+  const job = flight.job;
+  const rows = [];
+  if (job && job.kind === "mining") {
+    rows.push(["Working", job.belt ? esc(job.belt.name) : "an unnamed belt"]);
+    rows.push(["Cycle", job.cycleNumber + " &middot; " + esc(job.resourceFamily || "ore") +
+      (job.status ? " &middot; " + esc(job.status) : "")]);
+  } else if (job && job.kind === "camp") {
+    rows.push(["Camping", job.gate ? esc(job.gate.name) : "a gate"]);
+  } else if (job && job.kind === "freight") {
+    rows.push(["Freight job", '<span class="cref">' + esc(job.reference) + "</span>"]);
+  } else if (job && job.kind === "roam") {
+    rows.push(["Roaming", esc(job.label || "in transit")]);
+  } else if (job && job.kind === "combat") {
+    rows.push(["Engaged", '<span class="cref">' + esc(job.reference) + "</span>" +
+      (job.label ? " &middot; " + esc(job.label) : "")]);
+  }
+  rows.push(["Doing", esc(flight.phaseLabel) +
+    (flight.dueInMs === null ? "" : ' <span class="muted">next step ' +
+      esc(relative(flight.dueInMs)) + "</span>")]);
+  if (flight.homeStation) rows.push(["Home", esc(flight.homeStation.name)]);
+  rows.push(["Route", esc(flight.routeClass || "?") + " &middot; " +
+    esc(flight.riskBand || "?") + (flight.campaignName
+      ? ' &middot; <span class="warnv">' + esc(flight.campaignName) + "</span>" : "")]);
+  return '<div class="sect"><dl class="kv">' +
+    rows.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>").join("") +
+    "</dl></div>";
+}
+
+function renderBotCard(flight) {
+  const classes = ["card", "bot",
+    flight.hostile ? "hostile" : "",
+    flight.physical ? "grid" : "",
+    flight.docked ? "docked" : ""];
+  const badges =
+    '<span class="badge b-order">' + esc(flight.activityLabel) + "</span>" +
+    (flight.physical
+      ? '<span class="badge b-grid">on grid</span>'
+      : (flight.docked
+          ? '<span class="badge b-virtual">docked</span>'
+          : '<span class="badge b-virtual">virtual</span>')) +
+    (flight.hostile ? '<span class="badge b-hostile">hostile</span>' : "");
+
+  return '<div class="' + classes.filter(Boolean).join(" ") + '">' +
+    '<div class="chead"><div class="ctitle">' +
+      '<span class="cname">' + esc(flight.corporationName || flight.familyLabel) + "</span>" +
+      badges + "</div>" +
+    '<div class="csub">' + esc(flight.familyLabel) +
+      (flight.factionName ? " &middot; " + esc(flight.factionName) : "") + "</div>" +
+    '<div class="cref">' + esc(flight.flightID) + "</div></div>" +
+    renderJob(flight) +
+    renderPilots(flight) +
+    "</div>";
+}
+
+function renderBusiest() {
+  if (!traffic || !traffic.available || !traffic.busiest.length) return "";
+  const buttons = traffic.busiest.map((row) =>
+    '<button data-system="' + row.system.id + '">' +
+    '<span class="bn">' + esc(row.system.name) + "</span>" +
+    '<span class="bc">' + row.flights + (row.pirateFlights
+      ? ' <span class="badv">' + row.pirateFlights + " pirate</span>" : "") + "</span></button>"
+  ).join("");
+  return '<details class="fold" open><summary>Busiest systems right now &middot; ' +
+    traffic.systemsWithTraffic + " have traffic</summary>" +
+    '<div class="busiest">' + buttons + "</div></details>";
+}
+
+function renderBots() {
+  renderSysBar();
+  if (!bots) { el("botmessage").innerHTML = ""; return; }
+
+  const alerts = [];
+  if (!bots.hullNamesLoaded && bots.namesLoaded) {
+    alerts.push("names.json predates hulls, belts and gates. Rebuild it: " +
+      "node build_names.js names.json");
+  }
+  if (bots.snapshot && bots.snapshot.status && !bots.snapshot.complete) {
+    alerts.push("The population snapshot is mid-write (status " +
+      bots.snapshot.status + "), so these rows may mix two generations.");
+  }
+  for (const error of bots.errors || []) {
+    alerts.push("Could not read " + error.id + ": " + error.error);
+  }
+
+  if (!bots.available || !bots.flights.length) {
+    el("botchips").hidden = true;
+    el("botcards").innerHTML = "";
+    el("botalerts").innerHTML = alerts.length
+      ? '<div class="errbox">' + alerts.map(esc).join("<br>") + "</div>" : "";
+    el("botmessage").innerHTML =
+      '<div class="empty">' + esc(bots.message || "Nothing to show.") + "</div>" +
+      renderBusiest();
+    return;
+  }
+
+  renderFights(bots.encounters);
+  if (alerts.length) {
+    el("botalerts").innerHTML = '<div class="errbox">' + alerts.map(esc).join("<br>") +
+      "</div>" + el("botalerts").innerHTML;
+  }
+  renderChips(bots.totals);
+
+  const inSpace = bots.flights.filter((flight) => !flight.docked);
+  const docked = bots.flights.filter((flight) => flight.docked);
+  el("botcards").innerHTML = inSpace.map(renderBotCard).join("");
+
+  const dockedBlock = docked.length
+    ? '<details class="fold"><summary>' + bots.totals.dockedPilots +
+      " docked pilots in " + docked.length + " flights &middot; " +
+      "waiting for work, and not in your Local</summary>" +
+      '<div class="cards">' + docked.map(renderBotCard).join("") + "</div></details>"
+    : "";
+
+  const grid = bots.totals.physicalPilots
+    ? ""
+    : '<div class="note">Nothing here is a real ship yet. Living Universe only ' +
+      "materializes a flight when a player is on grid with it, capped at " +
+      "livingUniverseMaxMaterializedGlobal (180) across the whole cluster, so " +
+      "an empty <em>on grid</em> count is the normal state.</div>";
+
+  el("botmessage").innerHTML = grid + dockedBlock;
+}
+
+el("sysbar").addEventListener("click", (event) => {
+  const pick = event.target.closest("button[data-system]");
+  if (pick) {
+    botsSystemID = Number(pick.dataset.system) || 0;
+    followPilot = false;
+    systemHits = null;
+    bots = null;
+    pollBots();
+    return;
+  }
+  if (event.target.closest("button[data-follow]")) {
+    followPilot = true;
+    systemHits = null;
+    bots = null;
+    pollBots();
+  }
+});
+
+el("sysbar").addEventListener("input", (event) => {
+  if (event.target.id !== "sysq") return;
+  const text = event.target.value;
+  clearTimeout(searchTimer);
+  if (!text.trim()) { systemHits = null; renderSysBar(); return; }
+  // Debounced so a typed name is one request, not one per keystroke. The
+  // re-render replaces the input, so the caret has to be put back.
+  searchTimer = setTimeout(async () => {
+    try {
+      const response = await fetch("api/systems?q=" + encodeURIComponent(text),
+        { cache: "no-store" });
+      systemHits = (await response.json()).systems || [];
+    } catch (error) {
+      systemHits = [];
+    }
+    renderSysBar();
+    const box = el("sysq");
+    if (box) { box.value = text; box.focus(); }
+  }, 220);
+});
+
+// The busiest-systems list is rendered inside the message area when no system
+// is chosen, so its clicks arrive here rather than on the system bar.
+el("botmessage").addEventListener("click", (event) => {
+  const pick = event.target.closest("button[data-system]");
+  if (!pick) return;
+  botsSystemID = Number(pick.dataset.system) || 0;
+  followPilot = false;
+  pollBots();
+});
+
+async function pollBots() {
+  const systemID = effectiveSystemID();
+  try {
+    const response = await fetch("api/bots?system=" + systemID, { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    bots = await response.json();
+    lastGoodAtMs = Date.now();
+  } catch (error) {
+    if (!bots) {
+      el("botmessage").innerHTML = '<div class="errbox">Cannot reach the panel ' +
+        "server: " + esc(error.message) + "</div>";
+      return;
+    }
+  }
+  // Only wanted when nothing is selected; that is the one time it is on screen.
+  if (!systemID && !traffic) await pollTraffic();
+  renderBots();
+  setPulse();
+}
+
+async function pollTraffic() {
+  try {
+    const response = await fetch("api/traffic", { cache: "no-store" });
+    if (response.ok) traffic = await response.json();
+  } catch (error) {
+    traffic = null;
+  }
+}
+
+// ---- Tabs ----
+// Only the visible tab polls. Both halves read the same database and there is
+// no reason to scan the population while the crew cards are up.
+
+let tab = "crews";
+
+function selectTab(next) {
+  tab = next;
+  for (const button of el("tabs").querySelectorAll("button")) {
+    button.setAttribute("aria-selected", String(button.dataset.tab === tab));
+  }
+  el("tab-crews").hidden = tab !== "crews";
+  el("tab-local").hidden = tab !== "local";
+  if (tab === "local") pollBots(); else poll();
+}
+
+el("tabs").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-tab]");
+  if (button) selectTab(button.dataset.tab);
+});
+
+function render(panel) {
+  el("src").textContent = panel.dbPath;
+
+  const alerts = [];
+  if (!panel.namesLoaded) {
+    alerts.push("names.json is missing, so systems and stations show as raw IDs. " +
+      "Run: node build_names.js names.json");
+  }
+  for (const error of panel.errors || []) {
+    alerts.push("Contract " + error.contractID + " could not be read: " + error.error);
+  }
+  el("alerts").innerHTML = alerts.length
+    ? '<div class="errbox">' + alerts.map(esc).join("<br>") + "</div>" : "";
+
+  if (!panel.available || !panel.contracts.length) {
+    el("totals").hidden = true;
+    el("cards").innerHTML = "";
+    el("message").innerHTML = '<div class="empty">' + esc(panel.message || "Nothing to show.") + "</div>";
+    return;
+  }
+  el("message").innerHTML = "";
+  renderTotals(panel.totals, panel);
+  el("cards").innerHTML = panel.contracts.map(renderCard).join("");
+  tickCountdowns();
+}
+
+function tickCountdowns() {
+  const nowMs = Date.now() + clockSkewMs;
+  for (const node of document.querySelectorAll("[data-countdown]")) {
+    const target = Number(node.dataset.countdown);
+    if (!target) { node.textContent = "--"; continue; }
+    const remaining = target - nowMs;
+    node.textContent = duration(remaining);
+    node.className = remaining < 0 ? "badv" : (remaining < 30 * 60 * 1000 ? "warnv" : "");
+  }
+}
+
+function setPulse() {
+  const node = el("pulse");
+  if (!lastGoodAtMs) { node.textContent = "connecting..."; return; }
+  const ageMs = Date.now() - lastGoodAtMs;
+  const stale = ageMs > POLL_MS * 2.5;
+  node.classList.toggle("stale", stale);
+  node.textContent = stale
+    ? "stale - last read " + duration(ageMs) + " ago"
+    : "live - refreshed " + new Date(lastGoodAtMs).toLocaleTimeString();
+}
+
+async function poll() {
+  try {
+    const response = await fetch("api/contracts", { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const panel = await response.json();
+    clockSkewMs = panel.nowMs - Date.now();
+    lastGoodAtMs = Date.now();
+    latest = panel;
+    render(panel);
+  } catch (error) {
+    // Keep the last good data on screen; the pulse marks it stale. A blank
+    // panel during a server restart would be more misleading than old numbers.
+    if (!latest) {
+      el("message").innerHTML = '<div class="errbox">Cannot reach the panel server: ' +
+        esc(error.message) + "</div>";
+    }
+  }
+  setPulse();
+}
+
+// The hiring context runs on both tabs, because it is what tells local space
+// which system the player is in. When that answer changes -- a jump, or a
+// different character picked -- the bots read has to follow it.
+let followedSystemID = 0;
+
+async function pollHiringAndFollow() {
+  await pollHiring();
+  if (!followPilot) return;
+  const systemID = pilotSystemID();
+  if (systemID === followedSystemID) return;
+  followedSystemID = systemID;
+  if (tab === "local") await pollBots(); else renderSysBar();
+}
+
+poll();
+pollHiringAndFollow();
+setInterval(() => { if (tab === "crews") poll(); else pollBots(); }, POLL_MS);
+setInterval(pollHiringAndFollow, POLL_MS);
+setInterval(() => { tickCountdowns(); setPulse(); }, 1000);
+</script>
+</body>
+</html>

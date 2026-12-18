@@ -1,0 +1,448 @@
+{
+ "schemaVersion": 2,
+ "asOfMs": 3456000000,
+ "summary": {
+  "stationsConsidered": 3,
+  "itemsConsidered": 2,
+  "stationsWithStock": 2,
+  "stationsWithFactionAsk": 0,
+  "stationsWithFactionBuyOrder": 1,
+  "stockOutCount": 4,
+  "rowsConsidered": 6,
+  "rowsReturned": 6,
+  "rowsTruncated": false,
+  "stationsTruncated": false
+ },
+ "stations": [
+  {
+   "stationID": 1,
+   "name": "Dock 1",
+   "region": {
+    "regionID": 1,
+    "name": "Test region"
+   },
+   "hubTier": "regional",
+   "security": 0.7,
+   "factionID": 9,
+   "rowsConsidered": 2,
+   "rowsTruncated": false,
+   "rows": [
+    {
+     "typeID": 34,
+     "name": "Tritanium",
+     "quantity": 110,
+     "publicQuantity": 80,
+     "factionQuantity": 30,
+     "target": 100,
+     "stockRatio": 1.1,
+     "listedPrice": 11,
+     "anchorPrice": 10,
+     "priceVsAnchor": 1.1,
+     "asks": {
+      "count": 0,
+      "lowestPrice": null,
+      "volumeLeft": 0
+     },
+     "bids": {
+      "count": 1,
+      "highestPrice": 9,
+      "volumeLeft": 20
+     },
+     "stockOut": false
+    },
+    {
+     "typeID": 35,
+     "name": "Pyerite",
+     "quantity": 0,
+     "publicQuantity": 0,
+     "factionQuantity": 0,
+     "target": 50,
+     "stockRatio": 0,
+     "listedPrice": null,
+     "anchorPrice": 20,
+     "priceVsAnchor": null,
+     "asks": {
+      "count": 0,
+      "lowestPrice": null,
+      "volumeLeft": 0
+     },
+     "bids": {
+      "count": 0,
+      "highestPrice": null,
+      "volumeLeft": 0
+     },
+     "stockOut": true
+    }
+   ]
+  },
+  {
+   "stationID": 2,
+   "name": "Dock 2",
+   "region": {
+    "regionID": 1,
+    "name": "Test region"
+   },
+   "hubTier": "local",
+   "security": 0.7,
+   "factionID": 9,
+   "rowsConsidered": 2,
+   "rowsTruncated": false,
+   "rows": [
+    {
+     "typeID": 34,
+     "name": "Tritanium",
+     "quantity": 0,
+     "publicQuantity": 0,
+     "factionQuantity": 0,
+     "target": 100,
+     "stockRatio": 0,
+     "listedPrice": null,
+     "anchorPrice": 10,
+     "priceVsAnchor": null,
+     "asks": {
+      "count": 0,
+      "lowestPrice": null,
+      "volumeLeft": 0
+     },
+     "bids": {
+      "count": 0,
+      "highestPrice": null,
+      "volumeLeft": 0
+     },
+     "stockOut": true
+    },
+    {
+     "typeID": 35,
+     "name": "Pyerite",
+     "quantity": 20,
+     "publicQuantity": 20,
+     "factionQuantity": 0,
+     "target": 50,
+     "stockRatio": 0.4,
+     "listedPrice": 19,
+     "anchorPrice": 20,
+     "priceVsAnchor": 0.95,
+     "asks": {
+      "count": 0,
+      "lowestPrice": null,
+      "volumeLeft": 0
+     },
+     "bids": {
+      "count": 0,
+      "highestPrice": null,
+      "volumeLeft": 0
+     },
+     "stockOut": false
+    }
+   ]
+  },
+  {
+   "stationID": 3,
+   "name": "Dock 3",
+   "region": {
+    "regionID": 1,
+    "name": "Test region"
+   },
+   "hubTier": "local",
+   "security": 0.7,
+   "factionID": 8,
+   "rowsConsidered": 2,
+   "rowsTruncated": false,
+   "rows": [
+    {
+     "typeID": 34,
+     "name": "Tritanium",
+     "quantity": 0,
+     "publicQuantity": 0,
+     "factionQuantity": 0,
+     "target": 100,
+     "stockRatio": 0,
+     "listedPrice": null,
+     "anchorPrice": 10,
+     "priceVsAnchor": null,
+     "asks": {
+      "count": 0,
+      "lowestPrice": null,
+      "volumeLeft": 0
+     },
+     "bids": {
+      "count": 0,
+      "highestPrice": null,
+      "volumeLeft": 0
+     },
+     "stockOut": true
+    },
+    {
+     "typeID": 35,
+     "name": "Pyerite",
+     "quantity": 0,
+     "publicQuantity": 0,
+     "factionQuantity": 0,
+     "target": 50,
+     "stockRatio": 0,
+     "listedPrice": null,
+     "anchorPrice": 20,
+     "priceVsAnchor": null,
+     "asks": {
+      "count": 0,
+      "lowestPrice": null,
+      "volumeLeft": 0
+     },
+     "bids": {
+      "count": 0,
+      "highestPrice": null,
+      "volumeLeft": 0
+     },
+     "stockOut": true
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "typeID": 34,
+   "name": "Tritanium",
+   "stationsHolding": 1,
+   "stationsWithListedPrice": 1,
+   "listedPrice": {
+    "min": 11,
+    "median": 11,
+    "max": 11
+   },
+   "spreadRatio": 1,
+   "lowestPricedStation": {
+    "stationID": 1,
+    "name": "Dock 1",
+    "price": 11
+   },
+   "highestPricedStation": {
+    "stationID": 1,
+    "name": "Dock 1",
+    "price": 11
+   },
+   "targetedValueISK": 3000,
+   "tradedValueISK": 100
+  },
+  {
+   "typeID": 35,
+   "name": "Pyerite",
+   "stationsHolding": 1,
+   "stationsWithListedPrice": 1,
+   "listedPrice": {
+    "min": 19,
+    "median": 19,
+    "max": 19
+   },
+   "spreadRatio": 1,
+   "lowestPricedStation": {
+    "stationID": 2,
+    "name": "Dock 2",
+    "price": 19
+   },
+   "highestPricedStation": {
+    "stationID": 2,
+    "name": "Dock 2",
+    "price": 19
+   },
+   "targetedValueISK": 3000,
+   "tradedValueISK": 105
+  }
+ ],
+ "buyingGuards": {
+  "retention": "exchange-kept purchase records; terminal buys retained 31 days, uncollected buys retained",
+  "factions": [
+   {
+    "factionID": 8,
+    "purchases": {
+     "count": 0,
+     "valueISK": 0
+    },
+    "busiestSourceStation": null,
+    "busiestSourceShare": null,
+    "skipped": {
+     "shopReserve": 0,
+     "buyLimit": 0,
+     "busyStationCap": 0
+    }
+   },
+   {
+    "factionID": 9,
+    "purchases": {
+     "count": 2,
+     "valueISK": 205
+    },
+    "busiestSourceStation": {
+     "stationID": 2,
+     "name": "Dock 2"
+    },
+    "busiestSourceShare": 0.5121951219512195,
+    "skipped": {
+     "shopReserve": 2,
+     "buyLimit": 1,
+     "busyStationCap": 0
+    }
+   }
+  ]
+ },
+ "stationTradeHistogram": {
+  "rows": 2,
+  "byKind": {
+   "buy": {
+    "reserving": 0,
+    "placing": 0,
+    "open": 0,
+    "cancelling": 0,
+    "purchasing": 0,
+    "awaiting_collection": 0,
+    "settled": 2,
+    "lost": 0,
+    "rejected": 0,
+    "filled": 0,
+    "expired": 0,
+    "cancelled": 0,
+    "other": 0
+   },
+   "sell": {
+    "reserving": 0,
+    "placing": 0,
+    "open": 0,
+    "cancelling": 0,
+    "purchasing": 0,
+    "awaiting_collection": 0,
+    "settled": 0,
+    "lost": 0,
+    "rejected": 0,
+    "filled": 0,
+    "expired": 0,
+    "cancelled": 0,
+    "other": 0
+   },
+   "other": {
+    "reserving": 0,
+    "placing": 0,
+    "open": 0,
+    "cancelling": 0,
+    "purchasing": 0,
+    "awaiting_collection": 0,
+    "settled": 0,
+    "lost": 0,
+    "rejected": 0,
+    "filled": 0,
+    "expired": 0,
+    "cancelled": 0,
+    "other": 0
+   }
+  },
+  "byReason": {
+   "TRADING_PURCHASE_REJECTED": 0,
+   "TRADING_QUOTE_CHANGED": 0,
+   "TRADING_SELF_TRADE": 0,
+   "TRADING_SELLER_BUSY": 0,
+   "TRADING_SOURCE_UNSUPPORTED": 0,
+   "collection-lost-before-purchase": 0,
+   "expiry-fallback": 0,
+   "unsettled-fill": 0,
+   "none": 2,
+   "other": 0
+  }
+ },
+ "topAsksByBrokerFee": [],
+ "concentration": {
+  "windowStartMs": 864000000,
+  "windowEndMs": 3456000000,
+  "coverage": {
+   "complete": false,
+   "reason": "retained history is bounded; no complete window journal is available",
+   "valueBasis": "gross faction-side fills before fees; two faction sides count twice",
+   "undatedProcurementFillsExcluded": 0,
+   "undatedProcurementValueISK": 0,
+   "orderLifetimeFillsIncluded": 0
+  },
+  "overall": {
+   "tradeValueISK": 205,
+   "busiestShare": 0.5121951219512195,
+   "topThreeShare": 1,
+   "busiestStation": {
+    "stationID": 2,
+    "name": "Dock 2"
+   },
+   "topStations": [
+    {
+     "stationID": 2,
+     "name": "Dock 2",
+     "tradeValueISK": 105,
+     "share": 0.5121951219512195
+    },
+    {
+     "stationID": 1,
+     "name": "Dock 1",
+     "tradeValueISK": 100,
+     "share": 0.4878048780487805
+    }
+   ],
+   "reason": null
+  },
+  "factions": [
+   {
+    "factionID": 8,
+    "tradeValueISK": 0,
+    "busiestShare": null,
+    "topThreeShare": null,
+    "busiestStation": null,
+    "topStations": [],
+    "reason": "no trades"
+   },
+   {
+    "factionID": 9,
+    "tradeValueISK": 205,
+    "busiestShare": 0.5121951219512195,
+    "topThreeShare": 1,
+    "busiestStation": {
+     "stationID": 2,
+     "name": "Dock 2"
+    },
+    "topStations": [
+     {
+      "stationID": 2,
+      "name": "Dock 2",
+      "tradeValueISK": 105,
+      "share": 0.5121951219512195
+     },
+     {
+      "stationID": 1,
+      "name": "Dock 1",
+      "tradeValueISK": 100,
+      "share": 0.4878048780487805
+     }
+    ],
+    "reason": null
+   }
+  ]
+ },
+ "completeFitDepth": {
+  "value": null,
+  "reason": "station fit requirements are not supplied; no fit scan performed"
+ },
+ "cashFlow": {
+  "projection": "summarizeFactionMarkets",
+  "statusField": "factionMarkets"
+ },
+ "limits": {
+  "topItems": 50,
+  "maxRowsPerStation": 50,
+  "maxTotalRows": 5000,
+  "maxStations": 2000,
+  "windowDays": 30,
+  "rankItemsBy": "targetedValue"
+ },
+ "work": {
+  "stationsVisited": 3,
+  "goodsVisited": 2,
+  "targetLookups": 6,
+  "balanceRowsVisited": 1,
+  "stationTradesVisited": 2,
+  "procurementOrdersVisited": 1,
+  "factionAccountsVisited": 2,
+  "fillRowsVisited": 2
+ }
+}

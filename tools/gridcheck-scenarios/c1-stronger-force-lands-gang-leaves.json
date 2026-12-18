@@ -1,0 +1,147 @@
+{
+  "description": "C1 F3 (combat-w1): a stronger force joins and an engaged group flips fight -> leave. A police wing matches the first (small) player and fights (own ~3 vs hostile 1.0: only the wing ON THE GRID counts, not the patrols parked at stations); a second headless pilot (X12, gridcheck-ext) flies a BATTLESHIP, arrives on the same grid and opens fire on the wing; the wing re-thinks on the new aggressor (hostile ~11 vs own ~3) and logs state=fight->leave, then escapes. Live runs 31 Oct (76fe46d2) showed two scenario flaws: the second pilot was an unarmed Ibis that had been on the grid since before the first shot and never attacked (so never hostile in lawful space), and the first pilot died at t+1:20. NEEDS the second pilot (`pilot: ally`, own account): gridcheck-ext X12. For a pirate gang the same scenario applies once the pirate rules are switched on (pirate C1 is off by default). LOWSEC ANCHOR SETUP (internal-docs/reviewers/testing/tasks/SPEC-c4-c1-lowsec-anchor-setup-20261031.md; Yrmori is highsec, CONCORD kills the shooter): the installer fills {placeholders} from /fleets?all=1: {{POLICE_FLIGHT}} = a police/combat a flight HOLDING (not crossing) in a LOWSEC system (security < 0.45) with positionAnchor set, and {{ANCHOR_ITEMID}} = that positionAnchor itemID. Setup: materialize --go (moves the pilot to the system) -> warpTo the anchor 10 km -> ARRIVE (INVALID if it never comes). Expectations unchanged.",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingRetaliation",
+    "every": 1
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/giveitem EMP S 1000"
+    },
+    {
+      "loadAmmo": "weapons",
+      "charge": "EMP S"
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{POLICE_FLIGHT}}",
+      "go": true,
+      "as": "police",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "warpTo": "{{ANCHOR_ITEMID}}",
+      "range": 10000
+    },
+    {
+      "waitFor": "ARRIVE flightID=$police",
+      "timeout": 60
+    },
+    {
+      "login": {
+        "user": "ally",
+        "name": "Ally Pilot"
+      },
+      "pilot": "ally",
+      "note": "the second headless pilot (gridcheck-ext X12)"
+    },
+    {
+      "undock": true,
+      "pilot": "ally"
+    },
+    {
+      "loadout": {
+        "ship": "Apocalypse",
+        "modules": [
+          "Mega Pulse Laser II x7"
+        ],
+        "charges": [
+          "Multifrequency L"
+        ]
+      },
+      "pilot": "ally",
+      "note": "a battleship: sqrt(mass/1e6) ~ 10 against the wing's ~3"
+    },
+    {
+      "slash": "/heal",
+      "pilot": "ally"
+    }
+  ],
+  "during": [
+    {
+      "wait": 5
+    },
+    {
+      "lock": "flight=$police",
+      "as": "mark",
+      "retry": {
+        "every": 5,
+        "for": 60
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark",
+      "note": "the first player shoots: the wing fights (verdict fight)"
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5,
+      "times": 4,
+      "note": "20 s of fight; keep the first ship alive"
+    },
+    {
+      "teleport": "Yrmori",
+      "pilot": "ally",
+      "note": "the stronger ship arrives on the grid"
+    },
+    {
+      "lock": "flight=$police",
+      "as": "mark2",
+      "pilot": "ally",
+      "retry": {
+        "every": 3,
+        "for": 30
+      }
+    },
+    {
+      "activate": "weapons",
+      "target": "$mark2",
+      "pilot": "ally",
+      "note": "the battleship opens fire on the wing: a new, stronger aggressor on an engaged group"
+    },
+    {
+      "repeat": [
+        {
+          "slash": "/heal"
+        }
+      ],
+      "every": 5,
+      "note": "keep the first ship alive until the run stops"
+    }
+  ],
+  "until": {
+    "any": [
+      "LEAVE flightID=$police",
+      "DESTROYED self",
+      "DESTROYED flightID=$police"
+    ],
+    "timeout": 300,
+    "grace": 30
+  },
+  "expect": [
+    {
+      "match": "LOG text~\"state=idle->fight\"",
+      "note": "first verdict: fight"
+    },
+    {
+      "match": "LOG text~\"state=fight->leave\"",
+      "note": "after the battleship arrives and opens fire: the group re-thinks and leaves"
+    },
+    {
+      "match": "LOG text~\"reason=(dock|warp)\"",
+      "note": "and escapes"
+    }
+  ],
+  "recipe": "starter"
+}

@@ -1,0 +1,277 @@
+{
+ "capturedAt": "2026-08-21",
+ "tree": "EveJs/v0.12.6-dev",
+ "passed": 51,
+ "total": 53,
+ "knownFailures": [
+  "verifyLivingEconomy.js",
+  "verifyLivingUniversePortraits.js"
+ ],
+ "results": [
+  {
+   "script": "verifyAmbientTrafficPilot.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyCorporationSyntheticEmployeeProjection.js",
+   "module": "industrialHirelings",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyDeadlineQueue.js",
+   "module": "liveEvents",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyDestructionReplacementTelemetry.js",
+   "module": "livingConflict",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyFamilyEstate.js",
+   "module": "familyEstate",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyFamilyEstateClaim.js",
+   "module": "familyEstate",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyFamilyEstateLogistics.js",
+   "module": "familyEstate",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyFamilyEstateProjects.js",
+   "module": "familyEstate",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyFamilyEstatePrologue.js",
+   "module": "familyEstate",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyFamilyEstateWormholeSignatures.js",
+   "module": "familyEstate",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyIndustrialCrewPresenceLifecycle.js",
+   "module": "industrialHirelings",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyIndustrialHirelingBookmarks.js",
+   "module": "industrialHirelings",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyIndustrialHirelingContracts.js",
+   "module": "industrialHirelings",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyIndustrialMiningCrewPartialRepair.js",
+   "module": "industrialHirelings",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLiveEventOperator.js",
+   "module": "liveEvents",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLiveEventsCore.js",
+   "module": "liveEvents",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingConflictEconomy.js",
+   "module": "livingConflict",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingConflictIncidents.js",
+   "module": "livingConflict",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingConflictMaterialization.js",
+   "module": "livingConflict",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomy.js",
+   "module": "livingEconomy",
+   "status": "FAIL"
+  },
+  {
+   "script": "verifyLivingEconomyAdjustmentReplay.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyAutomaticRegionalStock.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyCampaignAdjustmentReplay.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyHaulerRepositioning.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyIncrementalHullDemand.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyIndustryReplay.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyMarketTopology.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyMobilization.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyPriorityDemand.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyProductionInputFocus.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyRegionalCache.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyReplacementInputReservation.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyReplacementLogistics.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyStaleFreightInvalidation.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyStaleFreightRecovery.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingEconomyTelemetry.js",
+   "module": "livingEconomy",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingFactionHostility.js",
+   "module": "livingConflict",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingReplacementCoverage.js",
+   "module": "livingConflict",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingRoamingIntegration.js",
+   "module": "livingConflict",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingRoamingKernel.js",
+   "module": "livingConflict",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingUniverseIncrementalPersistence.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingUniversePhysicalBehavior.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingUniversePilots.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingUniversePilotSyncBudget.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingUniversePopulation.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingUniversePortraits.js",
+   "module": "livingUniverse",
+   "status": "FAIL"
+  },
+  {
+   "script": "verifyLivingUniverseReplacementSchedulerPriority.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingUniverseStressAcceleration.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyLivingUniverseTransitTiming.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyManagedIndustrialCrewDefense.js",
+   "module": "industrialHirelings",
+   "status": "PASS"
+  },
+  {
+   "script": "verifySyntheticChatPresence.js",
+   "module": "livingUniverse",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyXEveCore.js",
+   "module": "xEve",
+   "status": "PASS"
+  },
+  {
+   "script": "verifyXEveEventCircuit.js",
+   "module": "xEve",
+   "status": "PASS"
+  }
+ ]
+}

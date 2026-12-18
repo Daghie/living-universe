@@ -1,0 +1,21 @@
+{
+  "page": "finance",
+  "tab": "main",
+  "version": 1,
+  "blocks": [
+    {"type": "finance_kpis"},
+    {
+      "type": "columns",
+      "share": 0.48,
+      "left": [
+        {"type": "finance_flow", "when": "flow_stopped"},
+        {"type": "finance_earned"},
+        {"type": "finance_activity"}
+      ],
+      "right": [
+        {"type": "finance_ledger"},
+        {"type": "finance_debt", "when": "show_member_money"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "page": "queue",
+  "tab": "copying",
+  "version": 1,
+  "blocks": [
+    {
+      "type": "scroll",
+      "key": "copygoals",
+      "blocks": [
+        {"type": "hint", "value": "{hint}", "padTop": 0, "padBottom": 12},
+        {"type": "empty", "unless": "centers", "title": "No blueprint originals",
+         "sub": "Blueprint originals in your research centers show here."},
+        {"type": "repeat", "in": "centers", "as": "center", "blocks": [
+          {"type": "copy_center"}
+        ]},
+        {"type": "copy_note"}
+      ]
+    }
+  ]
+}

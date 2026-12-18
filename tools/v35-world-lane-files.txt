@@ -1,0 +1,51 @@
+# v35 world subset: LU tests that write typed v35 tables (pinned; one file name per line, relative to server/tests).
+# Run by tools/v35-world-lane.sh with EVEJS_TEST_STORE_V35=1 (see server/tests/helpers/isolatedGameStore.js).
+# mining incl. moonBelt (miningRuntimeState / miningLedger / moonBeltClock root)
+moonBeltClock.test.js
+moonBeltDeposits.test.js
+moonBeltSurvey.test.js
+miningCustodyStore.test.js
+miningBaselineBusyHandoff.test.js
+miningBaselineFlushHandoff.test.js
+miningBaselinePerRockWrites.test.js
+miningBeltStartupReset.test.js
+miningAccrualPause.test.js
+b31MiningDepositTombstoneRuntime.test.js
+careerMiningConfirmOffTick.test.js
+# corp wallet / corporations
+corpWalletReceiptTrim.test.js
+corpWalletReceiptTrimOwnerStore.test.js
+playerCorpRecruitment.test.js
+livingWorldReset.test.js
+rawStoreMutationGuard.test.js
+# structures
+structureStateReaderRole.test.js
+runtimeStorePersistence.test.js
+# industry jobs / blueprints
+industry620StaleSettlement.test.js
+industryHistory.test.js
+industryJobRetime529.test.js
+industryBootReconcile.test.js
+livingEconomyIndustryStarts.test.js
+factionShipBlueprintCopies.test.js
+exoticMaterialsWorld.test.js
+gamestoreRowsMirror.test.js
+empireEmployersWorld.test.js
+# sovereignty, wormhole pairs, mapTelemetry
+portStockConfigSeams.test.js
+livingMapActivityRows.test.js
+livingMapStatistics.test.js
+# conversion shape fixtures (typed tables)
+portConversionSovereigntyShapes.test.js
+portConversionWormholeShapes.test.js
+portConversionMapTelemetryShapes.test.js
+portConversionUntypedLuTables.test.js
+portConversionIndustryStructuresShapes.test.js
+portConversionKeyCensus.test.js
+portConversionMiningShapes.test.js
+portConversionMiningDigestMutants.test.js
+portConversionWalletShapes.test.js
+pendingDurabilityCommit.test.js
+moonBeltBusyFlush.test.js
+moonBeltWorld.test.js
+moonNativeCycleBusyWorld.test.js

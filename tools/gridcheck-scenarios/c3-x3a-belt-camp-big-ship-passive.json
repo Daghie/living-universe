@@ -1,0 +1,76 @@
+{
+  "description": "C3 X3 variant A: a belt camp (lowsec/nullsec belt where a miner is on duty) does NOT start a fight it cannot win: you land in a battleship-class ship and the camp stays passive. RED ROW: the idle->hold line (start check ON for camps; on d9675436 the camp attacks). INSTALLER PRE-STEP (Test Orch review 31 Oct): pick from /fleets?all=1 a pirate flight in state camp (gate camp: gate G in system S; belt camp: its belt) and write an installer copy with literal ids replacing {{CAMP_SYSTEM}} (S), {{CAMP_FLIGHT}} (flight id), {{NEIGHBOUR}} (system on the far side of G), {{CAMP_FLIGHT}} (flight id, bound as $camp), {{GATE_NAME}} (name~ of G). SYNTAX UNVERIFIED: the rows follow the Test Orch review (object rows with before/count/absent); run --check on vendored gridcheck e4a0278f in a /tmp tree before use. Needs gridcheck-ext (MODULE/before/count). RED: run each on W1 FINAL d9675436 (no W4) - the named red row must fail there.",
+  "recipe": "starter",
+  "watch": {
+    "client": "fx",
+    "log": true,
+    "grep": "LivingPilot|LivingGateTravel|LivingArrival",
+    "every": 0.5,
+    "ranges": true
+  },
+  "setup": [
+    "undock",
+    {
+      "slash": "/allskills",
+      "note": "M3: the battleship needs its skills (the harness recipe steps are inserted before undock; /allskills is idempotent)"
+    },
+    {
+      "loadout": {
+        "ship": "Apocalypse",
+        "modules": [
+          "Mega Pulse Laser II x7"
+        ],
+        "charges": [
+          "Multifrequency L"
+        ]
+      },
+      "note": "M3: a battleship, as the description says ('you land in a battleship-class ship'; same loadout as c1-stronger-force-lands-gang-leaves). The starter Tristan is a frigate, so the row never tested a BIG ship"
+    },
+    {
+      "teleport": "{{CAMP_SYSTEM}}"
+    },
+    {
+      "waitFor": "GRID systemName={{CAMP_SYSTEM}}",
+      "timeout": 30
+    },
+    {
+      "trigger": "materialize",
+      "flight": "{{CAMP_FLIGHT}}",
+      "as": "camp",
+      "note": "binds $camp to the picked camp/gang flight (NO go: the pilot is not moved)"
+    },
+    {
+      "slash": "/heal"
+    }
+  ],
+  "during": [
+    {
+      "warpTo": "{{BELT_ITEM}}",
+      "note": "warp to the camped belt in the big ship (Installer: hull set by the recipe)"
+    },
+    {
+      "wait": 60
+    }
+  ],
+  "until": {
+    "timeout": 90,
+    "grace": 10
+  },
+  "expect": [
+    {
+      "match": "ARRIVE flightID=$camp",
+      "note": "the camp is on the grid"
+    },
+    {
+      "match": "LOG text~state=idle->hold text~reason=assess",
+      "note": "RED ROW: it holds (start check)"
+    },
+    {
+      "match": "LOG text~state=camp->tackle",
+      "absent": true,
+      "within": "60s",
+      "note": "and does not tackle",
+      "after": "ARRIVE flightID=$camp"
+    }
+  ]
+}
