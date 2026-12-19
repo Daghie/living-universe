@@ -12,6 +12,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const { COMMON_PILOT_SKILL_LEVELS, createDoctrineLite } = require("../src/_secondary/playerCorporations/adapters/doctrineLite");
+const { FULLY_TRAINED_EXTRA } = require("../src/_secondary/playerCorporations/careers/fittingSkills");
 const { createSkillTraining } = require("../src/_secondary/playerCorporations/playerCorpTraining");
 const { createAutoCorpFits } = require("../src/_secondary/playerCorporations/careers/autoCorpFits");
 const { createCorpLadders, stepsOf } = require("../src/_secondary/playerCorporations/careers/corpLadders");
@@ -55,7 +56,7 @@ const TYPES = {
 {
   let next = 1900;
   const known = new Set(Object.values(TYPES).map((row) => row.name));
-  for (const name of Object.keys(COMMON_PILOT_SKILL_LEVELS)) {
+  for (const name of [...Object.keys(COMMON_PILOT_SKILL_LEVELS), ...Object.keys(FULLY_TRAINED_EXTRA)]) {
     if (!known.has(name)) TYPES[next++] = { name, categoryID: SKILL, rank: 1, requires: [] };
   }
 }
@@ -1007,7 +1008,7 @@ test("a fit that needs more than level I skills give is not closed; one nobody c
   const [first, second] = ladders.getLadder("miner", CORP_A);
   // Doctrines are checked for a fully trained pilot, not a level I one.
   assert.ok(seen.length >= 2);
-  for (const spec of seen) assert.deepEqual(spec.pilotSkills, { floor: 5 });
+  for (const spec of seen) assert.deepEqual(spec.pilotSkills, { floor: 5, extra: FULLY_TRAINED_EXTRA });
   // The pilot it is checked with has every skill the fit uses and the common
   // fitting skills (CPU Management among them) at V.
   assert.ok(built.length >= 1);
@@ -1024,6 +1025,83 @@ test("a fit that needs more than level I skills give is not closed; one nobody c
   assert.equal(warning.message, second.closed.detail);
   assert.equal(warning.fix, second.closed.fix);
   for (const entry of ladders.setupWarnings(CORP_A)) assert.doesNotMatch(`${entry.message} ${entry.fix}`, /NPC_DOCTRINE|player_corp_career|[{}]/);
+});
+
+test("the fully-trained check includes rigging skills no rig requires: a fit that only fits with one is not refused", () => {
+  // Stands in for the CPU check: this fit has 13 tf too much unless the pilot has
+  // Drones Rigging V, a skill none of its items requires.
+  const wrapDoctrine = (doctrine) => ({
+    ...doctrine,
+    defineDoctrine: (spec) => {
+      const result = doctrine.defineDoctrine(spec);
+      const rigging = result.pilotSkills.find((skill) => skill.name === "Drones Rigging");
+      if (!rigging || rigging.level < 5) {
+        throw Object.assign(new Error("NPC_DOCTRINE_CPU_EXCEEDED"),
+          { data: { errorMsg: "NPC_DOCTRINE_CPU_EXCEEDED", cpuLoad: 418, cpuOutput: 405 } });
+      }
+      return result;
+    },
+  });
+  const { ladders } = build({
+    wrapDoctrine,
+    fittings: { [CORP_A]: { 1: fitting(1, "[Auto Corp] Miner 1", 2001, [[3001, 27, 1]]) } },
+    plans: [plan("[Auto Corp] All 1", [[1001, 1]]), plan("[Auto Corp] Miner 1", [[1002, 1]])],
+  });
+  assert.equal(ladders.getLadder("miner", CORP_A)[0].closed, null);
+  // Every fitting rigging skill is added at V.
+  for (const name of ["Drones Rigging", "Launcher Rigging", "Energy Weapon Rigging", "Hybrid Weapon Rigging", "Projectile Weapon Rigging",
+    "Electronic Superiority Rigging", "Armor Rigging", "Shield Rigging", "Astronautics Rigging", "Electronics Upgrades"]) {
+    assert.equal(FULLY_TRAINED_EXTRA[name], 5, name);
+  }
+});
+
+test("a registry that lacks one rigging skill does not close the ladder: only known names are passed", () => {
+  const MISSING = "Astronautics Rigging";
+  const specs = [];
+  const wrapDoctrine = (doctrine) => ({
+    ...doctrine,
+    itemTypeIDByName: (name, context) => {
+      if (name === MISSING) throw new Error(`no published item named "${name}"`);
+      return doctrine.itemTypeIDByName(name, context);
+    },
+    // As the real implementations: an unknown extra skill name throws.
+    defineDoctrine: (spec) => {
+      specs.push(spec);
+      if (Object.keys(spec.pilotSkills.extra || {}).includes(MISSING)) throw new Error(`no published item named "${MISSING}"`);
+      return doctrine.defineDoctrine(spec);
+    },
+  });
+  const { ladders } = build({
+    wrapDoctrine,
+    fittings: { [CORP_A]: { 1: fitting(1, "[Auto Corp] Miner 1", 2001, [[3001, 27, 1]]) } },
+    plans: [plan("[Auto Corp] All 1", [[1001, 1]]), plan("[Auto Corp] Miner 1", [[1002, 1]])],
+  });
+  assert.equal(ladders.getLadder("miner", CORP_A)[0].closed, null);
+  assert.ok(specs.length >= 1);
+  const { [MISSING]: _left, ...rest } = FULLY_TRAINED_EXTRA;
+  for (const spec of specs) assert.deepEqual(spec.pilotSkills, { floor: 5, extra: rest });
+});
+
+test("fit advice names a rigging skill when a drone rig's CPU drawback is what is short", () => {
+  const { createFitOnline } = require("../src/_secondary/playerCorporations/careers/fitOnline");
+  const names = { 1210: "Drones Rigging", 3001: "Miner I" };
+  // The fit uses 418 tf; the hull gives 400 tf, and 10 more per Drones Rigging level.
+  const fitOnline = createFitOnline({
+    buildShipResourceState: (charID, ship, options) => {
+      const level = (typeID) => (options.skillMap.get(typeID) || {}).skillLevel || 0;
+      return {
+        cpuLoad: 418, cpuOutput: 400 + 10 * level(1210),
+        powerLoad: 0, powerOutput: 100, upgradeLoad: 0, upgradeCapacity: 400,
+      };
+    },
+  });
+  const advice = createFitAdvice({
+    fitOnline,
+    itemTypeIDByName: (name) => Number(Object.keys(names).find((id) => names[id] === name)) || 0,
+    itemNameByTypeID: (typeID) => names[typeID] || null,
+  });
+  const result = advice.advise({ hullTypeID: 2001, slots: [[3001, 27]], levels: new Map(), reason: "NOT_ENOUGH_CPU" });
+  assert.deepEqual(result.skill, { typeID: 1210, name: "Drones Rigging", level: 2, effect: "gives 420 tf" });
 });
 
 test("a sub's plan check counts the Industrial plans too", () => {

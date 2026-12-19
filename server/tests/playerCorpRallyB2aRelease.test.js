@@ -5,7 +5,7 @@ require("./helpers/testEnv")();
 // Rally batch 2a, G6 (audit 15 Dec): at op end a pilot is released properly. Its pre-op work window was cut by the op's
 // hold, so it is NOT sent back to the old belt: it flies HOME (journeys.returnHome / assign to its station) from where it
 // is, stays "returning" until the flight is really docked, and only then is booked home (hold released).
-// RED on dev 7545cd5ef: the release diverts to the saved pre-op belt and books "home" at once.
+// RED on an earlier dev build: the release diverts to the saved pre-op belt and books "home" at once.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");

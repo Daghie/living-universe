@@ -528,6 +528,24 @@ test("members join another squad of the op; a fleet op moves to hold another sys
   assert.equal(free.ops.moveOp({ ...request, opID: roam.opID, solarSystemID: C }).errorMsg, "PLAYER_CORP_OP_TYPE_INVALID");
 });
 
+test("a fleet op that moves while a chunk ends is not empty: nobody is staged on the way, and it does not end", () => {
+  const h = harness({ risk: 0 });
+  const op = h.ops.create({ ...request, type: "fleet", stagingSystemID: B }).data.op;
+  h.ops.callOp({ ...request, opID: op.opID });
+  h.advance(travel(2));
+  // Ten seconds before a chunk ends the fleet is ordered to a system two jumps away: the chunk ends on the way.
+  h.advance(CHUNK_MS - 10 * 1000);
+  assert.equal(h.ops.moveOp({ ...request, opID: op.opID, solarSystemID: D }).success, true);
+  h.advance(20 * 1000);
+  const flying = h.ops.getOp(CORP, op.opID);
+  assert.equal(flying.status, "running");
+  assert.equal(flying.endWhy, undefined);
+  assert.ok(Object.values(flying.attendees).every((attendee) => attendee.state === "travelling"));
+  h.advance(2 * JUMP_MS + WARP_MS);
+  assert.ok(Object.values(h.ops.getOp(CORP, op.opID).attendees).every((attendee) => attendee.state === "staged"));
+  assert.equal(h.ops.getOp(CORP, op.opID).status, "running");
+});
+
 test("a formation is kept on the op and handed to the squads; calls need the op on grid", () => {
   const asked = [];
   const squads = { fleetOrder: (op, order) => { asked.push(order); return { success: true, data: { applied: 0 } }; } };

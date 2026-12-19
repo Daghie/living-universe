@@ -432,7 +432,10 @@ function buildServer({
     "/api/player/market/pulse", "/api/player/killmail", "/api/art", "/api/player/character", "/api/player/orders",
     "/api/player/tools/fit", "/api/player/tools/sell", "/api/player/tools/route",
   ]);
-  const PLAYER_POST_ROUTES = new Set(["/api/mode", "/api/player/settings", "/api/player/features"]);
+  const PLAYER_POST_ROUTES = new Set(["/api/mode", "/api/player/settings", "/api/player/features", "/api/player/character"]);
+  // Which logged-in character the header, My Orders, the Pricer and the Station View follow when more than
+  // one is logged in. Set from the header's picker; 0 means the first. Kept here, so every read follows it.
+  let chosenCharacterID = 0;
   const PLAYER_APP_FILE = /^player[\w-]*\.(js|css|webp|svg)$/;
   // b26 #532 (coordinator 17 Nov): the killmail page draws the fitting ring, so player mode also
   // serves the three modules that draw it and the client-art images. They read no game data.
@@ -504,7 +507,10 @@ function buildServer({
         // The station the Station View opens on: the first docked pilot's, when names.json knows it as a
         // station (a player structure is not one, so it is left out).
         let station = null;
-        for (const pilot of (context && context.pilots) || []) {
+        // The chosen character's dock first, then the others' (the list is only reordered, never trimmed).
+        const pilots = ((context && context.pilots) || []).slice()
+          .sort((a, b) => Number(Number(b && b.characterID) === chosenCharacterID) - Number(Number(a && a.characterID) === chosenCharacterID));
+        for (const pilot of pilots) {
           const found = book.station(pilot && pilot.dockedLocationID);
           if (found) { station = { id: Number(pilot.dockedLocationID), name: found.name }; break; }
         }
@@ -519,7 +525,7 @@ function buildServer({
           const params = new URLSearchParams(query);
           if (name === "sell") {
             // The pricer reads the character the header shows; the page does not choose one.
-            const answer = await bridge.playerCharacter();
+            const answer = await bridge.playerCharacter(chosenCharacterID);
             if (!answer || !answer.character) {
               sendJson(response, 200, { error: "Log a character in to price its items." });
               return;
@@ -533,15 +539,19 @@ function buildServer({
         return;
       }
       if (route === "/api/player/orders") {
-        sendJson(response, 200, await bridge.playerOrders());
+        sendJson(response, 200, await bridge.playerOrders(chosenCharacterID));
         return;
       }
       if (route === "/api/player/character") {
         // The player page's header. The portrait is the image server's own, loaded by the browser from loopback.
-        const answer = await bridge.playerCharacter();
+        const answer = await bridge.playerCharacter(chosenCharacterID);
         const character = answer && answer.character ? answer.character : null;
+        const portrait = (id) => `${IMAGE_SERVER_URL}characters/${id}/portrait?size=128`;
         sendJson(response, 200, character
-          ? { online: true, character: { ...character, portraitUrl: `${IMAGE_SERVER_URL}characters/${character.characterID}/portrait?size=128` } }
+          ? { online: true, character: { ...character, portraitUrl: portrait(character.characterID) },
+              // Everyone logged in, for the picker; an older game server sends no list.
+              characters: (Array.isArray(answer.characters) ? answer.characters : [character]).map((c) => ({
+                characterID: c.characterID, characterName: c.characterName, portraitUrl: portrait(c.characterID) })) }
           : { online: answer ? answer.online !== false : false, character: null, error: answer && answer.error });
         return;
       }
@@ -789,7 +799,7 @@ function buildServer({
         "/api/wreckclear", "/api/teleport",
         "/api/allianceskirmish", "/api/fcduel", "/api/mixedduel",
         "/api/universe/settings", "/api/authored/map", "/api/mode", "/api/player/settings",
-        "/api/player/features", "/api/features",
+        "/api/player/features", "/api/features", "/api/player/character",
       ].includes(route)) {
         request.resume();
         sendBytes(response, 404, "text/plain; charset=utf-8", Buffer.from("Not found"));
@@ -807,7 +817,7 @@ function buildServer({
       // b23 O6: the two player-reachable writes take a JSON body only (O6 ruling condition 1), so a
       // form post from another page cannot reach them even without a Sec-Fetch-Site header.
       if ((route === "/api/mode" || route === "/api/player/settings" || route === "/api/player/features" ||
-        route === "/api/features") &&
+        route === "/api/player/character" || route === "/api/features") &&
         !/^application\/json\b/i.test(String(request.headers["content-type"] || ""))) {
         request.resume();
         sendJson(response, 415, { online: false, error: "JSON body required" });
@@ -817,6 +827,12 @@ function buildServer({
         request, route === "/api/authored/map" ? DOCUMENT_BODY_LIMIT : DEFAULT_BODY_LIMIT);
       if (payload === null) {
         sendJson(response, 400, { online: false, error: "body is not JSON" });
+        return;
+      }
+      if (route === "/api/player/character") {
+        // Pick which logged-in character the player page follows. No confirmation; 0 goes back to the first.
+        chosenCharacterID = Math.max(0, Math.trunc(Number(payload.characterID) || 0));
+        sendJson(response, 200, { ok: true, characterID: chosenCharacterID });
         return;
       }
       if (route === "/api/mode") {

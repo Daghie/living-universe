@@ -49,7 +49,7 @@ would notice relative to the released version. Docs, tooling, refactors and fixe
 to bugs introduced within the same development window get no entry.
 
 Use at most three wrapped lines, newest first under New features, Improvements,
-Fixes or Known issues. Preserve the upgrade note. No commit hashes or private
+Fixes or Known issues. Preserve the upgrade note. No commit hashes or
 tracker paths. Known issues describe consequences of shipped work.
 
 ```markdown

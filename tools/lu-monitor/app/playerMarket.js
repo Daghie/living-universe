@@ -965,6 +965,12 @@ export function mountMarket({ regions = () => [], neighbours = () => null, locat
     },
     /** The view was opened: the hints start their ten seconds. */
     shown() { showHints(); },
+    /** Another character was picked: read again what an open service window shows for one (My Orders, the Pricer). */
+    characterChanged() {
+      if (state.service === "orders") loadOrders();
+      else if (state.service === "pricer" && onService) onService("pricer");
+      else if (state.service === "station" && onService) onService("station");
+    },
     /** One poll: the open book, at most once a minute (or now when forced). */
     async poll(force = false) {
       if (force) state.refreshedAtMs = Date.now();   // the timer restarts even with no item open

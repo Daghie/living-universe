@@ -11,7 +11,7 @@ require("./helpers/testEnv")();
 //   3. a member the op never cut (cancelled before admission, career went on)
 //      gets its release receipt and the op may close - no held time, no pay,
 //   4. a hold of ANOTHER op is still refused (never ended by this op).
-// RED on dev 27107ea6d: rows 1-3 end OP_RELEASE_DIFFERENT_HOLD / FRONTIER_UNPROVEN.
+// RED on an earlier dev build: rows 1-3 end OP_RELEASE_DIFFERENT_HOLD / FRONTIER_UNPROVEN.
 
 const path = require("node:path");
 const test = require("node:test");

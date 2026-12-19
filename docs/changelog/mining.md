@@ -484,7 +484,7 @@ has been performed. Full-world validation on the requested base is blocked by it
 ## Mining arrivals and ore fleet spacing
 
 Investigation of the Alikara Venture and Retriever report, 2026-09-16, based on
-`consolidation/lane-perf-and-tests` at `680337c`.
+`consolidation/lane-perf-and-tests` at an earlier commit.
 
 ### Reproduced problems
 

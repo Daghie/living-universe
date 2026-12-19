@@ -2,7 +2,7 @@
 
 // Rally batch 2a, G11 (audit 15 Dec): a flight an op has claimed (mover.opID) refuses a NEW work window - the
 // duty start (combat/explorer/salvage) and the miner beginWindow - so a window can never be double booked on an
-// op-held pilot. RED on dev 7545cd5ef: neither checks mover.opID (only the sim hold protected).
+// op-held pilot. RED on an earlier dev build: neither checks mover.opID (only the sim hold protected).
 
 require("./helpers/testEnv")();
 const test = require("node:test");

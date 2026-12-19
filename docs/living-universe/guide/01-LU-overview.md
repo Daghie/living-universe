@@ -6,7 +6,7 @@ New to EVE? Read the [primer](00-EVE-Online-primer.md) first.
 
 ## The big idea
 
-- **Pilots are persistent.** Each has an identity, an employer, a job and skills. The shipped settings ask for 5,000 of them.
+- **Pilots are persistent.** Each has an identity, an employer, a job and skills. The shipped settings ask for 10,000 of them.
 - **Stock is real.** Ships, fits and ammo are built from mined materials and hauled to where they are needed. If a shelf is empty, pilots wait. Nothing appears from nowhere.
 - **Ships exist near you.** Near players, AI pilots are real ships. Elsewhere their journeys carry on as saved progress.
 - **Losses matter.** A destroyed ship loses its cargo and fit, creates demand for a replacement, and its pilot comes back to work once a new fit is ready.
@@ -34,14 +34,14 @@ New to EVE? Read the [primer](00-EVE-Online-primer.md) first.
 | Saves and reset | What is saved, and the NPC reset | [61](61-saves-and-world-reset.md) |
 | Install | Installing and updating | [71](71-install-and-updates.md) |
 | Missions | Faction stations ask for goods they are short of, and couriers run along LU freight routes (both on). LU station courier, mining and combat missions are off by default | [80](80-other-features.md#supply-missions-on-by-default) |
-| Other features | Live events, the Amarr parade and more | [80](80-other-features.md) |
+| Other features | The Amarr parade and more | [80](80-other-features.md) |
 
 ## On or off in the shipped settings
 
 | Feature | Shipped |
 | --- | --- |
 | Population, economy, conflict, roaming, hunts | **On** |
-| Live events, xEve scheduler | **On** |
+| xEve scheduler | **On** |
 | NPC members in player corporations | **On** |
 | Hired crews | **Off** |
 | Automatic faction shopping (station trading) | **On** (since bundle 26) |

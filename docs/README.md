@@ -21,7 +21,7 @@ in [AGENTS.md](../AGENTS.md), terms in [CONTEXT.md](../CONTEXT.md).
 | Change the editable LU Corp starter fits and plans | [Corporation starter examples](CORPORATION-STARTER-EXAMPLES.md) |
 | Diagnose NPC combat or inactive modules | [NPC engine](NPC-ENGINE.md) |
 | Change Serenity's XL turrets or self-modifiers | [Serenity springboard](SERENITY-SPRINGBOARD.md) |
-| Seed, reprice or edit the market | [Running § The market](RUNNING.md#the-market), upstream [market seeder](../doc/MARKET_SEEDER.md), [v3 seeder](../tools/market-seederv3/README.md). Live seed edits: `tools/ConfigEditor/config-manager-cli.js market-adjust-seed`. |
+| Seed, reprice or edit the market | [Running § The market](RUNNING.md#the-market), upstream [market seeder](../doc/MARKET_SEEDER.md), [v3 seeder](../tools/market-seederv3/README.md). |
 | Change economy persistence or migrate a world | [Economy persistence](LIVING-ECONOMY-PERSISTENCE.md) |
 | Change gas site placement, finite clouds or replacement | [Gas sites](GAS-SITES.md) |
 | Change faction mineral floors, working supply, refining or mining top-ups | [Mineral reserves](MINERAL-RESERVES.md) |
@@ -39,6 +39,7 @@ in [AGENTS.md](../AGENTS.md), terms in [CONTEXT.md](../CONTEXT.md).
 | Change phantom (system-funded) NPC buy orders, their caps or kill switch | [Phantom bids](PHANTOM-BIDS.md) |
 | Change station prices, opening mineral stock or the Jita starter shop | [Local market prices](LOCAL-MARKET-PRICES.md), [starter seed removal (removed)](STARTER-SEED-REMOVAL.md) |
 | Read station stock, prices and price gaps for an operator integration | [Market inspection data](FACTION-MARKET-SNAPSHOT.md) |
+| Change the LU market or the living economy runtime | [Market agent guide](LU-MARKET-AGENT-GUIDE.md) |
 | Retire a played world's NPC population | [NPC world reset](NPC-WORLD-RESET.md) |
 | Back up, list, verify or restore an install's data | [LU data backups](LU-UPDATE-BACKUPS.md) |
 | Update a full LU install to a newer release, or undo an update | [LU update](LU-UPDATE-UPDATE.md) |

@@ -15,19 +15,19 @@ other independent groups are not absorbed into an empire.
 
 ## Population and cost
 
-The configured population remains the ship-pilot count. The planner first attempts one eligible
+The configured population remains the ship-pilot count. Legacy planner only (targets below 1,000 or saves without the faction allocation): the planner first attempts one eligible
 flight per employer and permitted family, retaining the pirate combat minimum. The candidate
-floor is 125 ship pilots. Suitability and the configured budget still gate actual placement.
+floor is 125 ship pilots. Suitability and the configured budget still gate actual placement. Current worlds use the faction allocation instead: 8 coverage packs per faction (26 ships each by pack size), then the recorded role-block tables; see ISSUE-188-189-FACTION-POPULATION.md.
 
-The remaining population uses the existing family shares. Half of its security flights patrol,
+Legacy planner only: the remaining population uses the existing family shares. Half of its security flights patrol,
 one quarter wait in defence reserve and one quarter wait in escort reserve, rounded to whole
 three-pilot flights. Extra security flights after rounding remain patrols. Ordinary family
 allocation balances the number of flights between eligible factions before selecting a route.
 This does not promise equal numbers of pilots when a faction lacks suitable bases or equipment.
-Unspent capacity falls back to permitted shuttles. Empire shuttles and freight belong to industry;
+Unspent capacity falls back to permitted shuttles. Current worlds: per-faction role rows from the recorded tables (ISSUE-188-189-FACTION-POPULATION.md). Empire shuttles and freight belong to industry;
 empire mixed-employer convoys are not generated.
 
-Industry workers remain outside the ship-pilot budget. The existing Industry status reports their
+Under the faction allocation 90 Manufacturers (10 per faction) are part of the population; in the legacy planner industry workers remained outside the ship-pilot budget. The existing Industry status reports their
 count separately. A fresh world using the local generated tables had 1,352 workers. A focused
 1,000-ship-pilot plan included all twenty employers. Those are fixture observations, not coverage
 or performance guarantees for another data set.

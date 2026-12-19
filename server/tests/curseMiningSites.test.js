@@ -426,7 +426,7 @@ test("a fresh world builds its sites exactly as before: 16 a minute, all 375 in 
   const creating = perPass.filter(n => n > 0);
   assert.equal(perPass[0], 0, "the first pass only decides and saves the ledger");
   assert.deepEqual(creating, [...Array(23).fill(16), 7], JSON.stringify(perPass));
-  assert.equal(perPass.indexOf(7), 24, "creation finishes on the 25th pass (24 minutes), as at c7756f571");
+  assert.equal(perPass.indexOf(7), 24, "creation finishes on the 25th pass (24 minutes), as at an earlier commit");
   assert.equal(catchUps, 0);
   assert.equal(Object.values(f.state.curseMiningSites.slots).filter(row => row.instanceID).length, 375);
 });

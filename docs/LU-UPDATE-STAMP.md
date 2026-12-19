@@ -44,7 +44,7 @@ repair or uninstall it.
 
 One whole number per LU release, kept in the world in table `_lu_world_level` (one row); the
 steps that ran are in `_lu_world_steps`. A world without them is level 0. The code's level is the
-highest step level in `tools/lu-update/migrations/` (0 today).
+highest step level in `tools/lu-update/migrations/` (1 today: step `0001-world-continuity-baseline`).
 
 - `checkWorldLevel({ dbPath })` opens the world read-only and refuses a world above the code's
   level. The server-start guard (package P3) calls it.

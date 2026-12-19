@@ -278,25 +278,42 @@ function requireOrNull(relativePath, label) {
  * Only what the header shows: no system, ship or station. `character` is null while nobody is logged in;
  * a missing or failing wallet is a null balance, not an error.
  */
-function collectPlayerCharacter(seams, nowMs = Date.now()) {
-  let first = null;
+// Everyone logged in (one entry per character, registry order), names only.
+function loggedInCharacters(seams) {
+  const list = [];
+  const seen = new Set();
   for (const session of seams.sessionRegistry.getSessions()) {
     const characterID = toPositiveInt(session && session.characterID, 0);
-    if (!characterID) continue;
-    first = {
+    if (!characterID || seen.has(characterID)) continue;
+    seen.add(characterID);
+    list.push({
       characterID,
       characterName: String((session && (session.characterName || session.userName)) || `Character ${characterID}`),
-    };
-    break;
+    });
   }
-  if (!first) return { ok: true, serverTime: nowMs, character: null };
+  return list;
+}
+
+// `characterID` picks one of several logged-in characters; an unknown or absent one is the first.
+function pickCharacter(list, characterID) {
+  const wanted = toPositiveInt(characterID, 0);
+  return list.find((entry) => entry.characterID === wanted) || list[0] || null;
+}
+
+function collectPlayerCharacter(seams, nowMs = Date.now(), characterID = 0) {
+  const players = loggedInCharacters(seams);
+  const first = pickCharacter(players, characterID);
+  if (!first) return { ok: true, serverTime: nowMs, character: null, characters: [] };
   let balance = null;
   try {
     const wallet = seams.walletState && typeof seams.walletState.getCharacterWallet === "function"
       ? seams.walletState.getCharacterWallet(first.characterID) : null;
     if (wallet && Number.isFinite(Number(wallet.balance))) balance = Number(wallet.balance);
   } catch (_error) { balance = null; }
-  return { ok: true, serverTime: nowMs, character: { characterID: first.characterID, characterName: first.characterName, balance } };
+  return { ok: true, serverTime: nowMs,
+    character: { characterID: first.characterID, characterName: first.characterName, balance },
+    // Everyone logged in, for the header's character picker (names only).
+    characters: players };
 }
 
 function describeSystem(seams, systemID) {
@@ -410,11 +427,8 @@ function sessionShipID(session) {
  * My Orders: the logged-in character's own open market orders (corporation orders are not included),
  * read from the market daemon. The same character as the header; no IDs but the item's.
  */
-async function collectPlayerOrders(seams, nowMs = Date.now()) {
-  const session = [...seams.sessionRegistry.getSessions()]
-    .find((entry) => toPositiveInt(entry && entry.characterID, 0));
-  const first = session ? { characterID: toPositiveInt(session.characterID, 0),
-    characterName: String(session.characterName || session.userName || `Character ${session.characterID}`) } : null;
+async function collectPlayerOrders(seams, nowMs = Date.now(), characterID = 0) {
+  const first = pickCharacter(loggedInCharacters(seams), characterID);
   if (!first) return { ok: true, serverTime: nowMs, available: true, character: null, orders: [] };
   const answer = { ok: true, serverTime: nowMs, available: true, character: first.characterName, orders: [] };
   if (!seams.marketDaemon || typeof seams.marketDaemon.call !== "function") {
@@ -9115,7 +9129,14 @@ async function handleRequest(seams, request, response) {
   // the market reader is narrowed per call, the killmail list carries no sides or IDs beyond the
   // kill, and the settings are the four sandbox options only.
   if (request.method === "GET" && route === "/player/character") {
-    sendJSON(response, 200, collectPlayerCharacter(seams));
+    const query = new URL(String(request.url || "/"), "http://localhost").searchParams;
+    sendJSON(response, 200, collectPlayerCharacter(seams, Date.now(), query.get("characterID") || 0));
+    return;
+  }
+
+  if (request.method === "GET" && route === "/player/orders") {
+    const query = new URL(String(request.url || "/"), "http://localhost").searchParams;
+    sendJSON(response, 200, await collectPlayerOrders(seams, Date.now(), query.get("characterID") || 0));
     return;
   }
 

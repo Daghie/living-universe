@@ -579,7 +579,7 @@ the catalog check read the original checkout's static file without changing it.
 
 ## Activity integration research
 
-Inspected the `dev` baseline at `9f0aea3` on 2026-09-19. These are code findings and
+Inspected the `dev` baseline at an earlier commit on 2026-09-19. These are code findings and
 proposed integration points, not implemented APIs or tested client behavior.
 
 ### Reward events must be added

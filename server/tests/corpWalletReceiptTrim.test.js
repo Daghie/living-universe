@@ -30,6 +30,8 @@ const WORKER_FILE = path.join(SRC, "services/account/walletAuthorityProcess.work
 const readLf = (file) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 
 const { KEEP_NEWEST, TRIM_ABOVE, CEILING, RECENT_WINDOW_MS } = trim;
+// A literal, not trim.BATCH, so these tests also run against a module without it.
+const BATCH = 256;
 const NOW_MS = 1_800_000_000_000;
 const CORP = 98000001;
 const OTHER_CORP = 98000002;
@@ -62,6 +64,7 @@ test("above the trigger the oldest go and the newest 2,048 stay", () => {
   assert.equal(KEEP_NEWEST, 2048);
   assert.equal(TRIM_ABOVE, 2304);
   assert.equal(CEILING, 8192);
+  assert.equal(trim.BATCH, BATCH);
   assert.equal(RECENT_WINDOW_MS, 2 * DAY_MS);
   const map = receiptMap(TRIM_ABOVE + 1, NOW_MS, 3 * DAY_MS / (TRIM_ABOVE + 1) * 10);
   const keys = Object.keys(map);
@@ -81,9 +84,57 @@ test("receipts within 2 days of the newest are kept beyond 2,048", () => {
 
 test("the 8,192 ceiling overrides the 2-day window", () => {
   const map = receiptMap(CEILING + 700, NOW_MS, 1000);
+  // A write makes room for the next batch of writes; the boot pass stops at the ceiling.
   const plan = trim.planTrim(map);
-  assert.equal(plan.kept, CEILING);
-  assert.deepEqual(plan.remove, Object.keys(map).slice(0, 700));
+  assert.equal(plan.kept, CEILING - BATCH);
+  assert.deepEqual(plan.remove, Object.keys(map).slice(0, 700 + BATCH));
+  const boot = trim.planTrim(map, { batch: 1 });
+  assert.equal(boot.kept, CEILING);
+  assert.deepEqual(boot.remove, Object.keys(map).slice(0, 700));
+});
+
+// One new receipt per write, as corpWalletState does it: add it, then trim.
+// Counts the writes that remove something: each of them misses the short save path.
+function steadyFlow(map, { writes, stepMs }) {
+  const helper = on();
+  const run = { trims: 0, removed: 0, largest: 0 };
+  for (let n = 1; n <= writes; n += 1) {
+    const key = `new${n}`;
+    map[key] = receipt(NOW_MS + n * stepMs, n);
+    const trimmed = helper.trimOnWrite(map, { newestKey: key });
+    run.trims += trimmed ? 1 : 0;
+    run.removed += trimmed ? trimmed.removed : 0;
+    run.largest = Math.max(run.largest, Object.keys(map).length);
+  }
+  return run;
+}
+
+test("a steady flow at the 2-day limit trims at most one write in 256", () => {
+  // 3,800 receipts over exactly 2 days: each new receipt ages the oldest one out.
+  const stepMs = RECENT_WINDOW_MS / 3800;
+  const map = receiptMap(3800, NOW_MS, stepMs);
+  const run = steadyFlow(map, { writes: 3 * BATCH, stepMs });
+  assert.ok(run.trims >= 1 && run.trims <= 3, `${run.trims} of ${3 * BATCH} writes removed receipts`);
+  assert.ok(run.removed >= run.trims * BATCH, `${run.removed} receipts in ${run.trims} trims`);
+  assert.ok(run.largest <= 3800 + BATCH + 1, `the map grew to ${run.largest}`);
+  const newestMs = NOW_MS + 3 * BATCH * stepMs;
+  const inWindow = Object.values(map).filter((value) => trim.timeOf(value) >= newestMs - RECENT_WINDOW_MS);
+  assert.ok(inWindow.length >= 3800, "every receipt of the last 2 days is still there");
+});
+
+test("a steady flow at the ceiling trims one write in 256 and never leaves more than 8,192", () => {
+  const map = receiptMap(CEILING, NOW_MS, 1000);
+  const run = steadyFlow(map, { writes: 2 * BATCH, stepMs: 1000 });
+  assert.equal(run.trims, 2, `${run.trims} of ${2 * BATCH} writes removed receipts`);
+  assert.ok(run.largest <= CEILING, `the map held ${run.largest} after a write`);
+});
+
+test("on write fewer than 256 wait for a full batch; at boot they go at once", () => {
+  const mixed = (aged) => ({ ...receiptMap(aged, NOW_MS - 10 * DAY_MS, 60_000, "old"), ...receiptMap(3800, NOW_MS, 40_000) });
+  const waiting = mixed(BATCH - 1);
+  assert.equal(on().trimOnWrite(waiting, { newestKey: "k3799" }), null);
+  assert.equal(on().trimOnWrite(mixed(BATCH), { newestKey: "k3799" }).removed, BATCH);
+  assert.equal(on().trimAtBoot(waiting), BATCH - 1);
 });
 
 test("protected prefixes, integer-like keys and odd values are never removed nor counted", () => {
@@ -134,8 +185,8 @@ test("on write, a receipt without a date measures from the newest dated one", ()
 test("the receipt just written is never removed, nor anything after it", () => {
   const map = receiptMap(TRIM_ABOVE + 100, NOW_MS - 30 * DAY_MS, 3 * DAY_MS);
   const keys = Object.keys(map);
-  assert.equal(on().trimOnWrite(map, { newestKey: keys[40] }).removed, 40);
-  assert.equal(Object.keys(map)[0], keys[40]);
+  assert.equal(on().trimOnWrite(map, { newestKey: keys[300] }).removed, 300);
+  assert.equal(Object.keys(map)[0], keys[300]);
 });
 
 test("switched off, nothing is removed; a throwing switch or a bad map removes nothing", () => {
@@ -194,7 +245,7 @@ test("a 10,000-receipt map is planned quickly", () => {
   const started = performance.now();
   const plan = trim.planTrim(map);
   const ms = performance.now() - started;
-  assert.equal(plan.kept, CEILING);
+  assert.equal(plan.kept, CEILING - BATCH);
   assert.ok(ms < 250, `planTrim took ${ms.toFixed(1)} ms`);
 });
 

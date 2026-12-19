@@ -749,6 +749,7 @@ N² seed comparisons. Only the raw-movement lane (missiles, warping hulls) ever 
 that check protects, so it now runs immediately before a raw consumer instead of before every
 ship (`server/src/space/runtime.js`, `advanceEntityForActiveSceneTick`;
 `server/src/space/destiny/simulation/nativeSubwarp.js`).
+(History: the native subwarp module and its test were removed later; the paths in this paragraph no longer exist.)
 `server/tests/nativeSubwarpPlanCurrency.test.js` pins movement endpoints bit-exact across the
 rework, and `server/scripts/profileFleetTick.js` reproduces every number here headless — no
 client, no sessions, game server stopped. The flying half of that profiler is
@@ -910,7 +911,7 @@ The remembered "200" is Living Universe's materialization budget, which is confi
 | `livingUniverseMaxMaterializedGlobal` | 180 | 360 | 2000 |
 | `livingUniverseMaterializationsPerTick` | 2 | 6 | 20 |
 
-Play-tree values are in `main/evejs.config.x-eve.json:15`. Schema and env-var names
+Play-tree values are in `main/evejs.config.x-eve.json`. Schema and env-var names
 are in `server/src/config/schema/xeve.js:964`. LU's shipped play profile documents 180 global and
 64 per system, which is the 200 you half-remember.
 

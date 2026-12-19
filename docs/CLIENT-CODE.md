@@ -6,7 +6,7 @@ do with `slimItem.corpID`" are all answered exactly once, in the client's own Py
 theorising.
 
 `EVEJS_CLIENT_PATH` points at the client's `tq` directory and is set per machine by
-`tools/ClientSETUP/scripts/EvEJSConfig.bat` (gitignored). **Do not edit anything under it** — it is
+`tools/ClientSETUP/scripts/EvEJSConfig.bat` (gitignored; copy it from `EvEJSConfig.example.bat`). **Do not edit anything under it** — it is
 a 47 GB stock install the server targets by hash, and it has no version control. Read it.
 To change what the client draws, send Python at login instead:
 [CLIENT-UI-DELIVERY.md](CLIENT-UI-DELIVERY.md).

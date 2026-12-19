@@ -220,8 +220,8 @@ added work is O(S + B + R log R + M), with O(S + B + R + M) temporary storage. T
 production, freight or mining rule and makes no guarantee against starvation
 when a large eligible order retains scarce positive inputs.
 
-T2 and pirate products (every `advanced` faction recipe) no longer have
-permanent manufacturing access. A factory builds them only from a finite
+T2 and pirate advanced products (every `advanced` faction recipe) no longer have
+permanent manufacturing access. Pirate hulls are not `advanced`: they are permanent `materials` recipes (see FACTION-ADVANCED-PRODUCTION.md) and need no copy. A factory builds them only from a finite
 blueprint copy the faction holds, whether invented or earned under an earlier
 chain. A line plans no more runs than its copy has, and spends the runs once
 when its inputs are reserved.

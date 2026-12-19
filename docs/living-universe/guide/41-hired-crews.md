@@ -1,6 +1,6 @@
 # Hired crews
 
-Crews of NPC pilots a player can hire to mine, haul or escort. **This feature is off in the shipped settings**, so everything below applies only if the server owner turns it on.
+Crews of NPC pilots a player can hire to mine, haul or escort. **Hired crews are an early concept and are being removed after 1.0.** **This feature is off in the shipped settings**, so everything below applies only if the server owner turns it on. Turning it on takes effect after a server restart.
 
 For files and code, see the [technical page](../technical/40-flight-and-hired-crews.md).
 
@@ -67,7 +67,8 @@ The Rorqual package works only in low-sec and null-sec.
 - Standby, Home and Withdraw clean the crew up. Do not expect a full visible flight home.
 - Pause and Resume both leave the crew on standby, so give a new work order afterwards.
 - Pausing does not extend the contract.
-- Cargo in progress can block dismissal or a destination change.
+- A crew paused in the middle of a trip stays where it is and its contract does not run out until you resume it. It still counts toward your contract limit.
+- Cargo in progress blocks dismissal or a destination change. A refused dismissal still sends the crew's ships away; the contract stays until the cargo finishes.
 - At expiry, the crew finishes any accepted route and cargo first, then stands down and the contract is archived.
 
 **When you are away.**

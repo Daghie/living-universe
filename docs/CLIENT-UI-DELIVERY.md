@@ -18,7 +18,7 @@ client's star map, is the first LU UI built this way. Read this before adding or
   `[ClientDelivery] <id> source fetched after login`. Only a module whose bootstrap alone does
   not fit is dropped, with `[ClientDelivery] <id> not sent`, and its Neocom buttons vanish.
   From b28 a module whose deflated source is over 64 KiB (`INLINE_SOURCE_LIMIT_BYTES`; LU Command is
-  about 217 KB) goes this way for every role, so a player login is about 11 KB, not 228 KB.
+  about 130 KB as sent, budget in `luCommandPageSplit.test.js`) goes this way for every role, so a player login is about 11 KB, not 228 KB.
   `server/tests/clientLoginDeliveryHandshake.test.js` composes the real handshake for a player
   and a staff account with every registered module and fails on either.
 - **The login payload has a 240 KiB budget** (`LOGIN_BUDGET_BYTES`), so the next module has room.
@@ -26,7 +26,7 @@ client's star map, is the first LU UI built this way. Read this before adding or
   245760-byte budget` WARN per server process, and the handshake test fails past it. On
   2026-11-17 (b27) a player login was about 228 KB (LU Command inline; since b28 about 11 KB) and a staff login about
   54 KB (LU Command fetched after login).
-- **Reload client Python with gridcheck's `lu_reload`**, without logging in again;
+- **Reload client Python with gridcheck's `lu_reload`** (`lu_reload` and the `client_*` tools belong to gridcheck, outside this repository), without logging in again;
   `check: true` only compiles. The reload closes the module's windows, so reopen in the same
   call with `then`, for example `lu_controller.corp.go('operations')`.
   `client_events { frame: "lu-luCommand" }` says whether the code threw. A server change needs
@@ -76,15 +76,15 @@ sequenceDiagram
 1. `composeClientLoginDelivery` in `handshake.js` wraps the call site
    `[buildTidiSignedFunc(this.clientId), false]`. It looks for a delivery object under
    `globalThis[Symbol.for("lu.clientLoginDelivery.v1")]`. With none registered, or if
-   composing throws, the stock login goes out unchanged. This is the only stock edit.
+   composing throws, the stock login goes out unchanged. This is the only stock edit the delivery needs (LU Command itself adds `/lucommand` to `chatCommands.js` and its switches to the xeve schema).
 2. `server/src/_secondary/clientDelivery/clientLoginDelivery.js` holds the registered
    modules. For each one it builds
    `(lambda _lu_result: (<run module>, _lu_result)[1])(<previous expression>)`, so the
    stock code runs first and its return value survives. The module's source travels
    deflated and base64-encoded beside the bootstrap. Without deflate, LU Command's 125 KB alone
    came to 230 KB. Each module carries its own copy of the bootstrap, deflated too since b27
-   (about 3.5 KB rather than 10 KB). A module that would push the
-   marshaled string past 256 KiB goes without its source (`_lu_source64` empty). A module that
+   (about 3.5 KB rather than 10 KB). A module whose deflated source is over 64 KiB (`INLINE_SOURCE_LIMIT_BYTES`; LU Command always), or that would push the
+   marshaled string past 256 KiB, goes without its source (`_lu_source64` empty). A module that
    fails to build, or whose bootstrap alone would not fit, is left out with a warning and the
    rest still go.
 3. `bootstrap.py` runs in the client. It disposes any copy from an earlier login, waits for
@@ -265,7 +265,7 @@ have only been checked against decompiled code.
 1. Compile the Python with the client's own interpreter before restarting anything:
 
    ```python
-   d = r'C:\LU\dev\server\src\_secondary\luCommand\client'
+   d = r'<repo>\server\src\_secondary\luCommand\client'
    src = open(d + r'\window.py', 'rb').read() + '\n' + open(d + r'\zoomView.py', 'rb').read()
    compile(src, '<lu-luCommand>', 'exec')
    ```
@@ -290,7 +290,7 @@ have only been checked against decompiled code.
 4. Look at it: `client_screenshot`, `client_ui`, `client_click`, and `client_events` for the
    client's exceptions.
 
-Gridcheck 0.3.8 (`tools/gridcheck/VENDOR.json` names the version a tree carries) starts the
+Gridcheck 0.3.8 (a local tool, not in this repository; its `VENDOR.json` names the version) starts the
 server with a system Node rather than Questline's Electron Node, takes environment variables
 on `up` (`env`), and attaches its client agent through the token login. An older copy crashes
 on `better-sqlite3` under Questline and attaches to no client. An MCP server started before a
@@ -310,7 +310,7 @@ Delete the patched attributes afterwards.
 An RTS view for hiring crews and giving them orders, drawn only inside LU's zoom view over
 the client's star map. It began from the mockup in
 `nimbalyst-local/mockups/lu-command-rts-overhaul.mockup.html`; since v0.20.0 its HUD and the
-crews on the map follow `lu-command-rts-redesign.mockup.html`. `/lucommand`, its Neocom
+crews on the map follow the RTS redesign mockup (not in the repository). `/lucommand`, its Neocom
 button, or `V` on the 3D star map opens the zoom view with the HUD on it; `V`, the top bar's
 "<- Star map" crumb or Esc at the top returns to the stock map. The layer attaches
 whenever the new star map is open but stays hidden until the zoom view opens. The stock
@@ -728,10 +728,10 @@ What the server adds for the layer, in `luCommandService.js` and `crewGrid.js`:
 
 Configuration: `luCommandWindowEnabled` (default false in the public build) decides whether LU Command
 is offered: off hides its Neocom button, star-map keys and the Open LU Command button in LU Corp, and the
-server refuses the Command-only requests (GetState, GetSystem, GetGrid, Hire, Order, ShipOrder) and `/lucommand`;
+server refuses the Command-only requests (GetState, GetSystem, GetGrid, Hire, Order, ShipOrder), `/lucommand` and `/lucommand view` (`/lucommand corp` still opens LU Corp; Dismiss and the op order requests are not refused);
 the module still loads, because LU Corp rides in it. `luCorpOpsEnabled` (default false) hides the Operations tab
-and refuses new ops. Existing worlds keep their stored `luCommandWindowEnabled`; `tools/lu-update/set-corp-ops-on.py <install dir> --add-missing` turns Operations on before the first start. Crews also need `industrialHirelingsEnabled` and
-`industrialMiningCrewsEnabled`, both false in `config/xeve.json`; the forces rail says so
+and refuses new ops. Existing worlds keep their stored `luCommandWindowEnabled`; `tools/lu-update/set-corp-ops-on.py <install dir> --add-missing` turns Operations on before the first start. Crews also need `industrialHirelingsEnabled` (false in the shipped
+`config/xeve.json`) and `industrialMiningCrewsEnabled` (true); the forces rail says so
 when they are off. The layer needs the new star map; with the classic map setting on,
 `/lucommand` says so.
 

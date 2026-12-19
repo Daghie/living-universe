@@ -5,7 +5,7 @@ require("./helpers/testEnv")();
 // Rally batch 2a, G2 (audit 15 Dec, owner order 15 Dec item 6): a drafted hauler that carries a trip drops it at its USUAL
 // station (its home office), not at the rally. Leg 1 flies to the usual station and docks; the drop happens there (one keyed
 // move, delivery re-pointed at that office); only then leg 2 flies to the rally. Nothing is lost or moved twice.
-// RED on dev 7545cd5ef: the park station is the rally and the flight goes straight there.
+// RED on an earlier dev build: the park station is the rally and the flight goes straight there.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");

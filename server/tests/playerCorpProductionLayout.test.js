@@ -379,7 +379,7 @@ test("the jobs layout drives the block order (the two columns swapped)", { skip 
 
 // 0-item and 1-item rows for the four list tabs (the Work tab's 0-item row is work-none
 // above). Each row draws a committed mock corp (cases/<name>.json) and compares the text
-// with the dump the legacy page at 193ad8979 drew for the same mock with its own
+// with the dump the legacy page at an earlier commit drew for the same mock with its own
 // corpWindow.py, so these are the same legacy-text oracle as the size dumps, at the list
 // edges: blockers with no CEO blocker / one blocker; jobs with an empty job board (the
 // GetJobBoard reply in cases/<name>.board.json) / one job line; stock with the stockpile

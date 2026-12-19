@@ -2,7 +2,7 @@
 
 Plain-words pages: [combat](../guide/30-combat.md), [capsules and losses](../guide/33-capsules-and-losses.md). Full file list: [file index](90-file-index.md).
 
-- **Baseline:** prose sections were written at b4252629 (the b20.1 install), with additions for b21, b22 and later as listed. Settings defaults on this page were re-checked against 261123.5 (`db086ca02`) on 23 Nov 2026 (docs full audit).
+- **Baseline:** prose sections were written at an earlier commit (the b20.1 install), with additions for b21, b22 and later as listed. Settings defaults on this page were re-checked against 261123.5 (`db086ca02`) on 23 Nov 2026 (docs full audit).
 - **Source:** report by LU Fights Docs (3e4c960f), a read-only copy working from LU Fights' handoff and reviews, 6 Nov 2026. The Documentation Orchestrator sampled 14 claims against the code at that time. That is history, not a statement about the current code; the changed claims on this page were re-read against the code on 23 Nov 2026 (docs full audit, wave 2 review).
 - **Labels:** **C** means combat, **L** means capsules and losses.
 - **Reviewer check on U4 (AI overheat):** `git grep -lE 'overload|overheat' b4252629 -- server/src/space/npc server/src/_secondary/livingCombatPilots` returned no files. That supports "no autonomous AI overheat decision" in those paths; other paths were not searched.
@@ -15,7 +15,7 @@ Source: `server/src/space/npc/ambientTraffic/livingPirateHunts.js` (coordinator 
 
 ## Second-pass corrections and additions
 
-From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at b4252629. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
+From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at an earlier commit. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
 
 | Topic | Addition or correction | file:line |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ These are the effective **shipped play-profile** values, not the lower-level def
 | Extra capacity for involved ships | `PRIORITY.INVOLVED`, `OVERFLOW_FRACTION`, `OVERFLOW_MINIMUM` | Extra max(12, ceil(limit × 0.5)); shipped ceilings 192 per system, 540 globally | `server/src/space/npc/npcPhysicalBudget.js` |
 | Materialization work | `livingUniverseMaterializationsPerTick`, `livingUniverseSchedulerBudgetMs`, `livingUniverseMaxDueFlightsPerTick` | 6 materializations; 8 ms, the floor and the most one tick may use (big worlds get 15 ms per second per 1,000 flights, `livingUniverseFlightBudgetPerThousandMs`; see technical/60); 64 due flights per call of the flight step (b29) | `evejs.config.x-eve.json` |
 | Off-grid loss record | `RETENTION_MS`, `MAX_ROWS`, `MAX_ATTACKERS`, `MAX_ROW_BYTES` | 30 days; 5,000 rows; 16 attackers per row; 6,144 bytes per row | `server/src/_secondary/offgridKills.js` |
-| Pod unlock after a gank | `livingUniverseGankPodDelaySeconds` | 5 s; null sec only (low sec never kills the pod); the whole gank is off by default (`livingUniverseGankEnabled` false); see technical/31 | `server/src/config/schema/xeve.js`; `server/src/space/npc/npcCombatTargetAdmission.js` |
+| Pod unlock after a gank | `livingUniverseGankPodDelaySeconds` | 5 s; null sec only (low sec never kills the pod); the gank is on by default (`livingUniverseGankEnabled` true); see technical/31 | `server/src/config/schema/xeve.js`; `server/src/space/npc/npcCombatTargetAdmission.js` |
 | Off-grid activity speed | `livingUniverseOffGridActivityTimeMultiplier` | 1×; durations are divided by this multiplier | `evejs.config.x-eve.json`; `server/src/space/npc/ambientTraffic/livingConflictRuntime.js` |
 | First scheduled encounter opportunity | `livingConflictInitialDelaySeconds` | 90 seconds when initializing an unset deadline | `config/xeve.json`; `server/src/space/npc/ambientTraffic/livingConflictRuntime.js` |
 | Scheduled encounter cadence | `livingConflictEncounterIntervalSeconds` and `cadenceJitter` | 1,200 seconds nominal × [0.75, 1.25); 15 to under 25 minutes at 1× | `config/xeve.json`; `server/src/space/npc/ambientTraffic/livingConflictRuntime.js` |
@@ -121,7 +121,7 @@ Maintenance periods are opportunities to inspect/start modules. They are not wea
 
 ## 4. Files.
 
-`combat-purposes.json` is the complete path-by-path index. The following groups explain responsibilities and data ownership. A file that only projects or adapts data does not own the saved table it reads.
+The following groups explain responsibilities and data ownership. A file that only projects or adapts data does not own the saved table it reads. `technical/90-file-index.md` is the file index.
 
 | Job | Files or groups | Data and responsibility |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ Maintenance periods are opportunities to inspect/start modules. They are not wea
 | Destruction and diagnostics | `runtime/{combatDestruction,targetDamageApplication,inventorySpaceEntity}.js`, `shipDestruction.js`, `combat/fightLossRecord.js`, `combat/repairLedger.js`, `liveEvents/livingWeaponsTimer.js` | Damage application and health notification precede destruction dispatch; inventory items become scene entities; ship/pod destruction settles debris, inventory, insurance and player capsule/clone handoff. Also emitted casualty/fight logs, in-memory repair ledger and offensive timer. The log's quiet timer is not combat termination. |
 | Killmail pipeline | `combat/killmailTracker.js`, `services/killmail/{killmailState,killmailPreparationTasks,killmailWorkerPool,killmailWorkerPool.worker}.js` | Damage attribution, victim pilot identity, dropped/destroyed item rows, final attacker, postcommit preparation, `killmails` table and history indexes. `livingKillCreditLedger.js` is a separate short-lived attribution bridge. The off-grid loss recorder is `_secondary/offgridKills.js` (rows in `livingUniverseOffgridKillsV2`, shown by `_secondary/luMonitor/offgridKillView.js`). |
 | Wrecks | `nativeNpcWreckService.js`, `nativeNpcDeathWrecks.js`, `incursionDeathWrecks.js`, `space/wreckUtils.js`, `services/inventory/wreckRadius.js` | Hull-to-wreck type selection, graphic radius/health reference data, `npcWrecks` and `npcWreckItems`, loot rights, fittings/cargo outcomes and destruction proof links. Player inventory-backed destruction has a separate owner. |
-| Durable capsuleer recovery | `_secondary/capsuleerRecovery/{index,state,identity,outcomes,nativeCommit,nativeReplay,nativeOwners,scope,diagnostics}.js` | `npcRuntimeState` groups: `capsuleerPilotsV1`, `capsuleerHoldsV1`, `capsuleerGroupsV1`, `capsuleerOutcomesV1`, `capsuleerSafeReturnsV1`. Rows retain pilot/life identity, issue token, generation, frozen loss evidence, deadlines and completion receipts. `nativeOwners` is a live routing registry. |
+| Durable capsuleer recovery | `_secondary/capsuleerRecovery/{index,state,identity,outcomes,nativeCommit,nativeReplay,nativeOwners,scope,diagnostics}.js` | Table `capsuleerRecoveryState`, groups `capsuleerPilotsV1`, `capsuleerHoldsV1`, `capsuleerGroupsV1`, `capsuleerOutcomesV1`, `capsuleerSafeReturnsV1` (legacy rows in `npcRuntimeState` are read as fallback until copied). Rows retain pilot/life identity, issue token, generation, frozen loss evidence, deadlines and completion receipts. `nativeOwners` is a live routing registry. |
 | Task and group continuation | `_secondary/capsuleerRecovery/groups.js`, `livingCapsuleerRecovery.js`, `livingCapsuleerGroups.js`, `livingCapsuleerRouteTasks.js`, `ambientTraffic/capsuleerFleetApi.js`, `livingFlightLossRecovery.js`, `livingFlightConflictRecovery.js` | Adapt durable recovery to actor/flight records, task holds, finite boarding, required crew, fallback travel and mission journeys. Route-duty replacement exchanges qualified pilots between berths after its hold, preserving roster size and custody. A stored surviving native hull is not death evidence. |
 | Escape and safe return | `livingFlightEscape.js`, `livingMissionEscape.js`, `_secondary/capsuleerRecovery/{safeReturns,returnCredits}.js`, `livingSafeReturns.js` | Escape choices and movement leases; exact same-hull return proof; preserved condition and ammunition/drone bay; actual cargo credit. Saved return rows coordinate ledger and population checkpoints. |
 | Replacement and retirement | `replacementHandout.js`, `replacementNeedsProjection.js`, `livingEconomyPulseStages/14-replacementDemand.js`, `livingOrphanIssueReturn.js`, `livingRetirementCustody.js`, `livingRetirementRuntime.js` | Demand coverage and oldest-first handout, projected need versus historical requests, orphaned issue recovery, outgoing retirement custody, durable replacement identities. Economy state supplies `replacementDemands`; stock custody remains with deployment/faction stock owners. Retirement records belong to LU state. |
@@ -168,7 +168,7 @@ All issue states below were read on 6 November 2026. They are evidence limits or
 | Entry point (`file:function`) | Connections and constraints |
 | --- | --- |
 | `space/npc/npcBehaviorLoop.js:tickController` | Chooses target and movement, then calls the combat coordinator. Scene/native owners retain locks, movement queues, module validation and damage authority. |
-| `space/npc/npcCombatTargetAdmission.js:createCombatTargetAdmission` | Visibility, active warp, cloak, capsule refusal (except a hull whose `gankPodUnlockSimMs` has passed: null-sec probe gank only, off by default), relations, faction hostility, threat memory, hunts and live help-call permission. Do not substitute a mode-only warp test. |
+| `space/npc/npcCombatTargetAdmission.js:createCombatTargetAdmission` | Visibility, active warp, cloak, capsule refusal (except a hull whose `gankPodUnlockSimMs` has passed: null-sec hostile-wing hunt only, on by default), relations, faction hostility, threat memory, hunts and live help-call permission. Do not substitute a mode-only warp test. |
 | `space/npc/npcCombatExecution.js:createNpcCombatExecution` | Coordinates independent lock, weapon, hostile, self and assistance decisions. Its `LANE_INTERFACE` is an explicit boundary with `npcModuleLanes`. |
 | `space/npc/npcModuleLanes.js:createNpcModuleLanes` | Enumerates fitted capabilities and activates shared modules through `npcScenePort`; remote assistance selects its own friendly target. |
 | `space/runtime/scene/modules.js:activateGenericModule`, `space/runtime/moduleActivationEffectRecord.js:resolveGenericModuleActivationEffect` | Shared activation authority resolves real and synthetic NPC effects. Active-module presentation/replay is separate from permission to apply damage. |

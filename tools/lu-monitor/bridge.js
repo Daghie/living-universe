@@ -617,12 +617,15 @@ class Bridge {
       MARKET_TIMEOUT_MS);
   }
 
-  playerOrders() {
-    return this._request("GET", "/player/orders");
+  playerOrders(characterID = 0) {
+    const id = Math.trunc(Number(characterID) || 0);
+    return this._request("GET", id > 0 ? `/player/orders?characterID=${id}` : "/player/orders");
   }
 
-  playerCharacter() {
-    return this._request("GET", "/player/character");
+  // `characterID` picks one of several logged-in characters; 0 is the first.
+  playerCharacter(characterID = 0) {
+    const id = Math.trunc(Number(characterID) || 0);
+    return this._request("GET", id > 0 ? `/player/character?characterID=${id}` : "/player/character");
   }
 
   // b26 #530: the outside-PR features' settings. `player` reads and writes the player subset only.

@@ -1952,7 +1952,7 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/src/_secondary/luCommand/client/zoomView.py` | A | Draws the native zoom map from regions down to crew grids. (ok) | Map geometry, celestial bodies, grid feeds, selection, camera state and drawing limits |
 | `server/src/_secondary/luCommand/crewGrid.js` | A | Builds live or simulated crew-grid snapshots and order coordinates. (ok) | Scene entities, ship health, holds, rocks, relative positions and bounded origin cache |
 | `server/src/_secondary/luCommand/luCommandService.js` | A | Exposes session-scoped RPC for crews, grids, corporation controls, and operations. (ok) | JSON request contracts, ownership context, order rate limits and delegated owner services |
-| `server/src/_secondary/luCommand/server.js` | A | Registers LU Command RPC and delivers its client sources at login. (ok) | luCommandWindowEnabled, service/version registration and four concatenated Python sources |
+| `server/src/_secondary/luCommand/server.js` | A | Registers LU Command RPC and delivers its client sources at login. (ok) | luCommandWindowEnabled, service/version registration and five concatenated Python sources (lu_ui, window, regionSpread, zoomView, corpLoader) |
 | `server/src/_secondary/luMonitor/battleReports.js` | A | Builds battle reports from killmail records and off-grid loss history. (ok) | Bounded kill digests, time clusters, inferred sides, groups, pilots and source/value caveats |
 | `server/src/_secondary/luMonitor/featureSettings.js` | A | The LU features whitelist for both Sandboxes: when each key applies, read and write. (ok) | `FEATURE_SETTINGS`, `readFeatureSettings`, `applyFeatureSettings` |
 | `server/src/_secondary/luMonitor/killmailView.js` | A | One killmail laid out as a killboard does, and the killmail tab's player/LU rule. (ok) | `isPilotKill`, `pilotKind`, names never cached on a miss, values summed at base price |
@@ -3505,7 +3505,7 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/tests/campChase.test.js` | A | C3 camp chase (combat-w4): 3 jumps for a gate camp's chase, 6 for a stalking hunt; the camp wing follows once its weapons timers are over. (hdr) |  |
 | `server/tests/carbonOrbitPlane.test.js` | A | The Carbon planner flies an assigned orbit plane. (hdr) |  |
 | `server/tests/careerRowStorageReshape.test.js` | A | Port 261108.1, TO gate (G-persistence): stock's one-time reshape of legacy career groups (sqliteStore.ensureCareerRowStorage, run on the first writable load) mu (hdr) |  |
-| `server/tests/catalogPriceAnchors.test.js` | A | #338: the frozen base is dedea637 (b19 install head, 691 goods; first frozen at bc75fb80, 682). (hdr) |  |
+| `server/tests/catalogPriceAnchors.test.js` | A | #338: the frozen base is dedea637 (b19 install head, 691 goods; first frozen at an earlier commit, 682). (hdr) |  |
 | `server/tests/changelog.test.js` | A | CHANGELOG.md is merged with merge=union, which is what stops two branches adding an entry the same day handing a person two competing blocks and letting them ke (hdr) |  |
 | `server/tests/characterPurgeCommands.test.js` | A | Each domain purges its own rows for a deleted character. (hdr) |  |
 | `server/tests/chaserKillBooking.test.js` | A | LU Fights open item: the kill of a DETACHED reserve tackler is booked once, to the parent's actor, through the production kill proof (confirmed capsuleer outcom (hdr) |  |

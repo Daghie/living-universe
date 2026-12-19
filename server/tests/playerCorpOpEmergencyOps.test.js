@@ -6,7 +6,7 @@ require("./helpers/testEnv")();
 // ops service exposes them - the Operations page command, the describe payload,
 // the v4 guard the A-side jobs ask, the drop on docking, the loss while parked,
 // and the op end that keeps the row until the parked trip is handed back.
-// RED on dev c5c8a9344: ops has no emergencyDraft/emergencyDocked, no park row
+// RED on an earlier dev build: ops has no emergencyDraft/emergencyDocked, no park row
 // and no guard, so every row below fails (the modules do not exist there).
 
 const test = require("node:test");

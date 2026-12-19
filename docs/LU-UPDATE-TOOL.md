@@ -6,7 +6,7 @@ page covers the inventory and safety checks. Backups and restores are
 
 ## First-time install
 
-Use Node.js 24 and an unpacked, numbered LU release. Run its tool from the release folder and
+Use Node.js 26.13.1 or a later 26.x release (the `engines` field of `package.json`) and an unpacked, numbered LU release. Run its tool from the release folder and
 choose a new installation folder inside an existing directory. Paths can contain spaces.
 
 ```powershell
@@ -108,7 +108,7 @@ and one `next` step:
 | `DATA_ROOT_OVERRIDE` | `EVEJS_DATA_ROOT` or `EVEJS_GAMESTORE_DATA_DIR` is set, so the server's world is not the install's `_local` one; the tool refuses rather than check or copy the wrong world (`inventory.dataRootOverride` names the variables) |
 | `POLICY_MISSING`, `INSTALL_ROOT_MISSING` | the inventory cannot be built |
 
-**Install shape.** `_local/lu-install/install.json` is the full-tree install record from this tool.
+**Install shape.** `_local/lu-install/install.json` is the full-tree install record from this tool. A folder made by the Linux launcher is recognised by its receipt `.evejs-lu-prototype-install.json` (official source, exact commit, and written for this very folder; a copied folder is not accepted). A xeve-patch install is recognised but cannot be updated yet (`ADAPTER_NOT_READY`).
 The existing `_local/evejs-linux-integrated-lu/install.json`
 and `_local/living-universe-direct-deploy/{install,managed-install}.json` are full LU trees,
 `_local/x-eve-patch/install.json` is stock plus the overlay, `_local/evejs-linux-setup/release.json`

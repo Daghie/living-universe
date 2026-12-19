@@ -1,7 +1,7 @@
 "use strict";
 
 // 93 P2 + F3 (BIGSAVE-DESIGN B/F + review F3/F7/F9; risk HIGH, save layer). Structure rows, not wall-clock gates:
-//   - 93-P2-a: a 10,000-row npc commit is a chunk train of rows/8 txns (RED on dev c5c8a9344: 32-row caps -> ~313).
+//   - 93-P2-a: a 10,000-row npc commit is a chunk train of rows/8 txns (RED on an earlier dev build: 32-row caps -> ~313).
 //   - 93-P2-b/c/d/e (F3): every PLAIN npc path is named and counted by route; an over-caps plain txn (nothing
 //     chunkable, overCap, fallback) is counted with the new npcPlain* counters, and a within-caps one-chunk batch
 //     stays quiet (RED on dev: the two silent routes report nothing).

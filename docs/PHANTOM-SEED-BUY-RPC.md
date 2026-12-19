@@ -1,6 +1,6 @@
 # Phantom seed buy orders: market daemon RPC interface
 
-Branch `local/b21-phantom-rpc-20261107`, base `8ea0856a`. Spec: `internal-docs/PLAN-phantom-buy-orders-20261107.md` section 0.
+Interface of the phantom seed-buy RPCs in `externalservices/market-server` (see `src/rpc.rs`).
 Interface version 1 (frozen 7 Nov 2026 for the phantom JS service; additive changes only after this).
 Revision 1.1 (7 Nov, after the Market early review): daemon-side hold flags, `value_invalid`, `GetSeedBuyHoldState`, `ListPhantomSeedBuyStations`, `held` / `held_quantity` fields. See the sections marked 1.1.
 

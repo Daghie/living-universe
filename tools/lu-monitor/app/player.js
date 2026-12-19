@@ -111,6 +111,30 @@ export function mapStatusHtml(answer) {
 
 // ---------- the character in the corner (Atlas menu, Market) ----------
 let characterAtMs = 0;
+let characters = [];   // everyone logged in, from the last read
+
+// With more than one character logged in the corner opens a list (three rows, then it scrolls).
+function drawCharMenu(list, currentID) {
+  const menu = $("charmenu");
+  const many = list.length > 1;
+  $("charbox").classList.toggle("many", many);
+  if (!many) { menu.hidden = true; menu.innerHTML = ""; return; }
+  menu.innerHTML = list.map((c) => `<button type="button" role="option" data-char="${n(c.characterID)}" aria-selected="${n(c.characterID) === currentID}">` +
+    `<img src="${esc(c.portraitUrl || "")}" alt="" width="38" height="38">${esc(c.characterName)}</button>`).join("");
+}
+
+async function chooseCharacter(characterID) {
+  $("charmenu").hidden = true;
+  // Only the portrait fades out, changes while hidden, then fades back in (the CSS holds the timing).
+  $("charbox").classList.add("swap");
+  const faded = new Promise((done) => setTimeout(done, 220));
+  try {
+    await readJson("api/player/character", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ characterID }) });
+    await loadCharacter(true);
+    if (market && market.characterChanged) market.characterChanged();
+    await faded;
+  } finally { $("charbox").classList.remove("swap"); }
+}
 
 export function characterHtml(answer) {
   const character = answer && answer.character;
@@ -128,10 +152,13 @@ export async function loadCharacter(force = false) {
   try {
     const answer = (await readJson("api/player/character")).body;
     shown = characterHtml(answer);
+    characters = shown && Array.isArray(answer.characters) ? answer.characters : [];
+    if (shown) shown.id = Number(answer.character.characterID) || 0;
     if (!shown) reason = answer && answer.online === false ? (/no such route/i.test(String(answer.error || "")) ? "Restart the game server" : "Game server off") : "No one is logged in";
   } catch (_error) { shown = null; }
   // Nobody to show: "Guest" with a Click to Login line (the tooltip says why); a click reads again.
   $("charbox").hidden = false;
+  drawCharMenu(shown ? characters : [], shown ? shown.id : 0);
   $("charbox").classList.toggle("loggedout", !shown);
   $("charbox").title = shown ? "" : reason + ". Click to check again.";
   $("charname").textContent = shown ? shown.name : "Guest";
@@ -805,7 +832,21 @@ export function boot() {
   }
   $("homebtn").addEventListener("click", () => selectView("home"));
   $("krefresh").addEventListener("click", () => pollKills(true).then(renderStatus));
-  $("charbox").addEventListener("click", () => { if ($("charbox").classList.contains("loggedout")) loadCharacter(true); });
+  $("charbox").addEventListener("click", (event) => {
+    if ($("charbox").classList.contains("loggedout")) { loadCharacter(true); return; }
+    const pick = event.target && event.target.closest ? event.target.closest("button[data-char]") : null;
+    if (pick) { chooseCharacter(Number(pick.dataset.char) || 0).catch(() => {}); return; }
+    // Read who is logged in right now (a second account may have joined since the page loaded), then open.
+    if (!$("charmenu").hidden) { $("charmenu").hidden = true; return; }
+    loadCharacter(true).then(() => { if ($("charbox").classList.contains("many")) $("charmenu").hidden = false; }).catch(() => {});
+  });
+  // A click anywhere else, or Escape, closes the list.
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("click", (event) => {
+      if (!$("charmenu").hidden && !(event.target && event.target.closest && event.target.closest("#charbox"))) $("charmenu").hidden = true;
+    });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") $("charmenu").hidden = true; });
+  }
   $("homedebug").addEventListener("click", () => askDebug(true));
   $("statsbtn").addEventListener("click", () => {
     const open = !$("mapstats").classList.contains("open");

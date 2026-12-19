@@ -497,6 +497,7 @@ function createOpSquads(deps = {}) {
       reservationID,
       entityByCharacter: new Map(),
       characterByEntity: new Map(),
+      ownerByEntity: new Map(), // also the hulls that died: their jetcans are still the ore of their miners
       roleByEntity: new Map(),
     };
     for (const binding of spawned.data.memberBindings || []) {
@@ -505,6 +506,7 @@ function createOpSquads(deps = {}) {
       if (!characterID || !entityID) continue;
       fleet.entityByCharacter.set(characterID, entityID);
       fleet.characterByEntity.set(entityID, characterID);
+      fleet.ownerByEntity.set(entityID, characterID);
       fleet.roleByEntity.set(entityID, binding.role);
     }
     state = state || { opID: op.opID, corporationID: op.corporationID, systemID: op.staging.solarSystemID, beltID, fleets: [], nextSpawnAtMs: 0, lastError: null };
@@ -566,7 +568,7 @@ function createOpSquads(deps = {}) {
         const collected = miningOps.collectManagedFleetOre(scene, fleet.fleetID, { ...owner(op), nowMs: now(), trigger: "player_corp_op_recall" });
         if (collected?.pending) return { byCharacter: {}, pending: true };
         for (const jetcan of collected && collected.success && collected.data ? collected.data.jetcans || [] : []) {
-          const characterID = fleet.characterByEntity.get(toPositiveInt(jetcan.minerEntityID, 0)) || 0;
+          const characterID = fleet.ownerByEntity.get(toPositiveInt(jetcan.minerEntityID, 0)) || 0;
           credit(op.opID, characterID, jetcan.lines);
         }
       }
@@ -644,7 +646,7 @@ function createOpSquads(deps = {}) {
     const state = stateOf(opID);
     let characterID = 0;
     for (const fleet of state ? state.fleets : []) {
-      characterID = fleet.characterByEntity.get(toPositiveInt(delivery && delivery.sourceEntityID, 0)) || characterID;
+      characterID = fleet.ownerByEntity.get(toPositiveInt(delivery && delivery.sourceEntityID, 0)) || characterID;
     }
     // Item 23: ore the hauler took from a member pilot's own can is his, not the hauler's:
     // taken off the hold's lines, credited to him as a contributor, the rest as before.
@@ -988,7 +990,7 @@ function createOpSquads(deps = {}) {
           });
           if (collected && collected.pending) return { success: false, pending: true, errorMsg: "PLAYER_CORP_MINING_CYCLE_PENDING" };
           for (const jetcan of collected && collected.success && collected.data ? collected.data.jetcans || [] : []) {
-            credit(opID, fleet.characterByEntity.get(toPositiveInt(jetcan.minerEntityID, 0)) || 0, jetcan.lines);
+            credit(opID, fleet.ownerByEntity.get(toPositiveInt(jetcan.minerEntityID, 0)) || 0, jetcan.lines);
           }
         }
         if (npc && typeof npc.issueManualOrder === "function") npc.issueManualOrder(entityID, { type: "warpOff" });

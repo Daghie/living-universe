@@ -1,6 +1,6 @@
 # The NPC think, and the parts of it that read backwards
 
-`server/src/space/npc/npcBehaviorLoop.js` is 4,900 lines and decides, per hull per think, where it
+`server/src/space/npc/npcBehaviorLoop.js` is about 6,200 lines and decides, per hull per think, where it
 goes and which of its modules come on. Most of it does what its names say. This document is the
 handful of places where the name is misleading enough to cost a session — every entry here was
 learned by reading three separate regions of that file, and re-learned by the next session.

@@ -33,7 +33,7 @@ A base on the map does not mean guards are present. A company's registered headq
 
 Normal pirate bases are never in high-sec. Special journeys have their own route rules, so pirates may still appear there on those trips.
 
-**Where pilots may travel.** Normal flights stay in the area around their base, up to 4 jumps by default. Approved freight and special expeditions may go further. A corporation's own outposts can sit up to 6 jumps from base, and a corporation gets at most 2 outposts. In the older scheduled-conflict path, raiders can pick targets up to 10 jumps from their source. If a saved route becomes illegal, the flight is re-checked every minute; after the third refusal (about 3 minutes) it goes home (since bundle 22, installed 9 Nov 2026). A flight out of sight is docked at its base straight away and its job ends there; a flight you can see flies home, or waits until it is out of sight. A flight with no base stays where it is.
+**Where pilots may travel.** Normal flights stay in the area around their base, up to 4 jumps by default. Approved freight and special expeditions may go further. A pirate corporation's outposts can sit up to 6 jumps from its base, at most 2 outposts. Empire companies instead get up to 12 bases each (see Numbers). In the older scheduled-conflict path, raiders can pick targets up to 10 jumps from their source. If a saved route becomes illegal, the flight is re-checked every minute; after the third refusal (about 3 minutes) it goes home (since bundle 22, installed 9 Nov 2026). A flight out of sight is docked at its base straight away and its job ends there; a flight you can see flies home, or waits until it is out of sight. A flight with no base stays where it is.
 
 **Friends and enemies.**
 - Caldari and Amarr are friends.
@@ -54,12 +54,12 @@ Friends never count as opponents. Having a different flag does not start a fight
 **The optional alliance war.** This is a separate demonstration and is off by default. When switched on:
 - Two alliances, the Otosela Compact and the Uemon Directorate, set up Fortizar homes in Otosela and Uemon.
 - Each runs 3 mining wings and 1 raiding fleet.
-- A raid fleet and a defence fleet are 10 battleships each. A mining fleet is 3 miners and 1 hauler.
+- A raid fleet is 10 battleships. A mining fleet is 3 miners and 1 hauler. Defence has no fleet of its own: it borrows ready ships (see below).
 - Mined ore is credited only when a mining fleet docks. It docks when its hold reaches 8,000 m³, or after a 180-second mining cycle, whichever comes first.
 - A defence fleet launches when a raid reaches the home Fortizar, or when an alliance ship is attacked at home. It stands down 90 seconds after the last shot at it, and will not launch again for the same attack within 30 seconds.
 - The war's decisions are made every 5 seconds.
 - The war's own fleets fight as separate ships with the same orders. They do not use the fleet-commander rules described on the [AI pilots page](11-ai-pilots-and-corporations.md).
-- Raids fly to the enemy Fortizar, fight, then return.
+- Raids fly to the enemy Fortizar, fight any defenders there while a player watches, then return. The Fortizar itself takes no damage.
 - Home defence must borrow up to 2 ready flights from NPC corporations that were explicitly signed up. With none signed up, a raid goes unopposed.
 
 **Sovereignty.** EVE-style sovereignty records exist, including hubs, campaigns, fuel and ownership changes. They are separate from the faction map. No AI decides to conquer new space or redraw empire borders.
@@ -90,13 +90,13 @@ Friends never count as opponents. Having a different flag does not start a fight
 | Standing that counts as hostile | below −5 |
 | Standing change window | 10 minutes |
 | Alliance war raid | 45 s crossing, 240 s raid, 60 s at home |
-| Alliance war fleet size | raid 10 and defence 10 battleships; mining 3 miners and 1 hauler |
+| Alliance war fleet size | raid 10 battleships; defence up to 2 borrowed flights; mining 3 miners and 1 hauler |
 | Alliance defence | stands down 90 s after the last shot, no relaunch for the same attack within 30 s |
-| Corporate outposts | up to 6 jumps from base, at most 2 per corporation |
+| Pirate corporation outposts | up to 6 jumps from base, at most 2 per corporation |
 
 ## Known gaps
 
-- **Alliance war mining:** ore mined by alliance fleets may not be added to the alliance's accounts, even though you can see the mining. A test probe on 6 Nov 2026 confirmed this in the code path, though not in play.
+- **Alliance war mining:** a mining wing you are watching adds no ore to its alliance; the ore stays in jetcans that vanish when the wing leaves. Unwatched wings are credited a fixed amount.
 - **Unopposed raids:** turning the war on does not sign up any defenders, so a raid can meet no defence. This is intended.
 - **War restarts:** the alliance mining and raid fleets are held in memory and start fresh after a server restart.
 - **Hostility timers:** a restart can end a hostility timer early and reset the standing window. Your standing itself is saved.

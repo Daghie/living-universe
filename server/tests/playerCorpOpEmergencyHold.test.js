@@ -9,7 +9,7 @@ require("./helpers/testEnv")();
 // the op release (endOp / OP_RELEASE_DIFFERENT_HOLD) never found it either.
 // The fake simulation below keeps the real beginHold/endHold rules: a hold with
 // another ref REPLACES the row's hold (cut kept); endOp only ends its own ref.
-// RED on dev 27107ea6d (rows 1-3); row 4 pins the legacy (no holdOf) cut.
+// RED on an earlier dev build (rows 1-3); row 4 pins the legacy (no holdOf) cut.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");

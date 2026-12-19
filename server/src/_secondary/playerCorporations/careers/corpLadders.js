@@ -40,6 +40,7 @@ const {
 const { createHash } = require("node:crypto");
 const { createFitAdvice } = require("./fitAdvice");
 const messages = require("./fitMessages");
+const { FULLY_TRAINED_EXTRA } = require("./fittingSkills");
 
 // Doctrine equipment bands, lowest first. A step's fit is the CEO's own, so
 // it is authored in the lowest band that accepts it (luFleetCore's band
@@ -147,6 +148,23 @@ function createCorpLadders(deps = {}) {
   const getCorporationRecord = typeof deps.getCorporationRecord === "function" ? deps.getCorporationRecord : () => null;
   const isPlayerCharacter = typeof deps.isPlayerCharacter === "function" ? deps.isPlayerCharacter : () => true;
   const log = deps.log || null;
+  // FULLY_TRAINED_EXTRA keeping only the names this registry knows: doctrine
+  // authoring throws on an unknown skill name, which would close every rung.
+  // Built on first use (the registry may not be ready at construction).
+  let fullyTrainedExtra = null;
+  function fullyTrainedExtraSkills() {
+    if (fullyTrainedExtra) return fullyTrainedExtra;
+    if (typeof doctrineAuthoring.itemTypeIDByName !== "function") return FULLY_TRAINED_EXTRA;
+    const known = {};
+    for (const [name, level] of Object.entries(FULLY_TRAINED_EXTRA)) {
+      let typeID = 0;
+      try { typeID = Math.trunc(Number(doctrineAuthoring.itemTypeIDByName(name, "fully trained skills")) || 0); } catch (_) { typeID = 0; }
+      if (typeID > 0) known[name] = level;
+      else if (log) log.warn(`[careers] skill "${name}" is not in the item registry; the fully-trained check leaves it out`);
+    }
+    fullyTrainedExtra = Object.freeze(known);
+    return fullyTrainedExtra;
+  }
   const fitOnline = deps.fitOnline && typeof deps.fitOnline.check === "function" ? deps.fitOnline : null;
   const holdProfile = deps.holdProfile && typeof deps.holdProfile.holdsOf === "function" ? deps.holdProfile : null;
   // ({ shipTypeID, modules }) -> Set of "ore" | "ice" | "gas" (lib/careers/miningCapability,
@@ -318,11 +336,12 @@ function createCorpLadders(deps = {}) {
         ...(Object.keys(fit.charges).length ? { charges: fit.charges } : {}),
         ...(fit.drones.length ? { drones: fit.drones } : {}),
         ...(doctrineFleetRoleOf(occupation) ? { fleetRole: doctrineFleetRoleOf(occupation) } : {}),
-        // Every skill the fit uses and every common fitting skill at V: only
+        // Every skill the fit uses and every common fitting skill at V (rigging skills
+        // included: their rig drawbacks cost CPU and no rig requires them): only
         // a fit no pilot could fly is refused here (the plan check and the
         // member's own check come after), so the refusal text's "even with
         // all fitting skills at V" is what was checked.
-        pilotSkills: { floor: FULLY_TRAINED },
+        pilotSkills: { floor: FULLY_TRAINED, extra: fullyTrainedExtraSkills() },
       });
       rung.doctrineID = doctrine.doctrineID;
       rung.modules = (doctrine.modules || []).map((entry) => Object.freeze({ typeID: entry.typeID, quantity: entry.quantity }));
@@ -359,7 +378,7 @@ function createCorpLadders(deps = {}) {
       try {
         // The same skills the doctrine was checked with.
         const trained = new Map();
-        for (const skill of doctrineAuthoring.derivePilotSkills([rung.hullTypeID, ...(fit.itemTypeIDs || [])], { levelFloor: FULLY_TRAINED })) {
+        for (const skill of doctrineAuthoring.derivePilotSkills([rung.hullTypeID, ...(fit.itemTypeIDs || [])], { levelFloor: FULLY_TRAINED, extraSkills: fullyTrainedExtraSkills() })) {
           trained.set(skill.typeID, skill.level);
         }
         const heavy = messages.describeHeavy(advice.advise({

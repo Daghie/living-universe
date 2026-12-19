@@ -9,6 +9,7 @@ const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
 const { Bridge } = require("./bridge.js");
 const luMadeRule = require("./luMadeStock.js");
+const { sellSecurityFilter } = require("./sellSecurity.js");
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -546,6 +547,7 @@ async function handleSellFinder(params) {
   if (!systems.has(fromId)) throw badRequest('unknown location');
   const source = params.get('source') === 'hangar' ? 'hangar' : 'cargo';
   const exclude = new Set((params.get('exclude') || '').split(',').map(Number).filter(Number.isInteger));
+  const allowed = sellSecurityFilter(params);
 
   const answer = await bridge.playerInventory(characterID, source);
   if (answer.online === false) {
@@ -579,6 +581,7 @@ async function handleSellFinder(params) {
   for (const entry of held.values()) {
     if (exclude.has(entry.typeId)) { items.push({ ...entry, excluded: true }); continue; }
     const bids = orderRows(entry.typeId, regionId, null, true)
+      .filter(allowed)
       .sort((a, b) => b.price - a.price);
     const byStation = new Map();
     for (const row of bids) {

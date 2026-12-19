@@ -10,13 +10,12 @@ For files and code, see the [technical page](../technical/60-performance-and-sav
 - **Capsule recovery:** pilots, holds, groups, outcomes and safe returns, in their own table since bundle 22 (copied once from the old place).
 - **Economy:** freight jobs, mining deposits, industry jobs, blueprints, demands, orders, counters, history.
 - **xEve:** accounts, event inbox, work orders, receipts.
-- **Live events:** their records.
 
 Real ships in space and working queues are temporary. They are only how the saved world is shown.
 
 ## When it is saved
 
-- Changed population records are staged every 5 seconds per thousand population records (pilots plus other LU actors), up to 30 seconds. With the shipped 5,000 pilots there are more than 5,000 records (about 5,700 measured), so it is the **30-second** maximum. Important moments can save earlier.
+- Changed population records are staged every 5 seconds per thousand population records (pilots plus other LU actors), up to 30 seconds. With the shipped 10,000 pilots the record count is well above 6,000 (about 5,700 were measured with 5,000 pilots), so it is the **30-second** maximum. Staged records reach the disk within about 2 to 10 seconds after that. Important moments can save earlier.
 - Normal data waits for a 2-second quiet period before it is written.
 - xEve has its own 2-second schedule.
 
@@ -49,7 +48,7 @@ Some things are held only in memory and are lost on restart, including:
 
 - **Ledger guard:** if no usable population remains but the stock ledger already records granted ships, the server refuses to create a new population. It reports recovery information instead of quietly handing old stock to new pilots.
 - **Old population:** a population with an older revision or territory format refuses automatic rebuilding. The current population revision is 21, so older ones need the NPC reset.
-- **Damaged layout:** an incomplete or incompatible layout can stop loading, so it is not mistaken for an empty world.
+- **Damaged layout:** a save torn between two layouts, or written by a newer build, stops loading, so it is not mistaken for an empty world; restore the backup. (Known gap: a full save that was cut off before it finished is not refused yet.)
 
 Supported older save layouts are read and converted automatically. That is different from a reset.
 

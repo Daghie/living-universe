@@ -15,10 +15,17 @@
 //
 // RETENTION. Keep the newest KEEP_NEWEST receipts; above that, also keep any
 // receipt dated within RECENT_WINDOW_MS of the newest receipt in the same map,
-// up to CEILING. Trim only once the map holds more than TRIM_ABOVE, so a trim
-// removes a batch, not one receipt per write. "Newest" is always a receipt's own
-// journal date, never the clock, so downtime does not age receipts. Age order is
-// insertion order: corpWalletState appends each new receipt.
+// up to CEILING. "Newest" is always a receipt's own journal date, never the
+// clock, so downtime does not age receipts. Age order is insertion order:
+// corpWalletState appends each new receipt.
+//
+// BATCHES. A trim on a write removes nothing until at least BATCH receipts can
+// go, and then removes them all. The short save path for one payment
+// (gameStore/shared-schema/walletChargeSql.js) needs every old receipt to be
+// there, so a write that removes one takes the full save of the whole wallet.
+// Past CEILING a write trims down to a batch below it, so the next BATCH
+// writes have room and the map never holds more than CEILING after a write. The
+// boot pass is one full save whatever it removes, so it removes any number.
 //
 // NEVER REMOVED, AND NOT COUNTED towards the limits: a key with a protected
 // prefix (PROTECTED_PREFIXES: the families stock keeps forever on the character
@@ -44,7 +51,8 @@
 const path = require("path");
 
 const KEEP_NEWEST = 2048;
-const TRIM_ABOVE = KEEP_NEWEST + 256;
+const BATCH = 256;
+const TRIM_ABOVE = KEEP_NEWEST + BATCH;
 const RECENT_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
 const CEILING = 8192;
 // The boot pass's own budget, and the uptime past which it does not start. The
@@ -117,7 +125,8 @@ function newestTimeOf(receipts, keys) {
 
 // Which keys to remove, oldest first. Pure: reads the map, changes nothing.
 // options.newestMs is the date the recent window is measured from (null: the
-// newest date in the map); options.keepKey is never removed, nor anything after it.
+// newest date in the map); options.keepKey is never removed, nor anything after it;
+// options.batch is the least number worth a write (default BATCH; 1 at boot).
 function planTrim(receipts, options = {}) {
   const none = (total, trimmable) => ({ remove: [], total, trimmable, kept: trimmable });
   if (!isPlainMap(receipts)) return none(0, 0);
@@ -128,6 +137,9 @@ function planTrim(receipts, options = {}) {
   let newestMs = Number.isFinite(options.newestMs) ? options.newestMs : null;
   if (newestMs === null) newestMs = newestTimeOf(receipts, trimmable);
   const floorMs = newestMs === null ? null : newestMs - RECENT_WINDOW_MS;
+  const batch = options.batch || BATCH;
+  const pastCeiling = trimmable.length > CEILING;
+  const recentLimit = pastCeiling && batch > 1 ? CEILING - batch : CEILING;
   let count = trimmable.length;
   const remove = [];
   for (const key of trimmable) {
@@ -135,10 +147,11 @@ function planTrim(receipts, options = {}) {
     const ms = timeOf(receipts[key]);
     const recent = floorMs !== null && ms !== null && ms >= floorMs;
     // The first recent receipt ends the trim, unless the map is past the ceiling.
-    if (recent && count <= CEILING) break;
+    if (recent && count <= recentLimit) break;
     remove.push(key);
     count -= 1;
   }
+  if (remove.length < batch && !pastCeiling) return none(keys.length, trimmable.length);
   return { remove, total: keys.length, trimmable: trimmable.length, kept: count };
 }
 
@@ -153,7 +166,7 @@ function divisionsOf(record) {
 }
 
 function wouldTrim(record) {
-  return divisionsOf(record).some((division) => planTrim(division.adjustmentReceipts).remove.length > 0);
+  return divisionsOf(record).some((division) => planTrim(division.adjustmentReceipts, { batch: 1 }).remove.length > 0);
 }
 
 // The setting. Each process resolves its config once, at start, and the writes
@@ -238,10 +251,11 @@ function create(options = {}) {
     }
   }
 
-  // The boot variant: the window is measured from the newest date in the map.
+  // The boot variant: the window is measured from the newest date in the map, and
+  // any number of receipts goes, because the pass is one full save anyway.
   function trimAtBoot(receipts) {
     if (!isPlainMap(receipts) || !enabled()) return 0;
-    return removeKeys(receipts, planTrim(receipts).remove);
+    return removeKeys(receipts, planTrim(receipts, { batch: 1 }).remove);
   }
 
   // The corporation rows the pass looks at. With passOptions.readTable (the raw,
@@ -358,6 +372,7 @@ function create(options = {}) {
 const shared = create();
 
 module.exports = {
+  BATCH,
   BOOT_BUDGET_MS,
   CEILING,
   KEEP_NEWEST,

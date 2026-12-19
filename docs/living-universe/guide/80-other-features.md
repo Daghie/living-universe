@@ -1,19 +1,12 @@
 # Other features
 
-Live events, the Amarr parade, and other things LU changes that have no page of their own.
+The Amarr parade and other things LU changes that have no page of their own.
 
 For files and code, see the [technical page](../technical/80-other-features.md).
 
 ## Live events
 
-Only one live event is enabled: the **Independent Industrial Mining Operation**.
-- It tries to keep one operation running across a set list of high-sec systems, checking once a minute.
-- Unwatched, it takes up to 500 units a minute from finite real asteroids, so it does not create ore.
-- With a player in the system and a mineable belt, it tries to appear as 4 miners and 1 hauler using normal mining fleet rules.
-- After the last observer leaves, the fleet stays for 1 minute and then returns to unseen work.
-- It lasts 30 minutes, or ends sooner if the fleet is lost or resources run out. It gives up after 3 empty checks in a row.
-
-The limits are 2 unfinished events worldwide and 1 per system. Fresh Battlefield is disabled and does nothing. Staff can use an event command.
+Live events are not a supported feature of LU 1.0; the remaining code is not maintained and will be removed.
 
 ## The Amarr parade
 
@@ -147,12 +140,12 @@ built from the game's 40 mining mission pockets, rock for rock, so the site look
 
 With `luMissionsFrameworkEnabled` and `luMissionsCombatEnabled` on, Security agents offer LU combat missions
 against the pirate faction that operates in their system: the Guristas, the Angel Cartel, the Blood Raiders,
-Sansha's Nation or the Serpentis, or against Rogue Drones (about one offer in six at any agent, one in three at mining corporations, six in ten in drone space). There are 1,170 of them, each titled "LU - ..." (for example
+Sansha's Nation or the Serpentis, or against Rogue Drones (about one offer in six at any agent, one in three at mining corporations, six in ten in drone space). There are 1,650 of them, each titled "LU - ..." (for example
 "LU - Guristas Listening Post").
 
 - **Where:** Security agents of levels 1 to 4 in high-sec and of every level, 1 to 5, in low-sec. High-sec level 5
   agents and null-sec agents keep the game's own missions.
-- **What you do:** thirteen kinds of site (Listening Post, Supply Cache, Smuggler Waystation, Hidden Shipyard, Convoy
+- **What you do:** twenty-two kinds of site (the thirteen listed here plus Beacon Race, Black Market, Blood Pit, Cult Sanctum, Drone Hive, Ransom Hulk, Research Lab, Siege Battery and Stolen Armory; Listening Post, Supply Cache, Smuggler Waystation, Hidden Shipyard, Convoy
   Ambush, Command Relay, Booster Lab, Gate Camp, Mining Colony Raid, Slaver Compound, Wreck Yard, Fuel Depot, Asteroid
   Hideout) with one to three rooms joined by acceleration gates, each with three jobs:
   - *clear the site*: destroy every pirate ship, including the commander who arrives last;
@@ -177,7 +170,7 @@ Sansha's Nation or the Serpentis, or against Rogue Drones (about one offer in si
   level 1 (the game's own level 1 pay), 130,000 / 120,000 / 200 at level 2, 380,000 / 350,000 / 550 at level 3,
   1,000,000 / 900,000 / 1,500 at level 4 and 2,600,000 / 2,400,000 / 4,000 at level 5, plus the game's low-sec loyalty
   point increase and your Negotiation and Connections skills. Standing is the game's own. Pirate
-  bounties are paid on top as usual. `luMissionsCombatRewardPercent` (default 100) scales ISK, bonus and loyalty points.
+  bounties are paid on top as usual. `luMissionsCombatRewardPercent` (default 100) scales ISK, bonus and loyalty points of these missions; the global missions below keep their own pay.
 - `luMissionsCombatSharePercent` (default 100) is the share of offers at those agents that are LU missions; the rest
   are the game's own.
 - `luMissionsCombatMenuSize` (default 16, 3-39) is how many different missions an agent has on offer in one day (the
@@ -185,7 +178,7 @@ Sansha's Nation or the Serpentis, or against Rogue Drones (about one offer in si
   others, an agent never offers you one of the last 8 missions it offered you, nor a mission on the site layout of
   its last 4 offers. All three jobs at one kind of site count as the same site. A server restart forgets this, so
   the first offer after a restart can repeat one.
-- The 810 global missions (Mordu's Legion, mercenaries, navy deserters per empire, Equilibrium of Mankind, clone soldiers,
+- The 1,392 global missions (464 three-part arcs: Mordu's Legion, mercenaries, navy deserters per empire, Equilibrium of Mankind, clone soldiers,
   Sansha incursions, Triglavians, Sleepers and Drifters) are offered by the same Security agents when
   `luMissionsCombatGlobalEnabled` is on (default). Most groups run at mission levels 1-5; clone soldiers stop at level 3,
   Sansha incursions start at level 2, Triglavians and Sleepers at level 3, and Drifters are level 5 only.
@@ -216,7 +209,6 @@ Sansha's Nation or the Serpentis, or against Rogue Drones (about one offer in si
 
 ## Known gaps
 
-- **Mining event timing:** the event data lists an aftermath and a 1-hour cooldown, but the code does not use them, so a new operation can start at the next check. A test probe on 6 Nov 2026 confirmed this with the real event handler and definition.
 
 ## Not confirmed
 

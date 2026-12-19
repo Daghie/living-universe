@@ -301,7 +301,7 @@ RSS with profiling enabled and stable RSS without it, while JS heap remained
 nearly flat. This explains a source of native-memory growth, not every possible
 server leak. Keep CPU captures short and remove the flag afterward.
 
-Check the local `tools/ClientSETUP/scripts/EvEJSConfig.bat` as well as the process
+Check the environment of the server process (your start script or service unit) as well as the process
 command line. Inherited `NODE_OPTIONS` does not appear in that command line.
 After removing the temporary setting, restart through the normal launcher and
 compare at least 90 minutes with the passive memory recorder, including the

@@ -46,7 +46,7 @@ For files and code, see the [technical page](../technical/30-combat-and-losses.m
 
 **Different**
 - AI pilots skip the escaping pod and start recovery at home.
-- AI pilots never shoot pods, except in the probe gank (off by default): in null sec a gank wing can kill your capsule 5 seconds after your ship dies.
+- AI pilots never shoot pods, except a hostile-wing hunt in null sec: the wing can kill your capsule 5 seconds after your ship dies.
 - Quiet returns and retirement can remove a ship without destroying it.
 
 **Missing**

@@ -79,7 +79,6 @@ Terms used in this guide, in plain words.
 | Hired crew | NPC workers a player can hire, off by default |
 | Home territory | The area around a pilot's base |
 | Hunt | Pirates following up a sighting of a player |
-| Live event | A timed event in the world |
 | LU Command | The in-game window for hired crews and corporation squads |
 | LU Corp | The in-game window for running your corporation's NPC members, its industry and its operations |
 | LU Monitor | The owner's browser panel |

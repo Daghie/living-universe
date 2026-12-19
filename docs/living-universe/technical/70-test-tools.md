@@ -8,7 +8,7 @@ For agents only; this area has no guide page. Full file list: [file index](90-fi
 
 ## Second-pass corrections and additions
 
-From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at b4252629. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
+From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at an earlier commit. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
 
 | Topic | Addition or correction | file:line |
 | --- | --- | --- |

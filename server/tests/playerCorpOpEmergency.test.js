@@ -3,7 +3,7 @@
 require("./helpers/testEnv")();
 
 // Item 87 lane D1, BC3 + BC2(i) (REVIEW-87-r3): the emergency draft. RED on
-// dev c5c8a9344 (the module does not exist there). The rows bite:
+// an earlier dev build (the module does not exist there). The rows bite:
 //   - the hold cuts NOW (the op's own hold op:<opID>, kind op) for drafted members only,
 //   - the op claim lives on the flight; the journey owner is the member's corp
 //     work owner; a docked member is assigned, a flying member diverted,

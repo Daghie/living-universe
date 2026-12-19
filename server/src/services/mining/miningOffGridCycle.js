@@ -35,9 +35,12 @@ const DEFAULT_MAX_CYCLES_PER_RUN = 240;
 // the inventory projection issues, and the ship is always -1.
 const SHIP_PSEUDO_ITEM_ID = -1;
 const FIRST_MODULE_PSEUDO_ITEM_ID = 2;
-// Low slots start at 11 and mediums at 19 in the client's flag table; anything
-// above the module band is fine for a pseudo-fit that is never shown.
-const PSEUDO_MODULE_FLAG_BASE = 26;
+// The Dogma fit graph counts a module only in a fitting slot, so every module of
+// the pseudo-fit needs the flag of one. These are all the slots: high, medium,
+// low, rig, subsystem and service (SLOT_FAMILY_FLAGS in liveFittingState). The
+// graph asks only whether the flag is a slot, not which kind of slot it is.
+const SLOT_FLAGS = Object.freeze([[27, 34], [19, 26], [11, 18], [92, 99], [125, 132], [164, 171]]
+  .flatMap(([first, last]) => Array.from({ length: last - first + 1 }, (_, index) => first + index)));
 // Port 261115.2 (#511): fit snapshots kept per service (cacheFitSnapshots). Stock
 // 261115.2 builds a mining module's and a mining drone's attributes from a full
 // Dogma fit graph, about a millisecond per module, and the Living Universe asks
@@ -86,6 +89,22 @@ function normalizeFamily(value, fallback = "ore") {
   return normalized || fallback;
 }
 
+// Give every module a slot flag of its own, in place. Charges are matched by flag,
+// so no flag is used twice. The flags the fit authors go first, whatever the order
+// of the modules; each other module then takes the next free slot. No hull has more
+// slots than SLOT_FLAGS lists; a longer list keeps unique flags past the last slot.
+function assignSlotFlags(fittedItems) {
+  const used = new Set();
+  const unplaced = fittedItems.filter((module) => {
+    if (module.flagID <= 0 || used.has(module.flagID)) return true;
+    used.add(module.flagID);
+    return false;
+  });
+  const free = SLOT_FLAGS.filter((flagID) => !used.has(flagID));
+  let overflow = Math.max(SLOT_FLAGS.at(-1), ...used);
+  for (const module of unplaced) module.flagID = free.shift() ?? (overflow += 1);
+}
+
 // Rebuild a fit as Dogma items, so the same snapshot builder the live scene
 // uses can be pointed at a miner that is not in space.
 //
@@ -120,12 +139,13 @@ function buildOffGridLoadout(options = {}) {
         quantity: 1,
         stacksize: 1,
         singleton: 1,
-        flagID: toPositiveInt(entry.flagIDs?.[index] ?? entry.flagID, PSEUDO_MODULE_FLAG_BASE + itemNumber),
+        flagID: toPositiveInt(entry.flagIDs?.[index] ?? entry.flagID, 0),
         online: true,
       });
       itemNumber += 1;
     }
   }
+  assignSlotFlags(fittedItems);
   const charges = [];
   for (const module of fittedItems) {
     const binding = (options.charges || []).find(entry => {

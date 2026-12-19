@@ -4,6 +4,7 @@ Plain-words page: [other features](../guide/80-other-features.md). Full file lis
 
 - **Baseline:** b4252629, the installed b20.1. Settings defaults and the b26-b31 numbers on this page were re-checked against the docs-full-audit head (261123.5 line, `76cdad1b3`) on 23 Nov 2026 (VERIFIED against schema, config and code). Config line numbers drift; newer cites name the key instead.
 - **Source:** report by LU Other Docs (9fe35829), 6 Nov 2026. Reviewed by the Documentation Orchestrator, who sampled 9 claims against the code; all were correct.
+- **Live events.** Live events are not a supported feature of LU 1.0; the remaining code is not maintained and will be removed. The settings, files and evidence rows for them were removed from this page. Kept: the deadline queue, pilot timers, wormholes, abyssal, alliances and the procession.
 - **Faction Warfare** is a separate project. Its two files are listed by purpose only.
 
 ## Second-pass test evidence
@@ -12,12 +13,11 @@ See test results (kept with the team notes), run on 6 Nov 2026 on a build that c
 
 ## Second-pass corrections and additions
 
-From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at b4252629. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
+From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at an earlier commit. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
 
 | Topic | Addition or correction | file:line |
 | --- | --- | --- |
 | Parade standoff | `STATION_STANDOFF_METERS` 90,000: the formation sits 90 km off the station it visits. Empty-system grace 60 s. | `server/src/_secondary/imperialProcession.js` |
-| Mining event empty checks | `emptyCheckLimit` 3 in the definition; the handler ends the event after that many empty checks (`NO_ELIGIBLE_RESOURCES`), resetting the counter to 0 when re-armed (lines 231 and 608). | `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/industrialMiningEventHandler.js` |
 
 ## Bundle 21 additions and corrections (installed 7 Nov 2026)
 
@@ -68,11 +68,6 @@ Stock changes a player or operator sees; LU keeps them. The port record is `docs
 
 Source anchors for the gameplay descriptions above:
 
-- **L1:** `evejs.config.x-eve.json`; `config/xeve.json` (`liveEvents*` block); `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/liveEventRuntime.js`.
-- **L2:** `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/industrialMiningEventHandler.js`.
-- **L3:** `server/src/space/liveEvents/industrialMiningEventHandler.js`; `server/src/gameStore/data/liveEventDefinitions/data.json`.
-- **L4:** `server/src/space/liveEvents/industrialMiningEventHandler.js`; `server/src/gameStore/data/liveEventDefinitions/data.json`.
-- **L5:** `server/src/space/liveEvents/liveEventRuntime.js`; `server/src/services/chat/commands/livingUniverse.js`; `server/src/gameStore/data/liveEventDefinitions/data.json` (battlefield `enabled: false`, line 71); `server/src/space/liveEvents/liveEventCatalog.js`.
 - **O1:** `server/src/_secondary/chat/chatRuntime.js`; `server/src/services/_other/searchService.js`; `server/src/services/character/charMgrService.js`; `server/src/_secondary/image/imageRequestResolver.js`.
 - **O2:** `server/src/services/character/charMgrService.js`.
 - **O3:** `server/src/services/chat/commands/livingUniverse.js`; `server/src/services/chat/wormhole/wormholeCommandHandlers.js`; descriptive command headers at `server/src/services/chat/commands/itemSeeding.js`, `fittingPresets.js`, `skills.js`, `transport.js`, `shipHealth.js`, `signatures.js`, `specialEffects.js`, `spaceObjects.js` (the latter names share that directory).
@@ -90,17 +85,6 @@ Values below are the **effective shipped baseline**, after applying the play pro
 
 | Plain meaning | Setting key or constant | Effective baseline value and unit | Source |
 | --- | --- | --- | --- |
-| Event scheduler is on | `liveEventsEnabled` | `true` in play profile; domain default is `false` | `evejs.config.x-eve.json`; `config/xeve.json` (`liveEventsEnabled`) |
-| Event scheduling work | `liveEventsSchedulerIntervalMs`, `liveEventsSchedulerBudgetMs`, `liveEventsMaxJobsPerPass` | 5,000 ms interval; 2 ms work budget; at most 8 jobs per pass | `config/xeve.json` (`liveEventsScheduler*`, `liveEventsMaxJobsPerPass`); `server/src/space/liveEvents/liveEventRuntime.js` |
-| Unfinished event caps | `liveEventsMaxActiveGlobal`, `liveEventsMaxActivePerSystem` | 2 globally; 1 per system | `config/xeve.json` (`liveEventsMaxActive*`); `server/src/space/liveEvents/liveEventRuntime.js` |
-| Automatic mining-event target | `producer.targetActiveCount`, `checkIntervalSeconds` | 1 operation across target systems; 60 seconds between target checks | `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/liveEventRuntime.js` |
-| Mining-event placement list | `producer.targetSystemIDs` | system IDs `30000140`, `30000144`, `30000145`, `30001363`, `30002780`, `30000143`, `30000138` | `server/src/gameStore/data/liveEventDefinitions/data.json` |
-| Mining-event life | `lifecycle.engagementSeconds` | 1,800 seconds from event initialization | `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/industrialMiningEventHandler.js` |
-| Visible mining group request | `minerCount`, `haulerCount`, `limits.physicalShips` | 4 miners + 1 hauler requested; 15-ship reservation/acceptance limit | `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/industrialMiningEventHandler.js` |
-| Unobserved resource use | `virtualCycleSeconds`, `virtualQuantityPerCycle`, `virtualTargetsPerCycle`, `emptyCheckLimit` | 60 seconds; up to 500 units total; at most 4 records; 3 empty allocation checks | `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/industrialMiningEventHandler.js` |
-| Observation checks and departure grace | `DEFAULT_OBSERVATION_POLL_MS`, `lastObserverGraceSeconds` | 15,000 ms poll; 60 seconds grace | `server/src/space/liveEvents/industrialMiningEventHandler.js`; `server/src/gameStore/data/liveEventDefinitions/data.json` |
-| Authored fields not consumed as mining timers | `aftermathSeconds`, `cooldownSeconds`, `limits.dynamicObjects` | Catalog says 900 seconds, 3,600 seconds and 30 objects. Mining handler does not implement these as an aftermath, cooldown or object budget | `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/industrialMiningEventHandler.js`; `server/src/space/liveEvents/liveEventRuntime.js` |
-| Error retries and completed retention | runtime option fallbacks | 5,000–300,000 ms exponential retry; 100 completed records kept in the live collection; older records moved into a saved archive, 4 per maintenance pass | `server/src/space/liveEvents/liveEventRuntime.js` |
 | Faction losses and combat gains | `factionStandingLossOnKillEnabled`, `factionStandingGainOnKillEnabled`, `factionStandingGainPerKillRaw` | Both enabled; gain raw change `0.00003` | `config/gameplay.json` (`factionStandingLossOnKillEnabled`); `config/xeve.json` (`factionStandingGain*`) |
 | Faction kill adjustment limits | `FACTION_STANDING_LOSS_PER_KILL_RAW`, `DEBOUNCE_WINDOW_MS`, `ENEMY_FACTION_GAIN_LIMIT` | loss raw change `-0.00006875`; 600,000 ms per affected faction/system window; at most 2 enemy-faction gains | `server/src/services/character/factionKillStandingRuntime.js` (`DEBOUNCE_WINDOW_MS`, `FACTION_STANDING_LOSS_PER_KILL_RAW`) |
 | Manual standings range | command validation; agent-owner entries | −10 to +10 standing points; maximum-agent command writes +10 | `server/src/services/chat/commands/standings.js` |
@@ -117,9 +101,7 @@ Values below are the **effective shipped baseline**, after applying the play pro
 
 | Job | Files or family | Purpose and data |
 | --- | --- | --- |
-| Live-event definitions and catalog | `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/space/liveEvents/liveEventCatalog.js` | Reads and validates authored IDs, revisions, names, lifecycle fields, producers and content limits. These files were missing from this assignment's lists. |
-| Live-event scheduling and state | `deadlineQueue.js`, `liveEventRuntime.js`, `liveEventState.js` in the liveEvents directory | Deadline queue and bounded handler dispatch. Persists event IDs, revisions, phases, archives, transaction receipts and metadata in `liveEventRuntime`; queue and producer cursors are in memory. |
-| Live-event content and commands | `industrialMiningEventHandler.js`, `liveEventOperator.js` | Converts finite virtual mining into a managed visible fleet; asks mining state and physical-budget owners to make changes. Operator adapter formats status and forwards commands. |
+| Deadline queue | `deadlineQueue.js` in the liveEvents directory | Shared engine utility (`modApi.deadlineQueue`) used by corp, capsuleer recovery, xEve and the LU runtime; see `docs/LU-EVENTS-AGENT-GUIDE.md` section 3.3. |
 | Local chat and presence | `server/src/_secondary/chat/chatRuntime.js`, `chatStore.js`; chat `sessionRegistry.js`, `xmppStubServer.js` | Joins the retail chat transports to source-owned synthetic presence. Durable chat tables are `chatState`, `chatStaticContracts`, `chatBacklog`; connected sessions and LU presence indexes are memory-only. |
 | Mission rat loot and objective drops | `server/src/space/npc/missionLootFallback.js`; `server/src/_secondary/missionLoot/` (`index.js`, `server.js`, `generated.json`); `tools/lu-mission-loot/` (`rules.js`, `build.js`, `buildSpawns.js`); `npcLoot.js:rollNpcLootEntries`; `agentMissionRuntime.js:placeMissionObjectiveItemInWreck`, `reconcileMissionObjectiveWreckItem`, `noteMissionObjectiveLootedFromWreck`; `nativeNpcWreckService.js:addNativeWreckItem` | Loot: profiles `parity_mission_*` / `parity_storyline_mission_*` on one of six placeholder tables roll `loot_belt_normal_small/medium/large` by hull group; the 110 `parity_mission_special_entities_*` profiles (and 28 paper prices in `paperPrices`) (table `parity_mission_special_entities_pending_loot`) map by profile ID (`generated.json`, built from `rules.js` by group x hull size; `build.js` resolves item names against the static data and fails on a miss) to 11 `loot_lu_mission_*` tables registered as a runtime NPC row source (`server.js`, or on first roll): Mordu small/medium/large (T1/meta), Khanid small/medium/large and Thukker small/medium (T1/meta plus rare Khanid Navy / Thukker items), `hauler_cargo`, `freighter_cargo`, `drone_salvage`. 67 profiles are mapped (the Construction Freight and Ore Supply Freight hulls in the drone group get hauler cargo); 43 stay empty by owner decision (CONCORD/DED 19 including the CONCORD Surveillance Drone, empire navy 22 including the four empire fighters, the Gallente Federation Civilians and the capsule 2; per-hull overrides in `rules.js`). The rat loot chance setting still scales the empty chance. Cost: one map lookup per kill. Value check (`server/tests/missionSpecialLootValue.test.js`, `tools/lu-mission-loot/generated/spawns.json`): measured at static item prices, where a belt-large wreck is ~1.24M (about 155k at market scale, static / 8); every special table is at most 1.6x that per wreck (static ISK per wreck, ratio to belt-large: Mordu small 6k 0.01, medium 98k 0.08, large 1.71M 1.38; Khanid small 68k 0.05, medium 366k 0.29, large 1.90M 1.53; Thukker small 56k 0.05, medium 332k 0.27; hauler cargo 330k 0.27, freighter cargo 1.16M 0.93, drone salvage ~0); per-level mean value added per stock security mission, static (market scale): L1 337k (42k), L2 604k (76k), L3 2.16M (269k), L4 14.5M (1.8M), L5 85.8M (10.7M), each held within +10% of the table fixed at the 18 Nov ruling. Rare Khanid Navy / Thukker items use generous paper prices (1.5M small, 5M medium, 15M large), because the static data prices them at 0. Objective: the item row is tagged `missionObjective` in the newest owned wreck of the mission's dungeon instance; mission `cargo` keeps `placedInWreckID`, `placedWreckItemID`, `lootedAtMs`, `regrantedAtMs`. No owned wreck: stock cargo grant. One re-grant to cargo when the wreck is gone unlooted. |
 | Search, information and images | `server/src/services/_other/searchService.js`; character `charMgrService.js`, `characterState.js`; image `imageRequestResolver.js` | Makes synthetic pilot IDs usable through familiar client views. Reads the synthetic authority/name index and projected portrait source. Logo projection maps corporation IDs to factions. |
@@ -154,7 +136,7 @@ The two corrected tests-other entries:
 
 ## LU missions: framework and supply missions (b26).
 
-On by default since 17 Nov 2026 (owner: passed features ship on); needs the living economy. Design and review: `internal-docs/reviewers/missions/DESIGN-b26-missions-P2-P3-20261117.md` (section 9 wins).
+On by default since 17 Nov 2026 (owner: passed features ship on); needs the living economy.
 
 | Plain meaning | Setting key or constant | Default | Source |
 | --- | --- | --- | --- |
@@ -200,9 +182,9 @@ On by default since 17 Nov 2026 (owner: passed features ship on); needs the livi
   instead of the jump-band pick. Caps per level (`LEVEL_CAPS`): 450 m3 and high-sec destinations at L1-L2; cargo
   value 50,000 / 150,000 / 500,000 / 1.5 M / 3 M ISK, so accept-sell-quit never pays more than the run. Stock
   courier reward (minted, as every stock courier); no faction stock moves (cosmetic tier).
-- **Mission builder v1, builder B** (`server/src/_secondary/luMissions/`; design `internal-docs/reviewers/missions/DESIGN-mission-builder-v1-20261118.md`):
+- **Mission builder v1, builder B** (`server/src/_secondary/luMissions/`):
   - **Mining** (`luMissionsMiningEnabled`, default `true` since b30; `miningCatalog.js`, `miningMissions.js`): 74 missions =
-    the 40 stock pockets of `content-packs/evejs-mining-missions-1.0.0.json` at their own level plus one shifted placement of
+    the 40 stock pockets of `content-packs/evejs-mining-missions-1.3.1.json` at their own level plus one shifted placement of
     every ore pocket (L1-L3 up one level, L4 down to L3; ice and gas own level only). `tools/lu-mission-builder/buildMining.js`
     writes `generated/mining.json` (rows, loaded at boot) and `generated/mining-sites.json` (the 40 pocket templates,
     read at the first site build); never hand-edit them. Content IDs 910300000 + template index x 10 + level; the
@@ -231,8 +213,9 @@ On by default since 17 Nov 2026 (owner: passed features ship on); needs the livi
 - **Client** (b27, `server/src/_secondary/luMissionsClient/`): the client has no static data for LU content IDs and
   raised on them in Opportunities and the mission tracker. A login-delivered client module (sent while
   `luMissionsFrameworkEnabled` or `luMissionSampleEnabled` is on; no setting of its own) answers those IDs with a
-  stand-in row and shows the journal title and the agent's briefing. Adds about 6 KB to the login payload.
+  stand-in row and shows the journal title and the agent's briefing. Adds about 9 KB of source (before compression) to the login payload.
   [CLIENT-UI-DELIVERY.md](../../CLIENT-UI-DELIVERY.md#lu-missions-client).
+- **Unresolved rows:** a row the sweep cannot prove stays reserved (`unresolved`), also an accepted one whose history entry has rolled off; `luMissionsShortageDeliveryEnabled` is always on and the switch will be removed after 1.0.
 - **Known limits:** the bonus is judged from the history close time against accept time + bonus interval; at the
   deadline this can differ from stock's own check by about a second (the faction then pays or keeps one bonus).
   An LU offer whose reservation was lost is reserved late when it is accepted; if the faction cannot pay then,
@@ -240,16 +223,18 @@ On by default since 17 Nov 2026 (owner: passed features ship on); needs the livi
 
 ## LU combat missions (mission builder v1, #565).
 
-On by default since b30 (`luMissionsCombatEnabled`). Design and as-built record: `internal-docs/reviewers/missions/DESIGN-mission-builder-v1-20261118.md` (sections 12-13 win).
+On by default since b30 (`luMissionsCombatEnabled`).
+
+Chain progress (`mission_lu_chain_progress`) is recorded on completed/quit/declined parts but nothing reads it yet; continuation is decided only by `missionAuthority.getChainContinuationMissionID` from the catalogue.
 
 | Plain meaning | Setting key or constant | Default | Source |
 | --- | --- | --- | --- |
 | LU combat missions | `luMissionsCombatEnabled` | `true` (since b30) | `server/src/_secondary/luMissions/combatMissions.js` |
 | Share of a claimed Security agent's offers that are LU | `luMissionsCombatSharePercent` | 100 (0-100) | same |
-| Global combat missions (+810, 13 enemy groups) | `luMissionsCombatGlobalEnabled` | `true` (since 5 Dec 2026) | `server/src/_secondary/luMissions/combatGlobalMissions.js` |
+| Global combat missions (1,392 missions in 464 chains, 13 enemy groups) | `luMissionsCombatGlobalEnabled` | `true` (since 5 Dec 2026) | `server/src/_secondary/luMissions/combatGlobalMissions.js` |
 | Share of those offers that are global | `luMissionsCombatGlobalSharePercent` | 25 (0-100; 0 = off) | same |
 | Global daily menu per agent (chain heads by hash(agent, day)) | `MIN_GLOBAL_MENU_SIZE` x the share | 3 floor; 4 at the defaults | same |
-| ISK, bonus and LP against the level table | `luMissionsCombatRewardPercent` | 100 (50-200) | same |
+| ISK, bonus and LP against the level table (block-1 combat only; global missions ignore it) | `luMissionsCombatRewardPercent` | 100 (50-200) | same |
 | Highest high-sec level / lowest low-sec level | `luMissionsCombatHighSecMaxLevel` / `luMissionsCombatLowSecMinLevel` | 4 / 1 (each 1-5) | same |
 | LU mission sample agents (three agents in Sobaseki X, station 60003925; content IDs 910000001-910000003) | `luMissionSampleEnabled` | `true` | `server/src/config/schema/xeve.js` (`luMissionSampleEnabled`, env `EVEJS_LU_MISSION_SAMPLE`); `server/src/_secondary/luMissionSample/`. The client module is sent when `luMissionsFrameworkEnabled` or `luMissionSampleEnabled` is on |
 | Daily menu per agent (top N of the agent's level:faction bucket by hash(agent, UTC day)) | `luMissionsCombatMenuSize` | 16 (3-39, capped at the bucket of 39) | same |
@@ -258,7 +243,7 @@ On by default since b30 (`luMissionsCombatEnabled`). Design and as-built record:
 
 - **Content:** `server/src/_secondary/luMissions/generated/combat.json`, built by `tools/lu-mission-builder/buildCombat.js`
   (`--check` = stale check; generated, never hand-edited) from reference data only: 13 designs x 3 jobs x 5 pirate factions
-  x levels 1-5 = 975 content IDs (+195 with Rogue Drones, faction index 5 = 500025, appended b31 step 5: 1,170; see below) (designs 0-17 since v1, 18-38 since combat mix B2, 22 Nov 2026; appended, so no
+  x levels 1-5 = 1,650 content IDs since the 12 Dec 2026 variety batch (66 designs = 22 bases x 3 jobs; bases 13-21 run for fewer factions, `BASE_FACTIONS`; the earlier 975 + 195 = 1,170 are part of it; see below) (designs 0-17 since v1, 18-38 since combat mix B2, 22 Nov 2026; appended, so no
   earlier ID moved) `910200000 + design*100 + faction*10 + level`, templates
   `lu-missions:gen:combat:<design>:<faction>:<level>` (1:1). Ships are the faction's stock mission rats chosen by hull
   class from the type's group, filled until the site's summed EHP reaches the median of the level's single-pirate stock
@@ -337,7 +322,7 @@ Rogue Drones offer share (`droneShare`, `agentIndex.js`; mining corporations = `
   1.0M/0.9M/1,500, 2.6M/2.4M/4,000 (ISK/bonus/base LP; window 120 min at L2, 360 above). The stock median of every
   level stays in the catalog as `pay[level].stock` (build report shows both). Each offer authors ISK and bonus (>= 1 ISK) and `bonusTimeInterval`, and fixed
   LP = round(base LP x max(0.1, 1.6288 - security) x Division Connections x percent), one rounding after the percent (modApi `standingRuntime`).
-- **Global mission pay (+810, go1q 67d, 6 Dec 2026):** the global catalog authors the ISK legs only (level pay x the site
+- **Global mission pay (6 Dec 2026):** the global catalog authors the ISK legs only (level pay x the site
   difficulty ratio). LP is neither a shell field nor a generator output: the stock runtime pays
   `catalog.pay[level].baseLP` x max(0.1, 1.6288 - displayed system security) x Division Connections for every chain
   part, offer or continuation, through `agentMissionRuntime.buildMissionRewards` ->
@@ -359,7 +344,7 @@ Rogue Drones offer share (`droneShare`, `agentIndex.js`; mining corporations = `
   There is no separate retired list: IDs are never removed while the guard holds, and a kind that cannot load keeps placeholder shells.
 - **World clock and faults (all generated kinds):** combat, mining and station-courier menus change with the world day
   (`livingSimClock.simNow()`), not the wall clock. A kind whose catalog is missing or faults at boot registers placeholder
-  shells for its whole fixed ID plan (`fallbackShells`: combat 1,170 (39 designs x 6 pirate factions x 5 levels, `combatCatalog.js` `placeholderShells`), mining 160) so accepted missions survive the stock
+  shells for its whole fixed ID plan (`fallbackShells`: combat 1,650 (every design x the factions it runs for x 5 levels, `combatCatalog.js` `placeholderShells`), mining 160) so accepted missions survive the stock
   reconcile; ERROR log and `PLACEHOLDERS=` on the `[LuMissions] content registered` line; no offers or sites until fixed.
 - **Monitor:** `luMissions.generators.combat` and `luMissions.generators.combatGlobal` {registered, offerable, offers, sharePercent, offerFaults, unavailable, enabled, setting, accepted, quits, completed} and
   `luMissions.boot`. The `accepted`/`quits`/`completed` counters of combat, mining and the station courier are a lower bound: per process, capped at
@@ -371,9 +356,6 @@ Rogue Drones offer share (`droneShare`, `agentIndex.js`; mining corporations = `
 
 | Gap or issue | Evidence | Can a player notice? |
 | --- | --- | --- |
-| Fresh Battlefield and simulated battles are not shipped enabled content | `server/src/gameStore/data/liveEventDefinitions/data.json` (battlefield definition, `enabled: false` at line 71) disables the battlefield definition; `server/src/space/liveEvents/liveEventRuntime.js` registers only noop and industrial mining handlers. Accepted type names are in `liveEventCatalog.js`. | Yes. A type name or disabled definition does not produce an encounter. |
-| Mining-event aftermath/cooldown metadata does not create the advertised waiting phases | `server/src/gameStore/data/liveEventDefinitions/data.json` authors the fields. `server/src/space/liveEvents/industrialMiningEventHandler.js` moves resolving/aftermath directly to cleanup; one later path can finish immediately (line cite removed). `liveEventRuntime.js` fills a producer deficit without a cooldown check. | Potentially. Source inference: a replacement can be scheduled on the next producer check; do not promise an hour between operations. No runtime reproduction was attempted. |
-| Mining-event dynamic-object limit is metadata, while ship limit is enforced | Definition at `server/src/gameStore/data/liveEventDefinitions/data.json`; handler reads/enforces physical ships at `industrialMiningEventHandler.js`. | No direct failure demonstrated. Documentation must not present the authored object number as a proven runtime object budget. |
 | Drone recall and post-warp drone checks remain known baseline reds | #349, #350 record failures on the pinned dev and this baseline. | Player impact is unclassified in the issues. These are existing reports, not tests run by this helper. |
 | Additional world tests have matching failures on pinned dev and baseline | #351 lists watched home duty, travel, flight, escort, crystal mining and pirate scenarios. | Some scenarios concern visible behavior, but the issue does not establish a product cause for every failure. Do not convert matching baseline failures into a claim of a fixed feature. |
 
@@ -381,9 +363,6 @@ Rogue Drones offer share (`droneShare`, `agentIndex.js`; mining corporations = `
 
 | Entry point | Connections and boundaries |
 | --- | --- |
-| `server/bootstrap.js` live-event startup; `space/liveEvents/liveEventRuntime.js:getDefaultRuntime`, `start`, `scheduleEvent`, `LiveEventRuntime.runDueWork` | Catalog → durable state → keyed deadlines → registered handler. Bootstrap passes the space runtime only when the feature is enabled. |
-| `space/liveEvents/industrialMiningEventHandler.js:createIndustrialMiningEventHandler` | Finite persisted mining, scene observation, managed mining fleet and shared physical reservation. It owns event progression, not a second mining simulation. |
-| `services/chat/commands/livingUniverse.js:handleLiveEventCommand`; `space/liveEvents/liveEventOperator.js:executeOperatorCommand` | Role guard before operator dispatch. Other LU command handlers route to their existing area owners. |
 | `_secondary/chat/chatRuntime.js:upsertSyntheticLocalMembers`, `syncSyntheticLocalMembers`, `broadcastSyntheticLocalMessage` | Source-owned synthetic presence and normal channel/backlog events. Delayed Local is filtered in the chat owner. |
 | `services/character/charMgrService.js:resolvePublicCharacterRecord`, `mergeOwnedIndustrialCrewContacts`; `_other/searchService.js:searchSyntheticPilots` | Uses registration seams for synthetic identity. Avoid importing a full LU runtime from ordinary character queries. |
 | `space/combat/killmailTracker.js` faction-standing hook; `services/character/factionKillStandingRuntime.js:recordNpcFactionStandingLoss`, `recordNpcFactionStandingGains` | Resolves an actual player before writes; uses the standing owner and authored enemy relations. |
@@ -395,7 +374,6 @@ Rogue Drones offer share (`droneShare`, `agentIndex.js`; mining corporations = `
 
 Guarding sources, read but **not run**:
 
-- `server/tests/liveEventCatalog.test.js`, `liveEventRuntime.test.js`, `liveEventState.test.js`: validation, caps, deadlines, illegal transitions, missing handlers, retries, producer scheduling, retention and copied state.
 - `server/tests/imperialProcession.test.js`: audience lifecycle, timing, retaliation, formation, no-lock expectation and authored roster. Some cases have world/data gates.
 - `server/tests/dungeonAuthorityCacheOwnership.test.js`, `dungeonDestroyLookupCost.test.js`: copied/immutable authority records, indexed encounter membership and destroy-hook lookup work.
 - Assigned test tools declare lane membership and results; they were source-read, not invoked. The verify-classifier shim and trajectory fixture were resolved to concrete purposes.
@@ -412,5 +390,4 @@ Binding/reference documents:
 | --- | --- | --- |
 | Source documentation in `_secondary/imperialProcession.js` (still present 23 Nov 2026: "every player sharing the grid is locked by every hull") and the doctrine profile description: the parade locks nearby players and “never fires”. The comments are the wrong part; the guide page follows the tick code | Current tick code has no lock sweep. The existing test expects no locks. Fresh aggression can trigger the separate scripted retaliation effect and damage. Fits remain unarmed. | `server/src/_secondary/imperialProcession.js`; `server/tests/imperialProcession.test.js`; `server/src/space/npc/governance/imperialProcessionDoctrineCatalog.js` |
 
-The live-event catalog's unused aftermath/cooldown/object-limit fields are also easy to mistake for implemented behavior. They are data-to-runtime mismatches, described under Known gaps and bugs, rather than confirmed promises in a guide.
 

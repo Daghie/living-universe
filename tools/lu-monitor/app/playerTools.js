@@ -147,6 +147,7 @@ export function mountTools({ doc = document, regions = () => [], locate = null }
   const $ = (id) => doc.getElementById(id);
   const exclude = new Set();
   let source = stored("luMonitor.sellSource", "cargo") === "hangar" ? "hangar" : "cargo";
+  const sec$ = new Set(stored("luMonitor.sellSec", "").split(",").filter((s) => s === "high" || s === "null"));   // "high" = high-sec only, "null" = exclude null-sec
   let region = "";
   let result = null;
   let seq = 0;
@@ -192,11 +193,14 @@ export function mountTools({ doc = document, regions = () => [], locate = null }
     const pane = $("mpane-pricer");
     pane.innerHTML = '<div class="tl-bar"><label>Location <select data-tsource="1">' +
       [["cargo", "Cargo Hold"], ["hangar", "Item Hangar"]].map(([v, l]) => `<option value="${v}"${v === source ? " selected" : ""}>${l}</option>`).join("") +
-      "</select></label>" + regionBox() + '<button type="button" class="tl-link" data-tsell="1">Refresh</button></div><div id="tlsellout">' +
+      "</select></label>" + regionBox() + '<button type="button" class="tl-link" data-tsell="1">Refresh</button></div>' +
+      '<div class="tl-secbar">' + [["high", "High-sec only"], ["null", "Exclude null-sec"]].map(([v, l]) =>
+        `<label><input type="checkbox" data-tsec="${v}"${sec$.has(v) ? " checked" : ""}> ${l}</label>`).join("") +
+      '</div><div id="tlsellout">' +
       note("Reading your items...") + "</div>";
     const mine = ++seq;
     try {
-      const answer = await read("sell", { source, from: await here(), regionId: region, exclude: [...exclude].join(",") });
+      const answer = await read("sell", { source, from: await here(), regionId: region, exclude: [...exclude].join(","), highOnly: sec$.has("high") ? "1" : "", noNull: sec$.has("null") ? "1" : "" });
       if (mine !== seq) return;
       result = answer;
       $("tlsellout").innerHTML = sellHtml(answer);
@@ -255,6 +259,7 @@ export function mountTools({ doc = document, regions = () => [], locate = null }
       const data = event.target.dataset || {};
       if (data.tregion) { region = event.target.value; if (id === "mpane-pricer") runSell(); }
       if (data.tsource) { source = event.target.value === "hangar" ? "hangar" : "cargo"; store("luMonitor.sellSource", source); exclude.clear(); runSell(); }
+      if (data.tsec) { if (event.target.checked) sec$.add(data.tsec); else sec$.delete(data.tsec); store("luMonitor.sellSec", [...sec$].join(",")); runSell(); }
       if (data.tinc) { if (event.target.checked) exclude.delete(n(data.tinc)); else exclude.add(n(data.tinc)); runSell(); }
     });
   }

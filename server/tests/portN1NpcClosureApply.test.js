@@ -188,7 +188,7 @@ test("P2-e (W5 movers): an actor that moved between flights makes one unit of bo
 
 // R38 06:53 (a): the warm map on a TYPED store whose flights were written OUTSIDE the worker - raw INSERTs through the
 // typed VIEW's triggers before the controller/worker exists. Production shape: a saved store is on disk when the worker
-// starts, and the EAGER warm at worker start (:1151 at 40ce15501, :1180 here) must read it, not return 0.
+// starts, and the EAGER warm at worker start (:1151 at an earlier commit, :1180 here) must read it, not return 0.
 test("P2-j (R38 06:53 a): the warm map reads flights seeded outside the worker through the typed VIEW", async t => {
   const SEEDED = 6;
   const seed = [];

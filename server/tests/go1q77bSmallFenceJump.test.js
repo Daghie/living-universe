@@ -4,7 +4,7 @@
 // longer waits behind a whole npcRuntimeState chunk train - it commits at the train's next NON-FINAL chunk boundary (its own
 // EVEJS_DIRECT_JUMP_NPC switch). Real persistence worker + scratch WAL store (the portN1NpcChunkedApply harness).
 //
-// Rows (each behaviour row is RED on dev c5c8a9344, where no fence jumps):
+// Rows (each behaviour row is RED on an earlier dev build, where no fence jumps):
 //  R1 play shape (C1): an 8-chunk npc train + the 4-fence player cycle (intent -> items grant -> depletion -> completed) ->
 //     every fence commits at a boundary, before the train's final txn, one ack each; the train reports the hand-overs.
 //  W2 timing: one jumpable fence behind a 10-chunk train acks within one chunk of arriving (RED on dev: waits the train).

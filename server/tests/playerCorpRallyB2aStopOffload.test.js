@@ -6,7 +6,7 @@ require("./helpers/testEnv")();
 // does NOT fly from its work point straight to the rally. It flies HOME first (leg 1: journeys.returnHome to its usual
 // station), docks there (the offload point), and only then is sent to the gathering point (leg 2). The hold is the op's own
 // (taken once at call); this never touches the window's settle, so ore is booked once, by that settle.
-// RED on dev 7545cd5ef: the rally is a direct divert from the work point.
+// RED on an earlier dev build: the rally is a direct divert from the work point.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");

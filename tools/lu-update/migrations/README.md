@@ -1,7 +1,7 @@
 # LU world migration steps
 
 Ordered world-data steps for `tools/lu-update/worldLevel.js` (update framework, package P4).
-None exist yet, so the code's world-data level is 0.
+One step ships: `0001-world-continuity-baseline.js` (level 1), so the code's world-data level is 1. Never edit a shipped step; its sha256 is a receipt in every world (`worldLevel.js` `verifyAppliedSteps`).
 
 A step is `NNNN-name.js` (four digits, run in number order):
 

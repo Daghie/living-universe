@@ -124,9 +124,7 @@ the swap it puts the old files back, after the swap it completes the restore.
 ## Server-start guard
 
 `server/index.js` calls `server/src/_secondary/luUpdateGuard.js` before the store opens. It
-refuses to start only while a restore or update is unfinished, or when the world's data level is
-above the code's (P4 `checkWorldLevel`). Without `tools/lu-update/guard.js`, without P4, with an
-unreadable level, or on any error in the check itself, the server starts as before. No launcher
+refuses to start while a restore or update is unfinished, and on a saved world it cannot prove compatible: data level or save format newer than the code, changed or missing migration receipts, an unreadable or incompatible NPC population, or a world that still needs `migrate`. After a fast-class update it also refuses a world that differs from the one the update verified. Without `tools/lu-update/guard.js` the server starts as before; an error in the check itself refuses the start (fail closed). Full list: LU-UPDATE-UPDATE.md and LU-WORLD-MIGRATIONS.md. No launcher
 is changed.
 
 ## For the next packages (P3, P5)

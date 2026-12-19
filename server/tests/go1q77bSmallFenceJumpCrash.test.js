@@ -5,7 +5,7 @@
 // npc row is WHOLE (old or new), the train's final txn never lands when the fence failed the crash, and the intent row is on
 // disk EXACTLY ONCE iff the jump committed (the X2/18.4 crash-prefix class the per-table proof allows; F1's pending-intent
 // reconcile is the same input and is proven once by miningCargoCommitTimeout's "SIGKILL after the late commit" row).
-// RED on dev c5c8a9344: no fence jumps, so `after-jump:miningCargoCommits` never fires and the intent is never inside the train.
+// RED on an earlier dev build: no fence jumps, so `after-jump:miningCargoCommits` never fires and the intent is never inside the train.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
