@@ -3,7 +3,7 @@
 // livingConflictCivilianRaidShare (pre-b25 0.35) and livingConflictPoliceRaidMaxActive
 // (0 = no cap). Shipped defaults since the owner ruling of 15 Nov: 0.6 and 1 (A3/A4). With the
 // pre-b25 values (or the keys absent from a hand-built config) the draw must be exactly the old one:
-// the golden below was recorded on origin/dev 196ed3e2 before the settings existed.
+// the golden below was recorded on an earlier dev build before the settings existed.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const conflict = require("../src/space/npc/ambientTraffic/livingConflictRuntime");

@@ -1,6 +1,6 @@
 "use strict";
 
-// #338: the frozen base is dedea637 (b19 install head, 691 goods; first frozen at bc75fb80, 682).
+// #338: the frozen base is dedea637 (b19 install head, 691 goods; first frozen at an earlier commit, 682).
 // b30.4 (owner order 23 / item 34): one reviewed addition appended, Modulated Deep Core Strip Miner II
 // (24305, advanced = faction invention), so 692 goods; every older row is unchanged.
 // It is production policy, never a world snapshot.

@@ -556,7 +556,7 @@ every save that moved a counter. Layout 2 stores each big, separately changing p
 one row per entry; a counter-only save writes about 10 KB (economy), 2 KB (population) and 2 KB
 (roaming).
 
-- The manifest is at `storageSchemaVersion` 3 with `rowSplitRevision` 2; the meta row carries the
+- The manifest is at `storageSchemaVersion` 5 with `rowSplitRevision` 2 (layout 2 was introduced at schema 3; 2, 3 and 4 load and convert on the first save); the meta row carries the
   same revision. A save at schema 2 (the layout before) loads, and the first save after loading is a
   full rewrite that converts it. The server logs one `Row split` line per row group, once.
 - Maps nobody names the changes of (`autoDiff` collections) are compared with the stored rows on every

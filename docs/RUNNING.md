@@ -4,8 +4,9 @@ Covers any checkout. No world is played: each tree's world is test data, and `de
 test world. Only one tree can run at a time, because they contend for the same ports and the same
 market build stamp. Everything binds to loopback.
 
-**Launching the server is Windows-only** — the `.bat` entry points drive the EVE client and have no
-POSIX equivalent. The tests, the verify suite and the tooling below run anywhere Node 24 does.
+**The `.bat` entry points are Windows-only** — they drive the EVE client and have no POSIX
+equivalent. On Linux the server runs through the Linux setup and launcher
+([Daghie/evejs-linux-setup](https://github.com/Daghie/evejs-linux-setup)). The tests, the verify suite and the tooling below run anywhere Node 26 does.
 
 ## Launch
 
@@ -377,7 +378,7 @@ revision did not throws a `LostWriteError` naming the table and path. It refuses
 Bare `node --test` commands without either env file still need the flag to arm it.
 
 The 2026-09-07 decision for #50 enables both lanes so world-backed cases also catch forgotten
-writes. A paired `node tools/fast-lane-profile.js --top 20 --split` run at `44890f6`, before
+writes. A paired `node tools/fast-lane-profile.js --top 20 --split` run at an earlier commit, before
 removing the retired tracker tests, passed all 158 files with the detector off and on. Summed
 test-file time rose from 105.88 s to 110.95 s, about 4.8%; these sequential totals are not the
 parallel suite's wall time, and one pair is an estimate. The detector serialises cached values

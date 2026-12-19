@@ -1,7 +1,7 @@
 # LU Standard Market tools
 
 The LU Standard Market is the sealed market file every LU install or reset starts from
-(`internal-docs/standard-market/README.md`). A new version is the previous sealed file plus reviewed,
+(see the build manifest kept with the seal). A new version is the previous sealed file plus reviewed,
 owner-approved lines. It is made on a COPY, never on a played world.
 
 ## add-seed-lines.js
@@ -35,8 +35,7 @@ node tools/standard-market/add-seed-lines.js tools/standard-market/v2-citadel-co
 ### v2-citadel-cores.json (owner-approved 17 Nov 2026)
 
 The 8 Upwell Quantum Cores at EVERY regional hub of the LU economy catalog: 10 of each medium, 3 of each large and
-1 of each XL core, at 1.25 x the SDE base price (`internal-docs/standard-market/PROPOSAL-v2-citadel-cores-20261117.md`,
-owner decisions at the end).
+1 of each XL core, at 1.25 x the SDE base price (owner decisions, 17 Nov 2026).
 
 - **The station list is generated**, so it is fixed and reviewable:
   `node tools/standard-market/list-regional-hubs.js tools/standard-market/v2-citadel-cores.json --write`.
@@ -69,7 +68,7 @@ against the real item table when the reference data is linked).
 ## v4-fresh (17 Dec 2026): a clean build, not a copy of a played market
 
 v1-v3 are the owner's played b20.2 market, stripped. v4-fresh is built from scratch for NEW worlds with no play history
-(pipeline, pinned inputs and checks: `internal-docs/standard-market/v4-fresh/MANIFEST.md`). It uses this tool exactly as v2/v3 do
+(pipeline, pinned inputs and checks: the build manifest kept with the seal). It uses this tool exactly as v2/v3 do
 (`v2-citadel-cores.json` + `v3-pi-command-centers.json`, 592 lines through a scratch daemon) as step 8 of the build.
 The file carries NO starter-shop rows: a new world records its 2,445-row shop at first boot. Start stock: 8 minerals at 783 stations.
 

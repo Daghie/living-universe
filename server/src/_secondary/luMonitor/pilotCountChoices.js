@@ -11,7 +11,7 @@
 const CHOICES = Object.freeze([
   Object.freeze({ value: 5000, measured: true, experimental: false }),
   Object.freeze({ value: 10000, measured: false, experimental: false }),
-  Object.freeze({ value: 15000, measured: false, experimental: true }),
+  Object.freeze({ value: 15000, measured: false, experimental: false }),
   Object.freeze({ value: 20000, measured: false, experimental: true }),
 ]);
 

@@ -52,7 +52,7 @@ test("the player card: four sizes, default 5,000, next-start badge, one line per
   assert.equal(table.SHRINK_AT_RESTART, true, "the shrink code landed (Perf Resize): the card says pilots are added or removed");
   assert.match(entry.note, /0\.15 GB more memory while the server runs and about 0\.25 GB more while it starts \(estimate\)/);
   assert.deepEqual(entry.choiceInfo.map((row) => [row.value, row.estimate, row.experimental]),
-    [[5000, false, false], [10000, true, false], [15000, true, true], [20000, true, true]]);
+    [[5000, false, false], [10000, true, false], [15000, true, false], [20000, true, true]]);
   assert.match(entry.choiceInfo[0].text, /3\.5-4 GB while running, 5\.5-6 GB at start-up, about 4 GB written to disk per hour\./);
   assert.match(entry.choiceInfo[1].text, /about 4\.5 GB while running, about 7\.1 GB at start-up, about 8 GB written .*\(estimates\)/);
   assert.match(entry.choiceInfo[3].text, /about 6 GB while running, about 9\.6 GB at start-up, about 15 GB .*Experimental: tested on big machines only/);

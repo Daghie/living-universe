@@ -2,7 +2,7 @@
 
 Plain-words pages: [flight, warp and travel](../guide/40-flight-warp-and-travel.md), [hired crews](../guide/41-hired-crews.md). Full file list: [file index](90-file-index.md).
 
-- **Baseline:** prose sections were written at b4252629 (the b20.1 install), with later bundles added as listed. Settings defaults on this page were re-checked against 261123.5 (`db086ca02`) on 23 Nov 2026 (docs full audit).
+- **Baseline:** prose sections were written at an earlier commit (the b20.1 install), with later bundles added as listed. Settings defaults on this page were re-checked against 261123.5 (`db086ca02`) on 23 Nov 2026 (docs full audit).
 - **Source:** report by LU Industry Pilot Logic Docs (9a2f089e), 6 Nov 2026. The Documentation Orchestrator sampled 14 claims against the code at that time. That is history, not a statement about the current code; the changed claims on this page were re-read against the code on 23 Nov 2026 (docs full audit, wave 2 review).
 - **Labels:** **A** means flight, warp and travel; **B** means hired crews.
 - **Note:** `areas/flight-travel.txt` also held economy files routed there by mistake. The purposes file corrects their areas, so the index moves them on the next generation.
@@ -13,7 +13,7 @@ See test results (kept with the team notes), run on 6 Nov 2026 on a build that c
 
 ## Second-pass corrections and additions
 
-From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at b4252629. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
+From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at an earlier commit. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
 
 | Topic | Addition or correction | file:line |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ Effective order is environment, local flat profile, shipped flat profile, domain
 | Crew subfeatures | mining, hauling, remote sites, bookmarks; legacy hiring; cargo cycle; threat defense | underlying keys true; master prevents normal operations. `industrialMiningCrewsCargoCycleEnabled` and `industrialMiningCrewsThreatDefenseEnabled` have **no effect in this version**: they are declared (schema, `subsystemGates.js`) but no code reads them (#590) | `config/xeve.json`; `subsystemGates.js` |
 | Passive crew output and payments | `industrialMiningCrewsVirtualProductionEnabled`, `industrialMiningCrewsEconomyEnabled` | false / false; both have **no effect in this version**: no code reads them, so there is no passive output or payment whatever they are set to (#590); prices remain contract metadata | `evejs.config.x-eve.json`; `config/xeve.json`; `industrialHirelingContracts.js` |
 | Active contract limit and term | `industrialHirelingsMaxActivePerCharacter`, `industrialHirelingsDefaultContractHours` | 10 active-or-paused contracts; 24 wall-clock hours by default | `evejs.config.x-eve.json`; `config/xeve.json`; `industrialHirelingContracts.js` |
-| Crew scheduler | `industrialHirelingsSchedulerIntervalMs`, `industrialHirelingsMaxJobsPerPass` | 5,000 ms; 4 due navigation/expiry or cargo jobs per category per pass; inactive while disabled | `config/xeve.json`; `industrialHirelingScheduler.js` |
+| Crew scheduler (hired crews are being removed after 1.0, early concept) | `industrialHirelingsSchedulerIntervalMs`, `industrialHirelingsMaxJobsPerPass` | 5,000 ms (read at start); 4 due navigation/expiry or cargo jobs per category per pass; inactive while disabled. Turning `industrialHirelingsEnabled` on needs a server restart: the scheduler starts only at boot | `config/xeve.json`; `industrialHirelingScheduler.js` |
 | Hired virtual route legs | `industrialHirelingsNavigationLegSeconds`, `industrialHirelingsFollowNavigationLegSeconds` | 30 s ordinary; 5 s follow | `config/xeve.json`; `industrialHirelingContracts.js` |
 | Crew work-order travel / station launches | `industrialHirelingsTravelToOrderEnabled`, `industrialHirelingsStationDepartureEnabled`, `industrialHirelingsDepartureClearanceSeconds` | true / true / 8 s; only useful when master enabled | `config/xeve.json`; `industrialHirelingContracts.js`; `miningNpcOperations.js` |
 | Declared hired crew physical limit | `industrialMiningCrewsMaxPhysicalShipsPerSystem` | default 40 hulls (4-64); **no effect in this version**: no code reads it (#590); deployment uses the shared physical budget | `config/xeve.json`; `server/src/config/schema/xeve.js`; `industrialHirelingRuntime.js` |
@@ -254,7 +254,7 @@ The companion purposes JSON covers every assigned non-test file, including files
 - Hiring: `industrialHirelingNavigation.test.js`, `industrialHirelingSiteOrder.test.js`, `industrialHirelingCargoCustody.test.js`, `industrialEscortEngagement.test.js` and the assigned `verifyIndustrialHireling*`/presence scripts. Test names cover gate-off no-work, durable routes, restart catch-up, expiry deferral, command replay and site routing. No pass counts are inferred.
 - Industry probes and their tests are unrelated to hired-crew gameplay; routed to industry in the purposes JSON.
 
-**Binding/background documents:** repository `AGENTS.md` and `CONTRIBUTING.md`; `docs/LIVING-UNIVERSE.md` for module and pilot interfaces; `docs/SPACE-RUNTIME-STARTUP.md`; the assigned travel changelogs with section 8 corrections. Movement policy background includes `internal-docs/reviewers/industry-logic/DESIGN-industry-pilot-logic-20261029.md`, `SPEC-local-sign-on-materialize-20261103.md`, and `internal-docs/reviewers/combat-logic/SPEC-wing-cohesion-F1-20261103.md` (including its corrected scrammed-mate rule). These were read as background, not as authority to reopen implementation or reviews. The baseline code wins.
+**Binding/background documents:** repository `AGENTS.md` and `CONTRIBUTING.md`; `docs/LIVING-UNIVERSE.md` for module and pilot interfaces; `docs/SPACE-RUNTIME-STARTUP.md`; the assigned travel changelogs with section 8 corrections. Movement policy background came from internal design notes (pilot logic, local sign-on materialization, wing cohesion with the corrected scrammed-mate rule); they are not in the repo and the baseline code wins. These were read as background, not as authority to reopen implementation or reviews. The baseline code wins.
 
 ## 8. Docs that disagree with code.
 

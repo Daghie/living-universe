@@ -172,7 +172,7 @@ stock and ISK receipts instead of creating replacement cargo.
 
 ## Safe allocation migration
 
-Allocation policy revision 2 is separate from population and territory
+Allocation policy revision 3 (`ALLOCATION_POLICY_REVISION`) is separate from population and territory
 revisions. Existing matching flight and actor IDs are retained. A mismatched
 flight is pending while it is undocked, materialized, carrying cargo, in an
 encounter, holding an economic reservation, or referenced by active work. A

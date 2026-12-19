@@ -334,3 +334,55 @@ test("a real called mining op still drains paid work before its durable cursor a
   assert.equal(s.calls.cursors[0].opID, op.opID); assert.equal(s.calls.destroy.length, 1);
   assert.equal(s.calls.idleCredited.length, 0);
 });
+
+test("idle squad: the jetcan of a miner whose hull died is still that miner's ore when the squad stands down", () => {
+  const s = harness();
+  s.squads.wake();
+  s.scene.sessions.set(1, {});
+  s.squads.poll();
+  const hullID = 9_000_001;
+  // The hull is destroyed: it leaves the scene and a wreck of it stays.
+  s.scene.dynamicEntities.delete(hullID);
+  s.scene.dynamicEntities.set(9_100_001, { itemID: 9_100_001, kind: "wreck", launcherID: hullID, position: { x: 0, y: 0, z: 0 } });
+  s.idleOp.attendees[MINER].state = "lost";
+  s.squads.poll();
+  s.scene.sessions.clear();
+  s.squads.poll();
+  assert.equal(s.calls.collect.length, 1, "the jetcan is collected");
+  assert.deepEqual(s.calls.idleCredited.map((entry) => entry.byCharacter), [{ [MINER]: { ore: [{ typeID: 1230, quantity: 50 }] } }],
+    "credited to its miner, not to character 0");
+});
+
+test("73 danger: the jetcan of a dead miner collected while its fleet mate is sheltered is still the dead miner's ore", () => {
+  const MATE = 2129000002;
+  const s = harness();
+  s.idleOp.attendees[MATE] = { characterID: MATE, name: "Idle Mate", shipTypeID: VENTURE, state: "staged", squadID: "miner" };
+  s.squads.wake();
+  s.scene.sessions.set(1, {});
+  s.squads.poll();
+  const deadHull = 9_000_001;
+  s.scene.dynamicEntities.delete(deadHull);
+  s.scene.dynamicEntities.set(9_100_001, { itemID: 9_100_001, kind: "wreck", launcherID: deadHull, position: { x: 0, y: 0, z: 0 } });
+  s.idleOp.attendees[MINER].state = "lost";
+  s.squads.poll();
+  assert.equal(s.squads.hasIdleHull(MATE), true);
+  s.squads.shelterIdle(MATE);
+  s.squads.poll();
+  assert.deepEqual(s.calls.idleCredited.map((entry) => entry.byCharacter), [{ [MINER]: { ore: [{ typeID: 1230, quantity: 50 }] } }],
+    "the dead miner's can is credited to the dead miner, not to character 0");
+});
+
+test("ore a hauler delivers from the can of a dead miner is credited to that miner", () => {
+  const s = harness();
+  s.squads.wake();
+  s.scene.sessions.set(1, {});
+  s.squads.poll();
+  const deadHull = 9_000_001;
+  s.scene.dynamicEntities.delete(deadHull);
+  s.scene.dynamicEntities.set(9_100_001, { itemID: 9_100_001, kind: "wreck", launcherID: deadHull, position: { x: 0, y: 0, z: 0 } });
+  s.idleOp.attendees[MINER].state = "lost";
+  s.squads.poll();
+  s.calls.spawn[0].onOreDelivered({ sourceEntityID: deadHull, lines: [{ typeID: 1230, units: 70 }] });
+  s.squads.poll();
+  assert.deepEqual(s.calls.idleCredited.map((entry) => entry.byCharacter), [{ [MINER]: { ore: [{ typeID: 1230, quantity: 70 }] } }]);
+});

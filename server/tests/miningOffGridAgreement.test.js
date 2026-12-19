@@ -42,6 +42,9 @@ const {
   resolveItemByTypeID,
 } = require(path.join(repoRoot, "server/src/services/inventory/itemTypeRegistry"));
 const {
+  isShipFittingFlag,
+} = require(path.join(repoRoot, "server/src/services/fitting/liveFittingState"));
+const {
   buildOffGridDroneMiningSnapshots,
 } = require(path.join(repoRoot, "server/src/services/drone/droneDogma"));
 const {
@@ -358,6 +361,37 @@ test("the reconstructed fit is the fit, module for module", { skip: fitUnavailab
     fittedItems.every((item) => item.itemID < 0),
     "a pseudo-fit must not use itemIDs the inventory projection could issue",
   );
+});
+
+test("every module of a long fit gets a fitting slot of its own, and an authored slot stays", () => {
+  const { fittedItems, charges } = buildOffGridLoadout({
+    shipTypeID: 17_478,
+    // Twelve modules: the eighth and later ones used to get flags 35 to 39, which are no slots.
+    modules: [{ typeID: 1, quantity: 11 }, { typeID: 2, quantity: 1, flagIDs: [28] }],
+    charges: [{ typeID: 9, moduleFlagID: 28 }],
+  });
+  const flags = fittedItems.map((item) => item.flagID);
+  assert.equal(new Set(flags).size, 12, `a slot was used twice: ${flags}`);
+  assert.deepEqual(flags.filter((flagID) => !isShipFittingFlag(flagID)), [], `flags that are no slots in ${flags}`);
+  assert.equal(flags.at(-1), 28, "the slot the fit authors stays, also when the module comes last");
+  assert.deepEqual(charges.map((charge) => charge.flagID), [28], "the charge goes to the one module in its slot");
+});
+
+test("a mining upgrade counts in the last place of a long fit", { skip: fitUnavailable }, () => {
+  const service = createMiningOffGridCycleService({ buildMiningModuleSnapshot, resolveItemByTypeID });
+  const yieldOf = (modules) => service.buildOffGridModuleSnapshots({
+    shipTypeID: 17_478, // Retriever
+    modules,
+    resourceFamily: "ore",
+  }).map((snapshot) => snapshot.miningAmountM3);
+  const strips = { typeID: 17_912, quantity: 2 }; // Strip Miner I
+  const tank = { typeID: 2_048, quantity: 5 }; // Damage Control II, which changes no yield
+  const upgrade = { typeID: 22_542, quantity: 1 }; // Mining Laser Upgrade I
+  const plain = yieldOf([strips, tank]);
+  const last = yieldOf([strips, tank, upgrade]);
+  assert.equal(last.length, 2);
+  assert.ok(last[0] > plain[0], `the upgrade in the eighth place gave ${last[0]} m3 against ${plain[0]} without it`);
+  assert.deepEqual(yieldOf([upgrade, strips, tank]), last, "the order of the modules changed the yield");
 });
 
 // ---------------------------------------------------------------------------

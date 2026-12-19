@@ -168,9 +168,9 @@ A brief interval above 130 ms is tolerated when the rolling p95 and sustained-pr
 
 The 500 and 600 ms values are emergency boundaries, not acceptable operating targets. Normal development still aims for approximately 100-110 ms, with 120-130 ms used only as limited headroom.
 
-## Disabled-by-default behavior
+## Behaviour when switched off (for reference: `xEveEnabled` is always on; the switch will be removed after 1.0)
 
-The foundation is gated by `xEveEnabled`, which defaults to `false`. When disabled:
+The foundation is gated by `xEveEnabled`, which defaults to `true`. When it is set to `false`:
 
 - no X-Eve scheduler timer is started;
 - no X-Eve accounts or opening balances are seeded;

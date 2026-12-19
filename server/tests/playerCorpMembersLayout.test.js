@@ -15,7 +15,7 @@ require("./helpers/testEnv")();
 // migration); with no layout the plain fallback draws the same text with no controls; a copy
 // of the layout with two blocks swapped changes the draw order; a damaged layout draws
 // exactly what a missing one draws. The 0/1-item rows draw committed mocks of the sample
-// corp (cases/<name>.json) and compare with the dump the legacy page at d4d298208 drew for
+// corp (cases/<name>.json) and compare with the dump the legacy page at an earlier commit drew for
 // the same mock, so these are the same legacy-text oracle at the list edges. None of this
 // starts the EVE client.
 
@@ -422,7 +422,7 @@ test("the history layout drives the block order (recorded line and event card sw
 });
 
 // 0-item and 1-item rows and the missing-data cases. Each row draws a committed mock
-// (cases/<name>.json) and compares the text with the dump the legacy page at d4d298208 drew
+// (cases/<name>.json) and compares the text with the dump the legacy page at an earlier commit drew
 // for the same mock with its own corpWindow.py. The list's long-name case has a member row
 // with no career, skills, schedule or hangar; the fits cases draw no fit, one fit and a
 // failed fits read ('fits-missing' is a null GetMemberDetail reply).

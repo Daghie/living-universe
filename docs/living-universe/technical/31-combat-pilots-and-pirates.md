@@ -2,7 +2,7 @@
 
 Plain-words pages: [combat pilots, protection and police](../guide/31-combat-pilots-protection-and-police.md), [pirates](../guide/32-pirates.md). Full file list: [file index](90-file-index.md).
 
-- **Baseline:** prose sections were written at b4252629 (the b20.1 install), with b21 to b29 sections added later. Settings defaults on this page were re-checked against 261123.5 (`db086ca02`) on 23 Nov 2026 (docs full audit: 41 keys, no mismatch).
+- **Baseline:** prose sections were written at an earlier commit (the b20.1 install), with b21 to b29 sections added later. Settings defaults on this page were re-checked against 261123.5 (`db086ca02`) on 23 Nov 2026 (docs full audit: 41 keys, no mismatch).
 - **Source:** report by LU Combat Pilot Logic Docs (b963ee6d), a read-only copy working from LU Combat Pilot Logic's handoff and reviews, 6 Nov 2026. The 6 Nov review of that report is history, not a statement about the current code.
 - **Labels:** **A** means combat pilots, protection and police; **B** means pirates.
 
@@ -148,7 +148,7 @@ bounds the worst case.
 
 ## Second-pass corrections and additions
 
-From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at b4252629. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
+From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at an earlier commit. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
 
 | Topic | Addition or correction | file:line |
 | --- | --- | --- |
@@ -277,7 +277,7 @@ Values below resolve the shipped play profile over its tracked domain files. Ins
 | Conflict, protection and roaming gates | `livingConflictEnabled`, `livingConflictProtectionEnabled`, `livingConflictRoamingEnabled` | All `true` | `evejs.config.x-eve.json` |
 | Raid cadence and cap | `livingConflictEncounterIntervalSeconds`, `livingConflictEncounterDurationSeconds`, `livingConflictInitialDelaySeconds`, `livingConflictMaxActiveEncounters` | 1200 s; 600 s; 90 s; 4 (clamp 1-10); see [combat and losses](30-combat-and-losses.md) | `server/src/config/schema/xeve.js` |
 | Enable pirate hunts | `livingUniversePirateHuntsEnabled` | `true` | `config/xeve.json` |
-| Probe gank (off by default) | `livingUniverseGankEnabled` and nine `livingUniverseGank*` keys | `false` (schema default; not set in `config/xeve.json` or the play profile); the rest at schema defaults, see the gank section above | `server/src/config/schema/xeve.js`; `server/src/config/subsystemGates.js` |
+| Hostile-wing hunt (on by default) | `livingUniverseGankEnabled` and nine `livingUniverseGank*` keys | `true` (schema default; not set in `config/xeve.json`); the rest at schema defaults, see the gank section above | `server/src/config/schema/xeve.js`; `server/src/config/subsystemGates.js` |
 | Protection sweep interval | `tickIntervalMs` | 10 seconds | `server/src/space/npc/ambientTraffic/livingModules/livingProtection.js` |
 | Hunt decision interval | `tickIntervalMs` | 2 seconds | `server/src/space/npc/ambientTraffic/livingModules/pirateHunts.js` |
 | Nominal unseen travel and crossing clocks used for helper ETA (with `livingHelpCallTrueSpeedEnabled` off) | `livingUniverseVirtualTransitSeconds`, `livingUniverseVirtualSystemDwellSeconds` | 18 seconds; 25 seconds | `config/xeve.json`; `server/src/_secondary/livingCombatPilots/callEngine.js` |
@@ -327,7 +327,7 @@ Values below resolve the shipped play profile over its tracked domain files. Ins
 
 ## 4. Files.
 
-Full per-file purposes are in combat-pilots-purposes.json (kept with the team notes). The following groups serve both pages.
+Per-file purposes: `docs/LU-COMBAT-AGENT-GUIDE.md` section 1. The following groups serve both pages.
 
 | Job | Files / group | Data and ownership |
 | --- | --- | --- |
@@ -341,7 +341,7 @@ Full per-file purposes are in combat-pilots-purposes.json (kept with the team no
 | Run hunts and pursuit | `livingPirateHunts.js`; `pirateHunt{Coordinator,RateGuard,Target}.js`; `livingHuntTravel.js`; `sharedHuntBudget.js` (capped hunts, 4,096 keys); `livingModules/pirateHunts.js`; `npc/pirateHunt{Orders,Movement,Equipment}.js` | Flight `pirateHunt`, `lastPirateHunt`, `huntLeaderID`, `huntTravel`, cooldowns and support journeys are saved through the existing LU flight owner. Native order maps and start-rate windows are process memory. The default native order map is shared process-wide; factories can inject separate orders. |
 | Raid response | `_secondary/conflictResponseDecision.js`, `_secondary/offgridKills.js`, `_secondary/luMonitor/offgridKillView.js`, `_secondary/testRaidEmpireLowsec.js`, `_secondary/testOnlyEnv.js`, `ambientTraffic/livingConflictRuntime.js`, `livingLowsecResponsePermission.js`, `livingLowsecExpeditionPermission.js` | Encounters and metrics are saved with the LU conflict state; `offgridKills` rows (30 days, 5,000 rows) are in `livingUniverseOffgridKillsV2`; the reach-tree cache (64, `MAX_CACHED_REACHES`) is memory only. |
 | Witnessed evidence | `space/liveEvents/livingCriminalTimer.js`, `_secondary/pirateProtectionAggression.js` | Bounded witnessed attack evidence (`MAX_ATTACKERS` = 64) and the criminal timer. |
-| Probe gank | `_secondary/livingGank/{gankRules,gankEligibility,probeKit,gankRuntime,gankProbes,gankWiring}.js`; `livingModules/gank.js`; hunks in `npcCombatTargetAdmission.js`, `npcBehaviorLoop.js`, `livingFlightAssignments.js`, `configService.js`, `livingUniverseRuntime.js` | The op is saved on the flight (`gankOp`, `gankBlockedUntil` cooldowns). The live-op index, roll debounce and kit caches are memory; probe balls are transient scene entities (`livingGankProbe`). |
+| Hostile-wing hunt | `_secondary/livingGank/{gankRules,gankEligibility,wingCapability,playerSearch,gankRuntime,gankWiring}.js`; `livingModules/gank.js`; hunks in `npcCombatTargetAdmission.js`, `npcBehaviorLoop.js`, `livingFlightAssignments.js`, `configService.js`, `livingUniverseRuntime.js` | The op is saved on the flight (`gankOp`, `gankBlockedUntil` cooldowns). The live-op index, roll debounce and doctrine point cache are memory. |
 | Pirate industry links | `_secondary/pirate{Economy,FactoryMaterials,ReserveInputs,AdvancedBills,HeadquartersFreight}.js`; `pirateAdvancedBills.json`; `livingPirateIndustryStations.js`; `pirateIndustryStations.json`; `livingPirateManufacturerWorkplaces.js`; `livingEconomyPulseStages/13-piratePurchases.js` | Static JSON contains product recipe-value material bills and selected factory/reserve addresses. Economy state carries deposits, refining earmarks, freight/industry jobs, manufacturer workplace decisions and pending old purchase receipts. Material allocation uses finite station/faction holdings and inbound cargo. |
 | Home deposits: link to Mining | `_secondary/pirateHomeDeposits.js`, `pirateHomeDepositRuntime.js` | Saved pirate-home generation/depletion intentions, native dungeon site instances and persisted mining entity remainder records. These files belong in the index here but gameplay detail stays on [Mining](../guide/21-mining.md). |
 | Documentation and diagnostic tools | `docs/FLIGHT-ASSIGNMENTS.md`; `docs/changelog/{traffic-protection,pirate-hunts}.md`; `server/scripts/verifyLivingRoaming{Kernel,Integration}.js`; `tools/hunter-intel-profile.js` | Docs describe custody and historical verification. The two verifiers assert kernel/integration behaviour. The profiler measures synthetic sensor/radio cost; it is not a live-world performance measurement. None was executed. |

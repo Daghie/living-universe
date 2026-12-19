@@ -141,8 +141,20 @@ body.on-atlas .mapstatus.global, body.on-market .mapstatus.global, body.on-kills
 body.on-market .charbox, body.on-kills .charbox, body.on-sandbox .charbox { display: flex; animation: fade-in .4s ease-out; }
 body.on-atlas .charbox:not([hidden]) { display: flex; opacity: 0; pointer-events: none; transition: opacity .35s; }
 body.on-atlas:has(.mapnav:hover) .charbox, body.on-atlas:has(.mapnav:focus-within) .charbox { opacity: 1; }
-.charbox img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; background: #2b2d31; }
+.charbox img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; background: #2b2d31; box-sizing: border-box; border: 2px solid var(--muted, #b4c2d1); }
 #charname { font-weight: 500; }
+/* With more than one character logged in, a click on the corner opens a list: three rows, then it scrolls. */
+.charbox.many { cursor: pointer; }
+.charbox > img { transition: opacity .22s ease, transform .22s ease; }
+.charbox.swap > img { opacity: 0; transform: scale(.85); }
+.charbox.many #charname::after { content: " \25BE"; }
+.charmenu { position: absolute; right: 0; top: calc(100% + .5rem); min-width: 16rem; max-height: calc(3 * 3.6rem); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface, #121a24); border: 1px solid var(--line, #2c3a4b); box-shadow: 0 5px 10px #294252; text-align: left; }
+.charmenu[hidden] { display: none; }
+.charmenu button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .8rem; width: 100%; height: 3.6rem; padding: 0 .9rem; cursor: pointer; text-transform: uppercase; font-size: .95rem; }
+.charmenu button:hover, .charmenu button:focus-visible { background: var(--surface3, #223144); }
+.charmenu button[aria-selected="true"] { color: var(--accent, #f0e442); }
+.charmenu img { width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; box-sizing: border-box; border: 1px solid var(--muted, #b4c2d1); }
 
 /* ---- the Market: the game's Regional Market window ---- */
 #view-market { --mk-panel: #363638; --mk-inner: #313133; --mk-field: #1f2023; --mk-sel: #4a4a4e; --mk-muted: #55788d;
@@ -404,7 +416,7 @@ body.on-atlas:has(.mapnav:hover) .charbox, body.on-atlas:has(.mapnav:focus-withi
 #view-sandbox input::placeholder { color: #9aa3ab; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-hint, .charbox, .mk-chev, .mk-servicelist, .mk-morelabel, .mk-star, .mk-menu, .mk-origin input.shake, .mk-table tbody, .mk-chart .pchart, .mk-empty-big, .mk-itemhead { animation: none !important; transition: none !important; }
+  .mk-hint, .charbox, .charbox > img, .mk-chev, .mk-servicelist, .mk-morelabel, .mk-star, .mk-menu, .mk-origin input.shake, .mk-table tbody, .mk-chart .pchart, .mk-empty-big, .mk-itemhead { animation: none !important; transition: none !important; }
 }
 
 /* ---- Killmails redesign: top six, the sortable table, and the kill page ---- */
@@ -510,6 +522,8 @@ body.on-kills #view-kills { overflow: auto; }
 .tl-bar { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; margin: .5rem 0; }
 .tl-bar select, .tl-bar input, .tl-fit { background: #222326; color: #fff; border: 1px solid #55555a; padding: .3rem .5rem; font: inherit; }
 .tl-bar input { width: 6rem; }
+.tl-secbar { display: flex; justify-content: flex-end; gap: 1.2rem; margin: .5rem 0 -.3rem; }
+.tl-secbar label { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
 .tl-fit { width: 100%; min-height: 10rem; box-sizing: border-box; resize: vertical; }
 #view-market .tl-link, #view-market .tl-item { all: unset; cursor: pointer; }
 #view-market .tl-link { text-decoration: underline; text-underline-offset: .2em; }

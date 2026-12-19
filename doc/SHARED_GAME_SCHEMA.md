@@ -1,6 +1,6 @@
 # Shared game database schema
 
-The shared game database holds the durable state of an Eve.js world. Eve.js reads and writes the converted schema. EveSharper’s 3698585 port targets the same database so both runtimes can take turns running a world. The starting reference is Eve.js build 3698585 (24.02) at `5bb3b314f`. EveSharper v3 supplies existing record shapes for several domains.
+The shared game database holds the durable state of an Eve.js world. Eve.js reads and writes the converted schema. EveSharper’s 3698585 port targets the same database so both runtimes can take turns running a world. The starting reference is Eve.js build 3698585 (24.02) at an earlier commit. EveSharper v3 supplies existing record shapes for several domains.
 
 The Rust market server remains a separate service and owns `market.sqlite`. The game database owns escrow and settlement progress, including the cursor into the daemon’s event stream. The static SDE, authored reference data and content packs stay in build-matched JSON. Both runtimes read the same logical static dataset and pack versions. The game database holds mutable state and IDs referring to that data. Machine configuration, TLS keys and logs stay with the installation. Existing portraits and logos are filesystem assets and travel with the corresponding asset directory when copying a world.
 

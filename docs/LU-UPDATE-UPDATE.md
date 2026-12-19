@@ -139,8 +139,8 @@ backup folder.
     (`_local/gameStore/moon-compositions.json`; without it moon probes, refineries and the Metenox
     see no moon ores). The update runs EveJS's own generator the way stock Setup does:
     `tools/moon-data/generate-moon-composition-pack.js --if-missing --out <pack>` with
-    `EVEJS_GAMESTORE_DATA_DIR` on the install's `_local/gameStore/data` (about 57 MB, about
-    6 seconds in real runs). It runs after the commit and writes only the new pack, so a failure is a warning
+    `EVEJS_GAMESTORE_DATA_DIR` on the install's `_local/gameStore/data` (the plan notice says about
+    100 MB and a few minutes). It runs after the commit and writes only the new pack, so a failure is a warning
     that names `node tools/lu-update.js moon-pack`, never a rollback. An existing pack is never
     replaced: its seed (`EVEJS_MOON_WORLD_SEED`, else the generator's default) is the world's for
     good. Without static game data the plan says so and nothing is made. `moon-pack` does the same
@@ -169,6 +169,101 @@ This matters most on a first update of an install made before b23, which has no 
   message, which does not mention `recover`.
 - `StartServer.bat` runs two one-time data-folder moves of the old release before the server
   starts. They do not depend on the update.
+
+## Dry run, plan hash and the fast class
+
+`update --dry-run` changes nothing. It takes the run lock, refuses while an earlier run is unfinished
+(`RUN_UNFINISHED`) or still waits for `confirm-update` (`PREVIOUS_UPDATE_PENDING`), runs the read-only
+checks and prints the plan:
+
+- `Update LU <from> -> LU <to> (bundle <n>), EveJS <from> -> <to>.`
+- new, changed, unchanged and removed file counts, your settings kept and settings carried over
+- the world steps and market steps, or none
+- any `BLOCKER:` and `Note:` lines, the backup size and free space
+- `Update class: fast (...)` or `Update class: full, because <reasons> (about 30 min)`
+- `Plan hash <sha256>`
+
+A dry run is a rehearsal, not a promise. Its first pass only probes queued writes; the full
+whole-store continuity audit runs at write time, so a real update can still refuse. A blocker ends the
+run with `MIGRATION_BLOCKED` and its text. If world or market steps are pending they are rehearsed on a
+private copy of the stores; a failure there is `MIGRATION_DRY_RUN_FAILED`.
+
+- `--expect-plan <hash>` (the 64 characters the dry run printed) runs only that exact plan: file list,
+  file contents and release stamp. It does not pin the update class; add `--require-fast` for that. Any difference is `PLAN_CHANGED`, also if the release changes after
+  you confirmed. `--expect-plan` belongs to `update` only.
+- `--require-fast` refuses with `FAST_REQUIRED` (exit 2, even with `--dry-run`) when the update is not the fast
+  class.
+- Without a terminal the tool prints `No terminal to ask; run again with --yes to go ahead.` and
+  does nothing.
+
+**The fast class** is chosen by the tool from the plan. It applies when no world step, market step,
+save conversion, writer-baseline adoption or blocker is pending, the world exists with its identity row
+and the same data level and saved-world contract as the release, the EveJS version is unchanged, the
+install has its moon pack, and any changed server packages or market sources come with a matching
+prebuilt set in the release. A fast update never writes the world or the market. It takes one byte
+snapshot of every data file, applies the files guard-first, checks every changed `.js` file compiles and
+that the world and market are byte-identical to the snapshot, and records the world file's fingerprint.
+A store with a leftover rollback `-journal` refuses the whole update (`STORE_NOT_CLEAN`): start LU once
+and stop it normally, then run the update again. A store another process keeps locked stops it with
+`LOCKED`; nothing is changed. If the install or release changes after you confirm, it stops with
+`FAST_CLASS_CHANGED`.
+
+## First start after an update
+
+- A full-class update leaves the server-start guard in place until the run is finished; a start during
+  an unfinished run is refused with a message that names the `recover` command.
+- After a fast-class update the guard compares the world file with the fingerprint the update
+  recorded. A different world is refused with `WORLD_CHANGED_SINCE_UPDATE` and the start changes
+  nothing; run `status`, or `undo-update --backup <name>` and restore the world you want.
+- After a fast-class update a watcher follows the first start. It rolls the update back by itself
+  (`undo-update --auto-red`) when the boot logs an error before ready, the server exits non-zero before
+  ready, readiness is refused, the market exits non-zero, or no ready receipt appears within the longer
+  of 15 minutes and three times the last measured ready time. It confirms by itself
+  (`confirm-update --auto`) when the server is ready and either still runs 10 minutes later or stops
+  cleanly after ready, and the market answers its diagnostics call. A user stop, a clean exit before
+  ready or an unknown exit is never rolled back automatically. `status` shows which of these happened.
+- `confirm-update` also refuses when a configured second backup folder has no verified copy
+  (`SECOND_COPY_MISSING`) or when the market program is not built for the new sources
+  (`MARKET_BUILD_NOT_VERIFIED`). Nothing to confirm gives `NOTHING_TO_CONFIRM`.
+- `undo-update --backup <name>` works only while that backup is still the newest rollback point
+  (`UNDO_WINDOW_CLOSED` otherwise).
+
+## Settings that ship off in the 1.0 public build
+
+Two settings ship OFF: `luCommandWindowEnabled` (hides LU Command: Neocom button, star-map keys and the
+"Open LU Command" button in LU Corp) and `luCorpOpsEnabled` (hides the Operations tab in LU Corp and
+makes the server refuse to create, schedule, call, reinforce, join or move an op; a running op still
+finishes and pays out; a scheduled op that has not been called goes back to draft).
+
+- An existing world keeps the value stored in its `config/xeve.json`. An install that already holds
+  `luCommandWindowEnabled: true` keeps LU Command on.
+- The update does not add `luCorpOpsEnabled` to an existing `config/xeve.json`, so after the update
+  Operations are off. A start with the switch off turns every scheduled op that comes due into a draft.
+  To keep Operations on, run this helper after the update and before the first server start:
+
+```bash
+python3 -I tools/lu-update/set-corp-ops-on.py <install folder> --add-missing
+```
+
+  It adds `"luCorpOpsEnabled": true` to the `luCorpUi` section and changes nothing else. It backs the
+  file up first (`<file>.pre-corp-ops-<timestamp>`) and reads the result back. `--dry-run` writes
+  nothing. It refuses (exit 2, file untouched) when another `evejs.config.x-eve*.json` pins the key to a
+  value other than true or when the file layout is unexpected. Without `--add-missing` a missing key is
+  refused; use that form only after the first start. The update tool does not run this helper.
+
+## Refusals worth knowing
+
+`RUN_AS_ROOT` (run the tool as the user who owns the install), `TARGET_MISSING` and `TARGET_VERSION`
+(the named folder does not exist or has no readable EveJS version), `SERVER_PORT_OPEN` and
+`MARKET_PORT_OPEN` (stop the servers), `LEASE_ACTIVE` (the world is still marked in use; wait the
+time the message names), `LU_CONTINUITY_OUTBOX_NOT_EMPTY` (start LU once and stop it normally so
+queued writes drain), `BACKUP_UNVERIFIED` (check the disk, run again), `UPDATE_FAILED` (everything was
+put back; send `update.log` from the backup folder) and `UPDATE_ROLLBACK_FAILED` (do not start the
+server; run `recover`). An error whose code starts with `LU_` shows under its own code only before the
+first write; after that it is reported as `UPDATE_FAILED` and rolled back.
+
+The `Next:` line of a `HOT_NOT_ELIGIBLE` refusal (from `hot-apply`) names a `--package` flag. `update`
+has no such flag: run `update` from the new release with `--install <install>`.
 
 ## The market program after an update
 

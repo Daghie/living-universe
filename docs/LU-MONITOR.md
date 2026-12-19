@@ -1,7 +1,7 @@
 # Player-owned crews, and a GUI panel for them
 
 **Read this before scoping "hire bots that mine for me" as new work — most of it already ships and
-is finished.** The three gaps this document originally named are closed on `feature/combat-crews`:
+is finished.** The three gaps this document originally named are closed; the work is merged:
 the external panel is built (tiers 0 and 1, hiring *and* ordering), *follow me* landed as
 `follow_owner` escort fleets (`a832303`), and *fight for me* landed as combat escort wings
 (`74700c8`). The tier tables and cost estimates below are the scoping that predicted that work —
@@ -55,7 +55,7 @@ they do not simulate a physical disk failure.
 
 ## What exists today
 
-Module `industrialHirelings`, gate `industrialHirelingsEnabled` (**on** in the shipped profile).
+Module `industrialHirelings`, gate `industrialHirelingsEnabled` (**off** in the shipped settings; turning it on needs a restart).
 18 files in the module manifest; the 13 under `services/industrialHirelings/` total **8,724 lines**.
 It also pulls in `services/drone/droneRuntime.js` + `droneDogma.js` (pooled drones),
 `services/corporation/corpReadOnlyEmployeeProjection.js` (crews visible in the corp UI),

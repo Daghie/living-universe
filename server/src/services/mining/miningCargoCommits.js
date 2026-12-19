@@ -576,6 +576,39 @@ function reconcile() {
   if (retired.success) bootCargoReconciled = true;
   return retired;
 }
+// LU: stock never removes a completed record. An NPC ship gets a new ID at each spawn, so the table grew to the
+// limit in commit() and every new laser was refused, a player's too. Each NPC commit now looks at the next PRUNE_LOOK
+// records and removes the dead ones; the deletes go to disk with that commit's own save. Only commit() reads a
+// completed NPC record again, for a later cycle of the same ship and module, so it is dead when that ship is gone: its
+// key has the mark of an earlier run, or its ship has no Native row (no ID is given twice in a run). Kept: pending and
+// cancelled records, a record whose last save timed out, player records, and the paid records and slots of corporation
+// ops, which the custody credit and closePriorPaidCorpMining read. A failure stops the clean-up, never the commit.
+const PRUNE_LOOK = 25;
+const PRODUCER_LIMIT = 100000;
+let pruneKeys = [];
+let pruneStopped = false;
+function isDeadNpcRecord(key, record) {
+  if (record?.status !== "completed" || record.player || uncertainIntents.has(key) ||
+      !String(record.commandID).startsWith(`npc-mining:${key}:`)) return false;
+  const run = key.split(":").length === 3 ? key.split(":")[0] : null;
+  return (run !== null && run !== native.miningCargoOwnerInstanceID) || !native.getNativeEntity(record.actorID);
+}
+function pruneDeadNpcRecords(currentKey) {
+  if (pruneStopped) return;
+  try {
+    const root = records();
+    if (!pruneKeys.length) pruneKeys = Object.keys(root).reverse();
+    for (let looked = 0; looked < PRUNE_LOOK && pruneKeys.length; looked += 1) {
+      const key = pruneKeys.pop();
+      if (key === currentKey || !isDeadNpcRecord(key, root[key])) continue;
+      const removed = repo.remove(TABLE, `/${key}`);
+      if (!removed?.success) throw new Error(removed?.errorMsg || "REMOVE_FAILED");
+    }
+  } catch (error) {
+    pruneStopped = true;
+    log.warn(`[Mining] clean-up of old cargo records stopped until the next start: ${error?.message}`);
+  }
+}
 function commit({ scene, entity, target, state, moduleID, cycleMs, transferred, mined, wasted, critical = 0, player = null, paid = null }) {
   const actorRecovery = reconcileActor(entity.itemID);
   if (!actorRecovery.success) return actorRecovery;
@@ -618,7 +651,9 @@ function commit({ scene, entity, target, state, moduleID, cycleMs, transferred, 
       flagID: player.flagID, typeID: state.yieldTypeID, quantity: transferred, receiptKey: commandID } } : {}) };
   const checked = require("./miningRuntimeState").commitCargoDepletion(record, { validateOnly: true });
   if (!checked.success) return checked;
-  if (Object.keys(records()).length >= 100000 && !old) return fail("MINING_PRODUCER_CAPACITY");
+  // A player's save stays small (it may pass a busy queue), so it prunes only when the table is full.
+  if (!player || Object.keys(records()).length >= PRODUCER_LIMIT) pruneDeadNpcRecords(key);
+  if (Object.keys(records()).length >= PRODUCER_LIMIT && !old) return fail("MINING_PRODUCER_CAPACITY");
   const saved = write(key, record);
   return saved.success ? settle(key, record) : saved;
 }

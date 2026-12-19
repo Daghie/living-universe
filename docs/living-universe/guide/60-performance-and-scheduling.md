@@ -6,7 +6,7 @@ For files and code, see the [technical page](../technical/60-performance-and-sav
 
 ## How it plays
 
-**Most pilots are records, not ships.** The shipped settings ask for 5,000 pilots. The server keeps their records and journeys, and creates real ships only for flights you could watch. See [flight, warp and travel](40-flight-warp-and-travel.md).
+**Most pilots are records, not ships.** The shipped settings ask for 10,000 pilots. The server keeps their records and journeys, and creates real ships only for flights you could watch. See [flight, warp and travel](40-flight-warp-and-travel.md).
 
 **Start-up is spread out (bundle 29).** When the server starts, it builds or loads the AI pilots in short slices of up to a quarter of a second, one after another, before it lets anyone log in. Logins open about 10 to 15 seconds later than before at 5,000 to 10,000 pilots (longer on a new 15,000 or 20,000 world), and the AI pilots are already there when you log in. On a new world's very first start, giving the pilots their ships takes a few seconds more, also before logins open. If this start-up fails or takes more than 2 minutes, logins open anyway and the server finishes it a quarter of a second in every second; until then `/population status` says "Living universe is starting up: pass k of about N", and a departure or battle command answers that it is starting up.
 
@@ -75,7 +75,7 @@ The time allowance does not cap everything the server does in a pass, so a due f
 
 | What | Shipped value |
 | --- | --- |
-| Population | 5,000 (allowed 1,000 to 5,000 in steps of 1,000, or 10,000, 15,000 or 20,000; above 5,000 the server needs much more memory) |
+| Population | 10,000 (allowed 1,000 to 5,000 in steps of 1,000, or 10,000, 15,000 or 20,000; above 5,000 the server needs much more memory; 15,000 is supported in 1.0, 20,000 is experimental) |
 | Real ships | 128 per system, 360 total, up to 192 and 540 when involved |
 | Space tick | 100 ms |
 | Population pass | 1 second |
@@ -84,7 +84,6 @@ The time allowance does not cap everything the server does in a pass, so a due f
 | Economy pulse | 15 seconds, works in slices of about 4 ms |
 | Full stock check | 4 hours |
 | Route planning | 5 minutes |
-| Live events | at most 2 at once, 1 per system |
 | Automatic time dilation | off, range 10% to 100% |
 
 ## Known gaps

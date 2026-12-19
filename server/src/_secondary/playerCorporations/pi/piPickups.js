@@ -353,7 +353,10 @@ function createPiPickups(deps = {}) {
         typeID: line.typeID,
         quantity: line.quantity - [...failed.values()].filter((draw) => draw.typeID === line.typeID).reduce((sum, draw) => sum + draw.quantity, 0),
       })).filter((line) => line.quantity > 0);
-      next = { ...next, claimed, inputFraction: fractionOf(trip.needed || [], claimed) };
+      // The goods follow what was really taken, from the fraction the trip started with.
+      const taken = fractionOf(trip.needed || [], claimed);
+      next = { ...next, claimed, inputFraction: (Number.isFinite(trip.inputFraction) ? trip.inputFraction : 1) * taken };
+      if (Number.isFinite(trip.inputUnits)) next.inputUnits = Math.floor(trip.inputUnits * taken + 1e-9);
     }
     save(corpID, next);
     return next;
@@ -406,12 +409,37 @@ function createPiPickups(deps = {}) {
     }
     let needed = [];
     let plan = { draws: [], claimed: [] };
+    let inputFraction = 1;
+    let inputUnits = null;
     if (!setup && colony.kind === "factory") {
       needed = inputsNeeded(colony, at);
       plan = planClaim(corpID, member.homeStationID, needed);
-      if (needed.length && !plan.claimed.length) {
-        note(corpID, `${member.name || member.memberID}: no inputs for ${typeName(colony.product)} at ${stationName(member.homeStationID)}`);
-        return false;
+      const stock = colonies.stock(colony, at);
+      const made = Math.max(0, Math.trunc(Number(stock.made) || 0));
+      const fraction = needed.length ? fractionOf(needed, plan.claimed) : 1;
+      const units = Math.floor(made * fraction + 1e-9);
+      if (needed.length && units < 1) {
+        // The inputs make no whole unit (one is missing, or too little of it): none is used. A colony with
+        // stored goods still ships them alone, with no input and no import tax.
+        needed = [];
+        plan = { draws: [], claimed: [] };
+        if (!(stock.carry || []).length) {
+          note(corpID, `${member.name || member.memberID}: no inputs for ${typeName(colony.product)} at ${stationName(member.homeStationID)}`);
+          return false;
+        }
+        inputFraction = 0;
+        inputUnits = 0;
+      } else if (fraction < 1) {
+        // Inputs are claimed in the recipe's ratio: each need scales with the units they make, so none is used up for nothing.
+        // Nothing is held by the first plan (a trip's draws are saved with the trip), so no excess is ever claimed.
+        const scaled = needed
+          .map((line) => ({ typeID: line.typeID, quantity: Math.ceil(line.quantity * units / made - 1e-9) }))
+          .filter((line) => line.quantity > 0);
+        const second = planClaim(corpID, member.homeStationID, scaled);
+        needed = scaled;
+        plan = second;
+        inputFraction = Math.min(units / made, (units / made) * fractionOf(scaled, second.claimed));
+        inputUnits = units;
       }
     }
     const baseSystemID = toPositiveInt(systemOf(member.homeStationID), 0);
@@ -440,7 +468,8 @@ function createPiPickups(deps = {}) {
       needed,
       draws: plan.draws,
       claimed: plan.claimed,
-      inputFraction: fractionOf(needed, plan.claimed),
+      inputFraction,
+      ...(inputUnits === null ? {} : { inputUnits }),
       inputsTaken: false,
       stage: "outbound",
       createdAtMs: at,
@@ -742,7 +771,9 @@ function createPiPickups(deps = {}) {
     if (record && !trip.setup) {
       const stock = colonies.stock(record, at);
       stocked = mergeGoods(stock.carry, [{ typeID: record.product, quantity: stock.made }]);
-      goods = mergeGoods(stock.carry, [{ typeID: record.product, quantity: Math.floor(stock.made * (Number.isFinite(trip.inputFraction) ? trip.inputFraction : 1) + 1e-9) }]);
+      const madeNow = Math.floor(stock.made * (Number.isFinite(trip.inputFraction) ? trip.inputFraction : 1) + 1e-9);
+      // The inputs a trip took make no more than inputUnits, however long it flew.
+      goods = mergeGoods(stock.carry, [{ typeID: record.product, quantity: Number.isFinite(trip.inputUnits) ? Math.min(madeNow, trip.inputUnits) : madeNow }]);
     }
     // As much as the ship's hold takes: what does not fit stays stored at
     // the colony (left, its carry once the pickup is recorded).

@@ -20,7 +20,7 @@ For files and code, see the [technical page](../technical/30-combat-and-losses.m
 - Friends.
 - Cloaked or invulnerable targets, and targets outside its visible area.
 - Ships already in active warp.
-- **Capsules. AI pilots never target pods, even under manual NPC orders.** The one exception is the probe gank (off by default): in null sec a gank wing can kill your capsule 5 seconds after your ship dies.
+- **Capsules. AI pilots never target pods, even under manual NPC orders.** The one exception is a hostile-wing hunt (on by default): in null sec the hunting wing can kill your capsule 5 seconds after your ship dies.
 
 An attacker can earn retaliation even from a victim with no faction. A live help call lets responders engage the attacker it names. A ship remembers attackers for 60 seconds, and switches target only if a new one out-damages the current one by more than 20%.
 
@@ -74,7 +74,7 @@ Ships recheck their modules every few seconds. That is not the fire rate, which 
 - Groups flee, call help, use gates and stations, and lose ships.
 
 **Different**
-- AI pilots never shoot pods (players still can), except in the probe gank (off by default): in null sec a gank wing can kill your capsule 5 seconds after your ship dies.
+- AI pilots never shoot pods (players still can), except a hostile-wing hunt in null sec: the wing can kill your capsule 5 seconds after your ship dies.
 - Unwatched fights are calculated results.
 - Fight-or-leave uses mass and damage, not a player's judgement of fits.
 

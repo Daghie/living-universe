@@ -1,5 +1,7 @@
 # Autonomous T2 invention, shelved
 
+> Historical. NPC invention and Manufacturer datacore trips exist again (see docs/EXOTIC-MATERIALS.md and docs/LU-INDUSTRY-AGENT-GUIDE.md); this page records the September 2026 removal only.
+
 The NPC invention project is shelved as of 14 September 2026. Its two integrations
 into the consolidation branch were `4989155` and `12fa723`. The implementation and
 its installation notes remain recoverable from those commits and the original

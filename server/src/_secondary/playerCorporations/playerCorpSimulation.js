@@ -645,8 +645,26 @@ function createSimulation(deps = {}) {
     return { ...rest, hold: hold || null };
   }
 
+  // A hold that has ended, with no idle time before its cut left to settle: no window's
+  // finish() will release it (the backlog trim, or a changed schedule, moved the window's
+  // start past the cut). The member would stand still for ever. A hold with no endedAtMs
+  // still belongs to its owner (an op, a trip, a kit trip) and is never released here.
+  function endedAndIdle(row) {
+    const hold = holdOfRow(row);
+    return Boolean(hold && !row.pending && Number(hold.endedAtMs) > 0 && windowStartOf(row) >= (Number(hold.cutAtMs) || 0));
+  }
+
+  // That hold released: idle windows resume at fromMs, or where the row stands when that is later.
+  function releaseEnded(row, fromMs) {
+    const settled = Number(row.settledThroughMs);
+    const next = Math.max(settled, fromMs);
+    return { ...withHold(row, null), ...addHeldTime(row, holdOfRow(row).kind, next - settled), settledThroughMs: next };
+  }
+
   function dueAtOf(row) {
     if (row.pending) return Number(row.pending.windowEndMs) || 0;
+    // Due at once: settleDue releases it.
+    if (endedAndIdle(row)) return Number(holdOfRow(row).endedAtMs);
     // the window starts when the member works, and ends with its
     // session; the schedule is walked once.
     const startMs = windowStartOf(row);
@@ -1134,6 +1152,14 @@ function createSimulation(deps = {}) {
     const acceptedCut = acceptedCutBeforeWork(row, member, nowMs);
     row = acceptedCut.row;
     if (acceptedCut.blocked) return "retry";
+    // A member that stood still behind a hold that ended works again from now; that time is not paid.
+    // This runs after the accepted-op check, so an op that still calls the member has taken the hold over.
+    if (endedAndIdle(row)) {
+      row = releaseEnded(row, nowMs);
+      const saved = saveRow(row);
+      if (!saved.success) throw new Error(saved.errorMsg);
+      if (log) log.info(`[PlayerCorpSim] ${characterID} works again: its hold had ended, and nothing had released it`);
+    }
     if (row.pending) {
       if (!moneyFlowEnabled()) {
         stats.parked += 1;
@@ -1164,6 +1190,8 @@ function createSimulation(deps = {}) {
     const trimmed = trimOfflineBacklog(row, nowMs);
     if (trimmed.skippedMs > 0) {
       row = trimmed.row;
+      // The cut window of a hold that ended was skipped too: release the hold here.
+      if (endedAndIdle(row)) row = releaseEnded(row, Number(holdOfRow(row).endedAtMs));
       stats.skippedMs += trimmed.skippedMs;
       const saved = saveRow(row);
       if (!saved.success) throw new Error(saved.errorMsg);

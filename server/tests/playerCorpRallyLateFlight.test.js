@@ -180,3 +180,41 @@ test("Join R3: the 10-minute floor - a flight planned for 1 minute that is late 
   step(harness, opID, 6);
   assert.notEqual(harness.ops.getOp(CORP_ID, opID).attendees[id].state, "travelling", "given up on after the floor");
 });
+
+test("F3 a belt order sends the flight again: the late limit counts from the order, not from the first rally", () => {
+  const BELT = 40009001;
+  const MINER = { ...member(90000010, "Miner Ten", "miner", 32880), state: "active" };
+  const ladder = { miner: [{ index: 0, hullTypeID: 32880, modules: [], charges: [] }] };
+  const harness = build({ roster: [MINER], deps: { ladders: { isAvailable: () => true, getLadder: (role) => ladder[role] || [],
+    listCareers: () => ["miner"], listHullDoctrines: () => [{ doctrine: { doctrineID: "d1", shipTypeID: 32880 }, careerRole: "miner" }] },
+  belts: (systemID) => (systemID === SYSTEM_ID ? [{ itemID: BELT, itemName: "Belt" }] : []), typeVolume: () => 0.1, oreValue: () => 20 } });
+  const id = MINER.characterID;
+  const created = harness.ops.create({ ...harness.base, type: "mining", stagingSystemID: SYSTEM_ID });
+  assert.equal(created.success, true, created.errorMsg);
+  const opID = created.data.op.opID;
+  assert.equal(harness.ops.callOp({ ...harness.base, opID }).success, true);
+  reachRunning(harness, opID, [id]);
+  step(harness, opID, 20);
+  const sent = harness.ops.orderSquad({ ...harness.base, opID, squadID: "miner", order: "mine", beltID: BELT });
+  assert.equal(sent.success, true, sent.errorMsg);
+  assert.equal(harness.ops.getOp(CORP_ID, opID).attendees[id].state, "travelling");
+  step(harness, opID, 8);
+  assert.equal(harness.ops.getOp(CORP_ID, opID).attendees[id].state, "travelling", "inside the bound (10 min) it still waits");
+  step(harness, opID, 4); // the flight never lands: 12 min after the order
+  assert.notEqual(harness.ops.getOp(CORP_ID, opID).attendees[id].state, "travelling", "it leaves the op like any late flight");
+});
+
+test("F3 a fleet op that moves sends its flights again: the late limit counts from the move, not from the first rally", () => {
+  const harness = build();
+  const id = harness.roster[0].characterID;
+  const { opID } = call(harness);
+  reachRunning(harness, opID, [id]);
+  step(harness, opID, 40); // running for 40 minutes
+  const moved = harness.ops.moveOp({ ...harness.base, opID, solarSystemID: SYSTEM_ID + 1 });
+  assert.equal(moved.success, true, moved.errorMsg);
+  assert.equal(harness.ops.getOp(CORP_ID, opID).attendees[id].state, "travelling");
+  step(harness, opID, 8);
+  assert.equal(harness.ops.getOp(CORP_ID, opID).attendees[id].state, "travelling", "inside the bound (10 min) it still waits");
+  step(harness, opID, 4); // the flight never lands: 12 min after the move
+  assert.notEqual(harness.ops.getOp(CORP_ID, opID).attendees[id].state, "travelling", "it leaves the op like any late flight");
+});

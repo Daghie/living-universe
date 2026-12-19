@@ -335,8 +335,9 @@ test("factory colony: the two days' inputs are claimed once, never from another 
   const keys = w.calls.consumed.map((call) => call.key);
   assert.equal(new Set(keys).size, keys.length, "each draw once");
   assert.ok(w.calls.consumed.every((call) => call.itemID !== 2), "a stack another delivery holds is left alone");
-  assert.equal(w.stacks.get(1).quantity, 0);
-  assert.ok(w.stacks.get(3).quantity === 0);
+  // Inputs are claimed in the recipe's ratio: with half the electronics, half the mechanical parts go too.
+  assert.equal(w.stacks.get(3).quantity, 0);
+  assert.ok(w.stacks.get(1).quantity > need(mech) * 0.25 && w.stacks.get(1).quantity < need(mech) * 0.75, `left: ${w.stacks.get(1).quantity}`);
   const [entry] = goodsOf(w);
   assert.ok(entry, "goods came home");
   const full = Math.floor(made.data.record.perHour * worked + 1e-9);
@@ -354,6 +355,69 @@ test("a factory colony with no inputs at the base starts no trip", async () => {
   await w.pickups.tick(CORP);
   assert.equal(w.pickups.isBusy(CORP, MEMBER), false);
   assert.match(w.pickups.describe(CORP).info[0], /no inputs/);
+});
+
+test("a factory colony with only some of its inputs at the base starts no trip and uses none of them up", async () => {
+  const w = world({ product: fakes.P3.ROBOTICS });
+  w.install({ product: fakes.P3.ROBOTICS });
+  await w.run(TRIP * 2 + 10 * 60 * 1000);
+  // Plenty of one input, none of the other: a trip would use up the first and make nothing.
+  w.stacks.set(1, { itemID: 1, typeID: fakes.P2.MECHANICAL_PARTS, quantity: 99999 });
+  await w.run(PICKUP_EVERY_MS);
+  await w.pickups.tick(CORP);
+  assert.equal(w.pickups.isBusy(CORP, MEMBER), false);
+  assert.equal(w.calls.consumed.length, 0, "no input is consumed");
+  assert.equal(w.stacks.get(1).quantity, 99999);
+  assert.match(w.pickups.describe(CORP).info[0], /no inputs/);
+});
+
+// A factory 48 h after its setup trip, with the given stacks at the base; the pickup runs.
+async function factoryRun(stackLines, { carry = null } = {}) {
+  const w = world({ product: fakes.P3.ROBOTICS });
+  const made = w.install({ product: fakes.P3.ROBOTICS });
+  const inputs = made.data.record.inputsPerHour;
+  await w.run(TRIP * 2 + 10 * 60 * 1000);
+  if (carry) {
+    const record = colonyOf(w);
+    w.repo.write("dynamicCorpPi", `/piColonies/${CORP}/${MEMBER}/${BARREN}`, { ...record, carry: [{ typeID: record.product, quantity: carry }] });
+  }
+  stackLines.forEach(([typeID, quantity], index) => w.stacks.set(index + 1, { itemID: index + 1, typeID, quantity }));
+  await w.run(dueIn(w) - 20 * 60 * 1000);
+  await w.run(40 * 60 * 1000);
+  await w.run(TRIP * 2 + 10 * 60 * 1000);
+  return { w, inputs };
+}
+
+test("a factory with an input only partly there uses the inputs in the recipe's ratio and makes what they make", async () => {
+  const mech = fakes.P2.MECHANICAL_PARTS;
+  const elec = fakes.P2.CONSUMER_ELECTRONICS;
+  const { w, inputs } = await factoryRun([[mech, 99999], [elec, 20]]);
+  const [entry] = goodsOf(w);
+  assert.ok(entry, "goods came home");
+  const units = entry.items[0].quantity;
+  assert.ok(units > 0);
+  const perUnit = (typeID) => inputs[typeID] / colonyOf(w).perHour;
+  const used = (typeID, itemID) => (typeID === mech ? 99999 : 20) - w.stacks.get(itemID).quantity;
+  assert.equal(used(elec, 2), Math.ceil(units * perUnit(elec) - 1e-9), "the short input is used in full, for the units made");
+  assert.equal(used(mech, 1), Math.ceil(units * perUnit(mech) - 1e-9), "the plentiful one only in ratio");
+});
+
+test("an input so small that it makes no whole unit: no input is used, no tax is paid, no trip", async () => {
+  const { w } = await factoryRun([[fakes.P2.MECHANICAL_PARTS, 99999], [fakes.P2.CONSUMER_ELECTRONICS, 1]]);
+  assert.equal(w.calls.consumed.length, 0);
+  assert.equal(w.stacks.get(1).quantity, 99999);
+  assert.equal(w.stacks.get(2).quantity, 1);
+  assert.equal(w.taxCharges().length, 0);
+  assert.equal(goodsOf(w).length, 0);
+  assert.match(w.pickups.describe(CORP).info[0], /no inputs/);
+});
+
+test("a factory with stored goods and too few inputs brings the stored goods home alone: no input used, no import tax", async () => {
+  const { w } = await factoryRun([[fakes.P2.MECHANICAL_PARTS, 99999], [fakes.P2.CONSUMER_ELECTRONICS, 1]], { carry: 50 });
+  assert.equal(w.calls.consumed.length, 0);
+  const [entry] = goodsOf(w);
+  assert.equal(entry.items[0].quantity, 50, "the carry only, nothing made without inputs");
+  assert.deepEqual(w.taxCharges().map((call) => call.options.entryTypeID), [97], "the export tax only");
 });
 
 test("a pilot who can pay the import tax but not both pays nothing; the retry never pays the import tax twice", async () => {
@@ -384,6 +448,8 @@ test("a stack planned by a trip whose inputs are not yet taken is not planned by
   const elec = fakes.P2.CONSUMER_ELECTRONICS;
   w.stacks.set(1, { itemID: 1, typeID: mech, quantity: Math.ceil(inputs[mech] * 168) });
   w.stacks.set(2, { itemID: 2, typeID: elec, quantity: Math.ceil(inputs[elec] * 168) });
+  // A second stack of the first input: the pilot's own trip needs both inputs to start.
+  w.stacks.set(3, { itemID: 3, typeID: mech, quantity: Math.ceil(inputs[mech] * 168) });
   await w.run(TRIP * 2 + 10 * 60 * 1000);
   await w.run(dueIn(w) - 20 * 60 * 1000);
   // Another pilot's trip holds stack 1 in its plan; its consume cannot be confirmed.

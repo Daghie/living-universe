@@ -1,7 +1,7 @@
 # RTS idea: single-player EVE strategy on EveJS and Living Universe
 
 Status: idea. Nothing is built. Surveyed 2026-09-29 on branch
-`feat/lu-monitor-navigation-spine` at `1bbd0601`. Line numbers drift; treat them as starting
+`feat/lu-monitor-navigation-spine` at an earlier commit. Line numbers drift; treat them as starting
 points. [How this was checked](#how-this-was-checked) marks which ones were confirmed in source.
 
 ## The idea

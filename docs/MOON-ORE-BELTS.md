@@ -9,7 +9,7 @@ join ordinary asteroid belts. Native refinery extractions remain independent.
 | Lowsec, including enriched corridors | R64 only | 4,000 m3 |
 | Nullsec | R16:R32 = 2:1 | 8,000 m3 |
 
-One eligible belt in ten has a deposit, selected deterministically by belt ID.
+About three eligible belts in ten have a deposit (presence 0.3), selected deterministically by belt ID; every belt that had one at the old 0.1 still has it.
 Each occupied belt receives two equal-sized rocks; their combined volume cannot
 exceed the table's cap. Each rock selects a tier, one of its four families, and
 a grade independently. Grade odds are 80% base, 15% enhanced and 5% richest.

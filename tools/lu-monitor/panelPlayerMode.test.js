@@ -229,6 +229,24 @@ describe("b23 O6 player mode", () => {
     }
   });
 
+  it("PR 805: the character pick is a same-origin, JSON-body-only write that never reaches the bridge", async () => {
+    const before = bridgeCalls.length;
+    const form = await call(port, "POST", "/api/player/character", { body: "characterID=2",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Sec-Fetch-Site": "same-origin" } });
+    assert.equal(form.status, 415);
+    assert.equal(form.json.error, "JSON body required");
+    const plain = await call(port, "POST", "/api/player/character", { body: "{\"characterID\":2}",
+      headers: { "Content-Type": "text/plain", "Sec-Fetch-Site": "same-origin" } });
+    assert.equal(plain.status, 415, "a text/plain body is refused too");
+    const cross = await call(port, "POST", "/api/player/character", { body: { characterID: 2 }, headers: { "Sec-Fetch-Site": "cross-site" } });
+    assert.equal(cross.status, 403);
+    assert.equal(bridgeCalls.length, before, "no refused pick reached the bridge");
+    const ok = await call(port, "POST", "/api/player/character", { body: { characterID: 90000002 }, headers: { "Sec-Fetch-Site": "same-origin" } });
+    assert.equal(ok.status, 200);
+    assert.deepEqual(ok.json, { ok: true, characterID: 90000002 });
+    await call(port, "POST", "/api/player/character", { body: { characterID: 0 }, headers: { "Sec-Fetch-Site": "same-origin" } });
+  });
+
   it("b26 #530: the player Sandbox's LU features save through /player/features with a JSON body only", async () => {
     const form = await call(port, "POST", "/api/player/features", { body: "x=1",
       headers: { "Content-Type": "application/x-www-form-urlencoded", "Sec-Fetch-Site": "same-origin" } });

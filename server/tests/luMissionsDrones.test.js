@@ -98,7 +98,7 @@ test("T12 drone missions keep faction standing out of the mission shell (no stan
 });
 
 // The drones are ADDED: every pirate mission, site and decor keeps its content (hash of those three tables of the 975 pirate rows;
-// pinned at c30785262 before drones, re-pinned 5 Dec 2026 for port 261126.2: the mission builders now read stock's resolved pack
+// pinned at an earlier commit before drones, re-pinned 5 Dec 2026 for port 261126.2: the mission builders now read stock's resolved pack
 // view, so the regenerated catalog takes the newer client scenery (97 of 312 decor sets) and 13 corrected serpentis L5 labels;
 // the 1170 mission rows are byte-identical, sites differ only in those 13, decor only in those 97).
 test("pirate missions, sites and decor are byte-identical to before the drones", () => {

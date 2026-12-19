@@ -250,7 +250,7 @@ function spawnGenesis(extraEnv) {
 // W31: on a row-6 digest mismatch, name the exact differing fields instead of leaving two
 // shas. Each child wrote the exact array it hashed (miningRowsDump.json in its own throwaway
 // store) plus a per-field digest breakdown; this builds the field-level diff of both row
-// sets. Proven by the diag run (wslot-p5diag2.log at 22500342f): across both children only
+// sets. Proven by the diag run (wslot-p5diag2.log at an earlier commit): across both children only
 // updatedAtMs differs, on exactly 20 of 6663 rows -- the moon-belt deposit baselines (10
 // moon-belt duty systems x 2 rocks; 6663 - 6643 loop-seeded = 20), seeded OUTSIDE the paced
 // baseline loop at REAL WALL CLOCK (moonBeltDeposits.js:130 -> moonBeltRuntime.js:34
@@ -391,7 +391,7 @@ test("(6) a paced first boot saves byte-identical mining rows to one flush (real
     assert.equal(single.miningRowsBreakdown.entities, paced.miningRowsBreakdown.entities,
       `same entity row count: single ${single.miningRowsBreakdown && single.miningRowsBreakdown.entities} / ` +
       `paced ${paced.miningRowsBreakdown && paced.miningRowsBreakdown.entities}`);
-    // W31 strip, applied with the dump as proof (wslot-p5diag2.log at 22500342f): of 17 row
+    // W31 strip, applied with the dump as proof (wslot-p5diag2.log at an earlier commit): of 17 row
     // fields ONLY updatedAtMs differed between the two flush modes -- 20 of 6663 rows, the
     // moon-belt deposit baselines seeded outside the paced loop at real wall clock
     // (moonBeltDeposits.js:130 -> moonBeltRuntime.js:34 -> miningRuntimeState.js:2221) --

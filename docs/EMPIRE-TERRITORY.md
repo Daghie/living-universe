@@ -14,7 +14,7 @@ faction. Foreign corporations cannot host empire bases, even in the right empire
 Outposts serve their corporation's specialty; headquarters provide every function to sister
 corporations in the same faction. Resource access checks these rules on each transaction.
 
-The default ceiling is 12 bases per employer. Set `EVEJS_LIVING_UNIVERSE_EMPIRE_BASE_BUDGET` to an
+The default ceiling is 12 bases per employer. Set `livingUniverseEmpireBaseBudget` (or env `EVEJS_LIVING_UNIVERSE_EMPIRE_BASE_BUDGET`) to an
 integer from 1 through 64 before creating a new population. The territory planning API also accepts
 `empireBaseBudget` and `radius` in its saved policy. Invalid values refuse planning. Saved plans
 retain their own budget; changing the environment does not move existing pilots or their property.
@@ -150,8 +150,7 @@ resource, freight, gate, border or hosting condition.
 The highsec disposable fixture at 1,000 ship pilots planned 240 empire bases and left 124 unstaffed.
 Unstaffed sites are legal planned locations, not additional fleets. The fixed pilot budget is unchanged.
 
-Phase 1 and older saved policies retain their placement and ownership contracts. They are not
-silently upgraded on restart or resizing. Preservation migration remains phase 5. No played-world
+Saved policies without the employer-registry receipt, or off the selected employers, are re-planned at start by the employer roster migration (`livingEmployerRosterMigration`); see EMPIRE-EMPLOYERS.md, Existing worlds. No played-world
 reset, population revision bump, station ownership change or NPC resource transfer is part of this
 phase. Use a disposable installation to preview new populations.
 

@@ -3,8 +3,7 @@
 System-funded standing bids at a random, changing set of NPC stations, so a player can sell rat
 loot, ore, minerals, gas, ice and salvage for ISK anywhere. The ISK is created when a player sells
 into a bid and the item is destroyed; nothing is paid by an LU pilot or faction. **On by default since bundle 26.**
-Plan: `internal-docs/PLAN-phantom-buy-orders-20261107.md` (section 0). Daemon RPCs:
-`internal-docs/SPEC-phantom-rpc-interface-20261107.md`.
+Daemon RPCs: `docs/PHANTOM-SEED-BUY-RPC.md`.
 
 ## What a player sees
 
@@ -111,7 +110,7 @@ minerals, ice and ice products, gas and moon materials alike (there is no kind f
 | Station, rare | rare rows (special grade, at most 2 units, at most 1 B) bypass the station budget; a station makes one rare sale per cycle (its rare rows then go to quantity 0); only ~10 % of active stations buy rare loot | `phantomBidsRareSalesPerStationCycle`, `phantomBidsRareStationShare` |
 | Row | quantity = value cap / bid (bulk 6 M, common 2 M, mid 20 M, rare 1 B with at most 2 units) and at most 60,000 m3; raw ice blocks since go1q 74: 600,000 m3 and 72 M ISK (600 blocks) | `phantomBidsValueCap*Isk`, `phantomBidsSpecialMaxQuantity`, `phantomBidsRowVolumeCapM3`; `phantomBids/policy.js` `rowVolumeCapM3ByKind`, `valueCapIskByKind` |
 
-Numbers are P2's research (`internal-docs/RESEARCH-phantom-prices-loot-20261107.md` section 5.2). A bid's price falls
+Numbers come from the phantom price research. A bid's price falls
 as its row sells out, down to 60 % of the rolled price.
 
 A sale reserves its ISK against all three counters before any item moves, settles once with what

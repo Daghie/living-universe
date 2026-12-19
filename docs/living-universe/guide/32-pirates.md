@@ -50,11 +50,11 @@ If the tackler dies, the roles are chosen again.
 
 **How often.** Natural hunts are limited to **3 per hour per pirate faction**, and 30 minutes between starts in one system. These are limits, not schedules. A hunt also needs a free scout, fresh evidence, stock, support and a route.
 
-**Probe ganks (off by default).** When the server owner turns this on, an AI combat wing that carries a warp scrambler or disruptor (pirates included; never police) can scan you down and come for you. Only in low-sec and null-sec, never in high-sec or wormholes.
+**Hostile-wing hunts (on by default).** An AI combat wing that carries a warp scrambler or disruptor (pirates included; never police) can search for you and come for you. Only in low-sec and null-sec, never in high-sec or wormholes.
 - **Friends are safe.** A wing never ganks you if your standing with its faction, or your player corporation's, is above 0 (the standing as the Standings window shows it, skills not counted). This is checked again when the scan starts and just before the attack, so raising your standing in time calls it off.
 - **The roll.** When you land on a grid or enter a system, or such a wing arrives where you are, one roll is made for all the wings there: 20% in low-sec, 30% in null-sec. You are not rolled for again for 10 minutes.
-- **Who can find you.** Cruisers and larger (Tactical Destroyers included) find you anywhere. Frigates and destroyers find you only on an anomaly.
-- **The wait.** The chosen wing waits 10 minutes unseen, then scans for at least a minute. Its probes show on your D-scan, named after the scanning pilot, and close in on you.
+- **Where it looks.** The wing checks public warp spots (planets, moons, belts, anomalies) and looks around with its own sensors. At a private safe spot it cannot find you.
+- **The wait.** The chosen wing waits 10 minutes unseen, then searches for up to 10 minutes, about 20 seconds at each public spot. No probes appear on D-scan.
 - **The attack.** When the scan ends, the whole wing warps in 10 km from you to tackle and kill you.
 - **Getting away.** Cloak, dock, jump or log out and the wing gives up. A warp once the scan has started also ends it; a warp during the wait only delays the scan until you land.
 - **Your pod.** In low-sec the wing never shoots your capsule. In null-sec a gank wing can kill your capsule 5 seconds after your ship dies.
@@ -106,18 +106,18 @@ If the tackler dies, the roles are chosen again.
 | Scout sight | 250 km |
 | Scout scan | 14 AU every 10 seconds |
 | Scout probe | 30 seconds |
-| Probe gank (off by default) | 20% in low-sec, 30% in null-sec, one roll per arrival; no new roll for 10 minutes |
-| Probe gank wait and scan | 10 minutes unseen, then a scan of at least 60 seconds |
-| Probe gank warp-in | 10 km from you |
-| Probe gank repeat | same wing waits 2 hours; at most 4 ganks at once |
-| Probe gank pod | null-sec only, 5 seconds after your ship dies |
+| Hostile-wing hunt (on by default) | 20% in low-sec, 30% in null-sec, one roll per arrival; no new roll for 10 minutes |
+| Hunt wait and search | 10 minutes unseen, then up to 10 minutes of searching |
+| Hostile-wing hunt warp-in | 10 km from you |
+| Hostile-wing hunt repeat | same wing waits 2 hours; at most 4 ganks at once |
+| Hostile-wing hunt pod | null-sec only, 5 seconds after your ship dies |
 
 ## Known gaps
 
 - **Crowded home:** the special home sensing has 32 slots per faction. When full, some players go unreported.
 - **Restarts:** hunt start limits are held in memory, so a restart resets them.
-- **Probe gank wings can back off:** a gank wing still checks whether it would win, so one that thinks it would lose can hold fire or leave.
-- **Probe gank and camps:** a wing already on your grid, such as a gate camp, can still win the roll; it then waits out the gank timer instead of camping.
+- **Hostile-wing hunt wings can back off:** a gank wing still checks whether it would win, so one that thinks it would lose can hold fire or leave.
+- **Hostile-wing hunt and camps:** a wing already on your grid, such as a gate camp, can still win the roll; it then waits out the gank timer instead of camping.
 
 ## Not confirmed
 

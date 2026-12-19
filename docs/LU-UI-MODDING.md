@@ -18,8 +18,7 @@ All under `server/src/_secondary/luCommand/client/`:
 | `theme.json` | Colours, fonts, spacing and icons for the whole window. |
 | `lu_ui.py`, `lu_ui_pages.py`, `corpWindow.py` | The Python that draws each block type (the "widget kit" and the page components). Not a modder file: see "Needs a reviewer". |
 
-The server reads the layouts folder and `theme.json` each time a client opens the Corp window and
-sends them with the page code, so a saved edit shows on the next Corp open. A layout the client
+The server reads the layouts folder and `theme.json` each time a client fetches the Corp page code, which happens on the first Corp open after a login, so a saved edit shows after the player logs in again and opens the Corp window. The `command.*` HUD layouts ride in the login module and show at the next login. A layout the client
 cannot read or draw is dropped and that page draws its own built-in code instead, so a broken
 file never blanks the window. The page chunk the files ride in has a size cap (262,144 bytes
 deflated, tested by `luCommandPageSplit.test.js`), so keep layouts compact.

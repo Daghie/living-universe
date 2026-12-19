@@ -139,8 +139,8 @@ Corporation stock retains its original genesis time when startup rechecks the le
 Recovery also supports `recover --json`. Adapters display these results and invoke the
 tools. Schema logic remains inside LU.
 
-World steps are ordered `tools/lu-update/migrations/NNNN-name.js`; market steps live in
-`market-steps/`. Their content hashes are durable receipts. A changed/missing applied
+World steps are ordered `tools/lu-update/migrations/NNNN-name.js` (one today: `0001`); market steps would live in
+`tools/lu-update/market-steps/` (none ship today). Their content hashes are durable receipts. A changed/missing applied
 step refuses, and a completed step is not replayed. Old unhashed receipts remain visible
 as legacy evidence, not retroactively certified history.
 

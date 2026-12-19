@@ -44,3 +44,17 @@ test("My Orders: the first character's open orders, split by side, with no order
   assert.equal((await bridge.collectPlayerOrders(seams([], null))).character, null);
   assert.equal((await bridge.collectPlayerOrders(seams(one, null))).available, false);
 });
+
+test("with two characters logged in the header lists both and follows the one asked for (an unknown id falls back to the first)", async () => {
+  const wallet = { getCharacterWallet: (id) => ({ balance: id * 10 }) };
+  const two = [{ characterID: 42, characterName: "Owner Pilot" }, { characterID: 43, characterName: "Second" }];
+  const picked = bridge.collectPlayerCharacter(seams(two, wallet), 1, 43);
+  assert.deepEqual(picked.character, { characterID: 43, characterName: "Second", balance: 430 });
+  assert.deepEqual(picked.characters, [{ characterID: 42, characterName: "Owner Pilot" }, { characterID: 43, characterName: "Second" }]);
+  assert.equal(bridge.collectPlayerCharacter(seams(two, wallet), 1, 999).character.characterID, 42);
+  const asked = [];
+  const marketDaemon = { call: async (method, params) => { asked.push(params.owner_id); return []; } };
+  const orders = await bridge.collectPlayerOrders({ ...seams(two, null), marketDaemon }, 1, 43);
+  assert.deepEqual(asked, [43]);
+  assert.equal(orders.character, "Second");
+});

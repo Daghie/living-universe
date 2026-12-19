@@ -4,7 +4,7 @@
 // Logistics and Combat Logistics are second-ship subs, and the Centers page
 // carries a role chip plus a per-center minimum for each; placement picks that
 // many members of the career to work the center's logistics duty.
-// RED on dev c5c8a9344: the two roles do not exist (ROLES has six entries, the
+// RED on an earlier dev build: the two roles do not exist (ROLES has six entries, the
 // window draws six chips), so every assertion here fails there.
 
 require("./helpers/testEnv")();

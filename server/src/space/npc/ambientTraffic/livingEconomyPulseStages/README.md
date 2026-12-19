@@ -29,8 +29,8 @@ module.exports = {
   stage at order 149 was prefixed `14-`. Seven files shared that `14-` prefix, so the rule an
   author actually had to satisfy was "pick a fractional order **and** a filename whose alphabetical
   tail sorts into the matching slot", which nothing wrote down. The seven are one stage now
-  (`16-manufacturerT2.js`, order 160, whose steps are in `../manufacturerT2Pipeline.js`), every
-  prefix is sequential and every order is a multiple of ten. **A cluster that wants seven steps
+  (a stage with its steps in a pipeline module one directory up). Orders are spaced by ten where
+  possible; clusters use the free numbers in between (for example 211-217). The file prefix is a reading aid only. **A cluster that wants seven steps
   wants one stage and a pipeline module beside this directory, not seven orders.**
 - **`requires` names port members, not modules.** A stage imports nothing from
   `livingEconomyRuntime`; everything arrives on the frozen `port`. That is deliberate: the stage
@@ -59,7 +59,7 @@ streak: `runPulse` settles those after the registry returns, once it knows wheth
 failed.
 
 A stage whose work is several steps keeps them in a module one directory up, as
-`16-manufacturerT2.js` does with `../manufacturerT2Pipeline.js`. The pipeline is handed the same
+a stage with its own pipeline module does. The pipeline is handed the same
 context the stage got, `runStage` included, so each step still gets its own work-budget bucket
 under its own name — folding steps into one stage costs nothing in the timing report.
 

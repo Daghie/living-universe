@@ -79,7 +79,11 @@ test("played-shape duty wings unload before four Veldspar deliveries and rare/mo
         f.homeCorporationID === want.corporationID &&
         f.tier === tier && (typeID !== 1230 || f.operationalBaseStationID === want.stationID) &&
         runtime.plan.getRouteDefinition(f.routeID)?.kind === "duty" &&
-        runtime.plan.getRouteDefinition(f.routeID)?.resourceFamily === "ore");
+        runtime.plan.getRouteDefinition(f.routeID)?.resourceFamily === "ore" &&
+        // An earlier case leaves its flight frozen mid-trip. A wing that shares that system is held at departure by the
+        // one-ore-operation-per-system rule (livingMiningDuty.holdDeparture), which only a frozen fixture can make
+        // permanent. Pick a wing that rule does not hold; every assertion below is unchanged.
+        !require(root + "livingMiningDuty").hasOtherOreOperation(population.flights, f));
       // Smaller native systems reach the same finite mixed-load boundary with
       // fewer warm-up trips; no rock quantities or fits are changed.
       if (typeID !== 1230) candidates.sort((a, b) =>

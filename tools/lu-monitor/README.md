@@ -81,8 +81,8 @@ number box. [The resize](../../docs/living-universe/guide/11-ai-pilots-and-corpo
 
 ## Debug: the operator Monitor
 
-Six workspaces, each answering one question: **Atlas** (where), **Population** (who is out
-there), **Economy** (what is being built), **Conflict** (who is fighting whom), **My crews**
+Seven workspaces, each answering one question: **Atlas** (where), **Population** (who is out
+there), **Economy** (what is being built), **Market** (who sells and buys what, where), **Conflict** (who is fighting whom), **My crews**
 (what your hired crews are doing) and **Server** (what the world and the process are doing).
 The switch at the top lists them; [Workspaces](#workspaces) below.
 
@@ -946,13 +946,14 @@ framework (offers, offer faults, unavailable; red on any offer fault), one with 
 "generator off" row. Every field is optional; an absent one is left out rather than shown as zero. Numbers only, operator only.
 `mergeUniverse` also forwards `incursionAvoid` and `population.soloSplit`, which it used to drop.
 
-### The three settings change the running world
+### The four settings change the running world
 
 | Setting | What it does | Cost |
 | --- | --- | --- |
 | Ambient population | Re-plans the population, exactly as `/population load <n>` does: 1,000 to 5,000 in steps of 1,000, or 10,000, 15,000 or 20,000. Raising adds pilots now; a lower count is refused (*Lower pilot counts apply at the next server start: choose it on the pilot count card.*) | Seconds, longer above 5,000, where the server needs much more memory. Busy and materialized flights are kept; the living economy is preserved |
 | Real ships at once | The cap on physical hulls cluster-wide | Immediate. Raising it costs tick time in busy systems |
 | Hostile gate camps | Whether pirates roam and camp | Immediate |
+| Skill training speed | Multiplier 0.01 to 1000x; keeps earned skill points | Live |
 
 The settings are a drawer, like hiring: it is the one control surface on a page of readouts, and
 its collapsed line says how many values you have changed but not saved. Each control carries its
@@ -1781,7 +1782,7 @@ browser does when the tests mount them. It is a marker, not a package: there is 
 | File | Purpose |
 | --- | --- |
 | `panel.js` | HTTP server on loopback. Serves the page, `app/`, and the `/api` routes below. |
-| `panel.html` | The page: markup only. The six workspaces' sections, the inspector column, the Sandbox slide-over, the watch bar, the activity feed and the Find palette, and nothing else. |
+| `panel.html` | The page: markup only. The seven workspaces' sections, the inspector column, the Sandbox slide-over, the watch bar, the activity feed and the Find palette, and nothing else. |
 | `app/panel.css` | The stylesheet, all of it. |
 | `app/main.js` | The entry: imports every module that registers listeners, then calls `boot()`, `bootInspector()`, `bootFeed()` and `bootWatch()`. |
 | `app/feed.js` | The activity feed: the `/api/events` store the time bar and the watchlist also read, and the strip along the bottom. |
@@ -1793,7 +1794,7 @@ browser does when the tests mount them. It is a marker, not a package: there is 
 | `app/inspector.js` | The inspector column: one renderer per entity type, the action bar and its teleport, and deep links. |
 | `app/core.js` | The helpers every view draws with, the clock all of them read, and `noteRead`/`recentRead`, the last good answer per URL the watchlist and the palette reuse. |
 | `app/art.js` | The client's art manifest, `thumb`, `chrome`, the two labels, and `artProblem` for the places that say it is missing. |
-| `app/shell.js` | The six-workspace switch, old tab names sent to their workspaces, freeze, the poll loop, `?ws=` links, and My crews' own read. |
+| `app/shell.js` | The seven-workspace switch, old tab names sent to their workspaces, freeze, the poll loop, `?ws=` links, and My crews' own read. |
 | `app/population.js` | The Population workspace: Pilots, Fleets, Corporations and Workforce, the region histogram and saved filters. |
 | `app/economy.js` | The Economy workspace: the rail, the views and the comparison table. Exports `itemCell` and `secCell` for the loss list. |
 | `app/conflict.js` | The Conflict workspace: engagements, the headline strip, the source line and the poll over its three cards. |
@@ -1838,7 +1839,7 @@ browser does when the tests mount them. It is a marker, not a package: there is 
 | `panelInspector.test.js` | The inspector mounted: the fleet-to-base thread, surviving a workspace switch, back and forward, deep links, the teleport body, the caveats and the bridge-down state; and Local space's and Fitting's cases, moved with their content to the Traffic, Grid, Fit, Cargo and Pilot tabs. Each `panel<Workspace>.test.js` proves its workspace draws a mention that opens it. |
 | `panelLive.test.js` | The live layer mounted: a watch surviving a reload, a watched system with a fight turning red, the watchlist reusing the workspace's read, the twelve-pin cap, feed rows opening their subjects and staying when the bridge drops, the feed's filters, Ctrl K and the pilot search, the Doctrines view and its row opening a pilot flying it, and the replay's heat and the time bar: play, pause and Live, the scrubber's drag, and a tick's hover card and click. |
 | `operatorReadModel.test.js` | The server's universe payload joined to the panel's merge, and the recorded shapes of `/events` and `/doctrines` (`operatorReadModel.goldens.json`). |
-| `panelShell.test.js` | The workspace switch: the six workspaces and no old tab on the page, each old name landing on its workspace, and a workspace that polls only while it is open. |
+| `panelShell.test.js` | The workspace switch: the seven workspaces and no old tab on the page, each old name landing on its workspace, and a workspace that polls only while it is open. |
 | `panel<Workspace>.test.js` | One file per workspace, each mounting the real module graph against a synthetic payload: `panelCrews` (My crews), `panelPopulation`, `panelAtlas`, `panelEconomy`, `panelConflict`, `panelServer`, and `panelSandbox` for the slide-over. |
 | `panelAtlas.test.js` | The Atlas mounted: presets, which reads each layer costs, the scope and the key, the exact-positions caveat, the inspector in both directions, Author mode's entry, save and exit, and the three tiers against a recording 2D context. |
 | `panelTerritoryMapPaint.test.js` | The claim layers' painter against a recording 2D context: the shape of the work rather than coordinates. |

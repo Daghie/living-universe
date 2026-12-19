@@ -245,3 +245,59 @@ test("start() reports only members asleep by schedule, not held ones, and counts
   assert.equal(started.data.offline, 0, "held on an op, not asleep");
   assert.equal(second.simulation.stats().offlineSkips, 0);
 });
+
+test("a hold that ended, and a schedule that then leaves no time before its cut: the member works again at its log on", async () => {
+  const sessions = [[T0 - HOUR, T0 + 9 * HOUR]];
+  const w = world({ schedule: fakeSchedule({ sessions }) });
+  w.simulation.track(MINER_ID);
+  w.at(T0 + 5 * MIN);
+  w.simulation.beginHold(MINER_ID, "haul:1", w.clock.t, "haul");
+  // Over after the undo minute but before the pass that settles the cut window.
+  w.at(T0 + 7 * MIN);
+  w.simulation.endHold(MINER_ID, "haul:1", w.clock.t);
+  assert.ok(w.row().hold.endedAtMs, "left to the cut window");
+  sessions[0][0] = T0 + HOUR;
+  await w.settle();
+  assert.equal(w.row().hold, null);
+  w.at(T0 + HOUR + LEN);
+  await w.settle();
+  assert.deepEqual([w.windows.length, w.row().lastWindow.windowStartMs], [1, T0 + HOUR]);
+});
+
+test("a row saved with an ended hold and no idle time before its cut works again once, and the time that it stood still is not paid", async () => {
+  const stuck = { characterID: MINER_ID, corporationID: CORP, actorNumber: ACTOR, serial: 7, settledThroughMs: T0 + 5 * HOUR, skippedMs: 0, pending: null, oreOutbox: [], lastWindow: null };
+  const holds = [
+    { hold: { ref: "haul:1", kind: "haul", cutAtMs: T0 + 5 * MIN, endedAtMs: T0 + 9 * HOUR } },
+    { op: { opID: "1-1", cutAtMs: T0 + 5 * MIN, endedAtMs: T0 + 9 * HOUR } },
+  ];
+  for (const held of holds) {
+    const boot = T0 + 72 * HOUR;
+    const w = world({ rows: new Map([[MINER_ID, { ...stuck, ...held }]]), clock: { t: boot } });
+    w.simulation.start();
+    await w.settle();
+    const row = w.row();
+    assert.deepEqual([row.hold, row.op, row.settledThroughMs, row.serial], [null, undefined, boot, 7]);
+    assert.equal(w.windows.length, 0, "no catch-up");
+    w.at(boot + 2 * HOUR);
+    await w.settle();
+    assert.ok(w.windows.length >= 1, "it works again");
+    assert.ok(w.windows.every((window) => window.windowEndMs > boot), "no window ends before the boot");
+    assert.ok(w.row().lastWindow.windowStartMs >= boot, "the time away is not paid");
+  }
+});
+
+test("a hold that has not ended is never released by the pass, whatever its kind", async () => {
+  for (const kind of ["haul", "kit", "op"]) {
+    const stuck = {
+      characterID: MINER_ID, corporationID: CORP, actorNumber: ACTOR, serial: 7, settledThroughMs: T0 + 5 * HOUR, skippedMs: 0, pending: null, oreOutbox: [], lastWindow: null,
+      hold: { ref: `${kind}:1`, kind, cutAtMs: T0 + 5 * MIN },
+    };
+    const w = world({ rows: new Map([[MINER_ID, stuck]]), clock: { t: T0 + 72 * HOUR } });
+    w.simulation.start();
+    await w.settle();
+    w.at(T0 + 80 * HOUR);
+    await w.settle();
+    assert.equal(w.row().hold.ref, `${kind}:1`, kind);
+    assert.equal(w.windows.length, 0, kind);
+  }
+});

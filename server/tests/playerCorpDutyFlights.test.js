@@ -10,7 +10,7 @@
 // returnHome and arrives a leg after its clock, as the real engine does
 // (status "arrived", stage "holding").
 //
-// RED on dev c5c8a9344: playerCorpDutyFlights.js does not exist (and the
+// RED on an earlier dev build: playerCorpDutyFlights.js does not exist (and the
 // lane A foundation does not exist there either).
 
 require("./helpers/testEnv")();

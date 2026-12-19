@@ -7,7 +7,7 @@
 //  M12 (player cargo tag renamed, e.g. mining.cargoCommitPlayer) -> the player cycle row goes RED.
 //  M11 (itemStore.fenceOptionsOf reverted to the old one-liner, or the mining.itemsGrant caller dropped in
 //       playerMiningCargo.apply) -> the items grant row goes RED.
-// RED on dev c5c8a9344: no caller tags at all (both tags are the same old string / absent).
+// RED on an earlier dev build: no caller tags at all (both tags are the same old string / absent).
 require("./helpers/testEnv")({ persistenceDirect: true, durableFenceQueue: true });
 
 const test = require("node:test");

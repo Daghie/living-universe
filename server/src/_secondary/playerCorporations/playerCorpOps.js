@@ -2954,8 +2954,9 @@ function createOps(deps = {}) {
         const moved = { ...attendee, rallyDestination: destination, rallyAtMs: Number(attendee.rallyAtMs) || nowMs };
         if (attendee.rallyIssuedAtMs) {
           const issued = issueFlightRally({ ...op, staging: { ...op.staging, solarSystemID: systemID } }, moved, nowMs, destination);
+          // rallyIssuedAtMs restarts: the late limit of this flight counts from the order (as in moveOp).
           attendees[id] = issued.ok
-            ? { ...moved, state: "travelling", etaAtMs: issued.etaAtMs, arrivesAtMs: issued.etaAtMs, flightOpID: op.opID }
+            ? { ...moved, state: "travelling", rallyIssuedAtMs: nowMs, etaAtMs: issued.etaAtMs, arrivesAtMs: issued.etaAtMs, flightOpID: op.opID }
             : refusedDivert(moved, issued, nowMs);
         } else {
           attendees[id] = { ...moved, state: "travelling", arrivesAtMs: moved.rallyAtMs };
@@ -3203,8 +3204,9 @@ function createOps(deps = {}) {
         const moved = { ...attendee, rallyDestination: newRally };
         if (attendee.rallyIssuedAtMs) {
           const issued = issueFlightRally(movedStaging, moved, nowMs, newRally);
+          // rallyIssuedAtMs restarts: the late limit of this flight counts from the move, not from the first rally.
           attendees[id] = issued.ok
-            ? { ...moved, state: "travelling", etaAtMs: issued.etaAtMs, arrivesAtMs: issued.etaAtMs, flightOpID: op.opID }
+            ? { ...moved, state: "travelling", rallyIssuedAtMs: nowMs, etaAtMs: issued.etaAtMs, arrivesAtMs: issued.etaAtMs, flightOpID: op.opID }
             : refusedDivert(moved, issued, nowMs);
         } else {
           attendees[id] = moved;
@@ -4600,6 +4602,10 @@ function createOps(deps = {}) {
     return Object.values(op.attendees || {}).filter(isFighter);
   }
 
+  function isAnyoneOnTheWay(op) {
+    return Object.values(op.attendees || {}).some((attendee) => attendee.state === "travelling" || attendee.state === "docked");
+  }
+
   function isLiveNow(op) {
     return Boolean(squads && typeof squads.isLive === "function" && squads.isLive(op));
   }
@@ -4668,7 +4674,8 @@ function createOps(deps = {}) {
       through = chunkEndMs;
       op = { ...settled, chunkedThroughMs: through, chunks: chunk + 1 };
       if (acceptedOnly || op.returnAfterAmmo || pendingLiveLossOf(op)) break;
-      if (!op.endWhy && fighters(op).length === 0 && Object.keys(op.attendees).length > 0) {
+      // A fleet that moves to another system has nobody staged while it flies there: it is not empty.
+      if (!op.endWhy && fighters(op).length === 0 && Object.keys(op.attendees).length > 0 && !isAnyoneOnTheWay(op)) {
         op = { ...op, endWhy: "No ships left on the op" };
       }
     }

@@ -20,17 +20,10 @@
 
 const { RESOURCE_OF_REASON, amount } = require("./fitMessages");
 
-// The skills that move CPU, power grid or calibration for most fits. Every
-// skill in the fit's own required-skill closure is tried too.
-const FITTING_SKILLS = Object.freeze([
-  "Power Grid Management",
-  "CPU Management",
-  "Weapon Upgrades",
-  "Advanced Weapon Upgrades",
-  "Shield Upgrades",
-  "Energy Grid Upgrades",
-  "Electronics Upgrades",
-]);
+// The skills that move CPU, power grid or calibration for most fits (the shared
+// list in ./fittingSkills, rigging skills included). Every skill in the fit's
+// own required-skill closure is tried too.
+const { FITTING_SKILLS } = require("./fittingSkills");
 
 const MAX_PAIR_CANDIDATES = 8;
 const HEAVY_COUNT = 2;

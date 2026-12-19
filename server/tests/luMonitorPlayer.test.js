@@ -321,3 +321,17 @@ test("#529: a refused save re-times nothing; no industry seam still saves the sp
   assert.equal(result.body.ok, true, JSON.stringify(result.body.refused));
   assert.deepEqual(saves.map((entry) => entry.writes), [{ industryJobSpeedMultiplier: 2 }]);
 });
+
+// MON-F1: GET /player/orders went through MEASURED_ROUTES and the panel proxy but had no handleRequest branch (404).
+test("GET /player/orders through handleRequest answers the first character's open orders", async () => {
+  monitorTesting.setBridgeTokenForTest(TOKEN);
+  const marketDaemon = { call: async () => [{ state: "open", row: { type_id: 34, bid: false, price: 5, vol_remaining: 10, vol_entered: 20, station_id: 60000004, issued_at: "2026-12-01T00:00:00Z", duration_days: 90 } }] };
+  const seams = { sessionRegistry: { getSessions: () => [{ characterID: 7, characterName: "Pilot" }] }, marketDaemon,
+    itemTypes: { resolveItemByTypeID: () => ({ name: "Tritanium" }) },
+    worldData: { getStationByID: () => ({ stationName: "Jita IV - Moon 4" }) } };
+  const answer = await callRoute(seams, "/player/orders");
+  assert.equal(answer.code, 200, JSON.stringify(answer.body));
+  assert.equal(answer.body.ok, true);
+  assert.equal(answer.body.character, "Pilot");
+  assert.equal(answer.body.orders.length, 1);
+});

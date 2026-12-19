@@ -2,8 +2,10 @@
 
 Plain-words page: [install and updates](../guide/71-install-and-updates.md). Full file list: [file index](90-file-index.md).
 
+> Stale (early Dec 2026). For the current update tool read docs/LU-UPDATE-UPDATE.md, LU-UPDATE-HOWTO.md and docs/LU-UPDATE-AGENT-GUIDE.md; keep this page as history.
+
 - **Baseline:** b4252629, the installed b20.1. Settings defaults on this page were re-checked against bundle 27 (`696a1919`) on 18 Nov 2026.
-- **Source:** report by LU Installer Docs (55d3bb54), a read-only copy, 6 Nov 2026. Reviewed by the Documentation Orchestrator, who sampled 6 claims against the code and install record, including the seeded-settings verify bug; all were correct.
+- **Source:** code and install-record reading, 6 Nov 2026; 6 claims sampled against the code and install record, including the seeded-settings verify bug; all were correct.
 
 ## Update after the report
 
@@ -11,7 +13,7 @@ On 6 Nov 2026 the LU launcher helper `8427f65e` was swapped into the b20.1 insta
 
 ## Second-pass corrections and additions
 
-From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at b4252629. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
+From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at an earlier commit. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
 
 | Topic | Addition or correction | file:line |
 | --- | --- | --- |

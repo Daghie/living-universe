@@ -3,7 +3,7 @@
 require("./helpers/testEnv")();
 
 // Item 87 lane D1, BC2 (REVIEW-87-r3 replaces design §5 custody): op cargo
-// custody for the emergency draft. RED on dev c5c8a9344 (the module does not
+// custody for the emergency draft. RED on an earlier dev build (the module does not
 // exist there). The rows bite when their behaviour is reverted:
 //   R1 courier parked + hauler killed -> wrap kept, contract still in progress,
 //   R2 center haul parked + hauler lost -> delivery open, goods at the rally,

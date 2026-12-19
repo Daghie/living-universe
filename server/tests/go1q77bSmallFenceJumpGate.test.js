@@ -4,7 +4,7 @@
 // honours the flag (go1q77bSmallFenceJump.test.js proves the jump and the worker's own guards); this file proves the flag is set
 // for the three player-mining callers ONLY, under the size/row-scope caps, and never while a player-cycle batch is still pending.
 //
-// RED on dev c5c8a9344: the decision does not exist (store._smallJumpableForTests undefined).
+// RED on an earlier dev build: the decision does not exist (store._smallJumpableForTests undefined).
 require("./helpers/testEnv")();
 
 const test = require("node:test");

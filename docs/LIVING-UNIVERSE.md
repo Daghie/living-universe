@@ -315,7 +315,7 @@ New populations deploy from stable owned or explicitly hosted bases. Mining, tra
 and pirate forces use suitable local routes. Missing roles and quiet areas are allowed.
 Freight flies with two escorts and waits for actual work. The population setting is a ceiling;
 unused places never become filler shuttles. All new fleets begin at their assigned berth.
-Revision 20 requires the operator's [NPC reset](NPC-WORLD-RESET.md); obsolete saves refuse startup.
+Revision 21 requires the operator's [NPC reset](NPC-WORLD-RESET.md); a saved world with another revision refuses startup (the revision lives in `livingUniverseCompatibility.json`).
 See [working fleets](changelog/working-fleets.md) for composition, purpose and freight capacity costs.
 
 The [placement rules and audit](changelog/corporate-territories.md) document station scores,

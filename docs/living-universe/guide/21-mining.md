@@ -14,7 +14,7 @@ For files and code, see the [technical page](../technical/21-mining.md).
 | --- | --- |
 | High-sec | Basic ores |
 | Low-sec | Basic plus mid-level ores |
-| LU's enriched low-sec corridors | The first 4 systems of each of 19 regions (at most 76) also get advanced ores and Mercoxit in their belts, with the setting off or on. With `livingEconomyEmpireDeepOresEnabled`, also Arkonor and Bistot in those belts, and the empires may mine them. The setting ships off, so a fresh install has no Arkonor or Bistot in low-sec; a world updated by the LU update tool on the owner's server has it on. Arkonor and Bistot anomalies exist only in null-sec |
+| LU's enriched low-sec corridors | The first 4 systems of each of 19 regions (at most 76) also get advanced ores and Mercoxit in their belts, with the setting off or on. With `livingEconomyEmpireDeepOresEnabled`, also Arkonor and Bistot in those belts, and the empires may mine them. The setting is on by default, so low-sec corridor belts generated after it is on carry Arkonor and Bistot; belts generated earlier keep their ore. Arkonor and Bistot anomalies exist only in null-sec |
 
 **Ships and gear.** Barges, exhumers and support ships use their fitted equipment and pilot skills. Hold size and the rock's remaining ore limit each cycle. Crystal miners load a crystal matching the ore, or run without one if none fits. Changing to a different kind of work means the whole wing refits at home from available equipment. Ventures can mine ore and gas, but not ice.
 
@@ -58,7 +58,7 @@ Moving to a new site does not reset the trip's deadline.
 
 **Ice.** An ice order picks a field with enough uncommitted ice, a capable supplied wing, and a permitted route home. Required ice trips may cross empire borders, but pirates stay in low-sec and null-sec. Trips have a 6-hour limit. A completed field is replaced after 6 hours.
 
-**Moon ore in belts.** LU places sparse moon rocks in ordinary belts. Only 1 belt in 10 has any. An occupied belt has two rocks, and each holds half the belt's limit (4,000 m³ in high-sec and null-sec, 2,000 m³ in low-sec), at 10 m³ per unit. Both must be emptied before a 24-hour renewal starts, and partly mined rocks do not start it. Server downtime counts toward those hours. Player moon-mining at refineries is separate and still works its own way.
+**Moon ore in belts.** LU places sparse moon rocks in ordinary belts. About 3 belts in 10 have any. An occupied belt has two rocks, and each holds half the belt's limit (4,000 m³ in high-sec and null-sec, 2,000 m³ in low-sec), at 10 m³ per unit. Both must be emptied before a 24-hour renewal starts, and partly mined rocks do not start it. Server downtime counts toward those hours. Player moon-mining at refineries is separate and still works its own way.
 
 **Curse ore sites.** Angel home systems in Curse have public, finite ore anomalies, 3 to 12 per system. The first mining of a site starts a 24-hour replacement clock. An untouched site never expires under this rule. This clock uses real time, so time the server was off counts. After a long stop, the sites that came due are replaced one every 5 seconds (about 3 minutes for 40 sites, about 31 minutes if all 375 are due); a site whose replacement fails is retried later without holding up the others. Until its turn, a partly mined site stays open with its remaining ore (no gap, never a second site), and a mined-out site stays empty. Each home system's pool is about 65.3 million m³, and 5% of it is Veldspar.
 
@@ -70,7 +70,7 @@ Moving to a new site does not reset the trip's deadline.
 
 **Mining mission hand-in.** Docked at the agent's station, a mining mission counts the ore, ice or gas in the ship's mining, ice or gas hold together with the cargo hold, and takes exactly the amount asked for (ore split between holds counts as one amount). The station item hangar still counts as before. Courier and other missions count only the cargo hold.
 
-**Asteroid Belt Remnants have rocks again** (since bundle 27, #542). The site used to show only a station and its rats, because its rocks sat behind a gate EveJS does not have. It now has 60 Veldspar, II-Grade and III-Grade rocks at the warp-in, and the station objects and the two Minmatar banners are gone (banners since bundle 28). A site that was already open before the update may keep its old layout until it is replaced (not verified).
+**Asteroid Belt Remnants have rocks again** (since bundle 27, #542). The site used to show only a station and its rats, because its rocks sat behind a gate EveJS does not have. It now has 36 rocks of the rarest ores at the warp-in (Mercoxit, Arkonor, Bistot and moon ores, about 4,000 m3 each), the site is about a tenth as common as before, and the station objects and the two Minmatar banners are gone (banners since bundle 28). A site that was already open before the update may keep its old layout until it is replaced (not verified).
 
 **Belts start quiet.** A belt, ore anomaly or nullsec skyhook that nobody has visited stays free of rats for 15 to 20 minutes after the first pilot arrives. The guards of public ore and gas sites appear on the same delay instead of firing on warp-in. LU ships start a belt's wait only while a player is in the system. After a belt is cleared, the next group waits 20 minutes.
 

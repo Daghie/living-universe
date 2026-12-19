@@ -1,6 +1,6 @@
 # Four empire factions and specialized corporations
 
-Research date: 2026-09-12. Source baseline: `consolidation/lane-perf-and-tests` at `c28f44c`. Research branch: `research/faction-restructure`.
+Research date: 2026-09-12. Source baseline: `consolidation/lane-perf-and-tests` at an earlier commit. Research branch: `research/faction-restructure`.
 
 This proposal would make an NPC's corporation explain its job. Each empire would have five employers, one for each specialty, with several local bases sharing faction-owned resources. The existing server supplies much of the movement, industry and inventory machinery. The substantial work is changing who owns resources, who may perform each job, and where those jobs may run.
 
