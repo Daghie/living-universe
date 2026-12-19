@@ -50,8 +50,11 @@ function characterNameFrom(seams, characterID) {
 function describeTypeWith(seams, typeID) {
   const record = seams.itemTypes && typeof seams.itemTypes.resolveItemByTypeID === "function"
     ? seams.itemTypes.resolveItemByTypeID(typeID) : null;
+  // basePrice is for one portion (ore, ammunition and the like come in portions of 100 or more), so a
+  // value per unit is basePrice / portionSize; `portionSize` rides along for the readers that price units.
   return { typeName: record && record.name ? String(record.name) : null,
-    basePrice: Math.max(0, Number(record && record.basePrice) || 0) };
+    basePrice: Math.max(0, Number(record && record.basePrice) || 0),
+    portionSize: Math.max(1, Math.trunc(Number(record && record.portionSize)) || 1) };
 }
 
 function describeSystemWith(seams, systemID) {
@@ -62,12 +65,71 @@ function describeSystemWith(seams, systemID) {
 }
 
 /** The off-grid kills (offgridKillView.js), read from the Living Universe runtime's inspect seam. */
+/**
+ * How far the Living Universe's world clock sits behind real time, in ms (real - world). The
+ * off-grid kill recorder stamps `atMs` on the world clock, while grid killmails carry real time,
+ * so with the world a month behind (a save resumed late) every off-grid battle read as a month
+ * old, sorted under the grid kills and fell outside the 7-day panel. Zero when the clock is in
+ * step or cannot be read. Read per scan, so it follows the clock as it catches up.
+ */
+function worldClockLagMs() {
+  try {
+    const engine = require(path.join(__dirname, "../../modApi"));
+    const lag = Date.now() - Number(engine.livingSimClock.simNow());
+    return Number.isFinite(lag) ? Math.trunc(lag) : 0;
+  } catch (_error) {
+    return 0;
+  }
+}
+
+/**
+ * The fitted modules of an off-grid row placed in slots. A fit rebuilt from a hull's loadout names its modules
+ * with a quantity and no slot flag (a stock loadout lists "Neutron Blaster x8"), so the killmail page filed them
+ * under "Other" instead of the fitting ring. Each unflagged module becomes one item per copy, flagged with the
+ * next free flag of the slot family the game itself gives that type (high, mid, low, rig, ...); what does not fit
+ * a family, or overflows it, stays unflagged. Items that already carry a flag are kept as they are.
+ */
+function withSlotFlags(fitting, fit) {
+  const items = fit && Array.isArray(fit.items) ? fit.items : [];
+  if (!fitting || typeof fitting.getRequiredSlotFamily !== "function" || !fitting.SLOT_FAMILY_FLAGS ||
+      !items.some((item) => item && !toPositiveInt(item.flag))) return fit;
+  const used = new Set(items.map((item) => toPositiveInt(item && item.flag)).filter(Boolean));
+  const next = {};
+  const placed = [];
+  for (const item of items) {
+    if (!item || toPositiveInt(item.flag)) { placed.push(item); continue; }
+    let family = null;
+    try { family = fitting.getRequiredSlotFamily(item.typeID); } catch (_error) { family = null; }
+    const pool = family ? fitting.SLOT_FAMILY_FLAGS[family] : null;
+    const copies = Math.max(1, toPositiveInt(item.quantity));
+    for (let copy = 0; copy < copies; copy += 1) {
+      let flag = 0;
+      if (Array.isArray(pool)) {
+        let index = next[family] || 0;
+        while (index < pool.length && used.has(pool[index])) index += 1;
+        if (index < pool.length) { flag = pool[index]; used.add(flag); next[family] = index + 1; }
+      }
+      placed.push({ typeID: item.typeID, flag, quantity: 1 });
+    }
+  }
+  return { ...fit, items: placed };
+}
+
 function offgridFor(seams) {
   if (offgridView) return offgridView;
   offgridView = createOffgridKillView({
     readRows() {
       const inspect = seams.livingUniverse && seams.livingUniverse.inspect;
-      return inspect && typeof inspect.listOffgridKills === "function" ? inspect.listOffgridKills() : null;
+      const rows = inspect && typeof inspect.listOffgridKills === "function" ? inspect.listOffgridKills() : null;
+      if (!Array.isArray(rows)) return rows;
+      // Real time and slot flags for the tab: a shallow copy per row, the stored row is left as recorded.
+      const lagMs = worldClockLagMs();
+      return rows.map((row) => {
+        if (!row || typeof row !== "object") return row;
+        const fit = withSlotFlags(seams.fitting, row.fit);
+        const atMs = Number.isFinite(Number(row.atMs)) ? Math.trunc(Number(row.atMs)) + lagMs : row.atMs;
+        return fit === row.fit && atMs === row.atMs ? row : { ...row, atMs, fit };
+      });
     },
     killmailView: viewFor(seams),
     describeType: (typeID) => describeTypeWith(seams, typeID),
@@ -174,6 +236,6 @@ function answer(seams, route, url) {
   return { ok: true, ...viewFor(seams).detail(killID) };
 }
 
-module.exports = { answer, characterNameFrom, playerKillmailAnswer, playerKillmailsAnswer, offgridFor,
+module.exports = { withSlotFlags, worldClockLagMs, answer, characterNameFrom, playerKillmailAnswer, playerKillmailsAnswer, offgridFor,
   PLAYER_KILL_ROW_FIELDS, PLAYER_KILL_LIST_FIELDS, PLAYER_ATTACKER_FIELDS, PLAYER_ITEM_FIELDS,
   PLAYER_OWNER_FIELDS, resetForTest() { view = null; offgridView = null; } };

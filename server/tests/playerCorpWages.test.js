@@ -246,6 +246,53 @@ test("W1 (R34 W-c): at the cap nothing is deleted and a NEW wage is refused befo
   assert.equal(wages.backlogged(CORP), false);
 });
 
+// A2.1: dead-lettered wages are kept forever (never retried, never deleted) but must not count toward the 200 cap.
+async function deadLetter(env, n, prefix) {
+  for (let i = 0; i < n; i += 1) { env.corp.fault.push("throw-before"); await env.wages.pay({ ...JOB, key: `${prefix}${i}` }); }
+  env.clock.ms += 61_000;                                         // past the 60 s window: every one of them is dead-lettered
+  await env.wages.retryOwed(CORP, n);
+  assert.equal(env.wages.counters().deadLettered, n, "fixture: all dead-lettered");
+}
+
+test("A2.1: 200 dead-lettered wages do not fill the cap - backlogged() is false and a new wage is accepted and paid; the dead records stay untouched", async () => {
+  const env = ledgers({ retryMaxAgeMs: 60_000, noReceipts: true });
+  const { wages, corp, rows } = env;
+  await deadLetter(env, 200, "job:dead");
+  const mapKey = `/wagesOwed/${CORP}`;
+  const before = JSON.stringify(rows[mapKey]);
+  assert.equal(Object.keys(rows[mapKey]).length, 200);
+  assert.equal(wages.backlogged(CORP), false, "dead records are not owed work");
+  assert.equal(wages.owedCount(CORP, true), 0);
+  assert.equal(wages.owedCount(CORP), 200, "owedCount() with no flag still lists every kept record");
+  const result = await wages.pay({ ...JOB, key: "job:fresh" });
+  assert.deepEqual(result, { success: true, data: { net: 4500, tax: 500 } }, "a new wage is not refused at 200 dead");
+  assert.equal(wages.counters().backlogRefused, 0);
+  assert.equal(corp.balance, 1e9 - 4500, "and it is debited");
+  const after = rows[mapKey];
+  assert.equal(Object.keys(after).length, 200, "the 200 dead records are all still there (the paid one was dropped as usual)");
+  assert.equal(JSON.stringify(after), before, "byte-identical: no delete, no retry, no rewrite");
+  assert.ok(Object.values(after).every(record => record.dead === true));
+  assert.deepEqual(await wages.retryOwed(CORP, 200), [], "still never retried");
+});
+
+test("A2.1 guard: dead records do not lower the cap - 199 live + dead is not backlogged, 200 live + dead IS and refuses a new wage before any debit", async () => {
+  const env = ledgers({ retryMaxAgeMs: 60_000, noReceipts: true });
+  const { wages, corp } = env;
+  await deadLetter(env, 5, "job:dead");
+  for (let i = 0; i < 199; i += 1) { corp.fault.push("throw-before"); await wages.pay({ ...JOB, key: `job:live${i}` }); }
+  assert.equal(wages.owedCount(CORP, true), 199, "only live records count");
+  assert.equal(wages.backlogged(CORP), false, "199 live + 5 dead (204 keys) is under the cap");
+  corp.fault.push("throw-before");
+  await wages.pay({ ...JOB, key: "job:live199" });                 // the 200th live wage: still accepted (owed, not refused)
+  assert.equal(wages.owedCount(CORP, true), 200);
+  assert.equal(wages.counters().backlogRefused, 0, "the 200th live wage was not refused");
+  assert.equal(wages.backlogged(CORP), true, "200 live + 5 dead: the cap still bites");
+  const calls = corp.calls.length;
+  const refused = await wages.pay({ ...JOB, key: "job:over" });
+  assert.deepEqual([refused.success, refused.errorMsg], [false, "PLAYER_CORP_WAGE_BACKLOG"]);
+  assert.equal(corp.calls.length, calls, "no debit for a refused wage");
+});
+
 test("W1: an intent that cannot be saved debits nothing", async () => {
   const failing = createWages({ getCorporationRecord: (id) => ({ corporationID: id, ceoID: CEO, taxRate: 0 }),
     corpWallet: { adjust: async () => { throw new Error("must not debit"); } }, wallets: { post: () => ({ success: true }) },

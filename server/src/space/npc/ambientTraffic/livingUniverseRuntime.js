@@ -8164,6 +8164,53 @@ function createLivingUniverseRuntime(options = {}) {
     }
   }
 
+  // 2026-12-17: rebuild the off-grid rows of losses that happened before the recorder's first row (the
+  // loss log has them; their rows were never written). Only losses older than the oldest row are touched, so a
+  // loss with a real killmail can never be doubled. Built from the loss row (victim, hull, system, time) and
+  // the encounter's two sides; the fit comes from the hull's profile loadout when the actor still flies that
+  // hull, else it is empty. Idempotent on killRef, so a later boot adds nothing. Returns the rows added.
+  function backfillOffgridKills(nowMs) {
+    const offgridKillRecords = require("../../../_secondary/offgridKills");
+    const rows = Object.values(runtimeState.offgridKills || {});
+    if (rows.length === 0) return 0;
+    const floorMs = Math.min(...rows.map((row) => Number(row.atMs) || Infinity));
+    const price = (typeID) => Math.max(0, Number(livingEconomyCatalog.getGood(typeID)?.priceISK) || 0);
+    let added = 0;
+    for (const loss of Array.isArray(runtimeState.shipLossLog) ? runtimeState.shipLossLog : []) {
+      try {
+        if (!loss || loss.cause !== "conflict" || !loss.encounterID || !(Number(loss.lostAtMs) < floorMs)) continue;
+        const encounter = runtimeState.encounters && runtimeState.encounters[loss.encounterID];
+        const actor = runtimeState.actors && runtimeState.actors[loss.actorID];
+        if (!encounter || !actor || !toPositiveInt(loss.pilotCharacterID, 0)) continue;
+        if (runtimeState.offgridKills[offgridKillRecords.killRefOf(loss.encounterID, loss.actorID)]) continue;
+        const onAttackingSide = (encounter.attackerActorIDs || []).map(String).includes(String(actor.actorID));
+        const sameHull = Number(actor.shipTypeID) === Number(loss.shipTypeID);
+        const profile = npcData.getNpcProfile(actor.profileID) || {};
+        const loadout = sameHull && profile.loadoutID && Number(profile.shipTypeID) === Number(loss.shipTypeID)
+          ? npcData.getNpcLoadout(profile.loadoutID) : null;
+        const row = offgridKillRecords.buildRow({
+          encounter, atMs: loss.lostAtMs, nowMs,
+          opponents: offgridKillRecords.snapshotOpponents(conflictOpponentActors(encounter, !onAttackingSide), price),
+          victim: { actorID: actor.actorID, characterID: loss.pilotCharacterID, name: loss.pilotName, role: loss.role,
+            corporationID: loss.corporationID, corporationName: loss.corporationName, factionID: loss.factionID,
+            factionName: loss.factionName, shipTypeID: loss.shipTypeID, shipName: loss.shipName,
+            systemID: loss.systemID },
+          fit: offgridKillRecords.describeFit({ loadout,
+            equipmentModules: sameHull ? actor.shipEquipment && actor.shipEquipment.modules : null,
+            droneBay: sameHull && Array.isArray(actor.droneBay) ? actor.droneBay : null }),
+        });
+        row.backfilled = true;
+        const result = offgridKillRecords.addRow(runtimeState, row, nowMs);
+        if (result.added) { added += 1; markOffgridKillDirty(row.killRef); }
+        for (const killRef of result.removed) markOffgridKillRemoved(killRef);
+      } catch (error) {
+        log.warn(`[OffgridKills] backfill skipped ${loss && loss.encounterID}:${loss && loss.actorID}: ` +
+          String(error && error.message || error));
+      }
+    }
+    return added;
+  }
+
   function finalizeConflictEncounter(runtime, encounter, victimActorIDs, nowMs) {
     if (!prepareConflictResolution(encounter, victimActorIDs || [], nowMs)) {
       throw Error("CAPSULEER_CONFLICT_OUTCOME_CHECKPOINT_PENDING");
@@ -16023,6 +16070,12 @@ function createLivingUniverseRuntime(options = {}) {
         (removedStale > 0 ? `; removed ${removedStale} stale physical controllers.` : "."),
     );
     log.info(require("../../../_secondary/offgridKills").loadedLine(runtimeState));
+    try {
+      const backfilled = backfillOffgridKills(simNow());
+      if (backfilled > 0) log.info(`[OffgridKills] backfilled ${backfilled} pre-recorder loss row(s) from the loss log`);
+    } catch (error) {
+      log.warn(`[OffgridKills] backfill failed: ${String(error && error.message || error)}`);
+    }
     require("../../../_secondary/bootGc").forProcess().collect("living-universe"); // b29 perf L1: the plan and first save are garbage now
     log.info(
       `[LivingUniverse] Mining ledgers ready: ${trackedMiningResources} deterministic mineable ` +
@@ -20034,6 +20087,7 @@ function createLivingUniverseRuntime(options = {}) {
         livingStateStore.flushDurably({ caller: "lu.persistence-port" }).success === true,
     },
     _testing: {
+      backfillOffgridKillsForTest: nowMs => backfillOffgridKills(nowMs),
       ceilingHoldsSettledForTest: ceilingHoldsSettled,
       miningHandoverDelay,
       actorSweepRows: () => actorSweep.swept,

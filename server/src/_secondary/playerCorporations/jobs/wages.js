@@ -448,7 +448,8 @@ function createWages(deps = {}) {
     // W-c: never delete owed records; at the cap a new wage is refused before any debit. R39 FINAL: the retained root counts toward
     // the cap as well. When the owed map itself is unreadable its count is unknown, so only the retained records can be counted; when
     // both roots are unreadable the cap cannot be counted at all and the wage is still kept (fail-safe for the wage - see the handoff).
-    const knownOwed = owedState.ok ? Object.keys(owed).length : (retainedState && retainedState.ok ? Object.keys(retainedState.map).length : -1);
+    const liveKeys = (map) => Object.keys(map).filter(k => !(map[k] && map[k].dead));   // A2.1: dead-lettered wages stay on file but are not owed work
+    const knownOwed = owedState.ok ? liveKeys(owed).length : (retainedState && retainedState.ok ? liveKeys(retainedState.map).length : -1);
     if (knownOwed >= MAX_OWED) {
       counters.backlogRefused += 1;
       if (log && now() - (warnedAt.get(`backlog:${corpID}`) || -Infinity) >= 60000) {
@@ -531,16 +532,16 @@ function createWages(deps = {}) {
 
   // R39 FINAL: retained wages are wages the corp still has to pay, so they count as owed too; while the owed map is unreadable
   // they are the only ones that can be counted.
-  const owedCount = (corporationID) => {
+  const owedCount = (corporationID, liveOnly = false) => {
     const corpID = toPositiveInt(corporationID, 0);
     const owed = readOwed(corpID);
     const retained = readRetainedState(corpID);
-    const keys = new Set(Object.keys(owed));
-    if (retained.ok) for (const encoded of Object.keys(retained.map)) keys.add(encoded);
+    const counts = (map, k) => !liveOnly || !(map[k] && map[k].dead);   // A2.1: dead-lettered wages are kept on file but are not owed work, so the cap counts live ones only
+    const keys = new Set(Object.keys(owed).filter(k => counts(owed, k)));
+    if (retained.ok) for (const encoded of Object.keys(retained.map)) if (counts(retained.map, encoded)) keys.add(encoded);
     return keys.size;
   };
-  // W-c: true while the corp holds MAX_OWED owed wages (the worker stops claiming new work for it).
-  const backlogged = (corporationID) => owedCount(corporationID) >= MAX_OWED;
+  const backlogged = (corporationID) => owedCount(corporationID, true) >= MAX_OWED;
 
   // What the corp wallet pays for one job's wage: the wage less the corp's
   // tax (as pay() debits it), or 0 when the corp could not pay one at all.

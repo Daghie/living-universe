@@ -704,7 +704,8 @@ function createBattleReports(deps, options = {}) {
     let droppedISK = 0;
     for (const [typeID, quantity] of digest.drops) {
       const type = remember("t" + typeID, () => deps.describeType(typeID)) || {};
-      droppedISK += Math.max(0, toFinite(type.basePrice, 0)) * quantity;
+      // Base price is per portion (ore, ammunition come in portions of 100 or more): a unit is a share of it.
+      droppedISK += Math.max(0, toFinite(type.basePrice, 0)) / Math.max(1, Math.trunc(toFinite(type.portionSize, 1)) || 1) * quantity;
     }
     return {
       kind: "grid",

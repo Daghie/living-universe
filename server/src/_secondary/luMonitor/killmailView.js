@@ -165,7 +165,8 @@ function createKillmailView(deps) {
   function itemRow(item, depth = 0) {
     const typeID = toPositiveInt(item.typeID);
     const type = typeOf(typeID);
-    const unit = Math.max(0, finite(type.basePrice));
+    // Base price is per portion (ore and ammunition come in portions of 100 or more): a unit is a share of it.
+    const unit = Math.max(0, finite(type.basePrice)) / Math.max(1, Math.trunc(finite(type.portionSize)) || 1);
     const dropped = Math.max(0, Math.trunc(finite(item.qtyDropped)));
     const destroyed = Math.max(0, Math.trunc(finite(item.qtyDestroyed)));
     const contents = depth < 1 && Array.isArray(item.contents) ? item.contents.map((entry) => itemRow(entry, depth + 1)) : [];

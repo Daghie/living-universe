@@ -513,7 +513,9 @@ function getTypeBasePrice(typeID) {
   if (!typeRecord) {
     return 0;
   }
-  return Math.max(0, normalizeNumber(typeRecord.basePrice, 0));
+  // basePrice is for one portion (ore, ammunition: 100 or more); a killmail values units, so a unit is a share of it.
+  return Math.max(0, normalizeNumber(typeRecord.basePrice, 0)) /
+    Math.max(1, Math.trunc(normalizeNumber(typeRecord.portionSize, 1)) || 1);
 }
 
 function collectKillmailBasePrices(record = {}) {

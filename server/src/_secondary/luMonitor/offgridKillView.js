@@ -111,7 +111,10 @@ function createOffgridKillView(deps, options = {}) {
     return (typeID) => {
       if (!known.has(typeID)) {
         let value = 0;
-        try { value = Math.max(0, Number((deps.describeType(typeID) || {}).basePrice) || 0); } catch (_error) { value = 0; }
+        try {
+          const type = deps.describeType(typeID) || {};
+          value = Math.max(0, Number(type.basePrice) || 0) / Math.max(1, Math.trunc(Number(type.portionSize)) || 1);
+        } catch (_error) { value = 0; }
         if (known.size > 2_000) known.clear();
         known.set(typeID, value);
       }

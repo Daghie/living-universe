@@ -65,6 +65,7 @@ A deep dive answers four questions and stops:
 | [fitall-community-fits.md](fitall-community-fits.md) | The read-only FitALL list behind the player's Community Fittings filter |
 | [hired-crews.md](hired-crews.md) | Escort wings, mining tiers, and the two guards on a hired hull |
 | [lu-monitor-panel.md](lu-monitor-panel.md) | Panel layout and rendering. What each tab shows is [LU-MONITOR.md](../LU-MONITOR.md) |
+| [lu-monitor-killmail-values-and-dates.md](lu-monitor-killmail-values-and-dates.md) | Killmail values per unit, off-grid battles in real time, slot placement, the 33-row backfill |
 | [industry-tab.md](industry-tab.md) | The gather-to-build chain per NPC corporation, and why it is live-only |
 | [bounty-payload-shape.md](bounty-payload-shape.md) | The payload shape the 3396210 client will actually parse |
 | [launcher-psmodulepath.md](launcher-psmodulepath.md) | Why a cmdlet vanished when a launcher started from PowerShell 7 |
