@@ -7417,6 +7417,8 @@ function describeTypeValue(seams, typeID) {
     return {
       typeName: record && record.name ? String(record.name) : null,
       basePrice: Math.max(0, toFiniteNumber(record && record.basePrice, 0)),
+      // basePrice is for one portion (ore, ammunition: 100 or more); a unit is basePrice / portionSize.
+      portionSize: Math.max(1, Math.trunc(toFiniteNumber(record && record.portionSize, 1)) || 1),
     };
   } catch (_error) {
     return { typeName: null, basePrice: 0 };

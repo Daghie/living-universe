@@ -771,10 +771,10 @@ function resolveKillmailItems(destroyResult = {}, lootLocationIDs = []) {
 
 function sumItemLossValue(items = []) {
   return items.reduce((sum, item) => {
-    const basePrice = Math.max(
-      0,
-      toFiniteNumber((resolveItemByTypeID(item && item.typeID) || {}).basePrice, 0),
-    );
+    const priceRecord = resolveItemByTypeID(item && item.typeID) || {};
+    // basePrice is for one portion (ore, ammunition: 100 or more), so a unit is a share of it.
+    const basePrice = Math.max(0, toFiniteNumber(priceRecord.basePrice, 0)) /
+      Math.max(1, Math.trunc(toFiniteNumber(priceRecord.portionSize, 1)) || 1);
     const quantity =
       Math.max(0, toInteger(item && item.qtyDropped, 0)) +
       Math.max(0, toInteger(item && item.qtyDestroyed, 0));
@@ -1354,4 +1354,5 @@ module.exports._testing = {
   resolveKillmailItems,
   resolveLootLocationIDs,
   resolveVictimIdentity,
+  sumItemLossValue,
 };

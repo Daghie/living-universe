@@ -1221,6 +1221,8 @@ heading that fits it. `git log` holds the rest.
 
 ### Fixes
 
+- A corp's work queue no longer stops for good after 200 wage payments fail for good; only wages still owed count toward the 200 limit.
+- **Killmails value ore, ammunition and other batch items by the unit.** An item's base price is for one batch (100 or more for ore and ammunition) and killmail values multiplied it by the unit count, so 825 Mercoxit read 15.8 billion ISK and 120 ammunition counted a hundred times over. Values are now per unit on the Monitor's killmail pages and in the stored loss value; killmails already stored keep the value they were saved with. [Details](docs/changelog/lu-monitor-killmail-values-and-dates.md).
 - **A returning op no longer waits for ever on a ship repair at home that cannot find the ship.** When a returning pilot's issued ship is not kept at the base the repair looks at, the wait is now logged once and the pilot's current base (or the base the op saved) is used. If the ship still cannot be found 30 minutes after the first refusal, the repair is skipped (no charge) and the pilot is booked home so the op can settle. A repair that already reached the repair service, or a corp with money flow off, keeps waiting.
 - **Wormhole mining anomalies and gas reservoirs are guarded by Sleepers, not pirate commanders.** The ore and gas
   packs call these guards Sleepers but spawned them from the pirate deadspace pool, so a wormhole ore deposit could be
@@ -1746,6 +1748,11 @@ heading that fits it. `git log` holds the rest.
   0.12.6 tree use `status` and `modules` only.
 - Corp mining shows at most 50 of your corporation's everyday miners on grid at once across the server, and a corp op brings its ships onto grid in batches of 25. Ships that haul, travel or rally are not limited. The limits stay until a fair 500-member speed test passes after 1.0.
 - Corp mining ops can lose the ore in their ships' holds when their ore field expires. This is fixed in 1.0.1.
+- If you set a job wage and the corp's Wages wallet is empty when a job finishes, that job's wage is skipped, not paid later. The Work page says 'corp wallet cannot pay the job wage'. Keep the Wages wallet topped up, or leave the wage at 0.
+- Corp members mining on their own sell their ore to the corp only if the corp's buyback wallet has ISK and the corp has an office. If not, that ore is left behind and the member earns nothing for that stint. Keep the buyback wallet funded.
+- If you dismiss a member while one of their corp industry jobs is still running, the corp will not deliver that job. Deliver it yourself in the Industry window, or wait until the member's jobs are finished before dismissing them.
+- Corp auto-refuel only tops up a structure while its service modules are online. If a structure runs completely dry, put fuel in its fuel bay by hand and online its modules once; auto-refuel then takes over again.
+- Operations are off in this build. If you switch Operations on, start a mining op and then switch Operations off again, the op keeps running and its Recall button disappears. Recall the op before switching off, or type `/corpmember op recall <op id>` as CEO.
 
 ---
 

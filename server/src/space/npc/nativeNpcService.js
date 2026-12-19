@@ -3337,10 +3337,11 @@ function cleanupStaleNativeStartupControllers(scene) {
       continue;
     }
 
+    // Bookkeeping at scene creation, not a death: labelled so the log does not read it as combat.
     const destroyResult = destroyNativeNpcController({
       entityID: controllerRecord.entityID,
       systemID: controllerRecord.systemID,
-    });
+    }, { destructionReason: "startup-cleanup" });
     if (!destroyResult.success) {
       continue;
     }
@@ -3352,6 +3353,25 @@ function cleanupStaleNativeStartupControllers(scene) {
   }
 
   return removed;
+}
+
+// 2026-12-17: an NPC destroyed with no `destructionReason` logs as reason=combat (the default
+// in the destruction context), which hid where bursts of 5-24 hulls, one scene, one second, come
+// from: they have no fight record, killmail or loss-log row. The first unlabeled destroy of each
+// burst (at most one per 5 s) logs its caller; the rest only count. Diagnostic only.
+const UNLABELED_DESTRUCTION_TRACE = { lastMs: 0, count: 0 };
+function noteUnlabeledNpcDestruction(entityID, sceneKey, sceneRemoved) {
+  const trace = UNLABELED_DESTRUCTION_TRACE;
+  trace.count += 1;
+  const nowMs = Date.now();
+  if (nowMs - trace.lastMs < 5000) return;
+  const hulls = trace.count;
+  trace.count = 0;
+  trace.lastMs = nowMs;
+  const callers = String(new Error().stack || "").split("\n").slice(3, 12)
+    .map((line) => line.trim().replace(/^at /, "").replace(/\(.*[\\/]src[\\/]/, "(")).join(" <- ");
+  log.info(`[NpcDestruction] unlabeled npc=${entityID} sceneKey=${sceneKey || "unknown"} ` +
+    `sceneRemoved=${sceneRemoved} hullsSinceLast=${hulls} callers: ${callers}`);
 }
 
 function destroyNativeNpcController(controller, options = {}) {
@@ -3541,6 +3561,7 @@ function destroyNativeNpcController(controller, options = {}) {
     }
   }
   logNpcObjectiveNotificationDiagnostic(destructionContext, objectiveNotificationResult, options);
+  if (!options.destructionReason) noteUnlabeledNpcDestruction(entityID, scene && scene.sceneKey, sceneRemoved);
   log.info(
     `[NpcDestruction] npc=${entityID} sceneKey=${scene && scene.sceneKey || "unknown"} ` +
       `state=destroyed suppressWreck=${options.suppressWreck === true} ` +
