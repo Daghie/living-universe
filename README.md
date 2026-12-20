@@ -28,7 +28,7 @@ EVE.js and Living Universe are free, open-source fan projects and will stay that
 
 Use a launcher, then install a Living Universe release:
 
-- **Windows:** [V0nCleef/evejs-launcher](https://github.com/V0nCleef/evejs-launcher)
+- **Windows & Linux:** [V0nCleef/evejs-launcher](https://github.com/V0nCleef/evejs-launcher)
 - **Linux:** [Daghie/evejs-linux-setup](https://github.com/Daghie/evejs-linux-setup)
 - **Latest Living Universe release:** the GitHub Releases page of
   [Daghie/living-universe](https://github.com/Daghie/living-universe/releases). Its install and update steps are in the
