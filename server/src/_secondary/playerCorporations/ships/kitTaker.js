@@ -202,6 +202,23 @@ function createKitTaker(deps = {}) {
   // across its awaits: { corporationID, itemIDs }. A drop's Stack All
   // (heldItemIDs, through wiring's claimedItemIDs) never merges them.
   const inFlight = new Set();
+  // Corp goods a refused hand-back left in a member's hangar (characterID -> itemIDs). They never count as the
+  // member's own (no kit discount) and the next hand-back or ship return picks them up again. In memory only.
+  const stuck = new Map();
+
+  function markStuck(characterID, itemIDs) {
+    const ids = (itemIDs || []).map((id) => toPositiveInt(id, 0)).filter(Boolean);
+    if (!ids.length) return;
+    const set = stuck.get(characterID) || new Set();
+    for (const id of ids) set.add(id);
+    stuck.set(characterID, set);
+    warn(`member ${characterID}: ${ids.length} item(s) the corp office refused stay in the hangar, held for the next hand-back: ${ids.join(",")}`);
+  }
+
+  function clearStuck(characterID, itemID) {
+    const set = stuck.get(characterID);
+    if (set) { set.delete(itemID); if (!set.size) stuck.delete(characterID); }
+  }
 
   function holdStock(corporationID, stock) {
     const hold = { corporationID: toPositiveInt(corporationID, 0), itemIDs: new Set() };
@@ -350,9 +367,10 @@ function createKitTaker(deps = {}) {
   }
 
   // What the member already owns, loose in its HQ hangar.
-  function memberHangar(characterID, stationID) {
+  function memberHangar(characterID, stationID, withStuck = false) {
+    const held = withStuck ? null : stuck.get(characterID);
     return (store().listContainerItems(characterID, stationID, STATION_HANGAR_FLAG) || [])
-      .filter((item) => toPositiveInt(item.ownerID, 0) === characterID);
+      .filter((item) => toPositiveInt(item.ownerID, 0) === characterID && !(held && held.has(item.itemID)));
   }
 
   // The member's hangar less the ships on its row (its own, never a kit's hull).
@@ -552,6 +570,8 @@ function createKitTaker(deps = {}) {
     if (taken.short) taken = await takeType(context, typeID, 1);
     if (taken.short || !taken.used.length) throw new Error("no hull in the corp hangar");
     const shipID = taken.used[0];
+    // A hull drawn from the corp stock (not the member's own) goes back with a failed take.
+    context.corpHullID = context.fromCorp.has(shipID) ? shipID : 0;
     const ship = store().findItemById(shipID);
     if (ship && !(Number(ship.singleton) > 0)) {
       clearOfficeCounts();
@@ -562,6 +582,7 @@ function createKitTaker(deps = {}) {
       const data = assembled.data || {};
       const assembledID = toPositiveInt((data.assembledItem && data.assembledItem.itemID) || data.itemID, 0);
       if (!assembledID) throw new Error(`hull ${shipID} assembled but raw named no item`);
+      if (context.corpHullID) context.corpHullID = assembledID;
       return assembledID;
     }
     return shipID;
@@ -892,13 +913,15 @@ function createKitTaker(deps = {}) {
       if (leftovers.length) {
         const officeOid = await bindInventory(session, toPositiveInt(office.officeID, 0));
         const used = new Set();
+        const refused = [];
         for (const item of leftovers) {
           const flag = isConsumable(item) ? consumablesFlag(corporationID) : assetsFlag(corporationID);
           used.add(flag);
           const moved = await call(session, "invbroker", "Add",
             [item.itemID, stationID], { flag, qty: quantityOf(item) }, officeOid);
-          if (!returnedItemID(moved)) warn(`member ${characterID} could not hand ${quantityOf(item)} of type ${item.typeID} back to the corp`);
+          if (!returnedItemID(moved)) refused.push(item.itemID);
         }
+        markStuck(characterID, refused);
         for (const flag of used) await stackDivision(session, officeOid, flag);
       }
       // contents: what the ship carries now, for its price (lib/lu/playerCorpPurchases); a resumed take reads the same.
@@ -907,8 +930,9 @@ function createKitTaker(deps = {}) {
       warn(`member ${characterID} kit for ${order && order.hullName}: ${error.message}`);
       // Corp economy step 3a (2026-11-21): what was taken from the corp and
       // is still loose goes back, as a failed refit does, so a later take's
-      // snapshot never counts it as the member's. A hull stays (members keep
-      // ships; the next take reuses it, and it is charged then).
+      // snapshot never counts it as the member's. A hull the corp gave goes back
+      // too (A3.11: it is on no member row, so nothing else would ever return it);
+      // one the member owned stays (the next take reuses it, and it is charged then).
       if (context && context.fromCorp.size) {
         try {
           await handBack(context.session, characterID, context.stationID, context.office,
@@ -916,6 +940,10 @@ function createKitTaker(deps = {}) {
         } catch (handError) {
           warn(`member ${characterID} kit: corp items not handed back: ${handError.message}`);
         }
+      }
+      if (context && context.corpHullID) {
+        const back = await returnShip(member, { itemID: context.corpHullID });
+        if (!back.success) warn(`member ${characterID} kit: hull ${context.corpHullID} not returned to the corp: ${back.data && back.data.message || back.errorMsg}`);
       }
       return { success: false, errorMsg: "PLAYER_CORP_KIT_NOT_TAKEN", data: { message: error.message } };
     } finally {
@@ -1101,8 +1129,9 @@ function createKitTaker(deps = {}) {
   // office: modules repackaged into Assets, consumables (charges, boosters,
   // fuel) into Consumables.
   async function handBack(session, characterID, stationID, office, assets, consumables, pick) {
-    const loose = () => memberHangar(characterID, stationID).filter((item) => quantityOf(item) > 0 &&
-      toPositiveInt(item.categoryID, 0) !== SHIP_CATEGORY_ID && pick(item));
+    const held = () => stuck.get(characterID);
+    const loose = () => memberHangar(characterID, stationID, true).filter((item) => quantityOf(item) > 0 &&
+      toPositiveInt(item.categoryID, 0) !== SHIP_CATEGORY_ID && (pick(item) || (held() && held().has(item.itemID))));
     const left = loose();
     if (!left.length) return;
     const packable = left.filter((item) => Number(item.singleton) > 0 && !isConsumable(item)).map((item) => [item.itemID, stationID]);
@@ -1111,18 +1140,21 @@ function createKitTaker(deps = {}) {
         [{ type: "dict", entries: [[stationID, packable]] }], { destroyable: true });
     }
     // Repackaging can give an item a new row; read the hangar again.
-    const back = memberHangar(characterID, stationID).filter((item) => quantityOf(item) > 0 &&
+    const back = memberHangar(characterID, stationID, true).filter((item) => quantityOf(item) > 0 &&
       toPositiveInt(item.categoryID, 0) !== SHIP_CATEGORY_ID &&
-      (pick(item) || left.some((entry) => entry.typeID === item.typeID && !(Number(item.singleton) > 0))));
+      (pick(item) || (held() && held().has(item.itemID)) || left.some((entry) => entry.typeID === item.typeID && !(Number(item.singleton) > 0))));
     const officeOid = await bindInventory(session, toPositiveInt(office.officeID, 0));
     const used = new Set();
+    const refused = [];
     for (const item of back) {
       const flag = isConsumable(item) ? consumables : assets;
       used.add(flag);
       const moved = await call(session, "invbroker", "Add",
         [item.itemID, toPositiveInt(item.locationID, 0)], { flag, qty: quantityOf(item) }, officeOid);
-      if (!returnedItemID(moved)) warn(`member ${characterID} could not hand item ${item.itemID} back to the corp`);
+      if (returnedItemID(moved)) clearStuck(characterID, item.itemID);
+      else refused.push(item.itemID);
     }
+    markStuck(characterID, refused);
     for (const flag of used) await stackDivision(session, officeOid, flag);
   }
 
@@ -1139,6 +1171,8 @@ function createKitTaker(deps = {}) {
     const characterID = toPositiveInt(member && member.characterID, 0);
     const corporationID = toPositiveInt(member && member.corporationID, 0);
     const shipID = toPositiveInt(hull && hull.itemID, 0);
+    let before = null;
+    let stationHeld = 0;
     try {
       const ship = store().findItemById(shipID);
       if (!ship) return { success: true, data: { gone: true } };
@@ -1165,18 +1199,20 @@ function createKitTaker(deps = {}) {
       const office = getOfficeAt(corporationID, stationID);
       if (!office) return { success: false, errorMsg: "PLAYER_CORP_RETURN_NO_OFFICE" };
       const session = standing.data.session;
-      const before = new Set(memberHangar(characterID, stationID).map((item) => item.itemID));
+      // Goods a failed earlier try left in the hangar are not the member's own: they are not in `before`, so they go back now (A3-N1).
+      before = new Set(memberHangar(characterID, stationID).map((item) => item.itemID));
+      stationHeld = stationID;
       await unloadHolds(session, shipID, stationID);
       await call(session, "invbroker", "StripFitting", [], {}, await bindInventory(session, shipID));
       // The hull and the stripped modules are repackaged. raw reads the
       // request as a marshal dict only (repackagingSupport.js:164 through
       // serviceHelpers.js:629 extractDictEntries); a plain object is ignored.
-      const stripped = memberHangar(characterID, stationID)
+      const stripped = memberHangar(characterID, stationID, true)
         .filter((item) => item.itemID === shipID || !before.has(item.itemID));
       const packable = stripped.filter((item) => Number(item.singleton) > 0).map((item) => [item.itemID, stationID]);
       await call(session, "repackagingSvc", "RepackageItems",
         [{ type: "dict", entries: [[stationID, packable]] }], { destroyable: true });
-      const back = memberHangar(characterID, stationID)
+      const back = memberHangar(characterID, stationID, true)
         .filter((item) => item.itemID === shipID || !before.has(item.itemID));
       const stillAssembled = back.find((item) => item.itemID === shipID && Number(item.singleton) > 0);
       if (stillAssembled) warn(`member ${characterID} ship ${shipID} was not repackaged; it goes back assembled`);
@@ -1184,16 +1220,27 @@ function createKitTaker(deps = {}) {
       // stacked with what the corp already holds there.
       const officeOid = await bindInventory(session, toPositiveInt(office.officeID, 0));
       const used = new Set();
-      for (const item of back) {
+      const refused = [];
+      // The hull goes last: with anything refused it stays on the member's row, so the retry still finds the rest.
+      for (const item of [...back.filter((entry) => entry.itemID !== shipID), ...back.filter((entry) => entry.itemID === shipID)]) {
+        if (item.itemID === shipID && refused.length) { refused.push(shipID); continue; }
         const flag = isConsumable(item) ? consumables : assets;
         used.add(flag);
         const moved = await call(session, "invbroker", "Add",
           [item.itemID, toPositiveInt(item.locationID, 0)], { flag, qty: quantityOf(item) }, officeOid);
-        if (!returnedItemID(moved)) warn(`member ${characterID} could not hand item ${item.itemID} back to the corp`);
+        if (returnedItemID(moved)) clearStuck(characterID, item.itemID);
+        else refused.push(item.itemID);
       }
       for (const flag of used) await stackDivision(session, officeOid, flag);
+      if (refused.length) {
+        // A refused hand-back is not a success (A3.10): the hull stays on the row and the next try moves the rest.
+        markStuck(characterID, refused.filter((id) => id !== shipID));
+        return { success: false, errorMsg: "PLAYER_CORP_SHIP_NOT_RETURNED", data: { message: `the corp office refused ${refused.length} item(s)` } };
+      }
       return { success: true, data: { itemIDs: back.map((item) => item.itemID) } };
     } catch (error) {
+      // What the strip put in the hangar is held for the retry, which would otherwise count it as the member's own.
+      if (before) markStuck(characterID, memberHangar(characterID, stationHeld, true).filter((item) => item.itemID !== shipID && !before.has(item.itemID)).map((item) => item.itemID));
       warn(`member ${characterID} ship ${shipID} not returned: ${error.message}`);
       return { success: false, errorMsg: "PLAYER_CORP_SHIP_NOT_RETURNED", data: { message: error.message } };
     }

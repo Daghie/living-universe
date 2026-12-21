@@ -3662,6 +3662,7 @@ async function buildRuntime(options = {}, hold = { held: null }) {
   for (const input of programs.reputationInputs()) reputation.register(input);
   const recruitment = createRecruitment({
     store,
+    recruitmentRate: () => require("./config").recruitmentRateOf(require("../../config")),
     confirmAcceptance: () => store.flushWallets("corp.recruit.accept"),
     members: service,
     ladders,
@@ -5301,7 +5302,7 @@ async function buildRuntime(options = {}, hold = { held: null }) {
       engineApi.miningNpcOperations.recoverCorpHandoffs(corporationID, opID, at, credit),
     // Ops 15-16 one-time release: closes prior-boot paid slots and credits the retained hull ore (releaseStuckOps only).
     closePaidMining: (corporationID, opID, at, credit, options = {}) =>
-      engineApi.miningNpcOperations.closePriorPaidCorpMining(corporationID, opID, at, credit, { reason: "release", custodyExcess: options.custodyExcess }),
+      engineApi.miningNpcOperations.closePriorPaidCorpMining(corporationID, opID, at, credit, { reason: options.reason || "release", custodyExcess: options.custodyExcess }),
     // jobDivisions is built with the plans (after the ops start): the release asks once it exists.
     industryDivision: (corporationID) => (jobDivisions ? jobDivisions.flagFor(corporationID, "industry") - 114 : 0),
     // Item 23: ore of a member pilot's own can that a restart caught on its way to the op.

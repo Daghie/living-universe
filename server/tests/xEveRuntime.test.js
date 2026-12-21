@@ -482,6 +482,32 @@ test("until the tick history is known, only settlement and deadline work runs", 
   harness.stop();
 });
 
+test("PF7 a runtime started without a tick source (forced/test start) still runs maintenance, not WARMING for ever", () => {
+  // No spaceRuntime = no tick samples will ever exist; the inbox's maintenance orders must not wait for them.
+  const harness = createRuntime();
+  harness.runtime.scheduleWork(
+    workRequest({ workOrderID: "maint-1", workClass: WORK_CLASS.MAINTENANCE }),
+    { nowMs: T0 },
+  );
+  const pass = harness.runtime.runDueWork(T0 + 1_000);
+  assert.notEqual(pass.data.mode, "warming", "no tick source is not a reason to warm up for ever");
+  assert.deepEqual(harness.calls, ["maint-1"]);
+  harness.stop();
+});
+
+test("PF7 a REAL tick source with no samples yet stays WARMING (a missing source is not hidden)", () => {
+  const harness = createRuntime();
+  harness.runtime.spaceRuntime = { getRecentRuntimeTickSummaries: () => [] };
+  harness.runtime.scheduleWork(
+    workRequest({ workOrderID: "maint-2", workClass: WORK_CLASS.MAINTENANCE }),
+    { nowMs: T0 },
+  );
+  const pass = harness.runtime.runDueWork(T0 + 1_000);
+  assert.equal(pass.data.mode, "warming", "a space runtime that has not ticked yet still warms up");
+  assert.deepEqual(harness.calls, [], "maintenance waits for the tick history");
+  harness.stop();
+});
+
 test("a stalled tick sheds every class, including settlement", () => {
   // Past the emergency threshold the kernel does nothing at all: a scheduler
   // pass competing with a 600 ms tick is what turns a slow world into an

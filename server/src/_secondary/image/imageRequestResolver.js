@@ -169,6 +169,7 @@ function getContentTypeForFilePath(filePath, fallbackExtension = "") {
 // own, so each names a real agent whose face it borrows, as LU pilots do above. Registered once as
 // a whole map (O(1) lookup per image request, Perf); empty unless the feature is switched on.
 let externalPortraitSourceByCharacterID = new Map();
+let portraitSourcesRevision = 0;
 
 function registerPortraitSources(sourceByCharacterID = {}) {
   const next = new Map();
@@ -180,7 +181,18 @@ function registerPortraitSources(sourceByCharacterID = {}) {
     }
   }
   externalPortraitSourceByCharacterID = next;
+  portraitSourcesRevision += 1;
   return next.size;
+}
+
+// Images are served by a separate process, so faces registered in the game
+// process have to be read back here and sent across (see ./server.js).
+function getRegisteredPortraitSources() {
+  return Object.fromEntries(externalPortraitSourceByCharacterID);
+}
+
+function getPortraitSourcesRevision() {
+  return portraitSourcesRevision;
 }
 
 function resolveCharacterImagePath(characterID, size, extension) {
@@ -355,6 +367,8 @@ function resolveImageRequest(requestUrl) {
 module.exports = {
   buildCorporationLogoProjection,
   configureCorporationLogoProjection,
+  getPortraitSourcesRevision,
+  getRegisteredPortraitSources,
   registerPortraitSources,
   resolveImageRequest,
 };

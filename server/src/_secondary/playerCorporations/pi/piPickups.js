@@ -722,8 +722,21 @@ function createPiPickups(deps = {}) {
   // ---- stages ----
 
   function abort(corpID, trip, reason) {
-    colonies.deferPickup(corpID, trip.characterID, trip.planetID, now() + RETRY_MS);
+    const carried = {};
+    for (const kind of ["import", "export"]) if ((trip.paid || {})[kind] && trip.tax && trip.tax[kind]) carried[kind] = trip.tax[kind];
+    colonies.deferPickup(corpID, trip.characterID, trip.planetID, now() + RETRY_MS,
+      Object.keys(carried).length && trip.taxEpoch !== undefined ? { epoch: trip.taxEpoch, tax: carried } : null);
     save(corpID, { ...trip, stage: "failing", note: reason });
+  }
+
+  // The tax's money keys belong to the colony's pickup epoch (its last
+  // pickup), the kind and the amount, not to the trip: a trip that aborts and
+  // the next one for the same pickup share them, so the pilot is never charged
+  // twice for it and a credit the corp missed lands once (A3.5, A3-N3). A trip
+  // saved before taxEpoch existed keeps its own trip keys.
+  function taxKeyOf(corpID, trip, kind, amount, what) {
+    if (trip.taxEpoch === undefined || trip.taxEpoch === null) return `${what}:${corpID}:${trip.tripID}:${kind}`;
+    return `${what}:${corpID}:${trip.characterID}:${trip.planetID}:${trip.taxEpoch}:${trip.setup ? "setup" : "pickup"}:${kind}:${amount}`;
   }
 
   // Charges one tax and credits our corp when it owns the office. Returns
@@ -739,7 +752,7 @@ function createPiPickups(deps = {}) {
         entryTypeID: kind === "import" ? eveJs.journal.PLANETARY_IMPORT_TAX : eveJs.journal.PLANETARY_EXPORT_TAX,
         description: kind === "import" ? "Planetary import tax" : "Planetary export tax",
         referenceID: trip.planetID,
-        key: `pi-tax:${corpID}:${trip.tripID}:${kind}`,
+        key: taxKeyOf(corpID, trip, kind, line.amount, "pi-tax"),
       });
       if (!charged.success) return noFunds(charged.errorMsg) ? "nofunds" : "wait";
       paid[kind] = true;
@@ -752,7 +765,7 @@ function createPiPickups(deps = {}) {
         amount: line.amount,
         entryTypeID: kind === "import" ? eveJs.journal.PLANETARY_IMPORT_TAX : eveJs.journal.PLANETARY_EXPORT_TAX,
         description: `${kind === "import" ? "Planetary import tax" : "Planetary export tax"} on ${trip.planetName}`,
-        key: `pi-credit:${corpID}:${trip.tripID}:${kind}`,
+        key: taxKeyOf(corpID, trip, kind, line.amount, "pi-credit"),
         characterID: trip.characterID,
       });
       if (!credited.success) return "wait";
@@ -800,13 +813,18 @@ function createPiPickups(deps = {}) {
       import: taxFor(trip.claimed || [], (planetTypeID, commodities, rate) => eveJs.importTax(planetTypeID, commodities, rate)),
       export: taxFor(fitted, (planetTypeID, commodities, rate) => eveJs.exportTax(planetTypeID, commodities, rate)),
     };
+    // A tax an aborted trip of this same pickup already charged keeps its line
+    // (amount and keys), so the retry never charges it again (A3.5).
+    const taxEpoch = record ? Number(record.lastPickupAt) || 0 : 0;
+    const carry = record && record.taxCarry && Number(record.taxCarry.epoch) === taxEpoch ? record.taxCarry.tax || {} : {};
+    for (const kind of ["import", "export"]) if (carry[kind] && !trip.setup) tax[kind] = carry[kind];
     tax.credited = tax.import.credit === true || tax.export.credit === true;
     const left = goods.map((line) => ({ typeID: line.typeID, quantity: line.quantity - ((fitted.find((entry) => entry.typeID === line.typeID) || {}).quantity || 0) }))
       .filter((line) => line.quantity > 0);
     // What leaves the colony's stock: all of it but `left` (a factory's unmade share was never stored).
     const removed = stocked.map((line) => ({ typeID: line.typeID, quantity: line.quantity - ((left.find((entry) => entry.typeID === line.typeID) || {}).quantity || 0) }))
       .filter((line) => line.quantity > 0);
-    return { ...trip, goods: fitted, left, removed, tax, fixed: true, fixedAtMs: at, paid: trip.paid || {}, ...(office ? {} : { note: "no customs office, no tax" }) };
+    return { ...trip, goods: fitted, left, removed, tax, taxEpoch, fixed: true, fixedAtMs: at, paid: trip.paid || {}, ...(office ? {} : { note: "no customs office, no tax" }) };
   }
 
   // Fixes the goods once and settles the tax, the same for a trip off grid

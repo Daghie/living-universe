@@ -42,7 +42,6 @@ test("b30: the features seen working in the b29 proof run ship ON; the held ones
   }
 });
 
-test("the missions framework and supply missions ship ON (owner: passed features ship on)", () => {
+test("the missions framework ships ON; supply missions have no switch (always on, 101 MW-2)", () => {
   assert.equal(defaultOf("luMissionsFrameworkEnabled"), true);
-  assert.equal(defaultOf("luMissionsShortageDeliveryEnabled"), true);
 });

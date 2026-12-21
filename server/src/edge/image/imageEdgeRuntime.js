@@ -94,6 +94,11 @@ function createImageEdgeRuntime(options = {}) {
       "image edge runtime requires a corporation-logo projection provider",
     );
   }
+  // Read on every start, so a restarted image process has the faces again.
+  const portraitSourcesProvider =
+    typeof options.portraitSourcesProvider === "function"
+      ? options.portraitSourcesProvider
+      : () => ({});
   const restartDelayMs = toPositiveInteger(
     options.restartDelayMs,
     DEFAULT_RESTART_DELAY_MS,
@@ -202,7 +207,10 @@ function createImageEdgeRuntime(options = {}) {
       );
       await awaitWithAbort(
         client.start({
-          bootstrapPayload: { corporationLogoProjection },
+          bootstrapPayload: {
+            corporationLogoProjection,
+            portraitSources: portraitSourcesProvider(),
+          },
         }),
         controller.signal,
       );
@@ -266,8 +274,13 @@ function createImageEdgeRuntime(options = {}) {
     });
   }
 
+  function setPortraitSources(portraitSources) {
+    return client.call("setPortraitSources", { portraitSources });
+  }
+
   return Object.freeze({
     getSnapshot,
+    setPortraitSources,
     shutdown,
     start,
   });

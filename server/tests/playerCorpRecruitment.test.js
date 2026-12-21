@@ -46,6 +46,7 @@ const { createMemberWallets } = require(path.join(src, "_secondary/playerCorpora
 const { createReputation } = require(path.join(src, "_secondary/playerCorporations/playerCorpReputation"));
 const {
   APPLICATION_TTL_MS,
+  MAX_OPEN_APPLICATIONS,
   PULSE_MS,
   buildApplicantMail,
   createRecruitment,
@@ -64,6 +65,7 @@ const MEGACORP_MANAGEMENT = 3731;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const START_MS = Date.UTC(2026, 9, 1);
+const GOLDEN_1X = { count: 34, hash: "abb52a3054c3" };
 
 function memoryRepo() {
   const tables = {};
@@ -1955,4 +1957,92 @@ test("P8: a join-bonus debit or refund the wallet answers non-ok on logs the fix
   await refund.recruitment.resumePending(PLAYER_CORP_ID);
   assert.ok(refund.replay.corp.adjusts.filter((entry) => entry.commandID === refundID).length >= 2, "the refund was retried");
   assert.equal(refund.replay.corp.balance[PLAYER_CORP_ID], start, "the bonus was refunded exactly once");
+});
+
+// ---- C29: the Monitor's "Recruitment rate" (0.5x-10x) ----
+
+const crypto = require("node:crypto");
+const corpConfig = require(path.join(src, "_secondary/playerCorporations/config"));
+
+function recruitmentFingerprint(world, days) {
+  const rows = watchApplicants(world, days).map((entry) => [entry.careerRole, entry.tier, entry.ask, entry.name]);
+  return { count: rows.length, hash: crypto.createHash("sha1").update(JSON.stringify(rows)).digest("hex").slice(0, 12) };
+}
+
+function rateWorld(rate, options = {}) {
+  return buildWorld({ ...options, recruitment: { ...(options.recruitment || {}), ...(rate === undefined ? {} : { recruitmentRate: () => rate }) } });
+}
+
+test("C29 1x is today's numbers exactly: no rate and a 1x rate draw the same applicants as before the setting", () => {
+  const plain = recruitmentFingerprint(rateWorld(undefined), 14);
+  const oneX = recruitmentFingerprint(rateWorld(1), 14);
+  assert.deepEqual(oneX, plain);
+  // Pinned from the code before the setting existed (LU 1.0 / an earlier commit): same seed, same applicants.
+  assert.deepEqual(plain, GOLDEN_1X);
+});
+
+test("C29 10x brings about ten times the applicants and 0.5x about half", () => {
+  const one = recruitmentFingerprint(rateWorld(1), 14).count;
+  const ten = recruitmentFingerprint(rateWorld(10), 14).count;
+  const half = recruitmentFingerprint(rateWorld(0.5), 14).count;
+  assert.ok(one >= 20, `1x gives a sample (${one})`);
+  assert.ok(ten >= one * 7 && ten <= one * 13, `10x is about ten times 1x (${ten} vs ${one})`);
+  assert.ok(half >= one * 0.3 && half <= one * 0.7, `0.5x is about half of 1x (${half} vs ${one})`);
+});
+
+test("C29 the rate is read live: a change applies to the next hour drawn", () => {
+  let rate = 1;
+  const world = rateWorld(undefined, { recruitment: { recruitmentRate: () => rate } });
+  const slow = watchApplicants(world, 7).length;
+  rate = 10;
+  const fast = watchApplicants(world, 7).length;
+  assert.ok(fast >= slow * 4, `after raising the rate more applicants arrive (${slow} then ${fast})`);
+});
+
+test("C29 the caps hold at 10x: never more than 40 open, none older than 24 hours", () => {
+  const rich = { playerMemberCount: () => 60, corp: { taxRate: 0 } };
+  const world = rateWorld(10, { recruitment: rich });
+  world.clock.ms += 90 * DAY_MS; // old corp, high reputation
+  describe(world);
+  let peak = 0;
+  for (let step = 0; step < 24 * 6; step += 1) {
+    world.clock.ms += 4 * HOUR_MS;
+    const open = describe(world).applications;
+    peak = Math.max(peak, open.length);
+    assert.ok(open.length <= MAX_OPEN_APPLICATIONS, `open applications ${open.length} over the cap`);
+    assert.ok(open.every((entry) => entry.expiresInSeconds <= APPLICATION_TTL_MS / 1000), "none lives past 24 h");
+  }
+  assert.equal(peak, MAX_OPEN_APPLICATIONS, "at 10x the cap is actually reached");
+  const normal = rateWorld(1, { recruitment: rich });
+  normal.clock.ms += 90 * DAY_MS;
+  describe(normal);
+  normal.clock.ms += 4 * HOUR_MS;
+  assert.ok(describe(normal).applications.length < MAX_OPEN_APPLICATIONS, "1x does not reach it");
+});
+
+test("C29 the setting clamps to 0.5-10 and an unreadable value is 1x; an old settings file boots at 1x", () => {
+  const rate = (value) => corpConfig.recruitmentRateOf({ playerCorpRecruitmentRate: value });
+  assert.equal(rate(0), 0.5);
+  assert.equal(rate(-1), 0.5);
+  assert.equal(rate(0.1), 0.5);
+  assert.equal(rate(100), 10);
+  assert.equal(rate(10), 10);
+  assert.equal(rate(0.5), 0.5);
+  assert.equal(rate("3"), 3);
+  for (const bad of ["text", "", null, undefined, NaN, {}, true]) assert.equal(rate(bad), 1, String(bad));
+  assert.equal(corpConfig.recruitmentRateOf({}), 1, "an old settings file without the key");
+  assert.equal(corpConfig.settingsFromConfig({}).recruitmentRate, 1);
+  assert.equal(corpConfig.settingsFromConfig({ playerCorpRecruitmentRate: 100 }).recruitmentRate, 10);
+  assert.equal(corpConfig.DEFAULTS.recruitmentRate, 1);
+});
+
+test("C29 the config schema carries the key: default 1, 0.5 through 10, env var", () => {
+  const manager = require(path.join(src, "config"));
+  const definition = manager.getConfigDefinitions().find((entry) => entry.key === "playerCorpRecruitmentRate");
+  assert.ok(definition, "playerCorpRecruitmentRate is in the schema");
+  assert.equal(definition.defaultValue, 1);
+  assert.equal(definition.minValue, 0.5);
+  assert.equal(definition.maxValue, 10);
+  assert.equal(definition.envVar, "EVEJS_PLAYER_CORP_RECRUITMENT_RATE");
+  assert.equal(definition.configFile, "xeve");
 });

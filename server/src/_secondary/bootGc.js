@@ -9,7 +9,8 @@
 //   preload              right after the static tables are loaded (bootstrap.js)
 //   living-universe      right after the population is recovered or created and saved (livingUniverseRuntime)
 //   boot-complete        30 s after the listener is up (bootstrap.js), the last of the start-up garbage;
-//                        skipped (and logged) when a player session is in space at that moment
+//                        deferred (logged once) while a player session is in space: asked again every minute, and run
+//                        anyway after 15 minutes of waiting
 // Each pause (about 1-3 s while nobody is playing) is logged with heap and RSS before and after, so a run can
 // show what it bought. Needs no node flag: `--expose-gc` is switched on at run time. EVEJS_BOOT_GC=0 turns it
 // all off (it is also off under `node --test`). Nothing here changes what the server does, only when memory is returned.
@@ -38,8 +39,8 @@ function createBootGc(options = {}) {
   // Off under `node --test` (NODE_TEST_CONTEXT): a unit test that starts the population must not pay a collection;
   // EVEJS_BOOT_GC=1 turns it on there on purpose.
   const enabled = options.enabled ?? (env.EVEJS_BOOT_GC === "1" || (env.EVEJS_BOOT_GC !== "0" && !env.NODE_TEST_CONTEXT));
-  // True while a player session is in a space scene: the later, delayed collection then skips (a 1-3 s hitch
-  // must not land on somebody flying). The two start-up points run before anyone can be in space.
+  // True while a player session is in a space scene: the later, delayed collection waits (a 1-3 s hitch
+  // should not land on somebody flying) and runs anyway after maxDeferMs. The two start-up points run before anyone can be in space.
   const playerInSpace = options.playerInSpace || (() => false);
   const done = new Set();
   let gc;
@@ -62,17 +63,31 @@ function createBootGc(options = {}) {
   }
 
   // collect(label) after delayMs, unless the process is shutting down first (the timer never keeps it alive).
+  // PF15: a player in space is a reason to wait, not to give up: ask again every retryMs and collect the first time
+  // nobody is in space. After maxDeferMs of waiting it runs anyway (one 1-3 s pause, once) so memory is never left to
+  // V8's own GC for the whole session on a world that always has someone flying.
+  const retryMs = options.retryMs ?? 60_000;
+  const maxDeferMs = options.maxDeferMs ?? 15 * 60_000;
   function collectLater(label, delayMs) {
     if (!enabled || done.has(label)) return null;
-    const timer = setTimeout(() => {
-      if (done.has(label)) return;
-      let busy = false;
-      try { busy = playerInSpace() === true; } catch (_error) { busy = false; }
-      if (busy) { done.add(label); log.info(`[BootGc] ${label} skipped: player in space`); return; }
-      collect(label);
-    }, delayMs);
-    timer.unref?.();
-    return timer;
+    let waitedMs = 0;
+    const arm = (ms) => {
+      const timer = setTimeout(() => {
+        if (done.has(label)) return;
+        let busy = false;
+        try { busy = playerInSpace() === true; } catch (_error) { busy = false; }
+        if (busy && waitedMs < maxDeferMs) {
+          if (waitedMs === 0) log.info(`[BootGc] ${label} deferred: player in space (retry every ${Math.round(retryMs / 1000)} s)`);
+          waitedMs += retryMs;
+          arm(retryMs);
+          return;
+        }
+        collect(label);
+      }, ms);
+      timer.unref?.();
+      return timer;
+    };
+    return arm(delayMs);
   }
 
   return { collect, collectLater, get enabled() { return enabled; } };

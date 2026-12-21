@@ -2176,7 +2176,7 @@ test("a new-ship take that fails part way hands back what it took from the corp,
   const loose = [...raw.items.values()].filter((item) => item.ownerID === CHAR && item.locationID === STATION && item.categoryID !== 6);
   assert.deepEqual(loose, [], "the modules and charges went back to the corp");
   assert.deepEqual([raw.items.get(102).stacksize, raw.items.get(103).stacksize], [5, 1000]);
-  assert.equal(raw.items.get(101).ownerID, CHAR, "the hull stays, for the next take to reuse");
+  assert.equal(raw.items.get(101).ownerID, CORP, "101 B4-3 (A3.11): the corp's hull goes back too; it is on no member row, so nothing else would return it");
   // A later order snapshots nothing of the corp's, and its take pays for the whole kit.
   const later = pinning({ kind: "starter", hullTypeID: 603, hullName: "Merlin", rungID: "combat_1", placedAtMs: 6000 });
   const result = await taker.takeKit(member, later.order, { pinOwned: later.pinOwned });
@@ -2217,4 +2217,124 @@ test("the member row pins what the member owned on its order before the take, on
   } });
   assert.equal((await failing.ships.reviewShip(CHAR)).errorMsg, "PLAYER_CORP_KIT_NOT_PINNED");
   assert.equal(failing.walletRows.get(CHAR).debt, undefined, "nothing charged");
+});
+
+// 101 B4-3: every kit item is handed back, tracked or refunded exactly once (A3.10, A3.11, A3-N1).
+function refusingOffice(raw, refused) {
+  const real = raw.invbroker.callMethod;
+  raw.invbroker.callMethod = (method, args, session, kwargs) =>
+    (method === "Add" && refused.has(args[0]) && session.currentBoundObjectID === "oid:264" ? null : real(method, args, session, kwargs));
+}
+function failingOnce(service, method, label) {
+  const real = service.callMethod;
+  let armed = true;
+  service.callMethod = (name, args, session, kwargs) => {
+    if (armed && name === method) { armed = false; throw new Error(label); }
+    return real(name, args, session, kwargs);
+  };
+}
+function strippedShipRaw() {
+  const raw = fakeRaw();
+  raw.add({ itemID: 101, typeID: 603, ownerID: CHAR, locationID: STATION, flagID: 4, singleton: 1, categoryID: 6 });
+  raw.add({ itemID: 110, typeID: 3001, ownerID: CHAR, locationID: 101, flagID: 27, singleton: 1 });
+  return raw;
+}
+const OFFICE_AT_STATION = () => new Map([[STATION, { officeID: 264, stationID: STATION }]]);
+
+test("A3.10: a refused hand-back is not a success, and the retry hands the refused module back", async () => {
+  const raw = strippedShipRaw();
+  const refused = new Set([110]);
+  refusingOffice(raw, refused);
+  const taker = returnTakerFor(raw, OFFICE_AT_STATION(), []);
+  const member = { characterID: CHAR, corporationID: CORP };
+  const first = await taker.returnShip(member, { itemID: 101 });
+  assert.equal(first.success, false, "a refusal is not reported as a return");
+  assert.equal(first.errorMsg, "PLAYER_CORP_SHIP_NOT_RETURNED");
+  refused.clear();
+  const retry = await taker.returnShip(member, { itemID: 101 });
+  assert.equal(retry.success, true, JSON.stringify(retry));
+  assert.equal(raw.items.get(110).ownerID, CORP, "the refused module is the corp's after the retry");
+  assert.equal(raw.items.get(101).ownerID, CORP);
+});
+
+test("A3-N1: a retry after a failure past the strip hands back the stripped modules too", async () => {
+  const raw = strippedShipRaw();
+  failingOnce(raw.repackagingSvc, "RepackageItems", "service error");
+  const taker = returnTakerFor(raw, OFFICE_AT_STATION(), []);
+  const member = { characterID: CHAR, corporationID: CORP };
+  assert.equal((await taker.returnShip(member, { itemID: 101 })).success, false);
+  assert.equal((await taker.returnShip(member, { itemID: 101 })).success, true);
+  assert.equal(raw.items.get(110).ownerID, CORP, "the module the first try stripped is not left with the member");
+  assert.equal(raw.items.get(101).ownerID, CORP);
+});
+
+function failedTakeRaw(hullOwner) {
+  const raw = fakeRaw();
+  raw.add({ itemID: 101, typeID: 603, ownerID: hullOwner, locationID: hullOwner === CORP ? 264 : STATION, flagID: hullOwner === CORP ? 117 : 4, singleton: 1, categoryID: 6 });
+  raw.add({ itemID: 102, typeID: 3001, ownerID: CORP, locationID: 264, flagID: 117, stacksize: 5 });
+  raw.add({ itemID: 103, typeID: 210, ownerID: CORP, locationID: 264, flagID: 118, stacksize: 1000 });
+  failingOnce(raw.invbroker, "FitFitting", "fit refused");
+  return raw;
+}
+
+test("A3.11: a hull the corp gave for a take that failed goes back to the corp", async () => {
+  const raw = failedTakeRaw(CORP);
+  const taker = returnTakerFor(raw, OFFICE_AT_STATION(), []);
+  const result = await taker.takeKit({ characterID: CHAR, corporationID: CORP }, { hullTypeID: 603, hullName: "Merlin" });
+  assert.equal(result.errorMsg, "PLAYER_CORP_KIT_NOT_TAKEN");
+  assert.equal(raw.items.get(101).ownerID, CORP, "the hull is not left with the member, on no row");
+  const withMember = [...raw.items.values()].filter((item) => item.ownerID === CHAR);
+  assert.deepEqual(withMember, [], "nothing of the corp's is left in the member's hands");
+});
+
+test("A3.11: a hull the member owned stays with it when a take fails", async () => {
+  const raw = failedTakeRaw(CHAR);
+  const taker = returnTakerFor(raw, OFFICE_AT_STATION(), []);
+  const result = await taker.takeKit({ characterID: CHAR, corporationID: CORP }, { hullTypeID: 603, hullName: "Merlin" });
+  assert.equal(result.errorMsg, "PLAYER_CORP_KIT_NOT_TAKEN");
+  assert.equal(raw.items.get(101).ownerID, CHAR);
+});
+
+// 101 B4-3 fix round 1: rows for the held (stuck) goods paths.
+test("A3.10 + hand-back: goods a refused return left with the member go back with the next failed take's hand-back", async () => {
+  const raw = strippedShipRaw();
+  raw.add({ itemID: 102, typeID: 3001, ownerID: CORP, locationID: 264, flagID: 117, stacksize: 5 });
+  raw.add({ itemID: 103, typeID: 210, ownerID: CORP, locationID: 264, flagID: 118, stacksize: 1000 });
+  // the member's own module of a type the take never draws from the corp: only the held list can pick it up
+  raw.add({ itemID: 111, typeID: 3002, ownerID: CHAR, locationID: 101, flagID: 28, singleton: 1 });
+  const refused = new Set([110, 111]);
+  refusingOffice(raw, refused);
+  failingOnce(raw.invbroker, "FitFitting", "fit refused");
+  const taker = returnTakerFor(raw, OFFICE_AT_STATION(), []);
+  const member = { characterID: CHAR, corporationID: CORP };
+  assert.equal((await taker.returnShip(member, { itemID: 101 })).success, false);
+  const memberModules = () => [...raw.items.values()].filter((item) => item.typeID === 3002 && item.ownerID === CHAR);
+  assert.equal(memberModules().length, 1, "the refused module is with the member");
+  refused.clear();
+  const taken = await taker.takeKit(member, { hullTypeID: 603, hullName: "Merlin" });
+  assert.equal(taken.errorMsg, "PLAYER_CORP_KIT_NOT_TAKEN");
+  assert.deepEqual(memberModules(), [], "the failed take's hand-back picked the held module up");
+});
+
+test("a take's leftover charges the corp office refuses are held: the ship's return hands them back", async () => {
+  const raw = fakeRaw();
+  raw.add({ itemID: 101, typeID: 603, ownerID: CORP, locationID: 264, flagID: 117, singleton: 1, categoryID: 6 });
+  raw.add({ itemID: 102, typeID: 3001, ownerID: CORP, locationID: 264, flagID: 117, stacksize: 5 });
+  raw.add({ itemID: 103, typeID: 210, ownerID: CORP, locationID: 264, flagID: 118, stacksize: 1000 });
+  const real = raw.invbroker.callMethod;
+  const block = { ship: true, office: true };
+  raw.invbroker.callMethod = (method, args, session, kwargs) => {
+    const item = method === "Add" ? raw.items.get(args[0]) : null;
+    if (item && item.typeID === 210 && ((session.currentBoundObjectID === "oid:101" && block.ship) || (session.currentBoundObjectID === "oid:264" && block.office))) return null;
+    return real(method, args, session, kwargs);
+  };
+  const taker = returnTakerFor(raw, OFFICE_AT_STATION(), []);
+  const member = { characterID: CHAR, corporationID: CORP };
+  const taken = await taker.takeKit(member, { hullTypeID: 603, hullName: "Merlin" });
+  assert.equal(taken.success, true, JSON.stringify(taken));
+  const charges = () => [...raw.items.values()].filter((item) => item.typeID === 210 && item.ownerID === CHAR);
+  assert.ok(charges().length > 0, "the refused leftover charges are with the member");
+  block.ship = false; block.office = false;
+  assert.equal((await taker.returnShip(member, { itemID: 101 })).success, true);
+  assert.deepEqual(charges(), [], "the held charges went back to the corp, not counted as the member's own");
 });

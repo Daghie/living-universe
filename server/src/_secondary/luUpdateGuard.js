@@ -164,4 +164,27 @@ async function publishAfterBind(options = {}) {
   }
 }
 
-module.exports = { enforceAtStart, publishAfterBind };
+// UPD-08: a FULL-class update whose readiness publish was refused must not leave the server
+// playing with the update pending forever (the next `update` would refuse PREVIOUS_UPDATE_PENDING
+// and nobody was told). It stops here with the reason and the way out. A fast-class first start
+// (an active first-start recorder) is NOT stopped here: its watcher already rolls it back.
+function stopOnRefusedReadiness(readiness, options = {}) {
+  if (!readiness || readiness.ok !== false) return { stopped: false };
+  const installRoot = options.installRoot || path.resolve(__dirname, "..", "..", "..");
+  if (activeFirstStartRecorder(installRoot, options.processRef)) return { stopped: false, fast: true };
+  // LU start-up did not run on purpose (LU off, env switch; a start-up that threw still stops): the update cannot be confirmed, but a
+  // healthy server must not exit on every start. Keep the warning, say what to do.
+  if (options.bootOutcome && options.bootOutcome.ran === false && !options.bootOutcome.error) {
+    (options.write || ((text) => process.stderr.write(text)))("[LU update] LU is off, so this update cannot be confirmed; turn LU on and restart, or run 'node tools/lu-update.js undo-update'.\n");
+    return { stopped: false, luOff: true };
+  }
+  const exit = options.exit || ((code) => process.exit(code));
+  const write = options.write || ((text) => process.stderr.write(text));
+  write(`[LU update] Stopping. The new LU release could not confirm its world is ready (${readiness.code || "refused"}: ${readiness.message || "no reason given"}). ` +
+    "The update is still pending and its pre-update backup is kept. Run 'node tools/lu-update.js status' to see it, " +
+    "then 'node tools/lu-update.js undo-update' to go back, or fix the cause and start again.\n");
+  exit(1);
+  return { stopped: true };
+}
+
+module.exports = { enforceAtStart, publishAfterBind, stopOnRefusedReadiness };

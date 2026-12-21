@@ -433,3 +433,33 @@ test("an economy save refused after its write is rolled back on disk, and the ne
   assert.deepEqual(newStorage(null).readSnapshot("/livingEconomy").state.events.map(e => e.eventID),
     ["LEE-00000001", "LEE-00000002", "LEE-00000003"]);
 });
+
+// IND-S3 (1.0.1): history rows that cannot be written must not stop the economy save.
+test("a history row that cannot be written does not hold the economy save; the next save restores it", () => {
+  clearEconomy();
+  const state = playedState();
+  assert.equal(newStorage(null).writeState(state, { fullRewrite: true }, "/livingEconomy").success, true);
+  flush();
+  let broken = true;
+  const lines = [];
+  const storage = createSplitStorage({ tableName: "npcRuntimeState", normalizeState: stateStore._testing.normalizeState,
+    buildDefaultState: stateStore.buildDefaultState, log: { warn: line => lines.push(String(line)), info() {}, error() {} },
+    database: { ...database, write(table, rowPath, value, options) {
+      if (broken && String(rowPath).startsWith("/livingEconomyIndustryDailyV1:")) return { success: false, errorMsg: "TEST_HISTORY_ROW_REFUSED" };
+      return database.write(table, rowPath, value, options);
+    } } });
+  const totalID = "1:500001:34:manufacturing";
+  state.industryDailyTotals = { [totalID]: { totalID, factionID: 500001, typeID: 34, activity: "manufacturing", onlineDay: 1,
+    jobs: 1, units: 7, successes: 0, failures: 0, copies: 0, copyRuns: 0 } };
+  state.jobs["LEJ-4"] = job(4);
+  const saved = storage.writeState(state, { ...SAVE, fullRewrite: true }, "/livingEconomy");
+  assert.equal(saved.success, true, "the economy save lands");
+  assert.equal(stateStore.flushDurably().success, true, "the table flush is not held");
+  assert.ok(lines.filter(line => line.includes("INDUSTRY_HISTORY_WRITE_DEFERRED")).length === 1, lines.join("\n"));
+  flush();
+  assert.ok(newStorage(null).readSnapshot("/livingEconomy").state.jobs["LEJ-4"], "the new job is on disk");
+  broken = false;
+  assert.equal(storage.writeState(state, SAVE, "/livingEconomy").success, true);
+  flush();
+  assert.ok(newStorage(null).readSnapshot("/livingEconomy").state.industryDailyTotals[totalID], "history restored on disk");
+});

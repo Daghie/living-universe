@@ -30,6 +30,7 @@ const update = require("./update.js");
 const repair = require("./repair.js");
 const linuxConf = require("./linuxConf.js");
 const firstStart = require("./firstStart.js");
+const recommendedFlips = require("./recommendedFlips.js");
 
 const OWN_TREE = path.resolve(__dirname, "..", "..");
 
@@ -47,23 +48,70 @@ function pickUpdateTarget(args, pkg, { ownTree = OWN_TREE } = {}) {
 }
 const INSTALL_USAGE = "Usage: node tools/lu-update.js install [<unpacked-release>] --install <new-folder> [--dry-run] [--yes]";
 
+// UPD-03: the options each command reads. A name not listed for its command is refused with this
+// list (never ignored: a typo such as --dryrun used to run a REAL update). Flags take no value, so
+// they never swallow the next word (--json <release> used to eat the release folder).
+const BOOLEAN_OPTIONS = new Set(["yes", "dry-run", "require-fast", "json", "help", "auto", "auto-red"]);
+const COMMAND_OPTIONS = Object.freeze({
+  update: ["install", "label", "expect-plan", "dry-run", "yes", "require-fast", "json", "help"],
+  "hot-apply": ["install", "label", "dry-run", "yes", "json", "help"],
+  repair: ["install", "dry-run", "yes", "json", "help"],
+  "undo-repair": ["install", "backup", "yes", "json", "help"],
+  "build-market": ["install", "json", "help"],
+  migrate: ["install", "dry-run", "yes", "json", "help"],
+  "undo-update": ["install", "backup", "yes", "json", "help", "auto-red"],
+  "undo-migration": ["install", "backup", "yes", "json", "help", "auto-red"],
+  "confirm-update": ["install", "auto", "json", "help"],
+  "first-start-watch": ["install", "pid", "nonce", "help"],
+  recover: ["install", "json", "help"],
+  status: ["install", "json", "help"],
+  "create-receipts": ["install", "package", "commit", "evejs-version", "files-from", "repository", "help"],
+  "rewrite-linux-conf": ["install", "help"],
+});
+// Help text for the commands that had none (the others keep their own line below).
+const COMMAND_HELP = Object.freeze({
+  update: "Usage: node tools/lu-update.js update [<release folder>] [--install <install>] [--dry-run] [--yes] [--label <text>] [--expect-plan <hash>] [--require-fast] [--json]",
+  "hot-apply": "Usage: node tools/lu-update.js hot-apply [<release folder>] [--install <install>] [--dry-run] [--yes] [--label <text>] [--json]",
+  recover: "Usage: node tools/lu-update.js recover [--install <folder>] [--json]",
+  status: "Usage: node tools/lu-update.js status [--install <folder>] [--json]",
+  "confirm-update": "Usage: node tools/lu-update.js confirm-update [--install <folder>] [--auto] [--json]",
+  "create-receipts": "Usage: node tools/lu-update.js create-receipts --install <new-folder> --package <release> --commit <40-hex> --evejs-version <version> [--files-from <list>]",
+  "rewrite-linux-conf": "Usage: node tools/lu-update.js rewrite-linux-conf --install <new-folder>",
+});
+const ALL_COMMANDS = "Commands: install, update, hot-apply, repair, undo-repair, migrate, build-market, undo-update, confirm-update (and recover, status). Use node tools/lu-update.js; see docs/LU-UPDATE-UPDATE.md.";
+
+// Every option name the parser saw (a Symbol key: no option name can overwrite it).
+const SEEN = Symbol("seenOptions");
+
+function unknownOptions(command, args) {
+  const valid = COMMAND_OPTIONS[command];
+  if (!valid) return [];
+  return args[SEEN].filter((name) => !valid.includes(name));
+}
+
 function parseArgs(argv) {
-  const out = { _: [] };
+  const out = { _: [], [SEEN]: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
+    if (arg === "-y") out[SEEN].push("yes");
+    else if (arg === "-h") out[SEEN].push("help");
+    else if (arg.startsWith("--")) out[SEEN].push(arg.includes("=") ? arg.slice(2, arg.indexOf("=")) : arg.slice(2));
+    else if (/^-[^-]/.test(arg)) out[SEEN].push(arg);
     if (arg === "--yes" || arg === "-y") out.yes = true;
     else if (arg === "--dry-run") out.dryRun = true;
     else if (arg === "--require-fast") out.requireFast = true;
+    else if (arg === "-h") out.help = true;
+    else if (/^-[^-]/.test(arg)) continue;
     else if (arg.startsWith("--") && arg.includes("=")) {
       // --name=value equals form (fw5 D fix): parsed, never silently ignored. A boolean flag with a
       // value (--dry-run=false) is refused: it would otherwise run a real update.
       const eq = arg.indexOf("=");
       const name = arg.slice(2, eq);
-      if (name === "yes" || name === "dry-run" || name === "json" || name === "require-fast") throw new Error(`--${name} takes no value (got ${arg}).`);
+      if (BOOLEAN_OPTIONS.has(name)) throw new Error(`--${name} takes no value (got ${arg}).`);
       out[name] = arg.slice(eq + 1);
     } else if (arg.startsWith("--")) {
       const next = argv[i + 1];
-      if (next === undefined || next.startsWith("--")) out[arg.slice(2)] = true;
+      if (BOOLEAN_OPTIONS.has(arg.slice(2)) || next === undefined || next.startsWith("--")) out[arg.slice(2)] = true;
       else {
         out[arg.slice(2)] = next;
         i += 1;
@@ -151,6 +199,22 @@ async function run(argv, options = {}) {
     return 2;
   }
   const command = args._[0];
+  if (!command && args.help) {
+    io.out(ALL_COMMANDS);
+    return 0;
+  }
+  // --help never acts; an unknown option refuses before anything runs (UPD-03).
+  if (args.help && COMMAND_HELP[command]) {
+    io.out(COMMAND_HELP[command]);
+    return 0;
+  }
+  const unknown = unknownOptions(command, args);
+  if (unknown.length) {
+    io.err(`Unknown option${unknown.length > 1 ? "s" : ""}: ${unknown.map((n) => (n.startsWith("-") ? n : `--${n}`)).join(", ")}.`);
+    io.err(`${command} accepts: ${COMMAND_OPTIONS[command].filter((n) => n !== "help").map((n) => `--${n}`).join(", ")} (and --help).`);
+    io.err("Nothing was changed.");
+    return 2;
+  }
   const deps = options.deps;
   const common = { deps, yes: Boolean(args.yes), confirm: (lines) => ask(io, lines), log: args.json ? () => {} : (line) => io.out(line) };
 
@@ -349,7 +413,7 @@ async function run(argv, options = {}) {
     for (const line of (status.market && status.market.lines) || []) io.out(line);
     return status.unfinished ? 1 : 0;
   } else {
-    io.err("Commands: install, update, hot-apply, repair, undo-repair, migrate, build-market, undo-update, confirm-update (and recover, status). Use node tools/lu-update.js; see docs/LU-UPDATE-UPDATE.md.");
+    io.err(ALL_COMMANDS);
     return 2;
   }
   if (args.json) { io.out(JSON.stringify(result)); return result.ok ? 0 : exitCodeOf(result); }
@@ -358,10 +422,14 @@ async function run(argv, options = {}) {
     return exitCodeOf(result);
   }
   for (const w of result.warnings || []) io.err(`Warning: ${w}`);
+  // UPD-01 (option B): print, never edit, the settings flips this release recommends.
+  if (command === "update" && !args.dryRun) {
+    for (const line of recommendedFlips.flipLines(path.resolve(args.install || OWN_TREE), options.recommendedFlips || recommendedFlips.RECOMMENDED_FLIPS)) io.out(line);
+  }
   return 0;
 }
 
-module.exports = { run, parseArgs, exitCodeOf };
+module.exports = { run, parseArgs, exitCodeOf, COMMAND_OPTIONS };
 
 if (require.main === module) {
   run(process.argv.slice(2)).then((code) => {

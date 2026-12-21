@@ -403,6 +403,31 @@ test("/lucommand opens the window only on a client that installed it", () => {
   assert.deepEqual(notifications, [["OnLuCommandOpen", "clientID", []]]);
 });
 
+test("CMD-3/CMD-25: /lucommand names the real reason it is not loaded, and only blames a restart for stale client code", () => {
+  const reasonOf = (setup) => {
+    const { service, session, call } = stubService();
+    setup(call);
+    return service.open(session).message;
+  };
+  const never = reasonOf(() => {});
+  assert.match(never, /did not report in/i);
+  const stale = reasonOf((call) => call("ClientReady", { token: "old", version: "v", stage: "installed" }));
+  assert.match(stale, /server (restart|update)/i, "old client code is the one case that is a restart");
+  const half = reasonOf((call) => {
+    call("ClientReady", { token: "t", version: "v", stage: "bootstrap" });
+    call("ClientReady", { token: "t", version: "v", stage: "source" });
+  });
+  assert.match(half, /did not finish installing/i);
+  assert.doesNotMatch(never + half, /server restart/i, "no restart blame when no restart happened");
+  assert.notEqual(never, half);
+  assert.notEqual(never, stale);
+  assert.notEqual(half, stale);
+  // The Corp window reports the same truth.
+  const { service, session, call } = stubService();
+  call("ClientReady", { token: "t", version: "v", stage: "bootstrap" });
+  assert.match(service.open(session, "corp").message, /did not finish installing/i);
+});
+
 test("/lucommand view opens the zoom view; other arguments are refused", () => {
   const { service, session, call, notifications } = stubService();
   assert.equal(service.open(session, "view").success, false, "not before the client installed it");

@@ -32,15 +32,20 @@ const ORDER_LIMIT = 500;
 
 if (!fs.existsSync(DB_PATH)) throw new Error("market.sqlite not found at " + DB_PATH);
 
-const db = new DatabaseSync(DB_PATH, { readOnly: true });
+// B5a-3: no connection is kept. An open read-only handle keeps the WAL alive and blocked a launcher start
+// (DIAG-launcher-lu-test-world-20261220), so every query opens its own connection and closes it when done.
+function withDb(fn) {
+  const db = new DatabaseSync(DB_PATH, { readOnly: true });
+  try { return fn(db); } finally { db.close(); }
+}
 
 // Reference tables are small, so they are loaded once for name and security lookups.
 const regions = new Map(
-  db.prepare('SELECT region_id, region_name FROM regions').all()
+  withDb((db) => db.prepare('SELECT region_id, region_name FROM regions').all())
     .map((r) => [r.region_id, { id: r.region_id, name: r.region_name }]),
 );
 const systems = new Map(
-  db.prepare('SELECT solar_system_id, region_id, solar_system_name, security FROM solar_systems').all()
+  withDb((db) => db.prepare('SELECT solar_system_id, region_id, solar_system_name, security FROM solar_systems').all())
     .map((s) => [s.solar_system_id, {
       id: s.solar_system_id,
       regionId: s.region_id,
@@ -49,7 +54,7 @@ const systems = new Map(
     }]),
 );
 const stations = new Map(
-  db.prepare('SELECT station_id, solar_system_id, station_name, security FROM stations').all()
+  withDb((db) => db.prepare('SELECT station_id, solar_system_id, station_name, security FROM stations').all())
     .map((s) => [s.station_id, {
       id: s.station_id,
       systemId: s.solar_system_id,
@@ -140,7 +145,7 @@ function scope(regionId, systemId) {
   return { sql: clauses.map((c) => ` AND ${c}`).join(''), params };
 }
 
-const HAS_PHANTOM_TABLE = Boolean(db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'phantom_seed_buy'").get());
+const HAS_PHANTOM_TABLE = Boolean(withDb((db) => db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'phantom_seed_buy'").get()));
 
 function orderRows(typeId, regionId, systemId, bid) {
   const seedTable = bid ? 'seed_buy_orders' : 'seed_stock';
@@ -149,7 +154,7 @@ function orderRows(typeId, regionId, systemId, bid) {
   // Rows at quantity 0 are sold out: the market daemon leaves them out of every book, so the page does too.
   // Phantom bids (the game's capped, system-funded NPC buy orders) are flagged: what they pay is limited.
   const phantom = bid && HAS_PHANTOM_TABLE;
-  const seedRows = db.prepare(`
+  const [seedRows, playerRows] = withDb((db) => [db.prepare(`
     SELECT s.station_id, s.solar_system_id, s.region_id, s.price,
            s.quantity AS qty, s.initial_quantity AS entered,
            'npc' AS source, NULL AS issued_at, NULL AS duration_days, 1 AS min_volume,
@@ -157,14 +162,13 @@ function orderRows(typeId, regionId, systemId, bid) {
     FROM ${seedTable} s
     ${phantom ? 'LEFT JOIN phantom_seed_buy p ON p.station_id = s.station_id AND p.type_id = s.type_id' : ''}
     WHERE s.type_id = ? AND s.quantity > 0${seed.sql.replace(/ AND (region_id|solar_system_id)/g, ' AND s.$1')}
-  `).all(typeId, ...seed.params);
-  const playerRows = db.prepare(`
+  `).all(typeId, ...seed.params), db.prepare(`
     SELECT station_id, solar_system_id, region_id, price,
            vol_remaining AS qty, vol_entered AS entered,
            'player' AS source, issued_at, duration_days, min_volume, 0 AS capped
     FROM market_orders
     WHERE type_id = ? AND bid = ? AND state = 'open' AND vol_remaining > 0${player.sql}
-  `).all(typeId, bid ? 1 : 0, ...player.params);
+  `).all(typeId, bid ? 1 : 0, ...player.params)]);
 
   return [...seedRows, ...playerRows].map((row) => {
     const station = stationLabel(row.station_id, row.solar_system_id);
@@ -243,9 +247,10 @@ function annotateSide(rows, bid, dist, qty) {
 // fit costs least. Read-only, like the rest of this tool; the fit arrives as JSON in the query.
 
 const FIT_MAX_ENTRIES = 120;
-const typeByName = db.prepare(
-  'SELECT type_id, name, category_id FROM market_types WHERE name = ? COLLATE NOCASE',
-);
+const typeByName = {
+  get: (name) => withDb((db) => db.prepare(
+    'SELECT type_id, name, category_id FROM market_types WHERE name = ? COLLATE NOCASE').get(name)),
+};
 
 // Cost of buying `qty` units from one station's sell orders (sorted cheapest first).
 function fillCost(orders, qty) {
@@ -427,7 +432,9 @@ function handleFitFinder(params) {
 }
 
 const bridge = new Bridge(HANDSHAKE_PATH);
-const typeById = db.prepare('SELECT type_id, name, category_id FROM market_types WHERE type_id = ?');
+const typeById = {
+  get: (typeId) => withDb((db) => db.prepare('SELECT type_id, name, category_id FROM market_types WHERE type_id = ?').get(typeId)),
+};
 const SELL_MAX_STOPS = 150;
 const HELD_KARP_MAX = 12;
 
@@ -833,10 +840,10 @@ let luMade = { atMs: 0, pairs: new Set() };
 
 function luMadeStock(nowMs = Date.now()) {
   if (luMade.atMs && nowMs - luMade.atMs < LU_MADE_KEEP_MS) return luMade.pairs;
-  const rows = db.prepare(
+  const rows = withDb((db) => db.prepare(
     "SELECT station_id AS s, type_id AS t, reason AS r, delta_quantity AS d, quantity_after AS qa, applied_at AS a " +
     "FROM seed_stock_adjustments WHERE reason LIKE 'living freight delivery%' OR reason LIKE 'living economy automatic%' " +
-    "OR reason LIKE 'npc-restock%'").all();
+    "OR reason LIKE 'npc-restock%'").all());
   luMade = { atMs: nowMs, pairs: luMadeRule.pairsFrom(rows) };
   return luMade.pairs;
 }

@@ -372,6 +372,15 @@ function createDeploymentSupply({ getLedger, npcData, getReserveDepth, markActor
         const starter = haulerMix ? haulerMix.genesisActor(actor) : actor;
         const fit = resolveFit(starter);
         if (!fit || !(Number(actor.homeStationID) > 0)) continue;
+        // 101 FA-1: a home removed from world data, or no longer an authorized base of the faction, must not
+        // roll back the whole genesis. Skip this one pilot, name it once; the others are still granted.
+        if (employer(actor.corporationID) && ledger.factionResources?.canCreditAt &&
+            !ledger.factionResources.canCreditAt(actor.corporationID, actor.homeStationID)) {
+          require("../../../utils/logger").warn(`[LivingEconomy] Starting hull grant: pilot ${actor.actorID} ` +
+            `skipped, its home station ${actor.homeStationID} is not an authorized base of the faction ` +
+            `(removed from world data?); the other pilots are still granted.`);
+          continue;
+        }
         const heldItems = initialEntitlement?.heldItems || [];
         if (heldItems.length && JSON.stringify(normalizeItems(heldItems)) !== JSON.stringify(fit.items)) continue;
         const held = new Map(heldItems.map(item => [item.typeID, item.quantity]));

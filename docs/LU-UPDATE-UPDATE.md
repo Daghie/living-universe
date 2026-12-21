@@ -262,8 +262,8 @@ put back; send `update.log` from the backup folder) and `UPDATE_ROLLBACK_FAILED`
 server; run `recover`). An error whose code starts with `LU_` shows under its own code only before the
 first write; after that it is reported as `UPDATE_FAILED` and rolled back.
 
-The `Next:` line of a `HOT_NOT_ELIGIBLE` refusal (from `hot-apply`) names a `--package` flag. `update`
-has no such flag: run `update` from the new release with `--install <install>`.
+The `Next:` line of a `HOT_NOT_ELIGIBLE` refusal (from `hot-apply`) names `update <release folder> --install <install>`.
+`update` has no `--package` flag; any option a command does not know is refused with the list it accepts (UPD-03).
 
 ## The market program after an update
 
@@ -284,6 +284,10 @@ rebuilt" and name the command; `status` prints `Market program out of date` unti
 The update never builds it: cargo may need the network for new crates and takes minutes, and the
 Linux build cache belongs to the launcher. No stale program starts silently: the Linux launcher
 ## After the first start
+
+**If the server stops by itself (1.0.1).** After a full update, if the new release cannot confirm its world is ready, the server prints `[LU update] Stopping. The new LU release could not confirm its world is ready (<code>: <reason>)` and exits with code 1. Nothing is lost: the update is still pending and its backup is kept. Run `node tools/lu-update.js status` to see it, then `node tools/lu-update.js undo-update` to go back, or fix the cause and start again. With Living Universe switched off the server does not stop; it says `LU is off, so this update cannot be confirmed` and runs on (turn LU on and restart, or undo the update).
+
+**Settings (1.0.1).** The update never changes your settings. If a release recommends a settings change, the update prints the exact command to run at its end; this release recommends none.
 
 The update command completes when the files and offline migrations are applied. Its exit code 0
 means the apply step completed. Start the Game server normally, then run `confirm-update` to verify

@@ -953,8 +953,8 @@ function universeSettingControl(setting) {
         (setting.choices || []).map((choice) => '<option value="' + choice + '"' +
           (Number(value) === choice ? " selected" : "") + '>' + choice + 'x</option>').join("") +
         '<option value="custom"' + (!(setting.choices || []).includes(Number(value)) ? " selected" : "") + '>Custom</option>' +
-      '</select><input type="number" data-setting="' + esc(setting.id) + '" min="0.01" max="1000" step="any"' +
-        ' aria-label="Custom skill training multiplier" value="' + esc(String(value)) + '"' + disabled + '></label>';
+      '</select><input type="number" data-setting="' + esc(setting.id) + '" min="' + esc(String(setting.minimum)) + '" max="' + esc(String(setting.maximum)) + '" step="any"' +
+        ' aria-label="Custom ' + esc(setting.label.toLowerCase()) + ' multiplier" value="' + esc(String(value)) + '"' + disabled + '></label>';
   }
   const options = setting.kind === "boolean"
     ? [[true, "On"], [false, "Off"]]

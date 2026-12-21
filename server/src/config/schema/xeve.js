@@ -23,20 +23,6 @@ module.exports = [
   {
     domain: "xeve",
     section: "character",
-    key: "newCharacterStarterProgressionEnabled",
-    defaultValue: false,
-    envVar: "EVEJS_NEW_CHARACTER_STARTER_PROGRESSION_ENABLED",
-    envType: "boolean",
-    description: [
-      "Enables the new-character progression package.",
-      "When enabled, newly created characters receive the configured starter skill injector and personal racial-cruiser plus mining/industry skill plans.",
-      "Existing characters are not backfilled.",
-    ],
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "character",
     key: "newCharacterStarterSkillInjectorTypeID",
     defaultValue: 40520,
     envVar: "EVEJS_NEW_CHARACTER_STARTER_SKILL_INJECTOR_TYPE_ID",
@@ -545,50 +531,6 @@ module.exports = [
     envType: "boolean",
     description:
       "Keeps the old individual miner and hauler purchase commands available while package-based mining crews are being introduced.",
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "industrialHirelings",
-    key: "industrialMiningCrewsCargoCycleEnabled",
-    defaultValue: true,
-    envVar: "EVEJS_INDUSTRIAL_MINING_CREWS_CARGO_CYCLE_ENABLED",
-    envType: "boolean",
-    description:
-      "Enables finite miner holds, full-only jetcans, and the crew's on-grid hauler collection and delivery cycle. No effect in this version.",
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "industrialHirelings",
-    key: "industrialMiningCrewsThreatDefenseEnabled",
-    defaultValue: true,
-    envVar: "EVEJS_INDUSTRIAL_MINING_CREWS_THREAT_DEFENSE_ENABLED",
-    envType: "boolean",
-    description:
-      "Enables governed defensive-drone threat assessment and coordinated crew retreat behavior. No effect in this version.",
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "industrialHirelings",
-    key: "industrialMiningCrewsVirtualProductionEnabled",
-    defaultValue: false,
-    envVar: "EVEJS_INDUSTRIAL_MINING_CREWS_VIRTUAL_PRODUCTION_ENABLED",
-    envType: "boolean",
-    description:
-      "Enables unobserved aggregate mining production after durable belt-depletion accounting is installed. No effect in this version.",
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "industrialHirelings",
-    key: "industrialMiningCrewsEconomyEnabled",
-    defaultValue: false,
-    envVar: "EVEJS_INDUSTRIAL_MINING_CREWS_ECONOMY_ENABLED",
-    envType: "boolean",
-    description:
-      "Enforces mobilization fees, refundable loss escrow, payroll, renewals, and upgrades for mining crews. No effect in this version.",
     validValues: "true or false.",
   },
   {
@@ -1305,17 +1247,6 @@ module.exports = [
     description:
       "Complete spare fits in the initial world grant, per corporation and hull type. Spares are located at a pilot's actual home base. Restarting or resizing the population adds no further grant; migrating an existing ledger retains its remaining hull reserve. 0 grants no new-world spares.",
     validValues: "Integer from 0 through 50.",
-  },
-  {
-    domain: "xeve",
-    section: "livingUniverse",
-    key: "livingUniverseCorporationStockGroundUnsuppliedPilots",
-    defaultValue: true,
-    envVar: "EVEJS_LIVING_UNIVERSE_CORPORATION_STOCK_GROUND_UNSUPPLIED_PILOTS",
-    envType: "boolean",
-    description:
-      "Compatibility setting. With corporation stock enabled, pilots always wait for a complete locally supplied fit. Setting this to false no longer creates deficit ships.",
-    validValues: "true or false.",
   },
   {
     domain: "xeve",
@@ -4128,6 +4059,23 @@ module.exports = [
   {
     domain: "xeve",
     section: "playerCorporations",
+    key: "playerCorpRecruitmentRate",
+    defaultValue: 1,
+    envVar: "EVEJS_PLAYER_CORP_RECRUITMENT_RATE",
+    envType: "number",
+    minValue: 0.5,
+    maxValue: 10,
+    description: [
+      "How many people apply to join a player corporation, as a multiple of the normal rate. 1 = as usual,",
+      "2 = twice as many applications a day, 0.5 = half as many. It multiplies the daily applications the",
+      "corporation's reputation and recruitment campaigns already earn. The limits stay as they are:",
+      "40 open applications, 24 hours until one lapses, and the corporation's member cap. Applies at once.",
+    ],
+    validValues: "Number from 0.5 through 10.",
+  },
+  {
+    domain: "xeve",
+    section: "playerCorporations",
     key: "playerCorpIdleOnGridEnabled",
     defaultValue: true,
     envVar: "EVEJS_PLAYER_CORP_IDLE_ON_GRID_ENABLED",
@@ -4339,21 +4287,6 @@ module.exports = [
       "supply shortage), run by the stock mission system. This switch installs the framework; each kind",
       "of LU mission has its own switch as well. On by default (owner, 17 Nov 2026); off, the stock mission",
       "system is untouched.",
-    ],
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "luMissions",
-    key: "luMissionsShortageDeliveryEnabled",
-    defaultValue: true,
-    envVar: "EVEJS_LU_MISSIONS_SHORTAGE_DELIVERY",
-    envType: "boolean",
-    description: [
-      "Shortage-delivery missions: a Distribution agent at an empire faction station that is short of a good",
-      "(what its pilots' pending ship and module replacements still need there) asks you to bring it. The",
-      "reward is paid from that faction's own money, set aside when the offer is made; the goods go into the",
-      "faction's station stock. Needs luMissionsFrameworkEnabled and the living economy. On by default (owner, 17 Nov 2026).",
     ],
     validValues: "true or false.",
   },
@@ -4694,6 +4627,19 @@ module.exports = [
       "false keeps every receipt, as stock does. A change applies when the server restarts.",
     ],
     validValues: "true or false.",
+  },
+  {
+    domain: "xeve",
+    section: "skills",
+    key: "skillPlanMaxEntries",
+    defaultValue: 1000,
+    envVar: "EVEJS_SKILL_PLAN_MAX_ENTRIES",
+    envType: "number",
+    minValue: 150,
+    maxValue: 5000,
+    description:
+      "Most skill entries one skill plan may hold, for personal and corporation plans alike (stock EveJS: 150). Only what a player saves is refused above it; a plan already stored keeps all its entries and loads even if this is lowered later. A change applies when the server restarts.",
+    validValues: "Whole number from 150 through 5000. Default 1000.",
   },
   {
     domain: "xeve",

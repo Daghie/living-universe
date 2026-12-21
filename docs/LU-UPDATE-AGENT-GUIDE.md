@@ -30,7 +30,7 @@ search by function name first, use the number as a hint. Short names: `U/` = `to
    default never reaches a key that already exists. A feature that must be ON on old installs needs a flip helper run by hand
    (section 6).
 7. The CLI front door is `CLI`, but it routes only `RELEASE_COMMANDS` to `U/updateCli.js` (V `CLI:39-42`, `:109-119`). A new
-   update-side command must be added to that list too (flaw UPD-04: `hot-apply` is missing).
+   update-side command must be added to that list too (flaw UPD-04: `hot-apply` was missing; fixed in 1.0.1).
 8. The tool source has hard-coded machine paths in `U/linuxConf.js` and `U/trim-telemetry-snapshots.js` (flaw UPD-06). Do not add
    more; take folders from arguments.
 9. Tests: never run the tool on a real install; the test helpers build fake installs (section 8). Prove a fix with a test that
@@ -111,8 +111,8 @@ There is no tick. Everything runs at a command or at server start.
 - **Server start** (`server/index.js`): (1) `UG.enforceAtStart(null, {journalOnly:true})` = state-file check only (V `server/index.js:13-16`);
   (2) prepare the shared store; (3) full guard `UG.enforceAtStart(storeRoot)` before `bootstrap`/`gameStore` load (V `:48-49`, `:62-63`).
   An install without `U/guard.js` starts as stock (V `UG:42`). Any error inside the guard refuses the start (fail closed, V `UG:88-95`).
-- **After the listener binds**: `publishAfterBind` writes the readiness receipt only if a pending receipt exists; a refusal is only a
-  log warning `[LU update] NPC world readiness unconfirmed` and the server keeps running (V `server/src/network/tcp/index.js:596-602`).
+- **After the listener binds**: `publishAfterBind` writes the readiness receipt only if a pending receipt exists; a refusal logs
+  `[LU update] NPC world readiness unconfirmed` and then, for a FULL-class update, stops the server (`stopOnRefusedReadiness`, exit 1) with the code, the reason and `undo-update`. It does not stop when LU start-up was skipped on purpose (`bootOutcome.ran === false` without an error: LU off or the boot-start env switch); it warns "LU is off, so this update cannot be confirmed" and runs on. A fast class is never stopped here (its watcher rolls back) (V `server/src/_secondary/luUpdateGuard.js` `stopOnRefusedReadiness`, `server/src/network/tcp/index.js` call after the warning).
 - **Config boot-fill** (first start after any update): every key missing in a `config/*.json` file is written with its schema default
   (V `server/src/config/manager.js:1049-1055`). This is why a flip must happen BEFORE the first start (section 6).
 - **Fast class first start**: the guard spawns a detached watcher process (`first-start-watch`) that confirms or rolls back by itself
@@ -171,14 +171,13 @@ There is no tick. Everything runs at a command or at server start.
   error line before ready, a non-zero exit before ready, a refused readiness publish, a market exit != 0, or no ready receipt within
   max(15 min, 3 x last ready time). Green = ready + 10 stable minutes or a clean stop after ready + market diagnostics 200.
 - Full class: no watcher. The operator runs `confirm-update` after a good start; it needs the readiness receipt, a verified backup, a verified
-  second copy if configured, and a built market program (V `U/update.js:2730-2822`). A refused readiness publish never resolves by itself
-  (flaw UPD-08).
+  second copy if configured, and a built market program (V `U/update.js:2730-2822`). A refused readiness publish stops the server at start (UPD-08, fixed in 1.0.1; see section 6), so the update never sits pending unseen.
 - `undo-update [--backup <name>]` restores data, program files and `node_modules` from the newest committed `pre-update` backup after a
   `pre-restore` safety backup; a named older backup is refused `UNDO_WINDOW_CLOSED` (V `U/update.js:2142-2312`).
 - `recover` finishes a cut-off run from the state file: `preparing` -> cleared, `committed` -> finished, applying -> put back
   (V `U/update.js:2844-2930`). Run it through `CLI`; note flaw UPD-05 (prints `undefined` for the `preparing` case).
 - `hot-apply` (code-only fix, own allow-list in `U/hotGate.js:11-33`, manual confirm) is superseded by `update --require-fast` but still
-  shipped; it is reachable only as `node tools/lu-update/updateCli.js hot-apply` (flaw UPD-04).
+  shipped; it is routed by `node tools/lu-update.js hot-apply` (flaw UPD-04, fixed in 1.0.1).
 
 ## 5. Money and item moves
 
@@ -191,7 +190,7 @@ played since the update (kept in the safety backup) (V `U/update.js:2187-2188`, 
 The tool has no xeve settings of its own. Inputs that change behaviour (V where cited):
 | Input | Default | Effect |
 |---|---|---|
-| `--dry-run`, `--yes`, `--require-fast`, `--expect-plan <hash>`, `--json`, `--install` | off | See section 4. Generic parser: unknown flags are silently accepted (flaw UPD-03) (V `U/updateCli.js:50-74`). |
+| `--dry-run`, `--yes`, `--require-fast`, `--expect-plan <hash>`, `--json`, `--install` | off | See section 4. An option a command does not know is refused with the valid list and nothing runs; `--help`/`-h` only print usage (UPD-03, fixed in 1.0.1) (V `U/updateCli.js` `COMMAND_OPTIONS`). |
 | `EVEJS_DATA_ROOT`, `EVEJS_GAMESTORE_DATA_DIR` | unset | Set -> refused `DATA_ROOT_OVERRIDE` (V `U/update.js:687-699`). |
 | `LU_FAST_LOCK_WAIT_MS` (env) | 15000 | Fast class retry budget on "database is locked" (V `U/fastUpdate.js:76`). |
 | `_local/lu-update/settings.json` `secondBackupFolder` | none | Copy each backup there; `confirm-update` then needs a verified copy (V `U/backup.js:42`, `U/update.js:2730-2751`). |
@@ -254,13 +253,13 @@ With the Linux launcher: launcher receipt and `rewrite-linux-conf`.
 
 | Id | Sev | Flaw (V file:line) | Workaround |
 |---|---|---|---|
-| UPD-01 | S | No flips list: new default-ON keys and `luCorpOpsEnabled` stay off on old installs; boot-fill writes `false` before anyone runs the helper (V `server/src/config/manager.js:1049-1055`). | Run the flip helper after `update`, before the first start. |
-| UPD-03 | M | Generic parser accepts any `--name` in the space form: `--dryrun` runs a REAL update, `--expect_plan` drops the plan binding, `update --help` starts an update (V `U/updateCli.js:64-71`). The `--name=value` form is checked for the boolean flags (V `:57-62`). Known issue for 1.0. | Type flags exactly; use `--dry-run` and read the plan. |
-| UPD-04 | S | `hot-apply` is not in `RELEASE_COMMANDS` (V `CLI:39-42`): `node tools/lu-update.js hot-apply` says "Unknown command". Its refusal names a non-existent `update --package` flag (V `U/update.js:1837`). | `update --require-fast`. |
+| UPD-01 | S | (1.0.1: option B, the update never edits settings; a release's `recommendedFlips.js` list is PRINTED after a finished update, one exact command per flip; the 1.0.1 list is empty. An owner-edited flip list is 1.0.2.) No flips list: new default-ON keys and `luCorpOpsEnabled` stay off on old installs; boot-fill writes `false` before anyone runs the helper (V `server/src/config/manager.js:1049-1055`). | Run the flip helper after `update`, before the first start. |
+| UPD-03 | M | FIXED in 1.0.1 (unknown option refused). Was: generic parser accepts any `--name` in the space form: `--dryrun` runs a REAL update, `--expect_plan` drops the plan binding, `update --help` starts an update (V `U/updateCli.js:64-71`). The `--name=value` form is checked for the boolean flags (V `:57-62`). Known issue for 1.0. | Type flags exactly; use `--dry-run` and read the plan. |
+| UPD-04 | S | FIXED in 1.0.1 (`hot-apply` is in `RELEASE_COMMANDS`). Was: `hot-apply` is not in `RELEASE_COMMANDS` (V `CLI:39-42`): `node tools/lu-update.js hot-apply` says "Unknown command". Its refusal names a non-existent `update --package` flag (V `U/update.js:1837`). | `update --require-fast`. |
 | UPD-05 | W | `recover` of a cut-off update in `preparing` prints `undefined` (V `U/update.js:2895` returns no `op`; `CLI:317-337`). | Read `--json`; the run was cleared. |
 | UPD-06 | X | Machine-specific absolute paths hard-coded in the tool source (V `U/linuxConf.js:40`, `:47-48`; `U/trim-telemetry-snapshots.js:331`); tool hygiene only. | None needed for `update` (always given a folder). |
 | UPD-07 | X | EveJS-moving update is accepted by `precheck` (V `U/update.js:738-746`) but refused earlier by the target rule `TARGET_VERSION` (V `U/updateCli.js:43-47`, `U/linuxConf.js:185-187`). | Release for the same EveJS. |
-| UPD-08 | S | Full class: a refused readiness publish is only a warning; the update stays pending and the next update refuses `PREVIOUS_UPDATE_PENDING` (V `server/src/network/tcp/index.js:602`). | Watch the start log; `confirm-update` or `undo-update`. |
+| UPD-08 | S | FIXED in 1.0.1 (full class stops with exit 1 unless LU start-up was skipped on purpose). Was: full class: a refused readiness publish is only a warning; the update stays pending and the next update refuses `PREVIOUS_UPDATE_PENDING` (V `server/src/network/tcp/index.js:602`). | Watch the start log; `confirm-update` or `undo-update`. |
 | UPD-09 | P | `--dry-run` with data steps copies world and market; disk check does not count it (I from V `U/update.js:1304-1320`). | Free space first. |
 | UPD-10 | X | Older readiness protocol still wired but nothing writes `startup-request.json` (V grep: readers only). | Ignore `startup-ready.json`. |
 | UPD-11 | W | Plan hash omits class line and notices (V `U/update.js:918-932`). | Use `--require-fast` to pin the class. |

@@ -427,15 +427,8 @@ function createOpSquads(deps = {}) {
       return materialize(op, scene, nowMs);
     }
     // P8: an ordered ore site that expired is no place to stand: the op moves to another site (or home) first.
-    if (!op.idle && ops && typeof ops.siteExpired === "function") {
-      const stale = scene.getEntityByID(beltID);
-      const gone = ops.siteExpired({
-        corporationID: op.corporationID, opID: op.opID, beltID,
-        ...(stale && stale.position ? { position: { x: stale.position.x, y: stale.position.y, z: stale.position.z } } : {}),
-      });
-      if (gone && gone.success === false) return remember(op, beltID, nowMs, `SITE_EXPIRED_${gone.errorMsg}`);
-      if (gone && gone.data && gone.data.expired) return remember(op, beltID, nowMs, "SITE_EXPIRED");
-    }
+    const siteCheck = checkSiteExpired(op, scene, beltID);
+    if (siteCheck) return remember(op, beltID, nowMs, siteCheck);
     if (oreSite && oreSite.materialize(scene, toPositiveInt(op.staging.solarSystemID, 0), beltID) === false) {
       return remember(op, beltID, nowMs, "ORE_SITE_NOT_MATERIALIZED");
     }
@@ -519,6 +512,21 @@ function createOpSquads(deps = {}) {
     // Squad orders given while virtual apply to the new hulls.
     reapplyOrders(op, fleet);
     return fleet;
+  }
+
+  // P8 / LU 1.0.1 B2: the op's ore site is gone (strict read, ops.siteExpired). The op then moves to another site or
+  // home through its own order path; the next poll drains the live hulls (ore handed to the op) before they leave.
+  // null = the site is fine (or the op has no check); else the reason string.
+  function checkSiteExpired(op, scene, beltID) {
+    if (op.idle || !ops || typeof ops.siteExpired !== "function") return null;
+    const stale = scene.getEntityByID(beltID);
+    const gone = ops.siteExpired({
+      corporationID: op.corporationID, opID: op.opID, beltID,
+      ...(stale && stale.position ? { position: { x: stale.position.x, y: stale.position.y, z: stale.position.z } } : {}),
+    });
+    if (gone && gone.success === false) return `SITE_EXPIRED_${gone.errorMsg}`;
+    if (gone && gone.data && gone.data.expired) return "SITE_EXPIRED";
+    return null;
   }
 
   function remember(op, beltID, nowMs, errorMsg) {
@@ -827,6 +835,15 @@ function createOpSquads(deps = {}) {
       return;
     }
     if (state) checkLosses(op, state, scene, nowMs);
+    // LU 1.0.1 B2: live hulls on a site that despawned are handed off BEFORE the site cleanup can reach them. The
+    // check runs even with nobody waiting to spawn (materialize returns early then). A refused move retries next poll.
+    if (state && state.fleets.length > 0 && state.beltID) {
+      const siteCheck = checkSiteExpired(op, scene, state.beltID);
+      if (siteCheck) {
+        noteOnce(`${op.opID}:${state.beltID}:live:${siteCheck}`, `[PlayerCorpOps] ${op.opID} live hulls at belt ${state.beltID}: ${siteCheck}`);
+        return;
+      }
+    }
     materialize(op, scene, nowMs);
   }
 

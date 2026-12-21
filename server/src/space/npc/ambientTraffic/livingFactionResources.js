@@ -905,6 +905,12 @@ function createFactionResources({ read, write, remove, flush, authorize, authori
       const employer = employers.getEmployer(corporationID);
       return Boolean(employer && authorize(employer, Number(stationID)));
     },
+    // The starting ammo and salvage allowances move stock with `factionStation`, i.e. under the TRANSPORT rule.
+    // A grant planner asks this first so one removed/unauthorized station is skipped, never thrown (101 FA-1).
+    canTransportAt(corporationID, stationID) {
+      const employer = employers.getEmployer(corporationID);
+      return Boolean(employer && authorizeTransport(employer, Number(stationID)));
+    },
     // Physical mining arrivals can hold ore at a berth without making that
     // berth a base. These quantities are absent from ordinary available stock.
     // Only the dedicated haul operation below can debit them.

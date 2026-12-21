@@ -82,7 +82,7 @@ function harness(options = {}) {
     plan: (request) => ({ success: true, data: { systemID: request.homeSystemID, beltID: request.preferBeltID, allocations: [{ entityID: 1 }], windowMs: request.windowMs } }),
     commit: (pending) => { commits.push(pending.key); return { success: true, data: { ore: [{ typeID: 1230, quantity: Math.round(pending.windowMs / 1000) }] } }; },
   };
-  const ops = createOps({
+  const build = () => createOps({
     store,
     members,
     ladders,
@@ -106,8 +106,9 @@ function harness(options = {}) {
     setTimer: () => null,
     clearTimer: () => {},
   });
+  let ops = build();
   return {
-    ops, rows, simulation, deposits, commits, reads, memberRows, addMember,
+    get ops() { return ops; }, restart: () => { ops = build(); ops.prepare(); ops.resume(); }, rows, simulation, deposits, commits, reads, memberRows, addMember,
     editSavedOp: (opID, mutate) => mutate(rows.get(CORP).ops[opID]),
     advance: (ms) => { nowMs += ms; return ops.processDue(nowMs); },
     now: () => nowMs,
@@ -118,6 +119,7 @@ function harness(options = {}) {
 const request = { corporationID: CORP, requestedByCharacterID: CEO };
 const OP15 = `${CORP}-15`;
 const OP16 = `${CORP}-16`;
+const RETRY = 60 * 1000;
 
 // Both ops mined, were recalled, and then a prior-boot paid slot holds their custody for ever (the 17 Dec state).
 function stuckWorld(extra = {}) {
@@ -126,12 +128,18 @@ function stuckWorld(extra = {}) {
   const closedOps = new Set();
   let stuck = false;
   let quoteImpl = () => null;
+  // Before the simulated restart (stuck = false) no paid slot is a prior-boot one: the real close answers an empty success.
+  const closeHook = (fn) => (corporationID, opID, at, credit, options = {}) => {
+    if (options.reason !== "returning op") return fn(corporationID, opID, at, credit, options);
+    if (!stuck) return { success: true, closed: [], holds: [] };
+    return extra.noGeneral ? { success: false, errorMsg: "GENERAL_CLOSE_OFF" } : fn(corporationID, opID, at, credit, options);
+  };
   const reports = [];
   const h = harness({
     seedSerial: 15,
     quoteMiningOre: extra.appraised ? (op, lines) => quoteImpl(op, lines) : undefined,
     store: { flushWallets: () => ({ success: true }) },
-    depositResult: (req) => ({ success: true, data: { officeID: req.officeID || 284, stationID: req.officeID === 777 ? 60000777 : 60000284, flagID: 114 + (req.division || 1) } }),
+    depositResult: extra.depositResult || ((req) => ({ success: true, data: { officeID: req.officeID || 284, stationID: req.officeID === 777 ? 60000777 : 60000284, flagID: 114 + (req.division || 1) } })),
     log: { info: (line) => lines.push(line), warn: (line) => lines.push("WARN " + line), error() {} },
     officeFor: (corporationID, options = {}) => (options.nearSystemID ? { officeID: 111, stationID: 60000111 } : { officeID: 777, stationID: 60000777 }),
     readDropState: extra.readDropState || (() => ({ record: null, unreadable: false })),
@@ -140,7 +148,7 @@ function stuckWorld(extra = {}) {
     deps: {
       industryDivision: () => 3,
       onReport: (report) => reports.push(report.opID),
-      closePaidMining: (corporationID, opID) => {
+      closePaidMining: closeHook((corporationID, opID) => {
         if (extra.closeImpl) return extra.closeImpl(h, corporationID, opID, closeCalls);
         closeCalls.push(opID);
         closedOps.add(opID);
@@ -148,8 +156,10 @@ function stuckWorld(extra = {}) {
         h.editSavedOp(opID, (row) => { row.ore[1230] = (row.ore[1230] || 0) + 50; });
         return { success: true, closed: [{ characterID: 2129000001, issuedHullID: 1, issuedModuleID: 2, systemID: STAGING, targetID: 3 }],
           holds: [{ characterID: 2129000001, issuedHullItemID: 1, rows: [{ typeID: 1230, quantity: 50 }] }] };
-      },
+      }),
       ...extra.deps,
+      // 101 G1: the general close (reason "returning op") is OFF for the rows that test the one-time release on its own
+      ...(extra.deps && extra.deps.closePaidMining ? { closePaidMining: closeHook(extra.deps.closePaidMining) } : {}),
     },
   });
   h.addMember(2129000005, "miner", VENTURE);
@@ -175,11 +185,12 @@ function stuckWorld(extra = {}) {
   }
   for (const opID of [OP15, OP16]) assert.equal(h.ops.recall({ ...request, opID }).success, true);
   stuck = true;
+  h.restart(); // the simulated restart: prior-boot paid slots now, and the new boot has closed nothing yet
   return { h, lines, closeCalls, reports, travel, setQuote: (fn) => { quoteImpl = fn; }, oreOf: (opID) => h.ops.getOp(CORP, opID)?.ore?.[1230] };
 }
 
-test("today: a returning mining op behind a prior-boot paid slot never finishes, and now says why", () => {
-  const { h, lines, travel } = stuckWorld();
+test("today: a returning mining op behind a prior-boot paid slot never finishes WITHOUT the close hook, and now says why", () => {
+  const { h, lines, travel } = stuckWorld({ deps: { closePaidMining: undefined } });
   for (let i = 0; i < 6; i += 1) h.advance(travel);
   assert.ok(h.ops.getOp(CORP, OP15) && h.ops.getOp(CORP, OP16), "both ops stay open: the custody wait never ends");
   assert.equal(h.deposits.length, 0, "no ore reaches the hangar");
@@ -188,7 +199,7 @@ test("today: a returning mining op behind a prior-boot paid slot never finishes,
 });
 
 test("no request, no release: the ops stay as they are and nothing is logged about a release", () => {
-  const { h, lines, closeCalls, travel } = stuckWorld();
+  const { h, lines, closeCalls, travel } = stuckWorld({ noGeneral: true });
   h.advance(travel);
   assert.deepEqual(closeCalls, []);
   assert.equal(lines.some((line) => line.includes("release")), false);
@@ -242,7 +253,7 @@ test("a second release is a no-op: absent, no second close, no second deposit", 
 
 test("an op id that is not on the allowlist is refused and its custody wait is left alone", () => {
   assert.deepEqual([...RELEASE_ALLOWLIST], [OP15, OP16]);
-  const { h, lines, closeCalls, travel } = stuckWorld();
+  const { h, lines, closeCalls, travel } = stuckWorld({ noGeneral: true });
   const answer = h.ops.releaseStuckOps([`${CORP}-17`, `${CORP}-1`, "98000002-15", "garbage"]);
   assert.deepEqual(answer.data.results.map((entry) => entry.state), ["refused", "refused", "refused", "refused"]);
   assert.deepEqual(closeCalls, []);
@@ -323,6 +334,7 @@ test("F2: with ore appraisal terms the real credit is pending first; the HQ pin 
   const resumeAt = new Map(); // the saved delivery keeps its observationResumeAtMs: a retry is the same fingerprint
   const world = stuckWorld({
     appraised: true,
+    noGeneral: true,
     closeImpl: (h, corporationID, opID) => {
       const op = h.ops.getOp(CORP, opID);
       const characterID = Number(Object.keys(op.attendees)[0]);
@@ -394,7 +406,7 @@ test("F5: a missing request file leaves one info line, nothing else", () => {
 
 test("custody credit: ONLY op 98000001-16 asks for it; op 15 and every other op get no option", () => {
   const seen = [];
-  const { h, travel } = stuckWorld({ deps: { closePaidMining: (corporationID, opID, at, credit, options) => {
+  const { h, travel } = stuckWorld({ noGeneral: true, deps: { closePaidMining: (corporationID, opID, at, credit, options) => {
     seen.push([opID, options]);
     return { success: true, closed: [], holds: [] };
   } } });
@@ -403,6 +415,18 @@ test("custody credit: ONLY op 98000001-16 asks for it; op 15 and every other op 
   const byOp = Object.fromEntries(seen.map(([opID, options]) => [opID, options]));
   assert.deepEqual(byOp[OP16], { custodyExcess: "credit" });
   assert.deepEqual(byOp[OP15], {}, "op 15 never gets the custody credit");
+});
+
+test("custody credit WITH the general path: the general close (reason 'returning op') never asks for custodyExcess (mutant MX: every returning op credits excess custody)", () => {
+  const seen = [];
+  const { h, travel } = stuckWorld({ deps: { closePaidMining: (corporationID, opID, at, credit, options) => {
+    seen.push([opID, options]);
+    return { success: true, closed: [], holds: [] };
+  } } });
+  for (let i = 0; i < 4; i += 1) h.advance(travel);
+  const general = seen.filter(([, options]) => options.reason === "returning op");
+  assert.ok(general.length >= 2, `the general close ran for both ops: ${JSON.stringify(seen)}`);
+  for (const [opID, options] of general) assert.equal(options.custodyExcess, undefined, `${opID} got ${JSON.stringify(options)}`);
 });
 
 test("custody credit: the credited custody figure is what the release logs and expects (rows 30 + excess)", () => {
@@ -478,4 +502,185 @@ test("r7 custody credit through the REAL op credit: op 16 ore +100/+50 once, hol
   assert.equal(again.success, true);
   assert.equal(oreOf(OP16), before + 100, "a second run adds nothing");
   assert.equal(h.ops.getOp(CORP, OP16).ore[1228], 50);
+});
+
+// ---- 101 B7 stuck op (20 Dec 2026): G1 general close for a returning op, G2 one reason line per change, G3 watchdog.
+// Red on LU 1.0: advanceOp never calls the close for an op that was NOT released by hand, so both ops wait for ever.
+test("101 G1 row 1: a returning op with prior-boot paid slots finishes with NO release request; ore credited once", () => {
+  const { h, lines, closeCalls, travel, oreOf } = stuckWorld();
+  const before = { 15: oreOf(OP15), 16: oreOf(OP16) };
+  for (let i = 0; i < 8; i += 1) h.advance(travel);
+  assert.equal(h.ops.getOp(CORP, OP15), null, `op 15 Finished without a request: ${lines.slice(-4).join(" | ")}`);
+  assert.equal(h.ops.getOp(CORP, OP16), null, "op 16 Finished without a request");
+  assert.deepEqual(closeCalls.slice().sort(), [OP15, OP16], "the close ran exactly once per op (mutant: close every tick = double credit)");
+  assert.equal(h.deposits.length, 2, "one deposit per op");
+  assert.deepEqual(h.deposits.map((d) => d.items[0].quantity).sort((a, b) => a - b), [before[15] + 50, before[16] + 50].sort((a, b) => a - b),
+    "everything mined plus the retained hull ore lands once");
+  assert.ok(lines.some((l) => l.includes(`${OP15}: closed paid slot`)), "the closed slot is logged");
+});
+
+test("101 G1 row 1b: through the REAL op credit custody == rows, credited once, a second advance adds nothing", () => {
+  const { world: custodyWorld, A: ORE_A, HULL: HULL_ID } = require("./helpers/custodyWorld");
+  let custody = null;
+  const { h, lines, closeCalls, travel } = stuckWorld({ closeImpl: (hh, corporationID, opID, calls) => {
+    calls.push(opID);
+    if (opID !== OP16) return { success: true, closed: [], holds: [] };
+    const characterID = Number(Object.keys(hh.ops.getOp(CORP, opID).attendees)[0]);
+    hh.editSavedOp(opID, (row) => { row.attendees[characterID].issuedHullItemID = HULL_ID; });
+    if (!custody) {
+      custody = custodyWorld({ holdings: { [ORE_A]: 30 },
+        rows: [{ cargoID: 1, entityID: 9_400_001, ownerID: characterID, typeID: ORE_A, quantity: 30, miningRevision: 3, corpMiningHold: "h", moduleID: 0 }],
+        creditFn: (delivery) => hh.ops.creditMiningDelivery(delivery) });
+    }
+    const hold = custody.holdFor();
+    hold.corpOp = { corporationID, opID, characterID, issuedHullItemID: HULL_ID };
+    const result = custody.service.recoverCompletedCorpHold(hold, hh.now(), custody.credit, {});
+    return result.success ? { success: true, closed: [], holds: [{ characterID, issuedHullItemID: HULL_ID, rows: result.credited || [] }] } : result;
+  } });
+  const mined = h.ops.getOp(CORP, OP16).ore[ORE_A] || 0;
+  for (let i = 0; i < 8; i += 1) h.advance(travel);
+  assert.equal(h.ops.getOp(CORP, OP16), null, `op 16 Finished: ${lines.slice(-4).join(" | ")}`);
+  assert.equal(closeCalls.filter((id) => id === OP16).length, 1, "closed once");
+  const deposit = h.deposits.find((d) => d.key === `pco:${OP16}:ore`);
+  assert.ok(deposit, "deposited");
+  assert.equal(deposit.items.find((i) => i.typeID === ORE_A).quantity, mined + 30, "ore = mined + custody (== rows 30), once");
+  assert.deepEqual(custody.service.getEntityHoldings(HULL_ID), {}, "the holding is gone");
+  assert.deepEqual(custody.debited, [1], "the retained row was debited once");
+});
+
+// 101 probe row (B7 review r1, mutant MP1: drop priorClosed.add): the general close runs ONCE per boot per op. The deposit is
+// an ambiguous (retry) deposit keeps both ops 'returning' for many passes after a successful close.
+test("101 G1 row 1c: the general close runs once per boot per op even while the op keeps returning for many passes", () => {
+  const { h, closeCalls } = stuckWorld({ depositResult: () => ({ success: false, ambiguous: true, errorMsg: "OFFICE_BUSY" }) });
+  for (let i = 0; i < 12; i += 1) h.advance(RETRY);
+  assert.ok(h.ops.getOp(CORP, OP15) && h.ops.getOp(CORP, OP16), "both ops are still returning (deposit retrying)");
+  assert.deepEqual(closeCalls.slice().sort(), [OP15, OP16], "each op closed exactly once across 12 passes (mutant MP1: close every pass)");
+});
+
+test("101 G2 row 2: a close that is refused names its reason once per change, not every tick, and again after an hour", () => {
+  const { h, lines, travel } = stuckWorld({ closeImpl: () => ({ success: false, errorMsg: "PAID_MINING_RECEIPT_PENDING" }) });
+  for (let i = 0; i < 20; i += 1) h.advance(RETRY);
+  const reason = (l) => l.includes(`${OP15} waits: paid-mining close refused (PAID_MINING_RECEIPT_PENDING)`);
+  assert.equal(lines.filter(reason).length, 1, `one line, not one per minute: ${JSON.stringify(lines.slice(-6))}`);
+  for (let i = 0; i < 70; i += 1) h.advance(RETRY);
+  assert.equal(lines.filter(reason).length, 2, "once more after an hour");
+  void travel;
+});
+
+test("101 G3 row 3: an op unchanged for more than 2 h gets ONE watchdog WARN naming its last wait reason, then hourly at most", () => {
+  const { h, lines } = stuckWorld({ closeImpl: () => ({ success: false, errorMsg: "PAID_MINING_RECEIPT_PENDING" }) });
+  const dogs = () => lines.filter((l) => l.startsWith("WARN") && l.includes(`${OP15}`) && l.includes("watchdog"));
+  for (let i = 0; i < 100; i += 1) h.advance(RETRY);
+  assert.equal(dogs().length, 0, "not before 2 h (100 min)");
+  for (let i = 0; i < 40; i += 1) h.advance(RETRY);
+  assert.equal(dogs().length, 1, `one WARN after 2 h: ${JSON.stringify(lines.filter((l) => l.includes("watchdog")))}`);
+  assert.match(dogs()[0], /PAID_MINING_RECEIPT_PENDING/, "names the wait reason");
+  for (let i = 0; i < 30; i += 1) h.advance(RETRY);
+  assert.equal(dogs().length, 1, "no repeat within the hour");
+  for (let i = 0; i < 40; i += 1) h.advance(RETRY);
+  assert.equal(dogs().length, 2, "hourly at most");
+});
+
+// ---- 101 B7 round 1 (review F1-F3): the hold credit must land before the op may finish; the credit the ops pass is the one used.
+const { world: rvCustodyWorld, A: RV_ORE, HULL: RV_HULL } = require("./helpers/custodyWorld");
+// Engine model (miningNpcOperations.recoverCorpHandoffs / closePriorPaidCorpMining, miningCargoCommits.completedMiningHolds): before
+// the journal tombstone the custody poll answers RECOVERY_PENDING; the close writes the tombstone FIRST, then credits the hold; after
+// the tombstone the poll settles SAVED deliveries only and an all-dropped hold is skipped (miningPaidClosePrior.test.js: "the stranded-ore case").
+function rvWorld({ holdings = { [RV_ORE]: 30 }, creditGate = null, throwOnce = false } = {}) {
+  const tomb = new Set();
+  const calls = [];
+  let armed = false;
+  let custody = null;
+  let thrown = false;
+  let passed = null; // the credit the OPS hand to the hook (production: creditMiningDelivery)
+  let hh = null;
+  const w = stuckWorld({
+    deps: {
+      recoverMiningCustody: (corporationID, opID, at, credit) => {
+        if (!armed) return { success: true, completed: 0 };
+        if (!tomb.has(opID)) return { success: false, pending: true, errorMsg: "PLAYER_CORP_PAID_MINING_RECOVERY_PENDING" };
+        passed = credit;
+        return opID === OP16 && custody ? custody.service.recoverCorpHandoffs(corporationID, opID, at, custody.credit) : { success: true, completed: 0 };
+      },
+      closePaidMining: (corporationID, opID, at, credit, options = {}) => {
+        if (!armed) return { success: true, closed: [], holds: [] };
+        calls.push(opID);
+        passed = credit;
+        tomb.add(opID);
+        if (opID !== OP16) return { success: true, closed: [], holds: [] };
+        if (throwOnce && !thrown) { thrown = true; throw new Error("process stopped after the tombstone"); }
+        const characterID = Number(Object.keys(hh.ops.getOp(CORP, opID).attendees)[0]);
+        hh.editSavedOp(opID, (row) => { row.attendees[characterID].issuedHullItemID = RV_HULL; });
+        if (!custody) {
+          custody = rvCustodyWorld({ holdings,
+            rows: [{ cargoID: 1, entityID: 9_400_001, ownerID: characterID, typeID: RV_ORE, quantity: 30, miningRevision: 3, corpMiningHold: "h", moduleID: 0 }],
+            creditFn: (delivery) => (creditGate && creditGate(delivery)) || passed(delivery) });
+        }
+        const hold = custody.holdFor();
+        hold.corpOp = { corporationID, opID, characterID, issuedHullItemID: RV_HULL };
+        const result = custody.service.recoverCompletedCorpHold(hold, at, custody.credit, { custodyExcess: options.custodyExcess });
+        return result.success ? { success: true, closed: [], holds: [{ characterID, issuedHullItemID: RV_HULL, rows: result.credited || [] }] } : { ...result, closed: [] };
+      },
+    },
+  });
+  hh = w.h;
+  armed = true;
+  hh.restart();
+  return { ...w, closeCalls: calls, custody: () => custody };
+}
+const rvDeposit = (h) => h.deposits.filter((d) => d.key === `pco:${OP16}:ore`);
+const rvQty = (d) => (d.items.find((i) => i.typeID === RV_ORE) || { quantity: 0 }).quantity;
+
+test("101 F1 RV1: a hold credit refused AFTER the tombstone (custody 100 != rows 30) never lets op 16 finish without its hull ore", () => {
+  const w = rvWorld({ holdings: { [RV_ORE]: 100 } });
+  const { h, lines, closeCalls, travel } = w;
+  const mined = h.ops.getOp(CORP, OP16).ore[RV_ORE] || 0;
+  for (let i = 0; i < 12; i += 1) h.advance(travel);
+  const op16 = h.ops.getOp(CORP, OP16);
+  assert.ok(op16 !== null || rvDeposit(h).some((d) => rvQty(d) > mined),
+    `op 16 FINISHED without its retained hull ore: deposits ${JSON.stringify(rvDeposit(h).map(rvQty))} mined ${mined} closeCalls ${JSON.stringify(closeCalls)} holdings left ${JSON.stringify(w.custody().service.getEntityHoldings(RV_HULL))} | ${lines.filter((l) => l.includes(OP16)).slice(-5).join(" | ")}`);
+  assert.ok(op16 !== null, "the refused hold keeps the op open (fail safe), it never deposits mined-only");
+  assert.match(lines.join("\n"), new RegExp(`${OP16} waits: paid-mining close (refused|in flight) \\(`), "and says why");
+});
+
+test("101 F1 RV1c: a stop between the tombstone and the hold credit, then a restart, never finishes op 16 without its hull ore", () => {
+  const w = rvWorld({ throwOnce: true });
+  const { h, lines, closeCalls, travel } = w;
+  const mined = h.ops.getOp(CORP, OP16).ore[RV_ORE] || 0;
+  h.advance(RETRY);
+  h.restart();
+  for (let i = 0; i < 12; i += 1) h.advance(travel);
+  const op16 = h.ops.getOp(CORP, OP16);
+  assert.equal(op16, null, lines.slice(-5).join(" | "));
+  assert.deepEqual(rvDeposit(h).map(rvQty), [mined + 30], `mined + the hull ore, once: closeCalls ${JSON.stringify(closeCalls)} ${lines.filter((l) => l.includes(OP16)).slice(-5).join(" | ")}`);
+  assert.deepEqual(w.custody().service.getEntityHoldings(RV_HULL), {}, "custody == rows: the holding is gone");
+});
+
+test("101 F1 RV2: a credit pending after the close is retried; op 16 finishes with mined + 30 exactly once", () => {
+  let n = 0;
+  const w = rvWorld({ creditGate: () => (n++ === 0 ? { success: false, errorMsg: "PLAYER_CORP_ORE_APPRAISAL_PENDING" } : null) });
+  const { h, lines, travel } = w;
+  const mined = h.ops.getOp(CORP, OP16).ore[RV_ORE] || 0;
+  for (let i = 0; i < 12; i += 1) h.advance(travel);
+  assert.equal(h.ops.getOp(CORP, OP16), null, lines.slice(-5).join(" | "));
+  assert.deepEqual(rvDeposit(h).map(rvQty), [mined + 30], "one deposit, mined + custody rows, once");
+  assert.deepEqual(w.custody().service.getEntityHoldings(RV_HULL), {});
+});
+
+test("101 F2 RV3: through the credit the ops pass, repeated polls and two restarts credit the ore exactly once (mutants MD1 double credit, MD2 no credit)", () => {
+  const w = rvWorld();
+  const { h, lines, reports, travel } = w;
+  const mined = h.ops.getOp(CORP, OP16).ore[RV_ORE] || 0;
+  h.advance(5000);
+  h.restart();
+  for (let i = 0; i < 40; i += 1) h.advance(RETRY);
+  for (let i = 0; i < 10; i += 1) h.advance(travel);
+  assert.equal(h.ops.getOp(CORP, OP16), null, lines.slice(-5).join(" | "));
+  h.restart();
+  for (let i = 0; i < 5; i += 1) h.advance(travel);
+  assert.deepEqual(rvDeposit(h).map(rvQty), [mined + 30], "one deposit of op 16 = mined + 30, across polls and two restarts");
+  assert.equal(h.deposits.length, 2, "one deposit per op");
+  assert.deepEqual(w.custody().service.getEntityHoldings(RV_HULL), {}, "custody == rows: the holding is gone");
+  assert.deepEqual(w.custody().debited, [1], "the retained row was debited once");
+  assert.deepEqual(reports.slice().sort(), [OP15, OP16], "CEO mail hook once per op");
 });

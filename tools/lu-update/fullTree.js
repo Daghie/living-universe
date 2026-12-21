@@ -563,7 +563,7 @@ function planUpdate({ installRoot, packageRoot, policy, managedFullTree = false 
   const excludes = packageExcludes(pkg, { includeRootManifest: managedFullTree });
   const install = programFileList(root, pol, { includeShippedCatalog: managedFullTree });
   const release = programFileList(pkg, pol, { includeShippedCatalog: managedFullTree });
-  release.files = release.files.filter((rel) => !isExcluded(excludes, rel));
+  release.files = release.files.filter((rel) => !isExcluded(excludes, rel) && !RELEASE_META_FILE.test(rel));
   const installLookup = new Map(install.files.map((rel) => [key(rel), rel]));
   const releaseLookup = new Map(release.files.map((rel) => [key(rel), rel]));
 
@@ -797,6 +797,27 @@ function receiptRefusal(code, message) {
 }
 
 /**
+ * receiptFileSet(pkg, root?, files?) -> { policy, list }: THE file set the direct-deploy receipts seal
+ * (the release's program files minus the package excludes; or an explicit `files` list). The release
+ * package's files list (make-package.js) reuses it so the two can never drift apart.
+ */
+// Release-package metadata at the package root (written by make-package.js): never program files.
+const RELEASE_META_FILE = /^(SHA256SUMS|lu-[^/]+-files\.sha256)$/;
+
+function receiptFileSet(pkg, root, files) {
+  let policy;
+  try {
+    policy = root ? unionPolicy(loadPolicy(root), loadPolicy(pkg)) : loadPolicy(pkg);
+  } catch {
+    policy = loadPolicy(pkg);
+  }
+  const excludes = packageExcludes(pkg, { includeRootManifest: true });
+  const list = files ? [...new Set(files.map((rel) => String(rel).replace(/\\/g, "/")))]
+    : programFileList(pkg, policy, { includeShippedCatalog: true }).files.filter((rel) => !isExcluded(excludes, rel) && !RELEASE_META_FILE.test(rel));
+  return { policy, list };
+}
+
+/**
  * createDirectDeployReceipts({ installRoot, commit, evejsVersion, files?, repository?, now? }) -> { created, files }
  *
  * The fresh-folder counterpart of rewriteDirectDeployReceipts: a new folder (stock install + the LU
@@ -852,15 +873,7 @@ function createDirectDeployReceipts({ installRoot, packageRoot, commit, evejsVer
       throw receiptRefusal("RECEIPTS_PRESENT", `${path.relative(root, file)} already exists. A receipt names the folder and files it was made for; it is never adopted for another. Remove the pair on purpose, or update (which rewrites them).`);
     }
   }
-  let policy;
-  try {
-    policy = unionPolicy(loadPolicy(root), loadPolicy(pkg));
-  } catch {
-    policy = loadPolicy(pkg);
-  }
-  const excludes = packageExcludes(pkg, { includeRootManifest: true });
-  const list = files ? [...new Set(files.map((rel) => String(rel).replace(/\\/g, "/")))]
-    : programFileList(pkg, policy, { includeShippedCatalog: true }).files.filter((rel) => !isExcluded(excludes, rel));
+  const { policy, list } = receiptFileSet(pkg, root, files);
   const differing = [];
   if (!list.length) throw receiptRefusal("RECEIPT_FILES", "There are no files to put in the receipt.");
   const records = list.sort().map((rel) => {
@@ -934,6 +947,8 @@ module.exports = {
   contentFor,
   rewriteDirectDeployReceipts,
   createDirectDeployReceipts,
+  receiptFileSet,
+  receiptSha,
   RECEIPT_SCHEMA_DEPLOYMENT,
   RECEIPT_SCHEMA_MANAGED,
   sha256File,

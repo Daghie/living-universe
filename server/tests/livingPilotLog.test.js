@@ -111,3 +111,15 @@ test("scope observed|involved|help also opens the gate; any other scope stays qu
   assert.equal(pilotLog.logState({ flightID: "f-x", scope: "ambient", from: "a", to: "b", reason: "r" }), false);
   assert.equal(lines.length, 3);
 });
+
+test("b5a PL-05: forgetting a flight reports its pending suppressed count first, then drops it", () => {
+  const lines = [];
+  const pilotLog = createPilotLog({ info: line => lines.push(line), now: () => 1000 });
+  for (let i = 0; i < MAX_LINES_PER_WINDOW + 3; i += 1) pilotLog.logState({ flightID: "f1", entityID: i + 1, to: "s" + i, involved: true });
+  assert.equal(lines.filter(l => /suppressed=/.test(l)).length, 0);
+  pilotLog.forget("f1");
+  assert.deepEqual(lines.filter(l => /suppressed=/.test(l)), ["[LivingPilot] flight=f1 suppressed=3"]);
+  assert.equal(pilotLog.size(), 0);
+  pilotLog.flush();
+  assert.equal(lines.filter(l => /suppressed=/.test(l)).length, 1, "reported once");
+});

@@ -13,14 +13,19 @@
 //   2. git archive <commit> into --out; the release's update policy must say requireStandardMarket;
 //   3. the carry file + SHA256SUMS are copied in and re-verified IN the package;
 //   4. the stamp is written;
-//   5. file count: files in the folder == files in the archive + 2 (carry) + 1 (stamp); else RED.
+//   5. the program-file list: lu-<release>-files.sha256 (path + sha256 of every program file, the SAME set
+//      the direct-deploy receipts seal; settings files presence-only) + a package-root SHA256SUMS holding
+//      the list's own sha256 (launcher kind D1 verifies a folder against a published release with it);
+//   6. file count: files in the folder == files in the archive + 2 (carry) + 1 (stamp) + 2 (list + SHA256SUMS); else RED.
 //
 // The sealed file is never copied into a git tree; --source is only read.
 
 const { execFileSync, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 const standardMarket = require("./standardMarket.js");
+const fullTree = require("./fullTree.js");
 
 function fail(message) {
   const error = new Error(message);
@@ -46,6 +51,18 @@ function archiveFileCount(source, commit) {
   const tar = spawnSync("tar", ["-t"], { input: git.stdout, maxBuffer: 1 << 28 });
   if (tar.status !== 0) fail(`tar -t failed: ${String(tar.stderr)}`);
   return String(tar.stdout).split("\n").filter((l) => l && !l.endsWith("/")).length;
+}
+
+const FILES_LIST_HEADER = "# lu-files/1 - one line per program file, sorted by path, LF: '<sha256 lowercase>  <path>'; settings files (kept by the player) as 'presence-only  <path>' (no hash).";
+
+// Builds the list text from the package folder. File set = fullTree.receiptFileSet (what createDirectDeployReceipts seals).
+function buildFilesList(pkgRoot) {
+  const abs = path.resolve(pkgRoot);
+  const { policy, list } = fullTree.receiptFileSet(abs, null, null);
+  const lines = [...list].sort().map((rel) => (fullTree.settingsRule(policy, rel)
+    ? `presence-only  ${rel}`
+    : `${fullTree.receiptSha(path.join(abs, ...rel.split("/"))).toLowerCase()}  ${rel}`));
+  return `${FILES_LIST_HEADER}\n${lines.join("\n")}\n`;
 }
 
 function makePackage({ source, commit, out, release, bundle, standardMarketDir, expectSha = null }) {
@@ -79,11 +96,17 @@ function makePackage({ source, commit, out, release, bundle, standardMarketDir, 
   if (!inPackage.ok) fail(`${inPackage.code}: ${inPackage.message}`);
   // 4. stamp
   execFileSync(process.execPath, [path.join(__dirname, "stamp.js"), "write", "--release", String(release), "--bundle", String(bundle), "--commit", commit, "--root", out], { stdio: "pipe" });
-  // 5. file count: archive + 2 carry + 1 stamp
+  // 5. program-file list (after the stamp, before the count) + its sha in the package-root SHA256SUMS
+  const listName = `lu-${release}-files.sha256`;
+  const listText = buildFilesList(out);
+  fs.writeFileSync(path.join(out, listName), listText);
+  const listSha = crypto.createHash("sha256").update(listText).digest("hex");
+  fs.writeFileSync(path.join(out, "SHA256SUMS"), `${listSha}  ${listName}\n`);
+  // 6. file count: archive + 2 carry + 1 stamp + 2 (list + SHA256SUMS)
   const have = countFiles(out);
-  const want = expectedArchive + 2 + 1;
-  if (have !== want) fail(`File count mismatch: the package has ${have} files, expected ${want} (archive ${expectedArchive} + 2 Standard Market + 1 stamp).`);
-  return { out, files: have, sha256: inPackage.sha256 };
+  const want = expectedArchive + 2 + 1 + 2;
+  if (have !== want) fail(`File count mismatch: the package has ${have} files, expected ${want} (archive ${expectedArchive} + 2 Standard Market + 1 stamp + 2 file list).`);
+  return { out, files: have, sha256: inPackage.sha256, filesList: listName, filesListSha256: listSha };
 }
 
 function parseArgs(argv) {
@@ -105,4 +128,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { makePackage, countFiles };
+module.exports = { makePackage, countFiles, buildFilesList };

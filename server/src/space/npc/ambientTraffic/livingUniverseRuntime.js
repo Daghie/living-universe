@@ -1428,6 +1428,27 @@ function createLivingUniverseRuntime(options = {}) {
     );
   }
 
+  // PF16: ONE source for "LU is not saving". persistenceMetrics.notSaving carries both causes (failed saves, and tables
+  // held as DIRECT_WRITE_REFUSED); the status getter and anything reading the metric object see the same value.
+  function currentNotSaving() {
+    const held = blockedTablesNote();
+    const m = persistenceMetrics.notSaving;
+    const heldOnly = !!m && m.failedSaves === 0 && String(m.lastError).startsWith("DIRECT_WRITE_REFUSED");
+    if (!held) {
+      blockedSinceMs = 0;
+      if (heldOnly) persistenceMetrics.notSaving = null;
+      return persistenceMetrics.notSaving ? { ...persistenceMetrics.notSaving } : null;
+    }
+    if (m && !heldOnly) {
+      // The failure branch stamped its own note; recompute so a table cleared since then drops off.
+      const base = String(m.lastError || "").replace(/ - saves blocked for .*$/, "");
+      return { ...m, lastError: base + blockedTablesNote(require("./livingUniverseStorage").TABLE_NAME) };
+    }
+    if (!blockedSinceMs) blockedSinceMs = statusWallNow();
+    persistenceMetrics.notSaving = { sinceMs: blockedSinceMs, failedSaves: 0, lastError: `DIRECT_WRITE_REFUSED${held}` };
+    return { ...persistenceMetrics.notSaving };
+  }
+
   function getPersistenceIntervalMs() {
     const actorCount = runtimeState
       ? Object.keys(runtimeState.actors || {}).length
@@ -7113,14 +7134,24 @@ function createLivingUniverseRuntime(options = {}) {
     return checkpointBudget.exempt(() => ensureCorporationStockGenesisNow(state, nowMs));
   }
 
+  const skippedMiningRefitWarns = new Set();
   function ensureCorporationStockGenesisNow(state, nowMs) {
     if (!isCorporationStockEnabled()) return { granted: 0, issued: 0, deficits: 0, rows: 0 };
     prepareMiningFits(state);
     // A committed refit can precede its actor projection after an interrupted
     // save. Recover that owner first, before classifying any issue as orphaned.
     for (const holder of [...Object.values(state.flights || {}), ...Object.values(state.actors || {})]) {
-      if (holder.miningRefitIntent && !miningRefits.applyIntent(holder, nowMs).success) {
-        throw new Error("LIVING_UNIVERSE_MINING_REFIT_RECOVERY_PENDING");
+      if (!holder.miningRefitIntent) continue;
+      const replay = miningRefits.applyIntent(holder, nowMs);
+      if (replay.success) continue;
+      // 101 MN1: one wing whose refit cannot replay (pilot identity changed, base lost permission, save pending)
+      // is skipped; it keeps its intent and its stock custody (the orphan sweep holds the intent's tokens), the
+      // wing's own refit path retries it, and the rest of genesis finishes. Never a start-up failure loop.
+      const key = `${holder.actorID || holder.flightID}|${replay.errorMsg}`;
+      if (!skippedMiningRefitWarns.has(key)) {
+        skippedMiningRefitWarns.add(key);
+        log.warn(`[LivingUniverse] Mining refit of ${holder.actorID ? "pilot" : "wing"} ${holder.actorID || holder.flightID} ` +
+          `could not be replayed at start-up (${replay.errorMsg}); skipped, its stock stays with the pending refit.`);
       }
     }
     getManufacturerUpgrades().recover(nowMs);
@@ -16187,12 +16218,13 @@ function createLivingUniverseRuntime(options = {}) {
       lastPersistAtMs = nowMs;
       lastPersistFailureAtMs = -Infinity;
       lastPersistFailureLogged = null;
-      if (persistenceMetrics.notSaving) {
+      if (persistenceMetrics.notSaving && persistenceMetrics.notSaving.failedSaves > 0) {
         log.info?.(`[LivingUniverse] Saving again after ${persistStreakFailures} failed saves in a row.`);
       }
       persistenceMetrics.notSaving = null;
       // The population saved, but another LU-lane table may still be held as refused: say so (R23).
       const heldNote = blockedTablesNote();
+      currentNotSaving(); // PF16: the held-table state lives in the metric too, not only in the status getter
       if (heldNote && nowMs - blockedWarnedAtMs >= 300000) {
         blockedWarnedAtMs = nowMs;
         log.error?.(`[LivingUniverse] HEALTH: LU is NOT SAVING${heldNote}; the store keeps the last save of those` +
@@ -16337,6 +16369,9 @@ function createLivingUniverseRuntime(options = {}) {
     // b28 solo split: the by-system index too (a system of 0 removes the entry).
     indexFlightSystem({ flightID, currentSystemID: 0 });
     accrualPause.forget(flightID);
+    // B5a PL-05: the escape ladder's memory maps and the pilot log's per-flight entry leave with the flight.
+    flightEscape.worker.forget(flightID);
+    (options.forgetPilotFlight || require("../../../_secondary/livingPilotLog/livingPilotLog").forgetFlight)(flightID);
     flightDeadlineQueue.remove(flightID);
     replacementFreightDeadlineQueue.remove(flightID);
     operatorFlights.remove(flightID);
@@ -16919,6 +16954,10 @@ function createLivingUniverseRuntime(options = {}) {
         goHome: () => sendRefusedFlightHome(flight, nowMs) });
   }
 
+  // PL-04: bounded retry for a flight tick that keeps failing (see livingFlightRetryGuard.js).
+  const { createFlightRetryGuard, PARKED_RETRY_MS } = require(path.join(__dirname, "livingFlightRetryGuard"));
+  const flightRetryGuard = createFlightRetryGuard({ log });
+
   // A single observed flight can overrun the lane's budget (a materialisation
   // starts under it and cannot be cut in half), so when one flight costs seconds
   // the question that matters is which of these stages it spent them in. The
@@ -16978,7 +17017,7 @@ function createLivingUniverseRuntime(options = {}) {
     const route = routeDefinitionsByID.get(flight.routeID);
     if (!route) {
       flight.lastError = "ROUTE_NOT_FOUND";
-      flight.nextTransitionAtMs = nowMs + 10_000;
+      flight.nextTransitionAtMs = nowMs + flightRetryGuard.failure(flight.flightID, `route ${flight.routeID} not found`);
       markFlightDirty(flight);
       scheduleFlight(flight, nowMs);
       return;
@@ -16989,6 +17028,7 @@ function createLivingUniverseRuntime(options = {}) {
       return;
     }
     const previousPresenceKey = buildPilotPresenceProjectionKey(flight);
+    let tickFailed = false;
     try {
       if (flight.materialized || PHYSICAL_PHASES.has(flight.phase)) {
         tickProfiler.section("livingUniverse.flight.physical",
@@ -16999,10 +17039,16 @@ function createLivingUniverseRuntime(options = {}) {
       }
     } catch (error) {
       flight.lastError = error.message;
-      flight.nextTransitionAtMs = nowMs + 10_000;
+      const retryMs = flightRetryGuard.failure(flight.flightID, `tick failed: ${error.message}`);
+      flight.nextTransitionAtMs = nowMs + retryMs;
       markFlightDirty(flight);
-      log.warn(`[LivingUniverse] Flight ${flight.flightID} tick failed: ${error.message}`);
+      // PL-04: one WARN per attempt only while the retry is still fast; the guard logs the parking once.
+      if (retryMs < PARKED_RETRY_MS) {
+        log.warn(`[LivingUniverse] Flight ${flight.flightID} tick failed: ${error.message}`);
+      }
+      tickFailed = true;
     }
+    if (!tickFailed) flightRetryGuard.success(flight.flightID);
     const nextPresenceKey = buildPilotPresenceProjectionKey(flight);
     if (nextPresenceKey !== previousPresenceKey) {
       for (const actor of getFlightActors(flight)) {
@@ -18012,6 +18058,7 @@ function createLivingUniverseRuntime(options = {}) {
     combatPilots.shutdown();
     workerWarnings.shutdown();
     accrualPause.clear();
+    (options.flushPilotSuppressed || require("../../../_secondary/livingPilotLog/livingPilotLog").flushSuppressed)();
     pirateGangs.shutdown();
     rejoinAllChasers(getSpaceRuntime(), "server-stop");
     fighterEscape.reset();
@@ -18768,17 +18815,7 @@ function createLivingUniverseRuntime(options = {}) {
       persistence: {
         ...persistenceMetrics,
         // null while saves land; { sinceMs, failedSaves (in a row), lastError } while LU is not saving.
-        notSaving: (() => {
-          const held = blockedTablesNote();
-          if (!held) { blockedSinceMs = 0; return persistenceMetrics.notSaving ? { ...persistenceMetrics.notSaving } : null; }
-          if (persistenceMetrics.notSaving) {
-            // The failure branch stamped its own note; recompute so a table cleared since then drops off.
-            const base = String(persistenceMetrics.notSaving.lastError || "").replace(/ - saves blocked for .*$/, "");
-            return { ...persistenceMetrics.notSaving, lastError: base + blockedTablesNote(require("./livingUniverseStorage").TABLE_NAME) };
-          }
-          if (!blockedSinceMs) blockedSinceMs = statusWallNow();
-          return { sinceMs: blockedSinceMs, failedSaves: 0, lastError: `DIRECT_WRITE_REFUSED${held}` };
-        })(),
+        notSaving: currentNotSaving(),
         actorSweepRows: actorSweep.swept,
         pending: {
           actorRows: persistenceDirtyActorIDs.size,
@@ -20083,6 +20120,7 @@ function createLivingUniverseRuntime(options = {}) {
     getBeltIndexMetrics: () => miningBeltDispatch.metrics(),
     persistence: {
       markFlightDirty,
+      getNotSaving: currentNotSaving, // PF16: the one "not saving" signal (same value as getStatus().persistence.notSaving)
       checkpoint: (now = simNow()) => persistState(now, true) &&
         livingStateStore.flushDurably({ caller: "lu.persistence-port" }).success === true,
     },
@@ -20119,6 +20157,7 @@ function createLivingUniverseRuntime(options = {}) {
       getPilotProductionWorkCounts: () => pilotProductionUsage?.getWorkCounts() || null,
       markActorDirtyForTest: markActorDirty,
       workerEscape: () => flightEscape.worker,
+      removeFlightFromScheduleForTest: flightID => removeFlightFromSchedule(flightID),
       avoidHold,
       setRuntimeStateForTest,
       getRuntimeStateForTest: () => runtimeState,

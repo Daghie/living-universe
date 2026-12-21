@@ -22,7 +22,10 @@ const {
 
 const SKILL_PLAN_TABLE = "skillPlans";
 const MAX_PERSONAL_PLANS = 10;
-const MAX_NUM_SKILLS = 150;
+// Default entries per plan (personal and corp); the xeve setting skillPlanMaxEntries (150..5000) is read live.
+const MAX_NUM_SKILLS = 1000;
+const MIN_SKILL_PLAN_ENTRIES = 150;
+const MAX_SKILL_PLAN_ENTRIES = 5000;
 const MAX_NUM_MILESTONES = 5;
 const MAX_LEN_NAME = 50;
 const MAX_LEN_DESC = 1000;
@@ -103,6 +106,13 @@ function normalizeRequirementEntry(entry) {
   };
 }
 
+function getSkillPlanMaxEntries() {
+  const value = Math.floor(Number(require(path.join(__dirname, "../../../config")).skillPlanMaxEntries));
+  return Number.isFinite(value)
+    ? Math.min(MAX_SKILL_PLAN_ENTRIES, Math.max(MIN_SKILL_PLAN_ENTRIES, value))
+    : MAX_NUM_SKILLS;
+}
+
 function getNormalizedRequirementList(requirements = []) {
   if (!Array.isArray(requirements)) {
     return [];
@@ -120,13 +130,16 @@ function getNormalizedRequirementList(requirements = []) {
 // validates its own copy). A server that rewrote the list (as this did: each skill's levels gathered together, the
 // skills ordered by what needs what) gave the pilot a plan in another order on the next login than the one saved,
 // where the client lets a skill's levels be spread through a plan.
-function canonicalizeSkillRequirements(requirements = []) {
+// The cap is enforced on what a client writes; a plan already stored (read back, or renamed) keeps all its
+// entries even when the setting was lowered since (enforceCap: false), so a stored plan never fails to load.
+function canonicalizeSkillRequirements(requirements = [], { enforceCap = true } = {}) {
   const storedRequirements = getNormalizedRequirementList(requirements);
-  if (storedRequirements.length > MAX_NUM_SKILLS) {
+  const maxEntries = getSkillPlanMaxEntries();
+  if (enforceCap && storedRequirements.length > maxEntries) {
     throw buildError(
       "SKILL_PLAN_TOO_MANY_REQUIREMENTS",
-      `Skill plan exceeds ${MAX_NUM_SKILLS} skill entries`,
-      { maxEntries: MAX_NUM_SKILLS },
+      `Skill plan exceeds ${maxEntries} skill entries (the server's skill plan max entries setting)`,
+      { maxEntries, entryCount: storedRequirements.length },
     );
   }
   return storedRequirements;
@@ -188,7 +201,7 @@ function normalizePlanRecord(planID, rawPlan = {}) {
     planID: normalizedPlanID,
     name: String(rawPlan.name || "").slice(0, MAX_LEN_NAME),
     description: String(rawPlan.description || "").slice(0, MAX_LEN_DESC),
-    requirements: canonicalizeSkillRequirements(rawPlan.requirements || []),
+    requirements: canonicalizeSkillRequirements(rawPlan.requirements || [], { enforceCap: false }),
     milestones: normalizedMilestones,
     createdAt: Number(rawPlan.createdAt || Date.now()),
     updatedAt: Number(rawPlan.updatedAt || Date.now()),
@@ -305,7 +318,7 @@ function createPersonalPlan(characterID, attributes = {}) {
   const nextPlan = normalizePlanRecord(planID, {
     name: assertPlanName(attributes.name),
     description: assertPlanDescription(attributes.description),
-    requirements: attributes.requirements || [],
+    requirements: canonicalizeSkillRequirements(attributes.requirements || []),
     milestones: {},
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -332,7 +345,7 @@ function updatePersonalPlan(characterID, planID, updates = {}) {
       ? { description: assertPlanDescription(updates.description) }
       : null),
     ...(Object.prototype.hasOwnProperty.call(updates, "requirements")
-      ? { requirements: updates.requirements || [] }
+      ? { requirements: canonicalizeSkillRequirements(updates.requirements || []) }
       : null),
     updatedAt: Date.now(),
   });
@@ -509,6 +522,7 @@ module.exports = {
   MAX_LEN_NAME,
   MAX_NUM_MILESTONES,
   MAX_NUM_SKILLS,
+  getSkillPlanMaxEntries,
   MAX_PERSONAL_PLANS,
   SKILL_PLAN_TABLE,
   ZERO_UUID,

@@ -117,7 +117,20 @@ test("native manufacturing, copying and invention checkpoint their receipts and 
   assert.deepEqual(normalized.industryHistory, restored.state.industryHistory);
 });
 
-test("a refused multi-row completion save leaves both job and totals old; retry counts once", () => {
+function refusingWriter(isRefused) {
+  const port = { ...database, write(table, rowPath, value, options) {
+    if (isRefused() && rowPath.startsWith("/livingEconomyIndustryDailyV1:")) {
+      return { success: false, errorMsg: "INJECTED_TOTAL_WRITE_FAILURE" };
+    }
+    return database.write(table, rowPath, value, options);
+  } };
+  return createSplitStorage({ database: port, tableName: "npcRuntimeState",
+    normalizeState: stateStore._testing.normalizeState, buildDefaultState: stateStore.buildDefaultState });
+}
+
+// IND-S3 (1.0.1): a refused history row no longer refuses the whole save. The job row lands, the totals are
+// deferred, and the retry counts the job once.
+test("a refused total row is deferred: the job saves, the retry counts once", () => {
   const state = stateStore.buildDefaultState();
   const history = createIndustryHistory({ getFactionID: () => FACTION, getOnlineMs: () => 1234,
     createQueue: () => new DeadlineQueue() });
@@ -132,27 +145,53 @@ test("a refused multi-row completion save leaves both job and totals old; retry 
   assert.equal(history.completed(state, row, NOW, marks), true);
   row.status = "completed"; row.completedAtMs = NOW; state.updatedAtMs = NOW;
   let fail = true;
-  const port = { ...database, write(table, rowPath, value, options) {
-    if (fail && rowPath.startsWith("/livingEconomyIndustryDailyV1:")) {
-      return { success: false, errorMsg: "INJECTED_TOTAL_WRITE_FAILURE" };
-    }
-    return database.write(table, rowPath, value, options);
-  } };
-  const writer = createSplitStorage({ database: port, tableName: "npcRuntimeState",
-    normalizeState: stateStore._testing.normalizeState, buildDefaultState: stateStore.buildDefaultState });
-  assert.equal(writer.writeState(state, { fullRewrite: false, ...marks.batch() }).success, false);
-  assert.equal(database.flushTableSync("npcRuntimeState").success, false);
-  const crashed = coldRead();
-  assert.equal(crashed.state.industryJobs[row.jobID].status, "running");
-  assert.deepEqual(crashed.state.industryDailyTotals, {});
-  assert.equal(coldRead(row.jobID).counted, true, "the pre-checkpoint restart can finish and count once");
+  const writer = refusingWriter(() => fail);
+  assert.equal(writer.writeState(state, { fullRewrite: false, ...marks.batch() }).success, true,
+    "the economy save lands without the refused history row");
+  assert.equal(database.flushTableSync("npcRuntimeState").success, true, "the table flush is not held");
+  const deferred = coldRead();
+  assert.equal(deferred.state.industryJobs[row.jobID].status, "completed", "the job row is on disk");
+  assert.deepEqual(deferred.state.industryDailyTotals, {}, "the total is deferred");
+  assert.equal(coldRead(row.jobID).counted, false, "the receipt landed: a restart never counts the job again");
   fail = false;
   assert.equal(writer.writeState(state, { fullRewrite: false, ...marks.batch() }).success, true);
   assert.equal(database.flushTableSync("npcRuntimeState").success, true);
   const resumed = coldRead(row.jobID);
   assert.equal(resumed.counted, false);
-  assert.equal(Object.values(resumed.state.industryDailyTotals)[0].jobs, 1);
+  assert.equal(Object.values(resumed.state.industryDailyTotals).length, 1);
+  assert.equal(Object.values(resumed.state.industryDailyTotals)[0].jobs, 1, "counts once");
   assert.equal(resumed.state.industryJobs[row.jobID].status, "completed");
+});
+
+// IND-S3 review C2: the stripped retry is a full rewrite, which deletes every stored row its source lacks.
+// It must keep the totals already stored, so a crash during a deferral loses at most the unsaved new day.
+test("a deferral keeps the daily totals already stored", () => {
+  const state = stateStore.buildDefaultState();
+  const history = createIndustryHistory({ getFactionID: () => FACTION, getOnlineMs: () => 1234,
+    createQueue: () => new DeadlineQueue() });
+  const first = { jobID: "LEI-00000001", status: "running", activity: "manufacturing",
+    corporationID: CORPORATION, productTypeID: 34, productQuantity: 7 };
+  const second = { jobID: "LEI-00000002", status: "running", activity: "manufacturing",
+    corporationID: CORPORATION, productTypeID: 35, productQuantity: 3 };
+  state.industryJobs[first.jobID] = first; state.industryJobs[second.jobID] = second;
+  state.nextIndustryJobNumber = 3;
+  history.ensure(state, NOW);
+  const firstMarks = mutations();
+  assert.equal(history.completed(state, first, NOW, firstMarks), true);
+  first.status = "completed"; first.completedAtMs = NOW;
+  assert.equal(stateStore.writeState(state, { fullRewrite: true }).success, true);
+  flushForReader();
+  const storedTotals = coldRead().state.industryDailyTotals;
+  assert.equal(Object.keys(storedTotals).length, 1, "one total is stored before the fault");
+  const marks = mutations();
+  assert.equal(history.completed(state, second, NOW, marks), true);
+  second.status = "completed"; second.completedAtMs = NOW; state.updatedAtMs = NOW;
+  const writer = refusingWriter(() => true);
+  assert.equal(writer.writeState(state, { fullRewrite: false, ...marks.batch() }).success, true);
+  assert.equal(database.flushTableSync("npcRuntimeState").success, true);
+  const crashed = coldRead();
+  assert.equal(crashed.state.industryJobs[second.jobID].status, "completed");
+  assert.deepEqual(crashed.state.industryDailyTotals, storedTotals, "the stored total survives the deferral");
 });
 
 test("expiry persists row removals and the receipt still protects a replay after restart", () => {

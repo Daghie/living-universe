@@ -426,6 +426,34 @@ test("a world with no supported fallback and no grounding is refused until the o
   assert.ok(!codes(grounding.workflow.preflight(goodOptions()).blockers).includes("SUPPLY_UNPROVEN"));
 });
 
+// C16-D: the old livingUniverseCorporationStockGroundUnsuppliedPilots setting is retired. An old
+// settings profile that still says false, with fallback fits off, used to make the REAL tool report
+// "no grounding" and block the reset, though the runtime always grounds with corporation stock on.
+test("the reset tool's real supply policy ignores an old GroundUnsupplied=false profile: no SUPPLY_UNPROVEN", () => {
+  const fs = require("fs");
+  const tool = require(path.join(__dirname, "../../tools/living-universe/reset-npc-world"));
+  const stubDb = { prepare: () => ({ all: () => [] }) };
+  const realRead = fs.readFileSync;
+  fs.readFileSync = function patched(file, ...rest) {
+    if (String(file).endsWith("evejs.config.x-eve.json")) {
+      return JSON.stringify({
+        livingUniverseCorporationStockGroundUnsuppliedPilots: false,
+        livingUniverseFallbackFitTripCount: 0,
+      });
+    }
+    return realRead.call(this, file, ...rest);
+  };
+  let policy;
+  try {
+    policy = tool.createSqliteCatalog(stubDb, { readonly: true }).readFallbackSupplyPolicy();
+  } finally {
+    fs.readFileSync = realRead;
+  }
+  assert.equal(policy.fallbackFitsEnabled, false, "fallback fits are off in this profile");
+  const { workflow } = buildWorld({ catalog: { supplyPolicy: policy } });
+  assert.ok(!codes(workflow.preflight(goodOptions()).blockers).includes("SUPPLY_UNPROVEN"));
+});
+
 test("every blocker is reported in one pass, not one run at a time", () => {
   const { workflow } = buildWorld({
     catalog: {

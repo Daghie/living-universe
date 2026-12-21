@@ -31,6 +31,7 @@ try:
             self.session = None
             self.fetched = None
             self.fetch_failed = False
+            self.fetch_error = False
 
         def current(self):
             return self.active and getattr(_lu_builtins, _lu_key, None) is self
@@ -112,9 +113,10 @@ try:
 
         # The module source. A module too big for the login payload comes without it
         # (_lu_source64 empty) and asks the server once (stage 'source'); the answer is
-        # kept for later attempts and characters. A failed fetch prints one line, once,
-        # and returns None: this connect gives up quietly and the client runs on without
-        # the module (a later character change asks once more).
+        # kept for later attempts and characters. A failed fetch returns None and the connect
+        # loop tries again (bounded by _lu_connect_attempts); when they are used up it prints
+        # one line, once, and the client runs on without the module (a later character change
+        # asks again).
         def module_source(self):
             if _lu_source64:
                 return _lu_zlib.decompress(_lu_base64.b64decode(_lu_source64))
@@ -125,14 +127,14 @@ try:
                     if not fetched:
                         raise RuntimeError('empty module source')
                     self.fetched = fetched
+                    self.fetch_error = False
                 except Exception:
-                    if not self.fetch_failed:
-                        self.fetch_failed = True
-                        print('LU_CLIENT:%s:SOURCE_FETCH_FAILED' % _lu_module_id)
+                    self.fetch_error = True
                     return None
             return self.fetched
 
         def connect(self, generation):
+            self.fetch_error = False
             for attempt in range(_lu_connect_attempts):
                 _lu_blue.pyos.synchro.SleepWallclock(_lu_connect_retry_ms)
                 if not self.current() or generation != self.generation or not self.character:
@@ -145,7 +147,7 @@ try:
                                  '_lu_version': _lu_version}
                     source = self.module_source()
                     if source is None:
-                        return
+                        continue
                     eval(compile(source, '<lu-%s>' % _lu_module_id, 'exec'), namespace)
                     controller = namespace['install'](self.sm, self.session, self.usable)
                     if not self.current() or generation != self.generation:
@@ -165,7 +167,12 @@ try:
                     self.dispose_controller()
             if self.current() and generation == self.generation:
                 self.ready = False
-                print('LU_CLIENT:%s:NOT_READY' % _lu_module_id)
+                if self.fetch_error:
+                    if not self.fetch_failed:
+                        self.fetch_failed = True
+                        print('LU_CLIENT:%s:SOURCE_FETCH_FAILED' % _lu_module_id)
+                else:
+                    print('LU_CLIENT:%s:NOT_READY' % _lu_module_id)
 
     _lu_handler = _LuClientModule()
     setattr(_lu_builtins, _lu_key, _lu_handler)

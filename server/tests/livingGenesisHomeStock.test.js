@@ -330,7 +330,17 @@ fixtureTest("a rebuilt world preserves genesis claims and corrects unsupplied re
   const replacement = cloneAsNewPilot(world2, all[30], 9004);
   replacement.stockGrantEligible = false;
   const holder = cloneAsNewPilot(world2, all[31], 9005);
-  holder.stockReservationID = "fixture-existing-issue:9005";
+  // "Already holds an issued ship" must be a REAL issue OF ITS OWN: a token the ledger has no record of
+  // is a ghost claim (an earlier commit), cleared and drawn again - see the ghost-claim row below. Aliasing
+  // another actor's issue would be a state checkDeparture refuses (issued.actorID !== actor.actorID).
+  // The holder's own issue is drawn from station stock BEFORE beforeBalances, so the equation is unchanged.
+  runtime._testing.setRuntimeStateForTest(world2, T1 + 2 * HOUR);
+  assert.equal(runtime.machines.drawHullForActor(holder, holder.shipTypeID), "drawn", "precondition: the holder draws its own fit");
+  const holderToken = holder.stockReservationID;
+  const holderIssue = ledger.deployments.getIssue(Number(holder.corporationID), holderToken);
+  assert.ok(holderIssue, "precondition: the holder's token is a real ledger issue");
+  assert.equal(holderIssue.actorID, holder.actorID, "the holder's issue belongs to the holder, not to another pilot");
+  assert.equal(holderIssue.status, "issued");
   holder.stockDrawn = true;
   // Every pilot of the rebuilt world that kept its number holds the ship the ledger
   // issued to that number; the three reused actor slots hold nothing, so the
@@ -344,6 +354,7 @@ fixtureTest("a rebuilt world preserves genesis claims and corrects unsupplied re
     actor.stockReservationID = null; actor.stockDrawn = false;
   }
   runtime._testing.setRuntimeStateForTest(world2, T1 + 2 * HOUR);
+  assert.equal(holder.stockReservationID, holderToken);
 
   const beforeBalances = balances(ledger);
   const beforeKits = miningKitReceipts(ledger);
@@ -357,6 +368,8 @@ fixtureTest("a rebuilt world preserves genesis claims and corrects unsupplied re
   for (const actor of reusedSlots) assert.equal(grantOf(ledger, actor), null, `${actor.actorID} was granted before; never again`);
   assert.equal(grantOf(ledger, replacement), null);
   assert.equal(grantOf(ledger, holder), null);
+  assert.equal(holder.stockReservationID, holderToken, "the holder's real claim is neither cleared nor re-drawn");
+  assert.equal(ledger.deployments.getIssue(Number(holder.corporationID), holderToken).actorID, holder.actorID);
   // Deliberate rule change: issue #257 owner decision S1 (2 Oct 2026) requires
   // generated recovery for our-error rebuilds, per the 3 Oct 2026 owner decision.
   // Reused numbers do not establish personal continuity. Original genesis tokens still
@@ -405,6 +418,65 @@ fixtureTest("a rebuilt world preserves genesis claims and corrects unsupplied re
   assert.equal(replay.kitsGranted, 0);
   assert.deepEqual(miningKitReceipts(ledger), afterKits);
   assert.deepEqual([...balances(ledger)].sort(), [...afterBalances].sort());
+});
+
+fixtureTest("a ghost hull claim is cleared and drawn once (fresh number: one fit from stock); real claims are never touched", { skip, timeout: 170000 }, () => {
+  const runtime = build();
+  const { state: original, ledger } = fresh(runtime, 1000);
+  runtime.machines.ensureCorporationStockGenesis(original, T1);
+  const frozen = ledger.deployments.genesis(() => []);
+  const world2 = runtime.plan.buildPopulationPlan(1000, T1 + 2 * HOUR);
+  world2.createdAtMs = Number(frozen.atMs) + 1;
+  const all = Object.values(world2.actors);
+  for (const actor of all) { actor.stockReservationID = original.actors[actor.actorID].stockReservationID; actor.stockDrawn = true; }
+  const ghost = all[7];
+  const ghostCorp = Number(ghost.corporationID);
+  ghost.stockReservationID = "fixture-ghost-claim:7";
+  assert.equal(ledger.deployments.getIssue(ghostCorp, ghost.stockReservationID), null, "precondition: no ledger record");
+  // A real claim carries its fit state; clearing it would wipe this.
+  const real = all[8];
+  real.shipCondition = { fixtureKeep: 1 }; real.shipEquipment = { fixtureKeep: 1 };
+  // F2: a ghost with a FRESH number: no genesis issue exists to re-adopt, so the clear must draw exactly one fit.
+  const fresh9 = cloneAsNewPilot(world2, all[40], 9006);
+  fresh9.stockGrantEligible = false;
+  fresh9.stockReservationID = "fixture-ghost-claim:9006";
+  fresh9.stockDrawn = true;
+  const freshCorp = Number(fresh9.corporationID);
+  assert.equal(ledger.deployments.getIssue(freshCorp, fresh9.stockReservationID), null, "precondition: no ledger record");
+  const tokensBefore = new Map(all.map(actor => [actor.actorID, actor.stockReservationID]));
+  runtime._testing.setRuntimeStateForTest(world2, T1 + 2 * HOUR);
+  const before = balances(ledger);
+  runtime.machines.ensureCorporationStockGenesis(world2, T1 + 2 * HOUR + 1);
+  // Over-clear detector: exactly one claim changed, every real claim keeps its token and its ledger issue.
+  const changed = all.filter(actor => actor.stockReservationID !== tokensBefore.get(actor.actorID));
+  assert.deepEqual(changed.map(actor => actor.actorID), [ghost.actorID], "only the ghost's claim is replaced");
+  for (const actor of all) {
+    assert.ok(ledger.deployments.getIssue(Number(actor.corporationID), actor.stockReservationID),
+      `${actor.actorID} holds a real ledger issue`);
+    assert.equal(actor.stockDrawn, true);
+  }
+  const redrawn = ledger.deployments.getIssue(ghostCorp, ghost.stockReservationID);
+  const units = redrawn.items.reduce((sum, item) => sum + item.quantity, 0);
+  assert.deepEqual([real.shipCondition, real.shipEquipment], [{ fixtureKeep: 1 }, { fixtureKeep: 1 }], "a real claim keeps its fit state");
+  assert.ok(units > 0);
+  // The fresh-number ghost drew its own fit exactly once.
+  assert.notEqual(fresh9.stockReservationID, "fixture-ghost-claim:9006", "the fresh ghost's claim was replaced");
+  const freshIssue = ledger.deployments.getIssue(freshCorp, fresh9.stockReservationID);
+  assert.ok(freshIssue, "the fresh ghost holds a real issue");
+  assert.equal(freshIssue.actorID, fresh9.actorID);
+  assert.equal(freshIssue.status, "issued");
+  const freshUnits = freshIssue.items.reduce((sum, item) => sum + item.quantity, 0);
+  assert.ok(freshUnits > 0);
+  const after = balances(ledger);
+  let net = 0;
+  for (const key of new Set([...after.keys(), ...before.keys()])) net += (after.get(key) || 0) - (before.get(key) || 0);
+  const freshKits = expectedMiningKits(ledger, [fresh9]);
+  assert.equal(net, -freshUnits + freshKits.units,
+    "the fresh ghost drew one fit from stock (plus its receipted kit); the existing-number ghost re-adopted its genesis issue (net 0)");
+  const afterReplay = new Map(after);
+  runtime.machines.ensureCorporationStockGenesis(world2, T1 + 2 * HOUR + 2);
+  assert.deepEqual([...balances(ledger)].sort(), [...afterReplay].sort(), "a second pass moves nothing");
+  assert.equal(ledger.deployments.getIssue(freshCorp, fresh9.stockReservationID).actorID, fresh9.actorID);
 });
 
 fixtureTest("a world that is not newer than its ledger still grants only flagged growth pilots", { skip, timeout: 170000 }, () => {

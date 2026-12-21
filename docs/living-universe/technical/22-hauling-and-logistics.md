@@ -7,7 +7,7 @@ Plain-words page: [hauling and logistics](../guide/22-hauling-and-logistics.md).
 
 ## Note on the grounding setting
 
-The settings table lists `livingUniverseCorporationStockGroundUnsuppliedPilots` as `true`. The value is correct, but it no longer decides anything: `shouldGroundUnsuppliedPilots` follows `livingUniverseCorporationStockEnabled` (`livingUniverseRuntime.js:5780`). See the [fitting and skills reference](24-fitting-and-skills.md).
+The old setting `livingUniverseCorporationStockGroundUnsuppliedPilots` is retired (C16-D) and no longer exists in `config/xeve.json`: `shouldGroundUnsuppliedPilots` follows `livingUniverseCorporationStockEnabled` (`livingUniverseRuntime.js:7105`). See the [fitting and skills reference](24-fitting-and-skills.md).
 
 ## Second-pass test evidence
 
@@ -62,7 +62,7 @@ Values below are the **effective shipped play configuration**, before operator o
 | --- | --- | --- | --- |
 | Enable persistent pilots and economy | `livingUniverseEnabled`, `livingEconomyEnabled` | `true`, `true` in play profile | `evejs.config.x-eve.json` |
 | Require finite corporation stock | `livingUniverseCorporationStockEnabled` | `true` | `config/xeve.json` |
-| Ground unsupplied pilots | `livingUniverseCorporationStockGroundUnsuppliedPilots` | `true` | `config/xeve.json` |
+| Ground unsupplied pilots | (retired, no setting; follows `livingUniverseCorporationStockEnabled`) | n/a | `livingUniverseRuntime.js:7105` |
 | Economy planning cadence | `livingEconomyPulseSeconds` | 15 seconds; no overlapping pulse | `config/xeve.json`; `server/src/space/npc/ambientTraffic/livingEconomyRuntime.js:8282` |
 | Public opportunity rebuild interval | `livingEconomyRoutePlanningSeconds` | 300 seconds at zero freight ramp; 90 seconds at full ramp | `config/xeve.json`; `server/src/space/npc/ambientTraffic/livingEconomyRuntime.js:945` (`getRoutePlanningIntervalMs`) |
 | Global freight jobs | `livingEconomyMaxActiveJobs` | 320 at zero ramp; 640 at full ramp; hard runtime ceiling 1,000 | `config/xeve.json`; `server/src/space/npc/ambientTraffic/livingEconomyRuntime.js:950` (`getMaxActiveJobs`) |

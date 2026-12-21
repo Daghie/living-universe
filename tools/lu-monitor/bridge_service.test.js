@@ -3443,6 +3443,7 @@ function makeConfigStub(overrides = {}) {
     getConfigDefinitions: () => [
       { key: "livingUniverseMaxMaterializedGlobal", configFile: "xeve" },
       { key: "livingConflictRoamingEnabled", configFile: "xeve" },
+      { key: "playerCorpRecruitmentRate", configFile: "xeve" },
     ],
     getConfigStateSnapshot: () => ({ sources }),
     saveConfig(rawValues, options) {
@@ -3863,6 +3864,43 @@ check("two config keys in one save are one file write", () => {
     livingUniverseMaxMaterializedGlobal: 60,
     livingConflictRoamingEnabled: false,
   });
+});
+
+// C29: the Monitor's "Recruitment rate" (0.5x-10x, default 1x) over xeve.playerCorpRecruitmentRate.
+check("C29 Recruitment rate reads 1x when the key is absent, and 0.5 is not rounded to a whole number", () => {
+  const seams = makeUniverseSeams();
+  const rate = () => readUniverseSettings(seams).settings.find((entry) => entry.id === "recruitmentRate");
+  assert.strictEqual(rate().value, 1, "an old settings file without the key reads 1x");
+  assert.strictEqual(rate().kind, "multiplier");
+  assert.strictEqual(rate().minimum, 0.5);
+  assert.strictEqual(rate().maximum, 10);
+  assert.strictEqual(rate().configKey, "playerCorpRecruitmentRate");
+  assert.strictEqual(rate().configFile, "config/xeve.json");
+  seams.config.playerCorpRecruitmentRate = 0.5;
+  assert.strictEqual(rate().value, 0.5, "the half-rate is shown as 0.5, not truncated");
+  seams.config.playerCorpRecruitmentRate = 100;
+  assert.strictEqual(rate().value, 10, "a hand-edited value out of range reads as the clamp");
+});
+
+check("C29 Recruitment rate writes 10x and 0.5x to its key; out-of-range is clamped, 0 / -1 / text refused", () => {
+  const save = (value) => {
+    const seams = makeUniverseSeams();
+    const result = applyUniverseSettings(seams, {
+      expectedRevision: readUniverseSettings(seams).revision,
+      changes: { recruitmentRate: value },
+    });
+    return { result, written: seams.config.written.map((entry) => entry.rawValues) };
+  };
+  assert.deepStrictEqual(save(10).written, [{ playerCorpRecruitmentRate: 10 }]);
+  assert.deepStrictEqual(save(0.5).written, [{ playerCorpRecruitmentRate: 0.5 }]);
+  assert.deepStrictEqual(save(100).written, [{ playerCorpRecruitmentRate: 10 }], "100 clamps to 10x");
+  assert.deepStrictEqual(save(0.1).written, [{ playerCorpRecruitmentRate: 0.5 }], "0.1 clamps to 0.5x");
+  for (const bad of [0, -1, "abc", "5", null, NaN]) {
+    const { result, written } = save(bad);
+    assert.deepStrictEqual(written, [], `${String(bad)} writes nothing`);
+    assert.strictEqual(result.body.ok, false);
+    assert.match(result.body.refused[0].error, /^Recruitment rate takes a positive/, String(bad));
+  }
 });
 
 check("the population setting resizes the running world instead of writing config", () => {

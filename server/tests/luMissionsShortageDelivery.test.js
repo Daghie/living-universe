@@ -163,7 +163,7 @@ function generatorWorld({ cashISK = 1e9, settings = {}, records = {}, history = 
     ...(testShortage ? { testShortage } : {}),
     ...(typeOf ? { typeOf } : {}),
     itemVolume: () => volume,
-    settings: () => ({ enabled: true, premiumPercent: 15, bonusPercent: 10, holdMinutes: 120,
+    settings: () => ({ premiumPercent: 15, bonusPercent: 10, holdMinutes: 120,
       maxOpenPerFaction: 20, maxOpenPerCharacter: 2, ...settings }),
   });
   return { ...base, board, removed, runtime, generator, records, history };
@@ -359,6 +359,64 @@ test("G8 MF2 reconcile from history: completed settles, quit releases, unknown a
   assert.equal(gone.generator._testing.reconcile(gone.port.listRows()[0], 2000), "released", "offer never written");
 });
 
+// 101 MW-1: an accepted row whose stock record is gone and whose history entry rolled off the 128-row history
+// stayed "unresolved" for ever (the reward sat in escrow). After a week with no evidence it is released
+// (refund to the faction cash: cash + escrow unchanged, no ISK made or lost); inside the week it is still held.
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+const fullHistory = () => Array.from({ length: 128 }, (_, i) => ({ missionSequence: 100 + i, agentID: 9000 + i,
+  runtimeStatus: "completed" }));
+
+test("MW1-a lost accepted row with the history rolled off: held inside a week, released after it, ISK conserved", async () => {
+  const w = generatorWorld();
+  await acceptedMission(w, 10000000);
+  delete w.records["7:3001"];
+  w.history[7] = fullHistory();
+  const total = w.account.cashISK + w.account.escrowISK;
+  assert.equal(w.generator._testing.reconcile(w.port.listRows()[0], 10000000 + WEEK_MS - 1), "unresolved", "inside the week: held");
+  assert.equal(w.account.escrowISK, 28750 + 2875);
+  assert.equal(w.generator._testing.reconcile(w.port.listRows()[0], 10000000 + WEEK_MS + 1), "released", "after the week: released");
+  assert.equal(w.port.listRows().length, 0);
+  assert.equal(w.account.escrowISK, 0);
+  assert.equal(w.account.cashISK + w.account.escrowISK, total, "no ISK created or lost");
+  assert.equal(w.account.cashISK, 1e9, "the whole reservation is back in the faction's cash");
+  assert.equal(balanced(w.account), true);
+  assert.equal(w.credits.length, 0, "a release credits no goods");
+  assert.equal(w.board.stats().reservedUnits, 0);
+});
+
+test("MW1-b a sweep after the week releases the lost row; a sweep inside it keeps it", async () => {
+  const w = generatorWorld();
+  await acceptedMission(w, 10000000);
+  delete w.records["7:3001"];
+  w.history[7] = fullHistory();
+  await w.generator.sweep(10000000 + 60000);
+  assert.equal(w.port.listRows().length, 1, "inside the week the sweep keeps it");
+  await w.generator.sweep(10000000 + WEEK_MS + 60000);
+  assert.equal(w.port.listRows().length, 0, "the sweep after the week releases it");
+  assert.equal(w.account.cashISK, 1e9);
+  assert.equal(w.generator.stats().unresolved, 1, "counted unresolved once, inside the week");
+});
+
+test("MW1-c evidence still wins after the week: a completed history entry settles, never releases", async () => {
+  const w = generatorWorld();
+  await acceptedMission(w, 10000000);
+  complete(w, 10000000 + 5 * 60000);
+  assert.equal(w.generator._testing.reconcile(w.port.listRows()[0], 10000000 + WEEK_MS + 1), "settled");
+  assert.equal(w.account.ledger.paymentsCents, (28750 + 2875) * 100);
+});
+
+// 101 MW-2: supply missions are permanently on; the sweep no longer reads a switch.
+test("MW2-a the sweep and the claim work with no 'enabled' setting at all (no runtime switch left)", async () => {
+  const w = generatorWorld({ settings: { enabled: undefined } });
+  await fillBoard(w);
+  assert.equal(w.generator.claims(agent()), true, "claims need no switch");
+  const offer = w.generator.offer(agent(), 7, 1000);
+  stockRecord(w, 7, 3001, offer);
+  w.generator.onEvent({ characterID: 7, agentID: 3001, event: "offered", nowMs: 1000 });
+  await w.generator.sweep(1000 + 121 * 60000);
+  assert.deepEqual(w.removed, ["7:3001"], "the sweep ran its hold-time withdrawal");
+});
+
 test("G10 code-review MF: an LU offer whose row was lost is reserved late on 'accepted' and paid once", async () => {
   const w = generatorWorld();
   await fillBoard(w);
@@ -485,7 +543,7 @@ test("P3-E2E a real Distribution agent offers, the pilot delivers, the faction p
     board: createShortageBoard(), economy: () => port, missionRuntime: runtime,
     readHistory: (characterID) => missionState.getCharacterStateSnapshot(characterID)?.history || [],
     itemVolume: (typeID) => itemTypes.resolveItemByTypeID(typeID)?.volume || 0,
-    settings: () => ({ enabled: true, premiumPercent: 15, bonusPercent: 10, holdMinutes: 120,
+    settings: () => ({ premiumPercent: 15, bonusPercent: 10, holdMinutes: 120,
       maxOpenPerFaction: 20, maxOpenPerCharacter: 2 }),
   });
   const framework = createLuMissionFramework({ missionRuntime: runtime, missionAuthority });
@@ -531,10 +589,10 @@ test("P3-E2E a real Distribution agent offers, the pilot delivers, the faction p
   }
 });
 
-test("P3-W the service adds the shortage generator only with its switch and the living economy on", () => {
+test("P3-W the service adds the shortage generator whenever the living economy is on (no switch left)", () => {
   const config = require("../src/config");
   const service = require("../src/_secondary/luMissions/server");
-  const saved = [config.luMissionsShortageDeliveryEnabled, config.livingEconomyEnabled, config.luMissionsFreightCourierEnabled];
+  const saved = [config.livingEconomyEnabled, config.luMissionsFreightCourierEnabled];
   // b30: combat, mining and station courier missions ship ON too. Pin them off as well: built, the combat catalogue is
   // so large that a failed deepEqual against [] printing its diff ran the test process out of memory.
   const others = ["luMissionsCombatEnabled", "luMissionsCombatGlobalEnabled", "luMissionsMiningEnabled", "luMissionsStationCourierEnabled"];
@@ -544,18 +602,15 @@ test("P3-W the service adds the shortage generator only with its switch and the 
     // b28: freight couriers ship ON; pin them off so only the shortage generator (and the always-pushed
     // chain-progress recorder, which never offers) is in view here.
     config.luMissionsFreightCourierEnabled = false;
-    config.luMissionsShortageDeliveryEnabled = false;
-    config.livingEconomyEnabled = true;
-    assert.deepEqual(service._testing.buildGenerators().map((g) => g.kind), ["luMissionChains"], "default off");
-    config.luMissionsShortageDeliveryEnabled = true;
+    // 101 MW-2: no switch; the living economy is the only condition.
     config.livingEconomyEnabled = false;
     assert.deepEqual(service._testing.buildGenerators().map((g) => g.kind), ["luMissionChains"], "needs the living economy");
     config.livingEconomyEnabled = true;
     assert.deepEqual(service._testing.buildGenerators().map((g) => g.kind), ["shortageDelivery", "luMissionChains"]);
-    assert.deepEqual(service._testing.shortageSettings(), { enabled: true, premiumPercent: 15, bonusPercent: 10,
+    assert.deepEqual(service._testing.shortageSettings(), { premiumPercent: 15, bonusPercent: 10,
       holdMinutes: 120, maxOpenPerFaction: 20, maxOpenPerCharacter: 2 });
   } finally {
-    [config.luMissionsShortageDeliveryEnabled, config.livingEconomyEnabled, config.luMissionsFreightCourierEnabled] = saved;
+    [config.livingEconomyEnabled, config.luMissionsFreightCourierEnabled] = saved;
     others.forEach((key, i) => { config[key] = savedOthers[i]; });
   }
 });

@@ -201,6 +201,15 @@ function createIndustrialHirelingIdentityService(options = {}) {
     return Number.isSafeInteger(identity) ? identity : 0;
   }
 
+  // The face is chosen once by the pilot directory and then final; the contract/member row
+  // keeps it so the rebuilt actor.pilot below hands it back (issue 5, owner 1a).
+  function readSavedPortrait(row) {
+    const sourceID = toPositiveInt(row && row.portraitSourceCharacterID, 0);
+    return sourceID > 0 && row.portraitLocked === true
+      ? { portraitSourceCharacterID: sourceID, portraitLocked: true }
+      : {};
+  }
+
   function buildCrewActor(contract, member, memberIndex, presence = {}) {
     const actorNumber = buildCrewActorNumber(contract, member, memberIndex);
     const actorID = buildCrewActorID(contract, member, memberIndex);
@@ -224,6 +233,7 @@ function createIndustrialHirelingIdentityService(options = {}) {
         ? {
             characterID: toPositiveInt(member.pilotIdentityID, 0),
             characterName: String(member.pilotName || "").trim() || undefined,
+            ...readSavedPortrait(member),
           }
         : undefined,
     };
@@ -312,6 +322,7 @@ function createIndustrialHirelingIdentityService(options = {}) {
         pilotIdentityID: pilot.characterID,
         pilotActorID: actor.actorID,
         pilotName: pilot.characterName,
+        ...readSavedPortrait(actor.pilot),
         shipIdentityID,
         shipName,
       };
@@ -399,6 +410,7 @@ function createIndustrialHirelingIdentityService(options = {}) {
         ? {
             characterID: toPositiveInt(contract.pilotIdentityID, 0),
             characterName: String(contract.pilotName || "").trim() || undefined,
+            ...readSavedPortrait(contract),
           }
         : undefined,
     };
@@ -437,7 +449,10 @@ function createIndustrialHirelingIdentityService(options = {}) {
     const identityUnchanged =
       toPositiveInt(contract.pilotIdentityID, 0) === pilot.characterID &&
       String(contract.pilotActorID || "") === actorID &&
-      String(contract.pilotName || "") === pilot.characterName;
+      String(contract.pilotName || "") === pilot.characterName &&
+      toPositiveInt(contract.portraitSourceCharacterID, 0) ===
+        toPositiveInt(readSavedPortrait(actor.pilot).portraitSourceCharacterID, 0) &&
+      (contract.portraitLocked === true) === (readSavedPortrait(actor.pilot).portraitLocked === true);
     const saved = identityUnchanged
       ? { success: true, data: cloneValue(contract) }
       : contractService.setPersistentIdentity({
@@ -446,6 +461,7 @@ function createIndustrialHirelingIdentityService(options = {}) {
           pilotIdentityID: pilot.characterID,
           pilotActorID: actorID,
           pilotName: pilot.characterName,
+          ...readSavedPortrait(actor.pilot),
         }, nowMs);
     if (!saved || saved.success !== true) return saved;
     publishPilotChanges(directorySync);

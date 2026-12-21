@@ -1,79 +1,63 @@
 # Bot portraits
 
-**Every LU bot shows the `hi.jpg` placeholder because no portrait files were ever downloaded into
-this tree — not because portrait selection is broken.** The selection machinery is finished and
-wired. Fixing the placeholders is a script run, not a code change.
-
-Read statically against the play tree (then `prod/`, now `main/`) on 2026-08-21. Nothing here was verified at runtime;
-the one runtime question that matters is [open](#the-open-question-does-the-client-ever-refetch).
+Every LU pilot wears one real CCP agent face, chosen once and kept for good.
 Companion: [AGENT-LAYER.md](AGENT-LAYER.md), which covers the NPC pilots these portraits belong to.
 
-## What already works
+## How a pilot gets its face
 
-Each LU pilot carries a `portraitSourceCharacterID` pointing at a **real EVE agent**, assigned in
-`buildStablePilotIdentity`
-(`server/src/space/npc/ambientTraffic/livingUniversePilotDirectory.js:276`) and guarded by
-`PILOT_PORTRAIT_REVISION` so the assignment is stable across reboots.
+- **Pool.** `server/src/space/npc/ambientTraffic/livingPortraitAgentPool.json` lists the CCP agents
+  that have a real portrait on `images.evetech.net`, grouped by `"gender/raceID"`. It ships with the
+  release; nothing is read from the network or from the agent authority at run time. How it was made
+  is written in the file (`madeBy`) and below.
+- **Choice.** In the pilot's own gender and race group, the face worn by the fewest pilots goes first;
+  ties go to a hash of the pilot ID. No group, no face, falls back to the gender group, then to the
+  whole pool. A face is never a player's character: only agent IDs 3,000,000 to 3,899,999 are accepted.
+- **Lock.** The choice is saved in the pilot identity (`portraitSourceCharacterID` plus
+  `portraitLocked: true`). A locked face is never chosen again, whatever `portraitRevision` says, so a
+  later release cannot re-roll it. Pilots saved by LU 1.0 never had a face shown (their stored source
+  was one of eight stand-ins), so the release that first shows faces gives each of them one final face
+  on first boot; after that they are locked like the rest.
+- **Reuse.** A bucket with fewer faces than pilots repeats faces as evenly as it can: no face is worn a
+  third time before every face is worn twice.
 
-The image resolver already prefers that agent's portrait over the fallback:
+## How the image reaches the client
+
+Images are served by a separate image process that has no pilots of its own. The game process sends it
+the map `pilot ID -> agent face` at start and whenever pilots change
+(`_secondary/image/server.js`, command `setPortraitSources`, read through the mod API
+`livingUniversePilotDirectory`). The image process looks the face up in the CCP portrait files in
+`_local/gameStore/images/Character/`.
+
+The server also writes `assigned-portraits.json` in that folder: the agents whose faces pilots wear.
+
+## Getting the pictures
+
+Portraits are not shipped (they are CCP images). Start the server once so it lists the faces in use,
+then run:
 
 ```
-resolveCharacterImagePath(characterID, size, extension)   # imageRequestResolver.js:67
-  -> getPortraitSourceCharacterID(characterID)
-  -> findCharacterPortraitPath(portraitSourceCharacterID, size)   # if the file exists
-  -> findCharacterPortraitPath(characterID, size)                 # player uploads
-  -> hi.jpg / DEFAULT_CHARACTER_PORTRAIT_PATH                     # what you are seeing
+node server/scripts/syncLivingUniversePortraits.js
 ```
 
-`server/src/_secondary/image/generated/agents/manifest.json` (18 MB) lists **10,879 unique agent
-IDs** across sizes 64/128/256/512, with the CCP source URL for each.
+It downloads one 512 px picture per worn face (the client scales it down; roughly 50 KB each) from
+`images.evetech.net`. `--all` downloads the whole pool instead, `--size=` and `--count=` still work.
+Without the pictures the pilots show the placeholder.
 
-## Why the placeholders
+## How the pool file was made
 
-The manifest points at `server/src/_secondary/image/generated/Character/`. **That directory does
-not exist.** The only portraits on disk are the six sizes of one player character under
-`_local/gameStore/images/Character/`. So `findCharacterPortraitPath` misses for every bot and the
-resolver falls through to `hi.jpg` 100% of the time.
+One probe, run once on a host machine (outside the repository): every CCP agent from the agent
+authority (IDs 3,000,000 to 3,899,999) was requested once at 32 px from `images.evetech.net` with at
+most 4 requests at a time and the user agent `lu-portrait-probe`. A face whose picture has the same
+MD5 as the image server's default image (what it returns for character 1) is a placeholder and is not
+listed. A second rule was applied to the probe's output (by hand, from its per-agent MD5 list): faces whose picture
+is shared by several agents (two groups of 12 agents with the same MD5) are not listed either, so no two pilots
+can wear the same picture by accident. The counts are in the file. A new probe only needs to run when CCP adds agents.
 
-The fix is `node server/scripts/syncLivingUniversePortraits.js` — ~400 fetches (the configured
-`livingUniversePopulationSize` in `config/xeve.json`) from `images.evetech.net` at concurrency 12.
-It writes to `_local/gameStore/images/Character/`, which is **generated and not in git**, so each
-tree needs its own run.
+## Pilots that appear after the sync
 
-## Selection ignores role, faction and gender
-
-Assignment is round-robin by actor number:
-
-```js
-portraitPool[zeroBased % portraitPool.length]   // livingUniversePilotDirectory.js:279
-```
-
-Pilots do get a `gender` (`zeroBased % 2`, line 246), and the portrait pick never consults it — so
-**roughly half the population has a face that contradicts its name and profile.** That is the
-largest visible-quality defect, and it is unrelated to role flavouring.
-
-The metadata to fix it is already local. `_local/gameStore/data/agentAuthority/data.json` carries
-`gender`, `factionID`, `corporationID`, `divisionID` and `level` for **10,941 agents**:
-
-```json
-"3008416": { "agentID": 3008416, "ownerName": "Antaken Kamola", "gender": 0,
-              "agentTypeID": 2, "divisionID": 22, "level": 1,
-              "corporationID": 1000002, "factionID": 500001 }
-```
-
-So gender- and faction-matched buckets need no new data sourcing. Shape of the change:
-
-1. Index the agent records by `(gender, factionID)` in `livingUniversePilotDirectory.js`.
-2. Pick from the bucket matching the pilot instead of round-robin.
-3. Bump `PILOT_PORTRAIT_REVISION` to 2 so existing pilots re-roll on next boot.
-
-**One complication that is not free.** `syncLivingUniversePortraits.js:79` downloads
-`loadPortraitAgentPool().slice(0, count)` — the *first* N pool IDs, not the ones actually assigned.
-Once picks spread across all 10,879 agents, the script has to be fed the assigned set or you get
-fresh placeholders. That is a real change to the script, not a footnote.
-
-`livingUniversePilotDirectory.js` is an LU-owned file (it ships in
-`packaging/patches/files/`), so editing it carries **no stock-EveJS port cost**.
+The sync downloads the faces worn when it runs. A pilot created later (world growth, a new recruit, a new
+hireling) shows the placeholder until the sync is run again; its face is already chosen and never changes.
+Industrial hirelings and crew keep their face on their own contract row, like every other pilot.
 
 ## Activity-driven portraits (a pickaxe while mining)
 

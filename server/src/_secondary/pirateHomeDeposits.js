@@ -5,6 +5,9 @@ const RENEWAL_MS = 24 * 60 * 60_000;
 // function decides. To use server online time again, return `state.onlineMs`.
 const clockOf = (_state, nowMs) => nowMs;
 const PREFIX = "living-universe:pirate-home:";
+// 101 MN7: a native site that stays pruned/unreadable this long (in this process) will not come back; the deposit is
+// settled like a mined-out one (ordinary 24 h renewal) instead of showing NATIVE_SITE_UNAVAILABLE for the world's life.
+const UNAVAILABLE_GRACE_MS = 10 * 60_000;
 // Scanner/overlay names; swap IDs here to rename home deposits. Build 3396210:
 // "Veldspar Deposit" / "Small Omber Deposit"; no client messages include "Home".
 const DUNGEON_NAME_IDS = Object.freeze({ Veldspar: 710483, Omber: 112344 });
@@ -40,6 +43,7 @@ function template(templateID, resolve) {
 // Creation uses a stable site key, recovering a crash after dungeon commit.
 function createHomeDeposits(d) {
   let previousAtMs = null, nextAtMs = 0;
+  const unavailableSince = new Map(); // memory only: no save-format change; a restart restarts the grace
   function update(nowMs) {
     if (nowMs < nextAtMs) return;
     nextAtMs = nowMs + 60_000;
@@ -110,6 +114,18 @@ function createHomeDeposits(d) {
       checkpoint(row);
       if (instance?.lifecycleState === "active") d.complete(instance.instanceID, nowMs);
     };
+    // Missing/pruned custody never authorizes replacement ore at once: the slot reports it for the grace period, then
+    // settles it as depleted (one warn) so it renews through the ordinary 24 h path. Returns true when it settled.
+    const unavailable = (row, instance) => {
+      const since = unavailableSince.get(row.depositID) ?? nowMs;
+      unavailableSince.set(row.depositID, since);
+      if (nowMs - since < UNAVAILABLE_GRACE_MS) { row.lastError = "NATIVE_SITE_UNAVAILABLE"; return false; }
+      unavailableSince.delete(row.depositID);
+      require("../utils/logger").warn(`[LivingUniverse] Pirate home deposit ${row.depositID} (system ${row.systemID}): its native site ` +
+        `was pruned or its saved rocks are missing for ${Math.round((nowMs - since) / 60_000)} min; settled as depleted, it renews in 24 h.`);
+      depleted(row, instance);
+      return true;
+    };
     for (const [id, row] of Object.entries(state.deposits)) {
       if (!row || typeof row !== "object" || Array.isArray(row)) {
         (state.slotErrors ||= {})[id] = "INVALID_DEPOSIT_ROW";
@@ -136,7 +152,7 @@ function createHomeDeposits(d) {
           // replacement ore. Its saved rocks must prove depletion first.
           const saved = remainingFor(row);
           if (row.entityIDs?.length && row.entityIDs.every(id => saved[id]?.siteInstanceID === row.instanceID && saved[id]?.remainingQuantity === 0)) depleted(row, instance);
-          else row.lastError = "NATIVE_SITE_UNAVAILABLE";
+          else unavailable(row, instance);
           continue;
         }
         if (!currentGeneration) {
@@ -158,10 +174,10 @@ function createHomeDeposits(d) {
         }
         const saved = remainingFor(row);
         if (row.entityIDs.some(id => saved[id]?.siteInstanceID !== row.instanceID && !freshlySeeded?.has(id))) {
-          row.lastError = "NATIVE_SITE_UNAVAILABLE";
+          unavailable(row, instance);
           continue; // Missing custody never authorizes replenishment.
         }
-        row.lastError = null;
+        row.lastError = null; unavailableSince.delete(row.depositID);
         row.remainingQuantity = row.entityIDs.reduce((sum, id) => sum + Math.max(0, Number(
           saved[id]?.siteInstanceID === row.instanceID ? saved[id].remainingQuantity : freshlySeeded.get(id)) || 0), 0);
         if (!row.remainingQuantity) depleted(row, instance);

@@ -1,6 +1,5 @@
 {
   "character": {
-    "newCharacterStarterProgressionEnabled": false,
     "newCharacterStarterSkillInjectorTypeID": 40520,
     "newCharacterStarterSkillInjectorQuantity": 1
   },
@@ -73,7 +72,6 @@
     "livingUniverseFallbackFitTripCount": 2,
     "livingUniverseCorporationStockEnabled": true,
     "livingUniverseCorporationStockReserveDepth": 2,
-    "livingUniverseCorporationStockGroundUnsuppliedPilots": true,
     "livingUniverseCorporationStockReceiptMaxRows": 20000,
     "livingUniverseStockCustodyBounded": true,
     "livingUniverseStockOwedMaxMs": 15000,
@@ -90,10 +88,6 @@
     "industrialHirelingsEnabled": false,
     "industrialMiningCrewsEnabled": true,
     "industrialMiningCrewsLegacyHiringEnabled": true,
-    "industrialMiningCrewsCargoCycleEnabled": true,
-    "industrialMiningCrewsThreatDefenseEnabled": true,
-    "industrialMiningCrewsVirtualProductionEnabled": false,
-    "industrialMiningCrewsEconomyEnabled": false,
     "industrialMiningCrewsMaxPhysicalShipsPerSystem": 40,
     "industrialMiningCrewsMaxDefensiveDrones": 20,
     "industrialHirelingsMiningEnabled": true,

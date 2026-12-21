@@ -202,7 +202,15 @@ class Bridge {
     });
 
     if (answer.failed !== undefined) {
-      if (["ECONNREFUSED", "ECONNRESET", "EHOSTUNREACH", "ETIMEDOUT"]
+      if (answer.failed === "ECONNRESET") {
+        // Something answered, then dropped the connection: not the same as a dead port.
+        return {
+          online: false,
+          error: "Bridge dropped the connection mid-request (ECONNRESET). " +
+            "The server is up but closed this call; try again.",
+        };
+      }
+      if (["ECONNREFUSED", "EHOSTUNREACH", "ETIMEDOUT"]
         .includes(answer.failed) || String(answer.failed).includes("timed out")) {
         return {
           online: false,

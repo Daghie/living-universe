@@ -43,6 +43,15 @@ if [[ ! -f map.json ]]; then
   echo
 fi
 
+# The Market tab's item browser (#531): the game's market groups and items, from the SDE.
+# Optional: without it the tab keeps its other views. Built before the icons, which read it for
+# the market groups' pictures.
+if [[ ! -f marketTree.json ]]; then
+  echo "Building the market tree -- market groups and items..."
+  node build_market_tree.js marketTree.json || true
+  echo
+fi
+
 # The fitting tab's art. Optional: it needs the EVE client shared cache, which
 # is not in this tree and not in git, so a machine without one gets a fitting
 # ring drawn in text and no warning worth reading twice. build_icons.js says
@@ -50,14 +59,6 @@ fi
 if [[ ! -f icons.json ]]; then
   echo "Building the icon cache -- module art, ship renders and fitting chrome..."
   node build_icons.js icons.json || true
-  echo
-fi
-
-# The Market tab's item browser (#531): the game's market groups and items, from the SDE.
-# Optional like the icons: without it the tab keeps its other views.
-if [[ ! -f marketTree.json ]]; then
-  echo "Building the market tree -- market groups and items..."
-  node build_market_tree.js marketTree.json || true
   echo
 fi
 

@@ -246,6 +246,8 @@ function createLuCommandService(deps) {
   // it is under 5 s old. The ops are never cached (coord 15 Dec: a stale 'Returning' op was seen). utils/replyCache.js.
   const corpReplies = require("../../utils/replyCache").createReplyCache({ now, maxAgeMs: 5_000 });
   const readySessions = new WeakSet();
+  // CMD-3/CMD-25: what each session's client last told ClientReady, so /lucommand can name the real reason.
+  const clientStages = new WeakMap();
   // Client error lines per character in the current minute: a draw loop that fails every tick
   // cannot flood the log (the client throttles too; this is the server's own bound).
   const clientErrorWindow = new Map();
@@ -1025,6 +1027,20 @@ function createLuCommandService(deps) {
     return String(serial);
   }
 
+  // The three real causes, told apart by the last stage the client reported.
+  function notLoadedMessage(session) {
+    const stage = session && typeof session === "object" ? clientStages.get(session) : null;
+    if (stage && stage.startsWith("refused:")) {
+      return "Your client is running LU Command code from before a server restart or update. Log in again to get the new code.";
+    }
+    if (stage) {
+      return "LU Command's code reached your client but did not finish installing. Log out and in again; if it repeats, "
+        + "send the client log lines that start with LU_CLIENT:luCommand.";
+    }
+    return "Your client did not report in for LU Command on this login. If you just logged in, wait a few seconds and try again; "
+      + "otherwise log out and in again.";
+  }
+
   class LuCommandService extends BaseService {
     constructor() {
       super(SERVICE_NAME);
@@ -1035,6 +1051,9 @@ function createLuCommandService(deps) {
         characterIDOf(session);
         const request = decodeRequest(args, new Set(["token", "version", "stage"]));
         const result = delivery.acknowledge(MODULE_ID, request);
+        if (session && typeof session === "object") {
+          clientStages.set(session, result.success ? String(request.stage || "") : `refused:${result.code}`);
+        }
         if (!result.success) throw new Error(result.code);
         if (request.stage === "installed") readySessions.add(session);
         return result;
@@ -1953,10 +1972,7 @@ function createLuCommandService(deps) {
         return { success: false, message: COMMAND_OFF_MESSAGE };
       }
       if (!session || !readySessions.has(session)) {
-        return {
-          success: false,
-          message: "LU Command is not loaded in this client. Log in again after a server restart.",
-        };
+        return { success: false, message: notLoadedMessage(session) };
       }
       const wanted = String(argumentText || "").trim().toLowerCase();
       if (wanted === "corp") {

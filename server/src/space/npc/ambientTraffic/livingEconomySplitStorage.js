@@ -482,6 +482,17 @@ function createSplitStorage({
         withEventChunks(state, rowDatabase, tableName), options, legacyPath),
       suspend: reason => database.suspendTableFlush?.(tableName, reason),
       resume: () => database.resumeTableFlush?.(tableName),
+      // IND-S3: a history row that cannot be written is deferred, never a held economy save.
+      // The retry keeps the daily totals ALREADY stored (a full rewrite deletes every row its source lacks),
+      // so a crash during a deferral loses at most the unsaved new totals, never the stored history.
+      stripHistory: state => {
+        if (!isRecord(state) || !isRecord(state.industryDailyTotals) ||
+          Object.keys(state.industryDailyTotals).length === 0) return null;
+        let stored = null;
+        try { stored = storage.readComponents()?.groups?.industryDailyTotals; } catch { stored = null; }
+        return { ...state, industryDailyTotals: isRecord(stored) ? { ...stored } : {} };
+      },
+      log: line => log?.warn?.(line),
     }),
   };
 }

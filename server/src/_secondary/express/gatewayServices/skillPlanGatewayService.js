@@ -127,6 +127,19 @@ function decodePlanRequirements(requirements = []) {
     : [];
 }
 
+// The gateway 400 carries the reason only as a status line the client does not show; a refused cap write also
+// gets the plain-text on-screen notice (the CustomNotify faction warfare uses) naming the real limit.
+function notifySkillPlanRefusal(characterID, error) {
+  if (!error || error.code !== "SKILL_PLAN_TOO_MANY_REQUIREMENTS") return;
+  try {
+    const session = require("../../../modApi").sessionRegistry.findSessionByCharacterID(characterID);
+    if (!session || typeof session.sendNotification !== "function") return;
+    const text = `Skill plan has ${error.entryCount} entries; the limit is ${error.maxEntries}.`;
+    session.sendNotification("OnRemoteMessage", "clientID", ["CustomNotify",
+      { type: "dict", entries: [["notify", { type: "wstring", value: text }]] }]);
+  } catch (_) { /* a failed notice must never fail the save path */ }
+}
+
 function buildErrorResponse(responseTypeName, error) {
   if (error && error.code === "SKILL_PLAN_NOT_FOUND") {
     return {
@@ -435,6 +448,7 @@ function createSkillPlanGatewayService() {
           responsePayloadBuffer: Buffer.alloc(0),
         };
       } catch (error) {
+        notifySkillPlanRefusal(activeCharacterID, error);
         return buildErrorResponse(
           requestTypeName.replace(/Request$/, "Response"),
           error,
@@ -446,4 +460,5 @@ function createSkillPlanGatewayService() {
 
 module.exports = {
   createSkillPlanGatewayService,
+  notifySkillPlanRefusal,
 };

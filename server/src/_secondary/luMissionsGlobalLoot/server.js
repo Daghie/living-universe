@@ -19,7 +19,7 @@ function exec() {
   const behaviors = globalLoot.behaviorProfiles().length;
   if (!registered) {
     log.warn("[LuMissions] global mission loot generated file is missing or unreadable; the +510 " +
-      "missions' sites have no rats to spawn until it is restored (no other loot changes)");
+      "missions' rats still spawn, as their stock profiles without the guaranteed mission loot, until it is restored (no other loot changes)");
     return { registered: false, profiles: 0, tables: 0, behaviors: 0 };
   }
   log.info(`[LuMissions] global mission loot registered: profiles=${profiles} tables=${tables} behaviors=${behaviors}`);

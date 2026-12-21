@@ -70,7 +70,7 @@ class XEveLoadGovernor {
     };
   }
 
-  evaluate(rawSummaries = [], nowMs = Date.now()) {
+  evaluate(rawSummaries = [], nowMs = Date.now(), evalOptions = {}) {
     const now = Math.max(0, Math.trunc(toFiniteNumber(nowMs, Date.now())));
     const summaries = (Array.isArray(rawSummaries) ? rawSummaries : [])
       .slice(-this.options.sampleCount);
@@ -89,7 +89,7 @@ class XEveLoadGovernor {
       candidateMode = MODE.UNPLAYABLE;
     } else if (latestMs >= this.options.emergencyShedMs) {
       candidateMode = MODE.SHED;
-    } else if (summaries.length < this.options.minimumSamples) {
+    } else if (summaries.length < this.options.minimumSamples && evalOptions.noTickSource !== true) {
       candidateMode = MODE.WARMING;
     } else if (p95Ms >= this.options.overloadMs) {
       candidateMode = MODE.OVERLOADED;

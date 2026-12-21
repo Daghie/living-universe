@@ -943,3 +943,55 @@ test("resting colonies take one line of the notes, whatever their number, and le
   assert.match(info[0], /^PI colonies waiting: planet \d+, planet \d+, planet \d+ and 9 more \(under the PI ship's security floor\)$/);
   assert.match(info[1], /no PI ship at its base/);
 });
+
+// ---- 1.0.1 B4-2: PI trip money keys (M9: A3.5, A3-N3) ----
+
+function factoryWorld(office) {
+  const w = world({ product: fakes.P3.ROBOTICS, office });
+  const made = w.install({ product: fakes.P3.ROBOTICS });
+  const inputs = made.data.record.inputsPerHour;
+  for (const [index, typeID] of [fakes.P2.MECHANICAL_PARTS, fakes.P2.CONSUMER_ELECTRONICS].entries()) {
+    w.stacks.set(index + 1, { itemID: index + 1, typeID, quantity: Math.ceil(inputs[typeID] * 168) });
+  }
+  w.restart();
+  return w;
+}
+const importKeys = (w, prefix) => w.wallet.charges().filter(([key]) => key.startsWith(prefix) && key.includes(":import"));
+
+test("101 M9 A3.5: a trip that aborts after the import tax was charged: the next trip never charges the pilot's import tax again", async () => {
+  const office = { itemID: 1000000000001, planetID: BARREN, groupID: 1025, ownerID: CORP, corporationID: CORP, rate: 0.05, taxRates: { corporation: 0.05 } };
+  const w = factoryWorld(office);
+  await w.run(TRIP * 2 + 10 * 60 * 1000);
+  await w.run(dueIn(w) - 30 * 60 * 1000);
+  // The export charge is refused once the import tax has landed: the trip aborts.
+  const real = w.wallet.walletState.adjustCharacterBalanceAsync;
+  let refuseExport = true;
+  w.wallet.walletState.adjustCharacterBalanceAsync = async (characterID, amount, options = {}) => (refuseExport && String(options.idempotencyKey).includes(":export")
+    ? { success: false, errorMsg: "INSUFFICIENT_FUNDS" } : real(characterID, amount, options));
+  await w.run(2 * HOUR);
+  assert.equal(w.pickups.recent(CORP)[0].stage, "failed", "the trip aborted");
+  assert.equal(importKeys(w, "pi-tax:").length, 1, "the import tax was charged once so far");
+  refuseExport = false;
+  await w.run(2 * DAY);
+  assert.equal(w.pickups.recent(CORP)[0].stage, "done", "the next trip went through");
+  assert.equal(importKeys(w, "pi-tax:").length, 1, "the pilot paid the import tax once for the pickup, not once a trip: " + JSON.stringify(w.wallet.charges()));
+  const credits = w.calls.credits.filter((call) => call.options.idempotencyKey.startsWith("pi-credit:") && call.options.idempotencyKey.includes(":import"));
+  assert.equal(new Set(credits.map((call) => call.options.idempotencyKey)).size, 1, "one credit key: the corp keeps its credit, once");
+});
+
+test("101 M9 A3-N3: a corp credit that never lands before the trip aborts is paid once by the next trip, and the pilot is not charged again", async () => {
+  const office = { itemID: 1000000000001, planetID: BARREN, groupID: 1025, ownerID: CORP, corporationID: CORP, rate: 0.05, taxRates: { corporation: 0.05 } };
+  const w = factoryWorld(office);
+  await w.run(TRIP * 2 + 10 * 60 * 1000);
+  await w.run(dueIn(w) - 30 * 60 * 1000);
+  w.state.creditRefuses = true;
+  await w.run(HOUR * 3);
+  assert.equal(w.pickups.recent(CORP)[0].stage, "failed", "the trip aborted: the credit never landed");
+  assert.equal(importKeys(w, "pi-tax:").length, 1, "charged once");
+  w.state.creditRefuses = false;
+  await w.run(2 * DAY);
+  assert.equal(w.pickups.recent(CORP)[0].stage, "done");
+  assert.equal(importKeys(w, "pi-tax:").length, 1, "the retry does not charge again: " + JSON.stringify(w.wallet.charges()));
+  const landed = w.calls.credits.filter((call) => call.options.idempotencyKey.includes(":import") && call.options.idempotencyKey.startsWith("pi-credit:"));
+  assert.equal(new Set(landed.map((call) => call.options.idempotencyKey)).size, 1, "the credit lands under one key");
+});

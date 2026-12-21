@@ -288,8 +288,8 @@ function createSqliteCatalog(db, options = {}) {
       const resolved = { ...defaults, ...overrides };
       return {
         fallbackFitsEnabled: Number(resolved.livingUniverseFallbackFitTripCount) > 0,
-        groundUnsuppliedPilots:
-          resolved.livingUniverseCorporationStockGroundUnsuppliedPilots !== false,
+        // Grounding follows corporation stock (runtime shouldGroundUnsuppliedPilots); no setting.
+        groundUnsuppliedPilots: true,
       };
     },
 

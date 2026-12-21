@@ -249,3 +249,99 @@ test("a pending renewal fence is a wait, not an error: no lastError, no ore unti
   f.d.checkpoint = checkpoint; f.update(due + 120000);
   assert.equal(f.created, 23); assert.equal(row.checkpointPending, undefined); assert.ok(!row.lastError);
 });
+
+// 101 MN7: a pruned native site / missing saved rocks used to leave NATIVE_SITE_UNAVAILABLE for the world's life.
+// The deposit now settles as depleted after a grace (one warn) and renews through the ordinary 24 h path.
+const logger = require("../src/utils/logger");
+function stuckRow(f) { f.update(1000); return Object.values(f.state.pirateHomeDeposits.deposits)[0]; }
+function runMinutes(f, from, minutes) { for (let m = 1; m <= minutes; m++) f.update(from + m * 60000); return from + minutes * 60000; }
+
+test("101-MN7a a pruned site with unread rocks is settled once and renews; home is available again, one warn", t => {
+  const warns = []; t.mock.method(logger, "warn", (...a) => { warns.push(a.join(" ")); });
+  const f = fixture(), row = stuckRow(f);
+  f.d.complete(row.instanceID);                                   // pruned before its rocks read 0
+  let now = runMinutes(f, 1000, 1);
+  assert.equal(row.lastError, "NATIVE_SITE_UNAVAILABLE", "first pass still reports it (pinned by the older row)");
+  now = runMinutes(f, now, 12);
+  assert.equal(row.lastError, null); assert.ok(row.depletedAtOnlineMs !== null && row.renewInMs > 0, "settled as depleted");
+  assert.equal(warns.filter(line => line.includes(row.depositID)).length, 1, warns.join("\n"));
+  const available = r => Boolean(r.instanceID && !r.lastError && r.remainingQuantity > 0 && r.depletedAtOnlineMs === null); // systems() predicate (a system holds several deposits)
+  assert.equal(available(row), false, "not available while renewing");
+  now = runMinutes(f, now, 1500);                                 // past the 24 h renewal
+  assert.equal(row.generation, 2); assert.equal(f.created, 23);
+  assert.equal(row.lastError, null);
+  assert.equal(available(row), true, "home available again");
+  assert.equal(warns.filter(line => line.includes(row.depositID)).length, 1, "no later warn");
+});
+
+test("101-MN7b missing saved rocks on an active site are settled once, same path", t => {
+  const warns = []; t.mock.method(logger, "warn", (...a) => { warns.push(a.join(" ")); });
+  const f = fixture(), row = stuckRow(f);
+  delete f.persisted.get(row.systemID)[row.siteID];
+  runMinutes(f, 1000, 14);
+  assert.equal(row.lastError, null); assert.ok(row.depletedAtOnlineMs !== null);
+  assert.equal(f.created, 22, "no replacement ore at once");
+  assert.equal(warns.filter(line => line.includes(row.depositID)).length, 1, warns.join("\n"));
+});
+
+test("101-MN7c a site that comes back within the grace is not settled and does not warn", t => {
+  const warns = []; t.mock.method(logger, "warn", (...a) => { warns.push(a.join(" ")); });
+  const f = fixture(), row = stuckRow(f), saved = f.persisted.get(row.systemID)[row.siteID];
+  delete f.persisted.get(row.systemID)[row.siteID];
+  let now = runMinutes(f, 1000, 3);
+  assert.equal(row.lastError, "NATIVE_SITE_UNAVAILABLE");
+  f.persisted.get(row.systemID)[row.siteID] = saved;               // custody read again
+  now = runMinutes(f, now, 20);
+  assert.equal(row.lastError, null); assert.equal(row.depletedAtOnlineMs, null);
+  assert.equal(warns.filter(line => line.includes(row.depositID)).length, 0);
+});
+
+function runWith(f, from, minutes, u) { for (let m = 1; m <= minutes; m++) u(from + m * 60000); return from + minutes * 60000; }
+const mine = (warns, row) => warns.filter(line => line.includes(row.depositID)).length;
+
+// 101 probe rows F1-F3 (mutants P5 grace not reset on recovery, P7/P10 settle path, restart mid-grace, 24 h boundary).
+test("101-MN7d a flapping custody restarts the grace (no settle 6 min into a second outage)", t => {
+  const warns = []; t.mock.method(logger, "warn", (...a) => { warns.push(a.join(" ")); });
+  const f = fixture(), row = stuckRow(f), saved = f.persisted.get(row.systemID)[row.siteID];
+  delete f.persisted.get(row.systemID)[row.siteID];
+  let now = runMinutes(f, 1000, 7);
+  assert.equal(row.lastError, "NATIVE_SITE_UNAVAILABLE");
+  f.persisted.get(row.systemID)[row.siteID] = saved; now = runMinutes(f, now, 2);
+  assert.equal(row.lastError, null);
+  delete f.persisted.get(row.systemID)[row.siteID]; now = runMinutes(f, now, 6);
+  assert.equal(row.lastError, "NATIVE_SITE_UNAVAILABLE", "second outage gets a fresh 10 min grace");
+  assert.equal(row.depletedAtOnlineMs, null); assert.equal(mine(warns, row), 0);
+  now = runMinutes(f, now, 6);
+  assert.ok(row.depletedAtOnlineMs !== null); assert.equal(mine(warns, row), 1);
+});
+
+test("101-MN7e a restart mid-grace restarts the grace (memory only) and still settles once", t => {
+  const warns = []; t.mock.method(logger, "warn", (...a) => { warns.push(a.join(" ")); });
+  const f = fixture(), first = stuckRow(f), id = first.depositID;
+  delete f.persisted.get(first.systemID)[first.siteID];
+  let now = runMinutes(f, 1000, 8);
+  const restored = f.restart();
+  now = runWith(f, now, 8, restored.update);
+  const row = f.state.pirateHomeDeposits.deposits[id];
+  assert.equal(row.lastError, "NATIVE_SITE_UNAVAILABLE", "grace restarted after the restart");
+  assert.equal(row.depletedAtOnlineMs, null); assert.equal(mine(warns, row), 0);
+  now = runWith(f, now, 4, restored.update);
+  assert.ok(row.depletedAtOnlineMs !== null, "settled 10+ min after the restart");
+  assert.equal(mine(warns, row), 1);
+  now = runWith(f, now, 30, restored.update);
+  assert.equal(mine(warns, row), 1, "no repeat");
+});
+
+test("101-MN7f no free ore: settled active site is closed and renews only after the full 24 h", t => {
+  t.mock.method(logger, "warn", () => {});
+  const f = fixture(), row = stuckRow(f);
+  delete f.persisted.get(row.systemID)[row.siteID];
+  let now = runMinutes(f, 1000, 11);
+  const stamp = row.depletedAtOnlineMs;
+  assert.ok(stamp !== null);
+  assert.equal(f.instances.get(row.siteKey).lifecycleState, "completed", "old site closed at settle");
+  const due = stamp + home.RENEWAL_MS;
+  f.update(due - 60000); assert.equal(f.created, 22, "not renewed a minute early");
+  f.update(due + 1000); assert.equal(f.created, 23); assert.equal(row.generation, 2);
+  assert.equal(row.remainingQuantity, row.originalQuantity);
+});

@@ -58,16 +58,23 @@ test("L1 collectLater waits, runs once and does not keep the process alive", asy
   assert.equal(collector.collectLater("boot-complete", 20), null, "already done");
 });
 
-test("L1 the delayed collection skips, once and logged, while a player session is in space", async () => {
+test("PF15 the delayed collection is deferred, not skipped, while a player is in space: it runs the first time nobody is", async () => {
   const flying = { value: true };
-  const { collector, lines, calls } = harness({ playerInSpace: () => flying.value });
+  const { collector, lines, calls } = harness({ playerInSpace: () => flying.value, retryMs: 20, maxDeferMs: 10_000 });
   collector.collectLater("boot-complete", 10);
   await new Promise(resolve => setTimeout(resolve, 60));
-  assert.equal(calls(), 0);
-  assert.deepEqual(lines, ["[BootGc] boot-complete skipped: player in space"]);
+  assert.equal(calls(), 0, "still flying: no collection yet");
+  assert.deepEqual(lines, ["[BootGc] boot-complete deferred: player in space (retry every 0 s)"], "logged once, not per retry");
   flying.value = false;
-  assert.equal(collector.collectLater("boot-complete", 10), null, "its one chance is spent");
-  // Nobody in space: it runs. A failing probe counts as nobody (a collection must never be lost to a probe error).
+  await new Promise(resolve => setTimeout(resolve, 80));
+  assert.equal(calls(), 1, "ran later, once nobody was in space");
+  assert.equal(collector.collectLater("boot-complete", 10), null, "once per label");
+  // A world that always has someone flying: after maxDeferMs it runs anyway, once.
+  const always = harness({ playerInSpace: () => true, retryMs: 20, maxDeferMs: 40 });
+  always.collector.collectLater("boot-complete", 10);
+  await new Promise(resolve => setTimeout(resolve, 150));
+  assert.equal(always.calls(), 1, "bounded wait, then one collection");
+  // A failing probe counts as nobody (a collection must never be lost to a probe error).
   const quiet = harness({ playerInSpace: () => { throw new Error("probe"); } });
   quiet.collector.collectLater("boot-complete", 10);
   await new Promise(resolve => setTimeout(resolve, 60));
@@ -115,7 +122,7 @@ test("L1 the three start-up points are wired where the garbage is (preload, popu
   assert.match(read("../bootstrap.js"), /database\.preloadAll\(\);\r?\n\s*require\("\.\/src\/_secondary\/bootGc"\)\.forProcess\(\)\.collect\("preload"\)/);
   assert.match(read("../bootstrap.js"), /await startTCPServer\(serviceManager\);\r?\n\s*require\("\.\/src\/_secondary\/bootGc"\)\.forProcess\(\)\.collectLater\("boot-complete", 30_000\)/);
   assert.match(read("../src/space/npc/ambientTraffic/livingUniverseRuntime.js"),
-    /offgridKills"\)\.loadedLine\(runtimeState\)\);\r?\n\s*require\("\.\.\/\.\.\/\.\.\/_secondary\/bootGc"\)\.forProcess\(\)\.collect\("living-universe"\)/);
+    /offgridKills"\)\.loadedLine\(runtimeState\)\);\r?\n\s*try \{\r?\n\s*const backfilled = backfillOffgridKills\(simNow\(\)\);\r?\n[^\n]*\r?\n\s*\} catch \(error\) \{\r?\n[^\n]*\r?\n\s*\}\r?\n\s*require\("\.\.\/\.\.\/\.\.\/_secondary\/bootGc"\)\.forProcess\(\)\.collect\("living-universe"\)/);
 });
 
 test("b3 start-up settle: not armed = settled; armed = false until its delay has run; bootstrap arms it with the boot-complete delay", async () => {

@@ -9379,6 +9379,7 @@ function createLivingEconomyRuntime(options = {}) {
       // This module's own pulse work.
       reconcileAssignments,
       readPilotStock,
+      lastGoodStock: () => (stockCacheRuntime.ready ? lastStockSnapshot : null),
       recoverStaleFreightJobs,
       reconcileEstateDeliveryReceipts,
       takeNextPlanningShard,

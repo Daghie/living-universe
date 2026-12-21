@@ -207,7 +207,7 @@ read per call through `settings()`. A Monitor config save re-fills the shared co
 | Key | XEVE | Default | Live / restart |
 |---|---|---|---|
 | `luMissionsFrameworkEnabled` (env `EVEJS_LU_MISSIONS`) | :4333 | true | restart (V `M/server.js:33-35`) |
-| `luMissionsShortageDeliveryEnabled` | :4348 | true (after 1.0 always on; the switch will be removed) | today: boot builds; off is live, and also stops the sweep (flaw MW-2). Do not switch it off |
+| `luMissionsShortageDeliveryEnabled` | retired (1.0.1) | - | supply missions are always on; the old setting is retired and ignored (MW-2) |
 | `...ShortageRewardPremiumPercent` / `...ShortageBonusPercent` | :4363 / :4378 | 15 / 10 | live (V `M/server.js:60-69`) |
 | `...ShortageOfferHoldMinutes` / `...MaxOpenPerFaction` / `...MaxOpenPerCharacter` | :4394 / :4410 / :4426 | 120 / 20 / 2 | live |
 | `luMissionsCombatEnabled` / `luMissionsCombatSharePercent` | :4441 / :4458 | true / 100 | boot / live |
@@ -264,7 +264,7 @@ Porting checklist: `docs/PORTING.md` (section on LU hunks in stock mission code)
 ## 10. Known flaws (code reading at LU 261219.1; none reproduced by a test yet)
 - **MW-1 (money, CONFIRMED in code):** an ACCEPTED supply row whose stock record is gone and whose history entry has rolled off
   (history cap 128) never settles or releases; its escrow stays locked (`shortageDelivery.js:258-263`).
-- **MW-2 (stuck, CONFIRMED; goes away when the switch is removed after 1.0):** while `luMissionsShortageDeliveryEnabled` is off at runtime the sweep returns at once: no reconcile,
+- **MW-2 (fixed in 1.0.1: supply missions are always on; the `luMissionsShortageDeliveryEnabled` setting is retired and ignored).** Before, with that setting off at runtime the sweep returned at once: no reconcile,
   no hold-time withdraw, no owed-stock retry (`shortageDelivery.js:295-296`). Events still settle.
 - **MW-3 (maintenance, CONFIRMED):** saved chain progress is write-only: `progressForAgent`, `firstUncompletedPart`,
   `reconcileProgress`, `isContinuationOnly` have no caller (`chains.js:117-190`), so "re-offer after quit" is not wired.

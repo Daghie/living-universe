@@ -49,7 +49,7 @@ test("a module wraps the stock expression and keeps its value", () => {
   assert.match(source, /class _LuClientModule/);
   const module64 = expression.match(/'_lu_source64': '([A-Za-z0-9+/=]+)'/)[1];
   assert.match(zlib.inflateSync(Buffer.from(module64, "base64")).toString("utf8"), /def install/);
-  assert.match(source, /source = self\.module_source\(\)\s+if source is None:\s+return/);
+  assert.match(source, /source = self\.module_source\(\)\s+if source is None:\s+continue/);
   // Inline source wins; the fetch is only for a module sent without it.
   assert.match(source, /if _lu_source64:\s+return _lu_zlib\.decompress\(_lu_base64\.b64decode\(_lu_source64\)\)/);
 });
@@ -143,7 +143,7 @@ test("a module too big to go inline goes as its bootstrap only, and the client f
   const [source] = decodedSources(expression);
   assert.match(source, /_lu_module_id = "luCommand"/);
   assert.match(source, /self\.request\('source'\)/);
-  // A failed fetch: one line, once, and that connect gives up (no retry loop, no crash).
+  // A failed fetch: retried within the connect attempts; one line, once, when they are used up (CMD-3).
   assert.match(source, /if not self\.fetch_failed:\s+self\.fetch_failed = True\s+print\('LU_CLIENT:%s:SOURCE_FETCH_FAILED'/);
   assert.match(infos.join("\n"), /luCommand source fetched after login/);
   // The bootstrap's fetch: token and version checked like every other stage.
@@ -192,6 +192,9 @@ function runBootstrap(t, { inline, replies, characterChanges = [] }) {
   assert.equal(source64 === "", !inline);
   const ack = (stage) => delivery.acknowledge("luCommand", { token: entry.token, version: "4", stage });
   const answers = { bootstrap: ack("bootstrap"), installed: ack("installed"), source: ack("source"), ...replies };
+  for (const [stage, reply] of Object.entries(answers)) {
+    if (Array.isArray(reply)) answers[stage] = reply.map((one) => (one === "ok" ? ack(stage) : one));
+  }
   const run = spawnSync("python3", [path.join(__dirname, "helpers", "clientDelivery", "bootstrap_run.py"),
     JSON.stringify({ id: "luCommand", bootstrap, source64, replies: answers, characterChanges })], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
@@ -233,15 +236,24 @@ for (const [label, reply, diagnostic] of [
 
 for (const [label, reply] of [["an RPC error", "raise"], ["a refusal", { success: false, code: "STALE_CLIENT_CODE" }],
   ["an empty source", { success: true, token: null, version: "4", source64: "" }]]) {
-  test(`bootstrap: a fetch that fails with ${label} prints one line once, gives up quietly, no retry loop`, (t) => {
+  test(`bootstrap: a fetch that keeps failing with ${label} is retried (bounded), prints one line once, nothing raised`, (t) => {
     const result = runBootstrap(t, { inline: false, replies: { source: reply }, characterChanges: [90000002] });
     if (!result) return;
-    // One fetch per character, not one per connect attempt.
-    assert.deepEqual(result.calls, ["bootstrap", "source", "bootstrap", "source"]);
+    // CMD-3: six connect attempts per character (bootstrap + source each), then give up quietly.
+    assert.deepEqual(result.calls, [...Array(6).fill(["bootstrap", "source"]).flat(), ...Array(6).fill(["bootstrap", "source"]).flat()]);
     assert.deepEqual(result.lines, ["LU_CLIENT:luCommand:SOURCE_FETCH_FAILED"]);
     assert.equal(result.ready, false);
   });
 }
+
+test("bootstrap: CMD-3 a source fetch that fails once is retried and the module installs for that login", (t) => {
+  const result = runBootstrap(t, { inline: false, replies: { source: ["raise", "ok"] } });
+  if (!result) return;
+  assert.deepEqual(result.calls, ["bootstrap", "source", "bootstrap", "source", "installed"]);
+  assert.equal(result.ready, true);
+  assert.ok(result.lines.includes("LU_CLIENT:luCommand:READY:4"));
+  assert.ok(!result.lines.includes("LU_CLIENT:luCommand:SOURCE_FETCH_FAILED"), "a recovered fetch prints no failure line");
+});
 
 test("bootstrap: the whole login expression runs as the client evaluates it (deflated bootstrap, stock value kept)", (t) => {
   const { spawnSync } = require("node:child_process");

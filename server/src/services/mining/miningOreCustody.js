@@ -1151,9 +1151,9 @@ function createOreCustodyService(options = {}) {
       const holdings = getEntityHoldings(holdingID);
       const excessUnits = excess.reduce((sum, line) => sum + line.custody - line.rows, 0);
       for (const line of excess) {
-        log?.warn?.(`[OreCustody] release: op ${corpOp.opID} hold ${holdingID} of ${corpOp.characterID}: type ${line.typeID} custody ${line.custody}, rows ${line.rows}, credited ${line.custody}`);
+        getLog().warn(`[OreCustody] release: op ${corpOp.opID} hold ${holdingID} of ${corpOp.characterID}: type ${line.typeID} custody ${line.custody}, rows ${line.rows}, credited ${line.custody}`);
       }
-      log?.warn?.(`[OreCustody] release: op ${corpOp.opID} hold ${holdingID} of ${corpOp.characterID}: custody ${oreLinesText(excess, "custody")} rows ${oreLinesText(excess, "rows")} excess ${excessUnits} credited from custody (hull rows removed without a custody write-off)`);
+      getLog().warn(`[OreCustody] release: op ${corpOp.opID} hold ${holdingID} of ${corpOp.characterID}: custody ${oreLinesText(excess, "custody")} rows ${oreLinesText(excess, "rows")} excess ${excessUnits} credited from custody (hull rows removed without a custody write-off)`);
       const manifest = buildManifest({ sourceEntityID: rows[0]?.entityID || holdingID, sourceKind: "managed_recall", nowMs,
         lines: excess.map(line => ({ typeID: line.typeID, units: line.custody, unitVolumeM3: getUnitVolumeM3({ typeID: line.typeID }) })) });
       const id = "corp-mining:" + crypto.createHash("sha256")

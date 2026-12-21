@@ -11953,6 +11953,15 @@ function getCanonicalEncounterEntityIDs(instance, options = {}) {
   return entityIDs;
 }
 
+// LU 1.0.1 B2: a corp-op hull works IN an ore site (it carries the site's scope tags) but is not site content.
+// A site cleanup must never remove it: that deleted the hull and the ore in its hold with no wreck and no hand-over.
+function isCorpOpHull(entityOrRecord) {
+  return Boolean(entityOrRecord && (
+    entityOrRecord.corpIssuedMiningHull ||
+    String(entityOrRecord.operatorKind || "").trim() === "player_corp_op"
+  ));
+}
+
 function listStoredDungeonNativeControllerEntityIDs(
   systemID,
   siteID,
@@ -12002,6 +12011,12 @@ function listStoredDungeonNativeControllerEntityIDs(
       continue;
     }
     addExactIdentity(nativeControllerEntityIDs, entityRecord.entityID);
+  }
+  for (const entityID of [...nativeControllerEntityIDs]) {
+    const numericEntityID = toSafeCleanupNumber(entityID);
+    if (numericEntityID > 0 && isCorpOpHull(nativeNpcStore.getNativeEntity(numericEntityID))) {
+      nativeControllerEntityIDs.delete(entityID);
+    }
   }
   return nativeControllerEntityIDs;
 }
@@ -12248,7 +12263,8 @@ function removeSceneSiteContent(scene, siteID, options = {}) {
     // Site NPC wrecks carry the site's dungeonMaterializedSiteContent tag, so they land in this list
     // by default. They must survive the site: see the note in removeStoredDungeonSiteContent.
     .filter((entity) => !(entity && (entity.observatoryFlashpointRole || entity.nativeNpcWreck === true ||
-      (entity.kind === "wreck" && entity.homefrontRole !== "artifactCacheWreck"))));
+      (entity.kind === "wreck" && entity.homefrontRole !== "artifactCacheWreck"))))
+    .filter((entity) => !isCorpOpHull(entity));
   const nativeControllerEntityIDs = listStoredDungeonNativeControllerEntityIDs(
     Math.max(0, toInt(scene.systemID, 0)),
     normalizedSiteID,
@@ -12278,6 +12294,7 @@ function removeSceneSiteContent(scene, siteID, options = {}) {
       const isCanonicalNativeNpc =
         entity &&
         entity.nativeNpc === true &&
+        !isCorpOpHull(entity) &&
         !hasExplicitScopeMismatch &&
         exactIdentitySetHas(nativeControllerEntityIDs, entity.itemID);
       if (

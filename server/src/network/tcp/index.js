@@ -600,6 +600,7 @@ module.exports = function (serviceManager) {
           isListenerBound: () => server.listening,
         });
         if (!readiness.ok) log.warn(`[LU update] NPC world readiness unconfirmed: ${readiness.message}`);
+        if (!readiness.ok) require(path.join(__dirname, "../../_secondary/luUpdateGuard")).stopOnRefusedReadiness(readiness, { bootOutcome });
         spaceRuntime.startTicking();
         tidiAutoscaler.init();
         const { settleDue, reconcileMemberStandings } = require("../../services/faction/organizationEnlistment");

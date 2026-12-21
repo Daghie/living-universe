@@ -12,6 +12,38 @@ heading that fits it. `git log` holds the rest.
 
 ---
 
+## 1.0.1 (261221.2)
+
+Fixes and small additions on top of 1.0. Settings and saves carry over; no world conversion.
+
+- **Skill plans (yours and your corporation's) hold up to 1000 skills instead of 150.** The limit is the new setting `skillPlanMaxEntries` (default 1000, from 150 to 5000). A plan you saved earlier always opens, even if the limit is lowered later; only saving a longer one is refused, and the server's refusal names the limit (the game window may still show its generic "Unable to save skill plan!"). Whether the game's own plan window accepts more than 150 entries is checked in game.
+- **Corp ops keep their ships and ore when an ore field expires.** The op's ships on it are no longer removed and the ore in their holds is no longer deleted.
+- **A returning mining op that got stuck now finishes.** Any op still stuck after 2 hours is named in the log.
+- **A refused ore delivery keeps the ore waiting at the HQ office** instead of losing it, and the op's wait line says so.
+- **A corp op heads home before the wallet receipt limit is reached,** so no receipt is dropped.
+- **Corp sale runs and PI pay stop retrying a refused payment,** no longer count sales twice after a restart and no longer flood the journal. A run that cannot be paid closes with a visible note.
+- **Taking a ship kit retries on a repackaged hull, and a failed take gives the corp hull back.**
+- **A member who left gets the buyback money back once,** and only when the sale was really refused; the refund survives a restart.
+- **New Monitor setting "Recruitment rate" (0.5x to 10x, default 1x)** for how many applications corporations get per day; the daily caps are unchanged.
+- **A new world's first start no longer rolls back because of one bad pilot or station.**
+- **A cut-off population save rolls back fully, and a half-written save stops the start** instead of loading a broken world.
+- **The economy history save and a stuck factory job are fixed.** A factory job that hits a stock clash stops retrying and frees its slot; the clash itself is not removed.
+- **A mining wing recalled or timed out between belts hands in its ore once.**
+- **Pirate home deposits are no longer removed early.**
+- **A new world skips a mining wing whose fit cannot be rebuilt** (one warning) instead of failing.
+- **Supply missions are always on** (their switch is retired). An orphaned supply mission is released after 7 days and its ISK is kept.
+- **Global mission rats fall back to stock NPC profiles** when an LU profile is missing (one warning).
+- **If the market stock refresh stalls, the Monitor warns** and the market keeps the last good stock; no stock is made up.
+- **A trade war with no faction pilot to announce it is logged once** and announced when one exists.
+- **A recovered pending killmail is given up after 7 days,** and a flight that keeps failing retries slowly after 6 fast tries.
+- **Oversized Monitor messages get a clear error, LU Command retries its login data and shows true `/lucommand` messages.**
+- **The Monitor opens the market file per request,** so the launcher can update it while the Monitor runs.
+- **Server load:** the load governor no longer stays "warming up" for ever; start-up cleanup runs after 15 minutes even while players fly; the Monitor names the one part that is not saving.
+- **Update tool:** mistyped options are refused and `--help` never changes anything; it prints recommended setting changes; a start refused by the readiness check stops; releases ship a per-file checksum list (`lu-<release>-files.sha256`).
+- **Six dead settings are removed** (four `industrialMiningCrews*`, `newCharacterStarterProgression`, GroundUnsupplied). Your settings file is carried over byte for byte by the update.
+- **LU Monitor killmail and market pictures load again after a restart.** The start scripts build the market tree before the icon cache, and a Monitor started with an empty icon book reads `icons.json`. Thanks to AsyrDFC for the report and TNWanderer for the analysis and patch (#4).
+- **AI pilots show real faces.** Every pilot gets one face matched to its gender and race, kept for good (hired crews too). The first start of 1.0.1 assigns the faces once; the sync downloads about 0.5 GB of portraits (512 px). Thanks to TNWanderer for the report and patch (#5).
+
 ## Unreleased
 
 - **Any market seed is left as installed.** LU no longer clears or edits the market it starts on, and adds no starter shop or start stock to a market you bring. LU also no longer moves a market's orders onto each system's main station unless the market is LU's own Standard Market: a market you bring keeps its stations as installed. Worlds made before this keep their shop and stock as they were. (Before this, a seed that only covered Jita and New Caldari could be mistaken for the old starter market and emptied at first start.)
@@ -942,10 +974,9 @@ heading that fits it. `git log` holds the rest.
 - **Hideout, Lookout, Watch and Vigil complexes in high-sec, and Provisional Outposts, Outposts and Annexes in low-sec.**
   Two pockets and a gate, normal-loot pirates, and a faction commander or overseer that carries the faction loot. They
   spawn only in their own pirate faction's space (new `evejs.unrated-complexes` pack).
-- **Pilots show real faces matched to their gender and race.** Build the pool once with
-  `node server/scripts/buildRealPlayerPortraitPool.js`; pilots then borrow a real capsuleer's portrait instead of the
-  placeholder, and existing pilots get a new face once on the first start after.
-  [Details](docs/BOT-PORTRAITS.md).
+- **Pilots show their own face.** Every pilot gets one face from the pool of CCP agents that have a real portrait, matched to its gender and race, the least worn face first, and keeps it for good (pilots from LU 1.0 get theirs once, on the first start after this release). Start the server once, then run
+  `node server/scripts/syncLivingUniversePortraits.js` to download the pictures of the faces in use (one 512 px file each).
+  Before this every pilot showed the placeholder. Industrial hirelings and crew keep their face on their contract too. Thanks to TNWanderer for the report and patch (#5). [Details](docs/BOT-PORTRAITS.md).
 - **Every pilot has its own name.** The name list grew to 6,000, so pilots no longer get a number after
   their name, and existing pilots are renamed once on the first start after this update. A few names
   carry a meme number.

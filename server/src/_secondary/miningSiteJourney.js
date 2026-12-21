@@ -1,5 +1,6 @@
 "use strict";
 const { activeMiningOperation } = require("./miningOperation");
+const { settleAbandonedHop } = require("./miningHopSettlement");
 
 // A partial or stale record must not supply anchors for an ordinary mission.
 // These identities are saved by prepare before the mining journey is assigned.
@@ -65,7 +66,11 @@ function createMiningSiteJourney(d) {
     if (!op) return false;
     const journey = flight.missionJourney;
     if (!journey && flight.lastMissionJourney?.ownerID === op.ownerID) {
-      if (flight.lastMissionJourney.status === "returned") d.settle(flight, op.homeRouteID, nowMs);
+      if (flight.lastMissionJourney.status === "returned") {
+        // Recalled between two belts: the hop reopened the record; close it so the ore is handed in once.
+        settleAbandonedHop(flight, nowMs);
+        d.settle(flight, op.homeRouteID, nowMs);
+      }
       else if (flight.lastMissionJourney.status === "lost") d.lost(flight);
       else return true;
       d.clearSearch(flight);

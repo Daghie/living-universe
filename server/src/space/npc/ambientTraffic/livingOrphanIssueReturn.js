@@ -54,6 +54,13 @@ function heldTokens(state) {
       hold(actor.tacklerRefitIntent.newToken, actor.tacklerRefitIntent.corporationID);
     }
   }
+  // 101 MN1: a mining refit intent that could not replay still owns its old and new package tokens.
+  for (const holder of [...Object.values(state.actors || {}), ...Object.values(state.flights || {})]) {
+    for (const row of (holder && holder.miningRefitIntent && holder.miningRefitIntent.rows) || []) {
+      hold(row.oldToken, row.corporationID);
+      hold(row.newToken, row.corporationID);
+    }
+  }
   for (const record of Object.values(state.retirements || {})) {
     for (const row of (record && record.heldEquipment) || []) if (row && row.token) hold(row.token, row.corporationID);
   }

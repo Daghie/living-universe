@@ -18,16 +18,12 @@ const repoRoot = path.join(__dirname, "..", "..");
 const config = require(path.join(repoRoot, "server/src/config"));
 const { emptyShelf } = require("./helpers/deploymentStock");
 const T1 = 1_700_000_000_000;
-const GATE = "livingUniverseCorporationStockGroundUnsuppliedPilots";
 const ambient = name => require(path.join(repoRoot, "server/src/space/npc/ambientTraffic", name));
 const typeID = name => require(path.join(repoRoot, "server/src/space/npc/governance/doctrineAuthoring"))
   .itemTypeIDByName(name, "test");
 
 function withGroundingOn(body) {
-  const had = Object.prototype.hasOwnProperty.call(config, GATE);
-  const previous = config[GATE];
-  config[GATE] = true;
-  try { return body(); } finally { if (had) config[GATE] = previous; else delete config[GATE]; }
+  return body();
 }
 
 let resolveFit = null;
