@@ -147,6 +147,7 @@ test("trade division with no buyer and the recent sales", () => {
     sales: [
       { atMs: NOW - 2 * HOUR, value: 2_100_000, lines: [{ typeID: 500, name: "Hull Plate", quantity: 50 }], where: "The Forge" },
       { atMs: NOW - 30 * HOUR, value: 500_000, lines: [{ typeID: 34, name: "Tritanium", quantity: 9000 }] },
+      { atMs: NOW - 3 * HOUR, value: 0, unpaid: true, note: "unpaid - payment refused", lines: [{ typeID: 35, name: "Pyroxeres", quantity: 600 }] },
     ],
   });
   const data = page.describe(CORP);
@@ -155,6 +156,7 @@ test("trade division with no buyer and the recent sales", () => {
   assert.deepEqual(card(data, "Recent sales")[1], [
     ["2.1M ISK", "50 x Hull Plate at The Forge, 2 h ago"],
     ["500K ISK", "9,000 x Tritanium, 30 h ago"],
+    ["unpaid - payment refused", "600 x Pyroxeres, 3 h ago"],
   ]);
   assert.deepEqual(data.kpis[0].slice(1, 3), ["2.1M", "1 sale"], "only the last 24 hours");
 });

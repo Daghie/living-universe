@@ -140,7 +140,6 @@ test("the optional genesis revision survives state normalization and metadata se
 
 function stockFixture() {
   const {api,fresh}=plans();
-  const config=require("../src/config");config.livingUniverseCorporationStockGroundUnsuppliedPilots=true;
   const state=structuredClone(fresh);
   api._testing.setRuntimeStateForTest(state,T1);
   const actor=Object.values(state.actors).find(a=>a.factionID===500001&&a.role==="police"&&

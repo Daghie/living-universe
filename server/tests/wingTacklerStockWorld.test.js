@@ -15,13 +15,9 @@ const repoRoot = path.join(__dirname, "..", "..");
 const config = require(path.join(repoRoot, "server/src/config"));
 const { emptyShelf } = require("./helpers/deploymentStock");
 const T1 = 1_700_000_000_000;
-const GATE = "livingUniverseCorporationStockGroundUnsuppliedPilots";
 
 function withGroundingOn(body) {
-  const had = Object.prototype.hasOwnProperty.call(config, GATE);
-  const previous = config[GATE];
-  config[GATE] = true;
-  try { return body(); } finally { if (had) config[GATE] = previous; else delete config[GATE]; }
+  return body();
 }
 
 test("a tackler with no scram in its corporation's stock flies its rung's fit and the wing departs", { skip }, () => {

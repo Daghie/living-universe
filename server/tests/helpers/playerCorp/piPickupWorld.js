@@ -148,6 +148,8 @@ function world({ balance = 1e9, office = null, product = fakes.P1.REACTIVE_METAL
   const corpWalletState = {
     async adjustCorporationWalletDivisionBalanceAsync(corporationID, accountKey, delta, options) {
       calls.credits.push({ corporationID, accountKey, delta, options });
+      // state.creditRefuses: the corp wallet answers no (nothing lands, nothing is remembered).
+      if (state.creditRefuses) return { success: false, errorMsg: "CORP_WALLET_DOWN" };
       if (credited.has(options.idempotencyKey)) return { success: true, data: { duplicate: true } };
       credited.add(options.idempotencyKey);
       return { success: true };

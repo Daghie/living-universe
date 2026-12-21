@@ -53,7 +53,7 @@ holds exactly the 5,000 Banidine it asks for. The server owner can remove them w
 
 ## Supply missions (on by default)
 
-With `luMissionsFrameworkEnabled` and `luMissionsShortageDeliveryEnabled` (both on by default) and the living economy on, a
+With `luMissionsFrameworkEnabled` (on by default) and the living economy on, supply missions are always on (the old `luMissionsShortageDeliveryEnabled` setting is retired and ignored), and a
 Distribution agent at an empire faction station that is short of a good can offer you a supply mission
 instead of a stock courier mission: "bring N of this item to my station".
 

@@ -83,6 +83,9 @@ class IconBook {
     source = null,
     problem = null,
   } = {}) {
+    // The EveJS Launcher starts the panel itself and passes `new IconBook()`. Read
+    // the cache then too, or its Monitor has no pictures even with icons.json built.
+    if (arguments.length === 0) return IconBook.load();
     this._icon = icon || {};
     this._render = render || {};
     this._groupIcon = groupIcon || {};

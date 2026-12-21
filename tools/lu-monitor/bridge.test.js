@@ -1194,3 +1194,23 @@ describe("universe routes", () => {
     assert.match(answer.error, /not running/);
   });
 });
+
+describe("MON-F5 reset is not 'nothing is listening'", () => {
+  it("a connection reset mid-answer is reported as a reset, a closed port keeps its own text", async () => {
+    const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), "bridge-reset-"));
+    const resetter = http.createServer((request) => { request.socket.destroy(); });
+    await new Promise((resolve) => resetter.listen(0, "127.0.0.1", resolve));
+    try {
+      const file = path.join(dir, "handshake.json");
+      writeHandshake(file, { port: resetter.address().port });
+      const answer = await new Bridge(file).context();
+      assert.equal(answer.online, false);
+      assert.doesNotMatch(answer.error, /nothing is listening/);
+      assert.match(answer.error, /reset|dropped the connection/i);
+    } finally {
+      resetter.closeAllConnections();
+      await new Promise((resolve) => resetter.close(resolve));
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

@@ -9,6 +9,7 @@ const {
   uuidStringToBuffer,
   uuidBufferToString,
 } = require("./gatewayServiceHelpers");
+const { notifySkillPlanRefusal } = require("./skillPlanGatewayService");
 const corpSkillPlanState = require(path.join(
   __dirname,
   "../../../services/skills/plans/corpSkillPlanState",
@@ -550,6 +551,7 @@ function createCorpSkillPlanGatewayService(context) {
         );
         return ok(responseTypeName);
       } catch (error) {
+        notifySkillPlanRefusal(getActiveCharacterID(requestEnvelope), error);
         return buildErrorResponse(responseTypeName, error);
       }
     },

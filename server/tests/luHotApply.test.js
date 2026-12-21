@@ -133,6 +133,9 @@ test("(a) a pending world step is refused", async t => {
   const r = await refusedWith(t, "HOT_NOT_ELIGIBLE", installWithGood, (tt, root) => hotPackage(tt, root, {
     stamp: { worldDataLevel: 1 }, extra: { "tools/lu-update/migrations/0001-ok.js": `module.exports = { level: 1, description: "x", check() { return true; }, apply() {} };\n` } }));
   assert.ok(r.refusals[0].details.reasons.includes("a world step is pending"), JSON.stringify(r.refusals[0].details.reasons));
+  // UPD-04: the Next line names flags the update command really has (it has no --package flag).
+  assert.doesNotMatch(r.refusals[0].next, /--package/, r.refusals[0].next);
+  assert.match(r.refusals[0].next, /update <release folder> --install <install>/, r.refusals[0].next);
 });
 
 test("(b) a changed saved-world contract is refused", async t => {
@@ -330,4 +333,20 @@ test("(sm4) a package with a NEW (valid) Standard Market file is not hot-applied
   assert.match(JSON.stringify(result.refusals), /standard-market\/market\.sqlite is not in the hot-apply allow-list/);
   assert.deepEqual(snapshot(root), start);
   assert.deepEqual(worldFiles(root), before);
+});
+
+// B5a item 2: the 'Next' line of HOT_NOT_ELIGIBLE must name a command the CLI really accepts. Red on LU 1.0: it said
+// 'update --package <release folder>' and `update` has no --package flag (it takes the release as a positional, or --install).
+test("(b5a-2) HOT_NOT_ELIGIBLE 'Next' names only flags the update command reads", async t => {
+  const r = await refusedWith(t, "HOT_NOT_ELIGIBLE", installWithGood, (tt, root) => hotPackage(tt, root, {
+    stamp: { worldDataLevel: 1 }, extra: { "tools/lu-update/migrations/0001-ok.js": `module.exports = { level: 1, description: "x", check() { return true; }, apply() {} };\n` } }));
+  const next = r.refusals[0].next;
+  const cliSource = fs.readFileSync(path.join(__dirname, "..", "..", "tools", "lu-update", "updateCli.js"), "utf8");
+  const used = new Set([...cliSource.matchAll(/args\.([a-zA-Z]+)/g)].map(m => m[1].replace(/[A-Z]/g, c => "-" + c.toLowerCase())));
+  used.add("yes"); used.add("dry-run"); used.add("require-fast");
+  const flags = [...next.matchAll(/--([a-z][a-z-]*)/g)].map(m => m[1]);
+  assert.ok(flags.length > 0, next);
+  for (const flag of flags) assert.ok(used.has(flag), `--${flag} is not read by the update command: ${next}`);
+  assert.doesNotMatch(next, /--package/);
+  assert.match(next, /tools\/lu-update\.js update /);
 });

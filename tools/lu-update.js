@@ -38,7 +38,7 @@ const firstStart = require("./lu-update/firstStart.js");
 
 const RELEASE_COMMANDS = Object.freeze([
   "install", "update", "migrate", "build-market", "undo-update", "undo-migration", "confirm-update",
-  "create-receipts", "rewrite-linux-conf", "repair", "undo-repair", "first-start-watch",
+  "create-receipts", "rewrite-linux-conf", "repair", "undo-repair", "first-start-watch", "hot-apply",
 ]);
 
 const USAGE = [
@@ -54,6 +54,7 @@ const USAGE = [
   "  recover [--json]                        finish a restore or update that was cut off",
   "  install [<release>] --install <new-folder> [--dry-run] [--yes]  install a full LU release",
   "  update [<release>] [--dry-run] [--yes]  update LU (run from the new release with --install)",
+  "  hot-apply [<release>] [--dry-run] [--yes]  apply a program-files-only fix (older route; 'update --require-fast' is the current one)",
   "  undo-update [--backup <name>] [--yes]   go back to before the last update",
   "  repair [<release>] [--dry-run] [--yes]  put changed/missing program files back from the matching release (never touches saves)",
   "  undo-repair [--backup <name>] [--yes]   put back the files the last repair replaced",

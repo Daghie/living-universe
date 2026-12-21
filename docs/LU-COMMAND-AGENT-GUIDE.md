@@ -127,8 +127,9 @@ Full step list and sequence diagram: CLIENT-UI-DELIVERY "How it works". LU Comma
 2. Per-process token (`CD/clientLoginDelivery.js:89`) and `VERSION = "0.20.0"` (`svc:14`) must both match in
    `acknowledge`, else `STALE_CLIENT_CODE` (`CD/clientLoginDelivery.js:181-183`).
 3. Open triggers, all requiring `readySessions`: `/lucommand` -> notify `OnLuCommandOpen`, `/lucommand view` ->
-   `OnLuCommandOpenView`, `/lucommand corp` -> `OnLuCommandOpenCorp` (`svc:1950-1980`). Not ready -> "LU Command is not
-   loaded in this client. Log in again after a server restart." (`svc:1955-1959`). The Neocom button and the `V` key on the
+   `OnLuCommandOpenView`, `/lucommand corp` -> `OnLuCommandOpenCorp` (`svc:1950-1980`). Not ready -> one of three
+   texts from the client's last `ClientReady` stage (`notLoadedMessage`): stale client code (the only "server restart or update" text),
+   code arrived but did not finish installing, or the client never reported in (CMD-3/CMD-25 fixed in 1.0.1). The Neocom button and the `V` key on the
    3D star map open the same zoom view client side (`win:3554`, `:3673`).
 4. In the client, `Controller.watch` attaches an `RtsLayer` to the stock map view every 500 ms while usable
    (`win:1147-1171`); `open_command` opens the star map and enters the zoom view (`win:1111-1130`).
@@ -261,7 +262,7 @@ Severity: M money/data, S stuck, W display, P perf, X maintenance. In the public
 |---|---|---|---|
 | CMD-1 | S | (hired crews: being removed after 1.0) `Order` with a belt on a crew already out: `standby` then `mine` as two commands; if `mine` is refused the crew is left on standby and only the second refusal is shown (`svc:1189-1199`). | Give the mine order again. |
 | CMD-2 | S | Any exception in the zoom view's frame loop closes the whole view; only a game-log notify line, no `lu-client.log` traceback (`zoom:3532-3542`). `GridLoop` and `Poll` swallow errors silently (`zoom:3566-3569`, `win:1652-1655`); `GridPoll` closes the grid with an alert instead (CMD-9). | Reopen; reproduce with gridcheck for a traceback. |
-| CMD-3 | S | A failed source fetch at login leaves the module uninstalled for that login with one client print line; `/lucommand` then says "Log in again after a server restart" even when no restart happened (`CD/bootstrap.py:112-133`, `svc:1955-1959`). | Log in again. |
+| CMD-3 | S | FIXED 1.0.1: a failed source fetch is retried within the connect attempts (6 x 1.5 s); only when all fail does the client print `SOURCE_FETCH_FAILED` once, and `/lucommand` says "did not finish installing" (no restart blame; `CD/bootstrap.py`, `svc` `notLoadedMessage`). | Log in again. |
 | CMD-4 | M (unsure) | Money handlers (`Hire`, `AcceptApplication`, `StartCampaign`, `CorpCall`, programs) have no request id and no order token; double-click safety rests on the callees (section 5). | None needed if callees refuse repeats (not traced). |
 | CMD-5 | X | Command OFF refuses only six handlers; `Dismiss`, `OrderSquad`, `FleetOrder`, `MemberOrder` still answer a direct RPC (`svc:149`). Likely intended for running ops; not documented elsewhere. | Know it when you rely on "Command off". |
 | CMD-6 | X | Command-off edits are exact-text replaces; a moved anchor silently leaves the piece in the public build (`LC/server.js:144-148`). Only test H2b catches it. | Run `luHideCommandOps.test.js` on every `window.py` change. |

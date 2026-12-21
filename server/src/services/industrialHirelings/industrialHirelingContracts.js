@@ -106,6 +106,14 @@ function cloneValue(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 }
 
+// The one final pilot face (set by the pilot directory) lives on the row so it survives rebuilds.
+function readPortraitFields(row) {
+  const sourceID = toPositiveInt(row && row.portraitSourceCharacterID, 0);
+  return sourceID > 0 && row.portraitLocked === true
+    ? { portraitSourceCharacterID: sourceID, portraitLocked: true }
+    : {};
+}
+
 function toPositiveInt(value, fallback = 0) {
   const numeric = Math.trunc(Number(value) || 0);
   return numeric > 0 ? numeric : fallback;
@@ -405,6 +413,7 @@ function convertLegacyMinerContractToVentureCrew(
     String(legacyContract.pilotActorID || "").trim() || null;
   preservedMember.pilotName =
     String(legacyContract.pilotName || "").trim() || null;
+  Object.assign(preservedMember, readPortraitFields(legacyContract));
   preservedMember.shipIdentityID = toPositiveInt(
     legacyContract.shipIdentityID,
     preservedMember.shipIdentityID,
@@ -520,6 +529,7 @@ function normalizeCrewMembers(contract, suppliedMembers) {
       pilotName: supplied.pilotName === undefined
         ? String(current.pilotName || "").trim() || null
         : String(supplied.pilotName || "").trim().slice(0, 100) || null,
+      ...readPortraitFields(supplied.portraitSourceCharacterID === undefined ? current : supplied),
       shipIdentityID: toPositiveInt(current.shipIdentityID, 0),
       shipName: supplied.shipName === undefined
         ? String(current.shipName || "").trim() || null
@@ -1960,6 +1970,7 @@ function createContractService(options = {}) {
       pilotIdentityID,
       pilotActorID,
       pilotName: String(input.pilotName || current.pilotName || "").trim() || null,
+      ...readPortraitFields(input.portraitSourceCharacterID === undefined ? current : input),
       updatedAtMs: Math.max(0, Math.trunc(Number(nowMs) || Date.now())),
       revision: toPositiveInt(current.revision, 1) + 1,
     };

@@ -3,7 +3,6 @@
 const fs = require("fs");
 const path = require("path");
 
-const config = require(path.join(__dirname, "../src/config"));
 const {
   getCharacterPortraitFilePath,
 } = require(path.join(
@@ -68,15 +67,39 @@ async function fetchPortrait(agentID, size, attempt = 1) {
   }
 }
 
-async function main() {
-  const configuredPopulation = Math.max(
-    1,
-    Math.trunc(Number(config.livingUniversePopulationSize) || 1000),
+// The faces pilots actually wear: the running server lists them next to the portraits
+// (assigned-portraits.json) once it has loaded its pilots. --all downloads the whole pool.
+function loadAssignedAgentIDs() {
+  const listPath = path.join(
+    path.dirname(getCharacterPortraitFilePath(1, 512, "jpg")),
+    "assigned-portraits.json",
   );
-  const count = Math.max(1, readNumericOption("count", configuredPopulation));
-  const size = Math.max(32, readNumericOption("size", 256));
+  try {
+    const listed = JSON.parse(fs.readFileSync(listPath, "utf8")).agentIDs;
+    if (Array.isArray(listed) && listed.length > 0) {
+      return listed.filter((agentID) => Number.isSafeInteger(agentID) && agentID >= 3_000_000 && agentID <= 3_899_999);
+    }
+  } catch (error) {
+    // Reported below.
+  }
+  return null;
+}
+
+async function main() {
+  const wholePool = process.argv.includes("--all");
+  const assigned = wholePool ? null : loadAssignedAgentIDs();
+  if (!wholePool && !assigned) {
+    throw new Error(
+      "no assigned-portraits.json yet: start the server once so its pilots are loaded " +
+      "(or run with --all for every agent in the pool)",
+    );
+  }
+  const faces = wholePool ? loadPortraitAgentPool() : assigned;
+  const count = Math.max(1, readNumericOption("count", faces.length));
+  // One file per face is enough: the image server falls back to the next larger size.
+  const size = Math.max(32, readNumericOption("size", 512));
   const concurrency = Math.max(1, Math.min(24, readNumericOption("concurrency", 12)));
-  const agentIDs = loadPortraitAgentPool().slice(0, count);
+  const agentIDs = faces.slice(0, count);
   let cursor = 0;
   const results = [];
 

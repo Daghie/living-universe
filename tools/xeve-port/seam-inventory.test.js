@@ -38,7 +38,11 @@ test('the inventory covers every stock file the tree modifies', () => {
   // 501 (combined-261216, 16 Dec 2026): union of N1 (+ healthMonitor/server.js) and fw5 (+ tools/Updater/update-policy.json), 500 -> 501.
   // 500 (pull request 772 rebuild, 16 Dec 2026: + dogmaService.js ammo swap); 499 (worklist-3, 9 Dec 2026): union of 77b (+ playerMiningCargo.js) and the pull request 696 rebuild (+ 17 files), 498 -> 499.
   // 502 (combined-261216 late-add, 16 Dec 2026): union of the 501 line above and the pull request 772 rebuild (+ server/src/services/dogma/dogmaService.js), 501 -> 502.
-  assert.match(r.stdout, /modified {2}505 stock files/);
+  // 508 (bot portraits, 20 Dec 2026): + image/server.js, imageEdgeProcess.worker.js, imageEdgeRuntime.js (map via the mod API), 505 -> 508.
+  // 510 (1.0.1 combine-d, 20 Dec 2026): union of the 508 line above and the 1.0.1 skill plan limit (+ skillPlanGatewayService.js, corpSkillPlanGatewayService.js), 508 -> 510.
+  // 509 (101 retry loops, 21 Dec 2026): + killmailPostCommitPipeline.js (C-S1 give-up rule), 508 -> 509.
+  // 511 (1.0.1 combine-e, 21 Dec 2026): union of the 510 and 509 lines above, 510 -> 511.
+  assert.match(r.stdout, /modified {2}511 stock files/);
   assert.match(r.stdout, /result\s+PASS/);
 });
 

@@ -35,6 +35,8 @@ let announced = new Map();
 let baselineTaken = false;
 // Campaign ids whose failed chat send was already reported (one warning per id, never per pulse).
 let sendWarned = new Set();
+// Campaign id:status pairs already logged as "nobody can speak this yet" (MK-6): one log line per pair, never per pulse.
+let noSpeakerLogged = new Set();
 
 const positive = value => Math.max(0, Math.trunc(Number(value) || 0));
 
@@ -94,7 +96,9 @@ module.exports = {
 
   run({ port, livingState, nowMs }) {
     if (port.tradeWarNoticesEnabled() !== true) {
-      if (announced.size || sendWarned.size) { announced.clear(); sendWarned.clear(); baselineTaken = false; }
+      if (announced.size || sendWarned.size || noSpeakerLogged.size) {
+        announced.clear(); sendWarned.clear(); noSpeakerLogged.clear(); baselineTaken = false;
+      }
       return;
     }
     // The 15 s pulse reads the campaign statuses only (id -> status). The war score is needed for a line
@@ -108,7 +112,19 @@ module.exports = {
     }
     const changed = warNotices.diffCampaigns(announced,
       [...statuses].map(([id, status]) => ({ id, status })));
-    for (const { id } of changed) {
+    for (const { id, status } of changed) {
+      // MK-6: with nobody to speak the line, do not trade-walk the campaign every 15 s pulse. Check the speaker from
+      // the campaign's own faction and region first; the change stays unannounced and is sent once a pilot exists.
+      const stored = port.runtimeState?.factionMarkets?.tradeWars?.campaigns?.[id];
+      if (stored && !warNotices.selectSpeaker(livingState || {}, stored.factionID, stored.regionID,
+        { factionOfFlight, regionOfSystem })) {
+        const key = `${id}:${status}`;
+        if (!noSpeakerLogged.has(key)) {
+          noSpeakerLogged.add(key);
+          log.info(`[TradeWarNotice] ${status} ${id} in region ${stored.regionID}: no faction pilot to speak it in Local yet; it is sent when one exists`);
+        }
+        continue;
+      }
       const row = warStatus.summarizeCampaign(port.runtimeState, id, nowMs);
       if (!row) continue;
       try {

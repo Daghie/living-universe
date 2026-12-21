@@ -142,3 +142,23 @@ test("r6 ledger: outstanding falls by the custody total, delivered rises by it, 
   assert.equal(ledger.writtenOffUnits, 0);
   assert.equal(ledger.minedUnits, ledger.deliveredUnits + ledger.writtenOffUnits + ledger.outstandingUnits);
 });
+
+// B5a item 1: the service's own lazy logger (no injected logger) must carry the per-hold lines. Red on LU 1.0:
+// `log?.warn?.(` read the still-null lazy variable, so every "type N custody X, rows Y" line was dropped.
+test("b5a-1 per-hold custody lines reach the module logger when no logger was injected", () => {
+  const logger = require(path.join(__dirname, "..", "src", "utils", "logger"));
+  const seen = [];
+  const original = logger.warn;
+  logger.warn = (line) => { seen.push(String(line)); };
+  try {
+    const w = world({ holdings: { [A]: 100, [B]: 50 }, rows: [row(1, A, 30)], defaultLogger: true });
+    const result = w.service.recoverCompletedCorpHold(w.holdFor(), NOW, w.credit, CREDIT);
+    assert.equal(result.success, true, JSON.stringify(result));
+  } finally {
+    logger.warn = original;
+  }
+  const text = seen.join("\n");
+  assert.match(text, /type 1230 custody 100, rows 30, credited 100/);
+  assert.match(text, /type 1228 custody 50, rows 0, credited 50/);
+  assert.match(text, /excess 120 credited from custody/);
+});

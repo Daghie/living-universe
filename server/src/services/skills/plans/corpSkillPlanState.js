@@ -105,7 +105,7 @@ function normalizeCorpPlanRecord(planID, rawPlan = {}) {
     planID: normalizedPlanID,
     name: String(rawPlan.name || "").slice(0, 50),
     description: String(rawPlan.description || "").slice(0, MAX_LEN_DESC),
-    requirements: canonicalizeSkillRequirements(rawPlan.requirements || []),
+    requirements: canonicalizeSkillRequirements(rawPlan.requirements || [], { enforceCap: false }),
     categoryID: normalizeCategoryID(rawPlan.categoryID),
     milestones: normalizedMilestones,
     createdAt: Number(rawPlan.createdAt || Date.now()),
@@ -201,7 +201,7 @@ function createCorpPlan(corporationID, attributes = {}) {
   const nextPlan = normalizeCorpPlanRecord(planID, {
     name: assertPlanName(attributes.name),
     description: assertPlanDescription(attributes.description),
-    requirements: attributes.requirements || [],
+    requirements: canonicalizeSkillRequirements(attributes.requirements || []),
     categoryID: attributes.categoryID,
     milestones: {},
     createdAt: Date.now(),
@@ -229,7 +229,7 @@ function updateCorpPlan(corporationID, planID, updates = {}) {
       ? { description: assertPlanDescription(updates.description) }
       : null),
     ...(Object.prototype.hasOwnProperty.call(updates, "requirements")
-      ? { requirements: updates.requirements || [] }
+      ? { requirements: canonicalizeSkillRequirements(updates.requirements || []) }
       : null),
     ...(Object.prototype.hasOwnProperty.call(updates, "categoryID")
       ? { categoryID: updates.categoryID }

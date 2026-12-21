@@ -1834,7 +1834,7 @@ async function hotApply(installRoot, packageRoot, options = {}) {
       const verdict = hotGate.checkEligible(found, { installedContract: worldContract.readCodeContract(root), carryChanged, migratorFiles });
       if (!verdict.ok) {
         throw new Refused(refusal("HOT_NOT_ELIGIBLE", `This update cannot be hot-applied: ${verdict.reasons.join("; ")}.`,
-          `Use the full update: ${CLI} update --package <release folder>.`, { reasons: verdict.reasons }));
+          `Use the full update: ${CLI} update <release folder> --install <install>.`, { reasons: verdict.reasons }));
       }
       return found;
     };

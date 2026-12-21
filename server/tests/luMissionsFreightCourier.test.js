@@ -147,14 +147,13 @@ test("F6 seam: an LU courier names its drop-off; accept puts the cargo at the pi
 test("F7 the service adds freight couriers only with their switch and the living economy on, after supply missions", () => {
   const config = require("../src/config");
   const service = require("../src/_secondary/luMissions/server");
-  const saved = [config.luMissionsFreightCourierEnabled, config.luMissionsShortageDeliveryEnabled, config.livingEconomyEnabled];
+  const saved = [config.luMissionsFreightCourierEnabled, config.livingEconomyEnabled];
   // b30: combat, mining and station courier missions ship ON; this row is about freight couriers only, so it pins
   // them off (restored after).
   const others = ["luMissionsCombatEnabled", "luMissionsCombatGlobalEnabled", "luMissionsMiningEnabled", "luMissionsStationCourierEnabled"];
   const savedOthers = others.map((key) => config[key]);
   try {
     for (const key of others) config[key] = false;
-    config.luMissionsShortageDeliveryEnabled = true;
     config.luMissionsFreightCourierEnabled = false;
     config.livingEconomyEnabled = true;
     // +510 missions P2: the chain progress recorder is always pushed (it never offers); the exact kind lists
@@ -165,7 +164,7 @@ test("F7 the service adds freight couriers only with their switch and the living
     config.livingEconomyEnabled = false;
     assert.deepEqual(service._testing.buildGenerators().map((g) => g.kind), ["luMissionChains"], "needs the living economy");
   } finally {
-    [config.luMissionsFreightCourierEnabled, config.luMissionsShortageDeliveryEnabled, config.livingEconomyEnabled] = saved;
+    [config.luMissionsFreightCourierEnabled, config.livingEconomyEnabled] = saved;
     others.forEach((key, i) => { config[key] = savedOthers[i]; });
   }
 });

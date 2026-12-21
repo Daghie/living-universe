@@ -55,6 +55,15 @@ if not exist "map.json" (
   echo.
 )
 
+rem The Market tab's item browser (#531): the game's market groups and items, from the SDE.
+rem Optional: without it the tab keeps its other views. Built before the icons, which read it for
+rem the market groups' pictures.
+if not exist "marketTree.json" (
+  echo Building the market tree -- market groups and items...
+  node build_market_tree.js marketTree.json
+  echo.
+)
+
 rem The fitting tab's art. Optional: it needs the EVE client shared cache, which
 rem is not in this tree and not in git, so a machine without one gets a fitting
 rem ring drawn in text and no warning worth reading twice. build_icons.js says
@@ -62,14 +71,6 @@ rem what is missing and exits non-zero; that is not a reason to refuse to start.
 if not exist "icons.json" (
   echo Building the icon cache -- module art, ship renders and fitting chrome...
   node build_icons.js icons.json
-  echo.
-)
-
-rem The Market tab's item browser (#531): the game's market groups and items, from the SDE.
-rem Optional like the icons: without it the tab keeps its other views.
-if not exist "marketTree.json" (
-  echo Building the market tree -- market groups and items...
-  node build_market_tree.js marketTree.json
   echo.
 )
 

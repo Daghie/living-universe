@@ -984,6 +984,23 @@ function prepareNativeRemoval(entityID, options) {
     entity && { ...entity, itemID: Number(entityID) }, options);
 }
 
+function settleRemovedCorpHold(entityID, options) {
+  const keys = new Set();
+  for (const row of listNativeCargoForEntity(entityID)) {
+    if (row.corpMiningHold && !row.moduleID && row.corpMiningHold !== options.paidMiningHoldToKeep) keys.add(row.corpMiningHold);
+  }
+  for (const key of keys) {
+    const issuedHullID = Number(String(key).split(":")[2]);
+    if (!Number.isSafeInteger(issuedHullID) || issuedHullID <= 0) continue;
+    const manifest = require("../../services/mining/miningOreCustody").getDefaultOreCustodyService()
+      .writeOffEntityHold(issuedHullID, "corp_hull_removed", { sourceKind: "corp_hull_removed" });
+    if (manifest) {
+      require("../../utils/logger").info(
+        `[NativeNpcStore] corp hull ${entityID} removed with hold ${key}: units=${manifest.totalUnits} written off with it`);
+    }
+  }
+}
+
 function removeNativeEntityCascade(entityID, options = {}) {
   const nativeDeath = require("./nativeNpcDeathWrecks").publish(getNativeEntity(entityID));
   if (!nativeDeath.success) return nativeDeath;
@@ -1013,6 +1030,10 @@ function removeNativeEntityCascade(entityID, options = {}) {
       };
     }
   }
+  // LU 1.0.1 B2 (X3): a corp-op mining hull removed with its issued-hull hold rows still in it (a site cleanup, any
+  // other removal that is not a hand-off) must settle the issued-hull custody in this same step, or custody keeps
+  // ore the rows no longer show (CORP_MINING_HOLD_MISMATCH at the next stand-down). Written off, logged.
+  settleRemovedCorpHold(normalizedEntityID, options);
   for (const cargoRecord of listNativeCargoForEntity(normalizedEntityID)) {
     // A failed projection did not destroy the assigned ship. Its exact
     // paid mining hold remains available to the next recovery attempt.

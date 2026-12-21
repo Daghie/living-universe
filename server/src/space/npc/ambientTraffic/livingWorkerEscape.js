@@ -76,6 +76,7 @@ function createWorkerEscape(d = {}) {
     let set = sheltered.get(key);
     if (!set) { set = new Set(); sheltered.set(key, set); }
     set.add(String(flightID));
+    bound(sheltered);   // B5a PL-05: bounded like the other maps (a lost entry only costs the 60 s fallback wake)
   }
   function dropSheltered(systemID, flightID) {
     const key = Number(systemID), set = sheltered.get(key);
@@ -165,6 +166,9 @@ function createWorkerEscape(d = {}) {
     forget(flightID) {
       const key = String(flightID);
       requests.delete(key); avoids.delete(key); progress.delete(key); helpFiled.delete(key); warned.delete(key);
+      for (const [systemID, set] of sheltered) {
+        if (set.delete(key) && set.size === 0) sheltered.delete(systemID);
+      }
     },
     sizes: () => ({ requests: requests.size, avoids: avoids.size, progress: progress.size,
       sheltered: sheltered.size, helpFiled: helpFiled.size }) };

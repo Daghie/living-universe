@@ -20,6 +20,7 @@ const { combatGlobalContentID, combatGlobalTemplateID, COMBAT_GLOBAL_ALL_GROUP_K
 const combatCatalog = require("./combatCatalog");
 const chains = require("./chains");
 const plan = require("./combatGlobalPlan");
+const globalLoot = require("./globalLoot");
 
 const KIND = "combatGlobal";
 const CATALOG_FILE = "combat-global.json";
@@ -143,6 +144,17 @@ function placeholderShells() {
   }));
 }
 
+// MW-7: the sites name the group's mission-only copy (lu_global_<group>_<stock>), whose rows come from
+// generated/combat-global-loot.json. When that file is unreadable the copies do not exist and the rats would not spawn:
+// name the stock profile instead (no guaranteed loot, but the site is fought). The boot warns once (luMissionsGlobalLoot).
+function withStockProfiles(catalog, row) {
+  const prefix = `${globalLoot.PROFILE_PREFIX}${row.groupKey}_`;
+  const site = combatCatalog.siteOf(catalog, row);
+  const waves = site.waves.map((wave) => ({ ...wave, ships: wave.ships.map(([profileID, ...rest]) =>
+    [String(profileID).startsWith(prefix) ? String(profileID).slice(prefix.length) : profileID, ...rest]) }));
+  return { ...catalog, sites: { ...catalog.sites, [row.site]: { ...site, waves } } };
+}
+
 /** The content kind for content.js: shells of every row, and the gen: template source. */
 function contentKind() {
   return {
@@ -160,7 +172,8 @@ function contentKind() {
       const index = indexCatalog(catalog);
       return (parsed) => {
         const row = index.byTemplateKey.get(`${parsed.design}:${parsed.groupKey}:${parsed.level}`);
-        return row ? combatCatalog.buildTemplate(catalog, row) : null;
+        if (!row) return null;
+        return combatCatalog.buildTemplate(globalLoot.load() ? catalog : withStockProfiles(catalog, row), row);
       };
     },
   };

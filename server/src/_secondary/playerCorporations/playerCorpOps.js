@@ -123,6 +123,8 @@ const WARP_MS = 30 * 1000;
 // Virtual mining at staging runs in chunks while nobody is on grid.
 const CHUNK_MS = 10 * 60 * 1000;
 const RETRY_MS = 60 * 1000;
+const MINING_RECEIPT_CAP = 2048;
+const MINING_RECEIPT_MARGIN = 16;
 // Ops 15-16 one-time release (owner order 18 Dec 2026): the ONLY ops releaseStuckOps may touch, and its log cadence.
 const RELEASE_ALLOWLIST = Object.freeze(["98000001-15", "98000001-16"]);
 // Owner order 18 Dec 2026 (option B): op 16's hulls were removed by the engine without a custody write-off, so the release credits the
@@ -131,6 +133,8 @@ const RELEASE_CUSTODY_CREDIT_ALLOWLIST = Object.freeze(["98000001-16"]);
 const RELEASE_WAIT_LOG_MS = 60 * 1000;
 const RELEASE_WATCH_MS = 60 * 60 * 1000;
 const WAIT_LOG_REPEAT_MS = 60 * 60 * 1000;
+// 101 G3: an op whose row stays unchanged this long while it is advanced gets a watchdog WARN.
+const IDLE_WARN_MS = 2 * 60 * 60 * 1000;
 // Item 26c: how long an issued-hull home repair may be refused (custody/money) before it is skipped and the member booked home.
 const HOME_REPAIR_GIVE_UP_MS = 30 * 60 * 1000;
 const HOME_REPAIR_GIVE_UP_REASONS = new Set(["PLAYER_CORP_HOME_REPAIR_CUSTODY_PENDING"]);
@@ -3857,6 +3861,22 @@ function createOps(deps = {}) {
     }, Math.max(0, Math.min(MAX_TIMER_DELAY_MS, dueAtMs - now())));
   }
 
+  // 101 G3: the queue's own watchdog. An op whose saved row has not changed for IDLE_WARN_MS while it keeps being advanced is
+  // stuck behind something: ONE WARN names its last wait reason, then at most one more per hour while it stays unchanged.
+  const opIdle = new Map();
+  function watchOpIdle(opID, snapshot, nowMs) {
+    if (snapshot === null) { opIdle.delete(opID); priorClosed.delete(opID); return; }
+    const seen = opIdle.get(opID);
+    if (!seen || seen.snapshot !== snapshot) { opIdle.set(opID, { snapshot, sinceMs: nowMs, warnedAtMs: 0 }); return; }
+    if (nowMs - seen.sinceMs < IDLE_WARN_MS) return;
+    if (seen.warnedAtMs && nowMs - seen.warnedAtMs < WAIT_LOG_REPEAT_MS) return;
+    seen.warnedAtMs = nowMs;
+    if (log) {
+      const why = waitLog.get(opID);
+      log.warn(`[PlayerCorpOps] ${opID} watchdog: not advanced for ${Math.round((nowMs - seen.sinceMs) / 60000)} min (row unchanged); last wait reason: ${why ? why.reason : "none recorded"}`);
+    }
+  }
+
   function processDue(nowMs = now()) {
     if (running || stopped) return [];
     running = true;
@@ -3888,7 +3908,9 @@ function createOps(deps = {}) {
           if (log) log.warn(`[PlayerCorpOps] ${entry.key} failed to advance: ${error.message}`);
           queue.schedule(entry.key, nowMs + RETRY_MS, null);
         }
-        lastSnapshot.set(entry.key, snapshotOf(corporationID, entry.key));
+        const afterSnapshot = snapshotOf(corporationID, entry.key);
+        lastSnapshot.set(entry.key, afterSnapshot);
+        watchOpIdle(entry.key, afterSnapshot, nowMs);
       }
     } finally {
       running = false;
@@ -3940,6 +3962,28 @@ function createOps(deps = {}) {
     return result;
   }
 
+  const priorClosed = new Set(); // ops whose prior-boot paid slots were closed (hold ore credited) on THIS boot
+  const closesPriorPaidSlots = (op) => op.type === "mining" && typeof deps.closePaidMining === "function" &&
+    (op.status === "returning" || Boolean(op.returnAfterCondition));
+  function closeReturningPaidSlots(corporationID, opID, nowMs) {
+    let closed;
+    try {
+      closed = deps.closePaidMining(corporationID, opID, nowMs, creditMiningDelivery, { reason: "returning op" });
+    } catch (error) {
+      closed = { success: false, errorMsg: `CLOSE_THREW_${error.message}` };
+    }
+    if (log) {
+      for (const slot of (closed && closed.closed) || []) {
+        log.info(`[PlayerCorpOps] ${opID}: closed paid slot of ${slot.characterID} (hull ${slot.issuedHullID}, module ${slot.issuedModuleID}, system ${slot.systemID}, target ${slot.targetID}); no ore granted, no rock debited`);
+      }
+      for (const hold of (closed && closed.holds) || []) {
+        const lines = (hold.rows || []).filter((entry) => entry.quantity > 0);
+        if (lines.length) log.info(`[PlayerCorpOps] ${opID}: retained hull ore of ${hold.characterID} credited once: ${oreText(lines)}`);
+      }
+    }
+    return closed || { success: false, errorMsg: "unknown" };
+  }
+
   function advanceOpStep(corporationID, opID, nowMs) {
     let { row, op: found } = findOp(corporationID, opID);
     if (COMBAT_TYPES.has(found?.type) && CALLED_STATUSES.has(found.status) && !found.pendingLiveCombat &&
@@ -3968,7 +4012,7 @@ function createOps(deps = {}) {
       ({ row, op: found } = findOp(corporationID, opID));
     }
     if (found?.type === "mining" && CALLED_STATUSES.has(found.status) && deps.recoverMiningCustody) {
-      const restored = deps.recoverMiningCustody(corporationID, opID, nowMs, creditMiningDelivery);
+      let restored = deps.recoverMiningCustody(corporationID, opID, nowMs, creditMiningDelivery);
       if (!restored.success) {
         // Custody has already retried sealed deliveries. Older paid work needs
         // its ship back, which requires revalidating the saved career hold on
@@ -3981,7 +4025,28 @@ function createOps(deps = {}) {
             return { success: true, data: { op: projectCareerAdmission(found), pending: true, reason: admission.reason } };
           }
         }
-
+      }
+      // 101 G1: a returning op (or one with a deferred recall) never spawns the hull that would finish a prior-boot paid
+      // slot, so the slot and the op wait for each other for ever. The same close the ops 15-16 release used (journal
+      // tombstone, then the retained hull ore through the cold handoff) frees it; it is idempotent and credits once.
+      // The close runs on EVERY pass of such an op until it succeeds once this boot - also when the custody poll already
+      // answers success (the tombstone is written first, so a hold credit that failed after it, or a stop between the two,
+      // is no longer visible to the poll): the op never moves on while its hull ore is not credited (as the release froze it).
+      if (closesPriorPaidSlots(found) && !priorClosed.has(opID) &&
+          (restored.success || restored.errorMsg === "PLAYER_CORP_PAID_MINING_RECOVERY_PENDING")) {
+        const closed = closeReturningPaidSlots(corporationID, opID, nowMs);
+        if (closed.success) {
+          priorClosed.add(opID);
+          ({ row, op: found } = findOp(corporationID, opID));
+          restored = { success: true, completed: 1 };
+        } else {
+          noteWait(opID, `paid-mining close ${closed.pending === true ? "in flight" : "refused"} (${closed.errorMsg || "unknown"})`, nowMs);
+          queue.schedule(opID, nowMs + RETRY_MS, null);
+          armTimer();
+          return { success: true, data: { op: found, pending: true } };
+        }
+      }
+      if (!restored.success) {
         noteWait(opID, `mining custody: ${restored.errorMsg}`, nowMs);
         queue.schedule(opID, nowMs + RETRY_MS, null);
         armTimer();
@@ -4079,6 +4144,12 @@ function createOps(deps = {}) {
     }
     if (needsGrossCredit(found)) return settleGrossCredit(row, found, nowMs);
     if (!CALLED_STATUSES.has(found.status)) return { success: true, data: { op: found } };
+    // 1.0.1 B4-1 (F7, option B): receipts are never dropped (each one is the dedupe record). A running mining op that is
+    // within headroom of the receipt cap starts its normal return, so the hard refusal at the cap is never reached.
+    if (found.status === "running" && found.type === "mining" &&
+        Object.keys(found.miningDeliveryCredits || {}).length >= MINING_RECEIPT_CAP - Object.keys(found.attendees || {}).length - MINING_RECEIPT_MARGIN) {
+      return startReturn(row, found, nowMs, "Delivery receipts full");
+    }
     let op = found;
     let changed = false;
     const attendees = { ...op.attendees };
@@ -6018,8 +6089,21 @@ function createOps(deps = {}) {
           noteWait(op.opID, `ore deposit retry (${result.errorMsg})`, nowMs);
           return saveOp(row, op);
         } else {
-          // No office: the ore stays with the report, undelivered.
-          deposit = { done: true, delivered: false, note: result.errorMsg === "PLAYER_CORP_OFFICE_REQUIRED" ? "no corp office to take it: the ore was lost" : result.errorMsg };
+          // 1.0.1 B4-1 (F5): a refusal (office lost or moved, bad division) never loses the ore. Like the ambiguous
+          // branch the delivery stays pending; the pinned office is cleared so every poll retries at the corp's
+          // current office, and the op stays 'returning' with a wait line that names the reason.
+          // The retry time is NOT saved (B7 watchdog compares the op row; a row that changes every poll hides the wait):
+          // the row is written once when the deposit becomes 'kept', then each poll only re-arms the queue.
+          deposit = { done: false, note: result.errorMsg,
+            ...(op.deposit && op.deposit.division ? { division: op.deposit.division } : {}) };
+          noteWait(op.opID, result.errorMsg === "PLAYER_CORP_OFFICE_REQUIRED" ? "no corp office for the ore (kept, retrying)" : `ore deposit refused (${result.errorMsg}), kept, retrying`, nowMs);
+          if (JSON.stringify(op.deposit) === JSON.stringify(deposit)) {
+            queue.schedule(op.opID, nowMs + RETRY_MS, null);
+            armTimer();
+            return { success: true, data: { op: cloneValue(op), pending: true } };
+          }
+          op = { ...op, deposit };
+          return saveOp(row, op);
         }
       }
     }
@@ -6939,7 +7023,7 @@ function createOps(deps = {}) {
     const prior = Object.hasOwn(receipts, receiptID) ? receipts[receiptID] : null;
     if (prior && prior !== fingerprint) return refusal("PLAYER_CORP_ORE_DELIVERY_CONFLICT");
     if (!prior) {
-      if (Object.keys(receipts).length >= 2048) return refusal("PLAYER_CORP_ORE_DELIVERY_CAPACITY");
+      if (Object.keys(receipts).length >= MINING_RECEIPT_CAP) return refusal("PLAYER_CORP_ORE_DELIVERY_CAPACITY");
       let appraisal;
       if (op.oreAppraisalTerms === 1) {
         if (op.pendingMiningChunk) return { success: false, pending: true, errorMsg: "PLAYER_CORP_MINING_CYCLE_PENDING" };
@@ -7051,6 +7135,7 @@ function createOps(deps = {}) {
       const observed = sumOre(oreList(current.op.ore));
       watch.closePending = false;
       watch.blocked = false;
+      priorClosed.add(opID); // the general close of advanceOpStep need not repeat what the release just did this boot
       watch.expectedTotal = observed;
       const accounted = watch.oreBeforeTotal + watch.retainedTotal;
       info(`paid-mining close done; op ore ${observed} (before ${watch.oreBeforeTotal} + hull ore ${watch.retainedTotal}${observed === accounted ? "" : `; ${observed - accounted} more came from deliveries restored this boot or settled while in flight`})`);

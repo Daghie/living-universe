@@ -141,7 +141,7 @@ On by default since 17 Nov 2026 (owner: passed features ship on); needs the livi
 | Plain meaning | Setting key or constant | Default | Source |
 | --- | --- | --- | --- |
 | LU missions framework | `luMissionsFrameworkEnabled` | `true` | `server/src/_secondary/luMissions/server.js` |
-| Supply (shortage-delivery) missions; also need `livingEconomyEnabled` | `luMissionsShortageDeliveryEnabled` | `true` | same |
+| Supply (shortage-delivery) missions; also need `livingEconomyEnabled` | (none: always on; `luMissionsShortageDeliveryEnabled` retired in 1.0.1, ignored) | - | same |
 | Reward over the reference price / time bonus | `luMissionsShortageRewardPremiumPercent` / `luMissionsShortageBonusPercent` | 15 / 10 percent | `shortageDelivery.js` |
 | Unaccepted offer kept | `luMissionsShortageOfferHoldMinutes` | 120 minutes | same |
 | Open supply missions per faction / per pilot | `luMissionsShortageMaxOpenPerFaction` / `luMissionsShortageMaxOpenPerCharacter` | 20 / 2 | same |
@@ -215,7 +215,7 @@ On by default since 17 Nov 2026 (owner: passed features ship on); needs the livi
   `luMissionsFrameworkEnabled` or `luMissionSampleEnabled` is on; no setting of its own) answers those IDs with a
   stand-in row and shows the journal title and the agent's briefing. Adds about 9 KB of source (before compression) to the login payload.
   [CLIENT-UI-DELIVERY.md](../../CLIENT-UI-DELIVERY.md#lu-missions-client).
-- **Unresolved rows:** a row the sweep cannot prove stays reserved (`unresolved`), also an accepted one whose history entry has rolled off; `luMissionsShortageDeliveryEnabled` is always on and the switch will be removed after 1.0.
+- **Unresolved rows:** a row the sweep cannot prove stays reserved (`unresolved`), also an accepted one whose history entry has rolled off; supply missions are always on; the `luMissionsShortageDeliveryEnabled` switch was retired in 1.0.1 and is ignored.
 - **Known limits:** the bonus is judged from the history close time against accept time + bonus interval; at the
   deadline this can differ from stock's own check by about a second (the faction then pays or keeps one bonus).
   An LU offer whose reservation was lost is reserved late when it is accepted; if the faction cannot pay then,

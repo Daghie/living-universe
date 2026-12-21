@@ -7,7 +7,7 @@
     "baselineCommit": "f3db40bf93ff5c99a68b11dbbd8684a47bde707e",
     "command": "node tools/xeve-port/seam-inventory.js --write"
   },
-  "count": 505,
+  "count": 511,
   "entries": [
     {
       "path": ".dockerignore",
@@ -226,6 +226,18 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
+      "path": "server/src/_secondary/express/gatewayServices/corpSkillPlanGatewayService.js",
+      "area": "server/src/_secondary",
+      "owner": "lu-stock-seams",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
+      "path": "server/src/_secondary/express/gatewayServices/skillPlanGatewayService.js",
+      "area": "server/src/_secondary",
+      "owner": "lu-stock-seams",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
       "path": "server/src/_secondary/fitting/fittingStore.js",
       "area": "server/src/_secondary",
       "owner": "lu-stock-seams",
@@ -239,6 +251,12 @@
     },
     {
       "path": "server/src/_secondary/image/imageRequestResolver.js",
+      "area": "server/src/_secondary",
+      "owner": "lu-stock-seams",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
+      "path": "server/src/_secondary/image/server.js",
       "area": "server/src/_secondary",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -341,6 +359,18 @@
     },
     {
       "path": "server/src/edge/gateway/gatewayEdgeProcess.worker.js",
+      "area": "server/src/edge",
+      "owner": "lu-stock-seams",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
+      "path": "server/src/edge/image/imageEdgeProcess.worker.js",
+      "area": "server/src/edge",
+      "owner": "lu-stock-seams",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
+      "path": "server/src/edge/image/imageEdgeRuntime.js",
       "area": "server/src/edge",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -1727,6 +1757,12 @@
     },
     {
       "path": "server/src/services/killmail/killmailPreparationTasks.js",
+      "area": "server/src/services",
+      "owner": "lu-stock-seams",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
+      "path": "server/src/services/killmail/killmailPostCommitPipeline.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"

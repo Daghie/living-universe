@@ -9,6 +9,7 @@ const gates = require(path.join(__dirname, "../../../config/subsystemGates"));
 const database = require(path.join(__dirname, "../../../gameStore"));
 const worldData = require(path.join(__dirname, "../../worldData"));
 const { DeadlineQueue } = require(path.join(__dirname, "../../liveEvents/deadlineQueue"));
+const refineryIdentity = require("../../../_secondary/refineryIdentity");
 const catalog = require(path.join(__dirname, "./livingEconomyCatalog"));
 const blueprintAuthority = require(path.join(__dirname, "./livingEconomyBlueprintAuthority"));
 const blueprintHoldings = require(path.join(__dirname, "./livingEconomyBlueprintHoldings"));
@@ -1576,8 +1577,13 @@ function makeIndustryAdjustmentID(economyState, job, phase, typeID) {
   );
 }
 
+// IND-S1 root cause: a faction job's collision is the pool's Error("FACTION_TOKEN_COLLISION"), not the daemon sentence.
+function isAdjustmentCollision(result) {
+  return isIdentityCollision(result) || refineryIdentity.isFactionCollision(result);
+}
+
 function promoteLegacyAdjustmentNamespace(economyState, job, result, nowMs) {
-  if (!isIdentityCollision(result)) return false;
+  if (!isAdjustmentCollision(result)) return false;
   return promoteLegacyNamespace(job, nowMs, {
     to: INDUSTRY_ADJUSTMENT_NAMESPACE_VERSION,
     metrics: economyState.metrics,
@@ -1586,7 +1592,7 @@ function promoteLegacyAdjustmentNamespace(economyState, job, result, nowMs) {
 }
 
 function quarantineAdjustmentConflict(economyState, job, result, nowMs) {
-  if (!isIdentityCollision(result)) return false;
+  if (!isAdjustmentCollision(result)) return false;
   if (String(job && job.status) === "adjustment_conflict") return true;
   industryHistory.failed(economyState, job, nowMs);
   unindexActiveJob(job);
@@ -1610,7 +1616,7 @@ function handleAdjustmentIdentityCollision(
   nowMs,
   attemptedAdjustmentID = "",
 ) {
-  if (!isIdentityCollision(result)) return null;
+  if (!isAdjustmentCollision(result)) return null;
   const attemptedV2 = String(attemptedAdjustmentID).startsWith(
     "living-industry-v2:",
   );
@@ -2244,13 +2250,30 @@ function isBlueprintJob(job) {
   );
 }
 
-function prepareManufacturingCompletion(economyState, job, stockMap, nowMs) {
+// IND-S2 (1.0.1): a job whose station or product left the catalog can never deliver. It is closed ONCE as
+// failed, its slot is freed and the blueprint is released. Its inputs were consumed when it started and stay
+// written off, the same as the other failed-job paths (blueprint-original-missing, adjustment conflict):
+// no ISK or stock is invented.
+function closeJobWithMissingDefinition(economyState, job, nowMs, reportFailure) {
+  industryHistory.failed(economyState, job, nowMs);
+  unindexActiveJob(job);
+  job.status = "failed";
+  job.completedAtMs = nowMs;
+  job.updatedAtMs = nowMs;
+  delete job.nextCompletionAttemptAtMs;
+  releaseBlueprint(economyState, job, nowMs);
+  failItem(economyState, "industry", job, new Error(
+    `INDUSTRY_JOB_CLOSED_DEFINITION_MISSING: job ${job.jobID} closed; station ${job.stationID} or product ` +
+    `${job.productTypeID} is no longer in the catalog (inputs stay written off).`), nowMs, reportFailure);
+  job.lastError = "industry-output-definition-missing";
+}
+
+function prepareManufacturingCompletion(economyState, job, stockMap, nowMs, reportFailure) {
   job.status = "output_pending";
   const station = catalog.getStation(job.stationID);
   const good = catalog.getGood(job.productTypeID);
   if (!station || !good) {
-    job.lastError = "industry-output-definition-missing";
-    job.updatedAtMs = nowMs;
+    closeJobWithMissingDefinition(economyState, job, nowMs, reportFailure);
     return null;
   }
   return {
@@ -2320,7 +2343,8 @@ async function completeJob(economyState, job, stockMap, dependencies, nowMs) {
   if (isBlueprintJob(job)) {
     return completeBlueprintJob(economyState, job, dependencies, nowMs);
   }
-  const prepared = prepareManufacturingCompletion(economyState, job, stockMap, nowMs);
+  const prepared = prepareManufacturingCompletion(economyState, job, stockMap, nowMs,
+    dependencies.reportFailure || dependencies.workBudget?.reportFailure);
   if (!prepared) return false;
   const result = await dependencies.adjustStock(prepared.adjustment);
   if (!result.success) {
@@ -2373,7 +2397,8 @@ async function processDueCompletions(
         continue;
       }
       if (!isBlueprintJob(job) && job.activity !== ACTIVITY.INVENTION) {
-        const prepared = prepareManufacturingCompletion(economyState, job, stockMap, nowMs);
+        const prepared = prepareManufacturingCompletion(economyState, job, stockMap, nowMs,
+          dependencies.reportFailure || workBudget?.reportFailure);
         if (prepared) manufacturing.push(prepared);
         continue;
       }

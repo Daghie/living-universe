@@ -108,9 +108,10 @@ test("a failed plan/credit write rolls back; a failed flush stays fenced before 
   assert.equal(pool.getStartingAmmo(owner.factionID).atMs, 1000);
 });
 
-test("invalid fits cannot freeze partial eligibility and a zero-weapon faction freezes its empty list", () => {
+test("unresolvable fits never freeze an empty list (101: no throw, retried) and a zero-weapon faction freezes its empty list", () => {
   const h = fixture(), owner = owners[0];
-  assert.throws(() => create(h.pool, { resolveFit: () => null }).initialize(actorsFor(owner), 2, 1000), /FIT_UNRESOLVED/);
+  // 101 FA-1: formerly a throw that rolled back every faction; now warned and left unmarked for a later start.
+  assert.equal(create(h.pool, { resolveFit: () => null }).initialize(actorsFor(owner), 2, 1000).ammoGranted, 0);
   assert.equal(h.rows.size, 0);
   create(h.pool, { resolveFit: () => ({ chargeBindings: [] }) }).initialize(actorsFor(owner), 2, 1000);
   assert.deepEqual(h.pool.getStartingAmmo(owner.factionID).lines, []);

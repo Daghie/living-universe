@@ -2055,9 +2055,15 @@ class XEveRuntime {
         data: this.getSnapshot(),
       };
     }
+    // PF7: with no tick source at all (forced/test start without spaceRuntime) there will never be samples, so
+    // WARMING would hold maintenance (the inbox) back for ever. An explicit tickSummaries array is still honoured.
+    const noTickSource = !Array.isArray(runOptions.tickSummaries) && !(
+      this.spaceRuntime && typeof this.spaceRuntime.getRecentRuntimeTickSummaries === "function"
+    );
     const policy = runOptions.policy || this.governor.evaluate(
       this._getTickSummaries(runOptions.tickSummaries),
       normalizedNowMs,
+      { noTickSource },
     );
     const allowedClasses = new Set(policy.allowedWorkClasses || []);
     const maxJobs = Math.max(

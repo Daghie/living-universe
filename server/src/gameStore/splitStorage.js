@@ -625,6 +625,7 @@ function createSplitStorage({
   }
 
   let lastRefusalLogged = null;
+  let cutOffRefusedAtLoad = false;
   let nextBatchSequence = 1;
   let lastPersistenceStatus = {
     storageSchemaVersion,
@@ -868,7 +869,13 @@ function createSplitStorage({
         !legacyStorageSchemaVersions.includes(manifest.storageSchemaVersion)) ||
       manifest.status !== "complete"
     ) {
-      return { valid: false, reason: "manifest incomplete" };
+      // cutOff: a "building" manifest with rows behind it = a save that died half way.
+      const rowsPresent = isRecord(components.meta) ||
+        Object.values(components.groups || {}).some((group) => isRecord(group) && Object.keys(group).length > 0);
+      const cutOff = isRecord(manifest) && manifest.status === "building" && rowsPresent;
+      return cutOff
+        ? { valid: false, reason: "manifest incomplete (save cut off)", cutOff: true }
+        : { valid: false, reason: "manifest incomplete" };
     }
     if (!isRecord(components.meta)) {
       return { valid: false, reason: "meta row missing" };
@@ -1135,12 +1142,19 @@ function createSplitStorage({
     const landed = lastLandedAtMs === null ? "none since start" : `${Math.round((now - lastLandedAtMs) / 1000)} s ago`;
     warn(`[${errorNamespace}] ${message}; ` + (rolledBack
       ? `the write was rolled back (${rows} row(s)) and the previous save stands`
-      : "rolling the write back failed too; the save may read as torn") +
+      : "rolling the write back failed too; the manifest stays building and the next load refuses") +
       ` [saves failed in a row: ${rollbackStreak.failures}; last save that landed: ${landed}].`);
   }
   function rollBackJournal(journal) {
     let failed = 0;
-    for (const [pathArg, entry] of journal) {
+    // Rows first, the manifest LAST and only when every row landed: an old "complete" manifest over
+    // half-restored rows would load as a good world. A partial rollback keeps "building" (load refuses; b101 F2).
+    const ordered = [...journal].sort((a, b) => (a[0] === paths.manifest ? 1 : 0) - (b[0] === paths.manifest ? 1 : 0));
+    for (const [pathArg, entry] of ordered) {
+      if (pathArg === paths.manifest && failed > 0) {
+        warn(`[${errorNamespace}] Rolling back a failed save: ${failed} row(s) not restored, the manifest stays "building" so the next load refuses.`);
+        continue;
+      }
       const result = entry
         ? database.write(tableName, pathArg, cloneValue(entry.previous), entry.options)
         : database.remove(tableName, pathArg);
@@ -1487,6 +1501,10 @@ function createSplitStorage({
     if (current.torn === true) {
       return { success: false, errorMsg: code("ROW_SPLIT_TORN"), storage: "v2", torn: true };
     }
+    // A start that refused a cut-off save holds no real state: its save must not "heal" the rows with defaults.
+    if (current.cutOff === true && cutOffRefusedAtLoad) {
+      return { success: false, errorMsg: code("ROW_SPLIT_TORN"), storage: "v2", torn: true };
+    }
     let plan;
     try {
       plan = buildWritePlan(state, options, current, legacy);
@@ -1781,8 +1799,19 @@ function createSplitStorage({
       // the caller keeps what it meant to write and retries. Left in place it would read as torn and
       // refuse every later write and the next start (b29 asm #1, MJW:473).
       let rolledBack = false;
-      if (journal && error.code === code("SNAPSHOT_INVALID")) {
-        rolledBack = rollBackJournal(journal);
+      // A throw after the "building" manifest went into the cache puts the previous save back, not only
+      // SNAPSHOT_INVALID: a cut-off save (unserialisable record, staged check, row WRITE_ERROR) would
+      // otherwise leave "building" for the next flush to commit (b101 PF1/PL-02). NOT rolled back: a lapsed
+      // lease (the rollback writes throw too) and economy fast-path deltas (no journal); the load refusal
+      // of a "building" manifest with rows catches those. The rollback itself may throw: "not rolled back",
+      // never a second escape from this handler.
+      if (journal) {
+        try {
+          rolledBack = rollBackJournal(journal);
+        } catch (rollbackError) {
+          rolledBack = false;
+          warn(`[${errorNamespace}] Rolling back a failed save threw: ${rollbackError.message}`);
+        }
         noteRollback(error.message, rolledBack, journal.size);
       }
       if (conversion) {
@@ -1861,6 +1890,7 @@ function createSplitStorage({
         );
       }
       const state = assembleState(snapshot.components);
+      cutOffRefusedAtLoad = false;
       lastPersistenceStatus = {
         ...lastPersistenceStatus,
         source: "v2",
@@ -1885,6 +1915,27 @@ function createSplitStorage({
           : `[${errorNamespace}] Row split (layout ${rowSplitRevision}): the saved rows are torn between two layouts (` +
           `${snapshot.reason}). Refusing to load defaults over them and refusing to save: restore the game ` +
           "store (gamestore.sqlite and its -wal/-shm) from the backup taken before this version's first start.",
+        );
+      }
+      lastPersistenceStatus = {
+        ...lastPersistenceStatus,
+        source: "refused",
+        lastError: snapshot.reason,
+        lastCoercion: null,
+      };
+      return { source: "refused", state: null, reason: snapshot.reason, torn: true };
+    }
+    // A save cut off after its "building" manifest, with rows on disk: those rows are the saved world and
+    // neither the legacy blob nor defaults may stand in for it (b101 PF1/PL-02). Refuse like a torn save,
+    // on LOAD only: a running process still heals with its next full rewrite (writeState is unchanged).
+    if (rowSplitRevision && snapshot.cutOff === true) {
+      cutOffRefusedAtLoad = true;
+      if (lastRefusalLogged !== snapshot.reason) {
+        lastRefusalLogged = snapshot.reason;
+        log && typeof log.error === "function" && log.error(
+          `[${errorNamespace}] The last save was cut off before it finished (${snapshot.reason}) and the saved ` +
+          "rows are still on disk. Refusing to load defaults or the legacy copy over them: restore the game " +
+          "store (gamestore.sqlite and its -wal/-shm) from the backup taken before the last start.",
         );
       }
       lastPersistenceStatus = {

@@ -291,6 +291,12 @@ function buildSim(world, options = {}) {
     resolve: (corporationID) => ({ corporationID, stationID: HOME_STATION_ID, solarSystemID: HOME_SYSTEM_ID, office: { officeID: 77_000_501 } }),
     officeFor: () => ({ officeID: 77_000_501 }),
     dropToHangar: (request) => {
+      if (hooks.stockRefuse) return { success: false, errorMsg: "NO_OFFICE" };
+      if (hooks.stockAmbiguous) {
+        // The write may have landed before the answer was lost.
+        if (hooks.stockLanded && !world.deposits.has(request.key)) world.deposits.set(request.key, JSON.parse(JSON.stringify(request.items)));
+        return { success: false, ambiguous: true, errorMsg: "AMBIGUOUS" };
+      }
       if (!world.deposits.has(request.key)) {
         world.deposits.set(request.key, JSON.parse(JSON.stringify(request.items)));
         if (hooks.afterDeposit) hooks.afterDeposit(request);
@@ -305,6 +311,7 @@ function buildSim(world, options = {}) {
     getBalance: () => 1e12,
     async adjust(corporationID, division, delta, entryOptions, metadata) {
       if (hooks.taxDown) return { success: false, errorMsg: "WALLET_AUTHORITY_UNAVAILABLE" };
+      if (hooks.refundDown && /:buyback-refund$/.test(metadata.commandID)) return { success: false, retry: true, errorMsg: "WALLET_AUTHORITY_UNAVAILABLE" };
       // P8: record every tax-post / buyback command ID so a test can prove the retry reuses the first one.
       if (/:tax$/.test(metadata.commandID)) world.taxCalls.push(metadata.commandID);
       if (/:buyback$/.test(metadata.commandID)) world.buybackCalls.push(metadata.commandID);
@@ -1003,6 +1010,100 @@ test("a member who joins is queued, and one who leaves is dropped", async () => 
   await runUntil(run, T0 + 2 * HOUR);
   assert.equal(simRow(world, miner).serial, serial);
   run.sim.stop();
+});
+
+// 101 B4-3 (A1-N1): a member dismissed while its paid buyback waits to stock: the corp's payment goes back once,
+// but only on a definite refusal. An ambiguous drop may have landed: it retries under its key, never refunds.
+async function dismissedWithPaidBuyback(hooks, afterDismiss = {}) {
+  const world = createWorld();
+  const miner = addMiner(world, 0);
+  const run = buildSim(world, { hooks });
+  run.sim.start();
+  await runUntil(run, T0 + 31 * MINUTE);
+  const waiting = simRow(world, miner).pending;
+  assert.equal(waiting && waiting.stage, "priced");
+  assert.equal(waiting.buyback.paid, true, "the corp has paid");
+  const paid = world.journal.filter((line) => /:buyback$/.test(line.commandID));
+  assert.equal(paid.length, 1);
+  const store = createPlayerCorpMemberStore({ repo: world.repo });
+  store.saveMember({ ...store.getMember(miner), state: "departed" });
+  run.sim.untrack(miner);
+  Object.assign(hooks, afterDismiss);
+  return { world, miner, run, paid, refunds: () => world.journal.filter((line) => /:buyback-refund$/.test(line.commandID)) };
+}
+
+test("a dismissed member's paid buyback with a definite refusal: the corp is refunded exactly once", async () => {
+  const hooks = { stockAmbiguous: true };
+  const { world, miner, run, paid, refunds } = await dismissedWithPaidBuyback(hooks, { stockAmbiguous: false, stockRefuse: true });
+  await runUntil(run, T0 + 2 * HOUR);
+  assert.equal(refunds().length, 1, "the payment went back exactly once");
+  assert.equal(refunds()[0].delta, -paid[0].delta);
+  assert.equal(simRow(world, miner).pending.buyback, null, "the window is closed");
+  assert.equal(world.deposits.size, 0, "no ore was stocked for a member who left");
+  assert.equal(run.sim.stats().queued, 0, "and it is not queued any more");
+  run.sim.stop();
+});
+
+test("a dismissed member's buyback drop still ambiguous: no refund yet, still owed and queued", async () => {
+  const hooks = { stockAmbiguous: true };
+  const { world, miner, run, refunds } = await dismissedWithPaidBuyback(hooks);
+  await runUntil(run, T0 + 2 * HOUR);
+  assert.equal(refunds().length, 0, "an ambiguous drop never refunds");
+  assert.equal(simRow(world, miner).pending.buyback.paid, true, "the payment is still owed");
+  assert.equal(run.sim.stats().queued, 1, "and retried later");
+  run.sim.stop();
+});
+
+test("a dismissed member's ambiguous drop that had landed closes as stocked: no refund (the corp keeps the ore)", async () => {
+  const hooks = { stockAmbiguous: true, stockLanded: true };
+  const { world, miner, run, refunds } = await dismissedWithPaidBuyback(hooks);
+  await runUntil(run, T0 + 2 * HOUR);
+  assert.equal(refunds().length, 0);
+  hooks.stockAmbiguous = false;
+  await runUntil(run, T0 + 4 * HOUR);
+  assert.equal(refunds().length, 0, "the ore landed: the corp is not paid back");
+  assert.equal(world.deposits.size, 1, "the ore is in the hangar once");
+  assert.equal(simRow(world, miner).pending.stage, "stocked");
+  run.sim.stop();
+});
+
+test("a dismissed member's ambiguous drop that was then refused: refunded exactly once", async () => {
+  const hooks = { stockAmbiguous: true };
+  const { world, run, refunds } = await dismissedWithPaidBuyback(hooks);
+  await runUntil(run, T0 + 2 * HOUR);
+  assert.equal(refunds().length, 0);
+  hooks.stockAmbiguous = false; hooks.stockRefuse = true;
+  await runUntil(run, T0 + 4 * HOUR);
+  assert.equal(refunds().length, 1);
+  assert.equal(world.deposits.size, 0);
+  run.sim.stop();
+});
+
+test("a refund the wallet cannot take yet is retried and lands once", async () => {
+  const hooks = { stockAmbiguous: true };
+  const { run, refunds } = await dismissedWithPaidBuyback(hooks, { stockAmbiguous: false, stockRefuse: true, refundDown: true });
+  await runUntil(run, T0 + 2 * HOUR);
+  assert.equal(refunds().length, 0, "the wallet refused");
+  assert.equal(run.sim.stats().queued, 1, "the refund stays queued");
+  hooks.refundDown = false;
+  await runUntil(run, T0 + 4 * HOUR);
+  assert.equal(refunds().length, 1, "the retry landed once");
+  run.sim.stop();
+});
+
+test("a restart between the dismissal and the refund does not lose the refund", async () => {
+  const hooks = { stockAmbiguous: true };
+  const { world, miner, run, refunds } = await dismissedWithPaidBuyback(hooks, { stockAmbiguous: false, stockRefuse: true, refundDown: true });
+  await runUntil(run, T0 + 2 * HOUR);
+  assert.equal(refunds().length, 0);
+  run.sim.stop();
+  hooks.refundDown = false;
+  const second = buildSim(world, { hooks, clock: { nowMs: run.clock.nowMs } });
+  second.sim.start();
+  await runUntil(second, run.clock.nowMs + 2 * HOUR);
+  assert.equal(refunds().length, 1, "refunded exactly once after the restart");
+  assert.equal(simRow(world, miner).pending.buyback, null);
+  second.sim.stop();
 });
 
 test("the treasury records a window once, and wealth, kills and losses feed reputation", () => {

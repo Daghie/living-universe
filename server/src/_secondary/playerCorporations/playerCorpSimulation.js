@@ -753,8 +753,35 @@ function createSimulation(deps = {}) {
     return { success: true, data: { dueAtMs: dueAtOf(row) } };
   }
 
+  // The pending window of a dismissed member whose paid buyback never reached the hangar, or null.
+  function owedBuybackOf(characterID) {
+    const row = store.getSimulation(characterID);
+    const pending = row && row.pending;
+    const buyback = pending && pending.stage === "priced" ? pending.buyback : null;
+    return buyback && buyback.paid && !buyback.kept && !buyback.stocked ? { row, pending } : null;
+  }
+
+  // The corp's payment goes back (the ore never existed in a hangar: no member is paid for it). The refund is keyed
+  // by the window, so a retry never pays twice. The stock step runs first (unforced): an ambiguous drop retries under its
+  // key (it may have landed), a landed drop closes as stocked (no refund), only a definite refusal refunds. Returns "none", "refunded" or "retry".
+  async function refundDepartedBuyback(characterID, member) {
+    const owed = owedBuybackOf(characterID);
+    if (!owed) return "none";
+    if (!moneyFlowEnabled()) return "retry";
+    const step = await settleBuyback(owed.pending, member, (pending) => {
+      const saved = saveRow({ ...owed.row, pending });
+      if (!saved.success) throw new Error(saved.errorMsg);
+      return pending;
+    });
+    if (step === "retry") return "retry";
+    if (log) log.warn(`[PlayerCorpSim] ${owed.pending.key} member ${characterID} left with a paid buyback not stocked; the corp's payment was refunded`);
+    return "refunded";
+  }
+
   function untrack(characterID) {
     acceptedCutsPendingFence.delete(toPositiveInt(characterID, 0));
+    // A paid buyback still waiting to stock stays queued (due now): settleDue refunds it for the departed member.
+    if (owedBuybackOf(toPositiveInt(characterID, 0))) { scheduleAt(toPositiveInt(characterID, 0), now()); armTimer(); return; }
     const admissionID = toPositiveInt(characterID, 0);
     if (admissionCutStamps.get(admissionID)?.fence.isDurable() === true) admissionCutStamps.delete(admissionID);
     queue.remove(String(toPositiveInt(characterID, 0)));
@@ -1142,7 +1169,12 @@ function createSimulation(deps = {}) {
   // what it did instead; every path leaves the member scheduled or dropped.
   async function settleDue(characterID, nowMs) {
     const member = store.getMember(characterID);
-    if (!member || member.state !== "active") { acceptedCutsPendingFence.delete(characterID); admissionCutStamps.delete(characterID); return "dropped"; }
+    if (!member || member.state !== "active") {
+      acceptedCutsPendingFence.delete(characterID); admissionCutStamps.delete(characterID);
+      // A member dismissed with a paid buyback still waiting to stock: the corp's payment goes back (A1-N1), once.
+      if (member && await refundDepartedBuyback(characterID, member) === "retry") { scheduleAt(characterID, nowMs + RETRY_MS); return "retry"; }
+      return "dropped";
+    }
     const admissionPoint = acceptedOpOf ? readAdmissionSimulation(characterID) : null;
     if (admissionPoint && (!admissionPoint.success || !admissionPoint.found || admissionPoint.isCurrent?.() !== true)) { scheduleAt(characterID, nowMs + RETRY_MS); return "retry"; }
     let row = closeIdleGap(admissionPoint ? admissionPoint.data : store.getSimulation(characterID) || newRow(member, nowMs));
@@ -2853,7 +2885,12 @@ function createSimulation(deps = {}) {
     let pendingWindows = 0;
     let offline = 0;
     for (const member of store.listMembers()) {
-      if (member.state !== "active") continue;
+      if (member.state !== "active") {
+        // A departed member whose paid buyback never stocked keeps its refund across a restart.
+        const departedID = toPositiveInt(member.characterID, 0);
+        if (owedBuybackOf(departedID)) { scheduleAt(departedID, nowMs); tracked += 1; }
+        continue;
+      }
       const characterID = toPositiveInt(member.characterID, 0);
       const admissionPoint = acceptedOpOf ? readAdmissionSimulation(characterID) : null;
       if (admissionPoint && (!admissionPoint.success || admissionPoint.isCurrent?.() !== true || !admissionPoint.found && !admissionMayCreate(member))) { scheduleAt(characterID, nowMs + RETRY_MS); tracked += 1; continue; }

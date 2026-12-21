@@ -17,7 +17,7 @@ const HULL = 1_900_001;
 const copy = (value) => (value == null ? value : JSON.parse(JSON.stringify(value)));
 
 // A durable stand-in: the same path rows the real store keeps, so the REAL safe-return code settles the ledger.
-function world({ holdings, rows, ledger, proven, creditFn } = {}) {
+function world({ holdings, rows, ledger, proven, creditFn, defaultLogger } = {}) {
   const data = new Map();
   const put = (key, value) => { data.set(key, copy(value)); return true; };
   const d = {
@@ -47,7 +47,7 @@ function world({ holdings, rows, ledger, proven, creditFn } = {}) {
     store,
     itemTypeRegistry: { resolveItemByTypeID: (id) => TYPES[Number(id)] || null },
     nativeNpcStore: { applyMiningCargoMutation: ({ cargoID }) => { debited.push(cargoID); live.delete(cargoID); return { success: true }; } },
-    logger: log,
+    ...(defaultLogger ? {} : { logger: log }),
   });
   const hull = { itemID: HULL, corpIssuedMiningHull: { itemID: HULL } };
   for (const [id, units] of Object.entries(holdings)) service.recordMinedOre(hull, Number(id), units);

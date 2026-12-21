@@ -129,6 +129,7 @@ test("an identity from the legacy out-of-range band is reminted when it is rebui
       affiliationRevision: PILOT_AFFILIATION_REVISION,
       portraitRevision: PILOT_PORTRAIT_REVISION,
       portraitSourceCharacterID: directory.loadPortraitAgentPool()[0],
+      portraitLocked: true,
     },
   });
   directory.syncActors([legacy]);
@@ -147,6 +148,7 @@ test("private preparation repairs an out-of-range legacy ID even with current re
       affiliationRevision: PILOT_AFFILIATION_REVISION,
       portraitRevision: PILOT_PORTRAIT_REVISION,
       portraitSourceCharacterID: directory.loadPortraitAgentPool()[0],
+      portraitLocked: true,
     },
   });
   directory.prepareActorIdentities([legacy]);
@@ -182,6 +184,7 @@ test("an authored affiliation overrides what a stored identity remembers", () =>
       affiliationRevision: PILOT_AFFILIATION_REVISION,
       portraitRevision: PILOT_PORTRAIT_REVISION,
       portraitSourceCharacterID: directory.loadPortraitAgentPool()[0],
+      portraitLocked: true,
       corporationID: 1_000_035,
     },
   });
@@ -198,6 +201,7 @@ test("a name survives, and a name that predates the revision does not", () => {
     affiliationRevision: PILOT_AFFILIATION_REVISION,
     portraitRevision: PILOT_PORTRAIT_REVISION,
     portraitSourceCharacterID: directory.loadPortraitAgentPool()[0],
+    portraitLocked: true,
   };
   const stale = actor(6, { pilot: { ...base, nameRevision: PILOT_NAME_REVISION - 1 } });
   directory.syncActors([stale]);

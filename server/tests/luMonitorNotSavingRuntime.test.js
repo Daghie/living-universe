@@ -110,3 +110,41 @@ test("real runtime + real gameStore: a refused playerCorpMembers batch is named 
   monitor.invalidateUniverseCache();
   assert.equal(mergeUniverse(monitor.collectUniverse(seams, Date.now()), offline()).persistence.notSaving, null);
 });
+
+// PF16: ONE source for "not saving". A held table with a population save that LANDS: the signal read through
+// persistence.getNotSaving() (what a tool outside the Monitor reads) equals the status one, and clears with the hold.
+// (The metric-object half of the fix is bitten by the next row: a failed streak inside the hold keeps its sinceMs.)
+test("PF16 one not-saving signal: held table + landed save, tool read equals status read, both clear with the hold", () => {
+  let held = ["playerCorpMembers"];
+  const api = fixture([{ success: true }], () => held);
+  api._testing.markActorDirtyForTest("a-1");
+  assert.equal(api.persistence.checkpoint(1000), true, "the population save itself lands");
+  const tool = api.persistence.getNotSaving();
+  assert.ok(tool, "a tool reading the one signal sees NOT SAVING while a table is held");
+  assert.match(tool.lastError, /^DIRECT_WRITE_REFUSED - saves blocked for playerCorpMembers/);
+  assert.deepEqual(tool, api.getStatus(Date.now()).persistence.notSaving, "tool read and status read agree");
+  held = [];
+  assert.equal(api.persistence.getNotSaving(), null, "clears with the hold");
+  assert.equal(api.getStatus(Date.now()).persistence.notSaving, null);
+});
+
+// PF16 metric-object half: the hold is stored in persistenceMetrics.notSaving once the save lands, so a streak of
+// failed saves that starts while the hold is up keeps the hold's own sinceMs (one NOT SAVING episode, one start).
+// Mutants: success-branch `currentNotSaving();` removed, or the getter's metric store removed -> the failure
+// stamps a fresh sinceMs and this row goes red.
+test("PF16 a failed-save streak inside a table hold keeps the hold's sinceMs (one episode, one start)", () => {
+  const api = fixture([{ success: true }, refused(), refused(), refused()], () => ["playerCorpMembers"]);
+  api._testing.markActorDirtyForTest("a-1");
+  assert.equal(api.persistence.checkpoint(1000), true);
+  // Nobody reads the signal here: only the save's own call may have stamped the hold.
+  const landedAt = Date.now();
+  const spinUntil = landedAt + 5;
+  while (Date.now() < spinUntil) { /* the wall clock must move so a fresh stamp differs */ }
+  api._testing.markActorDirtyForTest("a-1");
+  api.persistence.checkpoint(2000);
+  api.persistence.checkpoint(3000);
+  const status = api.getStatus(Date.now()).persistence.notSaving;
+  assert.ok(status.failedSaves > 0, "the failed streak is now the reported cause");
+  assert.ok(status.sinceMs <= landedAt, `the episode keeps the start the landed save stamped (${status.sinceMs} > ${landedAt})`);
+  assert.deepEqual(api.persistence.getNotSaving(), status, "tool read and status read still agree");
+});

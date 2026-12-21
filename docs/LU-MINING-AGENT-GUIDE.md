@@ -208,7 +208,7 @@ faction receipt (I from header `SEC/gasHarvestingSettlement.js:1-2`). Item moves
 | `livingEconomyDeepCoreMercoxitEnabled` | true (V `XEVE:2644`) | gate `livingEconomy.deepCoreMercoxit` (V `SEC/deepCoreOreGate.js:14`); I: live |
 | `livingEconomyEmpireDeepOresEnabled` | true (V `XEVE:2622`) | "Fully applied at the next server start"; existing belts keep their ore (V description :2627) |
 | `industrialHirelingOreCompressionEnabled` (hired crews, being removed after 1.0) | true (V `XEVE:691`) | new crews only (read at spawn, V `industrialHirelingRuntime.js:1748-1752`) |
-| `industrialMiningCrewsCargoCycleEnabled` (hired crews: being removed after 1.0) | true (V `XEVE:553`) | DEAD: gate declared (V `GATES:506-509`), nothing reads it (V git grep) |
+| `industrialMiningCrewsCargoCycleEnabled` (hired crews: being removed after 1.0) | removed (C16-D, 20 Dec 2026) | was DEAD: nothing read it; now a retired key in `manager.js` LEGACY_TOMBSTONES |
 | `miningNpcJetcansRequireFullHold` | true (V `XEVE:198`) | only `false` turns it off (V `NPCOPS:4325`); I: live |
 | `miningNpcJetcanCapacityM3` | no schema entry; code default 27,500, min 1,000 (V `NPCOPS:130`, :3926-3934) | read per call |
 | `miningNpcCustodyPersistenceEnabled` | true (V `MSCH:662`; `config/mining.json` key `miningNpcCustodyPersistenceEnabled`) | restart (read at module load, V `NPCOPS:223`) |
@@ -271,7 +271,7 @@ demands, reserves), pilots (flights, refits, escape episodes), capsuleer recover
 | MN7 | S | A pirate home deposit whose native site vanished before its rocks reached 0 is marked `NATIVE_SITE_UNAVAILABLE` every minute and never renews (V `SEC/pirateHomeDeposits.js:134-140`, :160-162, :178). | Operator repair. |
 | MN9, MN15 | S/P | `miningCargoCommits` rows are never pruned; at 100,000 producer rows new producers are refused; each commit counts all rows (V `MS/miningCargoCommits.js:621`). | None. |
 | MN8 | S | While the switch exists (it will be removed after 1.0, always on): a server that booted with `miningMissionsEnabled` off starts nothing when it is turned on later (V `SEC/miningMissions/server.js:234-237`). | Restart. |
-| MN13, MN16 | W/X | Stale code text: "Off by default" (`SEC/miningMissions/server.js:16`, default true) and "Only this online clock" (`SEC/pirateHomeDeposits.js:38-39`, clock is wall time :6); dead switch `industrialMiningCrewsCargoCycleEnabled`. | Read code, not comments. |
+| MN13, MN16 | W/X | Stale code text: "Off by default" (`SEC/miningMissions/server.js:16`, default true) and "Only this online clock" (`SEC/pirateHomeDeposits.js:38-39`, clock is wall time :6); dead switch `industrialMiningCrewsCargoCycleEnabled` (removed C16-D). | Read code, not comments. |
 
 Corp-shared: ore-site despawn removes corp op hulls without a custody write-off -> `CORP_MINING_HOLD_MISMATCH` (corp guide, flaw F1).
 

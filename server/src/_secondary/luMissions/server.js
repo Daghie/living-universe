@@ -59,7 +59,6 @@ function testShortageSource(lever, economy) {
 
 function shortageSettings() {
   return {
-    enabled: config.luMissionsShortageDeliveryEnabled === true,
     premiumPercent: Number(config.luMissionsShortageRewardPremiumPercent ?? 15),
     bonusPercent: Number(config.luMissionsShortageBonusPercent ?? 10),
     holdMinutes: Number(config.luMissionsShortageOfferHoldMinutes ?? 120),
@@ -70,8 +69,8 @@ function shortageSettings() {
 
 function buildGenerators() {
   const generators = [];
-  if (config.luMissionsShortageDeliveryEnabled === true) {
-    // The declared gate, through the mod API (livingSubsystemGates.test: no direct reads of a gate key).
+  {
+    // Supply missions are always on (owner, 101 MW-2). The declared gate, through the mod API (livingSubsystemGates.test: no direct reads of a gate key).
     if (!engine.subsystemGates.isEnabled("livingEconomy", config)) {
       // INFO, not WARN: supply missions ship on, and an install without the living economy is normal.
       log.info("[LuMissions] shortage delivery is on but livingEconomyEnabled is off: no shortage missions");

@@ -503,26 +503,6 @@ const GATES = Object.freeze({
     requires: "industrialHirelings",
     disabledCode: "INDUSTRIAL_HIRELING_LEGACY_HIRING_DISABLED",
   }),
-  "industrialMiningCrews.cargoCycle": Object.freeze({
-    key: "industrialMiningCrewsCargoCycleEnabled",
-    defaultValue: true,
-    disabledCode: "INDUSTRIAL_MINING_CREWS_CARGO_CYCLE_DISABLED",
-  }),
-  "industrialMiningCrews.threatDefense": Object.freeze({
-    key: "industrialMiningCrewsThreatDefenseEnabled",
-    defaultValue: true,
-    disabledCode: "INDUSTRIAL_MINING_CREWS_THREAT_DEFENSE_DISABLED",
-  }),
-  "industrialMiningCrews.virtualProduction": Object.freeze({
-    key: "industrialMiningCrewsVirtualProductionEnabled",
-    defaultValue: false,
-    disabledCode: "INDUSTRIAL_MINING_CREWS_VIRTUAL_PRODUCTION_DISABLED",
-  }),
-  "industrialMiningCrews.economy": Object.freeze({
-    key: "industrialMiningCrewsEconomyEnabled",
-    defaultValue: false,
-    disabledCode: "INDUSTRIAL_MINING_CREWS_ECONOMY_DISABLED",
-  }),
 
   familyEstate: Object.freeze({
     key: "familyEstateEnabled",

@@ -42,18 +42,38 @@ function createFactionStartingAmmo({ resources, resolveFit, weaponModule = isWea
     for (const [factionID, pilots] of factions) {
       if (resources.getStartingAmmo(factionID)) continue;
       const types = new Map();
+      let usable = 0;
       for (const actor of pilots) {
         if (actor.retirementOperationID) continue;
+        // 101 FA-1: one pilot without a resolvable fit or home must never roll back every faction's
+        // grant (and so stop the whole Living Universe start). Skip it, name it once, grant the rest.
         const fit = resolveFit(actor);
-        if (!fit) throw new Error(`STARTING_AMMO_FIT_UNRESOLVED:${actor.actorID}`);
         const stationID = Number(actor.homeStationID);
-        if (!Number.isSafeInteger(stationID) || stationID <= 0) throw new Error("STARTING_AMMO_HOME_REQUIRED");
+        const homeOk = Number.isSafeInteger(stationID) && stationID > 0;
+        // A home the faction ledger refuses (removed from world data / not an authorized base) is "no home station".
+        const homeBase = homeOk && (typeof resources.canTransportAt !== "function" ||
+          resources.canTransportAt(actor.corporationID, stationID));
+        if (!fit || !homeBase) {
+          require("../utils/logger").warn(`[LivingEconomy] Starting ammo: pilot ${actor.actorID} (faction ${factionID}) ` +
+            `skipped, ${fit ? (homeOk ? `home station ${stationID} is not an authorized base` : "no home station") : "its fit cannot be resolved"}; ` +
+            `the other pilots are still granted.`);
+          continue;
+        }
+        const used = [];
+        let invalid = false;
         for (const binding of fit.chargeBindings || []) {
           if (!weaponModule(binding.moduleTypeID)) continue;
           const typeID = Number(binding.chargeTypeID), quantity = Number(binding.quantityPerModule);
-          if (!Number.isSafeInteger(typeID) || typeID <= 0 || !Number.isSafeInteger(quantity) || quantity <= 0) {
-            throw new Error("STARTING_AMMO_BINDING_INVALID");
-          }
+          if (!Number.isSafeInteger(typeID) || typeID <= 0 || !Number.isSafeInteger(quantity) || quantity <= 0) { invalid = true; break; }
+          used.push({ typeID, quantity });
+        }
+        if (invalid) {
+          require("../utils/logger").warn(`[LivingEconomy] Starting ammo: pilot ${actor.actorID} (faction ${factionID}) ` +
+            `skipped, a charge binding of its fit is invalid; the other pilots are still granted.`);
+          continue;
+        }
+        usable++;
+        for (const { typeID, quantity } of used) {
           if (!types.has(typeID)) types.set(typeID, new Map());
           const bases = types.get(typeID);
           if (!bases.has(stationID)) bases.set(stationID, { stationID, corporationID: Number(actor.corporationID), weight: 0 });
@@ -62,10 +82,21 @@ function createFactionStartingAmmo({ resources, resolveFit, weaponModule = isWea
           base.weight += quantity;
         }
       }
+      if (!usable && pilots.some(actor => !actor.retirementOperationID)) {
+        // No usable pilot at all: freezing an empty list would end this faction's allowance for good.
+        // Leave the marker unwritten so a later start can grant it once a pilot resolves.
+        require("../utils/logger").warn(`[LivingEconomy] Starting ammo: faction ${factionID} has no pilot with a ` +
+          `resolvable fit and home; its grant is retried at the next start.`);
+        continue;
+      }
       const lines = [];
       for (const [typeID, stations] of [...types].sort((a, b) => a[0] - b[0])) {
         const name = itemName(typeID);
-        if (!name) throw new Error(`STARTING_AMMO_ITEM_UNRESOLVED:${typeID}`);
+        if (!name) {
+          require("../utils/logger").warn(`[LivingEconomy] Starting ammo: charge type ${typeID} (faction ${factionID}) ` +
+            `is not in item data; skipped, the other charges are still granted.`);
+          continue;
+        }
         const bases = [...stations.values()].sort((a, b) => a.stationID - b.stationID).map(base => ({ ...base,
           spareQuantity: base.weight * reserveDepth,
           availableBefore: resources.available(factionID, typeID, base.stationID),

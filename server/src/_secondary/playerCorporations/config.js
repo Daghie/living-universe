@@ -29,6 +29,8 @@ const DEFAULTS = Object.freeze({
   // A hold op's default time limit in minutes; 0 = no limit.
   holdLimitMinutes: 60,
   flightPassBudgetMs: 40,
+  // Applications per day, as a multiple of the reputation + campaign rate (Monitor "Recruitment rate").
+  recruitmentRate: 1,
   priceOverrides: {},
   workQueue: {},
   // How the corp models its own sales pressing a bid down
@@ -44,6 +46,17 @@ const DEFAULTS = Object.freeze({
     depthIsk: 1000000000,
   }),
 });
+
+const RECRUITMENT_RATE_MIN = 0.5;
+const RECRUITMENT_RATE_MAX = 10;
+
+// Out of range is clamped to the range; anything that is not a number is the default 1x.
+function recruitmentRateOf(config = {}) {
+  const raw = config.playerCorpRecruitmentRate;
+  const value = typeof raw === "number" || (typeof raw === "string" && raw.trim() !== "") ? Number(raw) : NaN;
+  if (!Number.isFinite(value)) return DEFAULTS.recruitmentRate;
+  return Math.max(RECRUITMENT_RATE_MIN, Math.min(RECRUITMENT_RATE_MAX, value));
+}
 
 function settingsFromConfig(config = {}) {
   const number = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
@@ -67,6 +80,7 @@ function settingsFromConfig(config = {}) {
     scheduleMixSlacker: number(config.playerCorpScheduleMixSlacker, DEFAULTS.scheduleMixSlacker),
     scheduleSpread: config.playerCorpScheduleSpread === "flat" ? "flat" : "clusters",
     holdLimitMinutes: number(config.playerCorpHoldLimitMinutes, DEFAULTS.holdLimitMinutes),
+    recruitmentRate: recruitmentRateOf(config),
   });
 }
 
@@ -75,4 +89,4 @@ function loadSettings() {
   return { settings: settingsFromConfig(config), notes: [] };
 }
 
-module.exports = { DEFAULTS, loadSettings, settingsFromConfig };
+module.exports = { DEFAULTS, loadSettings, settingsFromConfig, recruitmentRateOf, RECRUITMENT_RATE_MIN, RECRUITMENT_RATE_MAX };

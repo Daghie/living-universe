@@ -13,7 +13,7 @@ const assert = require("node:assert/strict");
 
 const { RETRY_MS, RUN_BACK_MS, RUN_WAIT_FORGET_MS, RUN_WAIT_MS, RUN_WAIT_URGENT_MS, createSurplusSales, registerTradeWork } = require("../src/_secondary/playerCorporations/jobs/surplusSales");
 const { createSaleRoute } = require("../src/_secondary/playerCorporations/market/saleRoute");
-const { SALE_RUN_MIN_GAIN, SALE_RUN_TIER_COST, bestBidFor, createSaleRuns, registerSaleRuns } = require("../src/_secondary/playerCorporations/market/saleRuns");
+const { DEBIT_REFUSAL_LIMIT, PAY_ATTEMPT_LIMIT, SALE_RUN_MIN_GAIN, SALE_RUN_TIER_COST, bestBidFor, createSaleRuns, registerSaleRuns } = require("../src/_secondary/playerCorporations/market/saleRuns");
 const { createWorkQueue } = require("../src/_secondary/playerCorporations/jobs/workQueue");
 const { createWorkRange } = require("../src/_secondary/playerCorporations/jobs/workRange");
 const { createMemberLedger } = require("../src/_secondary/playerCorporations/members/memberLedger");
@@ -92,7 +92,7 @@ function eveWorld({ items = [], members = {}, wages = 5_000, bidVolume = Infinit
       memberID: Number(id), career: "industrialist", sub: spec.sub || null, base: spec.base || HQ, cargo: spec.cargo || 0,
       docked: true, stationID: spec.base || HQ, to: null,
     }])),
-    wallets: new Map(Object.keys(members).map((id) => [Number(id), { balance: wages, keys: new Set() }])),
+    wallets: new Map(Object.keys(members).map((id) => [Number(id), { balance: wages, keys: new Set(), journal: [] }])),
     corp: { balance: 1_000_000, commands: new Set(), credits: [] },
     bid: { price: bidPrice, left: bidVolume },
     calls: { take: 0, move: [], sell: 0, handBack: 0 },
@@ -169,7 +169,7 @@ function goodsOf(state) {
         }
         item.quantity -= filled;
         if (!item.quantity) items.delete(itemID);
-        state.wallets.get(memberID).balance += isk * (1 - TAX);
+        creditFill(state, memberID, isk * (1 - TAX), itemID);
         return { success: true, data: { answered: filled > 0 } };
       }
       if (price > state.bid.price) return { success: true, data: { answered: false } };
@@ -178,7 +178,7 @@ function goodsOf(state) {
       state.bid.left -= sold;
       if (!item.quantity) items.delete(itemID);
       // Proceeds less the pilot's sales tax land in its wallet.
-      state.wallets.get(memberID).balance += sold * state.bid.price * (1 - TAX);
+      creditFill(state, memberID, sold * state.bid.price * (1 - TAX), itemID);
       stop(state, "sell");
       // ISK landing in the wallet during a call that answers (a wage): not the sale's.
       if (state.creditDuringAnsweredSell) state.wallets.get(memberID).balance += state.creditDuringAnsweredSell;
@@ -240,6 +240,13 @@ function goodsOf(state) {
   };
 }
 
+// The fill's credit as the real game journals it (walletState -> stand-in: key 'raw:...').
+function creditFill(state, memberID, amount, itemID) {
+  const wallet = state.wallets.get(memberID);
+  wallet.balance += amount;
+  if (amount > 0) wallet.journal.push({ key: `raw:sell:${itemID}`, amount, atMs: state.clock.t });
+}
+
 function walletsOf(state) {
   return {
     getBalance: (memberID) => state.wallets.get(memberID).balance,
@@ -251,12 +258,15 @@ function walletsOf(state) {
         state.undoRefuses -= 1;
         return { success: false, errorMsg: "PLAYER_CORP_WALLET_WRITE_FAILED" };
       }
+      if (amount < 0 && state.debitRefuses) return { success: false, errorMsg: "PLAYER_CORP_WALLET_INSUFFICIENT" };
       if (wallet.balance + amount < 0) return { success: false, errorMsg: "PLAYER_CORP_WALLET_INSUFFICIENT" };
       wallet.keys.add(key);
       wallet.balance += amount;
+      wallet.journal.push({ key, amount, atMs: state.clock.t });
       stop(state, amount < 0 ? "debit" : "credit-member");
       return { success: true };
     },
+    getWallet: (memberID) => ({ characterID: memberID, balance: state.wallets.get(memberID).balance, journal: state.wallets.get(memberID).journal }),
   };
 }
 
@@ -2237,4 +2247,130 @@ test("b3: a run that lands while start-up has not settled sells nothing and touc
   await mod.pass();
   assert.equal(state.calls.sell, 1, "the sale runs after start-up has settled");
   assert.equal(state.corp.balance, 1_000_000 + 600 * 100 * 0.92, "and pays the corp as ever");
+});
+
+// ---- 1.0.1 B4-2: corp sale money keys (M8: A3.1, A3.3, A3-N2) ----
+
+// Runs passes until the run's record is gone (landing the pilot when it flies).
+async function settleOut(mod, state, passes) {
+  for (let pass = 0; pass < passes; pass += 1) {
+    const row = state.members.get(TRADER);
+    if (!row.docked && row.to) mod.land(TRADER);
+    await mod.pass();
+  }
+}
+
+test("101 M8 A3.1: a member wallet that keeps refusing the debit ends the payment once: one warning, a given-up line, the run closes, no ISK moves", async () => {
+  const state = eveWorld({ items: [{ itemID: 90000101, typeID: COMPRESSED, quantity: 1_000 }], members: { [TRADER]: { sub: "trader", cargo: 5_000 } }, bidVolume: 600 });
+  const mod = modOver(state);
+  await wantProducts(mod, state, "job:1", COMPRESSED, 1_000);
+  await mod.pass();
+  state.debitRefuses = true; // the pilot spent the proceeds: every debit is refused
+  await settleOut(mod, state, DEBIT_REFUSAL_LIMIT + 6);
+  assert.equal(state.warnings.filter((message) => /not taken from the member/.test(message)).length, 1, "the refusal is said once, not every pass");
+  assert.equal(state.warnings.filter((message) => /given up/.test(message)).length, 1, "ended with one line");
+  assert.deepEqual(mod.runRecords(), [], "the run closes: no endless retry");
+  assert.equal(state.corp.credits.length, 0, "the corp was credited nothing");
+  assert.equal(state.corp.balance, 1_000_000, "no ISK created");
+});
+
+test("101 M8 A3-N2: a corp that refuses the payment for good costs a few journal lines, not two a pass", async () => {
+  const state = eveWorld({ items: [{ itemID: 90000101, typeID: COMPRESSED, quantity: 1_000 }], members: { [TRADER]: { sub: "trader", cargo: 5_000 } }, bidVolume: 600 });
+  const mod = modOver(state);
+  await wantProducts(mod, state, "job:1", COMPRESSED, 1_000);
+  await mod.pass();
+  state.corpRefuses = 1_000; // the corp refuses every credit
+  await settleOut(mod, state, 30);
+  const keys = state.wallets.get(TRADER).keys.size;
+  assert.ok(keys <= 2 * PAY_ATTEMPT_LIMIT, `member journal keys bounded (got ${keys})`);
+  assert.equal(state.warnings.filter((message) => /given up/.test(message)).length, 1, "ended once");
+  assert.deepEqual(mod.runRecords(), [], "the run closes");
+  assert.equal(state.corp.balance, 1_000_000, "the corp got nothing");
+  assert.equal(state.wallets.get(TRADER).balance, 5_000 + 55_200, "the member keeps its ISK: every debit was undone");
+});
+
+test("101 M8 A3.3: a restart mid-sell credits the corp the sale's real fill, not a wage that landed meanwhile", async () => {
+  const state = eveWorld({ items: [{ itemID: 90000101, typeID: COMPRESSED, quantity: 1_000 }], members: { [TRADER]: { sub: "trader", cargo: 5_000 } }, bidVolume: 600, crashOn: "sell" });
+  let mod = modOver(state);
+  await wantProducts(mod, state, "job:1", COMPRESSED, 1_000);
+  await mod.pass();
+  state.bid.price = 90; // the bid fell after the run was planned at 100: the fill is below the ceiling
+  // A wage that landed before the sale started (journaled, in the balance the sale is measured from).
+  const before = state.wallets.get(TRADER);
+  before.balance += 777;
+  before.journal.push({ key: "wage:0:wage", amount: 777, atMs: state.clock.t });
+  state.clock.t += 1_000;
+  mod.land(TRADER);
+  await mod.pass();
+  assert.equal(state.frozen, true, "the process stopped right after the fill");
+  // A wage lands (journaled) before the restart reads the sale back.
+  const wallet = state.wallets.get(TRADER);
+  wallet.balance += 10_000;
+  wallet.journal.push({ key: "wage:1:wage", amount: 10_000, atMs: state.clock.t });
+  state.frozen = false;
+  mod = modOver(state);
+  await settleOut(mod, state, 8);
+  assert.equal(state.corp.balance - 1_000_000, 600 * 90 * 0.92, "the corp gets exactly the fill");
+  assert.equal(wallet.balance, 5_000 + 777 + 10_000, "the wage stays the member's");
+});
+
+test("101 M8 A3.1 visible: a given-up payment is one unpaid entry in Surplus sales, no ISK moved", async () => {
+  const state = eveWorld({ items: [{ itemID: 90000101, typeID: COMPRESSED, quantity: 1_000 }], members: { [TRADER]: { sub: "trader", cargo: 5_000 } }, bidVolume: 600 });
+  const mod = modOver(state);
+  await wantProducts(mod, state, "job:1", COMPRESSED, 1_000);
+  await mod.pass();
+  state.debitRefuses = true;
+  await settleOut(mod, state, DEBIT_REFUSAL_LIMIT + 6);
+  const log = mod.sales.recentSales(CORP);
+  assert.equal(log.length, 1, "exactly one visible entry for the given-up run");
+  assert.equal(log[0].unpaid, true, "marked unpaid");
+  assert.match(log[0].note, /unpaid - payment refused/);
+  assert.equal(log[0].value, 0, "no ISK in it");
+  assert.equal(state.corp.balance, 1_000_000, "no ISK moved to the corp");
+});
+
+test("101 B4-2 R1-2: a restart after the give-up save but before the 'paid' save never pays the corp; the entry stays unpaid", async () => {
+  const state = eveWorld({ items: [{ itemID: 90000101, typeID: COMPRESSED, quantity: 1_000 }], members: { [TRADER]: { sub: "trader", cargo: 5_000 } }, bidVolume: 600 });
+  let mod = modOver(state);
+  await wantProducts(mod, state, "job:1", COMPRESSED, 1_000);
+  await mod.pass();
+  state.debitRefuses = true;
+  // The crash seam: the 'paid' save never lands (the process died after endPayment's save).
+  state.refuseWrite = (path, value) => {
+    if (!path.startsWith(`/saleRuns/${CORP}/`) || !value || value.stage !== "paid") return false;
+    state.frozen = true; // from here nothing more is kept, as at a crash
+    return false;
+  };
+  await settleOut(mod, state, DEBIT_REFUSAL_LIMIT + 6);
+  assert.ok(state.warnings.some((text) => /given up/.test(text)), "the payment was given up");
+  // The process starts again; the member could now pay.
+  assert.equal(state.frozen, true, "the process stopped before the 'paid' save");
+  state.frozen = false;
+  state.refuseWrite = null;
+  state.debitRefuses = false;
+  mod = modOver(state);
+  await settleOut(mod, state, 8);
+  assert.equal(state.corp.balance, 1_000_000, "the corp was not paid after the restart");
+  assert.equal(state.corp.credits.length, 0, "no credit at all");
+  const log = mod.sales.recentSales(CORP);
+  assert.equal(log.length, 1, "one entry");
+  assert.equal(log[0].unpaid, true, "still unpaid");
+});
+
+test("101 M8 F3: a wage that repaid a debt only raised the balance by amount - repaid; the corp still gets the whole fill after a restart", async () => {
+  const state = eveWorld({ items: [{ itemID: 90000101, typeID: COMPRESSED, quantity: 1_000 }], members: { [TRADER]: { sub: "trader", cargo: 5_000 } }, bidVolume: 600, crashOn: "sell" });
+  let mod = modOver(state);
+  await wantProducts(mod, state, "job:1", COMPRESSED, 1_000);
+  await mod.pass();
+  state.bid.price = 90;
+  mod.land(TRADER);
+  await mod.pass();
+  assert.equal(state.frozen, true, "the process stopped right after the fill");
+  const wallet = state.wallets.get(TRADER);
+  wallet.balance += 6_000; // a 10 000 wage, 4 000 of it repaid to the member's debt
+  wallet.journal.push({ key: "wage:1:wage", amount: 10_000, repaid: 4_000, atMs: state.clock.t });
+  state.frozen = false;
+  mod = modOver(state);
+  await settleOut(mod, state, 8);
+  assert.equal(state.corp.balance - 1_000_000, 600 * 90 * 0.92, "the corp gets exactly the fill");
 });

@@ -1,4 +1,5 @@
 "use strict";
+const { settleAbandonedHop } = require("./miningHopSettlement");
 
 const terminalDeposit = status => ["delivered", "credited", "empty", "lost"].includes(status);
 function routeForCurrentSite(route, flight) {
@@ -43,6 +44,7 @@ function createMiningSiteContinuation(d) {
     const pending = flight.miningSiteTransition;
     if (!pending) return false;
     if (d.expired?.(flight, nowMs)) {
+      settleAbandonedHop(flight, nowMs); // the timed-out hop must not leave the record reopened
       delete flight.miningSiteTransition;
       delete flight.miningManifest?.siteTravelPending;
       d.search?.clear(flight);

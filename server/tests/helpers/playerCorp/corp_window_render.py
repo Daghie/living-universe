@@ -1803,10 +1803,12 @@ def check_settings_layout(source, path, window_path=None):
     selling = sample_corp()
     selling['plans']['funding']['blocked'] = [{'text': '15 unclaimed sale jobs'}]
     selling['plans']['funding']['sales'] = [{'value': 1200000, 'secondsAgo': 300,
-                                             'lines': [{'quantity': 1500, 'name': 'Tritanium'}]}]
+                                             'lines': [{'quantity': 1500, 'name': 'Tritanium'}]},
+                                            {'value': 0, 'secondsAgo': 600, 'unpaid': True, 'note': 'unpaid - payment refused',
+                                             'lines': [{'quantity': 600, 'name': 'Pyroxeres'}]}]
     controller.settings_topic = 'wallet'
     shown = page_text(controller, selling, 'large', 'settings', no_state, problems)
-    for want in ('SURPLUS SALES', '15 unclaimed sale jobs', 'Tritanium'):
+    for want in ('SURPLUS SALES', '15 unclaimed sale jobs', 'Tritanium', 'unpaid - payment refused'):
         if want not in shown:
             problems.append('the wallet topic does not draw %r' % (want,))
     controller.settings_topic = 'ships'

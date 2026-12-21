@@ -117,8 +117,12 @@ function createPilotLog({ info, now = Date.now, debugAll } = {}) {
     return true;
   }
 
+  // A retiring flight reports its pending suppressed count first, then leaves the map (B5a PL-05).
   function forget(flightID) {
-    flights.delete(clean(flightID, "none"));
+    const flight = clean(flightID, "none");
+    const entry = flights.get(flight);
+    if (entry && entry.suppressed > 0) write(`[LivingPilot] flight=${flight} suppressed=${entry.suppressed}`);
+    flights.delete(flight);
   }
 
   function flush() {

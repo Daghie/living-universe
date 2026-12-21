@@ -160,7 +160,7 @@ function createMarketPage(deps = {}) {
     const corpID = Math.trunc(num(corporationID));
     const at = now();
     const sales = safe(() => deps.surplus.recentSales(corpID), []);
-    const day = sales.filter((sale) => at - num(sale.atMs) < DAY_MS);
+    const day = sales.filter((sale) => !sale.unpaid && at - num(sale.atMs) < DAY_MS);
     const selling = sellingRows(corpID);
     const sale = safe(() => deps.board(corpID), { building: [], skipped: [], pipeline: 0 });
     const costs = safe(() => deps.costs.totals(corpID), { other: 0, total: 0 });
@@ -191,7 +191,7 @@ function createMarketPage(deps = {}) {
           line.reason === "NO_BUYER" ? "nobody buys it" : line.reason === "HELD" ? (line.resting ? "waits for the bid to recover" : line.minVolume ? "the bid takes only larger amounts" : line.atCost ? "bids are under its unit cost" : line.pressedOut ? "the corp's own selling pushed the bid down" : "bids are under the hold line") : String(line.text || "").slice(0, 120),
         ]), "Nothing waits for a buyer."), null],
         ["Recent sales", rowsOr(sales.slice(0, MAX_ROWS).map((entry) => [
-          `${isk(entry.value)} ISK`,
+          entry.unpaid ? String(entry.note || "unpaid") : `${isk(entry.value)} ISK`,
           `${(entry.lines || []).map((line) => `${count(line.quantity)} x ${line.name}`).join(", ")}${entry.where ? ` at ${entry.where}` : ""}, ${ago(at - num(entry.atMs))}`,
         ]), "No sales yet."), null],
       ],

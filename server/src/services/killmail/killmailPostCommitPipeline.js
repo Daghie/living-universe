@@ -17,7 +17,28 @@ function cloneTerminalEvent(record) {
   return JSON.parse(JSON.stringify(record));
 }
 
+// C-S1 give-up rule: a recovered (pending/<id>) killmail whose prepare or commit still fails after this
+// long is dropped from the durable pending list with ONE error line. It was retried once per boot for
+// the whole window, so a transient cause (missing refdata, a bad deploy) had every chance to clear; a
+// deterministic failure never will, and it must not be retried on every boot forever. No save-format
+// change: the age is read from the existing `reservedAt` field of the pending row.
+const PENDING_GIVE_UP_MS = 7 * 24 * 60 * 60 * 1000;
+const FILETIME_UNIX_EPOCH = 116444736000000000n;
+
+function pendingAgeMs(reservation, nowMs) {
+  try {
+    const reservedAt = BigInt(String(reservation && reservation.reservedAt));
+    if (reservedAt <= 0n) return null; // "" / "0" is not a date (BigInt("") is 0n = a 400-year-old row)
+    const nowFileTime = BigInt(Math.trunc(nowMs)) * 10000n + FILETIME_UNIX_EPOCH;
+    return Number((nowFileTime - reservedAt) / 10000n);
+  } catch (error) {
+    return null; // no usable timestamp: never give up on a row we cannot date
+  }
+}
+
 function createPipeline(options = {}) {
+  const nowMsFn = typeof options.nowMs === "function" ? options.nowMs : Date.now;
+  const giveUpMs = Number.isFinite(options.pendingGiveUpMs) ? options.pendingGiveUpMs : PENDING_GIVE_UP_MS;
   const workerPool = options.workerPool || defaultWorkerPool;
   const killmailState = options.killmailState || defaultKillmailState;
   const prepare = options.prepareKillmailRecord || prepareKillmailRecord;
@@ -35,6 +56,7 @@ function createPipeline(options = {}) {
     workerFallback: 0,
     recovered: 0,
     pendingFinalizeFailed: 0,
+    pendingGivenUp: 0,
     reservationFailed: 0,
     mainSubmitMs: 0,
     mainSubmitMaxMs: 0,
@@ -120,6 +142,26 @@ function createPipeline(options = {}) {
       });
     }
 
+    // Only a recovered row can be given up, and only once it is older than the window.
+    function giveUpIfStale(reason) {
+      if (enqueueOptions._recovered !== true || typeof killmailState.completePendingKillmailEvent !== "function") {
+        return false;
+      }
+      const ageMs = pendingAgeMs(reservation, nowMsFn());
+      if (ageMs === null || ageMs < giveUpMs) {
+        return false;
+      }
+      if (killmailState.completePendingKillmailEvent(killID) !== true) {
+        return false; // could not drop it: keep it, it is retried next boot
+      }
+      stats.pendingGivenUp += 1;
+      log.err(
+        `[KillmailWorker] Giving up on pending killID=${killID} after ` +
+        `${Math.floor(ageMs / 86400000)} days of failed retries (${reason}); removed from the pending list.`,
+      );
+      return true;
+    }
+
     stats.accepted += 1;
     if (enqueueOptions._recovered === true) {
       stats.recovered += 1;
@@ -146,6 +188,7 @@ function createPipeline(options = {}) {
           log.err(
             `[KillmailWorker] Failed to prepare killID=${killID}: ${error.message}`,
           );
+          giveUpIfStale(`prepare: ${error.message}`);
           return null;
         }
       }
@@ -157,6 +200,7 @@ function createPipeline(options = {}) {
       if (!record) {
         stats.commitFailed += 1;
         log.err(`[KillmailWorker] Failed to commit killID=${killID}`);
+        giveUpIfStale("commit");
         return null;
       }
       stats.committed += 1;

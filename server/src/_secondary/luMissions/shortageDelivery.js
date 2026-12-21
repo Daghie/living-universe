@@ -28,6 +28,9 @@ const RESERVED_SHARE_OF_CASH = 0.10;
 const BOARD_STREAK = 3; // sweeps a key must be short in a row before it is offered
 const MAX_PENDING = 256;
 const HISTORY_CAP = 128; // stock characterState.history length (agentMissionRuntime)
+// MW-1: a row whose stock record is gone and whose history entry is gone (rolled off the 128 rows) is released after this
+// long without any evidence. Far beyond any mission's life; before it, the row is still held ("never without evidence").
+const ORPHAN_GRACE_MS = 7 * 24 * 3600 * 1000;
 const RELEASE_EVENTS = new Set(["declined", "offer_declined", "quit", "offer_expired", "offer_removed"]);
 
 const toCents = (isk) => Math.round(Number(isk || 0) * 100);
@@ -44,7 +47,7 @@ function createShortageDelivery({ board, economy, missionRuntime, readHistory, i
   testShortage = () => null, typeOf = () => null, log = null }) {
   const counters = { offers: 0, reserved: 0, refused: 0, settled: 0, released: 0, withdrawn: 0, unresolved: 0,
     paidCents: 0, refundedCents: 0, stockFaults: 0, stockOwed: 0, escrowMismatch: 0, sweepRows: 0, shortages: 0, lateReserved: 0,
-    unbacked: 0 };
+    unbacked: 0, orphaned: 0 };
   let unbackedWarned = false;
   const pending = new Map(); // `${characterID}:${agentID}` -> { row, quantity } between offer and 'offered'
   const streaks = new Map(); // board key -> consecutive short sweeps
@@ -65,7 +68,7 @@ function createShortageDelivery({ board, economy, missionRuntime, readHistory, i
   }
 
   function claims(agentRecord) {
-    if (!settings().enabled || !agentRecord || agentRecord.isInSpace === true) return false;
+    if (!agentRecord || agentRecord.isInSpace === true) return false;
     // Distribution agents only (owner Q1 default: real agents at the short station); research
     // agents pay no ISK and are never claimed (review advisory C).
     if (agentRecord.missionKind !== "courier" || !LEVEL_CAPS[agentRecord.level]) return false;
@@ -259,6 +262,14 @@ function createShortageDelivery({ board, economy, missionRuntime, readHistory, i
       releaseRow(row, "reconcile-offer-gone", nowMs);
       return "released";
     }
+    const lastSeenMs = Number(row.acceptedAtMs || row.offeredAtMs || 0);
+    if (!entry && lastSeenMs > 0 && nowMs - lastSeenMs > ORPHAN_GRACE_MS) {
+      counters.orphaned += 1;
+      logWarn(`[LuMissions] released orphaned supply row key=${row.key} status=${row.status}: no stock record and no history ` +
+        `entry for ${Math.floor((nowMs - lastSeenMs) / 86400000)} days; reservation refunded to the faction`);
+      releaseRow(row, "reconcile-orphaned", nowMs);
+      return "released";
+    }
     counters.unresolved += 1;
     return "unresolved";
   }
@@ -293,7 +304,6 @@ function createShortageDelivery({ board, economy, missionRuntime, readHistory, i
 
   async function sweep(nowMs) {
     const config = settings();
-    if (!config.enabled) return;
     refreshBoard(nowMs);
     rebuildReserved();
     const owedStock = economy().retryOwedStock?.(nowMs);

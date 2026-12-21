@@ -24,12 +24,15 @@ const DEFAULT_CORPORATION_ID = 1000035;
 const DEFAULT_FACTION_ID = 500001;
 const PILOT_NAME_REVISION = 2;
 const PILOT_AFFILIATION_REVISION = 1;
+// Written into every identity for older readers. A face is no longer chosen by this
+// number: once portraitLocked is true the face is final, so a bump can never re-roll it.
 const PILOT_PORTRAIT_REVISION = 1;
 const DEFAULT_PILOT_SOURCE_ID = "default";
-const PORTRAIT_MANIFEST_PATH = path.join(
-  __dirname,
-  "../../../_secondary/image/generated/agents/manifest.json",
-);
+// Agents whose CCP portrait is a real face, by "gender/raceID". Shipped in the release
+// (made once with a probe of the image server, see docs/BOT-PORTRAITS.md), so the pool
+// needs neither the network nor the agent authority at run time.
+const PORTRAIT_POOL_PATH = path.join(__dirname, "livingPortraitAgentPool.json");
+const ASSIGNED_PORTRAITS_FILE = "assigned-portraits.json";
 
 const GIVEN_NAMES = Object.freeze([
   "Aki", "Akio", "Arata", "Aya", "Chiyo", "Daichi", "Eiko", "Emi",
@@ -46,7 +49,18 @@ const FAMILY_NAMES = Object.freeze([
 ]);
 
 let portraitAgentPool = null;
-let portraitAgentSet = null;
+let portraitPoolIsShipped = false;
+let portraitBuckets = new Map();
+// CCP's agents are 3,0xx,xxx. LU adds its own at 3,990,000 and up; those have no face of their own.
+// A face outside this range (a player's character, say) is never given to a pilot.
+const PORTRAIT_AGENT_ID_MIN = 3_000_000;
+const PORTRAIT_AGENT_ID_MAX = 3_899_999;
+// How many pilots wear each face, counting only final (locked) faces, and the face each
+// actor was counted for, so counting the same actor again changes nothing.
+const portraitUseByAgentID = new Map();
+const portraitCountedByActorID = new Map();
+const portraitActorByCharacterID = new Map();
+let publishedAssignedPortraits = null;
 let nameAuthorityCache = null;
 const pilotsByCharacterID = new Map();
 const pilotsBySystemID = new Map();
@@ -98,27 +112,115 @@ function getActorNumber(actor, fallbackIndex = 0) {
   return toPositiveInteger(match && match[1], toPositiveInteger(fallbackIndex, 1));
 }
 
+function isPortraitAgentID(agentID) {
+  return agentID >= PORTRAIT_AGENT_ID_MIN && agentID <= PORTRAIT_AGENT_ID_MAX;
+}
+
 function loadPortraitAgentPool() {
   if (portraitAgentPool) {
     return portraitAgentPool;
   }
+  const buckets = new Map();
   const unique = new Set();
   try {
-    const raw = fs.readFileSync(PORTRAIT_MANIFEST_PATH, "utf8");
-    for (const match of raw.matchAll(/"agentID"\s*:\s*(\d+)/g)) {
-      const agentID = toPositiveInteger(match[1], 0);
-      if (agentID > 0) {
+    const shipped = JSON.parse(fs.readFileSync(PORTRAIT_POOL_PATH, "utf8"));
+    for (const [key, agentIDs] of Object.entries(shipped && shipped.buckets || {})) {
+      if (!/^[01]\/\d+$/.test(key) || !Array.isArray(agentIDs)) {
+        continue;
+      }
+      const ids = agentIDs
+        .map((agentID) => toPositiveInteger(agentID, 0))
+        .filter((agentID) => isPortraitAgentID(agentID) && !unique.has(agentID));
+      for (const agentID of ids) {
         unique.add(agentID);
       }
+      buckets.set(key, ids);
+      const genderKey = key.slice(0, 1);
+      buckets.set(genderKey, (buckets.get(genderKey) || []).concat(ids));
     }
   } catch (error) {
-    // The directory remains functional without the optional portrait authority.
+    // Falls back to the few agents below; those faces are never made final.
   }
-  portraitAgentPool = unique.size > 0
-    ? [...unique]
+  portraitPoolIsShipped = unique.size > 0;
+  portraitBuckets = buckets;
+  portraitAgentPool = portraitPoolIsShipped
+    ? [...unique].sort((left, right) => left - right)
     : [3008416, 3008417, 3008418, 3008419, 3008420, 3008421, 3008422, 3008423];
-  portraitAgentSet = new Set(portraitAgentPool);
   return portraitAgentPool;
+}
+
+function mixPortraitTieBreak(characterID, agentID) {
+  let hash = Math.imul((characterID ^ 0x9e3779b9) >>> 0, 0x85ebca6b) ^ agentID;
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return (hash ^ (hash >>> 16)) >>> 0;
+}
+
+// The same gender and race first, then the same gender, then anyone. Inside the
+// group the face worn by the fewest pilots wins; ties go to a hash of the pilot ID,
+// so pilots spread over the pool instead of queueing on its first entries.
+function choosePortraitSource(characterID, gender, raceID) {
+  loadPortraitAgentPool();
+  const candidates = [`${gender}/${raceID}`, `${gender}`]
+    .map((key) => portraitBuckets.get(key))
+    .find((agentIDs) => agentIDs && agentIDs.length > 0) || portraitAgentPool;
+  let best = 0;
+  let bestUse = Infinity;
+  let bestTie = Infinity;
+  for (const agentID of candidates) {
+    const use = portraitUseByAgentID.get(agentID) || 0;
+    if (use > bestUse) {
+      continue;
+    }
+    const tie = mixPortraitTieBreak(characterID, agentID);
+    if (use < bestUse || tie < bestTie) {
+      best = agentID;
+      bestUse = use;
+      bestTie = tie;
+    }
+  }
+  return best;
+}
+
+// A final face counts once per actor, however often its identity is read.
+function countFinalPortrait(actor, identity) {
+  if (!identity || identity.portraitLocked !== true) {
+    return;
+  }
+  const actorID = String(actor && actor.actorID || identity.characterID);
+  const agentID = toPositiveInteger(identity.portraitSourceCharacterID, 0);
+  if (portraitCountedByActorID.get(actorID) === agentID) {
+    return;
+  }
+  const previous = portraitCountedByActorID.get(actorID);
+  if (previous) {
+    portraitUseByAgentID.set(previous, Math.max(0, (portraitUseByAgentID.get(previous) || 0) - 1));
+  }
+  portraitCountedByActorID.set(actorID, agentID);
+  portraitActorByCharacterID.set(toPositiveInteger(identity.characterID, 0), actorID);
+  portraitUseByAgentID.set(agentID, (portraitUseByAgentID.get(agentID) || 0) + 1);
+}
+
+// A pilot that is gone no longer wears its face. A pilot that comes back is counted again
+// the next time it is read, so this only frees faces nobody wears any more.
+function uncountPortrait(characterID) {
+  const actorID = portraitActorByCharacterID.get(characterID);
+  if (actorID === undefined) {
+    return;
+  }
+  portraitActorByCharacterID.delete(characterID);
+  const agentID = portraitCountedByActorID.get(actorID);
+  portraitCountedByActorID.delete(actorID);
+  if (agentID) {
+    portraitUseByAgentID.set(agentID, Math.max(0, (portraitUseByAgentID.get(agentID) || 0) - 1));
+  }
+}
+
+// A face is final when it was chosen from the shipped pool (or was already final) and is a
+// real agent. A saved pilot without that gets exactly one new face, then it is locked.
+function hasFinalPortrait(identity) {
+  const agentID = toPositiveInteger(identity && identity.portraitSourceCharacterID, 0);
+  return Boolean(identity) && identity.portraitLocked === true && isPortraitAgentID(agentID);
 }
 
 function buildNameAuthority() {
@@ -177,7 +279,7 @@ function buildCreatedAt(actorNumber) {
 }
 
 function buildStablePilotIdentity(actor, actorNumber, profile = {}) {
-  const portraitPool = loadPortraitAgentPool();
+  loadPortraitAgentPool();
   const role = String(actor && actor.role || "traffic");
   const existing = actor && actor.pilot && typeof actor.pilot === "object"
     ? actor.pilot
@@ -188,9 +290,11 @@ function buildStablePilotIdentity(actor, actorNumber, profile = {}) {
     existingCharacterID > LEGACY_PILOT_CHARACTER_ID_BASE &&
     existingCharacterID <= LEGACY_PILOT_CHARACTER_ID_BASE + 5_000
   );
+  const gender = Number(existing.gender) === 0 || Number(existing.gender) === 1
+    ? Number(existing.gender)
+    : zeroBased % 2;
   const existingNameRevision = toPositiveInteger(existing.nameRevision, 0);
   const existingAffiliationRevision = toPositiveInteger(existing.affiliationRevision, 0);
-  const existingPortraitRevision = toPositiveInteger(existing.portraitRevision, 0);
   const assignedCorporationID = toPositiveInteger(
     actor && actor.corporationID,
     toPositiveInteger(profile && profile.corporationID, DEFAULT_CORPORATION_ID),
@@ -223,25 +327,29 @@ function buildStablePilotIdentity(actor, actorNumber, profile = {}) {
     toPositiveInteger(actor && actor.factionID, 0) > 0;
   const hasAuthoredRaceID =
     toPositiveInteger(actor && actor.raceID, 0) > 0;
+  const raceID = !hasAuthoredRaceID &&
+    existingAffiliationRevision >= PILOT_AFFILIATION_REVISION
+    ? toPositiveInteger(existing.raceID, assignedRaceID)
+    : assignedRaceID;
   const assignedTitle = role === "highsec_pirate" && String(actor && actor.factionName || "").trim()
     ? `${String(actor.factionName).trim()} Roaming Pilot`
     : roleTaxonomy.getRoleTitle(role);
+  const characterID = isLegacyOutOfRangeCharacterID
+    ? PILOT_CHARACTER_ID_BASE + actorNumber
+    : toPositiveInteger(existingCharacterID, PILOT_CHARACTER_ID_BASE + actorNumber);
+  const keepPortrait = hasFinalPortrait(existing);
+  const portraitSourceCharacterID = keepPortrait
+    ? toPositiveInteger(existing.portraitSourceCharacterID, 0)
+    : choosePortraitSource(characterID, gender, raceID);
   return {
-    characterID: isLegacyOutOfRangeCharacterID
-      ? PILOT_CHARACTER_ID_BASE + actorNumber
-      : toPositiveInteger(existingCharacterID, PILOT_CHARACTER_ID_BASE + actorNumber),
+    characterID,
     characterName: existingNameRevision >= PILOT_NAME_REVISION
       ? String(existing.characterName || buildPilotName(actorNumber))
       : buildPilotName(actorNumber),
     nameRevision: PILOT_NAME_REVISION,
-    gender: Number(existing.gender) === 0 || Number(existing.gender) === 1
-      ? Number(existing.gender)
-      : zeroBased % 2,
+    gender,
     typeID: toPositiveInteger(existing.typeID, OWNER_TYPE_ID),
-    raceID: !hasAuthoredRaceID &&
-      existingAffiliationRevision >= PILOT_AFFILIATION_REVISION
-      ? toPositiveInteger(existing.raceID, assignedRaceID)
-      : assignedRaceID,
+    raceID,
     bloodlineID: toPositiveInteger(existing.bloodlineID, 1),
     ancestryID: toPositiveInteger(existing.ancestryID, 1),
     schoolID: toPositiveInteger(existing.schoolID, 11),
@@ -264,10 +372,10 @@ function buildStablePilotIdentity(actor, actorNumber, profile = {}) {
       ? Number(existing.securityStatus)
       : Number(profile && profile.securityStatus || 0),
     createDateTime: String(existing.createDateTime || buildCreatedAt(actorNumber)),
-    portraitSourceCharacterID: existingPortraitRevision >= PILOT_PORTRAIT_REVISION &&
-      portraitAgentSet.has(toPositiveInteger(existing.portraitSourceCharacterID, 0))
-      ? toPositiveInteger(existing.portraitSourceCharacterID, 0)
-      : portraitPool[zeroBased % portraitPool.length],
+    portraitSourceCharacterID,
+    // Final once it comes from the shipped pool: this release gives every pilot one face,
+    // and nothing ever chooses again. Without the pool file the stand-in stays unlocked.
+    portraitLocked: keepPortrait || portraitPoolIsShipped,
     portraitRevision: PILOT_PORTRAIT_REVISION,
     title: String(existing.title || assignedTitle),
   };
@@ -285,8 +393,9 @@ function hasCurrentStablePilotIdentity(actor) {
     !String(identity.characterName || "").trim() ||
     toPositiveInteger(identity.nameRevision, 0) < PILOT_NAME_REVISION ||
     toPositiveInteger(identity.affiliationRevision, 0) < PILOT_AFFILIATION_REVISION ||
-    toPositiveInteger(identity.portraitRevision, 0) < PILOT_PORTRAIT_REVISION ||
-    toPositiveInteger(identity.portraitSourceCharacterID, 0) <= 0
+    toPositiveInteger(identity.portraitSourceCharacterID, 0) <= 0 ||
+    // Not final yet: it gets its one face now, unless the pool file is missing.
+    (!hasFinalPortrait(identity) && loadPortraitAgentPool() && portraitPoolIsShipped)
   ) {
     return false;
   }
@@ -388,11 +497,26 @@ function buildPilotRecord(actor, identity, options = {}) {
 }
 
 function prepareActorIdentity(actor, fallbackIndex, options) {
-  if (hasCurrentStablePilotIdentity(actor)) return { identity: actor.pilot, changed: false };
+  if (hasCurrentStablePilotIdentity(actor)) {
+    countFinalPortrait(actor, actor.pilot);
+    return { identity: actor.pilot, changed: false };
+  }
   const profile = typeof options.getProfile === "function"
     ? options.getProfile(actor.profileID, actor) || {} : {};
   actor.pilot = cloneValue(buildStablePilotIdentity(actor, getActorNumber(actor, fallbackIndex), profile));
+  countFinalPortrait(actor, actor.pilot);
   return { identity: actor.pilot, changed: true };
+}
+
+// Saved final faces first, so a pilot given a face earlier in the list cannot take one
+// that a later pilot already wears.
+function countSavedPortraits(actors) {
+  for (const actor of actors) {
+    // Any saved final face counts, whatever else about the identity is out of date.
+    if (hasFinalPortrait(actor.pilot)) {
+      countFinalPortrait(actor, actor.pilot);
+    }
+  }
 }
 
 // Assign presentation identities without publishing directory or Local records.
@@ -401,6 +525,7 @@ function prepareActorIdentities(actors = [], options = {}) {
   const list = (Array.isArray(actors) ? actors : Object.values(actors || {}))
     .filter((actor) => actor && typeof actor === "object")
     .sort((left, right) => getActorNumber(left, 1) - getActorNumber(right, 1));
+  countSavedPortraits(list);
   const changedActorIDs = [];
   for (const [index, actor] of list.entries()) {
     if (prepareActorIdentity(actor, index + 1, options).changed) changedActorIDs.push(actor.actorID);
@@ -413,6 +538,7 @@ function syncActors(actors = [], options = {}) {
   const list = (Array.isArray(actors) ? actors : Object.values(actors || {}))
     .filter((actor) => actor && typeof actor === "object")
     .sort((left, right) => getActorNumber(left, 1) - getActorNumber(right, 1));
+  countSavedPortraits(list);
   const nextByCharacterID = new Map();
   let identitiesChanged = false;
 
@@ -437,6 +563,7 @@ function syncActors(actors = [], options = {}) {
     }
     pilotsByCharacterID.delete(characterID);
     pilotSourceByCharacterID.delete(characterID);
+    uncountPortrait(characterID);
     removedCharacterIDs.push(characterID);
     pilotNamesRevision += 1;
   }
@@ -566,6 +693,37 @@ function listPilotNames() {
   return names;
 }
 
+// Which agent's face each pilot wears, for the image process: it serves the
+// portraits but runs on its own and has no pilots in its copy of this module.
+function listPortraitSources() {
+  const sources = {};
+  for (const pilot of pilotsByCharacterID.values()) {
+    sources[pilot.characterID] = pilot.portraitSourceCharacterID;
+  }
+  return sources;
+}
+
+// The agents whose faces pilots wear, for the portrait sync script. Written next to the
+// portraits (a derived list, not a save), and only when it changed.
+function publishAssignedPortraitAgents() {
+  const agentIDs = [...new Set(
+    [...pilotsByCharacterID.values()]
+      .map((pilot) => toPositiveInteger(pilot.portraitSourceCharacterID, 0))
+      .filter(isPortraitAgentID),
+  )].sort((left, right) => left - right);
+  const body = `${JSON.stringify({ version: 1, agentIDs })}\n`;
+  if (body === publishedAssignedPortraits) {
+    return agentIDs.length;
+  }
+  const { resolveRuntimeImagesDir } = require(path.join(__dirname, "../../../gameStore/storeRoot"));
+  const target = path.join(resolveRuntimeImagesDir(), "Character", ASSIGNED_PORTRAITS_FILE);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(`${target}.tmp`, body);
+  fs.renameSync(`${target}.tmp`, target);
+  publishedAssignedPortraits = body;
+  return agentIDs.length;
+}
+
 // b30 hireling pass: the character IDs one source holds, read from the source index,
 // with no record cloned. listPilots clones every record (above) and the hireling pass
 // used it every 5 s only to find its own few pilots among every Living Universe pilot.
@@ -601,6 +759,7 @@ function removePilots(characterIDs = [], options = {}) {
     const pilot = pilotsByCharacterID.get(characterID);
     pilotsByCharacterID.delete(characterID);
     pilotSourceByCharacterID.delete(characterID);
+    uncountPortrait(characterID);
     removed.push(cloneValue(pilot));
   }
   if (removed.length > 0) {
@@ -631,6 +790,9 @@ function clear(options = {}) {
   pilotsByCharacterID.clear();
   pilotsBySystemID.clear();
   pilotSourceByCharacterID.clear();
+  portraitUseByAgentID.clear();
+  portraitCountedByActorID.clear();
+  portraitActorByCharacterID.clear();
   pilotNamesRevision += 1;
   return {
     sourceID: null,
@@ -645,7 +807,6 @@ module.exports = {
   DEFAULT_PILOT_SOURCE_ID,
   PILOT_NAME_REVISION,
   PILOT_PORTRAIT_REVISION,
-  PORTRAIT_MANIFEST_PATH,
   clear,
   countPilotsBySystem,
   getPilotNamesRevision,
@@ -655,6 +816,8 @@ module.exports = {
   listCharacterIDsBySource,
   listPilotNames,
   listPilots,
+  listPortraitSources,
+  publishAssignedPortraitAgents,
   loadPortraitAgentPool,
   removePilots,
   prepareActorIdentities,

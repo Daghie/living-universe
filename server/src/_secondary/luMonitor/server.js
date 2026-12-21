@@ -4976,16 +4976,23 @@ function readBody(request) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
+    let tooLarge = false;
     request.on("data", (chunk) => {
+      if (tooLarge) return;
       size += chunk.length;
       if (size > MAX_BODY_BYTES) {
-        reject(new Error("request body too large"));
-        request.destroy();
+        // MON-F5: keep the socket (drain the rest) so the 413 reaches the caller.
+        tooLarge = true;
+        chunks.length = 0;
+        const error = new Error(`request body too large (limit ${MAX_BODY_BYTES} bytes)`);
+        error.statusCode = 413;
+        reject(error);
         return;
       }
       chunks.push(chunk);
     });
     request.on("end", () => {
+      if (tooLarge) return;
       const text = Buffer.concat(chunks).toString("utf8").trim();
       if (!text) { resolve({}); return; }
       try {
@@ -5250,6 +5257,22 @@ const UNIVERSE_SETTINGS = [
       "virtually. Raising it costs tick time in busy systems.",
   },
   {
+    id: "recruitmentRate",
+    label: "Recruitment rate",
+    kind: "multiplier",
+    configKey: "playerCorpRecruitmentRate",
+    minimum: 0.5,
+    maximum: 10,
+    choices: [0.5, 1, 2, 5, 10],
+    note: "How many people apply to join player corporations. 1x is the normal rate, " +
+      "10x is ten times as many applications a day, 0.5x is half as many. The limits stay " +
+      "the same: 40 open applications, 24 hours until one lapses, and the corporation's " +
+      "member cap. Custom values are clamped to 0.5\u201310x. Applies at once.",
+    read(seams) {
+      return require(path.join(__dirname, "../playerCorporations/config")).recruitmentRateOf(seams.config);
+    },
+  },
+  {
     id: "gateCampsEnabled",
     label: "Hostile gate camps",
     kind: "boolean",
@@ -5311,9 +5334,9 @@ function coerceSettingValue(setting, raw) {
     throw new Error(`${setting.label} takes true or false.`);
   }
   if (setting.kind === "multiplier") {
-    if (typeof raw !== "number") throw new Error("Skill training speed takes a positive JSON number.");
+    if (typeof raw !== "number") throw new Error(`${setting.label} takes a positive JSON number.`);
     const numeric = raw;
-    if (!Number.isFinite(numeric) || numeric <= 0) throw new Error("Skill training speed takes a positive finite number.");
+    if (!Number.isFinite(numeric) || numeric <= 0) throw new Error(`${setting.label} takes a positive finite number.`);
     return Math.max(setting.minimum, Math.min(setting.maximum, numeric));
   }
   const numeric = Math.trunc(Number(raw));
@@ -9261,7 +9284,7 @@ async function handleRequest(seams, request, response) {
     try {
       body = await readBody(request);
     } catch (error) {
-      sendJSON(response, 400, { success: false, message: error.message });
+      sendJSON(response, error.statusCode || 400, { success: false, message: error.message });
       return;
     }
     const result = await POST_ROUTES[route](seams, body);

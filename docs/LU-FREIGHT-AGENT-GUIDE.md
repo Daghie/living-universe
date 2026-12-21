@@ -271,7 +271,7 @@ already exists in `config/xeve.json` - I: the schema text of the belt-keep key s
 | `industrialHirelingsDefaultContractHours` | 24 (`XEVE:726`) | wall clock |
 | `industrialHirelingsSchedulerIntervalMs` | 5000, min 1000 (`XEVE:739`) | read in `start()` only: RESTART |
 | `...NavigationLegSeconds` / `Follow...` / `MaxJobsPerPass` / `HaulerTransitSeconds` / `industrialHirelingGasSitesEnabled` | 30 / 5 / 4 / 30 / false (`XEVE:752`, `:765`, `:853`, `:866`, `:702`) | leg times read per use (`H/Contracts.js:622-637`) |
-| `industrialMiningCrewsCargoCycleEnabled`, `ThreatDefenseEnabled`, `VirtualProductionEnabled`, `EconomyEnabled`, `MaxPhysicalShipsPerSystem`, `MaxDefensiveDrones` | true, true, false, false, 40, 20 | no code reader: only the schema, `config/xeve.json` and, for the first four, a gate entry nothing calls (V `git grep`); they do nothing (FR-H6) |
+| `industrialMiningCrewsMaxPhysicalShipsPerSystem`, `MaxDefensiveDrones` | 40, 20 | no code reader: only the schema and `config/xeve.json` (V `git grep`); they do nothing (FR-H6). The four dead crew switches (cargo cycle, threat defense, virtual production, economy) were removed (C16-D, 20 Dec 2026) |
 
 Full value tables: technical/22 and technical/40, section 3.
 

@@ -777,8 +777,10 @@ def lu_ui_settings_components(env):
         for sale in funding.get('sales') or []:
             what = ', '.join('%s x %s' % (F(line.get('quantity')), e(line.get('name') or ''))
                              for line in sale.get('lines') or [])
-            t(body, '<b>%s ISK</b>  %s  %s' % (F(sale.get('value')), what,
-                                                 f(corp_ago(sale.get('secondsAgo')))), align=C.TOTOP, padTop=4)
+            # A given-up payment (unpaid) says so instead of a plain 0 ISK.
+            worth = e(sale.get('note') or 'unpaid') if sale.get('unpaid') else '%s ISK' % F(sale.get('value'))
+            t(body, '<b>%s</b>  %s  %s' % (worth, what,
+                                           f(corp_ago(sale.get('secondsAgo')))), align=C.TOTOP, padTop=4)
 
     return {
         'card': lu_ui_page_card_builder(env),

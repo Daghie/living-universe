@@ -38,7 +38,12 @@ function manufacturerWorkplaces(actors, { owners, world, selectedFactories }) {
     faction.pilots++;
     const stationID = Number(actor.manufacturerWorkplaceStationID || actor.homeStationID);
     const station = world.getStationByID(stationID);
-    if (!station) throw Error(`STARTING_SALVAGE_WORKPLACE_MISSING:${employer.factionID}:${stationID}`);
+    if (!station) {
+      // 101 FA-2: a station dropped by a data update must not stop every world's start. Name it, skip it.
+      require("../utils/logger").warn(`[LivingEconomy] Starting salvage: workplace station ${stationID} of faction ` +
+        `${employer.factionID} (pilot ${actor.actorID}) is not in world data; skipped.`);
+      continue;
+    }
     const base = faction.bases.get(stationID);
     faction.bases.set(stationID, { stationID, stationName: station.stationName,
       corporationID: Math.min(base?.corporationID || employer.corporationID, employer.corporationID) });
@@ -62,10 +67,28 @@ function createFactionStartingSalvage({ resources, listTypes, workplaces }) {
   function initialize(actors, nowMs, mode) {
     const pending = workplaces(actors).filter(row => !resources.getStartingSalvage(row.factionID));
     if (!pending.length) return { salvageGranted: 0, salvageFactions: 0 };
-    const types = resolveSalvageTypes(listTypes());
+    let types;
+    try { types = resolveSalvageTypes(listTypes()); } catch (error) {
+      // 101 FA-2: a changed published item list must not stop the world start; no marker is written, so a
+      // later start grants once the list is right again.
+      require("../utils/logger").warn(`[LivingEconomy] Starting salvage grant skipped: ${error.message}`);
+      return { salvageGranted: 0, salvageFactions: 0 };
+    }
     let salvageGranted = 0, salvageFactions = 0;
-    for (const { factionID, bases } of pending) {
-      if (!bases.length) throw Error(`STARTING_SALVAGE_WORKPLACE_REQUIRED:${factionID}`);
+    for (const { factionID, bases: allBases } of pending) {
+      // A workplace that exists in world data but is no longer a base of the faction would throw in the
+      // custody move and roll back the whole start (101 FA-1 sibling): skip it with a named warn.
+      const bases = allBases.filter(base => {
+        if (typeof resources.canTransportAt !== "function" || resources.canTransportAt(base.corporationID, base.stationID)) return true;
+        require("../utils/logger").warn(`[LivingEconomy] Starting salvage: workplace station ${base.stationID} of faction ` +
+          `${factionID} is not an authorized base; skipped.`);
+        return false;
+      });
+      if (!bases.length) {
+        require("../utils/logger").warn(`[LivingEconomy] Starting salvage: faction ${factionID} has no workplace ` +
+          `station left in world data; its grant is retried at the next start.`);
+        continue;
+      }
       // Provisional retention: ordinary local faction stock can answer normal
       // factory-input freight requests. This grant adds no keep target or sale.
       const result = resources.startingSalvageOnce({ contract: CONTRACT, authority: AUTHORITY,

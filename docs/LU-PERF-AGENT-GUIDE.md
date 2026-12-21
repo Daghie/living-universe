@@ -69,7 +69,7 @@ Not here (link only): install/update (`LU-UPDATE-AGENT-GUIDE.md`); economy pulse
 | `XEVE` | 4714 | Array of setting entries (key, section, defaultValue, envVar, range, allowedValues, description). Sub-schemas spread in at :19-22. |
 | `CFG/manager.js` | 1160 | Load, coerce, validate, save. Layers in `loadState` :882-944; `validateValues` :978; `saveConfig` :1101-1123; `applyState` :1135-1138. |
 | `CFG/index.js` | 10 | The config singleton. |
-| `CFG/subsystemGates.js` | 662 | `GATES` table (:122-544, 63 gates) and `isEnabled`, `isKeyEnabled`, `keyOf`, `disabledResult` (:560-662). |
+| `CFG/subsystemGates.js` | 662 | `GATES` table (:122-544, 59 gates) and `isEnabled`, `isKeyEnabled`, `keyOf`, `disabledResult` (:560-662). |
 | `server/src/coreServiceLoader.js` | 235 | Scans every `*Service.js`; failures are collected, never thrown (V `summary.failures`, :56-72). Called once at `server/bootstrap.js:221`. |
 | `AT/livingModuleHost.js` | 1238 | Registry and pass runner (admit, phases, stages, slots, slicing, status). Default host :1203-1212. |
 | `AT/livingModuleClamps.js` | 583 | Frozen clamp specs `{key, fallback, min, max, integer}` used by host and runtimes. |
@@ -259,9 +259,9 @@ Environment-only switches (V): `EVEJS_BOOT_GC` (on; `0` off; under `node --test`
 `EVEJS_DURABLE_FENCE_QUEUE` (on, `GS/index.js:1141`), `EVEJS_LU_MIGRATION_FLUSH_DEFER` (on, R:16167),
 `EVEJS_WAL_FOLD_PACE` (on, `GS/walCheckpoint.js:58`), `EVEJS_SQLITE_WORKER_CACHE_SIZE` (`GS/sqliteStore.js:91`).
 
-Gates: 63 entries `{key, defaultValue, disabledCode, requires?}`. Fourteen default OFF at this commit (V
+Gates: 59 entries `{key, defaultValue, disabledCode, requires?}`. Twelve default OFF at this commit (V
 `CFG/subsystemGates.js`): `ambientTrafficEnabled`, `industrialHirelingsEnabled` (hired crews: being removed after 1.0), `industrialHirelingGasSitesEnabled`,
-`industrialMiningCrewsVirtualProductionEnabled`, `industrialMiningCrewsEconomyEnabled`, and the economy keys
+and the economy keys
 `livingEconomy{MarketSellPoints,FactionTreasury,FactionLegacySurplusSales,TradeWarCombatSample,CrossFactionTrade,DeadStockMarkdown,MarketPirateHaulers,BuildToOrder,MarketProduction}Enabled`.
 The shipped profile can set others (it pins `industrialHirelingsEnabled: false` (hired crews: being removed after 1.0) and the population to 10000).
 

@@ -259,3 +259,49 @@ test("an interrupted row batch stays held through a refused retry and preserves 
   assert.deepEqual(options, { fullRewrite: false, dirtyIndustryDailyTotalsIDs: ["1:500001:34:manufacturing"] });
   assert.deepEqual(holds, ["INDUSTRY_HISTORY_CHECKPOINT_INCOMPLETE", "INDUSTRY_HISTORY_CHECKPOINT_INCOMPLETE", "resumed"]);
 });
+
+// IND-S3 (1.0.1): a history row that cannot be written must not hold the whole economy save.
+test("a failing history write is isolated: the economy still saves, one log line, history retried on the next save", () => {
+  let historyBroken = true;
+  const writes = [], holds = [], lines = [];
+  const checkpoint = createIndustryHistoryCheckpoint({
+    writeState: (state, options) => {
+      writes.push({ totals: Object.keys(state.industryDailyTotals || {}).length, fullRewrite: options.fullRewrite });
+      return { success: !(historyBroken && Object.keys(state.industryDailyTotals || {}).length > 0) };
+    },
+    suspend: reason => holds.push(reason), resume: () => holds.push("resumed"),
+    stripHistory: state => ({ ...state, industryDailyTotals: {} }),
+    log: line => lines.push(line),
+  });
+  const state = { industryJobs: {}, industryHistory: {}, industryDailyTotals: { "1:500001:34:manufacturing": { jobs: 1 } } };
+  const options = { fullRewrite: false };
+  const first = checkpoint(state, options, "/livingEconomy");
+  assert.equal(first.success, true, "the economy save lands without its history rows");
+  assert.deepEqual(holds, [], "the table flush is never suspended for a history fault");
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /INDUSTRY_HISTORY_WRITE_DEFERRED/);
+  assert.equal(Object.keys(state.industryDailyTotals).length, 1, "the caller's history stays in memory");
+  assert.equal(checkpoint(state, options, "/livingEconomy").success, true);
+  assert.equal(lines.length, 1, "logged once, not on every retry");
+  historyBroken = false;
+  assert.equal(checkpoint(state, options, "/livingEconomy").success, true);
+  assert.equal(lines.length, 2);
+  assert.match(lines[1], /INDUSTRY_HISTORY_WRITE_RESTORED/);
+  const last = writes[writes.length - 1];
+  assert.equal(last.totals, 1, "the retry carries the history again");
+  assert.equal(last.fullRewrite, true, "a retry is a full rewrite: dirty ids of the failed save are gone");
+  assert.equal(checkpoint(state, options, "/livingEconomy").success, true);
+  assert.equal(writes[writes.length - 1].fullRewrite, false);
+  assert.deepEqual(holds, []);
+});
+
+test("a fault that is not history still holds the flush as before", () => {
+  const holds = [], lines = [];
+  const checkpoint = createIndustryHistoryCheckpoint({
+    writeState: () => ({ success: false }), suspend: reason => holds.push(reason), resume: () => holds.push("resumed"),
+    stripHistory: state => ({ ...state, industryDailyTotals: {} }), log: line => lines.push(line),
+  });
+  assert.equal(checkpoint({ industryDailyTotals: { a: {} } }, {}, "/x").success, false);
+  assert.deepEqual(holds, ["INDUSTRY_HISTORY_CHECKPOINT_INCOMPLETE"]);
+  assert.deepEqual(lines, []);
+});

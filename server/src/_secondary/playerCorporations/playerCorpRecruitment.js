@@ -263,6 +263,10 @@ function createRecruitment(deps = {}) {
   const memberBonusPerLevel = typeof deps.memberBonusPerLevel === "function" ? deps.memberBonusPerLevel : () => null;
   const now = typeof deps.now === "function" ? deps.now : () => Date.now();
   const log = deps.log || null;
+  // The Monitor's "Recruitment rate": a live read, so a change applies to the next hour drawn.
+  const recruitmentRate = typeof deps.recruitmentRate === "function"
+    ? () => { const rate = Number(deps.recruitmentRate()); return Number.isFinite(rate) && rate > 0 ? rate : 1; }
+    : () => 1;
   const confirmAcceptance = typeof deps.confirmAcceptance === "function" ? deps.confirmAcceptance : null;
   // Tells the CEO about new applicants: ({ corporationID, ceoID, corporationName,
   // applications }) -> { success }. Without one, nobody is told.
@@ -362,7 +366,7 @@ function createRecruitment(deps = {}) {
     const targeted = new Set(active.filter((campaign) => campaign.kind === "targeted").map((campaign) => campaign.careerRole));
     const fraction = Math.max(0, Math.min(100, score)) / 100;
     const perDay = (APPLICATIONS_PER_DAY_MIN + (APPLICATIONS_PER_DAY_MAX - APPLICATIONS_PER_DAY_MIN) * fraction) *
-      (general ? GENERAL_VOLUME_MULTIPLIER : 1);
+      (general ? GENERAL_VOLUME_MULTIPLIER : 1) * recruitmentRate();
     const veteranShare = VETERAN_SHARE_MIN + (VETERAN_SHARE_MAX - VETERAN_SHARE_MIN) * fraction;
     const rookiePerDay = perDay * (1 - veteranShare) * (row.starterProgram ? STARTER_ROOKIE_MULTIPLIER : 1);
     const veteranPerDay = perDay * veteranShare;

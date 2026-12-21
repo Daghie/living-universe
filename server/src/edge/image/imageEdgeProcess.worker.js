@@ -17,6 +17,7 @@ installProcessLifecycleLogging({
 
 const {
   configureCorporationLogoProjection,
+  registerPortraitSources,
   resolveImageRequest,
 } = require(path.join(__dirname, "../../_secondary/image/imageRequestResolver"));
 const { createOrderedProcessHost } = require(path.join(
@@ -38,6 +39,7 @@ let bytesServed = 0;
 let completedRequests = 0;
 let failedRequests = 0;
 let projectionCounts = null;
+let portraitSourceCount = 0;
 
 function contentLengthHeaders(contentType, length) {
   return {
@@ -133,14 +135,19 @@ function buildStatus() {
     completedRequests,
     failedRequests,
     pid: process.pid,
+    portraitSourceCount,
     projectionCounts,
   };
 }
 
 const host = createOrderedProcessHost({
   authorityName: AUTHORITY_NAME,
-  async handleCommand(command) {
+  async handleCommand(command, payload) {
     if (command === "status") return buildStatus();
+    if (command === "setPortraitSources") {
+      portraitSourceCount = registerPortraitSources(payload && payload.portraitSources);
+      return { portraitSourceCount };
+    }
     const error = new Error(`Unknown image edge command: ${command}`);
     error.code = "IMAGE_EDGE_COMMAND_UNKNOWN";
     throw error;
@@ -148,6 +155,9 @@ const host = createOrderedProcessHost({
   async onStart({ bootstrapPayload }) {
     projectionCounts = configureCorporationLogoProjection(
       bootstrapPayload && bootstrapPayload.corporationLogoProjection,
+    );
+    portraitSourceCount = registerPortraitSources(
+      bootstrapPayload && bootstrapPayload.portraitSources,
     );
     await startServer();
   },

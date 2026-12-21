@@ -99,6 +99,7 @@
 // corp's loss, logged once.
 
 const { attemptCommandID } = require("../playerCorpPrograms");
+const { WALLET_KEY_PREFIX } = require("../standin/standIn");
 const model = require("./pressureModel");
 const { professionsOf } = require("../jobs/workQueue");
 const { SALE_TAX_RATE } = require("./saleRoute");
@@ -124,6 +125,13 @@ const PILOT_TAX_MS = 10 * 60 * 1000;
 const MAX_GAIN_SHARE = 2;
 const ROLES = Object.freeze(["trader", "hauler", "industrialist"]);
 // The run's stages before its goods are sold and paid for.
+// A payment the member's wallet refuses (its ISK spent) is tried again each
+// pass this many times, then ended; a payment the corp definitely refuses is
+// tried under this many keys (attempts, each a debit and an undo), then ended.
+// An ended payment closes the run with its ISK left with the member (one
+// warning, run.unpaidIsk), never a loop and never a journal flood.
+const DEBIT_REFUSAL_LIMIT = 10;
+const PAY_ATTEMPT_LIMIT = 5;
 const OPEN_STAGES = new Set(["taking", "taken", "moved", "sold"]);
 
 const toId = (value) => Math.trunc(Number(value)) || 0;
@@ -297,6 +305,21 @@ function createSaleRuns(deps = {}) {
     const balance = Number(wallets.getBalance(memberID));
     return Number.isFinite(balance) ? balance : null;
   };
+  // ISK that landed in the member's ledger wallet since `sinceMs` and is not a
+  // stand-in (market) credit: wages and the like, never the sale's own.
+  const otherCreditsSince = (memberID, sinceMs) => {
+    if (!(Number(sinceMs) > 0) || typeof wallets.getWallet !== "function") return 0;
+    try {
+      const journal = (wallets.getWallet(memberID) || {}).journal || [];
+      // A wage that repaid a debt raised the balance by amount - repaid only.
+      return roundIsk(journal.reduce((sum, entry) => (entry && Number(entry.amount) > 0 && Number(entry.atMs) >= Number(sinceMs) &&
+        !String(entry.key || "").startsWith(WALLET_KEY_PREFIX) && !String(entry.key || "").startsWith("playerCorp:salerun:")
+        ? sum + Math.max(0, Number(entry.amount) - (Number(entry.repaid) || 0)) : sum), 0));
+    } catch (_) {
+      return 0;
+    }
+  };
+  const debitRefusals = new Map(); // `${corp}:${run}` -> passes in a row the member's debit was refused
   const refOf = (orderID) => `travel:${orderID}`;
   const keyOf = (run, what) => `playerCorp:salerun:${run.corporationID}:${run.runID}:${what}`;
 
@@ -813,7 +836,8 @@ function createSaleRuns(deps = {}) {
     const left = quantityOf(line.itemID);
     const sold = Math.max(0, Math.min(toId(line.before), toId(line.before) - left));
     const balance = balanceOf(run.memberID);
-    const gain = balance === null ? 0 : Math.max(0, balance - (Number(line.walletBefore) || 0));
+    // A wage landed since the sale began (A3.3) is the member's, not the sale's.
+    const gain = balance === null ? 0 : Math.max(0, balance - (Number(line.walletBefore) || 0) - otherCreditsSince(run.memberID, line.sellAtMs));
     const ceiling = ceilingOf(sold, line, line.price, Number(line.taxRate) || 0);
     return { ...line, stage: "sold", sold, left, proceeds: sold ? roundIsk(Math.min(gain, ceiling)) : 0, readBack: true };
   }
@@ -941,7 +965,7 @@ function createSaleRuns(deps = {}) {
     // ISK landing during the top bid's read (a wage) is never the sale's gain.
     const walletBefore = balanceOf(run.memberID);
     if (walletBefore === null) return;
-    if (!saveLine(run, index, { ...line, stage: "selling", before, walletBefore, taxRate: rate, price, ...(top ? { topBid: top } : {}) })) return;
+    if (!saveLine(run, index, { ...line, stage: "selling", before, walletBefore, sellAtMs: now(), taxRate: rate, price, ...(top ? { topBid: top } : {}) })) return;
     let result = null;
     try {
       result = await goods.sell({ memberID: run.memberID, itemID: line.itemID, typeID: line.typeID, quantity: before, price, stationID: run.stationID });
@@ -985,6 +1009,9 @@ function createSaleRuns(deps = {}) {
   // refusal on the corp side gives the member its ISK back and the next try
   // uses new keys). true when paid (or nothing to pay).
   async function pay(run) {
+    // Given up already (endPayment saved it): a restart after that save must never pay the corp
+    // under a new key while the journal entry says unpaid.
+    if (run.unpaidIsk > 0) return true;
     const amount = roundIsk(run.lines.reduce((sum, line) => sum + (Number(line.proceeds) || 0), 0));
     run.proceeds = amount;
     if (!(amount > 0)) return true;
@@ -995,10 +1022,15 @@ function createSaleRuns(deps = {}) {
     const key = attemptCommandID(keyOf(run, "to-corp"), attempt);
     const where = regionName(run.regionID, run.stationID);
     const taken = wallets.post({ characterID: run.memberID, key, amount: -amount, reason: `Sale of corp goods in ${where}, paid to the corp` });
+    const runKey = `${run.corporationID}:${run.runID}`;
     if (!taken || !taken.success) {
-      warn(`corp=${run.corporationID} run ${run.runID}: ${numberWords(amount)} ISK not taken from the member: ${(taken && taken.errorMsg) || "refused"}`);
+      const refusals = (debitRefusals.get(runKey) || 0) + 1;
+      debitRefusals.set(runKey, refusals);
+      if (refusals === 1) warn(`corp=${run.corporationID} run ${run.runID}: ${numberWords(amount)} ISK not taken from the member: ${(taken && taken.errorMsg) || "refused"}`);
+      if (refusals >= DEBIT_REFUSAL_LIMIT) return endPayment(run, amount, `the member's wallet refused it ${refusals} passes in a row`);
       return false;
     }
+    debitRefusals.delete(runKey);
     let credited;
     try {
       credited = await corpWallet.adjust(run.corporationID, CORP_WALLET_KEY, amount, {
@@ -1037,20 +1069,36 @@ function createSaleRuns(deps = {}) {
         return false;
       }
       run.attempt = attempt + 1;
+      if (run.attempt >= PAY_ATTEMPT_LIMIT) return endPayment(run, amount, `the corp refused it ${run.attempt} times`);
       save(run);
       return false;
     }
     return true;
   }
 
+  // A payment that cannot land ends here, once: the run closes unpaid (its ISK
+  // stays where it is: with the member, whose debit was undone or refused), so
+  // no pass tries it again and no further journal entries are written.
+  function endPayment(run, amount, why) {
+    debitRefusals.delete(`${run.corporationID}:${run.runID}`);
+    run.unpaidIsk = amount;
+    run.proceeds = 0;
+    warn(`corp=${run.corporationID} run ${run.runID}: ${numberWords(amount)} ISK not paid to the corp, given up: ${why}`);
+    save(run);
+    return true;
+  }
+
   function logIt(run) {
     const sold = run.lines.filter((line) => toId(line.sold) > 0);
     if (!sold.length || typeof sales.logSale !== "function") return;
+    const unpaid = run.unpaidIsk > 0;
     try {
       sales.logSale(run.corporationID, {
         key: `salerun:${run.runID}`,
         atMs: Number(run.startedAtMs) || now(),
-        value: roundIsk(run.proceeds),
+        value: unpaid ? 0 : roundIsk(run.proceeds),
+        // The player sees a given-up payment in Surplus sales: no ISK moved to the corp.
+        ...(unpaid ? { unpaid: true, note: "unpaid - payment refused" } : {}),
         where: regionName(run.regionID, run.stationID),
         lines: sold.map((line) => ({ typeID: line.typeID, name: typeName(line.typeID), quantity: toId(line.sold) })),
       });
@@ -1427,6 +1475,6 @@ function registerSaleRuns(queue, runs) {
 }
 
 module.exports = {
-  SALE_RUN_ACTION, SALE_RUN_MIN_GAIN, SALE_RUN_PRODUCER, SALE_RUN_SHARE_COST, SALE_RUN_TIER_COST, SALE_RUN_TYPE,
+  DEBIT_REFUSAL_LIMIT, PAY_ATTEMPT_LIMIT, SALE_RUN_ACTION, SALE_RUN_MIN_GAIN, SALE_RUN_PRODUCER, SALE_RUN_SHARE_COST, SALE_RUN_TIER_COST, SALE_RUN_TYPE,
   bestBidFor, createSaleRuns, registerSaleRuns,
 };

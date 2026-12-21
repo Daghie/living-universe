@@ -218,3 +218,8 @@ check("an explicit path beats the cache's record", () => {
     resolveClientRoot(second.clientRoot, first.clientRoot), second.clientRoot,
   );
 });
+
+check("an icon book made with no arguments reads the default cache", () => {
+  // The EveJS Launcher starts the panel itself and makes its book this way.
+  assert.deepEqual(new IconBook(), IconBook.load());
+});

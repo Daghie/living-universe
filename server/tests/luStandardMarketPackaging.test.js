@@ -126,12 +126,12 @@ function build(t, repo, carryDir, extra = {}) {
   return { out, run: () => buildPackage(args) };
 }
 
-test("SM7: the package holds the carry file + SHA256SUMS, stamped, and the count includes them (4 archive + 2 carry + 1 stamp)", (t) => {
+test("SM7: the package holds the carry file + SHA256SUMS, stamped, and the count includes them (4 archive + 2 carry + 1 stamp + 2 file list)", (t) => {
   const repo = gitRepo(t);
   const b = build(t, repo, carryFolder(t), { expectSha: FIXTURE_SHA });
   const r = b.run();
-  assert.equal(r.files, 4 + 2 + 1);
-  assert.equal(countFiles(b.out), 7);
+  assert.equal(r.files, 4 + 2 + 1 + 2);
+  assert.equal(countFiles(b.out), 9);
   assert.equal(sm.verifyCarry(b.out).ok, true);
   assert.ok(fs.existsSync(path.join(b.out, "config/lu-version.json")));
 });

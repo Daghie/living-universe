@@ -24,24 +24,12 @@ const skip = world.available ? false : world.reason;
 const repoRoot = path.join(__dirname, "..", "..");
 const config = require(path.join(repoRoot, "server/src/config"));
 
-const GROUNDING_GATE = "livingUniverseCorporationStockGroundUnsuppliedPilots";
-
 // The deficit path below is the gate's *off* behaviour, so pin it rather than
 // inheriting whatever the operator has in config/xeve.json -- this file went
 // red the moment somebody turned grounding on for their world.
 function withGroundingOff(body) {
-  const had = Object.prototype.hasOwnProperty.call(config, GROUNDING_GATE);
-  const previous = config[GROUNDING_GATE];
-  config[GROUNDING_GATE] = false;
-  try {
-    return body();
-  } finally {
-    if (had) {
-      config[GROUNDING_GATE] = previous;
-    } else {
-      delete config[GROUNDING_GATE];
-    }
-  }
+  // The setting is retired (C16-D); nothing to pin.
+  return body();
 }
 
 // An instance of its own rather than the process singleton, built on first use so a skipped run

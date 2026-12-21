@@ -92,6 +92,7 @@ const DECONFIGURED_KEYS = new Set(`
   npcDefaultEverMoreGatePresenceEnabled
   proxyNodeId
   livingEconomyPersistIntervalMs
+  luMissionsShortageDeliveryEnabled
 `.trim().split(/\s+/u));
 
 const REPLACED_KEYS = new Set(`
@@ -124,6 +125,14 @@ const LEGACY_TOMBSTONES = new Set([
   // Worlds boot-filled before that change still name them in config/xeve.json.
   "livingUniverseGankScanSeconds",
   "livingUniverseGankProbeVisualsEnabled",
+  // Dead switches (owner answer C16-D, 20 Dec 2026): no reader existed, the settings did nothing.
+  // Existing xeve.json files still name them, so they stay tombstones.
+  "newCharacterStarterProgressionEnabled",
+  "industrialMiningCrewsCargoCycleEnabled",
+  "industrialMiningCrewsThreatDefenseEnabled",
+  "industrialMiningCrewsVirtualProductionEnabled",
+  "industrialMiningCrewsEconomyEnabled",
+  "livingUniverseCorporationStockGroundUnsuppliedPilots",
   ...DELETE_KEYS,
   ...DECONFIGURED_KEYS,
   ...REPLACED_KEYS,

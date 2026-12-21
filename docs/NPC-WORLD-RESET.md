@@ -167,7 +167,7 @@ this line refuses either way.
 | `SETTLEMENT_NOT_RUN` | Crew contracts are still open. | Run `settle`. |
 | `SETTLEMENT_INCOMPLETE` | A crew is holding cargo mid-flight, so there is no settled location to return it to. | Recall the crew and let the haul finish, or cancel the reservation. |
 | `GENESIS_RECEIPTS_MISSING` | The blueprint grant would replay, or would never run. | See the table above. |
-| `SUPPLY_UNPROVEN` | The new population would be minted into a world with neither a supported fallback fit nor grounding for unsupplied pilots. | Configure one, or pass `--allow-unsupplied` to accept grounded pilots. |
+| `SUPPLY_UNPROVEN` | The new population would be minted into a world with no supported fallback fit and no grounding for unsupplied pilots (grounding follows corporation stock; there is no setting for it). | Turn on fallback fits, or pass `--allow-unsupplied` to accept grounded pilots. |
 | `ACTIVATION_MISSING` | `--activate "retire the npc world"`, typed out. | Type it. A flag that could sit in a shell history is not an activation. |
 
 ### Ambiguity is a blocker, not a warning

@@ -22,6 +22,9 @@ class Service(object):
         stage = json.loads(payload)['stage']
         calls.append(stage)
         reply = spec['replies'].get(stage)
+        if isinstance(reply, list):
+            # A list = successive answers for this stage; the last one repeats.
+            reply = reply.pop(0) if len(reply) > 1 else reply[0]
         if reply == 'raise':
             raise RuntimeError('fake RPC failure')
         return json.dumps(reply)

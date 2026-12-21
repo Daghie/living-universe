@@ -7,9 +7,8 @@
 // receipted. This file is about the consequence, which until now there was not
 // one of -- the hull was issued anyway and the pilot flew an imaginary ship.
 //
-// The gate is `livingUniverseCorporationStockGroundUnsuppliedPilots` and it
-// defaults to **off**, so the first test here is that nothing changed for an
-// operator who has not turned it on. Everything after it sets the flag.
+// The old setting `livingUniverseCorporationStockGroundUnsuppliedPilots` is retired (C16-D):
+// grounding follows corporation stock, so the on/off wrappers below no longer set anything.
 //
 // These need the static universe, because the population plan walks the real
 // route table. World lane; they skip in the fast one.
@@ -42,7 +41,6 @@ function runtime() {
 
 const { emptyShelf, deliverFit } = require("./helpers/deploymentStock");
 const T1 = 1_700_000_000_000;
-const GATE = "livingUniverseCorporationStockGroundUnsuppliedPilots";
 
 function stockedPopulation(size = 40) {
   const api = runtime();
@@ -77,18 +75,8 @@ function emptyShelfFor(ledger, actor) {
 // operator's own config/xeve.json meant this file went red the moment somebody
 // turned the gate on for their world, which is the one thing the gate is for.
 function withGrounding(value, body) {
-  const had = Object.prototype.hasOwnProperty.call(config, GATE);
-  const previous = config[GATE];
-  config[GATE] = value;
-  try {
-    return body();
-  } finally {
-    if (had) {
-      config[GATE] = previous;
-    } else {
-      delete config[GATE];
-    }
-  }
+  // The setting is retired (C16-D): grounding follows corporation stock, so there is nothing to set.
+  return body();
 }
 
 const withGroundingOn = (body) => withGrounding(true, body);

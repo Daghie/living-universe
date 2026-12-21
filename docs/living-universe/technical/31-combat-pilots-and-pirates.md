@@ -282,7 +282,7 @@ Values below resolve the shipped play profile over its tracked domain files. Ins
 | Hunt decision interval | `tickIntervalMs` | 2 seconds | `server/src/space/npc/ambientTraffic/livingModules/pirateHunts.js` |
 | Nominal unseen travel and crossing clocks used for helper ETA (with `livingHelpCallTrueSpeedEnabled` off) | `livingUniverseVirtualTransitSeconds`, `livingUniverseVirtualSystemDwellSeconds` | 18 seconds; 25 seconds | `config/xeve.json`; `server/src/_secondary/livingCombatPilots/callEngine.js` |
 | Unseen travel/activity time multiplier | `livingUniverseOffGridTravelTimeMultiplier`, `livingUniverseOffGridActivityTimeMultiplier` | Both 1× | `evejs.config.x-eve.json` |
-| Finite deployment stock; missing-fit grounding | `livingUniverseCorporationStockEnabled`, `livingUniverseCorporationStockGroundUnsuppliedPilots` | Both `true` | `config/xeve.json` |
+| Finite deployment stock; missing-fit grounding | `livingUniverseCorporationStockEnabled` (missing-fit grounding follows it; the old `...GroundUnsuppliedPilots` key is retired) | `true` | `config/xeve.json` |
 | Initial spare-fit grant | `livingUniverseCorporationStockReserveDepth` | 2 complete spare fits per relevant initial grant; not replenished merely by restart | `config/xeve.json`; `server/src/config/schema/xeve.js` |
 | Roaming groups and simultaneous camps | `livingConflictRoamingGroupLimit`, `livingConflictGateCampLimit` | 96 groups; 6 camps | `config/xeve.json` |
 | Roaming work limits | `livingConflictRoamingWorkBudgetMs`, `livingConflictRoamingMaxTransitionsPerTick`, `livingConflictRoamingMaxPresenceChecksPerTick` | 1.5 ms soft work budget; 16 transitions/pass; 192 presence checks/pass | `config/xeve.json` |

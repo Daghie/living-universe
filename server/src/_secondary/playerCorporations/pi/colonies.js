@@ -534,10 +534,13 @@ function createPiColonies(deps = {}) {
   }
 
   // The pilot could not pay the pickup's customs tax: no new trip before `untilMs`.
-  function deferPickup(corporationID, characterID, planetID, untilMs) {
+  // taxCarry (optional): the customs tax lines the aborted trip already charged,
+  // { epoch, tax: { import?, export? } }, so the next trip for the same pickup
+  // charges the same amounts under the same keys (never twice).
+  function deferPickup(corporationID, characterID, planetID, untilMs, taxCarry = null) {
     const record = get(corporationID, characterID, planetID);
     if (!record) return null;
-    return save({ ...record, pickupRetryAt: Number(untilMs) || null });
+    return save({ ...record, pickupRetryAt: Number(untilMs) || null, ...(taxCarry ? { taxCarry } : {}) });
   }
 
   return Object.freeze({

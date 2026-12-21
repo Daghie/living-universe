@@ -92,6 +92,7 @@ function fixture({ phase = "gate_arrival", family = "hauler", role = "hauler", s
     log: { info: line => fleeLines.push(line), warn() {}, error() {}, debug() {} },
     livingGateTravel: createLivingGateTravel({ log: { info() {}, warn() {} }, syncNpcBurnPropulsion() {} }),
     logPilotState: fields => pilotLog.logState(fields),
+    forgetPilotFlight: id => pilotLog.forget(id),
     fileHelpCall: (flight, ship, attackerEntity, nowMs) => calls.push({ flightID: flight.flightID, ship: ship?.itemID,
       attacker: attackerEntity?.itemID, nowMs }),
     npcService: {
@@ -160,7 +161,7 @@ function fixture({ phase = "gate_arrival", family = "hauler", role = "hauler", s
   };
   const moveTo = position => { hull.position = { ...position }; };
   return { runtime, state, flight, hull, attacker, entities, scene, space, route, controller, removed, warps, gotos,
-    cloakBreaks, follows, calls, pilotLines, fleeLines, shoot, scramble, disrupt, clearPoint, fire, tick,
+    cloakBreaks, follows, calls, pilotLines, pilotLog, fleeLines, shoot, scramble, disrupt, clearPoint, fire, tick,
     tickVirtual, runFor, land, moveTo, statics };
 }
 
@@ -510,4 +511,35 @@ test("movement lease: the escaping hull carries it, and it is cleared at once wh
   f.tick(NOW + 1000);
   assert.equal(f.flight.flee, undefined);
   assert.equal(f.hull.flightEscapeUntilMs, 0, "the behaviour loop flies it again at once");
+});
+
+// ── B5a PL-05: a retired flight leaves the memory maps (no caller used forget / forgetFlight before) ─────────────────
+test("b5a PL-05: retiring a flight removes it from the escape maps, the shelter index and the pilot log; a live episode keeps its help-call mark", () => {
+  const f = fixture({ arrival: true });
+  const w = f.runtime._testing.workerEscape();
+  w.request("flight", "scramble", ATTACKER, NOW);
+  w.noteAvoid("flight", GATE_OUT, SYSTEM, NOW);
+  w.setStep("flight", { step: "burn" });
+  w.noteSheltered(SYSTEM, "flight");
+  w.noteSheltered(SYSTEM, "other-live");
+  w.helpCall({ flightID: "flight" }, null, null, NOW, 1000);
+  w.helpCall({ flightID: "other-live" }, null, null, NOW, 2000);
+  f.pilotLog.logState({ flightID: "flight", entityID: 1, to: "fleeing", involved: true });
+  assert.equal(f.pilotLog.size(), 1);
+  const before = w.sizes();
+  assert.equal(before.helpFiled, 2); assert.equal(before.requests, 1);
+  f.runtime._testing.removeFlightFromScheduleForTest("flight");
+  const after = w.sizes();
+  assert.equal(after.requests, 0); assert.equal(after.avoids, 0); assert.equal(after.progress, 0);
+  assert.equal(f.pilotLog.size(), 0, "the pilot log forgot the flight");
+  assert.equal(after.helpFiled, 1, "only the retired flight's help-call mark left");
+  assert.deepEqual(w.shelteredIn(SYSTEM), ["other-live"], "a live neighbour stays in the shelter index");
+  assert.equal(w.helpCall({ flightID: "other-live" }, null, null, NOW + 1, 2000), false, "the live episode is not filed twice");
+});
+
+test("b5a PL-05: the shelter index is bounded like the other maps", () => {
+  const f = fixture({ arrival: true });
+  const w = f.runtime._testing.workerEscape();
+  for (let system = 1; system <= 4_500; system += 1) w.noteSheltered(30_000_000 + system, "f" + system);
+  assert.ok(w.sizes().sheltered <= 4_000, "sheltered systems: " + w.sizes().sheltered);
 });

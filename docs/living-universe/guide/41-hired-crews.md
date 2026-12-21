@@ -73,7 +73,7 @@ The Rorqual package works only in low-sec and null-sec.
 
 **When you are away.**
 - A crew at a fixed site can stay assigned. Its ships appear when a player watches the site and stand down when nobody does.
-- **An unseen hired crew does not keep mining.** There is no passive output in this version; its setting (`industrialMiningCrewsVirtualProductionEnabled`) has no effect.
+- **An unseen hired crew does not keep mining.** There is no passive output in this version, and no setting for it.
 - A crew that lost members does not automatically rebuild them on arrival.
 
 ## Compared with real EVE
