@@ -65,16 +65,12 @@ test("two universes do not see each other's state", () => {
 });
 
 test("an economy takes the config it is handed, not the process's", () => {
-  // xEveEnabled is the cheapest observable config read: isEventProductionPaused() short-circuits
-  // to false when it is off and reaches the event bridge when it is on.
-  const paused = economy.createLivingEconomyRuntime({
-    config: { xEveEnabled: true },
-    xEveEventBridge: { getStatus: () => ({ productionPaused: true }) },
-  });
-  const off = economy.createLivingEconomyRuntime({ config: { xEveEnabled: false } });
+  // A clamp reader is the cheapest observable config read.
+  const seven = economy.createLivingEconomyRuntime({ config: { livingEconomyMaxRepricesPerPulse: 7 } });
+  const three = economy.createLivingEconomyRuntime({ config: { livingEconomyMaxRepricesPerPulse: 3 } });
 
-  assert.equal(paused.isEventProductionPaused(), true);
-  assert.equal(off.isEventProductionPaused(), false, "with the gate off it must not reach a bridge");
+  assert.equal(seven._testing.clampReaders.maxRepricesPerPulse(), 7);
+  assert.equal(three._testing.clampReaders.maxRepricesPerPulse(), 3);
 });
 
 test("an injected collaborator is the one that gets called", () => {
@@ -90,6 +86,11 @@ test("an injected collaborator is the one that gets called", () => {
     },
   });
   assert.throws(() => runtime.isEventProductionPaused(), /the injected bridge was reached/);
+
+  const paused = economy.createLivingEconomyRuntime({
+    xEveEventBridge: { getStatus: () => ({ productionPaused: true }) },
+  });
+  assert.equal(paused.isEventProductionPaused(), true, "a paused bridge must pause event production");
 });
 
 test("building an economy does not load the 454 modules behind reprocessing", () => {

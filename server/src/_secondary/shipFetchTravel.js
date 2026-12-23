@@ -67,7 +67,20 @@ function createShipFetchTravel(d) {
       const station = d.world.getStationByID(targetID);
       const result = travel.journeys.assign(mover.flightID, { ownerID: trip.token, kind: "ship_fetch",
         destination: { systemID: Number(station?.solarSystemID), anchorID: targetID } }, nowMs);
-      if (!result.success) { trip.blocker = result.errorMsg; d.mark(actor); return false; }
+      if (!result.success) {
+        // C32: a trip flies only its saved road. A 1.0.1 road through high-sec is never ordered again, so a pirate's
+        // leg is done by data, under the same watched/held test as a wing's way home.
+        const systemID = Number(station?.solarSystemID);
+        if (result.errorMsg !== "JOURNEY_ROUTE_UNAVAILABLE" ||
+            !travel.journeys.goHomeByData(mover, systemID, nowMs, mover.shipFetchSystemIDs)) {
+          trip.blocker = result.errorMsg; d.mark(actor); return false;
+        }
+        delete trip.blocker;
+        // The mover's home moves with it: if the boarding after this leg is refused, the next try starts where it stands.
+        mover.homeStationID = targetID; mover.homeSystemID = systemID;
+        mover.currentSystemID = actor.currentSystemID = systemID; actor.state = "virtual"; d.mark(actor);
+        return cleanup(actor, trip);
+      }
     }
     // Fence the original trip/reservation and each prior movement before another
     // native side effect. A refused save keeps this same intent for retry.

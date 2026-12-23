@@ -125,9 +125,14 @@ function createPirateHunts(options = {}) {
     }
     return (frame.huntIndex = { count, active });
   }
+  // C32: every hunt, scout and pursuit candidate is judged on the legal low/null road, flight independent
+  // (piratePathTo), the same road the later assign takes; null only when no legal road exists. Pirate-only callers.
   const pathTo = (from, to) => {
     const key = `${from}:${to}`;
-    if (!frame.paths.has(key)) frame.paths.set(key, deps().runtime.journeys.pathTo(from, to));
+    if (!frame.paths.has(key)) {
+      const journeys = deps().runtime.journeys;
+      frame.paths.set(key, journeys.piratePathTo ? journeys.piratePathTo(from, to) : journeys.pathTo(from, to));
+    }
     return frame.paths.get(key);
   };
   const supplied = f => {
@@ -520,6 +525,7 @@ function createPirateHunts(options = {}) {
           coordinator.end(f, "small-hunt-retired-on-restart", nowMs);
         }
       }
+      coordinator.restoreBudget(flights, nowMs);
     }
     // Always service active hunts; only discovery rotates through the population.
     for (const f of flights) if (f.pirateHunt) coordinator.update(f, reports(f), nowMs);

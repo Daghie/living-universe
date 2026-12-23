@@ -6,6 +6,17 @@ Plain-words page: [mining](../guide/21-mining.md). Full file list: [file index](
 - **Source:** report by LU Mining Docs (714ab889), 6 Nov 2026. Reviewed by the Documentation Orchestrator, who sampled 14 claims against the code (6 Nov 2026); all were correct.
 - **Effective settings:** the play profile `evejs.config.x-eve.json` sets no mining keys. The strategic floors, working days, burst ships, reserve interval and ice minimum are not set in `config/xeve.json` either, so the schema fallbacks in `server/src/_secondary/mineralReserveConfig.js` apply unless a local file overrides them.
 
+## Changes in 1.0.2
+
+- Creating pirate home ore sites no longer saves the whole pilot table once per site (`pirateHomeDeposits.js`).
+- AI miners and idle corporation miners (transient hulls; `services/mining/npcOreBatch.js`) no longer wait for a save after each laser cycle: no cargo journal, hold and rock are saved in the background every few seconds. After a server crash a little of their ore can count twice; ISK, wages and mission pay never.
+- A mined rock is saved as that one rock, not the whole system (`gameStore/rockRows.js`).
+- Exact miners (corporation operations a player runs, hired crews, player miners) keep the waiting saves; many of them in step in one system can still stall the server (known limit, later version).
+- `EVEJS_NPC_ORE_BATCH=0` (old miner saves) and `EVEJS_ROCK_ROWS=0` (whole-system rock saves) are support switches for finding faults, not player settings.
+- A pirate mining journey claim that throws keeps the settled ore manifest (`pirateMining.js`).
+- Pirate-faction moon, supply, gas and ice trips stay out of high-sec (`miningSitePermissions.js`).
+- The mining refit review keeps the same spare depth as freight (`livingUniverseCorporationStockReserveDepth`).
+
 ## Second-pass corrections and additions
 
 From the second-pass audits (`reports/second-pass/gap-a.md`, `gap-b.md`, `gap-c.md`), re-checked against the code at an earlier commit. The first-pass report below is unchanged; where this section disagrees with it, this section wins. Fold-in table: `reports/second-pass/fold-in.md`.
@@ -81,7 +92,7 @@ Evidence for the numbered steps:
 | Ledger reporting delays | `miningCharacterLedgerDelayMs`, `miningObserverLedgerDelayMs` | 600,000 / 3,600,000 ms | `config/mining.json` |
 | Structure processing defaults | `miningStructureReprocessingEfficiency`, `miningStructureGasDecompressionEfficiency` | 0.5 refining and 0.79 gas decompression multipliers | `config/mining.json` |
 | Shared industry defaults | `industrySystemCostIndex`, `industryJobSpeedMultiplier` | 0.04 index; 1× speed | `config/mining.json` |
-| Mining mission scheduler | `miningMissionsEnabled`, `miningMissionsTickIntervalMs` | enabled; 5,000 ms | `config/xeve.json` (`miningMissions` block: `Enabled`, `TickIntervalMs`) |
+| Mining mission scheduler (always on) | `miningMissionsTickIntervalMs` | 5,000 ms | `config/xeve.json` (`miningMissions` block: `Enabled`, `TickIntervalMs`) |
 | Empire order: fill the hold or stop at the order | `miningMissionsStopAtOrderedAmount` | false (fill the hold); true sizes belt work to the missing units and stops hops once the order is aboard | `server/src/space/npc/ambientTraffic/livingLowsecExpeditions.js`; `server/src/space/npc/ambientTraffic/livingUniverseRuntime.js` |
 | Finished request rows | `FINISHED_ROW_MS` | completed mining orders listed apart for 24 h with delivered units; unique finished-instance IDs preserve earlier rows when corp+ore is ordered again | `server/src/space/npc/ambientTraffic/livingFactionIndustryRequests.js` |
 | Mission save wait | `persistenceTickSyncWaitMs` | 250 ms shared default, clamped 50–1,000 ms; token-bucket refill per wall second plus a rolling one-second ceiling; pending hold/return receipts retry unchanged | `server/src/_secondary/persistenceSyncBudget.js`; [save contract](60-performance-and-saves.md#bounded-mining-mission-fences) |
@@ -206,5 +217,4 @@ Binding references:
 | --- | --- | --- |
 | `docs/MOON-ORE-BELTS.md` | Observed moon mining fences every resource debit before cargo. | `server/src/_secondary/moonBeltDeposits.js` uses ordinary flushing for rock debits and explicitly accepts replay of the last unsaved cycle after a crash. Slot generation/depletion fencing remains. The comment in `miningRuntime.js` also retains older durable-debit wording. |
 | `docs/LOWSEC-RESOURCE-POLICY.md` | Enriched corridor belt/enrichment lists omit Mercoxit. | `server/src/services/mining/lowsecResourcePolicy.js` explicitly includes Mercoxit. |
-| `miningMissions/server.js`; `livingEconomyMiningDemand.js` explanatory comments | The mission layer is off by default. | The schema default is on (`miningMissionsEnabled` true) and the checked-in `config/xeve.json` agrees; its `TickIntervalMs` sets a five-second tick. `miningMissionsEnabled` is always on; the switch will be removed after 1.0. `miningMissions/server.js` follows the effective setting and table mutation permission. |
 

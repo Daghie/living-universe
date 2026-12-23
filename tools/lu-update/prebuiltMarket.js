@@ -149,7 +149,7 @@ function safeRel(rel) {
  * full class and today's rebuild advice. PREBUILT_MARKET_DAMAGED: the release's manifest and
  * its own files disagree -> the update refuses before any write.
  */
-function matchPrebuiltMarket({ packageRoot, platform = process.platform, arch = process.arch } = {}) {
+function matchPrebuiltMarket({ packageRoot, installRoot, platform = process.platform, arch = process.arch, deps } = {}) {
   const pkg = path.resolve(packageRoot);
   const absent = (reason) => ({ ok: false, code: "PREBUILT_MARKET_ABSENT", reason });
   const damaged = (message) => ({ ok: false, damaged: true, code: "PREBUILT_MARKET_DAMAGED", message,
@@ -175,6 +175,16 @@ function matchPrebuiltMarket({ packageRoot, platform = process.platform, arch = 
   if (!info || !info.isFile() || info.isSymbolicLink()) return damaged(`the manifest lists ${entry.binary}, but the release does not carry it as a regular file`);
   if (!exactHash(entry.sha256) || sha256File(binary) !== entry.sha256.toLowerCase()) {
     return damaged(`${entry.binary} does not match the manifest's sha256`);
+  }
+  // The update's class check passes deps: run the capability probe there too. A binary this system
+  // cannot start (older glibc, wrong processor, lost exec bit, noexec disk) must give the full class
+  // and the local build, not a fast update that fails at the market step and is put back every time.
+  if (deps) {
+    try { marketProgram.probeWriter(binary, { runBinary: deps.runBinary }); }
+    catch { return absent("the release's prebuilt market program does not start on this system or is not an LU market program"); }
+    // A broken build in the launcher's cache would refuse the install step on every try: say so now.
+    const conflict = installRoot && cacheConflict(installRoot, pkg, digest, deps);
+    if (conflict) return absent(`the launcher's market-builds folder holds a build of these sources that does not fit this install: ${conflict}`);
   }
   return { ok: true, entry, manifest: m.manifest, binary, sha256: sha256File(binary), sourceDigest: digest };
 }
@@ -231,6 +241,18 @@ function compatReceiptProblem(dir, { root, digest, evejs, mode, marketProfile })
   if (sha256File(binary) !== String(receipt.binarySha256).toLowerCase()) return "binarySha256 differs from the binary";
   try { fs.accessSync(binary, fs.constants.X_OK); } catch { return "binary is not executable"; }
   return null;
+}
+
+function cacheConflict(installRoot, pkg, digest, deps) {
+  const root = fs.realpathSync.native(path.resolve(installRoot));
+  const dir = path.join(marketProgram.linuxRuntimeRoot(root), "market-builds", digest.toLowerCase());
+  const evejs = fs.existsSync(dir) && installedEvejsVersion(pkg);
+  const mode = evejs && marketModeProfile(root, evejs);
+  if (!mode || mode.error) return null; // no cache, or the install step names the problem itself
+  const problem = compatReceiptProblem(dir, { root, digest, evejs, mode: mode.mode, marketProfile: mode.marketProfile });
+  if (problem) return problem;
+  try { marketProgram.probeWriter(path.join(dir, "market-server"), deps); return null; }
+  catch { return "its program fails the writer-fence probe"; }
 }
 
 function nativeLocation(root, platform) {

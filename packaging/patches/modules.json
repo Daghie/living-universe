@@ -96,15 +96,12 @@
         "server/scripts/verifyLivingUniversePilotSyncBudget.js",
         "server/scripts/verifyLivingUniversePilots.js",
         "server/scripts/verifyLivingUniversePopulation.js",
-        "server/scripts/verifyLivingUniversePortraits.js",
         "server/scripts/verifyLivingUniverseReplacementSchedulerPriority.js",
         "server/scripts/verifyLivingUniverseStressAcceleration.js",
         "server/scripts/verifyLivingUniverseTransitTiming.js",
         "server/scripts/verifySyntheticChatPresence.js"
       ],
-      "scripts": [
-        "server/scripts/syncLivingUniversePortraits.js"
-      ]
+      "scripts": []
     },
     "livingEconomy": {
       "name": "Living Economy",

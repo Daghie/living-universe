@@ -3,6 +3,7 @@
 const engine = require("../../modApi");
 const { HOUR_MS } = require("./index");
 const copy = value => value == null ? value : JSON.parse(JSON.stringify(value));
+const { COMPLETED_RETENTION_MS, PRUNE_EVERY_MS, PRUNE_BATCH, prunable } = require("./retention");
 const SUMMARY_MS = 60_000;
 
 // A fit at some other location is not crew. Ports supply the pilots actually
@@ -20,7 +21,7 @@ function createGroupRecovery(d) {
   const DeadlineQueue = d.DeadlineQueue || engine.deadlineQueue.DeadlineQueue;
   const rows = new Map(), queue = new DeadlineQueue();
   const awaitingFence = new Map();
-  let loaded = false, dueVisits = 0, nextSummaryAtMs = 0;
+  let loaded = false, dueVisits = 0, nextSummaryAtMs = 0, nextPruneAtMs = 0, pruned = 0;
   // Diagnostics only: the reasons each active group already reported, and the
   // groups whose last visit refused. Neither changes a retry or a phase.
   const reported = new Map(), blocked = new Map();
@@ -97,6 +98,11 @@ function createGroupRecovery(d) {
       }
       if (row.phase === "fallback") {
         const result = d.travel(flight, row.station, row, nowMs);
+        // A saved refuge the wing can no longer be ordered to is dropped; the next visit asks fallback() again.
+        if (!result?.success && d.refugeLost?.(flight, row.station, result)) {
+          row = save({ ...row, station: null, nextWakeAtMs: nowMs + 1000 });
+          return d.project(flight, row);
+        }
         if (!result?.success) throw Error(result?.errorMsg || "CAPSULEER_FALLBACK_PENDING");
         if (!result.arrived) return save({ ...row, nextWakeAtMs: result.nextWakeAtMs || nowMs + 1000 });
         if (d.dock(flight, row.station, row, nowMs) !== true) throw Error("CAPSULEER_FALLBACK_DOCK_PENDING");
@@ -148,8 +154,28 @@ function createGroupRecovery(d) {
       d.project(flight, row);
     }
   }
+  // Completed groups only; a group still in any other phase owns custody work.
+  function prune(nowMs) {
+    if (typeof d.storage.remove !== "function") return 0;
+    // One fence per pass (see holds): delete the batch from the cache, fence once.
+    const batch = [];
+    for (const [id, row] of rows) {
+      if (batch.length >= PRUNE_BATCH) break;
+      if (awaitingFence.has(id) || !prunable(row, nowMs, d.retentionMs ?? COMPLETED_RETENTION_MS)) continue;
+      try { if (d.storage.remove("groups", id, { deferFence: true }) !== true) break; }
+      catch { break; }
+      batch.push(id);
+    }
+    if (!batch.length) return 0;
+    try { d.storage.fence?.(); }
+    catch { return 0; }
+    for (const id of batch) { rows.delete(id); reported.delete(id); blocked.delete(id); queue.remove(id); }
+    pruned += batch.length;
+    return batch.length;
+  }
   function tick(nowMs, { limit = 32, budgetMs = 4, clock = () => performance.now() } = {}) {
     load(); let visited = 0; const start = clock();
+    if (nowMs >= nextPruneAtMs) { nextPruneAtMs = nowMs + PRUNE_EVERY_MS; prune(nowMs); }
     while (visited < limit && (visited === 0 || clock() - start < budgetMs)) {
       const next = queue.popDue(nowMs); if (!next) break;
       visited++; dueVisits++;
@@ -189,11 +215,11 @@ function createGroupRecovery(d) {
     load(); const row = rows.get(d.key(flight));
     if (row && row.phase !== "complete") queue.schedule(row.id, nowMs);
   }
-  return { load, casualty, tick, wake,
+  return { load, casualty, tick, wake, prune,
     isBlocked: flight => { load(); return blocked.has(d.key(flight)); },
     get: flight => { load(); return copy(rows.get(d.key(flight)) || null); },
-    clear() { rows.clear(); queue.clear(); awaitingFence.clear(); reported.clear(); blocked.clear(); nextSummaryAtMs = 0; loaded = false; },
-    status: () => ({ dueVisits, rows: rows.size, queued: queue.size }) };
+    clear() { rows.clear(); queue.clear(); awaitingFence.clear(); reported.clear(); blocked.clear(); nextSummaryAtMs = 0; nextPruneAtMs = 0; loaded = false; },
+    status: () => ({ dueVisits, pruned, rows: rows.size, queued: queue.size }) };
 }
 
 module.exports = { createGroupRecovery, hasRequiredCrew };

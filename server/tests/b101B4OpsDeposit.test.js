@@ -1,5 +1,5 @@
 "use strict";
-// 1.0.1 B4-1 (flaws F5 + F7, Ops ON worlds only; coord design call 20 Dec):
+// 1.0.1 B4-1 (Ops ON worlds only):
 //   F5 a refused ore deposit at op close (office lost / moved) must NOT lose the ore: the delivery stays pending, the
 //      pinned office is cleared, each poll retries at the corp's current office, the op waits 'returning' and says why.
 //   F7 (option B) receipts are NEVER dropped (each is the dedupe record): a running mining op that nears the 2048 receipt
@@ -72,7 +72,7 @@ test("F5 a refused deposit at close (office lost) keeps the ore; it lands once w
   assert.equal(h.saves(), savesBefore, "no row write while waiting");
   assert.ok(h.drops.filter((d) => !d.ok).length > refused, "it still retries each poll");
   // routing used by the retry: pinned office cleared -> the 'legacy' path (no officeID, no nearSystemID): the corp's HQ
-  // office as chosen by home.dropToHangar, NOT the office nearest staging (open owner rule G4, unchanged here).
+  // office as chosen by home.dropToHangar, NOT the office nearest staging (unchanged here).
   const retryReq = h.drops[h.drops.length - 1].req;
   assert.equal(retryReq.officeID, undefined, "retry sends no pinned office");
   assert.equal(retryReq.nearSystemID, undefined, "retry sends no nearSystemID (HQ-default routing)");

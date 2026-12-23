@@ -52,6 +52,7 @@ const clamps = Object.freeze({
 });
 const { applyClamp } = require(path.join(__dirname, "./livingModuleHost"));
 const campaignCatalog = require(path.join(__dirname, "./livingConflictCampaignCatalog"));
+const pirateSpace = require(path.join(__dirname, "./livingPirateSpace"));
 const { deterministicUnit } = require(path.join(__dirname, "./livingDeterminism"));
 
 const PHASE = Object.freeze({
@@ -611,6 +612,13 @@ function scheduleEncounter(state, nowMs, adapters = {}, options = {}) {
   if (attackerFlights.length <= 0 || defenderFlights.length <= 0) return null;
   const encounterID = `LUC-${String(encounterNumber).padStart(8, "0")}`;
   const targetSystemID = requestedSystemID || toPositiveInt(defender.currentSystemID, 0);
+  // C32 (owner 21 Dec): an encounter moves both sides into its target system; no pirate-faction flight is moved into
+  // empire high-sec. One check for all three callers (roaming contact, operator force, legacy raid lane).
+  if (pirateSpace.refusesTarget([...attackerFlights, ...defenderFlights], targetSystemID, adapters.getSecurity)) {
+    if (typeof adapters.pirateNote === "function") adapters.pirateNote("encounter", attackerFlights[0], targetSystemID);
+    else pirateSpace.note("encounter", attackerFlights[0], targetSystemID, nowMs);
+    return null;
+  }
   const travel = legacy ? dispatchLegacyWings(adapters, {
     encounterID, targetSystemID, defender, attackerFlights, defenderFlights,
   }, nowMs) : null;

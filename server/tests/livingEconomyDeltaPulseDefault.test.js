@@ -107,3 +107,34 @@ test("the key sets the cadence; the option beats the key", () => {
     assert.equal(periodicRestatesOver(30, { livingEconomyFullRestateEveryPulses: 5 }, { fullRestateEveryPulses: 15 }), 2);
   });
 });
+
+// MK-9: two env names per delta-save setting; the schema name (already in the config) wins and a difference warns once.
+function withBothNames(env, run) {
+  const before = Object.fromEntries(Object.keys(env).map((name) => [name, process.env[name]]));
+  Object.assign(process.env, env);
+  try { return run(); } finally {
+    for (const [name, value] of Object.entries(before)) {
+      if (value === undefined) delete process.env[name]; else process.env[name] = value;
+    }
+  }
+}
+const warningLog = (warnings) => ({ warn: (line) => warnings.push(line), error() {}, info() {}, debug() {}, log() {}, success() {} });
+
+test("MK-9: the schema env name wins over the short one and a difference is warned", () => {
+  const names = { EVEJS_LIVING_ECONOMY_DELTA_PULSE_ENABLED: "false", EVEJS_ECONOMY_DELTA_PULSE: "1" };
+  const warnings = [];
+  withBothNames(names, () => assert.equal(pulseEndRestates({ [KEY]: false }, { log: warningLog(warnings) }), true));
+  assert.equal(warnings.filter((line) => /EVEJS_ECONOMY_DELTA_PULSE and EVEJS_LIVING_ECONOMY_DELTA_PULSE_ENABLED/.test(line)).length, 1);
+  warnings.length = 0;
+  withBothNames({ ...names, EVEJS_ECONOMY_DELTA_PULSE: "0" }, () => assert.equal(pulseEndRestates({ [KEY]: false }, { log: warningLog(warnings) }), true));
+  assert.deepEqual(warnings.filter((line) => /both set/.test(line)), [], "same answer twice: no warning");
+});
+
+test("MK-9: the restate cadence follows the schema env name over the short one and warns", () => {
+  const warnings = [];
+  withBothNames({ EVEJS_LIVING_ECONOMY_FULL_RESTATE_EVERY_PULSES: "5", EVEJS_ECONOMY_FULL_RESTATE_EVERY: "15" }, () =>
+    assert.equal(periodicRestatesOver(30, { livingEconomyFullRestateEveryPulses: 5 }, { log: warningLog(warnings) }), 6));
+  assert.equal(warnings.filter((line) => /EVEJS_ECONOMY_FULL_RESTATE_EVERY and/.test(line)).length, 1);
+  withBothNames({ EVEJS_ECONOMY_FULL_RESTATE_EVERY: "15" }, () =>
+    assert.equal(periodicRestatesOver(30, { livingEconomyFullRestateEveryPulses: 5 }), 2, "the short name alone still works"));
+});

@@ -220,7 +220,9 @@ function createExploreSites(deps = {}) {
       materialized = siteService.ensureSiteContentsMaterialized(scene, { instanceID }, { spawnEncounters: false, broadcast: true });
     } catch (error) {
       const reason = String((error && error.message) || error || "EXPLORE_MATERIALIZE_THROW");
-      return { success: false, errorMsg: `EXPLORE_MATERIALIZE_FAILED: ${reason}`, reason };
+      // LU 102: a save that only ran out of time stays queued and commits later (dungeonRuntimeState): pending, not failed.
+      const pending = error?.persistenceResult?.rollback?.reason === "timedOut";
+      return { success: false, errorMsg: `EXPLORE_MATERIALIZE_FAILED: ${reason}`, reason, ...(pending ? { pending } : {}) };
     }
     if (!materialized || materialized.success !== true) return { success: false, errorMsg: (materialized && materialized.errorMsg) || "EXPLORE_NOT_MATERIALIZED" };
     const summary = { cans: [], loot: [], completed: false };

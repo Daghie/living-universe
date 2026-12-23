@@ -57,6 +57,12 @@ Researchers can prepare copies before materials arrive. Ready building starts fi
 - All workers are busy.
 - The shelf is already full enough.
 
+## Since 1.0.2
+
+- A faction factory no longer treats the spare ships of the pilots living at its station as its own shelf stock. It builds those spares up first and then keeps extra to send to other bases. This mainly helps pirate factions that had stopped building.
+- A refinery run that was set aside after its ore was taken is checked at the next server start, and minerals that are clearly owed are paid. LU Monitor shows how many are set aside or overdue.
+- Some of a factory's new spare modules can appear on the market instead of being hauled to another base.
+
 ## Build times
 
 Base times for one run. Better skills, efficient blueprints, wartime demand and settings all change them. Skills alone can cut building time to 55% at best.

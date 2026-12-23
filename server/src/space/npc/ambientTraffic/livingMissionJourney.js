@@ -51,8 +51,18 @@ function createMissionJourneys(d) {
     (() => (dangerMapModule || (dangerMapModule = require("../../../_secondary/livingDangerMap"))).shared());
   const blocked = systemID => dangerMap().isBlocked(systemID);
   const exemptFromIncursion = (ownerID, returning) => returning === true || String(ownerID || "").startsWith(HELP_CALL_OWNER);
+  // C32: set when the pirate rule (and only it) refused the path asked last, so a way HOME that has no legal road can be
+  // told apart from "no road at all". Read right after plan(); never saved.
+  let pirateRefusal = false;
   function checkedPath(systems, source, target, flight, kind) {
     if (!Array.isArray(systems) || systems[0] !== source || systems.at(-1) !== target) return null;
+    // C32 (owner 21 Dec): ONE validator for every journey path of every engine: a pirate-faction flight never gets a
+    // high-sec system in its path (no exit prefix). Refused at assign/redirect, so nothing is reserved on a refusal.
+    if (d.pirateGuard && d.pirateGuard(flight, systems, kind)) {
+      pirateRefusal = true;
+      d.pirateNote?.("path", flight, systems[0], kind);
+      return null;
+    }
     if (d.validatePath && !d.validatePath(flight, systems, kind)) return null;
     for (let i = 1; i < systems.length; i++) {
       if (!d.getGate(systems[i - 1], systems[i]) || !d.getGate(systems[i], systems[i - 1])) return null;
@@ -71,8 +81,10 @@ function createMissionJourneys(d) {
     if (typeof neighbors !== "function") return null;
     // One search from the danger map's shared budget (50 a second); over it = unavailable now, asked again.
     if (!dangerMap().takeSearch()) return null;
+    // C32: a pirate's way round is searched only through systems it may enter, else the shortest one may cross high-sec.
+    const legal = d.pirateFlight?.(flight) ? list => [...list || []].filter(next => !d.pirateGuard?.(flight, [next], kind)) : list => list;
     const around = dangerMap().pathAvoidingRed({ factionID: 0, from: source, to: target,
-      neighbors: systemID => neighbors.call(d.marketTopology, systemID) });
+      neighbors: systemID => legal(neighbors.call(d.marketTopology, systemID)) });
     return around.length >= 2 ? checkedPath(around, source, target, flight, kind) : null;
   }
   function destination(spec, flight) {
@@ -89,9 +101,14 @@ function createMissionJourneys(d) {
   }
   // ownerID / returning decide the Incursion exemption: a help call and a way home are never held.
   function plan(flight, target, kind, ownerID = flight?.missionJourney?.ownerID, returning = false) {
+    pirateRefusal = false;
     const dest = destination(target, flight);
     const avoid = dangerMap().blockedCount() > 0 && !exemptFromIncursion(ownerID, returning);
     const systems = dest && pathTo(Number(flight.currentSystemID), dest.systemID, flight, kind, avoid);
+    // C32 r1-1: the production pathFor offers a pirate NO road when none is legal, so the guard never sees one. A pirate
+    // flight with no legal road to the target counts as refused by the pirate rule too (data move home, never a strand).
+    if (!systems && dest && d.pirateFlight && d.pirateFlight(flight) && d.pirateRoute &&
+        !d.pirateRoute(Number(flight.currentSystemID), Number(dest.systemID))) pirateRefusal = true;
     return systems ? { destination: dest, systemIDs: systems } : null;
   }
   // An outbound journey about to start its next leg toward a live Incursion system takes an allowed
@@ -253,7 +270,19 @@ function createMissionJourneys(d) {
     const flight = d.getFlight(flightID), j = flight && flight.missionJourney;
     if (!custody.owned(flight, ownerID)) return fail("JOURNEY_NOT_OWNED");
     const next = plan(flight, target, j.kind, j.ownerID, returning);
-    if (!next) return fail("JOURNEY_ROUTE_UNAVAILABLE");
+    if (!next) {
+      // C32 r1-1: a pirate whose way home has no legal road (it stands in high-sec, or in low-sec reached only through
+      // it) is not stranded: the return is ordered as a pending DATA MOVE home (tickJourney finishes it while virtual,
+      // or holds it while a player watches). The owner releases custody on the normal 'returned' path.
+      if (!(returning && pirateRefusal && Number(target?.systemID) > 0)) return fail("JOURNEY_ROUTE_UNAVAILABLE");
+      d.prepareReturn?.(flight, now); // same return preparation as the flown way home (a miner drops its fleet / return work)
+      j.pending = { destination: { systemID: Number(target.systemID), anchorID: target.anchorID }, returning: true, dataMove: true };
+      d.endTravelLease?.(d.getSpaceRuntime(), flight);
+      flight.nextTransitionAtMs = Math.min(flight.nextTransitionAtMs, now + 1000);
+      wakeEntityIDs(flight.entityIDs);
+      changed(flight, now);
+      return { success: true };
+    }
     const order = j.pending || { destination: j.destination, returning: j.status === "returning" };
     if (order.returning === returning && order.destination.systemID === next.destination.systemID &&
         order.destination.anchorID === next.destination.anchorID) return { success: true };
@@ -360,6 +389,38 @@ function createMissionJourneys(d) {
     j.physicalStage = null;
     flight.phase = "mission_travel";
     flight.nextTransitionAtMs = j.dueAtMs;
+  }
+  // C32 r1-1: the journey ends 'returned' without flying the road: same fields as the normal return in completeLeg, the
+  // flight is set at the journey's home first. Custody is the owner's, released as on any return (lastMissionJourney).
+  function finishHomeByData(runtime, flight, j, now) {
+    d.pirateNote?.("exit-home", flight, j.home.systemID, j.kind);
+    d.capture(runtime, flight);
+    d.cleanup(flight);
+    flight.currentSystemID = j.home.systemID;
+    flight.currentNodeIndex = j.home.nodeIndex;
+    flight.direction = j.home.direction;
+    flight.phase = j.home.phase === "docked" ? "docked" : "gate_arrival";
+    flight.virtualTravel = null;
+    flight.lastMissionJourney = { ownerID: j.ownerID, status: "returned", arrivedAtMs: now,
+      casualties: [...j.casualties], bookedCasualties: [...(j.bookedCasualties || [])] };
+    flight.journeyHullState = j.hulls;
+    flight.missionJourney = null;
+    d.resume(flight, now, j);
+    changed(flight, now);
+  }
+  const noLegalRoad = (flight, systemID) => Boolean(d.pirateFlight?.(flight) && d.pirateRoute &&
+    !d.pirateRoute(Number(flight.currentSystemID), Number(systemID)));
+  // C32: a held wing, a recovering pilot and a ship fetch never tick a journey they cannot be given, so their owner asks
+  // here whether they are moved by data: a pirate with NO legal road (that refusal only) and nothing tickJourney holds a
+  // wing for. A materialized one is watched while a player is in its system; in an empty one the owner's cleanup takes
+  // its hulls off the grid. `road` is for a mover that flies only that saved road (a ship fetch): the road is judged.
+  function goHomeByData(flight, systemID, now, road = null) {
+    const j = flight.missionJourney, runtime = d.getSpaceRuntime();
+    if (!(road ? d.pirateGuard?.(flight, road) : noLegalRoad(flight, systemID)) ||
+        d.returnPending?.(flight) || custody.tripHeld(flight) || j?.stage === "transit" && now < j.dueAtMs ||
+        flight.materialized && (d.observed(runtime, flight.currentSystemID) || d.pinned(runtime, flight, now))) return false;
+    d.pirateNote?.("exit-home", flight, systemID, j?.kind);
+    return true;
   }
   function completeLeg(flight, runtime, now) {
     const j = flight.missionJourney;
@@ -485,7 +546,10 @@ function createMissionJourneys(d) {
     if (!j) return false;
     // T3d v3: a quiet pass (virtual before and after, same leg and stage) saves the flight row only, below.
     const quietFrom = flight.materialized ? null : { stage: j.stage, status: j.status, cursor: j.cursor, revision: j.revision };
-    if (d.returnPending?.(flight)) { flight.nextTransitionAtMs = now + 1000; return true; }
+    if (d.returnPending?.(flight)) {
+      // PUB6: keep the visit queued (as the held-trip path below does); a popped visit that is not rescheduled is lost for good.
+      flight.nextTransitionAtMs = now + 1000; d.schedule(flight, now); return true;
+    }
     // b22 #285 T2 / #269 H3: a work trip in an encounter it does not own is HELD where it stands: no next leg, no
     // warp, no dock, no escape out of the system. Derived from encounterID, so a restart keeps it and a vanished
     // encounter releases it (the conflict tick clears encounterID). Hull losses are still booked.
@@ -547,6 +611,10 @@ function createMissionJourneys(d) {
           stage: "waiting", readyAtMs: now, physicalStage: null, revision: j.revision + 1 });
         delete j.pending;
         delete j.holdingOrigin;
+      } else if (j.pending.returning === true && pirateRefusal) {
+        // C32 r1-1: nobody sees it -> home by data move (virtual only; a materialized one holds until unwatched).
+        if (!flight.materialized) { finishHomeByData(runtime, flight, j, now); return true; }
+        flight.lastError = "C32_PIRATE_HOLD_WATCHED";
       } else {
         flight.lastError = "JOURNEY_DIVERSION_ROUTE_UNAVAILABLE";
       }
@@ -682,8 +750,16 @@ function createMissionJourneys(d) {
   }
   return { active, assign, resumeIceCargo, timing, plannedTiming,
     recoverCrew: (flightID, spec, now) => assign(flightID, spec, now, false, true),
+    // C32: the legal low/null road for a pirate pilot (hunts and scouts judge candidates on it, with no flight).
+    // A flight of another faction, or a world with no pirate rule wired, keeps the plain road of pathTo.
+    piratePathTo: (source, target, flight) => {
+      if (!d.pirateRoute || (flight && d.pirateFlight && !d.pirateFlight(flight))) return pathTo(source, target);
+      if (Number(source) === Number(target)) return [Number(source)];
+      const road = d.pirateRoute(Number(source), Number(target));
+      return road ? checkedPath([...road], Number(source), Number(target), undefined, undefined) : null;
+    },
     handoff, divert: redirect, cancel: returnHome, returnHome, tick, tickEscape, recover, pathTo, jumpOn, stepBack,
-    incursionHold };
+    incursionHold, goHomeByData, noLegalRoad };
 }
 
 // What the shared runtime needs to know about a flight on a mission journey, in

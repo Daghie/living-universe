@@ -745,7 +745,10 @@ function applyMiningCargoMutation(mutation) {
   const written = writeCollectionRow(TABLE.CARGO, "cargo", id, row, { transient: mutation.transient === true });
   if (!written?.success) return written;
   try {
-    const flushed = mutation.transient ? { success: true } : flushNativeCargoSync();
+    // LU C50b: deferSave (services/mining/npcOreBatch.js) waits for nothing; the row stays dirty
+    // for the background save. Not the `transient` option: such rows never reach the disk.
+    if (mutation.deferSave) deferredOreShips.add(Number(row.entityID));
+    const flushed = mutation.transient || mutation.deferSave ? { success: true } : flushNativeCargoSync();
     if (flushed?.success) return { success: true, data: { cargoID: id } };
     if (current) writeCollectionRow(TABLE.CARGO, "cargo", id, current, { transient: mutation.transient === true });
     else removeCollectionRow(TABLE.CARGO, "cargo", id);
@@ -757,7 +760,17 @@ function applyMiningCargoMutation(mutation) {
   }
 }
 
-function flushNativeCargoSync() { return database.flushTableSync(TABLE.CARGO); }
+// LU C50b: ships whose hold has a row that no waiting save has carried yet.
+const deferredOreShips = new Set();
+function hasDeferredMiningOre(entityID) { return deferredOreShips.has(Number(entityID)); }
+// The ore custody rewrites a hold row without waiting (hauler pick-up, compression, drone ore). The
+// ship's next journalled cycle must save the hold first, or a crash leaves an intent the start refuses.
+function markUnsavedMiningOre(entityID) { deferredOreShips.add(Number(entityID)); }
+function flushNativeCargoSync() {
+  const result = database.flushTableSync(TABLE.CARGO);
+  if (result?.success) deferredOreShips.clear();
+  return result;
+}
 
 function retirePreviousMiningCargoOwners(retainedCorpCargo = null, paidHolds = null) {
   let retiredQuantity = 0;
@@ -1647,6 +1660,8 @@ module.exports = {
   removeNativeCargo,
   applyMiningCargoMutation,
   flushNativeCargoSync,
+  hasDeferredMiningOre,
+  markUnsavedMiningOre,
   miningCargoOwnerInstanceID,
   retirePreviousMiningCargoOwners,
   listMiningCargoRetirements,

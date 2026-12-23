@@ -152,4 +152,4 @@ function subtreeDigests(table, key, json) {
   }
 }
 
-module.exports = { hasSubtreeDigests, subtreeDigests };
+module.exports = { digest, hasSubtreeDigests, subtreeDigests };

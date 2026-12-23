@@ -393,9 +393,11 @@ function fakeInventory(control = {}) {
         warnings: [],
       };
     },
-    async checkServersStopped(root) {
-      // Like P1: a live lease row in the world refuses (the caller's own included).
-      const leases = liveLeases(abs(root, WORLD));
+    async checkServersStopped(root, options = {}) {
+      // Like P1: a live lease row in the world refuses (the caller's own included). Like the real one, a dry run
+      // passes readFile and the rows come from its private copy.
+      const world = abs(root, WORLD);
+      const leases = options.skipWorld ? [] : liveLeases(options.readFile ? options.readFile(world) : world);
       if (leases.length) {
         return { ok: false, ports: [], leases, worldChecked: true,
           refusals: [refusal("LEASE_ACTIVE", "The world is still marked in use by maintenance.", "Wait 10 minutes.", { leases })] };

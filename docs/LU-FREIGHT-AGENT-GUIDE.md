@@ -1,11 +1,12 @@
 # LU Freight and hired crews - agent guide
 
-Status: written 19 Dec 2026, checked against LU 261219.1. Audience: coding agents and developers who change Living Universe
+Status: written 19 Dec 2026, first checked against LU 261219.1, updated against the shipped LU 1.0.1 code: claims in files changed since were re-read,
+unchanged files keep their lines, moved lines were re-mapped from the diff. Sections changed for 1.0.2 say so and cite a 1.0.2 build. Audience: coding agents and developers who change Living Universe
 freight (faction/pirate hauler jobs, routes, pickup loads, freight custody, carrier recovery, move-up, shuttle haulers, shipment
 escort, ship fetch) or industrial hired crews (contracts, crew travel, ore handover). Read this before you touch a file in
 section 1. Not here: market escorted routes (market guide), corp op haulers (corp guide), fleet ore custody (mining guide).
 
-Tags: **V** = read in code at LU 261219.1, cited as `file:line`; **I** = inferred (reason given). Line numbers drift: search by
+Tags: **V** = read in code at an earlier commit, cited as `file:line`; **I** = inferred (reason given). Line numbers drift: search by
 function name first and use the number as a hint. Short names:
 `AT/` = `server/src/space/npc/ambientTraffic/`, `SEC/` = `server/src/_secondary/`, `CR/` = `SEC/capsuleerRecovery/`,
 `H/` = `server/src/services/industrialHirelings/` (file names without the `industrialHireling` prefix, e.g. `H/Contracts.js` =
@@ -16,7 +17,7 @@ The halves share no code: freight runs in the economy pulse; hired crews have th
 
 ## 0. Rules before you edit
 
-0. **Hired crews are an early concept being removed after 1.0; do not build on it.** That covers everything below marked "hired crews" (contracts, crew travel, ore handover, the `/hireling` command, crew settings). The facts stay true for 1.0. Faction and pirate NPC freight (haulers, custody, routes, escort, fetch, move-up) is not hired crews and stays.
+0. **Hired crews are out of use for good; the code is kept. Do not build on it and do not delete it.** Planned, not in the code at an earlier commit: the switch is retired, the feature is always off and hidden from players, and worlds that had it on get crews, cargo and ore handed back once. That covers everything below marked "hired crews" (contracts, crew travel, ore handover, the `/hireling` command, crew settings). The facts describe the code at an earlier commit. Faction and pirate NPC freight (haulers, custody, routes, escort, fetch, move-up) is not hired crews and stays.
 1. A freight job row never authorizes a stock credit; the custody operation in the faction resource pool (token = `job.jobID`)
    does. Carrier recovery refuses to credit when no operation exists and marks the job `unrecoverable` once (V
    `SEC/factionFreightCarrierRecovery.js:3-5`, `:39-47`). Keep this in any new settle or refund path.
@@ -34,13 +35,13 @@ The halves share no code: freight runs in the economy pulse; hired crews have th
    skipped and counted in `metrics.freightFlightsWithoutHauler` (V `LFL:1003`, `:1126`).
 7. An empty flight table means "not loaded yet", not "no flights" (V `SEC/factionFreightCarrierRecovery.js:12-13`, `:23`).
 8. Ship fetch records a hull loss only on native confirmed evidence; absence never authorizes a loss (V `SEC/shipFetchTravel.js:21-27`).
-9. Hired crews take NO ISK: prices are quotes copied into the row (V `H/Contracts.js:332-335`); no wallet call in `H/` (V
+9. Hired crews take NO ISK: prices are quotes copied into the row (V `H/Contracts.js:340-343`); no wallet call in `H/` (V
    `git grep` = 0 hits). Never add a refund or payout path without the matching charge (FR-H1).
 10. The hireling scheduler starts only at boot, and only when `industrialHirelingsEnabled` is on at that moment
     (V `H/Scheduler.js:244-247`, started by module load `H/Command.js:39`, which `chatCommands.js:169` requires). Turning the
     switch on later needs a restart.
 
-## 1. Module map (V `wc -l` at LU 261219.1)
+## 1. Module map (V `wc -l` at an earlier commit)
 
 ### 1.1 Faction freight
 | File | Lines | Job |
@@ -71,7 +72,7 @@ The halves share no code: freight runs in the economy pulse; hired crews have th
 | `AT/livingShipFetch.js`, `SEC/shipFetchTravel.js`, `SEC/shipFetchFreightLoss.js` | 452, 112, 39 | Grounded pilot fetches a spare fit elsewhere; native capsule trip; freight-loss signal. |
 
 ### 1.3 Hired crews (`H/`)
-**Hired crews are an early concept being removed after 1.0; do not build on it.**
+**Hired crews are out of use for good; the code is kept. Do not build on it and do not delete it.**
 | File | Lines | Job |
 |---|---:|---|
 | `H/Contracts.js` | 2462 | `createContractService` :595: hire, orders, pause/resume/dismiss, crew members, runtime binding, expiry, navigation. |
@@ -105,17 +106,19 @@ Freight (V unless noted):
   `CR/freightCustody.js:5`, `:65`).
 - Flights carry `freightJobID`, `freightReposition`, `shipmentEscort`; actors carry `haulerMoveupIntent`, `fetch`, `fetchedShip`.
 
-Hired crews (V unless noted). **Hired crews are an early concept being removed after 1.0; do not build on it.**
+Hired crews (V unless noted). (hired crews: out of use, code kept)
 - One table `industrialHirelingContracts`, repo `service:industrialHirelings`, strict, schema version 2 (`H/State.js:6-9`, :34).
   Row groups `contracts` and `archive` (`server/src/gameStore/sqliteStore.js:168`); manifests and ore handovers are paths in the
   same table, not row groups (V `H/State.js:162-243`).
 - Paths: `/meta`, `/contracts/<id>`, `/archive/<id>`, `/manifests/<id>`, `/manifestArchive/<id>`, `/oreHandovers/<manifestID>` (`H/State.js`).
 - Ids: `industrial-hireling-%08d`; every id allocation writes `/meta` before the contract exists (a failed later save burns the
-  serial; V `H/State.js:89`, `:121`; `H/Contracts.js:902`, `:933`/`:993`).
+  serial; V `H/State.js:89`, `:121`; `H/Contracts.js:912`, `:943`/`:1003`).
 - Archive is two repo calls: write `/archive/<id>`, then remove `/contracts/<id>` (`H/State.js:284-296`). See flaw FR-H5.
 - Synthetic pilots: legacy hireling actor number `5,000,000 + serial`, crew member `7,000,000 + (serial-1)*32 + slot`, max
   `8,999,999` (9,000,000 and up belongs to player-corp members); a persisted actor number in range wins
   (`H/Identity.js:6-11`, :141-173). Crew ship identity base `8_800_000_000_000_000` (:11).
+- Since 1.0.1 a crew pilot's one portrait is saved on the contract or member row (`portraitSourceCharacterID`,
+  `portraitLocked`) so a rebuilt actor gets the same face (V `H/Contracts.js:110-115`, `H/Identity.js:206-211`).
 
 ## 3. What runs when
 
@@ -137,9 +140,9 @@ Freight runs in the living-economy pulse (V each stage file's `order`):
   Capacity = `getMaxActiveJobs()` minus jobs in `ACTIVE` (`LFL:20`, :865); per pulse `min(capacity, getMaxJobsPerPulse())` (:961).
   Both caps scale with mobilization (`LER:950-958`: active up to x2, hard 1,000; per pulse up to x64/24, hard 100).
 - Ship fetch `wave()`: native travel tick, then per `waveMs` one actor scan and one ledger transaction (`AT/livingShipFetch.js:248-292`).
-- Move-up: `apply` `LUR:7129`; `recover` on arrival if corporation stock is on (`LUR:7568`) and docked (`LUR:7812`).
+- Move-up: `apply` `LUR:7160`; `recover` on arrival if corporation stock is on (`LUR:7599`) and docked (`LUR:7843`).
 
-Hired crews. **Hired crews are an early concept being removed after 1.0; do not build on it.**
+Hired crews. (hired crews: out of use, code kept)
 - 5 s timer (`industrialHirelingsSchedulerIntervalMs`, floor 1,000 ms), `.unref()`, wrapped by `mainThreadBlockLedger.wrapTimer`
   (`H/Scheduler.js:244-256`). Gate off -> each pass returns the disabled shape and writes nothing (`H/Scheduler.js:61-65`).
 - Pass order (V `H/Scheduler.js:79-152`): cargo manifests -> expiry (legs advance first) -> follow -> finished ore anomalies ->
@@ -161,6 +164,11 @@ Hired crews. **Hired crews are an early concept being removed after 1.0; do not 
 5. Staged: job receipt journaled -> stock reservation journaled (`ledger.stageFences`) -> `recordReservation` last; a wait over
    30 s leaves the job `reserving` and reconcile resumes it by token (:605-642). Sync: `checkpoint` then `reserve` (:1092-1093).
 6. Offer numbers are decremented so the pass cannot reuse the same stock (:1098-1105).
+
+Since 1.0.2 each planning walk also records what the pilots living at a station keep there (spare fits plus miners' reserve), for
+the factory to leave off its shelf count; replacement and spare demand follow `livingUniverseCorporationStockReserveDepth`
+(V `LFL:73-75`, :199-228, :283-290, :902 at an earlier commit). With all `livingEconomyMaxActiveJobs` jobs taken, `plan()` returns
+before the walk and nothing is recorded that pulse.
 
 ### 4.2 Settle, lose, return
 - `reconcileSteps` (`LFL:695-763`): home-work release first (:704); planet-trip rules (:708-717); a `reserving` job re-reserves,
@@ -185,6 +193,8 @@ job is past `reserving` or its reservation is applied -> `unrecoverable`, report
 - `buildRouteSpec` (:225): cache key `source:destination:factionID`, 50,000 rows, cleared whole (:21, :302-305); a detour around a
   danger system stays cached until that danger ends (:228-232). Faction routes allow every hauler class; `routeSupportsProfile`
   only checks the class name (owner decision 21 Oct 2026, :840-846). Class and minute rules: technical/22.
+- Since 1.0.2 a route over the search cap that passes a blocked system is answered as blocked, so no trip is accepted through an
+  active Incursion; cargo custody is untouched (V `SEC/livingDangerMap/index.js:286-315` at an earlier commit).
 - `warpLegsAU` is fixed when the spec is built, only if the gate-geometry gate is on (:284-286); pricing `:141-175`.
 
 ### 4.5 Escort and trip plan
@@ -203,25 +213,29 @@ committed -> abandon, else pending (:166-171).
 
 ### 4.7 Ship fetch (V `AT/livingShipFetch.js`)
 Blocks `NO_COMPLETE_FIT_IN_FACTION`, `NO_LEGAL_ROUTE_TO_STOCK`, `NO_SURPLUS_FIT_IN_FACTION`; freight wait late after 45 min
-(:39-42). Order: oldest demand, nearest, actor id (:383-384). Trips are checkpointed after the wave transaction (:286); a failure
+(:39-42). A pirate-faction pilot's stock run only looks in low and null (1.0.2; V :236-239 at an earlier commit).
+A fetch leg whose saved road from before 1.0.2 crosses high-sec is completed by data, never while watched (V
+`SEC/shipFetchTravel.js:70-83` at an earlier commit). A pirate hauler off its faction's own roads takes the shortest road that
+stays out of high-sec (V `AT/livingTerritorialPopulation.js:1257-1261` at an earlier commit); saved patrol routes can still cross it.
+Order: oldest demand, nearest, actor id (:383-384). Trips are checkpointed after the wave transaction (:286); a failure
 before commit withdraws started trips (:289-291).
 
 ### 4.8 Hire a crew (V `H/Contracts.js`, `H/Command.js`)
-**Hired crews are an early concept being removed after 1.0; do not build on it.** (Sections 4.8 to 4.10.)
+(hired crews: out of use, code kept) (Sections 4.8 to 4.10.)
 Command requires a docked character. `hire()`: package -> gates (crew mode, gas, legacy) -> optional `commandID` replay
 (fingerprint conflict = `HIRE_COMMAND_CONFLICT`) -> cap: active + paused contracts < `industrialHirelingsMaxActivePerCharacter`
-(`H/Contracts.js:886-899`) -> allocate id (:902) -> build row (pricing copied, `contractBalanceISK: 0`) -> save (:933 / :993).
+(`H/Contracts.js:896-909`) -> allocate id (:912) -> build row (pricing copied, `contractBalanceISK: 0`) -> save (:943 / :1003).
 The Command then publishes pilots. The employer corp is taken from the session at hire (`H/Command.js:426`) and used for presence
-(`H/Identity.js:383`).
+(`H/Identity.js:394`).
 
 ### 4.9 Orders, pause, dismiss, expiry (V)
 - `issueOrder` validates role/order, remote-site rules and plans a stargate route; if the runtime then fails, the Command re-issues
   STANDBY and reports the error (`H/Command.js:526-535`).
 - Pause and dismiss: the Command stands the crew down FIRST (`H/Command.js:609-618`), then calls `pause`/`dismiss`.
-  `pause`/`resume` set the state, order STANDBY and clear runtime fields; navigation is kept (`H/Contracts.js:1563-1586`).
-  `dismiss` refuses while hauler cargo is reserved/collecting/in transit/recovery (:1599-1605), else archives.
+  `pause`/`resume` set the state, order STANDBY and clear runtime fields; navigation is kept (`H/Contracts.js:1573-1596`).
+  `dismiss` refuses while hauler cargo is reserved/collecting/in transit/recovery (:1609-1615), else archives.
 - Expiry covers active AND paused contracts (`ACTIVE_STATES` :56-59); it is deferred while navigation is in transit or cargo is
-  open (:2341-2352); stand-down must succeed before archive (:2353-2358). Navigation legs advance only for ACTIVE contracts (:2218).
+  open (:2352-2363); stand-down must succeed before archive (:2364-2369). Navigation legs advance only for ACTIVE contracts (:2229).
 - Stand down (`H/Runtime.js:1104-1191`): save drone stock -> cancel a `reserved` manifest -> settle fleet ore via custody -> destroy
   the fleet -> release ship budget and binding -> mark docked.
 
@@ -242,35 +256,35 @@ custody settles the delivery whatever the sink returns (`server/src/services/min
 | Origin return credit (non-faction) | `LER:7029-7043` | after 1 h hold, `adjustStock` | adjustment id `<jobID>:capsuleer-return-origin` (I: `makeAdjustmentID` format not read) |
 | Carrier recovery refund | `SEC/factionFreightCarrierRecovery.js:28-55` | `return_pending` saved -> `cancelTransfer` -> job closed + saved | custody receipt |
 | Move-up | `SEC/haulerMoveup.js:139-175` | intent saved -> reserve big, return small, issue big (one batch) | intent id `hauler-moveup:<newToken>` |
-| Hired crew price / escrow / payroll (hired crews: being removed after 1.0) | nowhere | - | none: quoted only (FR-H1) |
+| Hired crew price / escrow / payroll (hired crews: out of use, code kept) | nowhere | - | none: quoted only (FR-H1) |
 | Crew ore -> employer hangar | `H/OreHandover.js:313-347` | row `granting` -> grant -> row `delivered` | receipt key `industrial-hireling-ore:<manifestID>` |
-| Legacy crew cargo (hired crews: being removed after 1.0) | `H/CargoCustody.js:405-466`, :517-544 | manifest + contract flag saved -> items to escrow one by one -> manifest saved | manifest status + item location re-read |
+| Legacy crew cargo (hired crews: out of use, code kept) | `H/CargoCustody.js:405-466`, :517-544 | manifest + contract flag saved -> items to escrow one by one -> manifest saved | manifest status + item location re-read |
 
-## 6. Switches (defaults at LU 261219.1; `XEVE` line = key line)
+## 6. Switches (defaults at an earlier commit; `XEVE` line = key line)
 
 Freight (no restart flag in the schema; "live" not verified per key - I):
 | Key | Default | Notes |
 |---|---|---|
-| `livingUniverseRouteGateGeometryEnabled` | true (`XEVE:1652`) | gate `livingUniverse.routeGateGeometry`; read per call, but specs keep the legs they were built with (FR-F4) |
-| `livingUniverseDockedDwellSeconds` / `VirtualTransitSeconds` / `VirtualSystemDwellSeconds` / `TypicalInSystemWarpAU` | 180 / 18 / 25 / 20 (`XEVE:1540`, `:1625`, `:1730`, `:1637`) | pricing inputs |
-| `livingEconomyMaxActiveJobs` | 320, 1-1000 (`XEVE:2211`) | scaled by mobilization (`LER:950-953`) |
-| `livingEconomyMaxJobsPerPulse` | 24, 1-100 (`XEVE:2263`) | scaled by mobilization (`LER:955-958`) |
-| `livingEconomyReplacementFreightSharePercent` | 75 (`XEVE:2276`) | public replacement share |
-| `livingEconomyMarketSideSurplusHaulEnabled` | true (`XEVE:2666`) | needs station trading |
+| `livingUniverseRouteGateGeometryEnabled` | true (`XEVE:1583`) | gate `livingUniverse.routeGateGeometry`; read per call, but specs keep the legs they were built with (FR-F4) |
+| `livingUniverseDockedDwellSeconds` / `VirtualTransitSeconds` / `VirtualSystemDwellSeconds` / `TypicalInSystemWarpAU` | 180 / 18 / 25 / 20 (`XEVE:1471`, `:1556`, `:1661`, `:1568`) | pricing inputs |
+| `livingEconomyMaxActiveJobs` | 320, 1-1000 (`XEVE:2142`) | scaled by mobilization (`LER:950-953`) |
+| `livingEconomyMaxJobsPerPulse` | 24, 1-100 (`XEVE:2194`) | scaled by mobilization (`LER:955-958`) |
+| `livingEconomyReplacementFreightSharePercent` | 75 (`XEVE:2207`) | public replacement share |
+| `livingEconomyMarketSideSurplusHaulEnabled` | true (`XEVE:2597`) | needs station trading |
 | station trading gate | (market guide) | while on, legacy public freight is off: `publicFreightEnabled = !livingEconomy.stationTrading` (`LER:9343`); stage 240 returns 0 |
 | staging | persistence | `stateStore.isStagingEnabled()` (`LER:9338`); rollback env `EVEJS_ECONOMY_BOUNDED_FENCE=0` (read at `LER:1656`) |
 
-Hired crews (being removed after 1.0; do not build on it; `config/xeve.json` and `evejs.config.x-eve.json` override these; a new schema default does not reach a key that
-already exists in `config/xeve.json` - I: the schema text of the belt-keep key says so, `XEVE:500`):
+Hired crews (out of use, code kept; `config/xeve.json` and `evejs.config.x-eve.json` override these; a new schema default does not reach a key that
+already exists in `config/xeve.json` - I: the schema text of the belt-keep key says so, `XEVE:486`):
 | Key | Default | Notes |
 |---|---|---|
-| `industrialHirelingsEnabled` | false (`XEVE:516`; also false in both config files) | master gate; scheduler starts only if on at boot (RESTART) |
-| `industrialMiningCrewsEnabled` / `LegacyHiringEnabled` | true / true (`XEVE:529`, `:542`) | crew mode / single hires |
-| `industrialHirelingsRemoteSitesEnabled` | true (`XEVE:645`) | off = no scene hooks (`sessions.js:37`, `:65`), no gas crews |
-| `industrialHirelingsMaxActivePerCharacter` | 2 (`XEVE:713`); 10 in `evejs.config.x-eve.json` | active + paused count |
-| `industrialHirelingsDefaultContractHours` | 24 (`XEVE:726`) | wall clock |
-| `industrialHirelingsSchedulerIntervalMs` | 5000, min 1000 (`XEVE:739`) | read in `start()` only: RESTART |
-| `...NavigationLegSeconds` / `Follow...` / `MaxJobsPerPass` / `HaulerTransitSeconds` / `industrialHirelingGasSitesEnabled` | 30 / 5 / 4 / 30 / false (`XEVE:752`, `:765`, `:853`, `:866`, `:702`) | leg times read per use (`H/Contracts.js:622-637`) |
+| `industrialHirelingsEnabled` | false (`XEVE:502`; also false in both config files) | master gate; scheduler starts only if on at boot (RESTART) |
+| `industrialMiningCrewsEnabled` / `LegacyHiringEnabled` | true / true (`XEVE:515`, `:528`) | crew mode / single hires |
+| `industrialHirelingsRemoteSitesEnabled` | true (`XEVE:587`) | off = no scene hooks (`sessions.js:37`, `:65`), no gas crews |
+| `industrialHirelingsMaxActivePerCharacter` | 2 (`XEVE:655`); 10 in `evejs.config.x-eve.json` | active + paused count |
+| `industrialHirelingsDefaultContractHours` | 24 (`XEVE:668`) | wall clock |
+| `industrialHirelingsSchedulerIntervalMs` | 5000, min 1000 (`XEVE:681`) | read in `start()` only: RESTART |
+| `...NavigationLegSeconds` / `Follow...` / `MaxJobsPerPass` / `HaulerTransitSeconds` / `industrialHirelingGasSitesEnabled` | 30 / 5 / 4 / 30 / false (`XEVE:694`, `:707`, `:795`, `:808`, `:644`) | leg times read per use (`H/Contracts.js:632-647`) |
 | `industrialMiningCrewsMaxPhysicalShipsPerSystem`, `MaxDefensiveDrones` | 40, 20 | no code reader: only the schema and `config/xeve.json` (V `git grep`); they do nothing (FR-H6). The four dead crew switches (cargo cycle, threat defense, virtual production, economy) were removed (C16-D, 20 Dec 2026) |
 
 Full value tables: technical/22 and technical/40, section 3.
@@ -282,25 +296,25 @@ Full value tables: technical/22 and technical/40, section 3.
 3. A portion credited `delivered` only at the op's destination; `returned` only at the op's source, held 1 h (`:39-41`, :61-63, :76).
 4. A settled faction job (`factionSettledAtMs`) is never reconciled again (`LFL:701`).
 5. Move-up never returns the small fit before the whole bigger fit is reserved (`SEC/haulerMoveup.js:150-153`).
-6. One manifest id -> at most one crew ore grant (hired crews: being removed after 1.0) (row + receipt key; `H/OreHandover.js:238`).
+6. One manifest id -> at most one crew ore grant (hired crews: out of use, code kept) (row + receipt key; `H/OreHandover.js:238`).
 7. A hired-crew contract is in `/contracts` or `/archive`, never both, except after a failed remove (`H/State.js:284-296`).
 8. Crew actor numbers stay below 9,000,000 (`H/Identity.js:7-8`, :173).
-9. Gate off = no writes by the hireling pass (hired crews: being removed after 1.0) and `hire` refuses before reading state (`H/Scheduler.js:65`; gate check at the top of each service call, e.g. `H/Contracts.js:1564`).
+9. Gate off = no writes by the hireling pass (hired crews: out of use, code kept) and `hire` refuses before reading state (`H/Scheduler.js:65`; gate check at the top of each service call, e.g. `H/Contracts.js:1574`).
 
 ## 8. How to test
 
-- `server/tests/`: 97 files match `-iE 'freight|hauler|fetch|escort|custody'` (some are generic custody files), 34 match `-iE 'hireling|crew'` (hired crews: being removed after 1.0) (V `git ls-files`). Start with
+- `server/tests/`: 97 files match `-iE 'freight|hauler|fetch|escort|custody'` (some are generic custody files), 34 match `-iE 'hireling|crew'` (hired crews: out of use, code kept) (V `git ls-files`). Start with
   `livingFactionLogistics`, `freightSettlementStaged(Crash)`, `capsuleerFreightCustody`, `haulerMoveupStock`, `livingShipFetch`,
   `industrialHirelingOreHandover`, `industrialHirelingCargoCustody`, `industrialHirelingFeatureSwitches` (`.test.js`).
 - Scripts: `server/scripts/verifyLivingEconomyStaleFreightRecovery.js`, `verifyLivingEconomyStaleFreightInvalidation.js`,
   `verifyIndustrialHirelingContracts.js`, `verifyIndustrialMiningCrewPartialRepair.js`, `verifyIndustrialCrewPresenceLifecycle.js`.
-- Gridcheck scenario: `tools/gridcheck-scenarios/hireling-ore-anomaly-crew.json` (hired crews: being removed after 1.0).
+- Gridcheck scenario: `tools/gridcheck-scenarios/hireling-ore-anomaly-crew.json` (hired crews: out of use, code kept).
 - Freight `*RestartWorld.test.js` abort before the cold phase on small heaps (technical/22 section 5).
 - A new row must FAIL on the old code. None of these were run for this guide; bite not checked (I).
 
 ## 9. Seams (stock files touched; V `git cat-file` / `git ls-tree` against `stock-261130.2` = `f3db40bf9`, the newest stock merged)
 
-No freight or hireling file exists in stock (hired crews: being removed after 1.0). Stock files that call or mention hireling code (paths from `server/src/`): `services/chat/chatCommands.js:169`
+No freight or hireling file exists in stock (hired crews: out of use, code kept). Stock files that call or mention hireling code (paths from `server/src/`): `services/chat/chatCommands.js:169`
 (requires `H/Command.js`, which starts the scheduler); `space/runtime/spaceRuntime/sessions.js:35-68` (scene hooks, only with the remoteSites gate), `:605-613`
 (employer detach); `gameStore/index.js:231`, `:417`, `gameStore/sqliteStore.js:168`, `gameStore/tableOwnership.js:188-190`
 (table, row groups, owner); `services/character/charMgrService.js:233` (require); `services/mining/miningNpcOperations.js:232-241` (ore sink hook), `:2808`
@@ -309,32 +323,32 @@ No freight or hireling file exists in stock (hired crews: being removed after 1.
 ## 10. Known flaws (short)
 
 Freight:
-- FR-F1 (S, unsure): a job enters `state.jobs` before `freezeCargo`; if freezing throws, the job stays `reserving` without per-hull
-  cargo; reconcile then reserves its stock although no flight carries it, and it settles on the whole-job path (`LFL:1083-1094`, :1111, :718-720).
-- FR-F2 (S, unsure): stale-route recovery skips an `in_transit` job whose flight is gone (`LER:5052-5053`); another path must close it.
+- PL-07 (fixed in 1.0.2): a capped route through an Incursion is refused (4.4).
+- A visible hauler on an ordinary freight run whose route is refused now docks and goes home (pilots guide 4.4, 1.0.2); one on a
+  journey (for example a required-ice trip) still stands still.
 - FR-F3 (W, known): inbound demand counts the full job quantity after a partial loss (technical/22 section 5).
 - FR-F4 (W): route-spec cache key ignores the gate-geometry switch (`PLAN:227`, :284-286).
-- FR-F5 (X): stale schema comment "Default off" above `livingEconomyMarketFreightFeesEnabled`, default is true (`XEVE:2771` vs :2775).
+- FR-F5 (X): stale schema comment "Default off" above `livingEconomyMarketFreightFeesEnabled`, default is true (`XEVE:2702` vs :2706).
 
-Hired crews (being removed after 1.0; these flaws will go with it):
+Hired crews (out of use, code kept; these flaws stay in the kept code):
 - FR-H1 (M/W, known): no ISK is charged; the world-reset tool still reports escrow + balance as "owed back"
   (`tools/living-universe/reset-npc-world.js:586-588`; `AT/livingWorldReset.js:357-364`).
 - FR-H2 (M): crew ore with no valid hire/destination station is refused by the sink, and custody settles it anyway: the ore is gone
   (`H/OreHandover.js:305-312`; `miningOreCustody.js:946-951`).
-- FR-H3 (S): `/hireling dismiss` stands the crew down before the cargo check refuses (`H/Command.js:609-618`; `H/Contracts.js:1599-1605`).
+- FR-H3 (S): `/hireling dismiss` stands the crew down before the cargo check refuses (`H/Command.js:609-618`; `H/Contracts.js:1609-1615`).
 - FR-H4 (S): a contract paused mid-route never advances or expires until resumed, and still counts toward the cap
-  (`H/Contracts.js:56-59`, :2218, :2341).
+  (`H/Contracts.js:56-59`, :2229, :2352).
 - FR-H5 (S): archive is write-then-remove, not one transaction (`H/State.js:284-296`).
-- FR-H6 (X/W, known): six crew settings have no code reader (section 6).
+- FR-H6 (X/W, known): two crew settings have no code reader (section 6).
 - FR-H7 (W): turning `industrialHirelingsEnabled` on needs a restart (rule 10); the docs do not say so.
 
 ## 11. Other docs for this area (link, do not repeat)
 
 - Player text: `docs/living-universe/guide/22-hauling-and-logistics.md` (freight; current) and
-  `docs/living-universe/guide/41-hired-crews.md` (crews; current, but it does not say that switching crews on needs a restart) (hired crews: being removed after 1.0).
+  `docs/living-universe/guide/41-hired-crews.md` (crews; current, but it does not say that switching crews on needs a restart) (hired crews: out of use, code kept).
 - Technical reference: `docs/living-universe/technical/22-hauling-and-logistics.md` (settings table, file groups, saved tables;
   values current, many code line numbers have drifted) and `docs/living-universe/technical/40-flight-and-hired-crews.md`
   (hired crews part: settings, packages, files; current except the restart note).
-- History: `docs/LU-MONITOR.md` (crew sections; stale where it says the hirelings gate is on: it is off) (hired crews: being removed after 1.0), `docs/changelog/hired-crews.md`.
+- History: `docs/LU-MONITOR.md` (crew sections; stale where it says the hirelings gate is on: it is off) (hired crews: out of use, code kept), `docs/changelog/hired-crews.md`.
 - Corp haulers/members: `docs/LU-CORP-AGENT-GUIDE.md`; fleet ore custody: `docs/LU-MINING-AGENT-GUIDE.md`; market pick-ups,
   escorted market routes, freight fees: `docs/LU-MARKET-AGENT-GUIDE.md`; capsuleer recovery: `docs/LU-COMBAT-AGENT-GUIDE.md` section 4.6 (flight loss accounting: `docs/LU-PILOTS-AGENT-GUIDE.md` section 4.7).

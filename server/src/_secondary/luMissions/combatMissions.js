@@ -26,7 +26,7 @@ const { dayIndex, dailyMenu, pickFromMenuAvoiding, shareRoll, createOfferMemory,
 
 const DRONES = "rogue_drones";
 const { buildShell, indexCatalog } = require("./combatCatalog");
-const { createHeldSet } = require("./heldSet");
+const { closedMissionID, createHeldSet } = require("./heldSet");
 
 const KIND = "combat";
 const ISK_TYPE_ID = 29;
@@ -66,7 +66,7 @@ function lpSecurityFactor(security) {
  * clock() -> world time in ms for the day of the menu (design 2.2: simNow); without it, the framework's nowMs
  */
 function createCombatMissions({ catalog, agentIndex, isOrdinarySecurityAgent, securityOf, settings,
-  connectionsOf = () => 1, clock = null, getRecord = null, log = null }) {
+  connectionsOf = () => 1, clock = null, getRecord = null, readHistory = null, log = null }) {
   if (!catalog || !agentIndex || typeof isOrdinarySecurityAgent !== "function" || typeof securityOf !== "function" ||
       typeof settings !== "function") {
     throw new TypeError("luMissions combat: catalog, agentIndex, isOrdinarySecurityAgent, securityOf and settings are required");
@@ -124,13 +124,14 @@ function createCombatMissions({ catalog, agentIndex, isOrdinarySecurityAgent, se
     };
   }
 
-  function offer(agentRecord, characterID, nowMs) {
+  function offer(agentRecord, characterID, nowMs, past) {
     const current = settings();
     const found = eligible(agentRecord, current);
     if (!found) return null;
     const agentID = Number(agentRecord.agentID);
     const day = dayIndex(typeof clock === "function" ? clock() : nowMs);
-    const { n, recent } = memory.next(characterID, agentID);
+    const { n, recent } = memory.next(characterID, agentID, past,
+      (contentID) => (shells.has(contentID) ? contentID : null));
     if (!shareRoll({ characterID, agentID, day, n, percent: current.sharePercent })) {
       counters.shareStock += 1;
       return null;
@@ -167,10 +168,11 @@ function createCombatMissions({ catalog, agentIndex, isOrdinarySecurityAgent, se
         held.add(key);
         counters.accepted += 1;
       }
-    } else if (event === "quit") {
-      if (held.delete(key)) counters.quits += 1;
-    } else if (event === "completed") {
-      if (held.delete(key)) counters.completed += 1;
+    } else if (event === "quit" || event === "completed") {
+      // MW-11: an accept of an earlier process is not held; the saved history says which mission just closed.
+      if (held.delete(key) || shells.has(closedMissionID(readHistory, characterID, agentID, event))) {
+        counters[event === "quit" ? "quits" : "completed"] += 1;
+      }
     } else if (event === "offer_expired") {
       held.delete(key);
     }

@@ -321,7 +321,7 @@ test("destroy: the target structure alone completes the job while its guards sti
   // The arrival notice finds the pilot at this site by its spawned scenery and ships.
   const { atSite } = require("../src/_secondary/luMissions/combatObjectiveNotices")
     .createEnginePorts({ engine: { space: { getSceneForSession: () => sceneRef } }, log: null });
-  assert.equal(atSite({ session: {}, position: target.position }, instance.instanceID), true, "at the site");
+  assert.equal(atSite({ session: {}, position: target.position }, instance.instanceID), 0, "at the site: 0 metres away");
   assert.equal(atSite({ session: {}, position: { x: target.position.x + 1e8, y: 0, z: 0 } }, instance.instanceID), false, "far away");
   destroy(sceneRef, [target], characterID);
   assert.equal(syncMission(characterID).objectiveCompleted, true);

@@ -68,8 +68,15 @@ function resolveDeploymentFit(actor) {
   return defaultResolveFit(actor);
 }
 
-// Targets include the pending replacement queue and two spare complete fits
-// per assigned pilot. A grounded pilot also needs its initial issue. Inbound
+// The operator's reserve depth as running code reads it: freight's spare demand
+// and the mining refit review's protection share this one reader (101 FA-3).
+function configuredReserveDepth() {
+  return require("./livingModuleHost").applyClamp(require("./livingModuleClamps").livingUniverse.corporationStockReserveDepth,
+    require(path.join(__dirname, "../../../config")));
+}
+
+// Targets include the pending replacement queue and the configured number of
+// spare complete fits per assigned pilot. A grounded pilot also needs its initial issue. Inbound
 // cargo counts towards a target, but cannot be consumed until delivered.
 //
 // b29 T2 item D step 2: one body for both forms. It pauses (`yield`) before each
@@ -83,7 +90,7 @@ function resolveDeploymentFit(actor) {
 //   which never pauses, so every shortfall is from one instant after the last pause.
 // The access view is the caller's: freight passes its planning snapshot (one
 // territory view for the whole walk, read-only, never used to authorize a write).
-function* targetsSteps({ state, livingState, pool, access, catalog, requirements, resolveFit = resolveDeploymentFit, reportFailure, nowMs = simNow(), forPurchase = false }) {
+function* targetsSteps({ state, livingState, pool, access, catalog, requirements, resolveFit = resolveDeploymentFit, reportFailure, nowMs = simNow(), forPurchase = false, reserveDepth = configuredReserveDepth() }) {
   const targets = new Map();
   const permissions = new Map();
   const inputs = new Map((catalog.PROCUREMENT_INPUT_GOODS || []).map(good => [good.typeID, good]));
@@ -108,7 +115,7 @@ function* targetsSteps({ state, livingState, pool, access, catalog, requirements
     row.quantity += quantity;
     if (demandClass === "moveup") row.moveupQuantity = (row.moveupQuantity || 0) + quantity;
     if (stockpile > 0) row.stockpileQuantity = Math.max(row.stockpileQuantity || 0, stockpile);
-    // The two spare fits per pilot, apart, for #255 Q14's finished-goods keep.
+    // The spare fits per pilot, apart, for #255 Q14's finished-goods keep.
     if (spareFit) row.spareFitQuantity += quantity;
     if (!factory && demandClass !== "reserve" && demandClass !== "moveup") row.hasResupply = true;
     // The base reserve is tracked apart so a source can lend part of it to a
@@ -189,9 +196,10 @@ function* targetsSteps({ state, livingState, pool, access, catalog, requirements
       const carriesFreight = grounded && actor.role === "hauler" &&
         ["hauler", "convoy"].includes(livingState.flights?.[actor.flightID]?.family);
       if (actor.miningFits) {
-        for (const item of require("../../../_secondary/multiRoleMiningFits").reserveItems(actor, resolveFit)) {
+        for (const item of require("../../../_secondary/multiRoleMiningFits").reserveItems(actor, resolveFit, reserveDepth)) {
           add(actor.corporationID, stationID, item.typeID, item.quantity, grounded ? "grounded" : "replacement");
           const target = targets.get(itemKey(actor.factionID, stationID, item.typeID));
+          if (target) target.miningReserveQuantity = (target.miningReserveQuantity || 0) + item.quantity;
           if (grounded && target && fit.items.some(required => required.typeID === item.typeID))
             (target.fetchWaitingPilots ||= []).push(require("../../../_secondary/shipFetchFreightLoss").waitingPilot(actor));
         }
@@ -203,21 +211,21 @@ function* targetsSteps({ state, livingState, pool, access, catalog, requirements
         continue;
       }
       for (const item of fit.items) {
-        add(actor.corporationID, stationID, item.typeID, item.quantity * 2, "replacement", false, true);
+        add(actor.corporationID, stationID, item.typeID, item.quantity * reserveDepth, "replacement", false, true);
         if (grounded) {
           add(actor.corporationID, stationID, item.typeID, item.quantity, carriesFreight ? "grounded_capacity" : "grounded");
           const target = targets.get(itemKey(actor.factionID, stationID, item.typeID));
           if (target) (target.fetchWaitingPilots ||= []).push(require("../../../_secondary/shipFetchFreightLoss").waitingPilot(actor));
         }
       }
-      // A reduced drone issue still needs the absent flight and two complete
+      // A reduced drone issue still needs the absent flight and the configured
       // spare flights at home. Actor bays are authored once (or upgraded at
       // boot), so this adds no doctrine lookup to the freight pulse.
       if (currentIssue) for (const drone of actor.droneBay || []) {
         const held = issued.items.find(item => Number(item.typeID) === Number(drone.typeID));
         const missing = Math.max(0, Number(drone.quantity) - Number(held?.quantity || 0));
         add(actor.corporationID, stationID, drone.typeID, missing, "replacement");
-        add(actor.corporationID, stationID, drone.typeID, missing * 2, "replacement", false, true);
+        add(actor.corporationID, stationID, drone.typeID, missing * reserveDepth, "replacement", false, true);
       }
     } catch (error) {
       failItem(state, "factionFreightPlanning", actor.actorID, error, nowMs, reportFailure);
@@ -268,6 +276,17 @@ function* targetsSteps({ state, livingState, pool, access, catalog, requirements
     }
   }
   return targets;
+}
+
+// What this walk protects at each base for the pilots who live there: their spare
+// fits and the miners' reserve. A factory does not count it as its own shelf stock.
+function residentReserves(targets) {
+  const result = new Map();
+  for (const [id, row] of targets) {
+    const quantity = row.spareFitQuantity + (row.miningReserveQuantity || 0);
+    if (quantity > 0) result.set(id, quantity);
+  }
+  return result;
 }
 
 // The one-shot form, for tests and any caller outside the pulse: never yields.
@@ -880,6 +899,7 @@ function createFactionLogistics(services) {
     const requestRows = await step("requirements", () => requirements());
     const targets = await step("targets", () => buildTargetsAsync({ state, livingState, pool, access: planningAccess, catalog,
       requirements: requestRows, resolveFit, reportFailure: services.reportFailure, nowMs }, workBudget));
+    services.onResidentReserves?.(residentReserves(targets));
     const earmarks = refineEarmarks.list(state);
     const report = {};
     const round = trace.beginRound();
@@ -1130,4 +1150,4 @@ function createFactionLogistics(services) {
   return { reconcile, reconcileStaged, settleWork: work, dispatchWork, plan, recoverCarriers };
 }
 
-module.exports = { hasCargoHauler, buildTargets, buildTargetsAsync, buildOpportunities, buildOpportunitiesAsync, prepareMiningDeposits, createFactionLogistics, logisticsGood };
+module.exports = { configuredReserveDepth, hasCargoHauler, residentReserves, buildTargets, buildTargetsAsync, buildOpportunities, buildOpportunitiesAsync, prepareMiningDeposits, createFactionLogistics, logisticsGood };

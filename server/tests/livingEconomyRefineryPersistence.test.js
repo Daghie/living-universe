@@ -118,3 +118,35 @@ test("cold SQLite restart after a correction credit that never reached its trans
   assert.deepEqual(replay.custody, restored.custody);
   assert.deepEqual([replay.ore, replay.pyerite, replay.mexallon], [0, 100, 30]);
 });
+
+// IND-M1: a saved set-aside run whose ore was consumed, released by the server itself.
+function paidOnce(store, restored) {
+  assert.equal(restored.run.status, "settled");
+  assert.deepEqual([restored.ore, restored.pyerite, restored.mexallon], [0, 100, 30]);
+  assert.equal(restored.custody.filter(row => row.token.includes(":correction:")).length, 2);
+  const replay = phase(store, "resume");
+  assert.deepEqual(replay.custody, restored.custody);
+  assert.deepEqual([replay.ore, replay.pyerite, replay.mexallon], [0, 100, 30]);
+}
+for (const [name, at] of [
+  ["before the release is saved", "release-unsaved-crash"],
+  ["after the release, before any credit (R5a)", "release-crash"],
+  ["after the first credit is saved, before the run row (R5b)", "partial-correction-crash"],
+  ["when credit() returned but its transaction is not saved (R5c)", "unfenced-correction-crash"],
+  ["after all credits, before 'settled' is saved (R5d)", "all-credits-crash"],
+]) {
+  test(`a released run killed ${name} is paid exactly once`, () => {
+    const store = scratch();
+    phase(store, "seed-conflict");
+    crash(store, at);
+    paidOnce(store, settle(store));
+  });
+}
+
+test("the real pulse stage releases and pays a set-aside run", () => {
+  const store = scratch();
+  phase(store, "seed-conflict");
+  let restored = phase(store, "pulse");
+  if (restored.run.status !== "settled") restored = phase(store, "pulse");
+  paidOnce(store, restored);
+});

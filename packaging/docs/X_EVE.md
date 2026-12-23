@@ -168,18 +168,6 @@ A brief interval above 130 ms is tolerated when the rolling p95 and sustained-pr
 
 The 500 and 600 ms values are emergency boundaries, not acceptable operating targets. Normal development still aims for approximately 100-110 ms, with 120-130 ms used only as limited headroom.
 
-## Behaviour when switched off (for reference: `xEveEnabled` is always on; the switch will be removed after 1.0)
-
-The foundation is gated by `xEveEnabled`, which defaults to `true`. When it is set to `false`:
-
-- no X-Eve scheduler timer is started;
-- no X-Eve accounts or opening balances are seeded;
-- no Living Universe or market behavior changes;
-- no wallet, inventory, contract, order, industry, or structure mutation occurs;
-- read-only validation and explicit verification scripts may still exercise injected or temporary stores.
-
-Enabling the flag in a later development slice must be explicit. It must not be inferred from Living Universe, Living Economy, family-estate, market, or live-event settings.
-
 ## Verification
 
 From the `server` directory, run `npm run verify:x-eve`. The suite uses isolated temporary databases and does not start or modify the game server. It fault-injects malformed ledger state, duplicate events, interrupted work, post-then-fail retries, asynchronous handlers, slow handlers, source-checkpoint failures, blocked sink handoffs, journal backpressure, and recovery without restart.

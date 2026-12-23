@@ -55,6 +55,7 @@ function buildCombatGenerators({ engine, config, log, readCatalog = content.read
         settings: () => combatGlobalSettings(config),
         clock: () => engine.livingSimClock.simNow(),
         getRecord: (characterID, agentID) => engine.agentMissionRuntime.getMissionRecord(characterID, agentID),
+        readHistory: (characterID) => engine.missionRuntimeState.getCharacterStateSnapshot(characterID)?.history || [],
         log,
       }));
     } catch (error) {
@@ -76,6 +77,7 @@ function buildCombatGenerators({ engine, config, log, readCatalog = content.read
       // Design 2.2: the agent's menu changes with the world day (sim clock; Gridcheck /clock/advance moves it).
       clock: () => engine.livingSimClock.simNow(),
       getRecord: (characterID, agentID) => engine.agentMissionRuntime.getMissionRecord(characterID, agentID),
+      readHistory: (characterID) => engine.missionRuntimeState.getCharacterStateSnapshot(characterID)?.history || [],
       log,
     }));
   } catch (error) {

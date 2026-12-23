@@ -272,6 +272,21 @@ Measurement only: no setting, no player-visible change.
 | --- | --- | --- |
 | WAL fold pacing (W73, option A) | A fold costs about 0.44 s fixed + 0.055 ms per frame, so it is sized by the unfolded TAIL. The worker polls every `FOLD_PACE_INTERVAL_MS` 250 ms (was 1,000) and folds when the tail reaches `TAIL_PAGES` 1,500 frames (`EVEJS_WAL_TAIL_PAGES`), or, while the whole log is past the threshold, once a smaller tail has not changed for `FOLD_QUIET_MS` 200 ms (so the last tail is still folded to zero and the log can restart), or after the 90 s maximum interval. A fold that leaves a tail re-polls after 25 ms (bounded by the catch-up round cap). `EVEJS_WAL_FOLD_PACE=0` restores the old 1 s poll exactly. New diagnostics: `framesDelta` and `tailBefore` per fold, `maximumFramesPerFold` counter. | `server/src/gameStore/walCheckpoint.js`; `walCheckpoint.worker.js` |
 
+## 1.0.2 additions and corrections
+
+Facts below cite a 1.0.2 build; the rest of the page keeps the versions it names.
+
+| Topic | Fact | file |
+| --- | --- | --- |
+| Recovery row pruning | Completed capsuleer hold and group rows older than 7 days are deleted, at most 64 per table per hourly pass; bounds memory and the boot walk. | `capsuleerRecovery/retention.js:8` |
+| Stage failures past the cap | Logged once per stage name (bounded), then a throttled summary; no detail row. | `economyFailureIsolation.js` |
+| Corp plan after a start | PI rates warmed in slices before planning, planet read once per rate, stall report names the parts. | `pi/piPlanning.js:110`, `planner/planningRuntime.js` |
+| Start timing | `[XEve] start ready, total ...`; `[XEve] economy events read back, ...`. | `xEveRuntime.js:1388`, `xEveEventBridge.js:980` |
+| Explorers and saves | No new site while more than 8 MB is queued or a batch is older than 1.5 s. | `explore/exploreWork.js:32-33` |
+| Pirate home sites | No save per created site. | `pirateHomeDeposits.js` |
+| Delta-save env names | The schema name wins over the short name, with one warning when they differ. | `livingEconomyRuntime.js` |
+| Removed switches | xEve has no off switch, and no traffic-protection or mining-missions switch exists; old keys are ignored. | `config/manager.js` |
+
 ## Evidence for the guide page
 
 **Evidence for section 1** — all repo locations below refer to b4252629:
@@ -303,11 +318,10 @@ Priority: `EVEJS_*` environment → `evejs.config.x-eve.local.json` → `evejs.c
 | --- | --- | --- | --- |
 | Population activity enabled | `livingUniverseEnabled` | true | `evejs.config.x-eve.json` |
 | Economy enabled | `livingEconomyEnabled` | true | `evejs.config.x-eve.json` |
-| Conflict, campaigns, protection and roaming enabled | `livingConflictEnabled`, `livingConflictCampaignsEnabled`, `livingConflictProtectionEnabled`, `livingConflictRoamingEnabled` | all true | `evejs.config.x-eve.json` |
+| Conflict, campaigns, protection and roaming enabled | `livingConflictEnabled`, `livingConflictCampaignsEnabled`, `livingConflictRoamingEnabled` | all true | `evejs.config.x-eve.json` |
 | Hired-crew master switch | `industrialHirelingsEnabled` | false; child crew switch alone does not establish availability | `evejs.config.x-eve.json` |
 | Mining-crew child switch | `industrialMiningCrewsEnabled` | true (the former virtual-production switch did nothing and was removed) | `evejs.config.x-eve.json` |
 | Live-event framework enabled | `liveEventsEnabled` | true | `evejs.config.x-eve.json` |
-| xEve enabled | `xEveEnabled` | true | `evejs.config.x-eve.json` |
 | Requested population | `livingUniversePopulationSize` | 10,000 pilots since b35 (was 5,000); target ceiling, not a counted live population. The LU Monitor pilot count card can set it in `evejs.config.x-eve.local.json` for the next start | `evejs.config.x-eve.json`; `server/src/space/npc/ambientTraffic/livingUniverseRuntime.js` (`getPopulationTarget`) |
 | Allowed population sizes | `POPULATION_SIZES`, `clampPopulationTarget` | 1,000–5,000 pilots in 1,000-pilot steps, then 10,000, 15,000 or 20,000. Between sizes: nearest 1,000 up to 5,000; above 5,000 the size below (12,000 -> 10,000) | `livingUniverseRuntime.js` (`POPULATION_SIZES`, `clampPopulationTarget`); `server/src/config/schema/xeve.js` (`livingUniversePopulationSize`, `allowedValues`) |
 | Memory by pilot count | `MODEL` (pilot count card) | 5,000 measured: 3.5-4 GB running, 5.5-6 GB at start-up, about 4 GB written per hour. Each extra 1,000 pilots: about +0.15 GB running, +0.25 GB at start-up, +0.75 GB/h written (estimates, not measured) | `server/src/_secondary/luMonitor/pilotCountChoices.js` |
@@ -399,7 +413,7 @@ The purposes JSON covers every non-test path in both routing lists: **131 files*
 | Transport persistent-owner work | ordered process client and owner supervisor | Bounded IPC requests, stable command identities, child generation and restart/health state. The supervisor does not invent a second settlement ledger. |
 | Observe stalls and saving | profiler, stall watch, runtime observation/telemetry, write-diagnostic workers, WAL workers | Tick and GC samples, copied observations, bounded diagnostic JSONL files and checkpoint status. Diagnostics exclude stored row bodies and bound SQL values. |
 | Reset and back up NPC state | reset policy, CLI, wizard, backup store/file policy, Windows launcher | Curated table/prefix deletion plan; preserved player tables; hired contracts/custody/wallet settlement; SQLite snapshots and backup sidecars. |
-| Inspect or qualify offline | all listed scripts | Transit and economy summaries; fleet/stress telemetry; portrait cache downloads; scratch snapshots; feature acceptance fixtures. “Verifier” or “inspect” in a name is not permission to execute it on a played world. |
+| Inspect or qualify offline | all listed scripts | Transit and economy summaries; fleet/stress telemetry; scratch snapshots; feature acceptance fixtures. “Verifier” or “inspect” in a name is not permission to execute it on a played world. |
 | Explain operating constraints | listed `docs/` files and pulse-stage README | Performance methodology, cache lifetime, source/storage contracts, startup boundaries, backup/reset policy and historical measurements. |
 
 Important source locations: `server/src/gameStore/runtimeStoreDeclarations.js`; `server/src/gameStore/rowSubsplit.js`; `server/src/space/runtime/spaceRuntime/sceneDisposal.js`; `server/src/services/xEve/xEveState.js`; `server/src/gameStore/data/liveEventDefinitions/data.json`; `server/src/services/_shared/staticTableShare.js`.

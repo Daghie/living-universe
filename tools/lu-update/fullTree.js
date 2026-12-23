@@ -293,24 +293,27 @@ function dependencyFingerprint(file) {
 // Settings carry-over (spec 4.5)
 
 // The settings the NEW release's code knows: the keys of its server/src/config/schema, read in a
-// child process (the schema modules are plain data; nothing of the release runs in this process).
-// The server refuses to start on a profile key it does not know, and ignores a retired one, so a
-// key outside this list is the only kind the carry may drop. null when it cannot be read: then
-// nothing is dropped.
+// child process (the schema modules are plain data; nothing of the release runs in this process),
+// plus the retired keys (tombstones) of its config manager. The server refuses to start on a profile
+// key it does not know, and ignores a retired one, so a key outside this list is the only kind the
+// carry may drop. null when it cannot be read: then nothing is dropped.
+const MANAGER_REL = "server/src/config/manager.js";
 const SCHEMA_REL = "server/src/config/schema/index.js";
 const LOCAL_PROFILE_REL = "evejs.config.x-eve.local.json";
 
 function loadKnownSettingKeys(packageRoot) {
   const file = toAbs(packageRoot, SCHEMA_REL);
   if (!fs.existsSync(file)) return { keys: null, reason: `the release has no ${SCHEMA_REL}` };
-  const script = "const s=require(process.argv[1]);process.stdout.write(JSON.stringify((Array.isArray(s)?s:[]).map((e)=>e&&e.key).filter((k)=>typeof k==='string')))";
-  const run = require("node:child_process").spawnSync(process.execPath, ["-e", script, file], { encoding: "utf8", timeout: 60000, windowsHide: true });
+  const script = "const s=require(process.argv[1]);const r=process.argv[2]?require(process.argv[2]).LEGACY_TOMBSTONES||[]:[];const k=(Array.isArray(s)?s:[]).map((e)=>e&&e.key).filter((k)=>typeof k==='string');process.stdout.write(JSON.stringify({k,r:[...r]}))";
+  const manager = toAbs(packageRoot, MANAGER_REL);
+  const run = require("node:child_process").spawnSync(process.execPath, ["-e", script, file, ...(fs.existsSync(manager) ? [manager] : [])],
+    { encoding: "utf8", timeout: 60000, windowsHide: true });
   try {
     if (run.error) throw run.error;
     if (run.status !== 0) throw new Error((run.stderr || "").trim().split(/\r?\n/)[0] || `exit ${run.status}`);
-    const keys = JSON.parse(run.stdout);
+    const { k: keys, r: retired } = JSON.parse(run.stdout);
     if (!Array.isArray(keys) || !keys.length) throw new Error("it lists no settings");
-    return { keys: new Set(keys), reason: null };
+    return { keys: new Set([...keys, ...retired]), reason: null };
   } catch (error) {
     return { keys: null, reason: `the release's settings list could not be read (${error.message})` };
   }
@@ -362,10 +365,12 @@ function carryJson(playerText, releaseText, known = null) {
   const player = JSON.parse(playerText.replace(/^\uFEFF/, ""));
   const release = JSON.parse(releaseText.replace(/^\uFEFF/, ""));
   const merged = mergeJson(player, release, known);
+  const report = { added: merged.added, dropped: merged.dropped, own: merged.own, differs: merged.differs };
+  if (!merged.added.length && !merged.dropped.length) return { text: playerText, ...report };
   const eol = playerText.includes("\r\n") || (!playerText.includes("\n") && releaseText.includes("\r\n")) ? "\r\n" : "\n";
   const indent = /\n([ \t]+)"/.exec(playerText) || /\n([ \t]+)"/.exec(releaseText);
   const text = JSON.stringify(merged.value, null, indent ? indent[1] : 2).replace(/\n/g, eol) + eol;
-  return { text, added: merged.added, dropped: merged.dropped, own: merged.own, differs: merged.differs };
+  return { text, ...report };
 }
 
 // Line-based TOML carry-over for the market config: `key = value` lines keyed by [section].

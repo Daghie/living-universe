@@ -29,7 +29,7 @@ function createDeploymentSupply({ getLedger, npcData, getReserveDepth, markActor
     }
     return handout.mayDraw(requestIndex, actor, details, { actor: getActor, ledger: getLedger(), employer });
   }
-  const fitRecovery = require("../../../_secondary/pilotFitRecovery").createPilotFitRecovery({ getLedger, resolveFit, markActorDirty });
+  const fitRecovery = require("../../../_secondary/pilotFitRecovery").createPilotFitRecovery({ getLedger, resolveFit, markActorDirty, getReserveDepth });
   function normalizeSurvivors(items) {
     const totals = new Map();
     for (const item of Array.isArray(items) ? items : []) {
@@ -384,13 +384,18 @@ function createDeploymentSupply({ getLedger, npcData, getReserveDepth, markActor
         const heldItems = initialEntitlement?.heldItems || [];
         if (heldItems.length && JSON.stringify(normalizeItems(heldItems)) !== JSON.stringify(fit.items)) continue;
         const held = new Map(heldItems.map(item => [item.typeID, item.quantity]));
-        const quantity = 1 + Number(getReserveDepth());
+        const quantity = require("../../../_secondary/pilotFitRecovery").copiesPerPilot(getReserveDepth());
+        // At reserve depth 0 a pilot that already holds its complete ship is owed nothing;
+        // an empty grant would be refused and roll back the whole step (skipped, as in recovery).
+        const items = fit.items.map(item => ({ ...item, quantity: item.quantity * quantity - Number(held.get(item.typeID) || 0) }))
+          .filter(item => item.quantity > 0);
+        if (!items.length) continue;
         const grantResult = ledger.deployments.credit({
           corporationID: Number(actor.corporationID), stationID: Number(actor.homeStationID),
           token, actorID: actor.actorID,
           shipTypeID: Number(starter.shipTypeID), nowMs, kind: "genesis",
           authority: "living-universe-genesis", reason: "pilot initial issue and complete spare fits",
-          items: fit.items.map(item => ({ ...item, quantity: item.quantity * quantity - Number(held.get(item.typeID) || 0) })),
+          items,
           ...(initialEntitlement ? { fitRecovery: {
             revision: 1, worldCreatedAtMs: Number(state.createdAtMs),
             classification: initialEntitlement.classification, doctrineID: actor.doctrineID, copies: quantity,
@@ -493,10 +498,11 @@ function createDeploymentSupply({ getLedger, npcData, getReserveDepth, markActor
     return { granted, ...kits, ...barges, ...recovery, ...ammo, ...deepCore, ...salvage, issued, deficits: waiting.length, firstHullDeficits,
       replacementDeficits: waiting.length - firstHullDeficits, rows: actors.length };
   }
-  // Why a pilot is waiting: it never had a ship issued, or it lost one. A lost
-  // ship advances `stockGeneration`, and a replaced pilot carries losses.
+  // Why a pilot is waiting: it never lost a ship, or it lost one. A lost ship is
+  // counted in losses; `stockGeneration` also advances past returned or
+  // cancelled records (101 IND-W2), so it is not evidence of a loss.
   function awaitingKind(actor) {
-    return Number(actor && actor.stockGeneration || 0) > 0 || Number(actor && actor.losses || 0) > 0 ||
+    return Number(actor && actor.losses || 0) > 0 ||
       Number(actor && actor.replacementCount || 0) > 0 ? "replacement" : "firstHull";
   }
   function lose(actor, nowMs, settlement = {}) {

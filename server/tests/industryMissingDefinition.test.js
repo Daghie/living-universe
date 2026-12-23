@@ -50,7 +50,7 @@ test("completeJob closes the same job once and returns false", async () => {
   assert.equal(industry.listActiveJobs(state).length, 0);
 });
 
-// Blueprint release on a closed job (review C3): the closed job frees its blueprint exactly like a completed one.
+// Blueprint release on a closed job: the closed job frees its blueprint exactly like a completed one.
 function setupWithBlueprint(blueprint) {
   const state = stateStore.buildDefaultState();
   industry._testing.ensureIndustryState(state);

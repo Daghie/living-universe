@@ -207,3 +207,29 @@ test("a failed lifecycle read keeps the last good set (Incursion systems never o
   assert.equal(avoid.has(4), true);
   assert.match(warnings[0], /^\[LUIncursionAvoid\] rebuild failed, keeping 1 systems: store busy$/);
 });
+
+// 1.0.2 PL-07: over the per-window search cap a route with a blocked system on it must not come
+// back as an acceptable normal route (it used to: capped:true, systemIDs = the normal path).
+test("PL-07: search cap spent + a live Incursion system on the way -> blocked answer, never the normal route", () => {
+  const h = harness();
+  h.lifecycle.start(tale(8000000000003, [4]));
+  const first = h.map.planRoute({ factionID: F, systemIDs: [1, 4, 5], neighbors });
+  assert.equal(first.detoured, true, "a detour exists while the budget lasts");
+  for (let i = 0; i < 80; i += 1) h.map.planRoute({ factionID: F, systemIDs: [1, 4, 5], neighbors });
+  const plan = h.map.planRoute({ factionID: F, systemIDs: [1, 4, 5], neighbors });
+  assert.equal(plan.blocked, true, "over the cap: refused, not accepted through the Incursion");
+  assert.equal(plan.capped, false, "a refusal is cached by its dependency, not re-asked as capped");
+  assert.ok(plan.dependency, "re-checked after BLOCKED_RECHECK_MS or when the blocked set changes");
+  h.clock.t += 1_000;
+  assert.equal(h.map.planRoute({ factionID: F, systemIDs: [1, 4, 5], neighbors }).detoured, true, "next window: detours again, nothing lost");
+});
+
+test("PL-07: search cap spent, red (not blocked) system on the way -> still the capped normal route (unchanged)", () => {
+  const h = harness();
+  h.map.onAttack({ factionID: F, systemID: 4, atMs: h.clock.t });
+  for (let i = 0; i < 80; i += 1) h.map.planRoute({ factionID: F, systemIDs: [1, 4, 5], neighbors });
+  const plan = h.map.planRoute({ factionID: F, systemIDs: [1, 4, 5], neighbors });
+  assert.equal(plan.capped, true);
+  assert.equal(plan.blocked, undefined);
+  assert.deepEqual(plan.systemIDs, [1, 4, 5]);
+});

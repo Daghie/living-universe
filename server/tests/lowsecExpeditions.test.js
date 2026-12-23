@@ -215,7 +215,6 @@ test("a tier 4 pirate miner travels, mines and deposits without an escort or mis
   delete f.state.flights.escort;
   const miner = f.state.flights.miner;
   Object.assign(miner, { rung: 4, pirateMining: { resource: "ore" } });
-  f.dependencies.enabled = () => false;
   const dispatch = require("../src/_secondary/pirateMining").createPirateMining({ ...f.dependencies,
     destinations: () => [{ systemID: 3, systemIDs: [1, 2, 3] }],
     site: () => ({ systemID: 3, anchorID: 300, dutyAnchorID: 300 }),
@@ -339,16 +338,6 @@ test("a refused deposit retains cargo through restart and releases the receipt a
   assert.equal(f.credits, 100); assert.equal(f.state.flights.miner.hold, 0);
   assert.equal(f.operations.release("miner", "mission", 17001), true);
   assert.equal(f.operations.report("miner"), null, "ordinary missions cannot inherit the old delivery");
-});
-
-test("disabling new missions returns an active convoy without erasing its crossing deadline", () => {
-  const f = fixture(); f.claim(); f.tick(1); f.tick(1001);
-  f.dependencies.enabled = () => false; f.tick(1500);
-  assert.equal(f.state.flights.miner.currentSystemID, 2);
-  for (let now = 2001; now <= 14001; now += 1000) f.tick(now);
-  assert.equal(f.state.flights.miner.currentSystemID, 1);
-  assert.equal(f.state.flights.escort.currentSystemID, 1);
-  assert.equal(f.claim().errorMsg, "MINING_MISSIONS_DISABLED");
 });
 
 test("losing the escort during site work returns the surviving miner", () => {

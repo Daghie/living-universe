@@ -1,11 +1,11 @@
 # LU Market and Economy - agent guide
 
-Status: written 19 Dec 2026, checked against LU 261219.1. Audience: coding agents and developers who change the LU
+Status: written 19 Dec 2026, checked against an earlier dev build (1.0.1). Sections changed for 1.0.2 say so and cite a 1.0.2 build. Audience: coding agents and developers who change the LU
 market (Standard Market seed, market daemon, NPC restock, phantom bids, faction market trading, imports, escorted pick-ups,
 build to order, trade wars) or the living economy runtime (pulse stages, economy state, source journal). Read this before
 touching any file in section 1. Corp market runs (corp members buying and selling) are in `docs/LU-CORP-AGENT-GUIDE.md`; NPC manufacturing and reprocessing in `docs/LU-INDUSTRY-AGENT-GUIDE.md`; faction hauler jobs in `docs/LU-FREIGHT-AGENT-GUIDE.md`; faction accounts and the treasury ledger in `docs/LU-FACTIONS-AGENT-GUIDE.md`.
 
-Tags: **V** = read in code at LU 261219.1, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
+Tags: **V** = read in code at an earlier commit, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
 search by function or constant name first, use the number as a hint. Short names:
 `AT/` = `server/src/space/npc/ambientTraffic/`, `ST/` = `AT/livingEconomyPulseStages/`, `R` = `AT/livingEconomyRuntime.js`,
 `FM/` = `server/src/_secondary/factionMarkets/`, `PB/` = `server/src/_secondary/phantomBids/`,
@@ -37,7 +37,7 @@ search by function or constant name first, use the number as a hint. Short names
 7. A switch default lives in TWO places that must agree: `XEVE` (the schema default) and `GATES` (`defaultValue`, "THE DEFAULT
    IS THE SCHEMA'S", V `GATES:52`, :112). The shipped `config/xeve.json` lists most section-6 keys with the same values; the 12 it omits
    (sell points, the 8 trade-war lane switches, trade-war notices, combat sample, `phantomBidsConcentrated`) take the schema
-   default (V `git grep` in `config/`; defaults built from every schema `defaultValue` in `server/src/config/manager.js:788`;
+   default (V `git grep` in `config/`; defaults built from every schema `defaultValue` in `server/src/config/manager.js:797`;
    I that the merged config is what the pulse port reads). Many file-header comments still say "default off" for switches that ship ON: trust `XEVE`, not comments.
 8. Trade-war campaigns store their modes at open, so flipping a lane switch changes only new campaigns
    (V `ST/21-marketCampaigns.js` mode build; I from the comment "rules stay stable for its life").
@@ -45,7 +45,7 @@ search by function or constant name first, use the number as a hint. Short names
    or test them as shipped.
 10. Before changing an area, read its flaws in section 10 and add a test that FAILS on the old code.
 
-## 1. Module map (V file sizes by `wc -l` at LU 261219.1)
+## 1. Module map (V file sizes by `wc -l` at an earlier commit)
 
 ### 1.1 Market daemon (Rust, `DM/`)
 | File | Lines | Job |
@@ -68,7 +68,7 @@ search by function or constant name first, use the number as a hint. Short names
 | `MS/marketDaemonClient.js` | 524 | RPC client; order-write observer for `PlaceOrder`/`PlaceBuyOrder`/`PlaceSellOrder`/`ModifyOrder`/`GetOrderEvents` (:40). |
 | `MS/marketTopology.js` | 401 | Jump and range caches. |
 | `tools/lu-update/standardMarket.js` | 177 | `verify` / `install` of the sealed Standard Market carry-along file (copy only when SHA matches, never replaces; header :1-17). |
-| `tools/lu-update/make-package.js` | | Puts the sealed file + `SHA256SUMS` into a release package; wrong or missing SHA = nothing built (header :7-14). |
+| `tools/lu-update/make-package.js` | | Puts the sealed file + `SHA256SUMS` into a release package; wrong or missing SHA = nothing built (header :7-14). Since 1.0.1 also writes the per-file list `lu-<release>-files.sha256`. |
 | `tools/standard-market/add-seed-lines.js` | | Adds reviewed seed lines (v2 citadel cores, v3 PI command centers) through the daemon RPC. |
 
 ### 1.3 Faction markets, phantom bids, routes
@@ -84,11 +84,11 @@ search by function or constant name first, use the number as a hint. Short names
 ### 1.4 Living economy runtime
 | File | Lines | Job |
 |---|---|---|
-| `R` | 11488 | The whole runtime as one factory closure: `tick` :9661, `runPulse` :9557, `buildPulsePort` :9289, `persistState` :1689, `addEvent` :2131, `shutdown` :9740, `forcePulse` :9777, `initialize` :1118. |
+| `R` | 11489 | The whole runtime as one factory closure: `tick` :9662, `runPulse` :9558, `buildPulsePort` :9289, `persistState` :1689, `addEvent` :2131, `shutdown` :9741, `forcePulse` :9778, `initialize` :1118. |
 | `AT/livingEconomyPulseRegistry.js` | 265 | Stage registry, validation and the resumable run loop (:183-214). |
 | `ST/*.js` | 43 files | One file per stage (section 3). `ST/README.md` documents the contract (partly stale, section 11). |
 | `AT/livingEconomyState.js` | 1020 | State shape, `normalizeState`, read/write, source journal table. |
-| `AT/livingEconomySplitStorage.js` | 502 | Row split declaration on top of `server/src/gameStore/splitStorage.js`. |
+| `AT/livingEconomySplitStorage.js` | 513 | Row split declaration on top of `server/src/gameStore/splitStorage.js`. |
 | `AT/livingEconomyEventChunks.js` | 198 | Event ring stored as chunk rows. |
 | `AT/livingEconomyWorkBudget.js` | 178 | Per-stage time slices and yields. |
 | `AT/livingEconomySalvage.js` / `AT/livingSalvageFleet.js` | 501 / 212 | Legacy salvage timer / fleet salvage (production path, section 4.8). |
@@ -131,8 +131,8 @@ search by function or constant name first, use the number as a hint. Short names
 ## 3. What runs when
 
 - **Economy pulse**: `tick` returns at once while gate `livingEconomy` is off; otherwise a pulse starts when none is running and
-  `pulseSeconds` passed since the last (V `R:9661`, interval `getPulseIntervalMs` :838, default 15 s, min 5, `XEVE:2044`).
-  Work budget 4 ms per slice (`XEVE:2056`, `getWorkBudgetMs` `R:912`).
+  `pulseSeconds` passed since the last (V `R:9662`, interval `getPulseIntervalMs` :838, default 15 s, min 5, `XEVE:1975`).
+  Work budget 4 ms per slice (`XEVE:1987`, `getWorkBudgetMs` `R:912`).
 - **Stage order** (V `order:` in each `ST/` file; 43 stages): 10 assignmentReconcile, 15 factionFreightRecovery,
   16 stationCollection, 18 mainStationMove, 20 stockRefresh (produces `stockMap`), 30 freightRouteRecovery,
   40 estateReceiptReconcile, 50 planningShard, 60 retention, 70 telemetryCapture, 75 factionPassiveSupply, 80 mobilization,
@@ -144,16 +144,18 @@ search by function or constant name first, use the number as a hint. Short names
   235 factionFreightPlanning, 240 freightPlanning, 250 marketReprice, 255 npcRestock, 260 statePersist.
 - **Stage failure**: a missing required input throws `STAGE_INPUT_UNAVAILABLE` (V registry :197); any stage error discards that
   stage's outputs and goes to `failItem`, except `xEveProductionPaused`, which ends the pulse (V :205-207). A persistence-pending
-  error saves `waitingRun` and the next pulse resumes at the same stage (V :183-212). Four failed pulses in a row log ERROR
-  "the living economy is STALLED" (V `R:9650-9656`).
-- **Delta saves**: delta pulse ON by default (`XEVE:1882`), full restate every 10 pulses (`XEVE:1895`) and at shutdown.
+  error saves `waitingRun` and the next pulse resumes at the same stage (V :183-212). One exception: when `stockRefresh` throws after the stock cache was built, the pulse carries on with the last good stock and records the failure, which shows as a Monitor warning (V `ST/02-stockRefresh.js:19-34`). Four failed pulses in a row log ERROR
+  "the living economy is STALLED" (V `R:9651-9657`).
+- **Delta saves**: delta pulse ON by default (`XEVE:1813`), full restate every 10 pulses (`XEVE:1826`) and at shutdown.
   Both are read once at runtime build (`const pulseBlanketMark` `R:1382`, `const fullRestateEveryPulses` :1386): restart needed.
-- **Phantom bids**: own timer, `phantomBidsTickMs` 5000 (V `XEVE:3570`, `PB/server.js:245`), bounded rolls per tick; a world
-  ceiling hit sets `pendingWorldHold` and holds all rows until the next UTC day (V `PB/scheduler.js:915-922`). With the feature off
+- **Phantom bids**: own timer, `phantomBidsTickMs` 5000 (V `XEVE:3501`, `PB/server.js:245`), bounded rolls per tick; a world
+  ceiling hit sets `pendingWorldHold` and holds all rows until the next UTC day (V `PB/scheduler.js:931-942`, :990 at an earlier commit). After a restart the
+  spent lanes and the world ceiling are re-derived from the saved counters, so wanted bids show what can still be bought (fixed in
+  1.0.2; V :728-742, :754-763 at an earlier commit). With the feature off
   one start check holds existing rows (V `startOffCheck` `PB/server.js:252`).
 - **Market daemon**: no timers of its own. Expired orders are swept only when a caller sends `SweepExpiredOrders`
   (I: callers named by the reader in `marketProxyService.js`, `livingProcurementJournal.js`, `livingStationExchange.js`; not re-read).
-- **NPC restock**: stage 255 each pulse; per line every 48 h (`XEVE:2823`).
+- **NPC restock**: stage 255 each pulse; per line every 48 h (`XEVE:2754`).
 - **Build to order**: bid scan every 10 sim minutes (V `FM/buildToOrder.js:28`).
 - **Trade wars**: open/close check once per sim hour (`CHECK_MS`, V `FM/campaigns.js:56`).
 
@@ -163,7 +165,8 @@ search by function or constant name first, use the number as a hint. Short names
 Package build verifies the sealed file and its SHA (V `make-package.js` header). A start with no market file copies it in when the
 SHA matches (`EnsureMarketServer.ps1` on Windows, `standardMarket.js install` on Linux; V README). New seed lines are added by
 `add-seed-lines.js` through the daemon (missing line created with `create_only`, existing line never changed, fixed adjustment id)
-(V `tools/standard-market/README.md`). A market program (Rust) change makes the update FULL unless the package carries a
+(V `tools/standard-market/README.md`). Since 1.0.2 a new world's regional opening stock retries 8 times when another writer holds
+the market database (V `AT/livingEconomyRuntime.js:5546-5550` at an earlier commit). A market program (Rust) change makes the update FULL unless the package carries a
 matching prebuilt binary (V `tools/lu-update/fastUpdate.js:245-250`).
 
 ### 4.2 One station per system
@@ -178,19 +181,19 @@ transaction (lower ask wins), deletes phantom rows at the old station and never 
    `PHANTOM_PRICE_UPDATING` while a follow update is pending (V `PB/saleHook.js:41`, :47); else `budgets.reserve` limits the
    quantity by world, station and player caps and SAVES the counters (V `budgets.js:100-111`), then the fill saga pays the
    seller. Throw = `phantomSale.failed`, success = `finish` (V `marketProxyService.js:6656-6672`).
-3. Price follow keeps a phantom bid near the best real bid/ask (V `phantomBidsPriceFollowEnabled` true, `XEVE:3697`).
-4. Caps: world 1e10/day, player 4e8/day (I: reader list of `XEVE:3524-3833`, not re-read one by one); daemon row value cap
+3. Price follow keeps a phantom bid near the best real bid/ask (V `phantomBidsPriceFollowEnabled` true, `XEVE:3628`).
+4. Caps: world 1e10/day, player 4e8/day (I: reader list of `XEVE:3455-3764`, not re-read one by one); daemon row value cap
    1.5e9 ISK (V `state.rs:314` `set_max_row_value`).
 
 ### 4.4 NPC restock
 Stage 255 reads one `ListSeedStocks` page, picks sold-down NPC lines at main stations, prices them above the best player/faction
 ask and bid and above the phantom ceiling, and writes one `AdjustSeedStocks` batch with `new_quantity = initial_quantity`,
 `allow_create: false` (V `ST/25-npcRestock.js:148-157`). It creates goods from nothing, no ISK (V header :5-7). It then stamps
-every line of the batch as restocked (V :170-173; flaw MK-4).
+every line of the batch as restocked (V :170-173).
 
 ### 4.5 Faction station trading, imports, escorted pick-ups, build to order
 - Station trading (stage 215) reviews faction buy shortages and surplus sells; daily allowance 5,000,000 ISK
-  (`XEVE:2594`), credited at most once per day (V `livingStationTradingFunding.js:13`).
+  (`XEVE:2525`), credited at most once per day (V `livingStationTradingFunding.js:13`).
 - Imports: a shortage that lasts 24 h of online time may buy a real sell order up to 12 jumps away in 2 remote regions, hauler
   share 20 %, at most 4 import jobs world-wide (V `FM/imports.js:20-28`). Imports move no money themselves (V header).
 - Escorted low-sec pick-ups: at most 13 systems, give-up 30 min (max 1440), 2 pick-ups per faction (max 8), price limit 1.1 x
@@ -201,7 +204,7 @@ every line of the batch as restocked (V :170-173; flaw MK-4).
 
 ### 4.6 Monitor `/market`
 Routes `/market`, `/market/orders`, `/market/station`, `/market/type`, `/market/type/regions`, `/market/history`,
-`/market/pulse`, `/market/stock-check` and `/player/market/*` twins (V `luMonitor/server.js:8914-8919`). Station reads use
+`/market/pulse`, `/market/stock-check` and `/player/market/*` twins (V `luMonitor/server.js:8951-8956`). Station reads use
 `ListStationOrders` with 2000 rows per side (V `marketBrowser.js:42`). The `/market/orders` filter is `ownerKind`
 (faction | phantom) and works only in debug mode (V `marketOrders.js:95`).
 
@@ -209,12 +212,13 @@ Routes `/market`, `/market/orders`, `/market/station`, `/market/type`, `/market/
 Two empire factions at war in a region (>= 2 engagements in 24 h) may open a 7-day campaign: undercut the enemy's asks by 3 %
 (floor 50 %), bid 15 % above on premium goods, budget 2 % of spendable cash, 2 campaigns per faction, basket 20 growing +20 per
 war day to 120, war asks >= 1.02 x best regional bid; quiet 48 h ends it; chest released 48 h after the last close
-(V `FM/campaigns.js:50-89`). Gate off drops ALL trade-war state once (V `ST/21-marketCampaigns.js:39`; flaw MK-3).
-Notices go to Local through a faction speaker pilot (V `ST/21-tradeWarNotices.js:78-88`).
+(V `FM/campaigns.js:50-89`). Gate off PARKS the wars: campaigns, chests and spend stay saved, hooks and Monitor show nothing, and
+gate on resumes them (fixed in 1.0.2; V `pause`/`resume` `FM/campaigns.js:111-126`, `ST/21-marketCampaigns.js:38-42` at an earlier commit).
+Notices go to Local through a faction speaker pilot (V `ST/21-tradeWarNotices.js:80-90`); with no pilot to speak it, the notice is logged once and sent when one exists (V :115-127).
 
 ### 4.8 Salvage and pirate ore (economy side)
 - `livingEconomySalvage.process` hands off to the fleet path when `adapters.fleets` is set (V `livingEconomySalvage.js:247`); the
-  Living Universe runtime always sets it (V `AT/livingUniverseRuntime.js:18136`), so the legacy timer runs only with the null
+  Living Universe runtime always sets it (V `AT/livingUniverseRuntime.js:18183`), so the legacy timer runs only with the null
   world port of tests and tools (V `R:412`).
 - Pirate ore never becomes ISK in this module (V comment `pirateEconomy.js:145-147`). A new arrival keeps ALL ore (V :82) and
   credits it as faction stock, or holds it at the berth for a hauler when the station may not retain it (V :119-123).
@@ -233,44 +237,46 @@ Notices go to Local through a faction speaker pilot (V `ST/21-tradeWarNotices.js
 
 Phantom bids and NPC restock are deliberate faucets (ISK and goods from nothing), bounded by the caps above.
 
-## 6. Switches (key, default at LU 261219.1 in `XEVE` = `GATES`; shipped `config/xeve.json` agrees where it lists the key)
+## 6. Switches (key, default at an earlier commit in `XEVE` = `GATES`; shipped `config/xeve.json` agrees where it lists the key)
 
-Live or restart: gate checks run per call through `gates.isEnabled(..., config)` in the pulse port (V `R:9395-9432`); whether a
+Live or restart: gate checks run per call through `gates.isEnabled(..., config)` in the pulse port (V `R:9396-9433`); whether a
 Monitor change reaches `config` without a restart was not traced (I). Delta pulse and full restate need a restart (section 3).
 
 | Key | Default | Requires | Schema line |
 |---|---|---|---|
-| `livingEconomyEnabled` | true | - | 2031 |
-| `livingEconomyStationTradingEnabled` | true | - (no `requires`; chains follow `requires` only, V `GATES:560-568`) | 2583 |
-| `livingEconomyFactionOrderExpiryEnabled` | true | - | 2655 |
-| `livingEconomyMarketSideSurplusHaulEnabled` | true | stationTrading | 2666 |
-| `livingEconomyMarketSellPointsEnabled` | false | stationTrading | 2678 |
-| `livingEconomyPirateProcurementEnabled` | true | stationTrading | 2702 |
-| `livingEconomyFactionTreasuryEnabled` | false | stationTrading | 2726 |
-| `livingEconomyFactionSurplusSalesEnabled` | true | stationTrading | 2737 |
-| `livingEconomyMarketFreightFeesEnabled` | true | stationTrading | 2775 |
-| `livingEconomyNpcRestockEnabled` | true | livingEconomy | 2812 |
-| `livingEconomyFactionLegacySurplusSalesEnabled` | false | stationTrading | 2901 |
-| `livingEconomyTradeWarsEnabled` | true | factionSurplusSales | 2914 |
-| `livingEconomyTradeWar{BorderTension,EconomicTrigger,ColdStart,BasketGrowth,TwoCampaigns,OrderLanes,Ships,PhantomBidFloor}Enabled` | true (all 8) | tradeWars | 2925-3004 |
-| `livingEconomyTradeWarNoticesEnabled` | true | tradeWars | 3018 |
-| `livingEconomyTradeWarCombatSampleEnabled` | false | tradeWars | 3029 |
-| `livingEconomyMarketImportsEnabled` | true | stationTrading | 3040 |
-| `livingEconomyCrossFactionTradeEnabled` | false | marketImports | 3052 |
-| `livingEconomyDeadStockMarkdownEnabled` | false | factionSurplusSales | 3063 |
-| `livingEconomyMarketEscortedRoutesEnabled` | true | stationTrading | 3075 |
-| `livingEconomyMarketPirateHaulersEnabled` | false | marketEscortedRoutes | 3139 |
-| `livingEconomyBuildToOrderEnabled` | false | stationTrading | 3164 |
-| `livingEconomyMarketGasSurplusEnabled`, `...PiSalvageSurplusEnabled` | true | factionSurplusSales | 3190, 3201 |
-| `livingEconomyMarketProductionEnabled` | false | factionSurplusSales | 3212 |
-| `livingEconomyProcurementEnabled` | true | - | 3329 |
-| `livingEconomyLocalPricing` | "auto" | - | 3301 |
-| `phantomBidsEnabled` / `phantomBidsPriceFollowEnabled` / `phantomBidsConcentrated` | true / true / true | - | 3524 / 3697 / 3833 |
+| `livingEconomyEnabled` | true | - | 1962 |
+| `livingEconomyStationTradingEnabled` | true | - (no `requires`; chains follow `requires` only, V `GATES:540-548`) | 2514 |
+| `livingEconomyFactionOrderExpiryEnabled` | true | - | 2586 |
+| `livingEconomyMarketSideSurplusHaulEnabled` | true | stationTrading | 2597 |
+| `livingEconomyMarketSellPointsEnabled` | false | stationTrading | 2609 |
+| `livingEconomyPirateProcurementEnabled` | true | stationTrading | 2633 |
+| `livingEconomyFactionTreasuryEnabled` | false | stationTrading | 2657 |
+| `livingEconomyFactionSurplusSalesEnabled` | true | stationTrading | 2668 |
+| `livingEconomyMarketFreightFeesEnabled` | true | stationTrading | 2706 |
+| `livingEconomyNpcRestockEnabled` | true | livingEconomy | 2743 |
+| `livingEconomyFactionLegacySurplusSalesEnabled` | false | stationTrading | 2832 |
+| `livingEconomyTradeWarsEnabled` | true | factionSurplusSales | 2845 |
+| `livingEconomyTradeWar{BorderTension,EconomicTrigger,ColdStart,BasketGrowth,TwoCampaigns,OrderLanes,Ships,PhantomBidFloor}Enabled` | true (all 8) | tradeWars | 2856-2935 |
+| `livingEconomyTradeWarNoticesEnabled` | true | tradeWars | 2949 |
+| `livingEconomyTradeWarCombatSampleEnabled` | false | tradeWars | 2960 |
+| `livingEconomyMarketImportsEnabled` | true | stationTrading | 2971 |
+| `livingEconomyCrossFactionTradeEnabled` | false | marketImports | 2983 |
+| `livingEconomyDeadStockMarkdownEnabled` | false | factionSurplusSales | 2994 |
+| `livingEconomyMarketEscortedRoutesEnabled` | true | stationTrading | 3006 |
+| `livingEconomyMarketPirateHaulersEnabled` | false | marketEscortedRoutes | 3070 |
+| `livingEconomyBuildToOrderEnabled` | false | stationTrading | 3095 |
+| `livingEconomyMarketGasSurplusEnabled`, `...PiSalvageSurplusEnabled` | true | factionSurplusSales | 3121, 3132 |
+| `livingEconomyMarketProductionEnabled` | false | factionSurplusSales | 3143 |
+| `livingEconomyProcurementEnabled` | true | - | 3260 |
+| `livingEconomyLocalPricing` | "auto" | - | 3232 |
+| `phantomBidsEnabled` / `phantomBidsPriceFollowEnabled` / `phantomBidsConcentrated` | true / true / true | - | 3455 / 3628 / 3764 |
 
-V: `XEVE` key lines above; `GATES:169-330` for defaults and requires (stale "off by default" comments sit beside them in `R:9400-9411`); the trade-war lane switches need gate `tradeWars` AND
-`config.<key> === true`, border tension uses `!== false` (V `R:9412-9432`). Env: `EVEJS_PHANTOM_BIDS=0` turns phantom bids off for
-a run (I: reader note `XEVE:3526`); `EVEJS_ECONOMY_DELTA_PULSE` and `EVEJS_ECONOMY_FULL_RESTATE_EVERY` override the delta keys
-(V `R:1374-1387`).
+V: `XEVE` key lines above; `GATES:169-330` for defaults and requires (stale "off by default" comments sit beside them in `R:9401-9412`); the trade-war lane switches need gate `tradeWars` AND
+`config.<key> === true`, border tension uses `!== false` (V `R:9413-9433`). Env: `EVEJS_PHANTOM_BIDS=0` turns phantom bids off for
+a run (I: reader note `XEVE:3457`). The delta keys have two env names each: since 1.0.2 the schema name
+(`EVEJS_LIVING_ECONOMY_DELTA_PULSE_ENABLED`, `..._FULL_RESTATE_EVERY_PULSES`) wins over the short one
+(`EVEJS_ECONOMY_DELTA_PULSE`, `EVEJS_ECONOMY_FULL_RESTATE_EVERY`), with one warning when both are set and differ
+(V `AT/livingEconomyRuntime.js:1374-1414` at an earlier commit).
 
 ## 7. Invariants (break one = bug)
 
@@ -297,7 +303,7 @@ a run (I: reader note `XEVE:3526`); `EVEJS_ECONOMY_DELTA_PULSE` and `EVEJS_ECONO
 - Seed tool: `tools/standard-market/add-seed-lines.test.js`.
 - Never test against a played market file; use fixtures (the packaging test makes its own file, V README).
 
-## 9. Seams (stock files LU changed; V `git diff --stat stock-261130.2 LU 261219.1`; `stock-261130.2` = `f3db40bf9`, the newest stock merged)
+## 9. Seams (stock files LU changed; V a diff of stock EveJS 261130.2, the newest stock merged, against LU 1.0.1)
 
 - Server: `MS/marketProxyService.js` (+1207 / -94 lines vs stock), `marketDaemonClient.js`, `marketService.js`, `marketState.js`,
   `marketTopology.js`, `marketRules.js`; `server/src/gameStore/sqliteStore.js`.
@@ -309,16 +315,11 @@ a run (I: reader note `XEVE:3526`); `EVEJS_ECONOMY_DELTA_PULSE` and `EVEJS_ECONO
 
 ## 10. Known flaws (ids from the area flaw list; read by code, none reproduced by a test)
 
-- MK-1 One failing `stockRefresh` fails every stage that needs `stockMap` in that pulse; a lasting fault stalls the economy,
-  only the STALLED log line shows it (V registry :197, `R:9650-9656`).
-- MK-2 Market daemon has no expiry timer; expired orders wait for the next caller sweep (I).
-- MK-3 Trade-war gate off drops all campaigns, ledgers and tension at once; open war asks may stay on the book (V
-  `21-marketCampaigns.js:39`; I for the leftover asks).
-- MK-4 NPC restock stamps every line of a batch as restocked without reading each `applied` result (V `25-npcRestock.js:160-173`).
+- MK-3 (fixed in 1.0.2) switching trade wars off now parks them; switching on resumes.
 - MK-5 Source journal prune removes one id per new event (`LEE-(n-4096)`); a skipped number leaves an old row behind (V
   `R:2186-2189`; I for growth).
-- MK-6 Trade-war notices with no speaker pilot are retried every pulse and never sent (V `21-tradeWarNotices.js:78-88`).
-- MK-7 Stale comments and docs say "default off" for switches that ship ON (section 11).
+- MK-7 (mostly fixed in 1.0.2) code comments that said "default off" for shipped-ON switches are corrected; some docs still do
+  (section 11).
 
 ## 11. Other docs for this area (link, do not repeat)
 

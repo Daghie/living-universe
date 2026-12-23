@@ -28,6 +28,7 @@ function fixture(roles = ["hauler"], family = "hauler", dynamic = true) {
     [`${destination.stationID}:34`, { station_id: destination.stationID, type_id: 34, quantity: 0, price: 2 }]]);
   const receipts = new Map(), calls = [];
   let loseReserveReply = false, loseCreditReply = false;
+  require("./helpers/removeEconomyWorld")();
   const state = stateStore.buildDefaultState();
   const options = { catalog,
     config: { ...config, livingEconomyEnabled: true, xEveEnabled: false },

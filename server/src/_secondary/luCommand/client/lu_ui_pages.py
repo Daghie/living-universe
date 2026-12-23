@@ -153,7 +153,7 @@ def corp_pi_row_lines(row, now_ms):
 # What each ladder offers, for the Ladders page's help (owner playtest 15 Dec, item 15; the Combat Supply
 # Hauler line moved here from the ladder's own page).
 CORP_LADDER_HELP = {
-    'Miner': 'Mines ore, ice and gas for the corporation; a step can have several fits, one line per fit.',
+    'Miner': 'Mines ore for the corporation; a step can have several fits, one line per fit.',
     'Combat': 'Flies the corporation combat ships on combat missions and fleet operations.',
     'Fleet Logistics': 'Flies remote-repair ships that keep the fleet alive in operations.',
     'Salvager': "A Fleet Logistics pilot's second ship that salvages wrecks.",
@@ -388,7 +388,7 @@ def lu_ui_centers_components(env):
             env['text'](field, faint('Guards'), align=C.TOLEFT, padTop=6)
             window.N(field, entry['guards'], lambda value: call('SetCenter', {'stationID': callID,
                                                                               'guards': value}),
-                     maxValue=20, width=44, unit='', enabled=ceo, align=C.TORIGHT)
+                     maxValue=20, width=60, unit='', enabled=ceo, align=C.TORIGHT)
         env['text'](line, dim(escape(entry['pilots'])), align=C.TOALL, padLeft=14, padTop=6, maxLines=1)
         # (a) Refining is a center role for reprocessing routing, not a pilot career: it has
         # no pilot distribution, so its minimum field never shows among the boxes.
@@ -406,15 +406,19 @@ def lu_ui_centers_components(env):
             env['text'](head_line, '%s <b>%s</b>' % (colored(CORP_ACCENT, '-' if is_open else '+'),
                                                      escape('Distribution')), align=C.TOLEFT, padTop=3)
             if is_open:
+                # Below the large size a long hint needs a second line, so the row is taller.
+                wrap = window.controller.size_class != 'large'
+                height, lines, drop = (38, 2, 13) if wrap else (24, 1, 6)
                 for role, label, hint in fields:
-                    line = r(box, 24, padTop=2)
-                    field = c(parent=line, align=C.TOLEFT, width=150, state=C.UI_PICKCHILDREN)
-                    env['text'](field, faint(label), align=C.TOLEFT, padTop=6)
+                    line = r(box, height, padTop=2)
+                    # Owner 22 Dec: 220 clears the longest role label, 60 shows 999.
+                    field = c(parent=line, align=C.TOLEFT, width=220, state=C.UI_PICKCHILDREN)
+                    env['text'](field, faint(label), align=C.TOLEFT, padTop=drop)
                     window.N(field, (given.get('minimums') or {}).get(role, 0),
                              lambda value, role=role: call('SetCenterDistribution', {
                                  'stationID': callID, 'role': role, 'minimum': value}),
-                             maxValue=999, width=44, unit='', enabled=ceo, align=C.TORIGHT)
-                    env['text'](line, dim(hint), align=C.TOALL, padLeft=14, padTop=6, maxLines=1)
+                             maxValue=999, width=60, unit='', enabled=ceo, align=C.TORIGHT)
+                    env['text'](line, dim(hint), align=C.TOALL, padLeft=14, padTop=4 if wrap else 6, maxLines=lines)
         if entry['work']:
             env['text'](box, dim(escape(entry['work'])), align=C.TOTOP, padTop=2, maxLines=1)
         if entry['showGuards']:
@@ -1810,9 +1814,13 @@ def lu_ui_finance_components(env):
             z(body, 'Nobody has earned yet', 'Each member window adds a line here.')
             return
         any_tax = any(float(entry.get('tax') or 0) > 0 for entry in members)
+        lp = treasury.get('lp')
+        if lp:
+            text(body, dim('Mission LP to the corp: <b>%s</b> %s counted since %s' % (
+                F(lp.get('corp')), MIDDOT, corp_ago(lp.get('sinceSecondsAgo')))), align=C.TOTOP, padBottom=6)
         header = row(body, 20)
         line_under(header)
-        columns = (('Tax', 70), ('Earned ' + DOWN_ARROW, 80), ('Windows', 70))
+        columns = (('Tax', 70), ('Earned ' + DOWN_ARROW, 80), ('Windows', 70)) + ((('LP', 60),) if lp else ())
         for label, width in columns:
             cell = cont(parent=header, align=C.TORIGHT, width=width, state=C.UI_DISABLED)
             shown = '<b>%s</b>' % label.upper()
@@ -1835,6 +1843,9 @@ def lu_ui_finance_components(env):
             text(cell, '<b>%s</b>' % F(entry.get('gross')), align=C.CENTERRIGHT)
             cell = cont(parent=line, align=C.TORIGHT, width=70, state=C.UI_DISABLED)
             text(cell, str(int(entry.get('windows') or 0)), align=C.CENTERRIGHT)
+            if lp:
+                cell = cont(parent=line, align=C.TORIGHT, width=60, state=C.UI_DISABLED)
+                text(cell, F(entry.get('lp')) if entry.get('lp') else faint('0'), align=C.CENTERRIGHT)
             who = cont(parent=line, align=C.TOLEFT, width=170, state=C.UI_DISABLED)
             text(who, '<b>%s</b>' % escape(entry.get('name')), align=C.TOTOP, padTop=6, maxLines=1)
             bar(who, max(0.01, float(entry.get('gross') or 0) / best), rgba, height=3, align=C.TOTOP, padTop=4,

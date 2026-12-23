@@ -299,7 +299,7 @@ test("101-MN7c a site that comes back within the grace is not settled and does n
 function runWith(f, from, minutes, u) { for (let m = 1; m <= minutes; m++) u(from + m * 60000); return from + minutes * 60000; }
 const mine = (warns, row) => warns.filter(line => line.includes(row.depositID)).length;
 
-// 101 probe rows F1-F3 (mutants P5 grace not reset on recovery, P7/P10 settle path, restart mid-grace, 24 h boundary).
+// F1-F3 (grace not reset on recovery, settle path, restart mid-grace, 24 h boundary).
 test("101-MN7d a flapping custody restarts the grace (no settle 6 min into a second outage)", t => {
   const warns = []; t.mock.method(logger, "warn", (...a) => { warns.push(a.join(" ")); });
   const f = fixture(), row = stuckRow(f), saved = f.persisted.get(row.systemID)[row.siteID];
@@ -317,7 +317,9 @@ test("101-MN7d a flapping custody restarts the grace (no settle 6 min into a sec
 
 test("101-MN7e a restart mid-grace restarts the grace (memory only) and still settles once", t => {
   const warns = []; t.mock.method(logger, "warn", (...a) => { warns.push(a.join(" ")); });
-  const f = fixture(), first = stuckRow(f), id = first.depositID;
+  const f = fixture();
+  f.d.markMeta = () => f.d.checkpoint(); // the ordinary save between passes; creating a site saves nothing itself (102 D1)
+  const first = stuckRow(f), id = first.depositID;
   delete f.persisted.get(first.systemID)[first.siteID];
   let now = runMinutes(f, 1000, 8);
   const restored = f.restart();
@@ -344,4 +346,80 @@ test("101-MN7f no free ore: settled active site is closed and renews only after 
   f.update(due - 60000); assert.equal(f.created, 22, "not renewed a minute early");
   f.update(due + 1000); assert.equal(f.created, 23); assert.equal(row.generation, 2);
   assert.equal(row.remainingQuantity, row.originalQuantity);
+});
+
+// 102 D1: a pass used to save the whole pilot store once per created site (23 saves on a new world, a 1.2-1.8 s freeze).
+// Now only the intent is saved; a created row rides the ordinary save. restart() loads what the last save wrote.
+function saving(f, fail = () => null) {
+  const log = [], checkpoint = f.d.checkpoint;
+  f.d.checkpoint = now => {
+    log.push(f.created);
+    const error = fail(log.length);
+    if (error) throw error;
+    checkpoint(now);
+  };
+  return log;
+}
+const deposits = f => Object.values(f.state.pirateHomeDeposits.deposits);
+const pendingError = () => Object.assign(Error("PENDING"), { pending: true });
+
+test("102-D1a 22 new sites make one save, the intent before the first create", () => {
+  const f = fixture(), log = saving(f); let marked = 0; f.d.markMeta = () => { marked++; };
+  f.update(1000);
+  assert.deepEqual(log, [0]);
+  assert.equal(f.created, 22); assert.equal(marked, 1, "the created rows ride the ordinary save");
+  assert.ok(deposits(f).every(row => row.checkpointPending === undefined && row.instanceID && row.entityIDs.length));
+  assert.equal(home.createHomeDeposits(f.d).systems(1230).length, 5);
+});
+
+test("102-D1b a save that stays pending over three passes is never repeated per row", () => {
+  const f = fixture(); let broken = true;
+  const log = saving(f, () => broken ? pendingError() : null);
+  for (let pass = 0; pass < 3; pass++) f.update(1000 + pass * 60000);
+  assert.equal(log.length, 3, "one intent save a pass"); assert.equal(f.created, 0, "nothing created before the intent is saved");
+  broken = false; f.update(181000);
+  assert.equal(log.length, 4); assert.equal(f.created, 22);
+  broken = true;
+  for (let pass = 4; pass < 7; pass++) f.update(1000 + pass * 60000);
+  assert.equal(log.length, 4, "created rows are not fenced: no save while the disk is slow");
+  assert.equal(f.created, 22);
+  assert.ok(deposits(f).every(row => row.checkpointPending === undefined && !row.lastError));
+});
+
+test("102-D1c stopped after the creates, before the ordinary save: each site is found by its fixed key, one site, ore once", () => {
+  const f = fixture(); f.update(1000);
+  const sites = [...f.instances.values()].map(i => i.instanceID), first = deposits(f)[0];
+  f.persisted.get(first.systemID)[first.siteID].remainingQuantity = 1234; // mined before the stop
+  const restarted = f.restart();
+  assert.ok(deposits(f).every(row => row.instanceID === null), "the disk holds the intent only");
+  restarted.update(61000);
+  assert.equal(f.created, 22, "no second site");
+  assert.deepEqual([...f.instances.keys()].sort(), deposits(f).map(row => `lu:pirate-home:${row.depositID}`).sort());
+  assert.deepEqual(deposits(f).map(row => row.instanceID), sites);
+  assert.equal(deposits(f)[0].remainingQuantity, 1234, "ore kept, not reseeded");
+  assert.equal(deposits(f).slice(1).filter(row => row.remainingQuantity !== row.originalQuantity).length, 0);
+});
+
+test("102-D1d stopped between the intent and the create: created once at the next start", () => {
+  const f = fixture(), create = f.d.create;
+  f.d.create = () => { throw Error("killed"); };
+  f.update(1000); assert.equal(f.created, 0);
+  f.d.create = create;
+  f.restart().update(61000);
+  assert.equal(f.created, 22); assert.equal(f.instances.size, 22);
+  f.restart().update(121000); assert.equal(f.created, 22);
+});
+
+test("102-D1e a mined-out row and a renewal are still on disk before the old site closes and the new one is made", () => {
+  const f = fixture(); f.update(1000);
+  const row = deposits(f)[0], id = row.depositID;
+  let disk = null; const checkpoint = f.d.checkpoint, complete = f.d.complete, create = f.d.create, seen = [];
+  f.d.checkpoint = now => { checkpoint(now); disk = structuredClone(f.state.pirateHomeDeposits.deposits[id]); };
+  f.d.complete = (...a) => { seen.push(["close", disk?.depletedAtOnlineMs, disk?.generation]); return complete(...a); };
+  f.d.create = next => { seen.push(["create", disk?.depletedAtOnlineMs, disk?.generation]); return create(next); };
+  f.persisted.get(row.systemID)[row.siteID].remainingQuantity = 0;
+  f.update(61000);
+  assert.deepEqual(seen, [["close", 61000, 1]]);
+  f.update(61000 + home.RENEWAL_MS);
+  assert.deepEqual(seen.slice(1), [["create", null, 2]]);
 });

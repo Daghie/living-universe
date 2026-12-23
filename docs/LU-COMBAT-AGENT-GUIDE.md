@@ -1,15 +1,16 @@
 # LU Combat - agent guide
 
-Status: written 19 Dec 2026, checked against LU 261219.1. Audience: coding agents and developers who change LU combat,
+Status: written 19 Dec 2026, first checked against LU 261219.1, updated against the shipped LU 1.0.1 code: claims in files changed since were re-read,
+unchanged files keep their lines, moved lines were re-mapped from the diff. Sections changed for 1.0.2 cite a 1.0.2 build. Audience: coding agents and developers who change LU combat,
 police and losses (Living Universe AI pilots fighting, calling for help, hunting players, dying and coming back).
 Read this before touching any file listed in section 1. Player text lives elsewhere (section 11).
 
-Tags: **V** = read in code at LU 261219.1, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
+Tags: **V** = read in code at an earlier commit, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
 search by function name first, use the number only as a hint. Short names:
 `CP/` = `server/src/_secondary/livingCombatPilots/`, `GK/` = `server/src/_secondary/livingGank/`,
 `CR/` = `server/src/_secondary/capsuleerRecovery/`, `SEC/` = `server/src/_secondary/`,
 `AT/` = `server/src/space/npc/ambientTraffic/`, `NPC/` = `server/src/space/npc/`, `KM/` = `server/src/services/killmail/`,
-`LUR` = `AT/livingUniverseRuntime.js` (20,297 lines), `XEVE` = `server/src/config/schema/xeve.js`.
+`LUR` = `AT/livingUniverseRuntime.js` (20,336 lines), `XEVE` = `server/src/config/schema/xeve.js`.
 Boundary: alliance war (`SEC/allianceAi/`, [LU Events](LU-EVENTS-AGENT-GUIDE.md)) and corp combat ops (`SEC/playerCorporations/playerCorpCombat*`,
 [LU Corp](LU-CORP-AGENT-GUIDE.md)) have their own guides; flights, flee and shelter: [LU Pilots](LU-PILOTS-AGENT-GUIDE.md). This guide names those seams only.
 
@@ -25,10 +26,12 @@ Boundary: alliance war (`SEC/allianceAi/`, [LU Events](LU-EVENTS-AGENT-GUIDE.md)
 3. Save before side effect. `lose()` writes the `settling` row (V `CR/index.js:358-370`); the code comment says each row is
    fenced in `settling` first and replay is idempotent (stock settles by lossID, counters by `capsuleerLastLossID`)
    (V comment `CR/index.js:531-534`; I for the debit-after-save order, which rests on that comment); off-grid loss intents are saved durably before a conflict books
-   (V `LUR:8215-8217`). Keep that order in any new step.
+   (V `LUR:8246-8248`). Keep that order in any new step.
 4. Help calls, C1 fight groups, fight roles, escape plans, police tours, camps and the shared hunt budget are memory only by
-   design (V comments `CP/callManager.js:18`, `CP/combatPilots.js:22`, `CP/sharedHuntBudget.js:3`). Never write them on a saved
-   flight or actor. A restart clears them (known gap, section 10).
+   design (V comments `CP/callManager.js:31` (at an earlier commit), `CP/combatPilots.js:22`, `CP/sharedHuntBudget.js:3`). Never write them on a saved
+   flight or actor. A restart clears them (known gap, section 10). Since 1.0.2 the hunt budget's BIG leases and cooldowns are
+   rebuilt from the saved hunt rows (section 2), and the gate a fleeing pilot avoids is saved on the flight (`fleeAvoid`,
+   V `AT/livingWorkerEscape.js:66-73` at an earlier commit).
 5. Saved combat state lives on the flight row: `securityReports`, `gankOp`, `gankBlockedUntil`, `pirateHunt` and hunt fields
    (V section 2). A new field there needs `markFlightDirty`/`mark(flight)` or it is lost.
 6. LU hulls are never combat-dormant. `NPC/npcCombatDormancy.js` exempts operator kinds `industrial_hireling`, `allianceAi`,
@@ -36,12 +39,12 @@ Boundary: alliance war (`SEC/allianceAi/`, [LU Events](LU-EVENTS-AGENT-GUIDE.md)
 7. The fast weapon lane stays dogma-free: `npcModuleLanes` is the module side, `npcCombatExecution` the coordinator with an
    explicit `LANE_INTERFACE` (V `NPC/npcCombatExecution.js:64`; I for "dogma-free", from the skill note).
 8. Every new combat decision needs a log line a world test can read; existing ones: `[LivingConflict] response decision ...`
-   (V `SEC/conflictResponseDecision.js:49-58`), off-grid kill `recordedLine` (V `LUR:8158-8160`).
+   (V `SEC/conflictResponseDecision.js:49-58`), off-grid kill `recordedLine` (V `LUR:8189-8191`).
 9. Settings are read from the config object at use time (V `GK/gankWiring.js:38-40`, `SEC/npcLockBalance.js:27-29`);
    how a changed `config/xeve.json` reaches a running process was not traced (I: treat as restart).
 10. Check section 10 for your file before you change it, and add a test that FAILS on the old code.
 
-## 1. Module map (V file sizes by `wc -l` at LU 261219.1)
+## 1. Module map (V file sizes by `wc -l` at an earlier commit)
 
 ### 1.1 Fight brain and help calls (memory only)
 | File | Lines | Job |
@@ -70,6 +73,7 @@ Boundary: alliance war (`SEC/allianceAi/`, [LU Events](LU-EVENTS-AGENT-GUIDE.md)
 | `SEC/pirateProtectionAggression.js` | 52 | Files the `aggression:` evidence row on a hit miner/hauler. |
 | `AT/pirateHuntCoordinator.js`, `AT/livingPirateHunts.js` | 337 / 670 | Pirate hunt phases, limits, budget end/retire (V `livingPirateHunts.js:515-524`). |
 | `SEC/pirateRoaming.js`, `SEC/pirateScouts.js` | 49 / 124 | Roaming occupancy (2 other groups per system), boundary camps; scout patrol planner. |
+| `AT/livingPirateSpace.js` (1.0.2) | 61 | The one pirate-faction rule: no move into empire high-sec (paths and encounters); memory counters, one `[C32] refused ...` summary line a sim minute. |
 | `GK/gankRules.js`, `gankEligibility.js`, `wingCapability.js`, `gankRuntime.js`, `gankWiring.js`, `playerSearch.js` | 66 / 85 / 47 / 348 / 362 / 35 | Hostile-wing hunt of a player in low/null: rules, eligibility, state machine, engine wiring, search candidates. |
 
 ### 1.3 Ship actions, locks, dormancy
@@ -87,7 +91,7 @@ Boundary: alliance war (`SEC/allianceAi/`, [LU Events](LU-EVENTS-AGENT-GUIDE.md)
 |---|---|---|
 | `server/src/space/combat/killmailTracker.js` | 1358 | Damage ledger, ISK lost, bounty, LU victim identity, builds and enqueues the killmail (V `:1069-1327`). |
 | `KM/killmailState.js` | 1193 | Table `killmails` (`/_meta`, `/pending`, `/records`), id reservation, commit. |
-| `KM/killmailPostCommitPipeline.js` | 294 | Reserve -> prepare -> commit -> fan-out -> finish pending; boot recovery of pending. |
+| `KM/killmailPostCommitPipeline.js` | 338 | Reserve -> prepare -> commit -> fan-out -> finish pending; boot recovery of pending. A recovered pending row that still fails after 7 days is given up with one error line (V :25, :146-164). |
 | `SEC/offgridKills.js` | 191 | Pure helpers for the off-grid kill row (build, add, prune); no I/O. |
 | `SEC/killProfile.js` | 290 | Opt-in kill-cost profiler (diagnostics, not accounting); doc `docs/KILL-DIAGNOSTICS.md`. |
 | `AT/livingKillCreditLedger.js` | 114 | Memory map actorID -> player killer, TTL 30 min (V `:17`). |
@@ -102,13 +106,21 @@ Boundary: alliance war (`SEC/allianceAi/`, [LU Events](LU-EVENTS-AGENT-GUIDE.md)
 |---|---|---|
 | Recovery rows | table `capsuleerRecoveryState`, groups `capsuleerPilotsV1`, `capsuleerHoldsV1`, `capsuleerGroupsV1`, `capsuleerOutcomesV1`, `capsuleerSafeReturnsV1` (V `CR/state.js:11-15`; `server/src/gameStore/sqliteStore.js:117`) | Only `CR/state.js` (V `server/src/gameStore/tableOwnership.js:156`). Write then fence (`handoffFence` / `handoffOrSync`); `EVEJS_LU_BOUNDED_CHECKPOINT=0` = unbounded sync wait (V `CR/state.js:23-26`). |
 | Legacy recovery rows | `npcRuntimeState`, same group names | Copied once, read as fallback until the copy is durable (V `CR/state.js:6-10`). |
-| Off-grid kills | LU state collection `/livingUniverseOffgridKillsV2`, one row per `killRef = <encounterID>:<actorID>` | `markOffgridKillDirty` after `addRow` (V `LUR:8158-8160`). Limits 30 days, 5,000 rows, 16 attackers, 6,144 B/row (V `SEC/offgridKills.js:25-29`). |
+| Off-grid kills | LU state collection `/livingUniverseOffgridKillsV2`, one row per `killRef = <encounterID>:<actorID>` | `markOffgridKillDirty` after `addRow` (V `LUR:8189-8191`). Limits 30 days, 5,000 rows, 16 attackers, 6,144 B/row (V `SEC/offgridKills.js:25-29`). |
 | Loss log | `runtimeState.shipLossLog` ring (500 rows, 30 days) | `recordShipLoss` in `AT/livingUniverseInspector.js` (I: reader cite `:746-804`, not re-read). |
 | Killmails | table `killmails` | `KM/killmailState.js` only. |
 | Kill credit | memory only | Lost at restart (V `AT/livingKillCreditLedger.js:17-21`). |
 | Evidence rows | `flight.securityReports[]`, max 16, life 30 min (V `AT/livingProtection.js:21-23,203-230`) | Flight dirty mark. |
 | Gank op | `flight.gankOp`, `flight.gankBlockedUntil[characterID]` (V `GK/gankRuntime.js:108-137`) | Saved with the flight; live-op index rebuilt from flights after restart (V `GK/gankRuntime.js:39-45`). |
 | Pirate hunt | `flight.pirateHunt` (V `AT/pirateHuntCoordinator.js:29-36`), `huntCooldownUntilMs` (V `:90`), scout fields `scoutVisits`, `scoutPatrolAtMs` (V `SEC/pirateScouts.js:48,78`) | Flight dirty mark. A SMALL hunt with no lease after restart ends with `small-hunt-retired-on-restart` (V `AT/livingPirateHunts.js:515-524`). |
+
+Retention (1.0.2, V `CR/retention.js:8`, `CR/index.js:287`, `CR/groups.js:153` at an earlier commit): completed hold and group rows older than 7 days
+are deleted, at most 64 per table per hourly pass. Rows without `completedAtMs`, with a pending fence, or a hold still named by a
+pilot that is not complete or rekeyed, stay. A replay guard that needs the row must keep it listed as live.
+
+Hunt budget after a load (1.0.2, V `AT/pirateHuntCoordinator.js:83`, `CP/sharedHuntBudget.js:107` at an earlier commit): the first hunt pass gives a BIG
+hunt that is still out its lease back and gives an ended hunt the rest of its cooldown, from the saved rows. A leader saves only its
+newest finished hunt, so an older cooldown of the same leader is lost.
 
 Recovery row key: `encodeURIComponent("LU:<world createdAtMs>:<actorID>")`, one row per pilot (V `AT/livingCapsuleerRecovery.js:155`);
 hold key `LU:<createdAtMs>:<taskID>` (V `:154`).
@@ -125,8 +137,8 @@ hold key `LU:<createdAtMs>:<taskID>` (V `:154`).
 - Gank rolls on `playerLandedOnGrid`, `playerEnteredSystem` and wing arrival; the 2 s tick only advances live ops
   (V `GK/gankWiring.js:335-341`, `GK/gankRuntime.js:320-331`).
 - Recovery: `runCapsuleers` each LU pass runs `safeReturns.tick` (16 rows, budget/8), `capsuleerOutcomes.tick` (64, budget/8),
-  `capsuleers.tick` (<=64, budget/4), `capsuleerGroups.tick` (<=32, budget/4), then route tasks (V `LUR:18169-18185`).
-- Boot: off-grid backfill after actors are recovered (V `LUR:16074`); killmail pending recovery
+  `capsuleers.tick` (<=64, budget/4), `capsuleerGroups.tick` (<=32, budget/4), then route tasks (V `LUR:18216-18232`).
+- Boot: off-grid backfill after actors are recovered (V `LUR:16105`); killmail pending recovery
   `setImmediate(recoverPendingKillmailWork)` (V `server/src/space/runtime.js:994`); grounded pilots adopted by `migrate`.
 - Dormancy: on last-session detach, on each tick of a scene with 0 sessions, re-materialize on scene wake (I: reader cites
   `server/src/space/runtime/spaceRuntime/sessions.js:644,679`, `tick.js:156`; not re-read).
@@ -144,16 +156,37 @@ hold key `LU:<createdAtMs>:<taskID>` (V `:154`).
 ### 4.2 Help call (attack on an LU worker)
 - Callable victim roles: hauler, shuttle, courier, miner, ice_miner, mining_support, salvager, manufacturer, researcher,
   market_operator (V `AT/livingProtectionRuntime.js:14-15`).
-- Limits from `PLAN` (V `CP/callPlan.js:9-29`): 3 live calls per faction, 24 in the world; 4 wings per wave, 12 per call;
-  waves at +2 min then every 5 min, only when every live wing failed (V `CP/callManager.js:643`); hunt radius and
+- One call covers an area (C24, `CP/callManager.js` `hostFor`/`merge`): a further attacker within 5 gates of the system a
+  live call was opened in (same side of the highsec line, players with players) joins it and takes no new slot. Each attacker
+  keeps their own position, camp, sightings and waves, and gets their own first wave; the 12 wings are shared. SMALL-lease
+  players keep their own call.
+- A call with fewer than 4 free places (no whole first wave) takes no newcomer while a slot is free: they get their own call
+  (own 12 wings, own first wave). At a cap they join the nearest call of the area, else the quiet rule below makes room.
+- An attacker who is done leaves the call and their wings turn to the others; the last one ends it. A wing that may not or
+  cannot reach the next one (divert refused, more than 5 gates) is sent home at once and frees its place; a wing waiting for
+  its weapons timer is judged when the timer ends.
+- On a shared grid each wing goes at its own attacker first (`engageHere`); when that one dies, docks, jumps or leaves, the
+  wing is ordered on another attacker there. A docked attacker's wings beside another attacker camp only after that one is
+  gone. Each attacker's wings have their own order owner, so standing one group down leaves the others' orders. A wing whose
+  attacker is seen jumping drops its fight and takes no new one there: it follows them when its weapons timer ends.
+- A quiet attacker does not end by time alone. Only when a cap would refuse a newcomer, the call longest without contact ends
+  (`no-contact`, marked 15 min), if every attacker in it has had no shot, sighting or near wing for 15 min and none of its wings
+  is on its way or fighting; a full faction frees only its own calls. In a full 16-attacker call of the newcomer's area, the
+  longest such quiet attacker leaves instead.
+- Limits from `PLAN` (V `CP/callPlan.js:9-29`): 5 live calls per faction, 24 in the world; 4 wings per wave, 12 per call;
+  waves at +2 min then every 5 min, only when every live wing failed (V `CP/callManager.js:943-949` at an earlier commit); hunt radius and
   "escaped" distance 5 jumps; docked 30 min ends the call; mark 15 min after an escape; 30 s undock wait, 2 undock campers.
-- End reasons: `destroyed`, `escaped`, `docked-30min`, `logged-off`, `attacker-gone` (V `CP/callManager.js:332,349,655-667`).
-- First wave asks power >= max(1, 1.25 x attacker strength) (V `CP/callManager.js:252`).
+- End reasons: `destroyed`, `escaped`, `docked-30min`, `logged-off`, `attacker-gone`, `no-contact` (V `CP/callManager.js:184,198,528,550,959-973` at an earlier commit).
+- First wave asks power >= max(1, 1.25 x attacker strength) (V `CP/callManager.js:389` at an earlier commit).
 
 ### 4.3 Raid response (conflict encounters)
 `dispatchConflictResponse` -> `protection.response` with `maxCandidates = config.livingConflictResponseMaxCandidates ?? 1`
-(V `LUR:6174`; schema default 3, V `XEVE:1801`). Mandate rules (faction, evidence, area, lowsec permission) in `mandateRefusal`
+(V `LUR:6195`; schema default 3, V `XEVE:1732`). Mandate rules (faction, evidence, area, lowsec permission) in `mandateRefusal`
 (I: reader cite `AT/livingProtection.js:313-343`). One decision line per raid (rule 0.8).
+Pirate space (1.0.2, V `AT/livingConflictRuntime.js:617`, `AT/livingPirateSpace.js:30` at an earlier commit): an encounter that would move a
+pirate-faction flight into empire high-sec is refused. Pirate journeys, hunts and pursuits are planned on a low/null road only
+(V `AT/livingMissionJourney.js:57-71`, `AT/livingLowsecCorridors.js` `piratePath`); no legal road home = a data move home, never a strand.
+Not covered yet: patrol gangs on saved routes and trips already under way at the update still cross high-sec.
 
 ### 4.4 Hostile-wing hunt of a player ("gank")
 - Bands: low = 0 < sec < 0.45, null = sec <= 0; high sec and wormholes never (V `GK/gankRules.js:50-58`).
@@ -168,11 +201,11 @@ hold key `LU:<createdAtMs>:<taskID>` (V `:154`).
   removes the entity as `combat` with the outcome id (V `:1546,1585`), `confirm`s, cascades, spawns the wreck (I for the full
   order: reader cites `:1510-1588`). The outcome tick
   `consume`s the confirmed row -> `capsuleers.lose(actor, "physical", {lossID: row.id})` -> durable LU save -> row `complete`
-  (I: reader cite `LUR:13354-13396`).
+  (I: reader cite `LUR:13385-13427`).
 - Off grid: `finalizeConflictEncounter` refuses to book until the loss intents are durable, skips victims already booked
   (ice/gas settlement, mission journey, same lossID or issue token), consumes the kill credit, writes the off-grid row, then
-  `recordShipDestruction(actor, "conflict", ...)` (V `LUR:8214-8311`). A watched (materialized) fight writes no off-grid row
-  (V `LUR:8142`).
+  `recordShipDestruction(actor, "conflict", ...)` (V `LUR:8245-8342`). A watched (materialized) fight writes no off-grid row
+  (V `LUR:8173`).
 - Killmail: only for a hull on a grid; an LU victim gets a real `victimCharacterID` only with `livingUniverseFlightID`
   (V `killmailTracker.js:322-327`).
 
@@ -182,11 +215,11 @@ hold key `LU:<createdAtMs>:<taskID>` (V `:154`).
 - Continuation policy: `hold_task` for extraction or roles miner, mining_support, ice_miner, salvager, shuttle, courier,
   market_operator; `next_job` hauler; `workplace` manufacturer; else `rejoin` (V `CR/index.js:16-23`).
 - Earliest boarding: `livingUniverseReplacementDelaySeconds` (V 300 in `config/xeve.json`), scaled by off-grid activity
-  (I: reader cite `LUR:1719-1721`).
+  (I: reader cite `LUR:1740-1742`).
 - Owner scope: only owner kind `livingUniverse` is covered; belt rats, missions, sites, dungeons, ambient mining, Triglavian,
   Drifter, imperial procession excluded; `industrialHirelings` deferred (V `CR/scope.js:5-9`).
 - Boarding is the seam to finite stock: `board` -> `drawHullForActor`; refusal raises replacement demand ([LU Industry](LU-INDUSTRY-AGENT-GUIDE.md) section 4.5;
-  I: reader cites `LUR:13110-13162`).
+  I: reader cites `LUR:13141-13193`).
 
 ## 5. Money and item moves
 
@@ -197,12 +230,15 @@ hold key `LU:<createdAtMs>:<taskID>` (V `:154`).
   (I: reader cite comment `:225-228`).
 - Counters `pilot.losses`, `replacementCount` and loss telemetry move once per `lossID`, guarded by `capsuleerLastLossID`
   (V `AT/livingCapsuleerRecovery.js:200-207`).
-- lossID shapes: `conflict:<worldCreatedAtMs>:<encounterID>:<actorID>` (V `LUR:8115`), the outcome row id for physical deaths,
+- lossID shapes: `conflict:<worldCreatedAtMs>:<encounterID>:<actorID>` (V `LUR:8146`), the outcome row id for physical deaths,
   `migration:<id>:<gen>` for adopted grounded pilots (I: reader cite `CR/index.js:714`).
 - The off-grid row carries no ISK; the Monitor prices the fit at base prices when shown (I: reader cite `SEC/luMonitor/offgridKillView.js:7-9`).
 - Insurance and the industry handout are other areas.
 
-## 6. Switches (default at LU 261219.1; schema V by line; `config/xeve.json` override named where set)
+Counters (1.0.2): conflict loss and player-credit counters rise once per booked loss; a pending save counts when it lands, a
+refused one never (V `LUR`, `recordShipLossTelemetry`, at an earlier commit).
+
+## 6. Switches (default at an earlier commit; schema V by line; `config/xeve.json` override named where set)
 
 Live/restart: settings are read from the config object at use time (rule 0.9), but how an edited config file reaches a running
 process was not traced, so every row below is **restart (I)** unless marked "read once" (restart, V). Gank, hunt and protection
@@ -211,17 +247,17 @@ are stale, see section 11).
 
 | Key | Default | Notes |
 |---|---|---|
-| `livingUniverseGankEnabled` | true (V `XEVE:3902`; not set in `config/xeve.json`) | Gate `livingUniverse.gank`. |
-| `livingUniverseGankLowChancePercent` / `NullChancePercent` | 20 / 30 (V `XEVE:3912,3922`) | Per arrival roll. |
-| `livingUniverseGankCooldownHours` / `MaxLiveOps` | 2 / 4 (V `XEVE:3962,3992`) | Clamped when read (I: reader cite `GK/gankRules.js`). |
-| `livingUniversePirateHuntsEnabled` | true (V `XEVE:1278`; `config/xeve.json` true) | Gate `livingUniverse.pirateHunts`. |
-| `livingUniverseHuntSmallPercent` | 80 (V `XEVE:1563`) | Share of SMALL hunts. |
-| `livingConflictProtectionEnabled` | true (V `XEVE:1871`; `config/xeve.json` true; after 1.0 always on; the switch will be removed) | Gate `livingConflict.protection`. |
-| `livingConflictResponseMaxCandidates` | 3 (V `XEVE:1801`) | Runtime fallback `?? 1` (V `LUR:6174`). |
-| `livingConflictPoliceRaidMaxActive` | 1 (V `XEVE:1836`) | 0 = no cap. |
-| `livingHelpCallTrueSpeedEnabled` | true (V `XEVE:1825`) | Real-speed help-call ETA. |
-| `livingNpcLockBalanceEnabled` | true (V `XEVE:505`; `config/xeve.json` true) | NPC lock floor 2.5 s. |
-| `livingHostilityMinutes` / `livingHostilityStandingFloor` | 15 / -5 (V `XEVE:3430,3443`; same in `config/xeve.json`) | Faction hostility window. |
+| `livingUniverseGankEnabled` | true (V `XEVE:3833`; not set in `config/xeve.json`) | Gate `livingUniverse.gank`. |
+| `livingUniverseGankLowChancePercent` / `NullChancePercent` | 20 / 30 (V `XEVE:3843,3853`) | Per arrival roll. |
+| `livingUniverseGankCooldownHours` / `MaxLiveOps` | 2 / 4 (V `XEVE:3893,3923`) | Clamped when read (I: reader cite `GK/gankRules.js`). |
+| `livingUniversePirateHuntsEnabled` | true (V `XEVE:1220`; `config/xeve.json` true) | Gate `livingUniverse.pirateHunts`. |
+| `livingUniverseHuntSmallPercent` | 80 (V `XEVE:1494`) | Share of SMALL hunts. |
+| Traffic protection | always on since 1.0.2 (no switch; an old key is ignored) | Runs under `livingConflictEnabled`; the former gate `livingConflict.protection` is gone. |
+| `livingConflictResponseMaxCandidates` | 3 (V `XEVE:1732`) | Runtime fallback `?? 1` (V `LUR:6195`). |
+| `livingConflictPoliceRaidMaxActive` | 1 (V `XEVE:1767`) | 0 = no cap. |
+| `livingHelpCallTrueSpeedEnabled` | true (V `XEVE:1756`) | Real-speed help-call ETA. |
+| `livingNpcLockBalanceEnabled` | true (V `XEVE:491`; `config/xeve.json` true) | NPC lock floor 2.5 s. |
+| `livingHostilityMinutes` / `livingHostilityStandingFloor` | 15 / -5 (V `XEVE:3361,3374`; same in `config/xeve.json`) | Faction hostility window. |
 | env `EVEJS_NPC_COMBAT_TICK_BUDGET_MS` | 8 (V `NPC/npcBehaviorScheduler.js:18` constant, `:19` env name) | Read once at load (restart, V `:16`). |
 | env `EVEJS_DISABLE_NPC_COMBAT_DORMANCY` | unset = dormancy on (V `NPC/npcCombatDormancy.js:68-70`) | Kill switch. |
 | env `EVEJS_LU_BOUNDED_CHECKPOINT` | on; `0` = old unbounded wait (V `CR/state.js:23-26`) | Rollback switch. |
@@ -234,7 +270,7 @@ Constants, not settings: call plan, C1 timings, hunt limits, fight-role ranges, 
 - One recovery row per pilot; a row never moves to another life (stale generation or token refused, V `CR/index.js:346-352`).
 - Native removal of an LU hull needs a matching outcome (rule 0.1).
 - Off-grid row: one per victim per encounter, idempotent on `killRef` (V `SEC/offgridKills.js:150-153`); opponents are read
-  before the first loss is booked (V `LUR:8266-8270`).
+  before the first loss is booked (V `LUR:8297-8301`).
 - Killmail commit is idempotent on `killID` (I: reader cite `KM/killmailState.js:644-646`).
 - Hostile players are never "unknown": unknown mass counts as the typical hull of its class, or a frigate (V `CP/groupAssess.js`).
 - A leaving group is never sent back to fight by the worn-down path (V `CP/combatPilots.js:135-136`).
@@ -249,8 +285,8 @@ Constants, not settings: call plan, C1 timings, hunt limits, fight-role ranges, 
   `capsuleerDestructionOutcomes.test.js`, `livingOffgridKills.test.js`, `livingOffgridBackfill797.test.js`,
   `killmailLivingUniverseVictim.test.js`, `livingCombatCallManager.test.js`, `livingCombatGroupAssess.test.js`,
   `sharedHuntBudget.test.js`, `gankRuntime.test.js`, `gankWorld.test.js`, `npcCombatDormancy.test.js`,
-  `npcLockBalance585.test.js`, `conflictResponseDecision.test.js`, `livingEngagementTiming.test.js`.
-- No test found by name for `CR/groups.js`, `CR/safeReturns.js` rekey paths, killmail pending recovery, `npcEntityEwarCatalog.js`
+  `npcLockBalance585.test.js`, `killmailPendingGiveUp101.test.js`, `conflictResponseDecision.test.js`, `livingEngagementTiming.test.js`.
+- No test found by name for `CR/groups.js`, `CR/safeReturns.js` rekey paths, `npcEntityEwarCatalog.js`
   (I: name search only; they may sit inside larger files).
 - Never read world or market databases to check a fight; use logs and the lines in rule 0.8.
 
@@ -271,16 +307,13 @@ With the rest of LU:
 
 ## 10. Known flaws (short; full list with scenarios in the internal flaw file)
 
-- C-W1 (W, unsure): off-grid backfill does not test `encounter.materialized`, while live recording does (V `LUR:8142` vs
-  `:8180-8183`).
-- C-S1 (S, confirmed by reading): a killmail whose `prepare` throws stays in `pending` and is re-tried every boot, with no
-  attempt cap (V `KM/killmailPostCommitPipeline.js:139-150,245-265`).
-- C-M1 (M, unsure): bounty and kill credit are written before the killmail is reserved; a failed reservation leaves a paid bounty
-  without a killmail (I: reader cite `killmailTracker.js:1122-1190`).
-- C-S2 (S, cause confirmed): turning `livingConflict.protection` off runs `protection.stop`, which does not end help calls; only server
-  stop calls `shutdownCalls` (V `AT/livingProtection.js:1288-1295`, `LUR:18023`).
-- C-S3 (S, unsure): a player call has no maximum age; a player who stays put can hold a faction's call slots (V `CP/callManager.js:643-669`).
-- Known gap: help calls, marks, hunt cooldowns and kill credit do not survive a restart (rule 0.4).
+- C-W1 (W, unsure): off-grid backfill does not test `encounter.materialized`, while live recording does (V `LUR:8173` vs
+  `:8211-8214`).
+- C-S2 (S, cause confirmed): turning `livingConflictEnabled` off (the protection switch is gone since 1.0.2) runs `protection.stop`, which does not end help calls; only server
+  stop calls `shutdownCalls` (V `AT/livingProtection.js:1288-1295`, `LUR:18070`).
+- C-S3 (S, unsure): a player call has no maximum age; a player who stays put can hold a faction's call slots (V `CP/callManager.js:940-976` at an earlier commit).
+- Known gap: help calls, marks and kill credit do not survive a restart (rule 0.4). Hunt cooldowns: fixed in 1.0.2, except the
+  older cooldown of a leader that finished two hunts.
 
 ## 11. Other docs for this area (link; do not repeat)
 

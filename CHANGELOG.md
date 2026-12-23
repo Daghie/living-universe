@@ -12,6 +12,45 @@ heading that fits it. `git log` holds the rest.
 
 ---
 
+## 1.0.2 (261223.1)
+
+Fixes and small additions on top of 1.0.1. Settings and saves carry over; no world conversion.
+
+- **A server crash shortly after a hauler had taken part of a miner's ore could leave a world that no longer started (hired crews and your corporation's operations); it starts now. A world already stuck this way is not repaired.**
+- **AI miners, and your corporation's miners outside an operation you run, no longer make the server wait for a save after every laser cycle (after a server crash a little of their ore can be counted twice).**
+- **Manufacturer research trips no longer get stuck after coming back empty.** A world with stuck flights recovers by itself after the update. Thanks to klimesrenz for the report and analysis (#6).
+- **Switching trade wars off now pauses them instead of deleting them, and a restart no longer gives phantom bids their used-up allowance again.** Switched back on, a war carries on with what it had already spent.
+- **Haulers on a capped route are no longer sent through an active Incursion, and an AI ship remembers after a restart which gate it was fleeing.** A haul with no safe route waits instead. Members of player corporations still forget the gate after a restart.
+- **A visible AI ship on an ordinary flight that may not fly its route now warps to a station and docks instead of waiting until nobody is watching.** It docks at its base or the best allowed station in the system it is in; a ship on a journey (mission, ice trip, shipment escort and the like) still stands still as in 1.0.1; this is a known flaw.
+- **Pirate pilots are no longer routed into empire high-sec on their trips, and pirates are no longer moved there to attack empire patrols.** Pirates, their shipment escorts included, also find a way round an Incursion that stays out of high-sec where one exists, and a pirate shipment escort takes the shortest road that avoids high-sec. This is the first part only: patrol gangs on saved routes can still cross high-sec, and a trip already under way at the update finishes its old route.
+- **Pirates caught in high-sec or a dead-end pocket by the new rule at the update no longer stay stuck there.** A wing that lost its key ships and has no way home outside high-sec is put back at its base, and so is a single pilot who can no longer get home; a pilot fetching a new ship along a road through high-sec arrives without flying it. None of this happens while a player can see them, and a wing in a pocket may first wait up to an hour there for its pilots. Pirate haulers on a special trip take the way around high-sec where one exists; those on saved patrol routes can still cross it.
+- **A restart no longer forgets which players are being hunted or were hunted recently.** A small hunt still under way at the restart ends, and its cooldown counts. A pirate leader remembers only its newest finished hunt.
+- **Police and guards no longer keep leaving to re-arm over damage they cannot repair.** One that comes into view and leaves it again after each trip can still make a new trip each time. A ship that vanished without a trace is now named once in the log, and the Monitor's corporation inspector polls every 30 seconds.
+- **A pirate mining fleet no longer loses the record of its load when planning its next trip fails.**
+- **An agent no longer offers you the mission you just did, also after a server restart.** LU now reads your saved mission history to see what an agent offered you. LU mining and station courier agents draw from all their jobs instead of three a day, the LU courier jobs never give the same kind twice in a row, and a freight courier agent with several routes gives you another route when you ask again right after an offer (if you did other missions in between, a route can come back; with one route it is the same route). Combat agents still have 16 missions a day.
+- **LU missions fix several small faults: an accepted chain part that runs out of time is recorded as quit, the faction pays a supply time bonus exactly when you got it, and the on-screen objective is for the site you landed at.** The Monitor also counts a mission quit after a restart, and supply offers and briefings recover better.
+- **Mining missions, the X-Eve load watchdog and traffic protection are always on.** Their three on/off settings are gone; an old settings file that still has them starts normally and the value is ignored (a world that had X-Eve switched off no longer gets the old hourly family estate income).
+- **Corporations now take their Corp LP tax from members' combat mission LP, and the Corp window shows the LP each member earned and the corporation's total.** With the tax rate at 0 nothing changes. The window's LP totals count only from the update on.
+- **The Corp window's Centers tab shows saved minimums of 10 or more in full, and its longer labels no longer run under the number boxes.**
+- **Paying out loyalty points no longer gets slower the longer your world has run.**
+- **The freeze of 10 to 30 seconds a few minutes after start, on worlds with player corporations, is fixed.** Opening the Corp window right after start can still pause about 1.6 seconds once, and picking the first planet for a new corporation, or for a free planet slot, can pause up to 3 seconds once.
+- **New Monitor slider for the corporation recruitment rate in the player view's Sandbox options.** It sets the same value as the operator setting (0.5x to 10x, default 1x).
+- **Faction factories build for other bases again instead of counting resident pilots' spares as free stock.** Pirate factions gain most; expect them to use more minerals for a few days, and some hulls stay held back by the premium limit.
+- **Faction spare ships and fittings are handled consistently: freight and refit checks follow the reserve-depth setting, and a fit recovery gives as many copies as the first issue.** A merged faction balance is no longer overwritten by starting capital, and a first or handed-back hull is no longer shown as replacing a destroyed one.
+- **A faction refinery run that lost its minerals after its ore was taken is now paid what it is owed, by itself.** Each is checked once per server start (at most 5 released per economy pass), and what cannot be proven stays set aside.
+- **The Monitor and `/economy status` now show refinery runs and factory jobs that are set aside or still waiting.**
+- **Monitor settings tell the truth about saving: a features save answers for each file, and a failed re-time of industry jobs can be retried.** A server restart forgets that pending retry. Conflict loss and kill-credit counters count each loss once.
+- **Apply in the Monitor works on the first click.** A dropdown closed with the keyboard no longer freezes its section.
+- **Long-running worlds stay tidier: finished capsuleer recovery records are removed after 7 days, and a failing economy stage is logged even past the 64-stage limit.**
+- **A new world's start waits out a busy market, corporation explorers start no site while saves are behind, and the log shows where X-Eve spends its start-up time.**
+- **The freeze of a second or more when pirate home ore sites first appear is fixed:** the server no longer saves after creating each site. Renewals after a long stop still save once per ore slot.
+- **An update dry run leaves the install folder untouched, checks free space before copying, and leaves no copy behind after Ctrl-C.** The settings carry also keeps retired settings in your file, and after Ctrl-C the tool may finish copying the current file before it exits.
+- **LU no longer contains its portrait download scripts.** Use the install's own portrait tool or another downloader, as [docs/BOT-PORTRAITS.md](docs/BOT-PORTRAITS.md) describes.
+- **On Linux the update can now bring a ready-built market program, for a folder whose own is missing or not verified.** It needs a 64-bit PC with glibc 2.34 or newer; if it cannot be used, the update still goes through and says how to build it, Windows players still build it themselves, and with the Linux launcher (`evejs-linux-launcher.sh`) a new, copied or moved folder still needs Prepare/Verify Runtime Compatibility as before (V0nCleef's launcher accepts the program at once).
+- **One AI help call now covers the attackers of an area, and a faction can run five calls at once instead of three.** An attacker within 5 gates of where a call began, on the same side of the high-sec line, joins it and shares its 12 wings, or gets a call of their own when fewer than 4 places are free and a call is free; a quiet call is ended early only to make room for a new attacker, and calls are still forgotten at a restart.
+- **Your corporation's miners now take rare ore in reach first: any moon ore, Mercoxit, Arkonor and Bistot.** Only when at least half of the normal mining time is left after the longer trip; mining operations keep their usual rock order, and in high-sec only when the rare ore is worth at least as much as the plain ore they would mine otherwise. A moon belt nobody has visited yet, or one that has just renewed, is usually taken only an hour or more after the first look.
+- **Mining saves are much lighter.** When AI miners or players mine an asteroid in a loaded system, the server now usually saves only that asteroid instead of every asteroid in the system, so systems with many miners stall far less. Mining in systems that are not loaded is saved as before. Ore, mining cycles and orders are unchanged.
+
 ## 1.0.1 (261221.2)
 
 Fixes and small additions on top of 1.0. Settings and saves carry over; no world conversion.
@@ -42,7 +81,9 @@ Fixes and small additions on top of 1.0. Settings and saves carry over; no world
 - **Update tool:** mistyped options are refused and `--help` never changes anything; it prints recommended setting changes; a start refused by the readiness check stops; releases ship a per-file checksum list (`lu-<release>-files.sha256`).
 - **Six dead settings are removed** (four `industrialMiningCrews*`, `newCharacterStarterProgression`, GroundUnsupplied). Your settings file is carried over byte for byte by the update.
 - **LU Monitor killmail and market pictures load again after a restart.** The start scripts build the market tree before the icon cache, and a Monitor started with an empty icon book reads `icons.json`. Thanks to AsyrDFC for the report and TNWanderer for the analysis and patch (#4).
-- **AI pilots show real faces.** Every pilot gets one face matched to its gender and race, kept for good (hired crews too). The first start of 1.0.1 assigns the faces once; the sync downloads about 0.5 GB of portraits (512 px). Thanks to TNWanderer for the report and patch (#5).
+- **Pilots show their own face.** Every pilot gets one face from the pool of CCP agents that have a real portrait, matched to its gender and race, the least worn face first, and keeps it for good (pilots from LU 1.0 get theirs once, on the first start after this release). The pictures are not shipped: start the server once, then
+  download them as [docs/BOT-PORTRAITS.md](docs/BOT-PORTRAITS.md) describes.
+  Before this every pilot showed the placeholder. Industrial hirelings and crew keep their face on their contract too. Thanks to TNWanderer for the report and patch (#5). [Details](docs/BOT-PORTRAITS.md).
 
 ## Unreleased
 
@@ -974,9 +1015,6 @@ Fixes and small additions on top of 1.0. Settings and saves carry over; no world
 - **Hideout, Lookout, Watch and Vigil complexes in high-sec, and Provisional Outposts, Outposts and Annexes in low-sec.**
   Two pockets and a gate, normal-loot pirates, and a faction commander or overseer that carries the faction loot. They
   spawn only in their own pirate faction's space (new `evejs.unrated-complexes` pack).
-- **Pilots show their own face.** Every pilot gets one face from the pool of CCP agents that have a real portrait, matched to its gender and race, the least worn face first, and keeps it for good (pilots from LU 1.0 get theirs once, on the first start after this release). Start the server once, then run
-  `node server/scripts/syncLivingUniversePortraits.js` to download the pictures of the faces in use (one 512 px file each).
-  Before this every pilot showed the placeholder. Industrial hirelings and crew keep their face on their contract too. Thanks to TNWanderer for the report and patch (#5). [Details](docs/BOT-PORTRAITS.md).
 - **Every pilot has its own name.** The name list grew to 6,000, so pilots no longer get a number after
   their name, and existing pilots are renamed once on the first start after this update. A few names
   carry a meme number.

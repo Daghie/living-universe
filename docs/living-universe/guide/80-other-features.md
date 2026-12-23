@@ -6,7 +6,7 @@ For files and code, see the [technical page](../technical/80-other-features.md).
 
 ## Live events
 
-Live events are not a supported feature of LU 1.0; the remaining code is not maintained and will be removed.
+Live events are not an advertised 1.0 feature; their future use is being studied. With the shipped settings the server still runs one of them: a small independent mining operation in high-sec.
 
 ## The Amarr parade
 
@@ -115,7 +115,7 @@ the game's own courier is offered.
   worth no more than the courier pay of the level (13,800 ISK at level 1 up to 312,000 ISK at level 5), so selling the
   cargo never beats the run.
 - `luMissionsCourierSharePercent` (default 100) is the share of offers at those agents that are LU couriers.
-  A given agent offers up to three of the ten themes in one day, and a different three the next day.
+  An agent can offer any of the themes that fit it, and skips the last 8 it offered you (since 1.0.2).
 
 ## LU mining missions (on by default)
 
@@ -133,7 +133,7 @@ built from the game's 40 mining mission pockets, rock for rock, so the site look
   the few pockets that have guards in the game keep them.
 - `luMissionsMiningSharePercent` (default 100) is the share of offers at those agents that are LU missions; the
   rest are the game's own. `luMissionsMiningRewardPercent` (default 100) scales ISK and bonus against stock.
-- An agent offers three of its level's missions in one day, and a different three the next day.
+- An agent draws from all of its level's missions and skips the last 8 it offered you (since 1.0.2).
 - **After a server crash right after accepting** (within a few seconds), the mission's site can be missing, as for the game's own missions: quit the mission and take a new one.
 
 ## LU combat missions (on by default)
@@ -174,10 +174,14 @@ Sansha's Nation or the Serpentis, or against Rogue Drones (about one offer in si
 - `luMissionsCombatSharePercent` (default 100) is the share of offers at those agents that are LU missions; the rest
   are the game's own.
 - `luMissionsCombatMenuSize` (default 16, 3-39) is how many different missions an agent has on offer in one day (the
-  same list for every pilot, a new list the next day, at most the 39 it can offer). No repeats: while its list has
+  same list for every pilot, a new list the next day, at most what it can offer, 42 to 63 per level). No repeats: while its list has
   others, an agent never offers you one of the last 8 missions it offered you, nor a mission on the site layout of
-  its last 4 offers. All three jobs at one kind of site count as the same site. A server restart forgets this, so
-  the first offer after a restart can repeat one.
+  its last 4 offers. All three jobs at one kind of site count as the same site. A server restart does not forget
+  this: the list is filled again from your saved mission history. LU mining and courier agents follow the same idea:
+  mining and station couriers draw from all their jobs (not only a few per day) and skip your last 8 there, and the
+  courier jobs (Hot Cargo, Rush Order, The Tail and the distance runs) never give the same kind twice in a row. A
+  freight courier agent with several routes gives you another route when you ask again right after an offer; if you
+  did other missions in between, a route can come back. With one route it is the same route.
 - The 1,392 global missions (464 three-part arcs: Mordu's Legion, mercenaries, navy deserters per empire, Equilibrium of Mankind, clone soldiers,
   Sansha incursions, Triglavians, Sleepers and Drifters) are offered by the same Security agents when
   `luMissionsCombatGlobalEnabled` is on (default). Most groups run at mission levels 1-5; clone soldiers stop at level 3,

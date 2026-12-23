@@ -135,7 +135,22 @@ function createRecoveryStorage(repository, fences = null) {
       for (const id in old) if (!result?.data || !(id in result.data)) yield [id, old[id]];
     }
   }
-  return { list: collection => read(collection), entries, get: read, put, fence };
+  // Completed-row pruning (C-P1). Deletes one row and fences the delete like any
+  // other row write. Returns true only when the delete is durable; while the
+  // legacy copy is not yet durable the legacy rows still back the table, so
+  // nothing is removed (a restart would read the legacy row back).
+  // options.deferFence: delete from the cache only; the caller then fences the
+  // whole batch ONCE with fence() (one handoff per pass, not one per row).
+  function remove(collection, id, options = {}) {
+    ensure();
+    if (!migrated || !id) return false;
+    const result = repository.remove(TABLE, address(collection, id));
+    if (result?.success !== true && result?.errorMsg !== "ENTRY_NOT_FOUND") throw Error("CAPSULEER_RECORD_WRITE_FAILED");
+    // The bounded handoff fence (never a synchronous flush on the tick); a pending fence retries next pass.
+    if (options.deferFence !== true) fence();
+    return true;
+  }
+  return { list: collection => read(collection), entries, get: read, put, fence, remove };
 }
 
 module.exports = { createRecoveryStorage, GROUPS, TABLE, LEGACY_TABLE };

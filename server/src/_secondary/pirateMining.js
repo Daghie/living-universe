@@ -256,7 +256,13 @@ function createPirateMining(d) {
         // claim and preserve it if another reservation wins in the meantime.
         const settledManifest = miner.miningManifest;
         miner.miningManifest = null;
-        const assigned = d.journeys.assign(miner.flightID, { ownerID, kind: "mining_expedition", destination }, nowMs);
+        let assigned;
+        try {
+          assigned = d.journeys.assign(miner.flightID, { ownerID, kind: "mining_expedition", destination }, nowMs);
+        } catch (error) {
+          miner.miningManifest = settledManifest;
+          throw error;
+        }
         if (!assigned.success) {
           if (supplying) reporting.attempt(miner, candidate.proactive, B.CLAIM, candidate);
           miner.miningManifest = settledManifest;

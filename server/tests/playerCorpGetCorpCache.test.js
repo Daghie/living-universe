@@ -53,7 +53,7 @@ function fixture() {
     const answer = JSON.parse(service.Handle_GetCorp([], { characterID, corporationID }));
     return { answer, ms: performance.now() - started };
   };
-  return { state, poll };
+  return { state, poll, service };
 }
 
 test("R5: the second GetCorp of an unchanged corp is served from the cache in under 50 ms", () => {
@@ -144,4 +144,14 @@ test("R7: a hangar/wallet table write changes the cache stamp, and the change sh
     generations.set(table, generations.get(table) + 1);
     assert.equal(poll(), hangar.drops, `a ${table} write shows on the next poll`);
   }
+});
+
+test("CMD-15: a client error line does not clear the GetCorp cache", () => {
+  const { state, poll, service } = fixture();
+  poll();
+  const logged = JSON.parse(service.Handle_LogClientError([JSON.stringify({ window: "LU Corp", where: "draw", text: "boom" })],
+    { characterID: CEO }));
+  assert.equal(logged.success, true);
+  poll();
+  assert.equal(state.calls, 1);
 });

@@ -133,7 +133,7 @@ test("legacy/split timestamp authority is identical to runtime selection", t => 
   assert.equal(tool.readPopulationSnapshot({ db: f.db }).source, "v2");
   const header = JSON.parse(f.db.prepare('SELECT json FROM npcRuntimeState WHERE key=?').get("livingUniverseStorageV2").json);
   f.put("livingUniverseStorageV2", { ...header, status: "building" });
-  // B9 PF1/PL-02 (COORD FINAL DECISION, b101): a legacy blob OLDER than the split rows must never stand in for
+  // PF1/PL-02: a legacy blob OLDER than the split rows must never stand in for
   // them when the save was cut off ("building" + rows). Refusing is the intended new behaviour, not a weakening.
   assert.equal(tool.readPopulationSnapshot({ db: f.db }).source, "refused", "unfinished split with rows refuses (PL-02)");
 });

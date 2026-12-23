@@ -1512,6 +1512,18 @@ def check_finance_page(source, path, window_path=None):
                      'One Master Wallet tax journal entry per member window'):
             if want not in shown:
                 problems.append('%s: the Finance page does not draw %r' % (size, want))
+    # Mission LP: the corp's share with its start, and an LP column per member; absent without LP.
+    plain = drawn_text(controller, corp, 'large', 'finance', 'goals')
+    for gone in ('Mission LP to the corp', '<b>LP</b>'):
+        if gone in plain:
+            problems.append('finance without mission LP draws %r' % gone)
+    with_lp = dict(corp, treasury=dict(treasury, lp={'corp': 4321, 'sinceSecondsAgo': 7200},
+                                       byMember=[dict(treasury['byMember'][0], lp=43210), treasury['byMember'][1]]))
+    for size in ('large', 'small'):
+        shown = drawn_text(controller, with_lp, size, 'finance', 'goals')
+        for want in ('Mission LP to the corp: <b>4k</b>', 'counted since 2h', '<b>LP</b>', '43k'):
+            if want not in shown:
+                problems.append('%s: finance with mission LP does not draw %r' % (size, want))
     empty = sample_corp()
     empty['treasury']['hourly'] = []
     empty['treasury']['byActivity'] = []

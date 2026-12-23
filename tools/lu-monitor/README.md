@@ -22,7 +22,7 @@ buy orange (colour-blind safe, always also written), security with H / L / N aft
 | **Market** (Figma draft, 15 Dec 2026) | The game's Regional Market window. Left: Browse (the whole market-group tree, a level per opened group, from marketTree.json) and Quickbar (items you starred, kept in this browser), with a search. Right: Details (the item, Sellers over Buyers with Jumps, Quantity, Price, Location, buyers' Range and Min., ISK / jump and Expires in; NPC SEEDED tag on seed stock only, none on stock the Living Universe delivered; cheapest green, highest red) and Groups (every item in the group); Price History with 1M-MAX under the chart. The title menu picks a region or **New Eden** (every region, best 1,000 a side). **More Services**: Station View (a tab; a station name in a book opens it), Inventory Pricer and Fit Finder (WIP). Origin System sets where jumps count from. Character name, wallet and portrait in the corner. | `/api/player/market/tree?group=`, `/api/player/market/types?q=`, `/api/player/market/type?typeID=&regionID=` (0 = New Eden) and `/api/player/market/history` when an item is open, at most once a minute; `/api/player/character` once a minute |
 | **Killmails** (#561) | Kills between players and LU pilots, and LU off-grid battles, newest first, 50 a page: when, kind (On grid / Off-grid battle, in words), system, ship lost, pilot, killed by (+ how many more pilots; the campaign for an off-grid battle), value (about for off-grid). Filter All / On grid / Off-grid battles with counts; a search over the page. A row opens the full killmail: fitting ring, items by slot and hold, values, attackers. An off-grid battle says damage and drops are not simulated and has no damage columns. No rats or other NPC kills. | `/api/player/killmails?kind=` every 30 s while open; `/api/player/killmail?id=` or `?ref=` once per opened kill |
 | **Atlas** | Unchanged: stars by security, gates, region and system names; pan, zoom, click for name, security, region. No resources, fleets or claims. Zoom out stops just past the whole cluster; a drag can push it about 10% off screen (#544). | `/api/map`, once |
-| **Sandbox options** | Cards: skill training speed, industry/science job speed, rat loot chance, new-player starting ISK, each with its value, presets, a custom box and its allowed range. **LU features** (b26 #530) beside them: the outside-PR features' settings, each saying when a change applies. LU Corp's settings are read-only in the Debug drawer. | `/api/player/settings`, `/api/player/features`; each press posts one change |
+| **Sandbox options** | Cards: skill training speed, corporation recruitment rate (0.5x–10x slider), industry/science job speed, rat loot chance, new-player starting ISK, each with its value, presets or slider, a custom box (for non-sliders) and its allowed range. **LU features** (b26 #530) beside them: the outside-PR features' settings, each saying when a change applies. LU Corp's settings are read-only in the Debug drawer. | `/api/player/settings`, `/api/player/features`; each press posts one change |
 
 **Debug: the header button.** Labelled **Debug mode**. It opens the page's own box, *Switch to Debug
 mode?*, and only **Switch to Debug** posts `/api/mode`; the page reloads into the operator Monitor,
@@ -946,14 +946,15 @@ framework (offers, offer faults, unavailable; red on any offer fault), one with 
 "generator off" row. Every field is optional; an absent one is left out rather than shown as zero. Numbers only, operator only.
 `mergeUniverse` also forwards `incursionAvoid` and `population.soloSplit`, which it used to drop.
 
-### The four settings change the running world
+### The settings change the running world
 
 | Setting | What it does | Cost |
 | --- | --- | --- |
+| Corporation recruitment (slider) | Multiplies how fast NPC pilots apply to join player corporations (0.5x to 10x in 0.5x steps; default 1x). Lives in **Sandbox** alongside Skill training speed; writes `playerCorpRecruitmentRate` in `config/xeve.json` | Immediate |
 | Ambient population | Re-plans the population, exactly as `/population load <n>` does: 1,000 to 5,000 in steps of 1,000, or 10,000, 15,000 or 20,000. Raising adds pilots now; a lower count is refused (*Lower pilot counts apply at the next server start: choose it on the pilot count card.*) | Seconds, longer above 5,000, where the server needs much more memory. Busy and materialized flights are kept; the living economy is preserved |
 | Real ships at once | The cap on physical hulls cluster-wide | Immediate. Raising it costs tick time in busy systems |
 | Hostile gate camps | Whether pirates roam and camp | Immediate |
-| Skill training speed | Multiplier 0.01 to 1000x; keeps earned skill points | Live |
+| Skill training speed | Multiplier 0.01 to 1000x; keeps earned skill points (in **Sandbox**) | Live |
 
 The settings are a drawer, like hiring: it is the one control surface on a page of readouts, and
 its collapsed line says how many values you have changed but not saved. Each control carries its
@@ -1942,10 +1943,10 @@ and `mine` and `haul` bind to the ship you are flying *right now*
 a browser tab acts on wherever the character happens to be at that instant — which is
 worth saying on the button.
 
-### Skill training in the Sandbox
+### Skill training & recruitment in the Sandbox
 
-Open the **Sandbox → Skill training** card to change skill training speed live. The active
-multiplier is shown beside presets and a custom number field; Apply saves it
-across restarts and UPDATE installs. Earned SP is kept, and queued deadlines and
-learning attributes update through the existing notification path.
+Open the **Sandbox → Skill training & recruitment** card to change skill training speed and the
+corporation recruitment rate live. Skill training shows the active multiplier beside presets and a
+custom number field; Apply saves it across restarts and UPDATE installs. Earned SP is kept, and
+queued deadlines and learning attributes update through the existing notification path.
 [Limits, persistence, environment precedence and display refresh](../../docs/LU-MONITOR.md#skill-training-speed).

@@ -101,6 +101,9 @@ function createLivingCapsuleerGroups(d) {
       }
       return usable;
     }, travel,
+    // C32: a refuge 1.0.1 saved may have no legal road any more.
+    refugeLost: (flight, station, result) => result?.errorMsg === "JOURNEY_ROUTE_UNAVAILABLE" &&
+      d.journeys.noLegalRoad(flight, station.systemID),
     dock(flight, station, _row, now) {
       d.cleanup(flight); flight.phase = "docked";
       flight.currentSystemID = station.systemID; flight.nextTransitionAtMs = now + 3600000;
@@ -165,9 +168,15 @@ function createLivingCapsuleerGroups(d) {
     },
     cancel: (flight, row, now) => d.cancelTask(flight, row, now),
     returnHome(flight, row, now) {
+      // finish() already ran (its receipt is on the wing) and only the saved row lagged: no new order home.
+      if (flight.capsuleerGroupFinishedID === receiptKey(row)) return { success: true, arrived: true };
       const station = destination(row);
       if (!station) return { success: false, errorMsg: "CAPSULEER_GROUP_RETURN_STATION_UNRESOLVED" };
-      return travel(flight, station, row, now);
+      const result = travel(flight, station, row, now);
+      // C32: a pirate wing with no legal road home would be refused every minute for ever; finish() puts it home by data.
+      if (result.errorMsg === "JOURNEY_ROUTE_UNAVAILABLE" && d.journeys.goHomeByData(flight, station.systemID, now))
+        return { success: true, arrived: true };
+      return result;
     },
     finish(flight, row, now) {
       if (flight.capsuleerGroupFinishedID === receiptKey(row)) return d.checkpoint(now);
@@ -175,7 +184,14 @@ function createLivingCapsuleerGroups(d) {
       d.cleanup(flight);
       flight.phase = "docked"; flight.currentSystemID = station.systemID;
       if (d.finishTask(flight, row, station, now) !== true) return false;
-      flight.journeyHullState = flight.missionJourney?.hulls; flight.missionJourney = null;
+      // A wing put home without ever getting a journey keeps the hull state its surviving crew carries, no other.
+      if (flight.missionJourney) flight.journeyHullState = flight.missionJourney.hulls;
+      else {
+        const crew = new Set(d.crew(flight).map(actor => actor.actorID));
+        const kept = Object.entries(flight.journeyHullState || {}).filter(([actorID]) => crew.has(actorID));
+        flight.journeyHullState = kept.length ? Object.fromEntries(kept) : undefined;
+      }
+      flight.missionJourney = null;
       flight.phase = "docked"; flight.currentSystemID = station.systemID;
       const route = d.route(flight.routeID), node = route?.systemIDs.indexOf(station.systemID);
       if (node >= 0) flight.currentNodeIndex = node;

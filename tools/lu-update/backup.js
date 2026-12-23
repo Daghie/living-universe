@@ -232,6 +232,22 @@ function removeStaleNativeRunLock(file) {
   } finally { db.close(); }
 }
 
+// acquireRunLock without writing anything (dry run): refused only when acquiring would be refused.
+function checkRunLock(installRoot) {
+  const compose = inheritedComposeLock(installRoot);
+  const file = runLockPath(installRoot);
+  const holder = fs.existsSync(file) ? readJsonOrNull(file) : undefined;
+  if (holder === undefined || (compose && holder?.scope === COMPOSE_LOCK_SCOPE) || nativeRunLockIsStale(holder)) {
+    return { ok: true, path: file, release() {} };
+  }
+  return refused(refusal(
+    "RUN_IN_PROGRESS",
+    "Another backup, restore or update is running on this install.",
+    `Wait for it to finish. If none is running, delete ${file} and try again.`,
+    { lockFile: file, holder },
+  ));
+}
+
 function acquireRunLock(installRoot, { command = "run" } = {}) {
   // The container wrapper holds a kernel lock on the shared volume across
   // the lifetime of its CLI child. Kernel ownership survives a PID namespace
@@ -1379,6 +1395,7 @@ function resolveBackup(installRoot, nameOrPath, options = {}) {
 
 module.exports = {
   createBackup,
+  checkRunLock,
   copyToSecondFolder,
   releaseLeaseRow,
   dataRootOverrideRefusal,

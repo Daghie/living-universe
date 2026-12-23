@@ -8,6 +8,7 @@ const territories = require(path.join(__dirname, "livingTerritories"));
 const empireHosting = require(path.join(__dirname, "livingEmpireHosting"));
 const lowsecResponsePermission = require("./livingLowsecResponsePermission");
 const basePolicy = require("./livingEmpireBasePolicy");
+const pirateSpace = require("./livingPirateSpace");
 const factionPlacement = require("./livingFactionPlacementPolicy");
 const roleWorkContracts = require("./livingRoleWorkContracts");
 const roleTaxonomy = require(path.join(__dirname, "../governance/roleTaxonomy"));
@@ -1240,7 +1241,9 @@ function pathFor(state, flight, source, target, world, fallback, kind = flight?.
     return requiredIceRoutes(world).path(flight.homeFactionID, source, target);
   if (kind === "shipment_escort") {
     const shipment = shipmentTravel(state, world);
-    if (shipment.owns(flight, kind)) return shipment.path(flight, source, target, fallback);
+    // C32: a pirate escort is offered the shortest LEGAL road, not the plain shortest one the guard would refuse.
+    if (shipment.owns(flight, kind)) return shipment.path(flight, source, target,
+      pirateSpace.isPirateFlight(flight) ? () => pirateSpace.piratePath(world, source, target)?.slice() : fallback);
   }
   const mining = flight?.miningSiteJourney || flight?.gasExpedition || flight?.knownSpaceIceExpedition;
   if (mining?.miningSiteRoutes && !["complete", "failed", "lost", "cancelled"].includes(mining.status) &&
@@ -1252,10 +1255,19 @@ function pathFor(state, flight, source, target, world, fallback, kind = flight?.
   const corporation = plan.empireCorporation(flight?.homeCorporationID);
   const freight = freightScope(state, world, plan);
   if (freight.hauler(flight)) {
-    const route = freight.path(flight, source, target) || fallback();
+    // C32: off its claim a pirate hauler is offered the shortest LEGAL road, not the plain one the guard would refuse.
+    const route = freight.path(flight, source, target) || (pirateSpace.isPirateFlight(flight)
+      ? pirateSpace.piratePath(world, source, target)?.slice() : fallback());
     return route && allowsRoute(state, flight, { systemIDs: route }, world, plan) ? route : null;
   }
   if (!corporation) {
+    // C32: a pirate-faction pilot is offered only the legal low/null road (piratePath alone, not allowsRoute: a legal road
+    // off the patrol routes must stay offered). The journey validator (checkedPath) is the safety net for every other kind.
+    if (pirateSpace.isPirateFlight(flight)) {
+      const road = pirateSpace.piratePath(world, source, target);
+      if (road) { const shortest = fallback(); if (!shortest || shortest.length !== road.length || shortest.some((id, i) => id !== road[i])) pirateSpace.note("rerouted", flight, source); }
+      return road ? [...road] : null;
+    }
     const domestic = freightScope(state, world, plan).path(flight, source, target);
     return domestic && allowsRoute(state, flight, { systemIDs: domestic }, world, plan) ? domestic : fallback();
   }
@@ -1316,7 +1328,17 @@ function holdRefusedTerritory(flight, nowMs, hold, recover, failed, detail = nul
   return hold();
 }
 
+// FA-8 (owner rule): a visible ship is never parked until it is out of sight. A ship already flying to its base
+// (livingFlightEscape.goHome) keeps running its physical tick; a visible ship refused for an ice trip or a shipment
+// escort takes the same way home (journey owner's returnHome, else the visible warp) after the same number of checks,
+// else it holds as before.
+function holdVisible(flight, nowMs, hold, recover, reason) {
+  return flight.materialized === true && typeof recover?.goHome === "function"
+    ? holdRefusedTerritory(flight, nowMs, hold, recover, () => reason) : hold();
+}
+
 function runFlight(state, flight, route, world, nowMs, run, hold, recover) {
+  if (recover?.homing?.(flight) === true) return run();
   if (flight.missionJourney?.kind === "security_response" &&
       lowsecResponsePermission.permits(state, flight, flight.missionJourney.systemIDs, world) &&
       flight.missionJourney.systemIDs.includes(Number(flight.currentSystemID))) return run();
@@ -1325,7 +1347,7 @@ function runFlight(state, flight, route, world, nowMs, run, hold, recover) {
         flight.missionJourney.systemIDs.includes(Number(flight.currentSystemID))) return run();
     flight.lastError = "REQUIRED_ICE_ROUTE_REFUSED";
     flight.nextTransitionAtMs = nowMs + 60_000;
-    return hold();
+    return holdVisible(flight, nowMs, hold, recover, "required-ice-route");
   }
   if (flight.manufacturerTrip && flight.missionJourney &&
       require("../../../_secondary/manufacturerTransport/routePermission").permits(flight, flight.missionJourney.systemIDs, world) &&
@@ -1338,7 +1360,7 @@ function runFlight(state, flight, route, world, nowMs, run, hold, recover) {
       flight.lastError = "SHIPMENT_ESCORT_ROUTE_REFUSED";
       flight.lastTransitionReason = "territory-hold-needs-legal-route";
       flight.nextTransitionAtMs = nowMs + 60_000;
-      return hold();
+      return holdVisible(flight, nowMs, hold, recover, "shipment-escort-route");
     }
   }
   if (flight.lowsecExpedition && flight.missionJourney &&

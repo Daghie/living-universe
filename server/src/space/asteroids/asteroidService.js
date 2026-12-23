@@ -1304,7 +1304,7 @@ function populateBeltField(scene, belt) {
 
   // Separate moon stream and IDs preserve every ordinary rock above.
   try {
-    for (const entity of require("../../services/mining/miningRuntimeState").getMoonBeltEntities(scene.systemID, belt)) {
+    for (const entity of scene.skipMoonBelts ? [] : require("../../services/mining/miningRuntimeState").getMoonBeltEntities(scene.systemID, belt)) {
       if (scene.addStaticEntity(entity)) spawned.push(entity);
     }
   } catch (error) {
@@ -1372,6 +1372,8 @@ function buildSystemAsteroidEntities(systemID, options = {}) {
     // reset's keep check (miningRuntimeState collectKeptBeltRocks, version-2 generation only)
     // cannot recognise those rocks and dropped/re-seeded every one of them at every boot.
     persistBeltGeneration: options.persistBeltGeneration === true,
+    // LU C31: a read-only survey leaves the moon slot (it saves rows) alone.
+    skipMoonBelts: options.moonBelts === false,
     staticEntities: [],
     addStaticEntity(entity) {
       const entityID = toPositiveInt(entity && entity.itemID, 0);

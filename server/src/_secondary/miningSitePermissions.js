@@ -45,7 +45,7 @@ function createMiningSitePermissions(d) {
       const escorted = Boolean(op.escortFlightID);
       if (moon || op.supply) {
         maximum = corridor.limits.maxStagingJumps;
-        passable = id => !authority.excludes(id) && ["nullsec", "lowsec"].includes(authority.classify(id));
+        passable = id => !authority.excludes(id) && authority.classify(id) !== "highsec";
         target = id => moon ? admitted.has(id) : homes.has(id) || escorted && admitted.has(id);
       } else {
         passable = id => !authority.excludes(id) && (homes.has(id) || admitted.has(id));
@@ -78,6 +78,9 @@ function createMiningSitePermissions(d) {
       // Pirate alternate-fit trips already use known-space routes without an
       // empire base restriction. Preserve that existing distinction.
       if (alternate && !empire) passable = id => !authority.excludes(id);
+      // C32 r1-2: a pirate-faction alternate (gas/ice) trip never enters high-sec; decided at its source.
+      if (alternate && !empire && (authority.corridors || []).some(c => c.pirateFactionID === factionID))
+        passable = id => !authority.excludes(id) && authority.classify(id) !== "highsec";
       if (alternate) delivery = Number(alternate.destinationSystemID ||
         d.world.getStationByID(alternate.destinationStationID)?.solarSystemID || home);
       if (alternate && alternate === flight.gasExpedition) {

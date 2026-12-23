@@ -2,7 +2,8 @@
 const path = require("path");
 const gates = require(path.join(__dirname, "../../../../config/subsystemGates"));
 module.exports = {
-  id: "livingProtection", gateKey: gates.keyOf("livingConflict.protection"), order: 31,
+  // Protection is part of the conflict engine and always on with it, so it runs under that module's switch.
+  id: "livingProtection", gateKey: gates.keyOf("livingConflict"), gateOf: "livingConflict", order: 31,
   tickIntervalMs: 10_000, consumes: ["livingState"],
   // The host runs `stages` below whenever a descriptor has them (one-shot passes
   // too, with no budget), so it no longer calls this. Kept for a caller that holds

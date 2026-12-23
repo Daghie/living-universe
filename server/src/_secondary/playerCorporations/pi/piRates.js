@@ -402,7 +402,8 @@ function createPiRates(deps = {}) {
     const request = { planetID: toInt(planetID, 0), product: toInt(product, 0), ccLevel: toInt(ccLevel, -1), kind: kind === "extraction" || kind === "factory" ? kind : null };
     const key = `${request.planetID}:${request.product}:${request.ccLevel}:${request.kind || ""}`;
     if (cache.has(key)) return cache.get(key);
-    const rate = Object.freeze(compute(request));
+    const work = () => compute(request);
+    const rate = Object.freeze(typeof eveJs.withPlanetRead === "function" ? eveJs.withPlanetRead(work) : work());
     // An unknown planet may only mean the celestials are not loaded yet.
     if (rate.reason !== "PI_UNKNOWN_PLANET") cache.set(key, rate);
     return rate;

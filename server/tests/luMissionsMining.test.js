@@ -261,7 +261,7 @@ test("an offer is the registered shell of the agent's own level, a copy each tim
   }
 });
 
-test("same pilot, agent, day and offer number -> same offer in a new process; next offers vary; menu is 3 a day", () => {
+test("same pilot, agent, day and offer number -> same offer in a new process; next offers vary; the menu is the whole pool", () => {
   const a = makeGenerator().generator;
   const b = makeGenerator().generator;
   const seqA = [];
@@ -271,8 +271,7 @@ test("same pilot, agent, day and offer number -> same offer in a new process; ne
     seqB.push(b.offer(agentRecord(5), 90000001, NOW).missionID);
   }
   assert.deepEqual(seqA, seqB, "deterministic");
-  assert.ok(new Set(seqA).size <= 3, "one agent's day has at most 3 different jobs");
-  assert.ok(new Set(seqA).size >= 2, "the next offers differ");
+  assert.equal(new Set(seqA).size, 6, "six offers, six different jobs (owner C25)");
   const seen = new Set();
   const c = makeGenerator().generator;
   for (let day = 0; day < 30; day += 1) seen.add(c.offer(agentRecord(5), 90000001, NOW + day * 86400000).missionID);

@@ -27,7 +27,6 @@ const TABLE_NAME = "npcRuntimeState";
 const SOURCE_JOURNAL_TABLE_NAME = "livingEconomyEventJournal";
 const ROOT_PATH = "/livingEconomy";
 const SCHEMA_VERSION = 3;
-const LEGACY_MAX_EVENT_ROWS = 250;
 const X_EVE_MAX_EVENT_ROWS = 4096;
 const X_EVE_RUNTIME_EVENT_ROWS = 512;
 const SOURCE_EVENT_ID_PATTERN = /^LEE-(\d{8,})$/;
@@ -432,11 +431,7 @@ function normalizeState(rawState) {
         ? cloneValue(raw.miningDeposits)
         : {},
     events: Array.isArray(raw.events)
-      ? cloneValue(raw.events).slice(-(
-        config.xEveEnabled === true
-          ? X_EVE_RUNTIME_EVENT_ROWS
-          : LEGACY_MAX_EVENT_ROWS
-      ))
+      ? cloneValue(raw.events).slice(-X_EVE_RUNTIME_EVENT_ROWS)
       : [],
     productionClocks:
       raw.productionClocks && typeof raw.productionClocks === "object"

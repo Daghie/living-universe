@@ -131,7 +131,7 @@ function createMaterialAllocator(state, d) {
     if (run.status !== "pending") continue;
     const employer = d.employer(run.corporationID);
     if (!employer?.pirate) continue;
-    spend(employer.factionID, (run.outputs || []).filter(o => !(run.creditedTypeIDs || []).includes(o.typeID)));
+    spend(employer.factionID, (run.outputs || []).filter(o => !(run.creditedTypeIDs || []).includes(o.typeID) && !require("./refineryIdentity").isHeld(run, o.typeID)));
     if (!run.oreDebitedAtMs) {
       const address = `${employer.factionID}:${at(run.stationID, run.oreTypeID)}`;
       reserved.set(address, (reserved.get(address) || 0) + positive(run.oreUnits));

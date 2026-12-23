@@ -193,7 +193,7 @@ test("L7-2/L7-3 closing: budget, time, war end, reserve; a closed campaign cance
   assert.ok(Object.values(root.factionMarkets.tradeWars.campaigns).every(c => c.closeReason === "RESERVE"), "stops at the reserve");
 });
 
-test("L7-5 OFF: the hooks see nothing (no state, none created), the stage drops the state once and reads nothing else", async () => {
+test("L7-5 OFF: the hooks see nothing (no state, none created), the stage parks the state once (1.0.2 MK-3: kept, not dropped) and reads nothing else", async () => {
   assert.equal(campaigns.forState({}, NOW), null);
   const root = {};
   assert.equal(campaigns.forState(root, NOW)?.noteFill({ tradeWar: { campaignID: "x" } }, "r", 1, 1) ?? 0, 0);
@@ -205,8 +205,10 @@ test("L7-5 OFF: the hooks see nothing (no state, none created), the stage drops 
   const proxy = new Proxy(port, { get: (target, name) => { touched.push(name); return target[name]; } });
   await stage.run({ port: proxy, livingState: {}, nowMs: NOW });
   await stage.run({ port: proxy, livingState: {}, nowMs: NOW });
-  assert.equal(state.factionMarkets.tradeWars, undefined);
-  assert.equal(dirty, 1, "dropped once");
+  assert.equal(state.factionMarkets.tradeWars.paused, true, "parked, campaigns kept");
+  assert.deepEqual(state.factionMarkets.tradeWars.campaigns, {});
+  assert.equal(campaigns.forState(state, NOW), null, "the hooks see nothing while parked");
+  assert.equal(dirty, 1, "parked once");
   assert.ok(touched.every(name => ["tradeWarsEnabled", "runtimeState", "markEconomyMetaDirty"].includes(name)));
   assert.equal(stage.order, 211);
 });

@@ -3,7 +3,6 @@
 process.env.EVEJS_SKIP_NPC_STARTUP = "1";
 process.env.EVEJS_LIVING_UNIVERSE_ENABLED = "false";
 process.env.EVEJS_LIVING_ECONOMY_ENABLED = "false";
-process.env.EVEJS_X_EVE_ENABLED = "false";
 
 const assert = require("assert");
 
@@ -304,29 +303,23 @@ function verifyAutomaticRecoveryWithoutRestart() {
       };
     },
   });
-  const priorEnabled = config.xEveEnabled;
-  config.xEveEnabled = true;
   let sourceCheckpointCalls = 0;
-  try {
-    const recovered = bridge.checkLivingEconomyProduction({
-      nowMs: 61_000,
-      sourceCheckpoint() {
-        sourceCheckpointCalls += 1;
-        return { success: true };
-      },
-    });
-    assert.strictEqual(recovered.success, true);
-    assert.strictEqual(recovered.recovered, true);
-    const status = bridge.getStatus({ refresh: false });
-    assert.strictEqual(status.state, "closed");
-    assert.strictEqual(status.requiresReconciliation, false);
-    assert.strictEqual(status.metrics.automaticRecoverySuccesses, 1);
-    assert.ok(sourceCheckpointCalls >= 1);
-    status.testSourceCheckpointCalls = sourceCheckpointCalls;
-    return status;
-  } finally {
-    config.xEveEnabled = priorEnabled;
-  }
+  const recovered = bridge.checkLivingEconomyProduction({
+    nowMs: 61_000,
+    sourceCheckpoint() {
+      sourceCheckpointCalls += 1;
+      return { success: true };
+    },
+  });
+  assert.strictEqual(recovered.success, true);
+  assert.strictEqual(recovered.recovered, true);
+  const status = bridge.getStatus({ refresh: false });
+  assert.strictEqual(status.state, "closed");
+  assert.strictEqual(status.requiresReconciliation, false);
+  assert.strictEqual(status.metrics.automaticRecoverySuccesses, 1);
+  assert.ok(sourceCheckpointCalls >= 1);
+  status.testSourceCheckpointCalls = sourceCheckpointCalls;
+  return status;
 }
 
 function verifyRuntimeHealthAutomaticRecovery() {
@@ -339,23 +332,17 @@ function verifyRuntimeHealthAutomaticRecovery() {
       return { sourceEpochMs: 5_000, maximumRows: 4_096, events: [] };
     },
   });
-  const priorEnabled = config.xEveEnabled;
-  config.xEveEnabled = true;
-  try {
-    const recovered = bridge.checkLivingEconomyProduction({
-      nowMs: 70_000,
-      sourceCheckpoint: successfulSourceCheckpoint,
-    });
-    assert.strictEqual(recovered.success, true);
-    assert.strictEqual(recovered.recovered, true);
-    assert.strictEqual(fakeRuntime.getRecoveryCalls(), 1);
-    const status = bridge.getStatus({ refresh: false });
-    assert.strictEqual(status.state, "closed");
-    assert.strictEqual(status.metrics.automaticRecoveryAttempts, 1);
-    return status;
-  } finally {
-    config.xEveEnabled = priorEnabled;
-  }
+  const recovered = bridge.checkLivingEconomyProduction({
+    nowMs: 70_000,
+    sourceCheckpoint: successfulSourceCheckpoint,
+  });
+  assert.strictEqual(recovered.success, true);
+  assert.strictEqual(recovered.recovered, true);
+  assert.strictEqual(fakeRuntime.getRecoveryCalls(), 1);
+  const status = bridge.getStatus({ refresh: false });
+  assert.strictEqual(status.state, "closed");
+  assert.strictEqual(status.metrics.automaticRecoveryAttempts, 1);
+  return status;
 }
 
 function verifySourceResetDrain() {

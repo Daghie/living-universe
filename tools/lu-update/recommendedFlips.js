@@ -1,6 +1,6 @@
 "use strict";
 
-// UPD-01 (owner answer Q-upd-01, option B, 23:06): an update NEVER edits the owner's settings.
+// UPD-01 (owner answer Q-upd-01, option B): an update NEVER edits the owner's settings.
 // A release lists the settings it RECOMMENDS flipping; after a finished update the CLI only PRINTS
 // the exact command to run for each. The list ships EMPTY in 1.0.1 (no recommended flip is carried
 // by this release; the 1.0 corp-ops helper is still run by hand, see docs/LU-UPDATE-UPDATE.md).

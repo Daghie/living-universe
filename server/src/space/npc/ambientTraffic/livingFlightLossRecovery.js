@@ -15,6 +15,7 @@ function hasRecordedPhysicalLoss(actor) {
 // back in the scene nor gone from the store within this window is reported once. It is never
 // booked as a loss from here: the row may be the only record of a real survivor.
 const STORED_HULL_STALE_MS = 10 * 60_000;
+const MISSING_LOSS_EVIDENCE_STALE_MS = 10 * 60_000;
 const STORED_HULL_WATCH_LIMIT = 4096;
 
 function createFlightLossRecovery({
@@ -22,6 +23,7 @@ function createFlightLossRecovery({
   getEconomy, consumeKillCredit, recordShipDestruction, describeVictim,
   cleanupPhysicalFlight, getReplacementMs, syncActorSystem,
   getStoredHull = () => null, logPhysicalLoss = () => {}, logStoredHullStale = () => {},
+  logMissingLossEvidence = () => {},
   // `authorities` is the flight-authority registry: an owner that parks its own
   // casualty at the loss location answers preserveLossLocation and this module
   // stops short of routing the flight home.
@@ -31,6 +33,9 @@ function createFlightLossRecovery({
   // flightID:entityID -> when the stored-hull branch first answered for it, and whether it was
   // reported. Only entries for a hull that is currently missing from its scene exist.
   const storedHullSince = new Map();
+  // flightID:entityID -> when PHYSICAL_LOSS_EVIDENCE_PENDING first saw a hull missing with no
+  // stored row and no destruction outcome. Reported once after MISSING_LOSS_EVIDENCE_STALE_MS.
+  const missingEvidenceSince = new Map();
 
   function watchStoredHull(flight, entityID, nowMs) {
     const key = `${flight.flightID}:${entityID}`;
@@ -51,6 +56,25 @@ function createFlightLossRecovery({
     logStoredHullStale(flight, entityID, nowMs - watch.sinceMs);
   }
 
+  function watchMissingEvidence(flight, actor, nowMs) {
+    const key = `${flight.flightID}:${actor.liveEntityID}`;
+    const watch = missingEvidenceSince.get(key);
+    if (!watch) {
+      missingEvidenceSince.set(key, { sinceMs: nowMs, reported: false });
+      if (missingEvidenceSince.size > STORED_HULL_WATCH_LIMIT) {
+        missingEvidenceSince.delete(missingEvidenceSince.keys().next().value);
+      }
+      return;
+    }
+    if (watch.reported || nowMs - watch.sinceMs < MISSING_LOSS_EVIDENCE_STALE_MS) return;
+    watch.reported = true;
+    const state = getState();
+    if (state && state.metrics) {
+      state.metrics.missingLossEvidenceStale = (Number(state.metrics.missingLossEvidenceStale) || 0) + 1;
+    }
+    logMissingLossEvidence(flight, actor, nowMs - watch.sinceMs);
+  }
+
   // options.chaser = { entityIDs, systemID } (combat-w4): book the loss of a hull DETACHED from this flight and flying in another
   // system. Only the hull list and the place of the loss come from the chaser; every write still goes to the real flight, whose own
   // entityIDs / currentSystemID are never touched (nothing to save, index or reschedule under borrowed values).
@@ -67,7 +91,9 @@ function createFlightLossRecovery({
     for (const id of hullIDs || []) {
       if (live.has(id)) {
         if (storedHullSince.size > 0) storedHullSince.delete(`${flight.flightID}:${id}`);
+        if (missingEvidenceSince.size > 0) missingEvidenceSince.delete(`${flight.flightID}:${id}`);
       } else if (getStoredHull(id, flight)) {
+        if (missingEvidenceSince.size > 0) missingEvidenceSince.delete(`${flight.flightID}:${id}`);
         watchStoredHull(flight, id, nowMs);
       } else {
         if (storedHullSince.size > 0) storedHullSince.delete(`${flight.flightID}:${id}`);
@@ -81,9 +107,19 @@ function createFlightLossRecovery({
     ));
     const proofs = new Map(candidates.map(actor => [actor.actorID, confirmedLoss?.(actor, flight)]));
     if (confirmedLoss && candidates.some(actor => !proofs.get(actor.actorID))) {
+      for (const actor of candidates) {
+        if (proofs.get(actor.actorID)) {
+          if (missingEvidenceSince.size > 0) missingEvidenceSince.delete(`${flight.flightID}:${actor.liveEntityID}`);
+        } else {
+          watchMissingEvidence(flight, actor, nowMs);
+        }
+      }
       flight.lastError = "PHYSICAL_LOSS_EVIDENCE_PENDING";
       flight.nextTransitionAtMs = nowMs + 60_000; markFlightDirty(flight);
       return true;
+    }
+    if (missingEvidenceSince.size > 0) {
+      for (const actor of candidates) missingEvidenceSince.delete(`${flight.flightID}:${actor.liveEntityID}`);
     }
     const actors = candidates;
     if (actors.length > 0) {
@@ -195,5 +231,5 @@ function createFlightLossRecovery({
 }
 
 module.exports = {
-  createFlightLossRecovery, hasRecordedPhysicalLoss, STORED_HULL_STALE_MS,
+  createFlightLossRecovery, hasRecordedPhysicalLoss, STORED_HULL_STALE_MS, MISSING_LOSS_EVIDENCE_STALE_MS,
 };

@@ -54,7 +54,11 @@ function world(count) {
     const issues = new Map();
     const travelWorld = { getStationByID: id => id % 100 === 0 && id > 0 ? { stationID: id, solarSystemID: id / 100 } : null,
       getStaticSceneForSystem: s => [{ itemID: s * 100, stationID: s * 100, systemID: s, kind: "station", position: { x: s * 1e6, y: 0, z: 0 } }],
-      getStargatesForSystem: () => [] };
+      // The same three-system line the topology and gates below describe, as low-sec: a pirate pilot (500010)
+      // travels only the road the world's own map allows (C32), so the stub world has to hold that map.
+      getSolarSystems: () => [1, 2, 3].map(solarSystemID => ({ solarSystemID, security: 0.3 })),
+      getStargatesForSystem: s => [s - 1, s + 1].filter(t => t >= 1 && t <= 3)
+        .map(t => ({ itemID: s * 10 + t, systemID: s, kind: "stargate", destinationSolarSystemID: t })) };
     const runtime = { scenes: new Map() };
     const d = {
       log: { warn: line => warnings.push(line) },

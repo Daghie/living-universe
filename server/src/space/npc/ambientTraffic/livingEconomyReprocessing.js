@@ -1,6 +1,7 @@
 "use strict";
 const { failItem, settleBatch } = require("../../../_secondary/economyFailureIsolation");
 const refineryIdentity = require("../../../_secondary/refineryIdentity");
+const { isPending } = require("../../../_secondary/persistencePending");
 
 // The step that turns a corporation's ore into minerals.
 //
@@ -67,6 +68,12 @@ const MAXIMUM_YIELD = 0.9;
 const COLLISION_SALT_LIMIT = 3;
 // A run that has been settled this long is only taking up space.
 const SETTLED_RETENTION_MS = 60 * 60 * 1_000;
+// Set-aside runs examined and released in one pulse, and release lines per start.
+const RELEASE_LOOKS_PER_PULSE = 20;
+const RELEASES_PER_PULSE = 5;
+const RELEASE_LOG_LINES = 20;
+// One look per loaded economy state, so once per server start.
+const releaseLooks = new WeakMap();
 
 function toFiniteNumber(value, fallback = 0) {
   const numeric = Number(value);
@@ -259,7 +266,7 @@ function listPromisedMinerals(economyState, resourceScope) {
     );
     for (const output of Array.isArray(run.outputs) ? run.outputs : []) {
       const typeID = toPositiveInt(output && output.typeID, 0);
-      if (typeID <= 0 || credited.has(typeID)) continue;
+      if (typeID <= 0 || credited.has(typeID) || refineryIdentity.isHeld(run, typeID)) continue;
       promised.set(
         typeID,
         toPositiveInt(promised.get(typeID), 0) + toPositiveInt(output.quantity, 0),
@@ -643,6 +650,9 @@ async function settleRuns(economyState, stockMap, dependencies = {}, nowMs = sim
 
   const debits = [];
   const credits = [];
+  const touched = new Set();
+  // Set by the first custody read that finds a save still owed: no more reads this pulse.
+  let custodyPending = false;
   for (const run of pending) {
     try {
       if (workBudget) await workBudget.checkpoint();
@@ -673,12 +683,31 @@ async function settleRuns(economyState, stockMap, dependencies = {}, nowMs = sim
         });
         continue;
       }
+      if (custodyPending) continue;
       const credited = new Set(
         (Array.isArray(run.creditedTypeIDs) ? run.creditedTypeIDs : [])
           .map((value) => toPositiveInt(value, 0)),
       );
+      // Custody decides before a token does: a lost flag or a mineral that may
+      // already be delivered must not be paid again under a free token.
+      const proof = dependencies.getReprocessingVerdicts?.(run);
+      const byType = new Map((proof?.outputs || []).map((row) => [row.typeID, row]));
+      const held = new Set();
       for (const output of Array.isArray(run.outputs) ? run.outputs : []) {
         if (credited.has(output.typeID)) continue;
+        const known = byType.get(output.typeID);
+        if (known?.verdict === "credited" && !known.replayable) {
+          run.creditedTypeIDs = [...new Set([...(run.creditedTypeIDs || []), output.typeID])]
+            .sort((left, right) => left - right);
+          refineEarmarks.activate(economyState, run, output.typeID, nowMs);
+          touched.add(run);
+          continue;
+        }
+        if (known?.hold) {
+          held.add(output.typeID);
+          touched.add(run);
+          continue;
+        }
         const good = catalog.getGood(output.typeID);
         if (!good) continue;
         credits.push({
@@ -696,8 +725,10 @@ async function settleRuns(economyState, stockMap, dependencies = {}, nowMs = sim
           },
         });
       }
+      refineryIdentity.hold(run, held);
 
     } catch (error) {
+      if (isPending(error)) custodyPending = true;
       failItem(economyState, "oreReprocessing", run, error, nowMs, dependencies.reportFailure || workBudget?.reportFailure);
     }
   }
@@ -736,12 +767,11 @@ async function settleRuns(economyState, stockMap, dependencies = {}, nowMs = sim
     }
   }
 
-  if (credits.length > 0) {
+  if (credits.length > 0 || touched.size > 0) {
     const byAdjustment = new Map(credits.map(entry => [entry.adjustment, entry.run]));
-    const results = await settleBatch(credits.map(entry => entry.adjustment), adjustStocks,
+    const results = credits.length === 0 ? [] : await settleBatch(credits.map(entry => entry.adjustment), adjustStocks,
       (entry, error) => failItem(economyState, "oreReprocessing", byAdjustment.get(entry), error, nowMs,
         dependencies.reportFailure || workBudget?.reportFailure), workBudget);
-    const touched = new Set();
     for (let index = 0; index < credits.length; index += 1) {
       try {
         const { run, output } = credits[index];
@@ -762,6 +792,11 @@ async function settleRuns(economyState, stockMap, dependencies = {}, nowMs = sim
           continue;
         }
         if (refineryIdentity.isFactionCollision(result)) {
+          // A save still owed: no correction and no set-aside now; the run collides again.
+          if (custodyPending) {
+            run.lastError = "mineral-credit-deferred";
+            continue;
+          }
           // Only a different old credit plus this run's committed ore can
           // authorize a correction. Never salt a correction that itself clashes.
           const correction = !run.mineralCorrectionIDs?.[output.typeID] &&
@@ -781,6 +816,7 @@ async function settleRuns(economyState, stockMap, dependencies = {}, nowMs = sim
         }
         run.lastError = "mineral-credit-deferred";
       } catch (error) {
+        if (isPending(error)) custodyPending = true;
         failItem(economyState, "oreReprocessing", credits[index].run, error, nowMs, dependencies.reportFailure || dependencies.workBudget?.reportFailure);
       }
     }
@@ -806,6 +842,12 @@ async function settleRuns(economyState, stockMap, dependencies = {}, nowMs = sim
           }
           continue;
         }
+        // Set aside only once nothing is left to try: one unprovable mineral must
+        // not strand a provable one of the same run.
+        if (run.outputs.every((output) => credited.has(output.typeID) || refineryIdentity.isHeld(run, output.typeID))) {
+          quarantineRun(economyState, run, "refinery-credit-debit-proof-conflict", nowMs, addEvent);
+          continue;
+        }
         if (!run.collisionError) continue;
         const collisionError = run.collisionError;
         delete run.collisionError;
@@ -825,12 +867,71 @@ async function settleRuns(economyState, stockMap, dependencies = {}, nowMs = sim
   }
 }
 
+/**
+ * Give a set-aside run back to settlement when custody proves a mineral is owed.
+ *
+ * Looked at once per loaded state. A run set aside again is not released again:
+ * settlement holds every mineral it cannot pay, by the same verdicts, so after
+ * the owed ones are paid (or cannot be) nothing reads as owed.
+ */
+async function releaseOwedRuns(economyState, dependencies = {}, nowMs = simNow()) {
+  if (typeof dependencies.getReprocessingVerdicts !== "function") return;
+  const runs = economyState.reprocessingRuns || {};
+  let look = releaseLooks.get(economyState);
+  if (!look) {
+    look = { runIDs: Object.keys(runs).filter((id) => runs[id]?.status === "adjustment_conflict").sort(),
+      next: 0, lines: 0 };
+    releaseLooks.set(economyState, look);
+  }
+  const getStation = dependencies.getStation || catalog.getStation;
+  const log = dependencies.log || require("../../../utils/logger");
+  const workBudget = dependencies.workBudget || null;
+  let looked = 0;
+  let released = 0;
+  while (look.next < look.runIDs.length && looked < RELEASE_LOOKS_PER_PULSE && released < RELEASES_PER_PULSE) {
+    if (workBudget) await workBudget.checkpoint();
+    const run = runs[look.runIDs[look.next]];
+    try {
+      const proof = run?.status === "adjustment_conflict" && dependencies.getReprocessingVerdicts(run);
+      const credited = new Set(run?.creditedTypeIDs || []);
+      const owed = proof ? proof.outputs.filter((row) => row.verdict === "owed" && !credited.has(row.typeID)) : [];
+      if (owed.length > 0 && proof.dockUsable && getStation(run.stationID) && catalog.getGood(run.oreTypeID) &&
+          owed.every((row) => catalog.getGood(row.typeID))) {
+        const held = new Set(proof.outputs.filter((row) => row.hold && !credited.has(row.typeID))
+          .map((row) => row.typeID));
+        refineryIdentity.hold(run, held);
+        run.status = "pending";
+        run.lastError = null;
+        delete run.collisionError;
+        run.lastUpdatedAtMs = nowMs;
+        released += 1;
+        if (look.lines < RELEASE_LOG_LINES) {
+          look.lines += 1;
+          const units = (typeIDs) => run.outputs.filter((output) => typeIDs.has(output.typeID))
+            .map((output) => `${output.quantity} x ${catalog.getGood(output.typeID)?.name || output.typeID}`)
+            .join(", ");
+          log.info(`[LivingEconomy] Refinery run ${run.runID} released at station ${run.stationID}: ` +
+            `${units(new Set(owed.map((row) => row.typeID)))} is owed and will be paid` +
+            `${held.size > 0 ? `; not provable ${units(held)}` : ""}.`);
+        }
+      }
+    } catch (error) {
+      // A save still owed: look at this run again next pulse.
+      if (isPending(error)) return;
+      failItem(economyState, "oreReprocessing", run, error, nowMs, dependencies.reportFailure || workBudget?.reportFailure);
+    }
+    look.next += 1;
+    looked += 1;
+  }
+}
+
 async function process(economyState, stockMap, dependencies = {}, nowMs = simNow()) {
   // b29 T2 item D step 3 (e): sub-step names only (measure first): the pulse telemetry
   // then says which part holds the 216 ms slice seen at 10k. No yield added.
   const budget = dependencies.workBudget;
   const step = (name, run) => budget?.runStage ? budget.runStage(`oreReprocessing.${name}`, run) : run();
   await step("prune", () => refineEarmarks.prune(economyState, nowMs));
+  await step("release", () => releaseOwedRuns(economyState, dependencies, nowMs));
   await step("plan", () => planRuns(economyState, stockMap, dependencies, nowMs));
   await step("settle", () => settleRuns(economyState, stockMap, dependencies, nowMs));
 }
@@ -840,14 +941,21 @@ function isPrunable(run, nowMs) {
     toFiniteNumber(run && run.settledAtMs, nowMs) < nowMs - SETTLED_RETENTION_MS;
 }
 
-function getStatus(economyState) {
+// A pending run whose ore is gone this long without its minerals is worth showing
+// (a dock that lost its permission keeps it open until the dock returns).
+const ORE_WAITING_REPORT_MS = 60 * 60 * 1000;
+
+function getStatus(economyState, nowMs = simNow()) {
   const byStatus = {};
+  let oreTakenWaiting = 0;
   let pendingOreUnits = 0;
   let pendingMineralUnits = 0;
   for (const run of Object.values(economyState && economyState.reprocessingRuns || {})) {
     const status = String(run && run.status || "unknown");
     byStatus[status] = (byStatus[status] || 0) + 1;
     if (status !== "pending") continue;
+    const debitedAtMs = toFiniteNumber(run.oreDebitedAtMs, 0);
+    if (debitedAtMs > 0 && nowMs - debitedAtMs > ORE_WAITING_REPORT_MS) oreTakenWaiting += 1;
     pendingOreUnits += toPositiveInt(run.oreUnits, 0);
     const credited = new Set(run.creditedTypeIDs || []);
     for (const output of Array.isArray(run.outputs) ? run.outputs : []) {
@@ -855,7 +963,7 @@ function getStatus(economyState) {
       pendingMineralUnits += toPositiveInt(output.quantity, 0);
     }
   }
-  return { byStatus, pendingOreUnits, pendingMineralUnits };
+  return { byStatus, oreTakenWaiting, pendingOreUnits, pendingMineralUnits };
 }
 
 module.exports = {
@@ -877,6 +985,10 @@ module.exports = {
   makeReprocessingAdjustmentID,
   planRuns,
   process,
+  releaseOwedRuns,
+  RELEASE_LOG_LINES,
+  RELEASE_LOOKS_PER_PULSE,
+  RELEASES_PER_PULSE,
   resolveRefineryEfficiency,
   settleRuns,
 };

@@ -190,3 +190,23 @@ test("LU JOB M4b: the join pauses at least every 200 rows of each per-row loop, 
   assert.equal(plain.faction.waitingDestroyed + plain.faction.firstIssue, N, "the fixture's pilots all wait for a hull");
   assert.deepEqual(shown(step.value), plain);
 });
+
+test("101 IND-W2: a first or handed-back hull is not shown as a destroyed-ship replacement", () => {
+  const actors = [
+    actor("skipped", { losses: 0, stockGeneration: 2 }),
+    actor("handedback", { losses: 1, stockGeneration: 2 }),
+    actor("lost", { losses: 1, stockGeneration: 2 }),
+  ];
+  const custody = [issued("handedback", 1, { status: "returned", createdAtMs: 300 }),
+    issued("lost", 0, { status: "returned", createdAtMs: 100 }), issued("lost", 1, { status: "lost", createdAtMs: 300 })];
+  const shown = build({ actors, custody }).select(500003, 1, 10);
+  assert.deepEqual(shown.destroyedRows.map(row => row.actorID), ["lost"]);
+  assert.deepEqual(shown.firstIssueRows.map(row => row.actorID).sort(), ["handedback", "skipped"]);
+});
+
+test("101 IND-W2: the supply's own wait kind counts losses, not stock generations", () => {
+  const supply = require("../src/space/npc/ambientTraffic/livingDeploymentSupply").createDeploymentSupply({
+    getLedger: () => null, markActorDirty: () => {} });
+  assert.equal(supply.awaitingKind({ stockGeneration: 3 }), "firstHull");
+  assert.equal(supply.awaitingKind({ stockGeneration: 3, losses: 1 }), "replacement");
+});

@@ -13,9 +13,7 @@
 // no core file edits and its parts are factories taking explicit dependencies,
 // so all of it runs in the fast lane.
 //
-// **Off by default.** `xeve.miningMissions.miningMissionsEnabled`, or
-// EVEJS_MINING_MISSIONS=1 for one run. It commands real miners, so an operator
-// who has not asked for it should not get it.
+// Always on (no switch since 1.0.2); it runs while the store allows the mining mission table.
 
 const path = require("path");
 const engine = require(path.join(__dirname, "../../modApi"));
@@ -42,8 +40,7 @@ let ticking = false;
 // Read at each call rather than captured: `enabled` is evaluated when the
 // loader requires this file, and a test may flip the setting after that.
 function isEnabled() {
-  return config.miningMissionsEnabled === true &&
-    engine.gameStore.mayMutateTable("miningMissionState");
+  return engine.gameStore.mayMutateTable("miningMissionState");
 }
 
 function getTickIntervalMs() {

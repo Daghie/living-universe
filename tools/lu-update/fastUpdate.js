@@ -216,10 +216,11 @@ function fastClass(pre, { deps, installRoot } = {}) {
   if (pre.freshShared) reasons.push("a fresh shared-schema world must be prepared");
   if (pre.writerBaselineAdoption) reasons.push("the writer baseline must be adopted");
   if ((pre.blockers || []).length) reasons.push("the update has blockers");
+  // pre.unchecked (dry run without room for copies): what the world says is unknown, not a reason.
   if (!pre.world || !pre.world.exists) reasons.push("there is no existing world");
-  else if (pre.world.level !== pre.target) reasons.push(`the world data level changes (${pre.world.level} -> ${pre.target})`);
-  if (pre.world && pre.world.exists && pre.worldFile) {
-    const problem = worldIdentityProblem(pre.worldFile);
+  else if (!pre.unchecked && pre.world.level !== pre.target) reasons.push(`the world data level changes (${pre.world.level} -> ${pre.target})`);
+  if (!pre.unchecked && pre.world && pre.world.exists && pre.worldFile) {
+    const problem = worldIdentityProblem(pre.read ? pre.read(pre.worldFile) : pre.worldFile);
     if (problem) reasons.push(problem);
   }
   // Moon composition pack (design 2.3 row 15, ruling 2b): a missing pack is made by the full path.
@@ -242,17 +243,23 @@ function fastClass(pre, { deps, installRoot } = {}) {
     if (match && match.ok) prebuilt.nodeModules = match.entry || {};
     else reasons.push(`server packages change and the release carries no matching prebuilt set (${matchWhy(match) || "npm ci runs"})`);
   }
-  if (plan.marketSourcesChanged) {
+  // pre.marketUnverified: the sources may be equal, but this folder has no verified program.
+  if (plan.marketSourcesChanged || pre.marketUnverified) {
     const match = matchPrebuilt(deps, "prebuiltMarket", "matchPrebuiltMarket",
       { installRoot, packageRoot: plan.packageRoot, plan, deps });
     // G's real match returns { ok, entry } (and { ok:false, reason | message } otherwise).
     if (match && match.ok) prebuilt.market = match.entry || {};
-    else reasons.push(`the market program must be rebuilt (${matchWhy(match) || "the release carries no matching prebuilt binary"})`);
+    else if (plan.marketSourcesChanged) reasons.push(`the market program must be rebuilt (${matchWhy(match) || "the release carries no matching prebuilt binary"})`);
+    else prebuilt.marketProblem = matchWhy(match);
+  }
+  // Nothing else against it, but the world was not read: the class is not known (dry run).
+  if (pre.unchecked && !reasons.length) {
+    return { fast: false, unknown: true, reasons, refusal: null, line: "Update class: not checked in a dry run", prebuilt };
   }
   const fast = reasons.length === 0;
   const parts = ["no world or market change"];
   if (plan.dependencyChanged && prebuilt.nodeModules) parts.push("server packages from the release");
-  if (plan.marketSourcesChanged && prebuilt.market) parts.push("market program from the release");
+  if (prebuilt.market) parts.push("market program from the release");
   const line = fast
     ? `Update class: fast (${parts.join("; ")})`
     : `Update class: full, because ${reasons.join("; ")} (${FULL_MINUTES})`;
@@ -594,12 +601,19 @@ async function runFastUpdate(ctx) {
       (hook.lines || []).forEach(log);
       warnings.push(...(hook.warnings || []));
     }
-    if (pre.plan.marketSourcesChanged && classified.prebuilt.market) {
+    if (classified.prebuilt.market) {
       at("market-binary", {});
       const hook = installPrebuiltMarket(hookCtx({ entry: classified.prebuilt.market }));
-      if (!hook || hook.ok !== true) throw hookFailure("market program", hook);
-      (hook.lines || []).forEach(log);
-      warnings.push(...(hook.warnings || []));
+      if (!hook || hook.ok !== true) {
+        // With unchanged sources the old program is no worse than before: keep the update.
+        if (pre.plan.marketSourcesChanged) throw hookFailure("market program", hook);
+        const note = marketNotInstalled(hook, root, options.platform);
+        warnings.push(note);
+        log(note);
+      } else {
+        (hook.lines || []).forEach(log);
+        warnings.push(...(hook.warnings || []));
+      }
     }
 
     // 7. Stamp, receipts, then verify (existing checks + the two new fast-class proofs).
@@ -804,6 +818,11 @@ function installPrebuiltModules(ctx) {
   return mod.installPrebuiltModules(ctx);
 }
 
+function marketNotInstalled(hook, root, platform) {
+  return `The ready-built market program could not be installed (${(hook && hook.message) || "no result"}) ` +
+    require("./marketProgram.js").rebuildAdvice(root, platform);
+}
+
 function installPrebuiltMarket(ctx) {
   const mod = prebuiltModule(ctx.deps, "prebuiltMarket");
   if (!mod || typeof mod.installPrebuiltMarket !== "function") {
@@ -812,4 +831,4 @@ function installPrebuiltMarket(ctx) {
   return mod.installPrebuiltMarket(ctx);
 }
 
-module.exports = { dataIdentityProblems, startQuickCheck, startValidate, withLockRetry, isLockedMessage, fastClass, runFastUpdate, installPrebuiltModules, installPrebuiltMarket, lineageOf, journalRefusal };
+module.exports = { dataIdentityProblems, startQuickCheck, startValidate, withLockRetry, isLockedMessage, fastClass, runFastUpdate, installPrebuiltModules, installPrebuiltMarket, marketNotInstalled, lineageOf, journalRefusal };

@@ -4,7 +4,7 @@
 //
 // livingFlightEscape decides and moves; this file keeps what must NOT be a field of the saved
 // flight object (LU Performance, point 6): who asked a flight to leave, the 10-minute gate
-// avoidance, the burn-out and jump-back progress, which flights shelter in which system. Every
+// avoidance (also kept on the saved flight as fleeAvoid, PL-05s), the burn-out and jump-back progress, which flights shelter in which system. Every
 // map is bounded, expires at read, and is never written to a row.
 //
 // It also reads what the attackers are doing to a hull (`pointKind`): a Warp Scrambler holds a
@@ -56,19 +56,38 @@ function createWorkerEscape(d = {}) {
 
   // ---- 10-minute gate avoidance (I2.9) ----------------------------------------------------------
   // `systemID` is the system the flight escaped from: for 10 minutes it does not jump back into it.
+  // 1.0.2 PL-05s: the entry is also written on the saved flight (`fleeAvoid`, one small object, no new row), so a
+  // restart does not forget it: a pilot that just fled a gate does not fly straight back once.
   function noteAvoid(flightID, gateID, systemID, nowMs) {
-    avoids.set(String(flightID), { gateID: Number(gateID) || 0, systemID: Number(systemID) || 0,
-      untilMs: nowMs + AVOID_GATE_MS });
+    const entry = { gateID: Number(gateID) || 0, systemID: Number(systemID) || 0, untilMs: nowMs + AVOID_GATE_MS };
+    avoids.set(String(flightID), entry);
     bound(avoids);
+    const flight = d.flightByID?.(flightID);
+    if (flight && typeof flight === "object") { flight.fleeAvoid = { ...entry }; d.mark?.(flight); }
   }
-  // The live entry, or null once it has run out.
+  // The live entry, or null once it has run out. A map miss reads the saved flight (after a restart).
   function avoiding(flightID, nowMs) {
-    const key = String(flightID), entry = avoids.get(key);
-    if (!entry) return null;
-    if (nowMs >= entry.untilMs) { avoids.delete(key); return null; }
+    const key = String(flightID);
+    let entry = avoids.get(key);
+    if (!entry) {
+      const saved = d.flightByID?.(flightID)?.fleeAvoid;
+      if (!saved || !(Number(saved.untilMs) > 0)) return null;
+      entry = { gateID: Number(saved.gateID) || 0, systemID: Number(saved.systemID) || 0, untilMs: Number(saved.untilMs) };
+      avoids.set(key, entry);
+    }
+    if (nowMs >= entry.untilMs) {
+      avoids.delete(key);
+      const flight = d.flightByID?.(flightID);
+      if (flight && flight.fleeAvoid) { delete flight.fleeAvoid; d.mark?.(flight); }
+      return null;
+    }
     return entry;
   }
-  const clearAvoid = flightID => avoids.delete(String(flightID));
+  function clearAvoid(flightID) {
+    avoids.delete(String(flightID));
+    const flight = d.flightByID?.(flightID);
+    if (flight && flight.fleeAvoid) { delete flight.fleeAvoid; d.mark?.(flight); }
+  }
 
   // ---- who shelters where, so a player leaving a system can wake exactly those flights -----------
   function noteSheltered(systemID, flightID) {

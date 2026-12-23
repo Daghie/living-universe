@@ -13,7 +13,6 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawnSync } = require("child_process");
 
 const repoRoot = path.join(__dirname, "..", "..");
 const directory = require(path.join(
@@ -233,7 +232,7 @@ test("no player or foreign id can become a face (kills: trusting a saved source,
   }
 });
 
-test("the list of worn faces is written for the sync script, and only when it changes", () => {
+test("the list of worn faces is written for a download tool, and only when it changes", () => {
   const dataRoot = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), "pilot-faces-"));
   const previous = process.env.EVEJS_DATA_ROOT;
   process.env.EVEJS_DATA_ROOT = dataRoot;
@@ -255,21 +254,6 @@ test("the list of worn faces is written for the sync script, and only when it ch
   } finally {
     if (previous === undefined) delete process.env.EVEJS_DATA_ROOT;
     else process.env.EVEJS_DATA_ROOT = previous;
-    fs.rmSync(dataRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
-  }
-});
-
-test("the sync script downloads only the worn faces and says so when the list is missing", () => {
-  const dataRoot = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), "pilot-sync-"));
-  try {
-    const run = spawnSync(process.execPath, [
-      path.join(repoRoot, "server/scripts/syncLivingUniversePortraits.js"),
-    ], { env: { ...process.env, EVEJS_DATA_ROOT: dataRoot }, encoding: "utf8", timeout: 60_000 });
-    assert.equal(run.status, 1);
-    assert.match(run.stderr, /no assigned-portraits\.json yet/);
-    const source = fs.readFileSync(path.join(repoRoot, "server/scripts/syncLivingUniversePortraits.js"), "utf8");
-    assert.match(source, /readNumericOption\("size", 512\)/, "one 512 px file per face by default");
-  } finally {
     fs.rmSync(dataRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });

@@ -102,6 +102,25 @@ function createSharedHuntBudget(options = {}) {
     leased.add(key);
     return true;
   }
+  // C-W2: after a restart, from a saved hunt row. endedAtMs null = the hunt is still out (its lease back, no slots); else the
+  // cooldown it left, counted from the time it turned home. Nothing is stored for a cooldown already over.
+  function restore(characterID, { mode, faction, huntID, leaderFlightID, startedAtMs, endedAtMs = null, now = 0 }) {
+    const key = Number(characterID) || 0;
+    if (!(key > 0)) return false;
+    const cfg = config();
+    const until = endedAtMs === null ? 0 : (Number(endedAtMs) || 0) + (mode === "small" ? cfg.smallCooldownMs : cfg.bigCooldownMs);
+    if (endedAtMs !== null && until <= now) return false;
+    let rec = records.get(key);
+    if (!rec) { if (records.size >= maxKeys) return false; rec = { key, smallUntil: 0, bigUntil: 0 }; records.set(key, rec); }
+    if (endedAtMs !== null) {
+      if (mode === "small") rec.smallUntil = Math.max(rec.smallUntil, until); else rec.bigUntil = Math.max(rec.bigUntil, until);
+      return true;
+    }
+    if (rec.lease) return rec.huntID === huntID;
+    Object.assign(rec, { mode, lease: true, faction, huntID, leaderFlightID, coordEnded: false, cfg, claimedAtMs: startedAtMs, slots: [] });
+    leased.add(key);
+    return true;
+  }
   const isHunted = characterID => { const rec = records.get(Number(characterID)); return Boolean(rec && rec.lease); };
 
   const get = characterID => records.get(Number(characterID));
@@ -186,7 +205,7 @@ function createSharedHuntBudget(options = {}) {
   }
   const reset = () => { records.clear(); leased.clear(); cursor = null; };
 
-  return { prepare, commit, claimSecondary, isHunted, get, smallOf, free, take, rejoin, spend, huntEnded, tryEnd, endCheck, retire, reset,
+  return { prepare, commit, claimSecondary, restore, isHunted, get, smallOf, free, take, rejoin, spend, huntEnded, tryEnd, endCheck, retire, reset,
     get size() { return records.size; }, liveLeases: () => leased.size, config };
 }
 

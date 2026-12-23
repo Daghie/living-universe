@@ -2,7 +2,7 @@
 
 // b27 L6b: paid haulers. A faction's market pick-up or import trip pays a freight fee when its goods arrive, and the
 // fee is an ISK SINK: it leaves the game (owner 16 Nov 14:27), booked as the ledger sink "freight" next to broker,
-// tax and loss. Behind livingEconomyMarketFreightFeesEnabled (default off): off, the exchange gets no fee hook.
+// tax and loss. Behind livingEconomyMarketFreightFeesEnabled (shipped default on): off, the exchange gets no fee hook.
 // Design + review: internal-docs/reviewers/market/DESIGN-b27-L6b-paid-haulers-20261117.md (section 7 = must-fix).
 //
 //   fee     = base + jumps x m3 x rate              (jumps: the loaded leg; m3: the delivered cargo)

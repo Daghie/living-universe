@@ -668,8 +668,8 @@ order (player, NPC seed, another faction) and fetch it with one of its own idle 
 
 D21, REPLAN L7 + "(2) L7 budget on the faction pool". Switch `livingEconomyTradeWarsEnabled`
 (needs faction surplus sales and station trading; env `EVEJS_LIVING_ECONOMY_TRADE_WARS_ENABLED`),
-default **off**. Off: one flag read per pulse, the `factionMarkets.tradeWars` state is dropped
-once, the price hooks see no campaign and a premium bid left over is cancelled by the
+default **off**. Off: one flag read per pulse, the `factionMarkets.tradeWars` state is parked
+(since 1.0.2; kept, and resumed on switch-on), the price hooks see no campaign and a premium bid left over is cancelled by the
 procurement review.
 
 - **At war** (coordinator ruling 17 Nov, owner FYI): two EMPIRE factions are at war in a region
@@ -724,7 +724,7 @@ procurement review.
   war detection only (never to the conflict state), so the normal opening rules run. `auto` picks
   the first empire pair (not friends) and region whose basket is not empty, logs up to 5
   `[TradeWarProof] candidate` lines and `booking 2 engagements`, and keeps the choice in the
-  trade-war state (switch off drops it). Proof: `[TradeWars] opened campaign=`.
+  trade-war state (switch off parks it with the rest). Proof: `[TradeWars] opened campaign=`.
 
 Files: `server/src/_secondary/factionMarkets/campaigns.js`; stage `21-marketCampaigns.js`;
 `factionMarkets/index.js`; `livingEconomyProcurement.js`; `livingProcurementSettlement.js`;

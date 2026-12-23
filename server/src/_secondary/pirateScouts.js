@@ -12,9 +12,8 @@ const patrolOwner = flight => flight.missionJourney?.kind === "pirate_scout_patr
 // without the regional count they converge on one corner of it and report nothing about
 // the rest. The region count is the first sort key for that reason.
 //
-// A path may cross empire highsec -- `d.blocked` is the only refusal, and it names space
-// no pirate may route through at all. Highsec hops are counted and sorted on instead, so
-// a scout takes the low and null road wherever one exists.
+// C32 (owner 21 Dec): no pirate crosses empire highsec. `d.path` is the legal low/null road (null when none) and
+// `d.blocked` names every space a pirate may not route through (excluded space and highsec).
 //
 // A scout can only lead a hunt where the hunt rule accepts its way home (`d.viableHome`), so a free
 // system of that kind comes first of all. Occupied ones only break ties after load: each viable

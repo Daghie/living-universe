@@ -122,7 +122,7 @@ test("101-a an invalid charge binding skips that pilot and an unknown charge ite
   assert.ok(warns.some(line => line.includes("charge type 102")));
 });
 
-// Reviewer finding 1 (REPRODUCED probe P2): a pilot home that is no authorized base of the faction.
+// A pilot home that is no authorized base of the faction.
 test("101-d ammo: a pilot whose home station is not an authorized base is skipped by name; the rest are granted", t => {
   const warns = captureWarn(t), h = ammoFixture((employer, stationID) => stationID !== 20);
   const actors = owners.flatMap(pilots), bad = actors[1];

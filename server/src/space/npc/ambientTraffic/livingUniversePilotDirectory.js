@@ -703,7 +703,7 @@ function listPortraitSources() {
   return sources;
 }
 
-// The agents whose faces pilots wear, for the portrait sync script. Written next to the
+// The agents whose faces pilots wear, for a portrait download tool. Written next to the
 // portraits (a derived list, not a save), and only when it changed.
 function publishAssignedPortraitAgents() {
   const agentIDs = [...new Set(

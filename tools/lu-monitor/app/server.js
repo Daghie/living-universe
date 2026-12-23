@@ -22,11 +22,12 @@ let universeSettings = null;
 let universeDraft = {};
 let universeSaving = false;
 let universeResult = null;
-// Skill training speed is drawn in the Sandbox, not in Server -> Settings: the
-// owner moved it there. It is the same setting behind the same guarded POST, so
-// the two groups share one draft and one save in flight; only the container,
-// the Apply button and the result line are the Sandbox's own.
-const SANDBOX_SETTING_IDS = new Set(["skillTrainingSpeed"]);
+// Skill training speed and corp recruitment rate are drawn in the Sandbox, not
+// in Server -> Settings: the owner moved them there. They are the same settings
+// behind the same guarded POST, so the two groups share one draft and one save
+// in flight; only the container, the Apply button and the result line are the
+// Sandbox's own.
+const SANDBOX_SETTING_IDS = new Set(["skillTrainingSpeed", "recruitmentRate"]);
 let trainingResult = null;
 
 function settingsFor(inSandbox) {
@@ -682,6 +683,13 @@ function renderUniverseHealth() {
     tiles.push(tile("Ore held", uniNum(economy.heldMiningDeposits),
       "deposits parked until the catalog can settle them; the ore is still in custody", "badv"));
   }
+  for (const [field, title, note] of [
+    ["refineryRunsSetAside", "Refinery runs set aside", "checked once per server start; the log names up to 20 at each server start"],
+    ["refineryRunsWaiting", "Refinery runs waiting", "ore taken, not all minerals delivered for over 1 h"],
+    ["factoryJobsSetAside", "Factory jobs set aside", "not retried"],
+  ]) {
+    if (economy.running && economy[field] > 0) tiles.push(tile(title, uniNum(economy[field]), note, "badv"));
+  }
   if (economy.running && economy.lastPulseError) {
     tiles.push(tile("Economy pulse", "failing", esc(economy.lastPulseError), "badv"));
   }
@@ -939,9 +947,37 @@ function universeSettingValue(setting) {
     : setting.value;
 }
 
+function formatMultiplier(value) {
+  return String(value) + "x";
+}
+
 function universeSettingControl(setting) {
   const value = universeSettingValue(setting);
   const dirty = value !== setting.value;
+  if (setting.control === "slider") {
+    const disabled = universeSaving || setting.shadowed ? " disabled" : "";
+    const inputId = "uni-" + setting.id;
+    const min = setting.minimum ?? 0.5;
+    const max = setting.maximum ?? 10;
+    const step = setting.step ?? 0.5;
+    const shown = formatMultiplier(value);
+    const note = esc(setting.note) + (setting.configFile ? " Written to " + esc(setting.configFile) + "." : "");
+    return '<div class="unislider-field' + (setting.shadowed ? " shadowed" : "") + '">' +
+      '<label class="k" for="' + esc(inputId) + '">' + esc(setting.label) +
+        " &middot; Active: " + esc(formatMultiplier(setting.value)) +
+        '<span id="uni-dirty-' + esc(setting.id) + '">' + (dirty ? ' <span class="unidirty">changed</span>' : "") + "</span>" +
+        (setting.shadowed ? " &middot; " + esc(setting.source) + " wins" : "") +
+        '<i class="i" title="' + note + '">i</i></label>' +
+      '<div class="unislider-row">' +
+        '<span class="unislider-bound">' + esc(formatMultiplier(min)) + "</span>" +
+        '<input type="range" id="' + esc(inputId) + '" data-setting="' + esc(setting.id) +
+          '" min="' + esc(String(min)) + '" max="' + esc(String(max)) + '" step="' + esc(String(step)) +
+          '" value="' + esc(String(value)) + '" aria-valuetext="' + esc(shown) + '"' + disabled + ">" +
+        '<span class="unislider-bound">' + esc(formatMultiplier(max)) + "</span>" +
+        '<output class="unislider-val" id="uni-val-' + esc(setting.id) + '" for="' + esc(inputId) + '">' +
+          esc(shown) + "</output>" +
+      "</div></div>";
+  }
   if (setting.kind === "multiplier") {
     const disabled = universeSaving || setting.shadowed ? " disabled" : "";
     return '<label class="' + (setting.shadowed ? "shadowed" : "") + '">' +
@@ -1014,6 +1050,24 @@ function renderUniverseSettings() {
   renderTrainingSettings();
 }
 
+function renderSettingsBlocks(settings, changed, result, saveId = "") {
+  const sliders = settings.filter((setting) => setting.control === "slider");
+  const others = settings.filter((setting) => setting.control !== "slider");
+  const sliderBlocks = sliders.map((setting) =>
+    '<div class="uniblock">' +
+      "<h3>" + esc(setting.section || setting.label) + "</h3>" +
+      (setting.summary ? '<p class="uninote">' + esc(setting.summary) + "</p>" : "") +
+      universeSettingControl(setting) +
+    "</div>").join("");
+  const saveAttr = saveId ? ' id="' + esc(saveId) + '"' : "";
+  return '<div class="uniset">' + others.map(universeSettingControl).join("") +
+    (sliders.length ? "</div>" + sliderBlocks + '<div class="uniset">' : "") +
+    '<span class="go"><button class="applybtn"' + saveAttr + " data-save" +
+      (universeSaving || !changed ? " disabled" : "") + ">" +
+      (universeSaving ? "Saving..." : "Apply") + "</button></span>" +
+    "</div>" + result;
+}
+
 function renderServerSettings() {
   if (!universeSettings || universeSettings.online === false || !universeSettings.settings) {
     universeDrawer('<span class="muted">the server is not running</span>',
@@ -1025,7 +1079,8 @@ function renderServerSettings() {
     return;
   }
 
-  const changed = settingsFor(false).filter(
+  const all = settingsFor(false);
+  const changed = all.filter(
     (setting) => universeSettingValue(setting) !== setting.value).length;
   const summary = "these change <b>the running world</b>, not just this page" +
     (changed ? ' &middot; <span class="unidirty">' + changed + " unsaved</span>" : "");
@@ -1038,41 +1093,35 @@ function renderServerSettings() {
     : "";
 
   universeDrawer(summary,
-    '<div class="db"><div class="uniset">' +
-      settingsFor(false).map(universeSettingControl).join("") +
-      '<span class="go"><button class="applybtn" id="unisave" data-save' +
-        (universeSaving || !changed ? " disabled" : "") + ">" +
-        (universeSaving ? "Saving..." : "Apply") + "</button></span>" +
-    "</div>" + result + "</div>",
+    '<div class="db">' + renderSettingsBlocks(all, changed, result, "unisave") + "</div>",
     true);
 }
 
-// The Sandbox's skill training card. It reads the same /api/universe/settings
-// answer as Server -> Settings, fetched when the slide-over opens because the
-// Sandbox opens over any workspace and only Server polls on its own.
+// The Sandbox's settings card (skill training speed and corp recruitment rate).
+// Reads the same /api/universe/settings answer as Server -> Settings, fetched
+// when the slide-over opens because the Sandbox opens over any workspace and
+// only Server polls on its own.
 function renderTrainingSettings() {
   const node = el("sandtraining");
   if (!node) return;
-  const card = (body) => '<div class="tool"><div class="th"><h2>Skill training</h2>' +
+  const settings = settingsFor(true);
+  const hasSliders = settings.some((setting) => setting.control === "slider");
+  const title = hasSliders ? "Skill training &amp; recruitment" : "Skill training";
+  const card = (body) => '<div class="tool"><div class="th"><h2>' + title + "</h2>" +
     '<span class="sub">every character &middot; saved across restarts</span></div>' +
     '<div class="tb">' + body + "</div></div>";
   if (!universeSettings || universeSettings.online === false || !universeSettings.settings) {
     paint(node, card('<div class="hoff">' +
-      esc(universeSettings ? universeSettings.error || "The server is not running, so skill training speed cannot be changed."
+      esc(universeSettings ? universeSettings.error || "The server is not running, so these settings cannot be changed."
         : "Reading the server's settings...") + "</div>"), renderTrainingSettings);
     return;
   }
-  const settings = settingsFor(true);
   if (!settings.length) { paint(node, "", renderTrainingSettings); return; }
   const changed = settings.filter((setting) => universeSettingValue(setting) !== setting.value).length;
   const result = trainingResult
     ? '<div class="hresult ' + trainingResult.tone + '">' + esc(trainingResult.message) + "</div>"
     : "";
-  paint(node, card('<div class="uniset">' + settings.map(universeSettingControl).join("") +
-    '<span class="go"><button class="applybtn" data-save' +
-      (universeSaving || !changed ? " disabled" : "") + ">" +
-      (universeSaving ? "Saving..." : "Apply") + "</button></span>" +
-    "</div>" + result), renderTrainingSettings);
+  paint(node, card(renderSettingsBlocks(settings, changed, result)), renderTrainingSettings);
 }
 
 export async function pollTrainingSettings() {
@@ -1161,21 +1210,47 @@ async function saveUniverseSettings(inSandbox = false) {
   await (inSandbox ? pollTrainingSettings() : pollServer());
 }
 
-function pickSetting(event, inSandbox) {
+function syncSliderLive(setting, control, value, inSandbox) {
+  const shown = formatMultiplier(value);
+  const out = el("uni-val-" + setting.id);
+  if (out) out.textContent = shown;
+  if (typeof control.setAttribute === "function") control.setAttribute("aria-valuetext", shown);
+  const dirtyNode = el("uni-dirty-" + setting.id);
+  if (dirtyNode) dirtyNode.innerHTML = value !== setting.value ? ' <span class="unidirty">changed</span>' : "";
+  const container = el(inSandbox ? "sandtraining" : "unisettings");
+  const saveBtn = container && typeof container.querySelector === "function"
+    ? container.querySelector("button[data-save]") : null;
+  if (saveBtn) {
+    const changed = settingsFor(inSandbox).some((entry) => universeSettingValue(entry) !== entry.value);
+    saveBtn.disabled = universeSaving || !changed;
+  }
+}
+
+function pickSetting(event, inSandbox, live = false) {
   const select = event.target.closest("select[data-setting]") || event.target.closest("input[data-setting]");
   if (!select) return;
   const setting = settingsFor(inSandbox).find(
     (entry) => entry.id === select.dataset.setting);
-  if (!setting) return;
+  if (!setting || setting.shadowed || universeSaving) return;
+  if (live && setting.control !== "slider") return;
   if (setting.kind === "multiplier" && select.value === "custom") return;
-  universeDraft[setting.id] = setting.kind === "boolean"
+  const next = setting.kind === "boolean"
     ? select.value === "true"
     : Number(select.value);
+  if (setting.kind !== "boolean" && !Number.isFinite(next)) return;
+  if (next === setting.value) delete universeDraft[setting.id];
+  else universeDraft[setting.id] = next;
   if (inSandbox) trainingResult = null; else universeResult = null;
+  if (setting.control === "slider") {
+    syncSliderLive(setting, select, next, inSandbox);
+    return;
+  }
   renderUniverseSettings();
 }
 
+el("unisettings").addEventListener("input", (event) => pickSetting(event, false, true));
 el("unisettings").addEventListener("change", (event) => pickSetting(event, false));
+el("sandtraining").addEventListener("input", (event) => pickSetting(event, true, true));
 el("sandtraining").addEventListener("change", (event) => pickSetting(event, true));
 el("sandtraining").addEventListener("click", (event) => {
   if (event.target.closest("button[data-save]") && !universeSaving) saveUniverseSettings(true);

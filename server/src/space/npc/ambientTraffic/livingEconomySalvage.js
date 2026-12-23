@@ -1,4 +1,8 @@
 "use strict";
+// Salvage sites and their recovery. In the game, salvage is flown by NPC salvage fleets (livingSalvageFleet): the
+// runtime always passes `adapters.fleets`. The older timer path below (listActiveJobs' jobs, createJob, the body of
+// process after the fleets hand-off) runs only in tests, tools and with NULL_WORLD_PORT (no world bound). Its
+// retention sweep deletes rows without marking them removed for the delta save, which is harmless only there.
 const { failItem, settleBatch, adjustStocksOf } = require("../../../_secondary/economyFailureIsolation");
 
 const path = require("path");
@@ -198,6 +202,7 @@ function aggregateRecoveredSalvage(site, recoveredActorIDs) {
     .sort((left, right) => left.typeID - right.typeID);
 }
 
+// Timer path only (tests, tools, NULL_WORLD_PORT): see the file header.
 function createJob(economyState, site, nowMs, addEvent) {
   const jobNumber = economyState.nextSalvageJobNumber++;
   const jobID = `LEZ-${String(jobNumber).padStart(8, "0")}`;
@@ -242,6 +247,7 @@ function createJob(economyState, site, nowMs, addEvent) {
   return job;
 }
 
+// With adapters.fleets (every game run) this only hands off; the rest is the timer path: see the file header.
 async function process(economyState, stockMap, adapters = {}, nowMs = simNow()) {
   ensureState(economyState);
   if (adapters.fleets) return require("./livingSalvageFleet").process(economyState, stockMap, adapters, nowMs);

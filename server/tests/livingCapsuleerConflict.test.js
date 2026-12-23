@@ -22,6 +22,7 @@ function fixture(options = {}) {
     worldData: { ...require("../src/space/worldData"), getStationByID: id => id === 100 ? { stationID: 100, solarSystemID: 1 } : null,
       getSolarSystemByID: () => ({ security: 0.8 }), getStaticSceneForSystem: () => [], getStargatesForSystem: () => [] },
     capsuleerStorage: { list: c => structuredClone(rows[c] || {}), put(c, id, row) {
+      options.onPut?.();
       (rows[c] ||= {})[id] = structuredClone(row); return structuredClone(row); } },
     corporationStockLedger: { deployments: { lose(details) {
       receipts.set(details.operationID, structuredClone(details)); return { success: true }; },
@@ -180,4 +181,42 @@ test("production historical-fit reconciliation returns only at its issuer and ad
   assert.equal(deployments.get(999).bases[200][50], 1);
   assert.equal(stalePilot.losses, 1); assert.equal(stalePilot.pilot.characterID, 42);
   assert.equal(restarted.capsuleers.get(stalePilot).phase, "complete");
+});
+
+const counters = (f) => {
+  const metrics = f.api._testing.getRuntimeStateForTest().metrics;
+  return [Number(metrics.replacements) || 0, Number(metrics.playerCreditedConflictLosses) || 0];
+};
+const killCredit = require("../src/space/npc/ambientTraffic/livingKillCreditLedger");
+
+test("C-M3: a booked conflict loss counts once, with its player credit", (t) => {
+  t.mock.method(killCredit, "consumeKillCredit", () => 90000001);
+  const f = fixture();
+  f.adapters.finalizeEncounter(f.encounter, ["a"], 1000);
+  f.adapters.finalizeEncounter(f.encounter, ["a"], 2000);
+  assert.deepEqual(counters(f), [1, 1]);
+});
+
+test("C-M3: a refused loss is not counted", (t) => {
+  t.mock.method(killCredit, "consumeKillCredit", () => 90000001);
+  const f = fixture();
+  assert.equal(f.adapters.prepareResolution(f.encounter, ["a"], 1000), true);
+  // Another path booked this hull under a later generation: the encounter's frozen intent is stale.
+  f.api.capsuleers.lose(f.dead, "physical", { lossID: "native-death", entityID: 77, issueToken: "other",
+    generation: 5, systemID: 3, nowMs: 900 });
+  f.adapters.finalizeEncounter(f.encounter, ["a"], 1000);
+  assert.deepEqual(counters(f), [0, 0]);
+});
+
+test("C-M3: a loss whose save is pending counts when it lands", (t) => {
+  t.mock.method(killCredit, "consumeKillCredit", () => 90000001);
+  let failing = true;
+  const f = fixture({ onPut: () => { if (failing) throw Error("CAPSULEER_RECORD_WRITE_FAILED"); } });
+  f.adapters.finalizeEncounter(f.encounter, ["a"], 1000);
+  assert.deepEqual(counters(f), [0, 0], "nothing booked yet");
+  failing = false;
+  f.api.capsuleers.tick(61_001, { limit: 10 });
+  f.api.capsuleers.tick(122_002, { limit: 10 });
+  assert.equal(f.dead.losses, 1, "the retry booked it");
+  assert.deepEqual(counters(f), [1, 1]);
 });

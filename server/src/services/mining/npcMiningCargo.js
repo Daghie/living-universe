@@ -23,7 +23,8 @@ function corpMiningHoldKey(opID, characterID, issuedHullID) {
     ? [opID, characterID, issuedHullID].join(":") : null;
 }
 
-function prepareGrant(entity, typeID, quantity, commandID = randomUUID()) {
+// LU C50b: deferSave (npcOreBatch.js) waits for no save; the hold row goes to the background save.
+function prepareGrant(entity, typeID, quantity, commandID = randomUUID(), deferSave = false) {
   if (!entity || !Number.isSafeInteger(Number(entity.itemID)) || Number(entity.itemID) <= 0 ||
       !Number.isSafeInteger(typeID) || typeID <= 0 || !Number.isSafeInteger(quantity) || quantity <= 0) {
     return fail("NPC_MINING_CARGO_INVALID");
@@ -38,15 +39,18 @@ function prepareGrant(entity, typeID, quantity, commandID = randomUUID()) {
   const itemType = resolveItemByTypeID(typeID);
   if (!itemType) return fail("NPC_MINING_CARGO_TYPE_INVALID");
   let cargoID = previous?.cargoID;
-  if (!cargoID) {
+  const allocate = !cargoID;
+  if (allocate) {
     const allocated = store.allocateCargoID();
     if (!allocated?.success || !(allocated.data > 0)) return fail(allocated?.errorMsg || "NPC_MINING_CARGO_ID_FAILED");
     cargoID = allocated.data;
-    // Reserve the identity before a caller may persist a cross-owner intent.
-    {
-      const flushed = store.flushNativeCargoSync();
-      if (!flushed?.success) return fail(flushed?.errorMsg || "NPC_MINING_CARGO_ID_FLUSH_FAILED");
-    }
+  }
+  // Reserve the identity before a caller may persist a cross-owner intent. A deferred grant has
+  // none: nothing on disk names the ID before the row, and counter and row are in one table.
+  // An exact grant on a ship with unsaved ore saves the hold first, so its intent fits the disk.
+  if (!deferSave && (allocate || store.hasDeferredMiningOre(entity.itemID))) {
+    const flushed = store.flushNativeCargoSync();
+    if (!flushed?.success) return fail(flushed?.errorMsg || "NPC_MINING_CARGO_ID_FLUSH_FAILED");
   }
   const nextQuantity = Number(previous?.quantity || 0) + quantity;
   if (!Number.isSafeInteger(nextQuantity)) return fail("NPC_MINING_CARGO_QUANTITY_INVALID");
@@ -58,7 +62,8 @@ function prepareGrant(entity, typeID, quantity, commandID = randomUUID()) {
     ...(corpMiningHold ? { corpMiningHold } : {}),
     ...(entity.transient ? { miningOwnerInstanceID: store.miningCargoOwnerInstanceID } : {}) };
   return { success: true, data: { commandID, cargoID, previous: clone(previous), next,
-    expectedRevision: Number(previous?.miningRevision || 0), transient: false } };
+    expectedRevision: Number(previous?.miningRevision || 0), transient: false,
+    ...(deferSave ? { deferSave: true } : {}) } };
 }
 
 function apply(mutation, entity = null) {
@@ -68,7 +73,7 @@ function apply(mutation, entity = null) {
 }
 
 function appendNpcMiningCargoWithReceipt(entity, typeID, quantity, options = {}) {
-  const prepared = prepareGrant(entity, Number(typeID), Number(quantity), options.commandID);
+  const prepared = prepareGrant(entity, Number(typeID), Number(quantity), options.commandID, options.deferSave === true);
   if (!prepared.success) return prepared;
   const result = apply(prepared.data, entity);
   return result.success ? { ...result, data: { ...result.data, receipt: prepared.data } } : result;
@@ -78,6 +83,7 @@ function rollbackNpcMiningCargoGrant(receipt, entity = null) {
   if (!receipt?.commandID) return fail("NPC_MINING_CARGO_RECEIPT_INVALID");
   return apply({ commandID: `${receipt.commandID}:rollback`, cargoID: receipt.cargoID,
     previous: receipt.next, next: receipt.previous, transient: receipt.transient,
+    ...(receipt.deferSave ? { deferSave: true } : {}),
     expectedRevision: receipt.expectedRevision + 1,
     requiredPreviousCommandID: receipt.commandID }, entity);
 }

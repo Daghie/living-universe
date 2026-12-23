@@ -7,7 +7,7 @@ For files and code, see the [technical page](../technical/60-performance-and-sav
 ## What is saved
 
 - **Population:** pilots, flight plans, encounters, retirements, territory.
-- **Capsule recovery:** pilots, holds, groups, outcomes and safe returns, in their own table since bundle 22 (copied once from the old place).
+- **Capsule recovery:** pilots, holds, groups, outcomes and safe returns, in their own table since bundle 22 (copied once from the old place). Since 1.0.2, finished hold and group records older than 7 days are cleared out, a few each hour, so those finished records no longer only pile up.
 - **Economy:** freight jobs, mining deposits, industry jobs, blueprints, demands, orders, counters, history.
 - **xEve:** accounts, event inbox, work orders, receipts.
 
@@ -38,7 +38,7 @@ A compatible saved population is loaded and matched to the current plan. Old shi
 
 Some things are held only in memory and are lost on restart, including:
 - Help calls and their marks.
-- Hunt start limits.
+- Limits on how often pirates start new hunts. (Since 1.0.2 the waits after a hunt against you are kept.)
 - Weapons timers and hostility timers.
 - Hiding episodes.
 
@@ -48,7 +48,7 @@ Some things are held only in memory and are lost on restart, including:
 
 - **Ledger guard:** if no usable population remains but the stock ledger already records granted ships, the server refuses to create a new population. It reports recovery information instead of quietly handing old stock to new pilots.
 - **Old population:** a population with an older revision or territory format refuses automatic rebuilding. The current population revision is 21, so older ones need the NPC reset.
-- **Damaged layout:** a save torn between two layouts, or written by a newer build, stops loading, so it is not mistaken for an empty world; restore the backup. (Known gap: a full save that was cut off before it finished is not refused yet.)
+- **Damaged layout:** a save torn between two layouts, or written by a newer build, stops loading, so it is not mistaken for an empty world; restore the backup. Since 1.0.1 a full save that was cut off before it finished is refused too.
 
 Supported older save layouts are read and converted automatically. That is different from a reset.
 

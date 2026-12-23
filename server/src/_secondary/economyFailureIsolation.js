@@ -6,6 +6,9 @@ const MAX_STAGES = 64;
 const MAX_COUNT = 1_000_000_000;
 const WARNING_INTERVAL_MS = 60_000;
 const BOOT_AT_MS = Math.round(Date.now() - process.uptime() * 1000);
+const MAX_OVERFLOW_NAMES = 256;
+// Not persisted: stage names past MAX_STAGES, remembered (bounded) so each is logged once.
+const overflowByState = new WeakMap();
 const bounded = value => String(value || "unknown").replace(/[\r\n\x1b]/g, " ").slice(0, 240);
 const increment = value => Math.min(MAX_COUNT, Math.max(0, Math.trunc(Number(value) || 0)) + 1);
 function itemID(item) {
@@ -16,13 +19,33 @@ function itemID(item) {
     : item);
 }
 
+// PF6: past MAX_STAGES no detail row is kept (the cap bounds the saved state), but
+// a failing stage is never silent: each new overflow stage is logged once, up to
+// MAX_OVERFLOW_NAMES names; beyond that one throttled summary line carries the count.
+function recordOverflow(state, name, item, error, nowMs, warn) {
+  let over = overflowByState.get(state);
+  if (!over) overflowByState.set(state, over = { names: new Set(), failures: 0, lastSummaryAtMs: null });
+  over.failures = increment(over.failures);
+  const stages = Object.keys(state.stageFailures).length;
+  let line = null;
+  if (!over.names.has(name) && over.names.size < MAX_OVERFLOW_NAMES) {
+    over.names.add(name);
+    line = `[LivingEconomy] WARNING: STALLED stage=${name} item=${itemID(item)}: ${bounded(error?.message || error)}` +
+      ` (stage over cap: ${stages} stages kept, no detail row)`;
+  } else if (over.lastSummaryAtMs === null || nowMs < over.lastSummaryAtMs || nowMs - over.lastSummaryAtMs >= WARNING_INTERVAL_MS) {
+    over.lastSummaryAtMs = nowMs;
+    line = `[LivingEconomy] WARNING: stage ${name} failing (${over.names.size}+ stages over cap, ${over.failures} failures not detailed)`;
+  }
+  if (line) try { warn(line); } catch { /* Diagnostics must not interrupt settlement. */ }
+}
+
 // One fixed-size diagnostic per stage; no item history, timer, scan or retry loop.
 // Receipts and transaction fences remain owned by each operation. In particular,
 // catching an error must never roll back a committed custody receipt in memory.
 function recordFailure(state, stage, item, error, nowMs, warn, bootAtMs = BOOT_AT_MS) {
   const records = state.stageFailures ||= {};
   const name = bounded(stage);
-  if (!records[name] && Object.keys(records).length >= MAX_STAGES) return;
+  if (!records[name] && Object.keys(records).length >= MAX_STAGES) return recordOverflow(state, name, item, error, nowMs, warn);
   const row = records[name] ||= { failures: 0, suppressedWarnings: 0, lastWarningAtMs: null };
   if (row.bootAtMs !== bootAtMs) {
     row.bootAtMs = bootAtMs;

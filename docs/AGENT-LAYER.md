@@ -367,7 +367,7 @@ A bot cannot get rich, go broke, or own a ship as property. For alliance AI this
 `services/xEve/` has the right shape — double-entry ledger, zero-sum postings per currency/item,
 integer ISK cents in JSON-safe decimal strings, `accountsByID` / `transactionsByID` /
 `workOrdersByID`, inbox/outbox across ownership boundaries, strict startup audit with quarantine.
-But it is `xEveEnabled` experimental, and it does **not yet own the LU flows**. It is scaffolding for
+But it is experimental (always on since 1.0.2), and it does **not yet own the LU flows**. It is scaffolding for
 exactly this problem, unfinished.
 
 ### 3.3 Scorecard against the original goal

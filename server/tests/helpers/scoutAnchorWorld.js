@@ -7,7 +7,7 @@ const at = (itemID, kind, extra = {}) => ({ itemID, kind, position: { x: itemID,
 const PLANET = at(100, "planet"), STATION = { stationID: 150, kind: "station", position: { x: 150, y: 0, z: 0 } };
 const GATE_LOW = at(300, "stargate"), GATE_HIGH = at(500, "stargate"), SITE = at(700, "asteroidBelt"), SITE_2 = at(650, "asteroidBelt");
 // One system (1) with prey, one (2) for the scouts to come from. Every seam is injected, as in livingPirateHunts.test.js.
-function world({ extraScouts = 0, preyFlights = 1, countFamilyReads = null, scout = null, prey = null, actors: realActors = null, affiliation = null, mine = true, crowd = [], unissued = [], hunting = null, huntStartAllowed = null } = {}) {
+function world({ extraScouts = 0, preyFlights = 1, countFamilyReads = null, scout = null, prey = null, actors: realActors = null, affiliation = null, mine = true, crowd = [], unissued = [], hunting = null, huntStartAllowed = null, journeysPatch = null, deploymentsPatch = null } = {}) {
   const logs = [], calls = { sites: 0 };
   const actors = realActors || {
     "scout-pilot": { actorID: "scout-pilot", shipTypeID: 2, corporationID: 10, pilot: {} },
@@ -68,6 +68,7 @@ function world({ extraScouts = 0, preyFlights = 1, countFamilyReads = null, scou
           return { success: true };
         },
         returnHome() { return { success: true }; },
+        ...(journeysPatch || {}),
       },
       machines: { getCorporationStockLedger: () => ({ deployments: { getIssue: (corp, reservationID) => {
         const actor = Object.values(actors).find(a => a.stockReservationID === reservationID);
@@ -86,7 +87,7 @@ function world({ extraScouts = 0, preyFlights = 1, countFamilyReads = null, scou
     registry: { getControllerByEntityID: () => null },
     equipment: { points: () => [], isPoint: () => false },
     orders: { enable() {}, reset() {}, set() {}, get: () => null },
-    deployments: { permitsHunt: () => true },
+    deployments: { permitsHunt: () => true, ...(deploymentsPatch || {}) },
     sites: { listLowsecMiningSites: id => { calls.sites++; return id === 1 && mine ? [{ anchor: SITE }] : []; } },
     npcEquipment: { resolveNpcHostileModuleDefinition: () => null },
     transition: { promote() {} },

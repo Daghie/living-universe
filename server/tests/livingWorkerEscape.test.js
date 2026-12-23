@@ -537,9 +537,58 @@ test("b5a PL-05: retiring a flight removes it from the escape maps, the shelter 
   assert.equal(w.helpCall({ flightID: "other-live" }, null, null, NOW + 1, 2000), false, "the live episode is not filed twice");
 });
 
+test("PL-05: retiring a flight also drops its failed-tick count, a live flight keeps its own", () => {
+  const f = fixture({ arrival: true });
+  const guard = f.runtime._testing.flightRetryGuardForTest();
+  for (let i = 0; i < 6; i += 1) { guard.failure("flight", "x"); guard.failure("other-live", "x"); }
+  assert.equal(guard.size(), 2);
+  f.runtime._testing.removeFlightFromScheduleForTest("flight");
+  assert.equal(guard.isParked("flight"), false, "the retired flight's count left with it");
+  assert.equal(guard.isParked("other-live"), true, "a live neighbour stays parked");
+  assert.equal(guard.size(), 1);
+});
+
 test("b5a PL-05: the shelter index is bounded like the other maps", () => {
   const f = fixture({ arrival: true });
   const w = f.runtime._testing.workerEscape();
   for (let system = 1; system <= 4_500; system += 1) w.noteSheltered(30_000_000 + system, "f" + system);
   assert.ok(w.sizes().sheltered <= 4_000, "sheltered systems: " + w.sizes().sheltered);
+});
+
+// ── 1.0.2 PL-05s: the flee memory survives a restart ───────────────────────────────────────────────
+const { createWorkerEscape } = require("../src/space/npc/ambientTraffic/livingWorkerEscape");
+
+test("PL-05s: the 10-minute avoid lives on the saved flight, a fresh worker (restart) still reads it", () => {
+  const flights = { flight: { flightID: "flight" } };
+  let marks = 0;
+  const make = () => createWorkerEscape({ flightByID: id => flights[id], mark: () => { marks += 1; } });
+  make().noteAvoid("flight", GATE_IN, SYSTEM, NOW);
+  assert.ok(marks >= 1, "the flight is marked dirty so the save carries it");
+  const saved = JSON.parse(JSON.stringify(flights));      // a save and a reload: the worker maps are gone
+  const w = createWorkerEscape({ flightByID: id => saved[id], mark: () => {} });
+  const entry = w.avoiding("flight", NOW + 5 * 60_000);
+  assert.ok(entry, "avoid survives the restart");
+  assert.equal(entry.systemID, SYSTEM);
+  assert.equal(entry.gateID, GATE_IN);
+  assert.equal(entry.untilMs, NOW + 10 * 60_000);
+  assert.equal(w.avoiding("flight", NOW + 10 * 60_000), null, "and still ends on time");
+  assert.equal(saved.flight.fleeAvoid, undefined, "an ended avoid is dropped from the saved flight");
+});
+
+test("PL-05s: clearAvoid and an old save (no fleeAvoid field) behave as before", () => {
+  const flights = { flight: { flightID: "flight" }, old: { flightID: "old", phase: "docked" } };
+  const w = createWorkerEscape({ flightByID: id => flights[id], mark: () => {} });
+  assert.equal(w.avoiding("old", NOW), null, "old save: nothing avoided");
+  assert.equal(w.avoiding("nobody", NOW), null);
+  w.noteAvoid("flight", GATE_IN, SYSTEM, NOW);
+  w.clearAvoid("flight");
+  assert.equal(w.avoiding("flight", NOW + 1), null);
+  assert.equal(flights.flight.fleeAvoid, undefined);
+});
+
+test("PL-05s: through the runtime the avoid is written on the real flight row", { skip: skipRef }, () => {
+  const f = fixture({ arrival: true });
+  f.runtime._testing.workerEscape().noteAvoid("flight", GATE_IN, SYSTEM, NOW);
+  assert.ok(f.flight.fleeAvoid, "fleeAvoid saved with the flight");
+  assert.equal(f.flight.fleeAvoid.systemID, SYSTEM);
 });

@@ -2017,19 +2017,11 @@ test("a mission id with a path separator in it is refused rather than written el
   );
 });
 
-test("the service ships ON (b30) and builds", () => {
+test("the service has no switch (always on since 1.0.2) and builds", () => {
   const service = require(path.join(repoRoot, "server/src/_secondary/miningMissions/server"));
 
-  // The claim is about the *shipped* default, so read the schema rather than
-  // `service.enabled`, which resolves the operator's merged config. b30: ships ON
-  // (ice missions seen working in the b29 proof run).
   const schema = require(path.join(repoRoot, "server/src/config/schema/xeve"));
-  const entry = schema.find((row) => row.key === "miningMissionsEnabled");
-  assert.equal(
-    entry.defaultValue,
-    true,
-    "b30: the mining mission layer ships ON",
-  );
+  assert.equal(schema.some((row) => row.key === "miningMissionsEnabled"), false, "no on/off setting");
   assert.equal(service.serviceName, "miningMissions");
   // exec is a no-op while it is off, which is what the loader relies on. Only
   // meaningful on an install that has not enabled the layer; on one that has,

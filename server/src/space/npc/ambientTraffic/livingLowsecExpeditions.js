@@ -121,7 +121,6 @@ function createExpeditions(d) {
   }
   function claimInPass(request) {
     if (d.isTaskHeld?.(`expedition:${request.missionID}`)) return fail("CAPSULEER_TASK_ONE_HOUR_HOLD");
-    if (d.enabled && !d.enabled()) return fail("MINING_MISSIONS_DISABLED");
     // One synchronous claim owns these indexes; the next claim sees mutations.
     const rows = flights();
     const occupied = d.beltDispatch?.use(pass => pass);
@@ -370,7 +369,6 @@ function createExpeditions(d) {
         const escort = d.state().flights[op.escortFlightID];
         if (op.status === "forming" && escort && !CLOSED.has(escort.lowsecExpedition?.status)) tp("livingUniverse.expeditions.defend", () => d.defend?.(flight, escort, now));
         if (!isRequestMiner(flight)) release(flight.flightID, op.ownerID, now);
-        else if (d.enabled && !d.enabled()) release(flight.flightID, op.ownerID, now);
         else if (op.cancelRequested || now - op.startedAtMs > 3 * 60 * 60_000) release(flight.flightID, op.ownerID, now);
         else tp("livingUniverse.expeditions.rendezvous", () => rendezvous.tick(flight, selectEscort, now));
         continue;
@@ -412,7 +410,6 @@ function createExpeditions(d) {
       }
       if (op.status === "returning") continue;
       if (!(op.pirate ? [3, 4].includes(Number(flight.rung)) : (op.idle ? isTier3Miner : isRequestMiner)(flight))) { returnHome(flight, now, "miner-tier-not-allowed"); continue; }
-      if (!op.pirate && d.enabled && !d.enabled()) { returnHome(flight, now, "missions-disabled"); continue; }
       const escort = d.state().flights[op.escortFlightID];
       if ((op.escortFlightID || !op.pirate) && (!escort || !escort.lowsecExpedition || escort.lowsecExpedition.status === "lost")) {
         returnHome(flight, now, "escort-lost"); continue;
@@ -502,7 +499,6 @@ function createExpeditions(d) {
   // At most one idle expedition per faction, evaluated at most once per interval per faction.
   // Returns how many were launched; the reason a faction did not launch is in idleReport().
   function launchIdle(now) {
-    if (d.enabled && !d.enabled()) return 0;
     firstIdleCheckAtMs ??= now;
     let launched = 0;
     let shelvesByFaction = null;

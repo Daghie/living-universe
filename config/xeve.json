@@ -123,7 +123,6 @@
   },
   "xEve": {
     "industryDiagnosticOmitNpcStationFilters": false,
-    "xEveEnabled": true,
     "xEveSchedulerIntervalMs": 1000,
     "xEveSchedulerBudgetMs": 2,
     "xEveDurabilityIntervalMs": 2000,
@@ -142,7 +141,6 @@
   "livingConflict": {
     "livingConflictEnabled": true,
     "livingConflictCampaignsEnabled": true,
-    "livingConflictProtectionEnabled": true,
     "livingConflictRoamingEnabled": true,
     "livingConflictRoamingGroupLimit": 96,
     "livingConflictRoamingWorkBudgetMs": 1.5,
@@ -259,7 +257,6 @@
     "allianceWarEnabled": false
   },
   "miningMissions": {
-    "miningMissionsEnabled": true,
     "miningMissionsTickIntervalMs": 5000,
     "miningMissionsStopAtOrderedAmount": false
   },

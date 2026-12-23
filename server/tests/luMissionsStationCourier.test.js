@@ -116,7 +116,7 @@ test("an offer: a stock courier shell with themed cargo in caps and NO named dro
   assert.ok(seen.size >= 8, `most themes appear across agents (${seen.size}/10)`);
 });
 
-test("deterministic per pilot/agent/day/offer; one agent's day has at most 3 themes; the share roll gives null", () => {
+test("deterministic per pilot/agent/day/offer; one agent's day draws from all themes; the share roll gives null", () => {
   const a = make().generator;
   const b = make().generator;
   const seqA = [];
@@ -126,7 +126,7 @@ test("deterministic per pilot/agent/day/offer; one agent's day has at most 3 the
     assert.deepEqual(offerA, offerB);
     seqA.push(offerA.missionID);
   }
-  assert.ok(new Set(seqA).size <= 3);
+  assert.equal(new Set(seqA).size, 8, "eight offers, eight different themes (owner C25)");
   const none = make({ sharePercent: 0 }).generator;
   for (let i = 0; i < 20; i += 1) assert.equal(none.offer(agentRecord(5), 90000001 + i, NOW), null);
   assert.equal(none.stats().shareStock, 20);

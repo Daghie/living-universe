@@ -32,15 +32,15 @@ The server also writes `assigned-portraits.json` in that folder: the agents whos
 
 ## Getting the pictures
 
-Portraits are not shipped (they are CCP images). Start the server once so it lists the faces in use,
-then run:
+Portraits are not shipped (they are CCP images), and LU has no download script of its own. Any
+downloader can fill `_local/gameStore/images/Character/` with `<agentID>_512.jpg` files; the list of
+faces to fetch is `assigned-portraits.json` in that folder, written once the server has loaded its
+pilots. Two ways:
 
-```
-node server/scripts/syncLivingUniversePortraits.js
-```
+- The NPC portrait tool in the install, `tools/Maintenance/GetNpcPortraits.bat --sizes 512` (or
+  `node tools/Maintenance/download-npc-portraits.js --sizes 512`): every NPC agent, so every pilot face.
+- A separate standalone tool, not part of LU, that fetches only the faces in the list.
 
-It downloads one 512 px picture per worn face (the client scales it down; roughly 50 KB each) from
-`images.evetech.net`. `--all` downloads the whole pool instead, `--size=` and `--count=` still work.
 Without the pictures the pilots show the placeholder.
 
 ## How the pool file was made
@@ -53,10 +53,10 @@ listed. A second rule was applied to the probe's output (by hand, from its per-a
 is shared by several agents (two groups of 12 agents with the same MD5) are not listed either, so no two pilots
 can wear the same picture by accident. The counts are in the file. A new probe only needs to run when CCP adds agents.
 
-## Pilots that appear after the sync
+## Pilots that appear after the download
 
-The sync downloads the faces worn when it runs. A pilot created later (world growth, a new recruit, a new
-hireling) shows the placeholder until the sync is run again; its face is already chosen and never changes.
+A download covers the faces listed when it runs. A pilot created later (world growth, a new recruit, a new
+hireling) shows the placeholder until the download is run again; its face is already chosen and never changes.
 Industrial hirelings and crew keep their face on their own contract row, like every other pilot.
 
 ## Activity-driven portraits (a pickaxe while mining)
@@ -100,8 +100,8 @@ That widget is a 32 px portrait frame with a name beside it, and the same image 
 
 | Tier | Work | Buys |
 | --- | --- | --- |
-| Run the sync | Minutes, no code | Real faces on every bot |
-| Gender + faction buckets, and fix the sync script's ID set | A few hours, one LU file + one script | Portraits stop contradicting the profile beside them |
+| Download the pictures | Minutes, no code | Real faces on every bot |
+| Gender + faction buckets | A few hours, one LU file | Portraits stop contradicting the profile beside them |
 | Role-flavoured sets from `divisionID` / `level` | On top of the above | Miners look like miners; the division-to-role mapping is guesswork |
 | Activity-driven swapping | Blocked on the cache test | Possibly nothing — see above |
 

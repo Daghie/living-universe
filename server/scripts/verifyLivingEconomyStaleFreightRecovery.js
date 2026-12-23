@@ -2,10 +2,12 @@
 
 const assert = require("assert/strict");
 
+// The X-Eve kernel has no switch; this verifier runs without one, on the test stand-in.
+require("../tests/helpers/idleXEveKernel")();
+
 const config = require("../src/config");
 config.livingUniverseEnabled = false;
 config.livingEconomyEnabled = false;
-config.xEveEnabled = false;
 
 const economyRuntime = require(
   "../src/space/npc/ambientTraffic/livingEconomyRuntime",

@@ -74,21 +74,54 @@ export function recentRead(url, maxAgeMs) {
 //
 // A `<select>` has no caret to lose, so it is still carried across rather than
 // held: picking a pilot has to redraw the section it belongs to at once.
+//
+// A repaint must not replace a button between press and release either, or the
+// click never happens: after using a slider or a number box, pressing Apply
+// takes focus off the field, which used to repaint the section right there.
+// Only a button holds: a dropdown closed by Escape or the keyboard sends no
+// release, so holding for it would freeze its section until the next click.
 const heldPaints = new Set();
+let pressed = null;
 
 function paintHolds(node) {
+  if (pressed && node.contains(pressed)) return true;
   const active = document.activeElement;
   return !!(active && node.contains(active) &&
     (active.tagName === "INPUT" || active.tagName === "TEXTAREA"));
+}
+
+// While a section is held its buttons still follow the model, so an Apply that
+// the edit in the field just enabled can be pressed the first time. Only buttons
+// that are otherwise identical are touched.
+function syncHeldButtons(node, html) {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  if (!template.content || !node.querySelectorAll) return;
+  const live = node.querySelectorAll("button");
+  const fresh = template.content.querySelectorAll("button");
+  if (live.length !== fresh.length) return;
+  const bare = (button) => {
+    const copy = button.cloneNode(true);
+    copy.removeAttribute("disabled");
+    return copy.outerHTML;
+  };
+  live.forEach((button, i) => {
+    if (bare(button) === bare(fresh[i])) button.disabled = fresh[i].disabled;
+  });
 }
 
 // `rerender` is the section's own render function, called when the caret leaves.
 // Without one the section simply catches up on the next poll.
 export function paint(node, html, rerender) {
   if (rerender) node.__rerender = rerender;
-  if (node.__painted === html) return;
+  if (node.__painted === html) {
+    // Back to what is on screen: a button enabled while held goes off again.
+    if (heldPaints.has(node)) syncHeldButtons(node, html);
+    return;
+  }
   if (paintHolds(node)) {
     heldPaints.add(node);
+    syncHeldButtons(node, html);
     return;
   }
   heldPaints.delete(node);
@@ -116,6 +149,14 @@ export function flushHeldPaints() {
 }
 
 document.addEventListener("focusout", () => setTimeout(flushHeldPaints, 0));
+document.addEventListener("pointerdown", (event) => {
+  const at = event.target;
+  pressed = at && at.closest ? at.closest("button") : at;
+}, true);
+// The click is dispatched in the same turn as the release, so the flush waits one.
+for (const type of ["pointerup", "pointercancel", "contextmenu"]) {
+  document.addEventListener(type, () => { pressed = null; setTimeout(flushHeldPaints, 0); }, true);
+}
 
 export function iskShort(value) {
   const n = Number(value) || 0;

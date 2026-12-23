@@ -361,6 +361,7 @@ function followHash() {
 
 // ---------- Sandbox options ----------
 let settingsAnswer = null;
+let settingsDraft = {};
 let settingsMessage = "";
 let saving = false;
 
@@ -386,6 +387,24 @@ function shownValue(setting, value) {
 
 export function settingsHtml(answer) {
   return (answer.settings || []).map((setting) => {
+    if (setting.control === "slider") {
+      const value = Object.prototype.hasOwnProperty.call(settingsDraft, setting.id) ? settingsDraft[setting.id] : setting.value;
+      const dirty = value !== setting.value;
+      const min = setting.minimum ?? 0.5;
+      const max = setting.maximum ?? 10;
+      const step = setting.step ?? 0.5;
+      const shown = shownValue(setting, value);
+      const disabled = setting.locked ? " disabled" : "";
+      return `<div class="setting panel${setting.locked ? " locked" : ""}"><h3><label for="set-${esc(setting.id)}">${esc(setting.label)}</label>` +
+        `<output class="now" id="set-val-${esc(setting.id)}" for="set-${esc(setting.id)}">${esc(shown)}</output></h3>` +
+        `<div class="note">${esc(setting.note)}</div><div class="note">Allowed: ${esc(setting.allowed || "")}</div>` +
+        (setting.locked ? '<div class="note bad">Fixed by the server\'s start-up settings; it cannot be changed here.</div>' : "") +
+        `<div class="row slider-row"><span class="sbound">${esc(shownValue(setting, min))}</span>` +
+        `<input type="range" id="set-${esc(setting.id)}" data-slider="${esc(setting.id)}"` +
+        ` min="${esc(min)}" max="${esc(max)}" step="${esc(step)}" value="${esc(value)}" aria-valuetext="${esc(shown)}"${disabled}>` +
+        `<span class="sbound">${esc(shownValue(setting, max))}</span>` +
+        `<button type="button" id="set-apply-${esc(setting.id)}" data-apply="${esc(setting.id)}"${setting.locked || !dirty ? " disabled" : ""}>Apply</button></div></div>`;
+    }
     const presets = (setting.choices || []).map((choice) =>
       `<button type="button" class="chip" data-setting="${esc(setting.id)}" data-value="${choice}"` +
       ` aria-pressed="${choice === setting.value}"${setting.locked ? " disabled" : ""}>` +
@@ -429,7 +448,7 @@ export async function saveSetting(id, value) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ expectedRevision: settingsAnswer.revision, changes: { [id]: value } }),
     });
-    if (body && Array.isArray(body.settings)) settingsAnswer = body;
+    if (body && Array.isArray(body.settings)) { settingsAnswer = body; delete settingsDraft[id]; }
     const applied = (body && body.applied) || [];
     const refused = (body && body.refused) || [];
     settingsMessage = applied.map((entry) => `<span class="ok">${esc(entry.message)}</span>`)
@@ -694,6 +713,13 @@ export function selectView(next) {
   return pollView(true);
 }
 
+function settingsInputFocused() {
+  const active = typeof document !== "undefined" ? document.activeElement : null;
+  const box = $("settings");
+  return Boolean(active && box && box.contains && box.contains(active) &&
+    String(active.tagName || "").toUpperCase() === "INPUT");
+}
+
 export function pollView(force = false) {
   // The header on these two has the character in its corner; one read a minute.
   if (view === "market" || view === "atlas" || view === "kills" || view === "sandbox") loadCharacter();
@@ -701,7 +727,7 @@ export function pollView(force = false) {
   if (view === "market") return pollMarket(false);
   if (view === "kills") { if (force) renderKills(); return pollKills(force); }
   if (view === "sandbox") {
-    renderSettings();
+    if (force || !settingsInputFocused()) renderSettings();
     if (force && features) features.load();
     return force ? pollSettings() : null;
   }
@@ -802,6 +828,22 @@ export function boot() {
     killPages += 1;
     pollKills(true);
   });
+  $("settings").addEventListener("input", (event) => {
+    const slider = event.target && event.target.closest ? event.target.closest("input[data-slider]") : null;
+    if (!slider || !settingsAnswer) return;
+    const setting = (settingsAnswer.settings || []).find((entry) => entry.id === slider.dataset.slider);
+    if (!setting || setting.locked) return;
+    const next = Number(slider.value);
+    if (!Number.isFinite(next)) return;
+    if (next === setting.value) delete settingsDraft[setting.id];
+    else settingsDraft[setting.id] = next;
+    const shown = shownValue(setting, next);
+    const out = $("set-val-" + setting.id);
+    if (out) out.textContent = shown;
+    if (typeof slider.setAttribute === "function") slider.setAttribute("aria-valuetext", shown);
+    const apply = $("set-apply-" + setting.id);
+    if (apply) apply.disabled = saving || setting.locked || next === setting.value;
+  });
   $("settings").addEventListener("click", (event) => {
     const target = event.target;
     const preset = target && target.closest ? target.closest("button[data-setting]") : null;
@@ -809,7 +851,19 @@ export function boot() {
     const apply = target && target.closest ? target.closest("button[data-apply]") : null;
     if (!apply || !settingsAnswer) return;
     const setting = (settingsAnswer.settings || []).find((entry) => entry.id === apply.dataset.apply);
-    if (!setting) return;
+    if (!setting || setting.locked) return;
+    if (setting.control === "slider") {
+      if (!Object.prototype.hasOwnProperty.call(settingsDraft, setting.id)) return;
+      const checked = checkSettingInput(setting, String(settingsDraft[setting.id]));
+      if (checked.error) {
+        settingsMessage = `<span class="bad">${esc(checked.error)}</span>`;
+        renderSettings();
+        return;
+      }
+      if (checked.value === setting.value) return;
+      saveSetting(setting.id, checked.value);
+      return;
+    }
     const checked = checkSettingInput(setting, $("set-" + setting.id).value);
     if (checked.error) {
       settingsMessage = `<span class="bad">${esc(checked.error)}</span>`;

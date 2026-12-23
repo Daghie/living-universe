@@ -17,7 +17,7 @@ const phase = process.argv[2];
 
 async function run() {
   assert.notEqual(Number(process.env.EVEJS_MARKET_DAEMON_PORT), 40111);
-  if (phase === "seed") {
+  if (phase === "seed" || phase === "seed-conflict") {
     clock = NOW - 100_000;
     for (const [typeID, quantity] of [[35, 101], [36, 31]]) pool.credit({ corporationID: CORP, stationID: OLD_DOCK,
       token: `${ID}:mineral:${typeID}`, items: [{ typeID, quantity }] });
@@ -31,6 +31,12 @@ async function run() {
       oreTypeID: 17459, oreUnits: 205_500, orePortions: 2055, efficiency: 0.5,
       outputs: [{ typeID: 35, quantity: 100 }, { typeID: 36, quantity: 30 }],
       creditedTypeIDs: [], oreDebitedAtMs: 0, createdAtMs: NOW };
+    if (phase === "seed-conflict") {
+      const debit = { corporationID: CORP, stationID: DOCK, token: `${ID}:ore:17459`,
+        items: [{ typeID: 17459, quantity: 205_500 }] };
+      pool.transaction(() => { pool.reserve(debit); pool.consume(debit); });
+      Object.assign(state.reprocessingRuns[ID], { status: "adjustment_conflict", oreDebitedAtMs: NOW });
+    }
     assert.equal(stateStore.writeState(state, { fullRewrite: true, force: true }).success, true);
     assert.equal(stateStore.flushDurably().success, true);
   } else {
@@ -40,17 +46,37 @@ async function run() {
     runtime.getStatus();
     const state = runtime._testing.getRuntimeState(), port = runtime._testing.buildPulsePort();
     const supply = createFactionEconomy({ ...port, catalog, ledger });
-    const deps = { ...supply, getStation: stationID => ({ stationID, corporationID: CORP }), reportFailure: () => {} };
-    if (phase === "partial-correction-crash" || phase === "unfenced-correction-crash") {
+    const deps = { ...supply, getStation: stationID => ({ stationID, corporationID: CORP }), reportFailure: () => {},
+      stations: [] };
+    if (phase === "pulse") {
+      const stage = require("../../src/space/npc/ambientTraffic/livingEconomyPulseStages/18-oreReprocessing");
+      const { createWorkBudget } = require("../../src/space/npc/ambientTraffic/livingEconomyWorkBudget");
+      // The test dock is no station in the reference data: the same stand-in as above, nothing else replaced.
+      const standIn = Object.create(port, { catalog: { value: Object.create(port.catalog, { getStation: { value: deps.getStation } }) } });
+      for (let i = 0; i < 5; i++) {
+        clock = NOW + 1 + i;
+        await stage.run({ port: standIn, pass: new Map([["stockMap", new Map()]]), nowMs: clock, workBudget: createWorkBudget() });
+      }
+    }
+    if (phase === "release-unsaved-crash" || phase === "release-crash") {
+      await refinery.releaseOwedRuns(state, deps, NOW + 1);
+      assert.equal(state.reprocessingRuns[ID].status, "pending");
+      if (phase === "release-crash") {
+        port.markEconomyMetaDirty();
+        assert.equal(port.persistState(NOW + 2, { force: true, durable: true }), true);
+      }
+      process.exit(86);
+    }
+    if (["partial-correction-crash", "unfenced-correction-crash", "all-credits-crash"].includes(phase)) {
       // partial: crash once the first correction credit is durable. Economy credits run inside a
       // stock transaction that writes and fences only when it returns (#430b), so the exit waits
       // for the outermost transaction; a bare credit fences itself and exits at once.
       // unfenced: crash the moment credit() returns, before its transaction writes or fences.
       const credit = pool.credit, transaction = pool.transaction;
-      let depth = 0, crashAfterFence = false;
+      let depth = 0, crashAfterFence = false, left = phase === "all-credits-crash" ? 2 : 1;
       pool.credit = request => {
         const result = credit(request);
-        if (result.success && !result.replayed && request.token.includes(":correction:")) {
+        if (result.success && !result.replayed && request.token.includes(":correction:") && --left === 0) {
           if (depth === 0 || phase === "unfenced-correction-crash") process.exit(86);
           crashAfterFence = true;
         }
@@ -64,9 +90,9 @@ async function run() {
         return result;
       };
     }
-    for (let i = 0; i < (phase === "debit-crash" ? 1 : phase === "prepare" ? 2 : 5); i++) {
+    for (let i = 0; i < (phase === "pulse" ? 0 : phase === "debit-crash" ? 1 : phase === "prepare" ? 2 : 5); i++) {
       clock = NOW + 1 + i;
-      await refinery.settleRuns(state, new Map(), deps, clock);
+      await refinery.process(state, new Map(), deps, clock);
     }
     if (phase === "debit-crash") {
       // Crash once the ore debit is durable but before the run checkpoints it. Under load the

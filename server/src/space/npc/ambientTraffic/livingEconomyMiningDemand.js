@@ -30,8 +30,7 @@ const { failItem } = require("../../../_secondary/economyFailureIsolation");
 // `livingEconomyMiningDemandBlockedMinutes`, which is the difference between a
 // line that is short right now and a line that is going to stay short.
 //
-// **Nothing has to be listening.** The mission layer is off by default
-// (`xeve.miningMissions.miningMissionsEnabled`) and lives on the secondary
+// **Nothing has to be listening.** The mission layer lives on the secondary
 // seam, so the economy does not call it — it files a demand row and the mission
 // service picks it up on its own tick and reports back through
 // `resolveDemand`. A demand nobody collects is recorded, deduplicated and aged

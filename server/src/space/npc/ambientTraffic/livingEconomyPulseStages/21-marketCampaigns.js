@@ -1,8 +1,8 @@
 "use strict";
 
 // b27 L7 trade wars (_secondary/factionMarkets/campaigns.js), after industry and before station trading. Default off.
-// OFF: one flag read; the trade-war state is dropped once (then the price hooks see nothing and premium bids are
-// cancelled by the procurement review). ON: globally once per sim hour (one stamp in the state, whichever shard runs
+// OFF: one flag read; the trade-war state is PARKED once (1.0.2 MK-3: kept, not deleted; the price hooks see nothing and
+// premium bids are cancelled by the procurement review). ON resumes the parked wars with their chests and spend. ON: globally once per sim hour (one stamp in the state, whichever shard runs
 // first): adopt spend from durable rows, detect wars from the conflict encounters, close and open campaigns, and
 // cancel a closed campaign's own asks for free (at most 8 per run).
 // Market lane B (7 Dec 2026, owner item 3), each behind its own switch (default off while building):
@@ -36,9 +36,10 @@ module.exports = {
 
   async run({ port, livingState, nowMs }) {
     if (port.tradeWarsEnabled() !== true) {
-      if (campaigns.drop(port.runtimeState)) port.markEconomyMetaDirty();
+      if (campaigns.pause(port.runtimeState)) port.markEconomyMetaDirty();
       return;
     }
+    if (campaigns.resume(port.runtimeState)) port.markEconomyMetaDirty();
     const tradeWars = campaigns.createTradeWars({ root: port.runtimeState, nowMs, markDirty: port.markEconomyMetaDirty });
     if (!tradeWars.due()) return;
     const employers = require("../factionProductionOwners");

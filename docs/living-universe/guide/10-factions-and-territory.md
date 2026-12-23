@@ -31,9 +31,9 @@ A base on the map does not mean guards are present. A company's registered headq
 | Sansha's Nation | Stain |
 | Serpentis | Fountain |
 
-Normal pirate bases are never in high-sec. Special journeys have their own route rules, so pirates may still appear there on those trips.
+Normal pirate bases are never in high-sec. Since 1.0.2 only patrol gangs on old saved routes, and trips already under way at the update, can still cross high-sec.
 
-**Where pilots may travel.** Normal flights stay in the area around their base, up to 4 jumps by default. Approved freight and special expeditions may go further. A pirate corporation's outposts can sit up to 6 jumps from its base, at most 2 outposts. Empire companies instead get up to 12 bases each (see Numbers). In the older scheduled-conflict path, raiders can pick targets up to 10 jumps from their source. If a saved route becomes illegal, the flight is re-checked every minute; after the third refusal (about 3 minutes) it goes home (since bundle 22, installed 9 Nov 2026). A flight out of sight is docked at its base straight away and its job ends there; a flight you can see flies home, or waits until it is out of sight. A flight with no base stays where it is.
+**Where pilots may travel.** Normal flights stay in the area around their base, up to 4 jumps by default. Approved freight and special expeditions may go further. A pirate corporation's outposts can sit up to 6 jumps from its base, at most 2 outposts. Empire companies instead get up to 12 bases each (see Numbers). In the older scheduled-conflict path, raiders can pick targets up to 10 jumps from their source. If a saved route becomes illegal, the flight is re-checked every minute; after the third refusal (about 3 minutes) it goes home (since bundle 22, installed 9 Nov 2026). A flight out of sight is docked at its base straight away and its job ends there; a flight you can see warps to a station, docks and goes home (1.0.2), or waits if it cannot. A flight with no base stays where it is. Ships on a mission, ice trip or escort job are the exception: they stand still (see Known gaps).
 
 **Friends and enemies.**
 - Caldari and Amarr are friends.
@@ -97,6 +97,7 @@ Friends never count as opponents. Having a different flag does not start a fight
 ## Known gaps
 
 - **Alliance war mining:** a mining wing you are watching adds no ore to its alliance; the ore stays in jetcans that vanish when the wing leaves. Unwatched wings are credited a fixed amount.
+- **Ships that stand still:** an AI ship on a mission, ice trip or escort job whose route is no longer allowed does not move.
 - **Unopposed raids:** turning the war on does not sign up any defenders, so a raid can meet no defence. This is intended.
 - **War restarts:** the alliance mining and raid fleets are held in memory and start fresh after a server restart.
 - **Hostility timers:** a restart can end a hostility timer early and reset the standing window. Your standing itself is saved.

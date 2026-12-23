@@ -10,7 +10,7 @@ For files and code, see the [technical page](../technical/31-combat-pilots-and-p
 
 **Reserves.** Free guards can wait at their base. Pirate police keep patrolling and go home when short of supplies or damaged. **In their own home space** (since bundle 22, installed 9 Nov 2026), a pirate police wing wakes while a non-friendly player is on its grid, reports you to its faction, and opens fire only if it expects to win; it stays alert for 60 seconds after you leave. It never attacks pods, players with standing above zero towards it, or its own corporation or alliance. **On new worlds**, a pirate corporation with no police route within 5 jumps of its home gets one home-guard route there (for example Sansha). A response needs free pilots, issued equipment and a permitted route.
 
-**Calling for help.** Shooting an LU miner or hauler can open a help call against you. More attacks on the same faction join that call, and members of a player fleet share one. A witnessed attack names the attacker. A lost delivery alone reveals nothing about who did it.
+**Calling for help.** Shooting an LU miner or hauler can open a help call against you. Since 1.0.2 one call covers the attackers of an area: another attacker within 5 gates of the system where the call began, on the same side of the high-sec line, joins it, gets their own waves and shares its 12 wings. When fewer than 4 of those places are free, the newcomer gets a call of their own, as long as a call is free. Members of a player fleet count as one attacker. A witnessed attack names the attacker. A lost delivery alone reveals nothing about who did it.
 
 **Who answers.** Nearby police and defence wings of that faction and its friends. Corporation guards protect their own clients. Patrols must stay within their permitted area. A patrol answering a call is a different job from a shipment's own escort. Since bundle 28, when no wing may answer a raid, the server log line says which rule turned the wings away and how many were considered.
 
@@ -101,7 +101,7 @@ With `crimewatchLivingPilotCriminalEnabled` (on by default; set it to false for 
 | --- | --- |
 | Wings per wave | 4 |
 | Live wings on one call | 12 |
-| Live calls | 3 per faction, 24 in the world |
+| Live calls | 5 per faction, 24 in the world |
 | Responder reach | 5 jumps, 15 minutes to arrive |
 | Wave timing | +2 minutes, then every 5 minutes |
 | Wings holding the undock | 2 |

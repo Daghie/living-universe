@@ -40,6 +40,7 @@ const BLOCKED_NO_FIT = "NO_COMPLETE_FIT_IN_FACTION";
 const BLOCKED_NO_ROUTE = "NO_LEGAL_ROUTE_TO_STOCK";
 const BLOCKED_NO_SURPLUS = "NO_SURPLUS_FIT_IN_FACTION";
 const HAULER_WAIT_MS = 45 * 60_000;
+const pirateSpace = require("./livingPirateSpace");
 
 function toInt(value, fallback = 0) {
   const numeric = Math.trunc(Number(value) || 0);
@@ -232,7 +233,10 @@ function createShipFetch({
     let routes = null;
     const base = plan.baseFor(flight);
     if (base && Array.isArray(base.operatingSystemIDs)) {
-      const allowed = new Set(base.operatingSystemIDs.map(Number));
+      // C32 r1-2: a pirate-faction pilot's stock run only reaches low/null space, decided HERE at the source, before
+      // any fit is reserved (a refusal after reserveFit would leave the reservation behind).
+      const pirate = pirateSpace.isPirateFlight(flight);
+      const allowed = new Set(base.operatingSystemIDs.map(Number).filter(id => !pirate || pirateSpace.mayEnter(worldData, id)));
       const authority = getAuthority();
       const corporation = plan.empireCorporation(flight.homeCorporationID);
       routes = corporation

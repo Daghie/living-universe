@@ -118,12 +118,11 @@ function permitsHunt(flight, systemID, world, homeOnly = false) {
     homeSystems.get(authority).get(flight.doctrineFactionKey)?.has(id) === true;
 }
 
-// A pirate may cross empire highsec to reach work -- it is priced, not forbidden. What it
-// may never route through is the space the corridor policy excludes outright: Pochven,
-// Zarzakh, wormholes and the developer regions. Scout patrols ask here rather than reading
-// security, because security is the preference and this is the refusal.
+// C32 (owner 21 Dec): no pirate-faction pilot enters empire high-sec, and none routes through excluded space
+// (Pochven, Zarzakh, wormholes, the developer regions). Scout patrols ask here rather than reading security;
+// it is the one pirate predicate (corridor authority pirateMayEnter), so a high-sec system is refused too.
 function transitBlocked(systemID, world) {
-  return corridors.forWorld(world).excludes(systemID);
+  return !corridors.forWorld(world).pirateMayEnter(systemID);
 }
 
 module.exports = { routesFor, homeGuardRoute, addHomeGuardRoutes, HOME_GUARD_JUMPS, permitsHunt, transitBlocked };

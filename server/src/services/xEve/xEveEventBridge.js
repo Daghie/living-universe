@@ -5,6 +5,8 @@ const { isPending: isPersistencePending } = require("../../_secondary/persistenc
 const path = require("path");
 
 const config = require(path.join(__dirname, "../../config"));
+const log = require(path.join(__dirname, "../../utils/logger"));
+const { createStepTimer } = require("../../utils/bootStepTimer");
 
 const EVENT_HANDOFF_BATCH_SIZE = 64;
 const EVENT_HANDOFF_RETRY_MS = 250;
@@ -365,7 +367,6 @@ function observeHandoffResult(result, nowMs = Date.now(), eventID = null) {
 
 function attemptAutomaticReconciliation(runtimeModule, nowMs, options = {}) {
   if (
-    config.xEveEnabled !== true ||
     circuitState.open !== true ||
     circuitState.requiresReconciliation !== true ||
     nowMs < circuitState.nextHandoffAttemptAtMs
@@ -427,9 +428,6 @@ function attemptAutomaticReconciliation(runtimeModule, nowMs, options = {}) {
 }
 
 function checkLivingEconomyProduction(options = {}) {
-  if (config.xEveEnabled !== true && options.force !== true) {
-    return { success: true, skipped: true, reason: "X_EVE_DISABLED" };
-  }
   circuitState.lastJournalRows = Math.max(
     0,
     Math.trunc(toFiniteNumber(options.journalRows, circuitState.lastJournalRows)),
@@ -503,9 +501,6 @@ function isLivingEconomyEventObserved(event, sourceEpochMs) {
 }
 
 function publishLivingUniverseEvent(event, options = {}) {
-  if (config.xEveEnabled !== true && options.force !== true) {
-    return { success: true, skipped: true, reason: "X_EVE_DISABLED" };
-  }
   if (!event || !event.eventID) {
     return { success: false, errorMsg: "X_EVE_SOURCE_EVENT_ID_REQUIRED" };
   }
@@ -766,223 +761,227 @@ function repairConflictingLivingEconomyEventIDs(
   };
 }
 
+// LU 102: the first run of a process is the boot's; later runs (automatic recovery, in play) log only when slow.
+let bootRunTimed = false;
+
 function reconcileRecentLivingEconomyEvents(options = {}) {
-  if (config.xEveEnabled !== true && options.force !== true) {
-    return { success: true, skipped: true, reason: "X_EVE_DISABLED" };
-  }
-  circuitState.metrics.reconciliationRuns += 1;
-  const livingEconomyRuntime = options.journalProvider || journalProviderOverride || require(path.join(
-    __dirname,
-    "../../space/npc/ambientTraffic/livingEconomyRuntime",
-  ));
-  if (options.sourceAlreadyDurable !== true) {
-    const sourceCheckpoint = options.sourceCheckpoint ||
-      livingEconomyRuntime.checkpointXEveSourceJournal;
-    const barrier = ensureSourceDurabilityBarrier(getRuntimeModule(), sourceCheckpoint);
-    if (!barrier || barrier.success !== true) {
-      circuitState.metrics.reconciliationFailures += 1;
-      circuitState.requiresReconciliation = true;
-      return {
-        success: false,
-        errorMsg: barrier && barrier.errorMsg ||
-          "X_EVE_SOURCE_BARRIER_REGISTRATION_FAILED",
-      };
-    }
-    const checkpoint = checkpointSourceJournal({
-      force: true,
-      sourceCheckpoint,
-    });
-    if (!checkpoint || checkpoint.success !== true) {
-      circuitState.metrics.reconciliationFailures += 1;
-      circuitState.requiresReconciliation = true;
-      return {
-        success: false,
-        errorMsg: checkpoint && checkpoint.errorMsg ||
-          "X_EVE_SOURCE_JOURNAL_FLUSH_FAILED",
-        // checkpointSourceJournal flattens every failure to one code. Carry the
-        // reason it caught, or a fatal boot names the symptom and not the fault.
-        cause: checkpoint && checkpoint.cause || null,
-      };
-    }
-  }
-  let journal;
+  const atBoot = !bootRunTimed;
+  bootRunTimed = true;
+  const timer = createStepTimer("xEve.bridge");
   try {
-    journal = livingEconomyRuntime.getEventJournal(options.limit || EVENT_JOURNAL_MAX_ROWS);
-  } catch (error) {
-    circuitState.metrics.reconciliationFailures += 1;
-    openCircuit(
-      error && (error.code || error.message) || "X_EVE_SOURCE_JOURNAL_READ_FAILED",
-      { nowMs: options.nowMs },
+    circuitState.metrics.reconciliationRuns += 1;
+    const livingEconomyRuntime = options.journalProvider || journalProviderOverride || timer.step("economyLoad", () => require(path.join(
+      __dirname,
+      "../../space/npc/ambientTraffic/livingEconomyRuntime",
+    )));
+    if (options.sourceAlreadyDurable !== true) {
+      const sourceCheckpoint = options.sourceCheckpoint ||
+        livingEconomyRuntime.checkpointXEveSourceJournal;
+      const barrier = timer.step("sourceBarrier", () => ensureSourceDurabilityBarrier(getRuntimeModule(), sourceCheckpoint));
+      if (!barrier || barrier.success !== true) {
+        circuitState.metrics.reconciliationFailures += 1;
+        circuitState.requiresReconciliation = true;
+        return {
+          success: false,
+          errorMsg: barrier && barrier.errorMsg ||
+            "X_EVE_SOURCE_BARRIER_REGISTRATION_FAILED",
+        };
+      }
+      const checkpoint = timer.step("sourceCheckpoint", () => checkpointSourceJournal({
+        force: true,
+        sourceCheckpoint,
+      }));
+      if (!checkpoint || checkpoint.success !== true) {
+        circuitState.metrics.reconciliationFailures += 1;
+        circuitState.requiresReconciliation = true;
+        return {
+          success: false,
+          errorMsg: checkpoint && checkpoint.errorMsg ||
+            "X_EVE_SOURCE_JOURNAL_FLUSH_FAILED",
+          // checkpointSourceJournal flattens every failure to one code. Carry the
+          // reason it caught, or a fatal boot names the symptom and not the fault.
+          cause: checkpoint && checkpoint.cause || null,
+        };
+      }
+    }
+    let journal;
+    try {
+      journal = timer.step("journalRead", () => livingEconomyRuntime.getEventJournal(options.limit || EVENT_JOURNAL_MAX_ROWS));
+    } catch (error) {
+      circuitState.metrics.reconciliationFailures += 1;
+      openCircuit(
+        error && (error.code || error.message) || "X_EVE_SOURCE_JOURNAL_READ_FAILED",
+        { nowMs: options.nowMs },
+      );
+      return {
+        success: false,
+        errorMsg: circuitState.reason,
+        data: { accepted: 0, replayed: 0, failures: [] },
+      };
+    }
+    if (!journal || !Array.isArray(journal.events)) {
+      circuitState.metrics.reconciliationFailures += 1;
+      openCircuit("X_EVE_SOURCE_JOURNAL_INVALID", { nowMs: options.nowMs });
+      return {
+        success: false,
+        errorMsg: circuitState.reason,
+        data: { accepted: 0, replayed: 0, failures: [] },
+      };
+    }
+    circuitState.lastJournalRows = journal.events.length;
+    const expectedFailureEventID = circuitState.requiresReconciliation === true
+      ? String(circuitState.lastFailureEventID || "")
+      : "";
+    const expectedSourceEpochMs = Math.max(
+      0,
+      Math.trunc(toFiniteNumber(circuitState.lastFailureSourceEpochMs, 0)),
     );
-    return {
-      success: false,
-      errorMsg: circuitState.reason,
-      data: { accepted: 0, replayed: 0, failures: [] },
-    };
-  }
-  if (!journal || !Array.isArray(journal.events)) {
-    circuitState.metrics.reconciliationFailures += 1;
-    openCircuit("X_EVE_SOURCE_JOURNAL_INVALID", { nowMs: options.nowMs });
-    return {
-      success: false,
-      errorMsg: circuitState.reason,
-      data: { accepted: 0, replayed: 0, failures: [] },
-    };
-  }
-  circuitState.lastJournalRows = journal.events.length;
-  const expectedFailureEventID = circuitState.requiresReconciliation === true
-    ? String(circuitState.lastFailureEventID || "")
-    : "";
-  const expectedSourceEpochMs = Math.max(
-    0,
-    Math.trunc(toFiniteNumber(circuitState.lastFailureSourceEpochMs, 0)),
-  );
-  const journalSourceEpochMs = Math.max(
-    0,
-    Math.trunc(toFiniteNumber(journal.sourceEpochMs, 0)),
-  );
-  const hasExpectedFailureEvent = (
-    !expectedFailureEventID ||
-    journal.events.some((event) => (
-      String(event && event.eventID || "") === expectedFailureEventID
-    ))
-  );
-  const hasExpectedSourceEpoch = (
-    expectedSourceEpochMs <= 0 ||
-    journalSourceEpochMs === expectedSourceEpochMs
-  );
-  if (!hasExpectedFailureEvent || !hasExpectedSourceEpoch) {
-    circuitState.metrics.reconciliationFailures += 1;
-    openCircuit("X_EVE_SOURCE_RECONCILE_INCOMPLETE", { nowMs: options.nowMs });
-    return {
-      success: false,
-      errorMsg: circuitState.reason,
-      data: {
-        sourceEpochMs: journalSourceEpochMs,
-        sourceRows: journal.events.length,
-        accepted: 0,
-        replayed: 0,
-        failures: [{
-          eventID: expectedFailureEventID || null,
-          errorMsg: !hasExpectedSourceEpoch
-            ? "X_EVE_SOURCE_EPOCH_MISMATCH"
-            : "X_EVE_FAILED_SOURCE_EVENT_NOT_DURABLE",
-        }],
-      },
-    };
-  }
-  const runtimeModule = getRuntimeModule();
-  const repair = repairConflictingLivingEconomyEventIDs(
-    livingEconomyRuntime,
-    runtimeModule,
-    journal,
-    options.nowMs,
-  );
-  if (!repair || repair.success !== true) {
-    circuitState.metrics.reconciliationFailures += 1;
-    openCircuit("X_EVE_SOURCE_RECONCILE_INCOMPLETE", { nowMs: options.nowMs });
-    return {
-      success: false,
-      errorMsg: circuitState.reason,
-      cause: repair && repair.errorMsg || "X_EVE_SOURCE_EVENT_REKEY_FAILED",
-      data: {
-        sourceEpochMs: journalSourceEpochMs,
-        sourceRows: journal.events.length,
-        accepted: 0,
-        replayed: 0,
-        failures: [{ eventID: null, errorMsg: repair && repair.errorMsg || "UNKNOWN" }],
-      },
-    };
-  }
-  journal = repair.journal;
-  circuitState.lastJournalRows = journal.events.length;
-  if (expectedFailureEventID && repair.replacements[expectedFailureEventID]) {
-    circuitState.lastFailureEventID = repair.replacements[expectedFailureEventID];
-  }
-  let accepted = 0;
-  let replayed = 0;
-  const failures = [];
-  for (const event of journal.events) {
-    const result = publishLivingUniverseEvent(event, {
-      force: true,
-      reconciling: true,
-      nowMs: options.nowMs,
-      sourceEpochMs: journal.sourceEpochMs,
-      durable: false,
-      batchHandoff: false,
-      sourceAlreadyDurable: true,
-    });
-    if (!result || result.success !== true) {
-      failures.push({
-        eventID: event && event.eventID,
-        errorMsg: result && result.errorMsg || "UNKNOWN",
+    const journalSourceEpochMs = Math.max(
+      0,
+      Math.trunc(toFiniteNumber(journal.sourceEpochMs, 0)),
+    );
+    const hasExpectedFailureEvent = (
+      !expectedFailureEventID ||
+      journal.events.some((event) => (
+        String(event && event.eventID || "") === expectedFailureEventID
+      ))
+    );
+    const hasExpectedSourceEpoch = (
+      expectedSourceEpochMs <= 0 ||
+      journalSourceEpochMs === expectedSourceEpochMs
+    );
+    if (!hasExpectedFailureEvent || !hasExpectedSourceEpoch) {
+      circuitState.metrics.reconciliationFailures += 1;
+      openCircuit("X_EVE_SOURCE_RECONCILE_INCOMPLETE", { nowMs: options.nowMs });
+      return {
+        success: false,
+        errorMsg: circuitState.reason,
+        data: {
+          sourceEpochMs: journalSourceEpochMs,
+          sourceRows: journal.events.length,
+          accepted: 0,
+          replayed: 0,
+          failures: [{
+            eventID: expectedFailureEventID || null,
+            errorMsg: !hasExpectedSourceEpoch
+              ? "X_EVE_SOURCE_EPOCH_MISMATCH"
+              : "X_EVE_FAILED_SOURCE_EVENT_NOT_DURABLE",
+          }],
+        },
+      };
+    }
+    const runtimeModule = getRuntimeModule();
+    const repair = repairConflictingLivingEconomyEventIDs(
+      livingEconomyRuntime,
+      runtimeModule,
+      journal,
+      options.nowMs,
+    );
+    if (!repair || repair.success !== true) {
+      circuitState.metrics.reconciliationFailures += 1;
+      openCircuit("X_EVE_SOURCE_RECONCILE_INCOMPLETE", { nowMs: options.nowMs });
+      return {
+        success: false,
+        errorMsg: circuitState.reason,
+        cause: repair && repair.errorMsg || "X_EVE_SOURCE_EVENT_REKEY_FAILED",
+        data: {
+          sourceEpochMs: journalSourceEpochMs,
+          sourceRows: journal.events.length,
+          accepted: 0,
+          replayed: 0,
+          failures: [{ eventID: null, errorMsg: repair && repair.errorMsg || "UNKNOWN" }],
+        },
+      };
+    }
+    journal = repair.journal;
+    circuitState.lastJournalRows = journal.events.length;
+    if (expectedFailureEventID && repair.replacements[expectedFailureEventID]) {
+      circuitState.lastFailureEventID = repair.replacements[expectedFailureEventID];
+    }
+    let accepted = 0;
+    let replayed = 0;
+    const failures = [];
+    for (const event of journal.events) {
+      const result = publishLivingUniverseEvent(event, {
+        force: true,
+        reconciling: true,
+        nowMs: options.nowMs,
+        sourceEpochMs: journal.sourceEpochMs,
+        durable: false,
+        batchHandoff: false,
+        sourceAlreadyDurable: true,
       });
-    } else if (result.replayed === true) {
-      replayed += 1;
-    } else {
-      accepted += 1;
+      if (!result || result.success !== true) {
+        failures.push({
+          eventID: event && event.eventID,
+          errorMsg: result && result.errorMsg || "UNKNOWN",
+        });
+      } else if (result.replayed === true) {
+        replayed += 1;
+      } else {
+        accepted += 1;
+      }
     }
-  }
-  let flushResult;
-  try {
-    // #438 stays 5 s: source-reset drain; recovery path, not per tick.
-    flushResult = runtimeModule.flushDurably();
-  } catch (error) {
-    flushResult = {
-      success: false,
-      errorMsg: error && (error.code || error.message) || "X_EVE_RECONCILE_FLUSH_THROWN",
-    };
-  }
-  if (!flushResult || flushResult.success !== true) {
-    circuitState.metrics.reconciliationFailures += 1;
-    openCircuit(
-      flushResult && flushResult.errorMsg || "X_EVE_RECONCILE_FLUSH_FAILED",
-      { nowMs: options.nowMs },
-    );
+    let flushResult;
+    try {
+      // #438 stays 5 s: source-reset drain; recovery path, not per tick.
+      flushResult = runtimeModule.flushDurably();
+    } catch (error) {
+      flushResult = {
+        success: false,
+        errorMsg: error && (error.code || error.message) || "X_EVE_RECONCILE_FLUSH_THROWN",
+      };
+    }
+    if (!flushResult || flushResult.success !== true) {
+      circuitState.metrics.reconciliationFailures += 1;
+      openCircuit(
+        flushResult && flushResult.errorMsg || "X_EVE_RECONCILE_FLUSH_FAILED",
+        { nowMs: options.nowMs },
+      );
+      return {
+        success: false,
+        uncertain: true,
+        errorMsg: circuitState.reason,
+        data: { accepted, replayed, failures },
+      };
+    }
+    if (failures.length > 0) {
+      circuitState.metrics.reconciliationFailures += 1;
+      openCircuit("X_EVE_SOURCE_RECONCILE_INCOMPLETE", { nowMs: options.nowMs });
+      return {
+        success: false,
+        errorMsg: circuitState.reason,
+        data: {
+          sourceEpochMs: journal.sourceEpochMs,
+          sourceRows: journal.events.length,
+          accepted,
+          replayed,
+          failures,
+        },
+      };
+    }
+    circuitState.pendingEventsSinceHandoff = 0;
+    circuitState.nextHandoffAttemptAtMs = 0;
+    circuitState.requiresReconciliation = false;
+    circuitState.unreconciledBufferedEvents = 0;
+    closeCircuit();
     return {
-      success: false,
-      uncertain: true,
-      errorMsg: circuitState.reason,
-      data: { accepted, replayed, failures },
-    };
-  }
-  if (failures.length > 0) {
-    circuitState.metrics.reconciliationFailures += 1;
-    openCircuit("X_EVE_SOURCE_RECONCILE_INCOMPLETE", { nowMs: options.nowMs });
-    return {
-      success: false,
-      errorMsg: circuitState.reason,
+      success: true,
+      errorMsg: null,
       data: {
         sourceEpochMs: journal.sourceEpochMs,
         sourceRows: journal.events.length,
         accepted,
         replayed,
-        failures,
+        failures: [],
       },
     };
+  } finally {
+    if (atBoot || timer.totalMs() >= 1000) log.info(`[XEve] economy events read back, ${timer.summary()}`);
   }
-  circuitState.pendingEventsSinceHandoff = 0;
-  circuitState.nextHandoffAttemptAtMs = 0;
-  circuitState.requiresReconciliation = false;
-  circuitState.unreconciledBufferedEvents = 0;
-  closeCircuit();
-  return {
-    success: true,
-    errorMsg: null,
-    data: {
-      sourceEpochMs: journal.sourceEpochMs,
-      sourceRows: journal.events.length,
-      accepted,
-      replayed,
-      failures: [],
-    },
-  };
 }
 
 function drainBeforeSourceReset(options = {}) {
-  if (config.xEveEnabled !== true && options.force !== true) {
-    return { success: true, skipped: true, reason: "X_EVE_DISABLED" };
-  }
   const nowMs = Math.max(0, Math.trunc(toFiniteNumber(options.nowMs, Date.now())));
   const runtimeModule = getRuntimeModule();
   const admission = checkLivingEconomyProduction({
@@ -1061,7 +1060,7 @@ function drainBeforeSourceReset(options = {}) {
 }
 
 function getStatus(options = {}) {
-  const enabled = config.xEveEnabled === true || options.force === true;
+  const enabled = true;
   circuitState.lastJournalRows = Math.max(
     0,
     Math.trunc(toFiniteNumber(options.journalRows, circuitState.lastJournalRows)),

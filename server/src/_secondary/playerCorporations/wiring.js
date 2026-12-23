@@ -53,7 +53,7 @@ const { createSimulation } = require("./playerCorpSimulation");
 const { createMemberSchedule, canTakeWork: canTakeWorkNow } = require("./members/memberSchedule");
 const { createMemberPresence } = require("./members/memberPresence");
 const { MEMBER_EFFICIENCY, hullClassForGroup } = require("./playerCorpFieldWork");
-const { createIdleMining } = require("./playerCorpIdleMining");
+const { createIdleMining, rareOreScore } = require("./playerCorpIdleMining");
 const { createIdleManufacturing } = require("./playerCorpIdleManufacturing");
 const { createPrograms } = require("./playerCorpPrograms");
 const { createOps, repairStationFor } = require("./playerCorpOps");
@@ -353,6 +353,15 @@ function buildOreAnomalies(logger) {
   });
 }
 
+// C31/C36: the ores of the owner's rare site and every moon ore (all grades) outrank plain ore.
+function buildOreScore(engine, miningValue) {
+  return rareOreScore({
+    typeIDs: [...require("../beltRemnantSite").MIX.map((row) => row.typeID), ...require("../moonBeltPolicy").TYPE_IDS],
+    groupOf: (typeID) => (engine.itemTypeRegistry.resolveItemByTypeID(typeID) || {}).groupID,
+    valuePerM3: (typeID) => miningValue.valuePerM3(typeID),
+  });
+}
+
 function buildIdleMining({ engine, getScene, orderMineables = null }) {
   const fitted = engineApi.fittedShipProfile;
   const miningValue = engineApi.livingMiningValue;
@@ -381,6 +390,10 @@ function buildIdleMining({ engine, getScene, orderMineables = null }) {
     // Ore anomalies beside the belts (owner 2 Dec): a share of the windows
     // works a free anomaly, as the NPC ore trips do.
     oreAnomalies: buildOreAnomalies(log),
+    scoreOf: buildOreScore(engine, miningValue),
+    // Owner 22 Dec: high-sec takes rare ore first only when it pays at least as much.
+    oreValue: (typeID) => miningValue.valuePerM3(typeID),
+    isHighSec: (systemID) => engineApi.securityBands.getSecurityBand(systemID) === "highsec",
     belts: (systemID) => engine.worldData.getAsteroidBeltsForSystem(systemID),
     neighbours: (systemID) => engine.worldData.getStargatesForSystem(systemID)
       .map((gate) => gate && gate.destinationSolarSystemID),
@@ -1439,8 +1452,11 @@ function buildPlanning({ payGate = null, engine, store, service, training, ladde
   planning = createPlanning({
     pi: pi ? pi.planning : null,
     blueprintFund,
-    // Awaited before the plans are worked out in steps (the ore of the mining bases' areas).
-    ...(warmPlans ? { beforeRefresh: warmPlans } : {}),
+    // Awaited before the plans are worked out in steps: the PI rates (none are cached after a start), then the ore of the mining bases' areas.
+    ...(pi || warmPlans ? { beforeRefresh: async (corporationID) => {
+      if (pi) await pi.planning.warm(corporationID, () => readMembers(corporationID), pace);
+      if (warmPlans) await warmPlans(corporationID);
+    } } : {}),
     // Missing blueprints are priced where the CEO would buy them: the HQ's region.
     blueprintPrice: realMarket ? (typeID, corporationID) => realMarket.buyPrice(typeID, (getCorporationRecord(corporationID) || {}).stationID) : null,
     listGoals,
@@ -2708,7 +2724,9 @@ function buildExploreWork({ engine, home, systemName, getCorporationRecord, noti
     }
     return out;
   };
+  const gameStore = optionalGame("gameStore");
   const work = createExploreWork({
+    persistenceCounters: gameStore?.getPersistenceCounters ? () => gameStore.getPersistenceCounters() : null,
     kitOf: (typeIDs) => {
       const kit = { analyzerTypeID: 0, launcherTypeID: 0, scanModuleTypeIDs: [] };
       for (const typeID of typeIDs) {
@@ -3894,6 +3912,11 @@ async function buildRuntime(options = {}, hold = { held: null }) {
     adjustLp: (characterID, issuerCorpID, delta, options) =>
       engineApi.lpWalletState.adjustCharacterWalletLPBalanceDurable(characterID, issuerCorpID, delta,
         { ...options, syncWaitMs: require("../persistenceSyncBudget").getSyncWaitMs(), caller: "playerCorp.lp" }),
+    // The corp's LP tax on mission LP, by the stock rule.
+    computeCorporationTax: (profile, currency, gross) => engineApi.corporationTax.computeCorporationTax(profile, currency, gross),
+    isNpcCorporationID: (corporationID) => engineApi.corporationState.isNpcCorporationID(corporationID),
+    adjustCorpLp: (corporationID, issuerCorpID, delta, options) =>
+      engineApi.lpWalletState.adjustCorporationWalletLPBalance(corporationID, issuerCorpID, delta, options),
     // 87 lane C (Q5): the member's Center Radius is the effective agent range.
     centers,
     basePlacement,
@@ -6339,5 +6362,5 @@ module.exports = {
   confirmIssuedWreckImpact,
   confirmIssuedImpactOrWreck,
   loadEngineModules, loadForeignCanEngine, buildForeignCans, buildCharacterName,
-  HANGAR_DROPS_TABLE, IDLE_MINING_UNAVAILABLE, activeMemberOf, claimedItemIDsOf, keyedDropInto, buildFuel, kitDeliveryView, holdMemberChanges, startMemberService, buildIdleManufacturing, buildFlightSkills, buildCorpWork, buildIdleMining, buildMemberHullKilled, buildPi, buildPlanning, piHolds, buildReprocessYield, buildSaleRunGoods, createSqueezedNotes, flushOnShutdown, recordHullCost, buybackToIndustry, combatSitesIn, corpJobsManufacturing, isIceOre, quoteJobCost, regionNameByIDOf, start, piOpenFeesOf, startSupplySweep
+  HANGAR_DROPS_TABLE, IDLE_MINING_UNAVAILABLE, activeMemberOf, claimedItemIDsOf, keyedDropInto, buildFuel, kitDeliveryView, holdMemberChanges, startMemberService, buildIdleManufacturing, buildFlightSkills, buildCorpWork, buildIdleMining, buildOreScore, buildMemberHullKilled, buildPi, buildPlanning, piHolds, buildReprocessYield, buildSaleRunGoods, createSqueezedNotes, flushOnShutdown, recordHullCost, buybackToIndustry, combatSitesIn, corpJobsManufacturing, isIceOre, quoteJobCost, regionNameByIDOf, start, piOpenFeesOf, startSupplySweep
 };

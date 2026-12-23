@@ -5,6 +5,16 @@ const recovering = flight => flight?.missionJourney?.kind === KIND;
 const docked = flight => recovering(flight) && flight.missionJourney.status === "arrived" &&
   flight.missionJourney.stage === "holding" && flight.phase === "docked" && !flight.materialized;
 
+function hasAdditionalDamage(saved, actor) {
+  const before = saved.shipCondition || {}, after = actor.shipCondition || {};
+  if (Number(after.damage || 0) > Number(before.damage || 0) ||
+      Number(after.armorDamage || 0) > Number(before.armorDamage || 0)) return true;
+  const prior = new Map((saved.shipEquipment?.modules || []).map(module =>
+    [`${module.flagID}:${module.typeID}`, Number(module.moduleState?.damage || 0)]));
+  return (actor.shipEquipment?.modules || []).some(module =>
+    Number(module.moduleState?.damage || 0) > (prior.get(`${module.flagID}:${module.typeID}`) || 0));
+}
+
 // Only the crew of a guard already visited by protection. Fit resolution uses
 // the existing deployment resolver; no inventory listing or population walk.
 function createSecurityStandbyRecovery(d) {
@@ -29,13 +39,18 @@ function createSecurityStandbyRecovery(d) {
   function needed(flight) {
     const live = flight.materialized ? d.live?.(flight) || [] : [];
     const revision = d.fit?.catalogRevision?.();
-    return d.actors(flight).some(saved => {
+    const crew = d.actors(flight);
+    const homeStationID = Number(crew[0]?.homeStationID) || 0;
+    return crew.some(saved => {
       const entity = live.find(row => row.itemID === saved.liveEntityID);
       const actor = entity && d.standbySnapshot ? d.standbySnapshot(saved, entity) : saved;
       const equipment = actor.shipEquipment;
       if (!equipment || !actor.stockReservationID) return false;
-      if (d.damaged?.(actor)) return true;
-      if (equipment.rearmed) return false;
+      const repairable = homeStationID > 0 && Number(saved.homeStationCorporationID) > 0 &&
+        Number(saved.homeStationID) === homeStationID;
+      const silenceDamage = Boolean(saved.shipEquipment?.rearmed) && !repairable;
+      if (silenceDamage ? (actor !== saved && hasAdditionalDamage(saved, actor)) : d.damaged?.(actor)) return true;
+      if (Boolean(saved.shipEquipment?.rearmed) && actor === saved) return false;
       return bindings(saved, revision).some(binding => {
         let quantity = 0;
         for (const charge of equipment.charges || []) if (Number(charge.flagID) === Number(binding.moduleFlagID) &&

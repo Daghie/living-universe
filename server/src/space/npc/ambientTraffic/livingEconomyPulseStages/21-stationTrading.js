@@ -193,10 +193,10 @@ module.exports = {
         }
         return books.get(key);
       };
-      // b25 L1 (market later phase A), each behind its own switch, default off: off = null, no state, no reads.
+      // b25 L1 (market later phase A), each behind its own switch (shipped: imports on, dead-stock markdown off): off = null, no state, no reads.
       const markdown = port.deadStockMarkdownEnabled?.() === true
         ? require("../../../../_secondary/factionMarkets/markdown").createMarkdown({ state: port.runtimeState, nowMs }) : null;
-      // b26 Card 1: escorted low-sec pick-ups (default off). Only reserve() reads the switch for new pick-ups; here it
+      // b26 Card 1: escorted low-sec pick-ups (shipped default on). Only reserve() reads the switch for new pick-ups; here it
       // adds the price limit to the reserve input and, with imports on, widens the import area to low-sec.
       const escortsOn = port.marketEscortedRoutesEnabled?.() === true;
       const pickupProof = escortsOn && require("../../../../_secondary/factionMarkets/pickupProof").readSpec()

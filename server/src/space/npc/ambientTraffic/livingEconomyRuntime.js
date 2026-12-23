@@ -107,7 +107,6 @@ const fittedShipProfile = require(path.join(__dirname, "../governance/fittedShip
 const { normalizeRole } = require(path.join(__dirname, "../governance/roleTaxonomy"));
 
 const CATALOG_REVISION = 9;
-const LEGACY_MAX_EVENT_ROWS = 250;
 const X_EVE_MAX_EVENT_ROWS = 4096;
 const X_EVE_RUNTIME_EVENT_ROWS = 512;
 const CAMPAIGN_ADJUSTMENT_NAMESPACE_VERSION = 2;
@@ -349,6 +348,11 @@ function createLivingEconomyRuntime(options = {}) {
   // The last pulse's ordinary stock input requests (livingStockProductionInputs).
   // Derived every pulse, never persisted: only the age watch is.
   let stockInputPlan = null;
+  // What the last freight walk protected for each base's resident pilots. Not saved:
+  // factory planning runs before freight in a pulse and reads the previous walk.
+  let residentReserveSnapshot = null;
+  const currentResidentReserves = () =>
+    residentReserveSnapshot?.state === runtimeState ? residentReserveSnapshot.map : null;
   let lastStockInputFingerprint = "";
   // The station list the last production pulse planned against; see getIndustryStationView.
   let industryStationView = null;
@@ -1009,17 +1013,6 @@ function createLivingEconomyRuntime(options = {}) {
   }
 
   function reconcileSourceJournal(nowMs) {
-    // The one `{ success: true, skipped: true }` the tracker item named, and the
-    // shape it named it for: it reported success while doing nothing, so its
-    // caller could not tell a reconciled journal from a switched-off mod. Hand
-    // written rather than routed through config/subsystemGates because
-    // xEveEnabled is the WHOLE MOD's master switch, not a Living Universe
-    // subsystem gate -- it has 28 readers across the tree and belongs to its own
-    // item. `disabled: true` is the same marker the shared helper produces, so a
-    // caller branches on one field either way.
-    if (config.xEveEnabled !== true) {
-      return { success: false, disabled: true, errorMsg: "XEVE_DISABLED" };
-    }
     let stored;
     try {
       stored = stateStore.readSourceJournal({ strict: true });
@@ -1115,6 +1108,28 @@ function createLivingEconomyRuntime(options = {}) {
     };
   }
 
+  // Name the set-aside refinery runs once per start, before the first pulse looks at which of them are owed.
+  function reportSetAsideRuns() {
+    try {
+      const runs = Object.values(runtimeState.reprocessingRuns || {})
+        .filter((run) => run && run.status === "adjustment_conflict");
+      if (runs.length === 0) return;
+      const named = runs.slice(0, 20).map((run) => {
+        const credited = new Set(run.creditedTypeIDs || []);
+        const missing = (Array.isArray(run.outputs) ? run.outputs : [])
+          .filter((output) => !credited.has(output.typeID))
+          .map((output) => `${output.typeID} x ${output.quantity}`)
+          .join(", ");
+        return `${run.runID} station ${run.stationID} ore ${run.oreTypeID} (${run.lastError || "no reason saved"}) ` +
+          `not marked delivered ${missing || "none"}`;
+      });
+      if (runs.length > named.length) named.push(`+${runs.length - named.length} more`);
+      log.warn(`[LivingEconomy] ${runs.length} refinery run(s) set aside: ${named.join("; ")}`);
+    } catch (error) {
+      log.warn(`[LivingEconomy] set-aside refinery run report failed: ${error.message}`);
+    }
+  }
+
   function initialize(nowMs = simNow()) {
     if (initialized) {
       return runtimeState;
@@ -1122,7 +1137,7 @@ function createLivingEconomyRuntime(options = {}) {
     initialized = true;
     let reprocessingCounterRecovered = false;
     try {
-      runtimeState = stateStore.readState({ strict: config.xEveEnabled === true });
+      runtimeState = stateStore.readState({ strict: true });
       reprocessingCounterRecovered = require("../../../_secondary/refineryIdentity").recoverCounter(
         runtimeState, getCorporationStockLedger().factionResources?.reprocessingRunNumberFloor?.() || 1);
     } catch (error) {
@@ -1204,11 +1219,9 @@ function createLivingEconomyRuntime(options = {}) {
       Object.assign(runtimeState, preservedCounters);
       runtimeState.factionShipyardSeedCounters = preservedShipyardSeedCounters;
       if (preservedLocalPricingPolicy) runtimeState.localPricingPolicy = preservedLocalPricingPolicy;
-      if (config.xEveEnabled === true) {
-        runtimeState.events = replayJournal;
-        runtimeState.nextEventNumber = nextEventNumber;
-        runtimeState.createdAtMs = sourceEpochMs;
-      }
+      runtimeState.events = replayJournal;
+      runtimeState.nextEventNumber = nextEventNumber;
+      runtimeState.createdAtMs = sourceEpochMs;
     }
     runtimeState.catalogRevision = CATALOG_REVISION;
     if (!runtimeState.createdAtMs) {
@@ -1290,6 +1303,7 @@ function createLivingEconomyRuntime(options = {}) {
     } catch (error) {
       log.warn(`[LivingEconomy] blueprint lock reconciliation threw: ${error.message}`);
     }
+    reportSetAsideRuns();
     return runtimeState;
   }
 
@@ -1370,21 +1384,33 @@ function createLivingEconomyRuntime(options = {}) {
   const persistenceOptionName = collectionOptionName;
 
   // #617 option A: the pulse-end blanket restate. Off while the delta pulse is being proven (detector runs).
-  // Default ON (owner, 24 Nov, .11): xeve key livingEconomyDeltaPulseEnabled (absent = true). Precedence: the
-  // `deltaPulse` option (tests), then env EVEJS_ECONOMY_DELTA_PULSE ("1" on, "0" off), then the xeve key.
+  // Default ON (owner, 24 Nov, .11): xeve key livingEconomyDeltaPulseEnabled (absent = true). Two env names per setting
+  // (MK-9): the schema name wins (the config manager has already put it into `config`), then the short name, then the
+  // xeve key. The `deltaPulse` option (tests) beats all. Both names set and different = one warning.
+  function shortEnvName(shortName, schemaName, shortValue, configValue) {
+    if (shortValue === undefined) return undefined;
+    if (process.env[schemaName] === undefined) return shortValue;
+    if (shortValue !== configValue) {
+      log.warn(`[LivingEconomy] ${shortName} and ${schemaName} are both set and differ; ${schemaName} is used.`);
+    }
+    return undefined;
+  }
   function deltaPulseWanted() {
     if (typeof options.deltaPulse === "boolean") return options.deltaPulse;
-    const env = process.env.EVEJS_ECONOMY_DELTA_PULSE;
-    if (env === "1") return true;
-    if (env === "0") return false;
-    return config.livingEconomyDeltaPulseEnabled !== false;
+    const short = { 1: true, 0: false }[process.env.EVEJS_ECONOMY_DELTA_PULSE];
+    const configured = config.livingEconomyDeltaPulseEnabled !== false;
+    return shortEnvName("EVEJS_ECONOMY_DELTA_PULSE", "EVEJS_LIVING_ECONOMY_DELTA_PULSE_ENABLED", short, configured) ?? configured;
   }
   const pulseBlanketMark = !deltaPulseWanted();
   // In delta-pulse mode the safety net: every Nth pulse restates every row, and so does the shutdown checkpoint.
   // N = 10 (owner, 24 Nov): a hard crash loses at most ~10 pulses (~2.6 min at 15.8 s) of an unmarked write.
-  // Precedence: option (tests), env EVEJS_ECONOMY_FULL_RESTATE_EVERY, xeve key livingEconomyFullRestateEveryPulses.
+  // Precedence: option (tests), env EVEJS_LIVING_ECONOMY_FULL_RESTATE_EVERY_PULSES (in config), env
+  // EVEJS_ECONOMY_FULL_RESTATE_EVERY, xeve key livingEconomyFullRestateEveryPulses.
+  const shortRestateEvery = process.env.EVEJS_ECONOMY_FULL_RESTATE_EVERY;
   const fullRestateEveryPulses = Math.max(1, Math.floor(Number(
-    options.fullRestateEveryPulses ?? process.env.EVEJS_ECONOMY_FULL_RESTATE_EVERY ??
+    options.fullRestateEveryPulses ?? shortEnvName("EVEJS_ECONOMY_FULL_RESTATE_EVERY",
+      "EVEJS_LIVING_ECONOMY_FULL_RESTATE_EVERY_PULSES", shortRestateEvery === undefined ? undefined : Number(shortRestateEvery),
+      Number(config.livingEconomyFullRestateEveryPulses)) ??
     config.livingEconomyFullRestateEveryPulses ?? 10)) || 10);
   let pulsesSinceFullRestate = 0;
   // R0 diag (n1): the reason of the pending full restate, so the statePersist write can say WHY it restated (pulse-periodic /
@@ -2039,7 +2065,6 @@ function createLivingEconomyRuntime(options = {}) {
   // Called by tick once per pulse that finished with no failed stage. A pulse that ends with production paused does not
   // count: the producers could not re-offer in it.
   function completeEconomyPulse(nowMs) {
-    if (config.xEveEnabled !== true) return 0;
     if (getXEveEventBridge().getStatus?.({ nowMs })?.productionPaused === true) return 0;
     economyPulseSeq++;
     return sweepOrphanedSourceIntents(nowMs);
@@ -2137,13 +2162,13 @@ function createLivingEconomyRuntime(options = {}) {
     // #438: the producer intent key is a fixed-size hash of (epoch, kind, job, details). It is saved on the journal
     // row (producerKey) in the same batch as the event, so a re-offer after a RESTART finds the pending row and
     // reuses its eventID instead of minting a second one.
-    let sourceKey = config.xEveEnabled === true && job?.jobID
+    let sourceKey = job?.jobID
       ? crypto.createHash("sha1").update(JSON.stringify(occurrence === null ? [runtimeState.createdAtMs, kind, job.jobID, details] : [runtimeState.createdAtMs, kind, job.jobID, details, occurrence])).digest("hex") : null;
     // b26 #438 (option B): a JOBLESS event has no producer that re-offers it (every caller moves its state on before
     // addEvent), so a pending throw only skipped the caller's later writes and left X-Eve without the event until a boot
     // reconcile. It now takes its own key (its eventID, minted below), is held while the worker is busy, and is
     // published by the S1e sweep; addEvent returns normally. Plan: PLAN-b26-438-jobless-addEvent-20261117.md.
-    const jobless = config.xEveEnabled === true && sourceKey === null;
+    const jobless = sourceKey === null;
     if (jobless) sourceKey = `jobless:LEE-${String(Math.max(1, toPositiveInt(runtimeState.nextEventNumber, 1))).padStart(8, "0")}`;
     const frozen = pendingSourceEvents.get(sourceKey);
     if (sourceKey !== null && !frozen &&
@@ -2171,107 +2196,96 @@ function createLivingEconomyRuntime(options = {}) {
       ...(sourceKey !== null ? { producerKey: sourceKey } : {}),
     };
     if (!frozen) runtimeState.events.push(event);
-    const maximumRuntimeEventRows = config.xEveEnabled === true
-      ? X_EVE_RUNTIME_EVENT_ROWS
-      : LEGACY_MAX_EVENT_ROWS;
     let removedEventIDs = [];
-    if (runtimeState.events.length > maximumRuntimeEventRows) {
-      const removedRuntimeEvents = runtimeState.events
-        .slice(0, runtimeState.events.length - maximumRuntimeEventRows);
-      if (config.xEveEnabled !== true) {
-        removedEventIDs = removedRuntimeEvents.map((removedEvent) => removedEvent.eventID);
-      }
-      runtimeState.events = runtimeState.events.slice(-maximumRuntimeEventRows);
+    if (runtimeState.events.length > X_EVE_RUNTIME_EVENT_ROWS) {
+      runtimeState.events = runtimeState.events.slice(-X_EVE_RUNTIME_EVENT_ROWS);
     }
-    if (config.xEveEnabled === true && eventNumber > X_EVE_MAX_EVENT_ROWS) {
+    if (eventNumber > X_EVE_MAX_EVENT_ROWS) {
       removedEventIDs = [
         `LEE-${String(eventNumber - X_EVE_MAX_EVENT_ROWS).padStart(8, "0")}`,
       ];
     }
-    if (config.xEveEnabled === true) {
-      const eventBridge = getXEveEventBridge();
-      const staged = frozen ? { success: true } : stateStore.appendSourceEvent(event, {
-        sourceEpochMs: runtimeState.createdAtMs,
-        nextEventNumber: runtimeState.nextEventNumber,
-        removedEventIDs,
+    const eventBridge = getXEveEventBridge();
+    const staged = frozen ? { success: true } : stateStore.appendSourceEvent(event, {
+      sourceEpochMs: runtimeState.createdAtMs,
+      nextEventNumber: runtimeState.nextEventNumber,
+      removedEventIDs,
+      nowMs,
+    });
+    if (!staged || staged.success !== true) {
+      const reason = staged && staged.errorMsg || "LIVING_ECONOMY_SOURCE_JOURNAL_STAGE_FAILED";
+      reportFailure("sourceEvent", event.eventID, new Error(reason));
+      eventBridge.reportLivingEconomyDurabilityFailure(reason, {
         nowMs,
+        eventID: event.eventID,
+        sourceEpochMs: runtimeState.createdAtMs,
       });
-      if (!staged || staged.success !== true) {
-        const reason = staged && staged.errorMsg || "LIVING_ECONOMY_SOURCE_JOURNAL_STAGE_FAILED";
-        reportFailure("sourceEvent", event.eventID, new Error(reason));
-        eventBridge.reportLivingEconomyDurabilityFailure(reason, {
+      const error = new Error(reason);
+      error.code = reason;
+      error.xEveProductionPaused = true;
+      throw error;
+    }
+    let bridgeResult;
+    try {
+      bridgeResult = eventBridge.publishLivingUniverseEvent(event, {
           nowMs,
-          eventID: event.eventID,
           sourceEpochMs: runtimeState.createdAtMs,
+          journalRows: runtimeState.events.length,
+          sourceCheckpoint: () => checkpointAddEventSource(sourceKey !== null),
         });
-        const error = new Error(reason);
-        error.code = reason;
-        error.xEveProductionPaused = true;
-        throw error;
-      }
-      let bridgeResult;
+    } catch (error) {
+      if (isFencePending(error)) { if (sourceKey !== null) holdSourceIntent(sourceKey, event); if (heldJobless()) return event; throw error; }
+      const sourceResult = stateStore.flushSourceJournalDurably(sourceFenceOptions(sourceKey !== null));
+      if (isFencePending(sourceResult)) { if (sourceKey !== null) holdSourceIntent(sourceKey, event); if (heldJobless()) return event; throw pendingError(sourceResult); }
+      releaseSourceIntent(event, sourceKey);
+      const sourceDurable = Boolean(sourceResult && sourceResult.success === true);
+      const reason = sourceDurable
+        ? error && (error.code || error.message) || "X_EVE_EVENT_BRIDGE_EXCEPTION"
+        : "X_EVE_SOURCE_JOURNAL_FLUSH_FAILED";
       try {
-        bridgeResult = eventBridge.publishLivingUniverseEvent(event, {
-            nowMs,
-            sourceEpochMs: runtimeState.createdAtMs,
-            journalRows: runtimeState.events.length,
-            sourceCheckpoint: () => checkpointAddEventSource(sourceKey !== null),
-          });
-      } catch (error) {
-        if (isFencePending(error)) { if (sourceKey !== null) holdSourceIntent(sourceKey, event); if (heldJobless()) return event; throw error; }
-        const sourceResult = stateStore.flushSourceJournalDurably(sourceFenceOptions(sourceKey !== null));
-        if (isFencePending(sourceResult)) { if (sourceKey !== null) holdSourceIntent(sourceKey, event); if (heldJobless()) return event; throw pendingError(sourceResult); }
-        releaseSourceIntent(event, sourceKey);
-        const sourceDurable = Boolean(sourceResult && sourceResult.success === true);
-        const reason = sourceDurable
-          ? error && (error.code || error.message) || "X_EVE_EVENT_BRIDGE_EXCEPTION"
-          : "X_EVE_SOURCE_JOURNAL_FLUSH_FAILED";
-        try {
-          eventBridge.reportLivingEconomyDurabilityFailure(reason, {
-            nowMs,
-            eventID: event.eventID,
-            sourceEpochMs: runtimeState.createdAtMs,
-          });
-        } catch (reportError) {
-          reportFailure("sourceEvent", event.eventID, reportError);
-        }
-        reportFailure("sourceEvent", event.eventID, new Error(reason));
-        const pausedError = new Error(reason);
-        pausedError.code = reason;
-        pausedError.xEveProductionPaused = true;
-        throw pausedError;
-      }
-      if (!bridgeResult || bridgeResult.success !== true) {
-        const sourceResult = stateStore.flushSourceJournalDurably(sourceFenceOptions(sourceKey !== null));
-        if (isFencePending(bridgeResult) || isFencePending(sourceResult)) {
-          if (sourceKey !== null) holdSourceIntent(sourceKey, event);
-          if (heldJobless()) return event;
-          throw pendingError(isFencePending(sourceResult) ? sourceResult : bridgeResult);
-        }
-        releaseSourceIntent(event, sourceKey);
-        const sourceDurable = Boolean(sourceResult && sourceResult.success === true);
-        const reason = sourceDurable
-          ? bridgeResult && bridgeResult.errorMsg || "X_EVE_EVENT_DURABILITY_CIRCUIT_OPEN"
-          : "X_EVE_SOURCE_JOURNAL_FLUSH_FAILED";
         eventBridge.reportLivingEconomyDurabilityFailure(reason, {
           nowMs,
           eventID: event.eventID,
           sourceEpochMs: runtimeState.createdAtMs,
-          countRejected: false,
         });
-        reportFailure("sourceEvent", event.eventID, new Error(reason));
-        const error = new Error(reason);
-        error.code = reason;
-        error.xEveProductionPaused = true;
-        throw error;
+      } catch (reportError) {
+        reportFailure("sourceEvent", event.eventID, reportError);
       }
+      reportFailure("sourceEvent", event.eventID, new Error(reason));
+      const pausedError = new Error(reason);
+      pausedError.code = reason;
+      pausedError.xEveProductionPaused = true;
+      throw pausedError;
+    }
+    if (!bridgeResult || bridgeResult.success !== true) {
+      const sourceResult = stateStore.flushSourceJournalDurably(sourceFenceOptions(sourceKey !== null));
+      if (isFencePending(bridgeResult) || isFencePending(sourceResult)) {
+        if (sourceKey !== null) holdSourceIntent(sourceKey, event);
+        if (heldJobless()) return event;
+        throw pendingError(isFencePending(sourceResult) ? sourceResult : bridgeResult);
+      }
+      releaseSourceIntent(event, sourceKey);
+      const sourceDurable = Boolean(sourceResult && sourceResult.success === true);
+      const reason = sourceDurable
+        ? bridgeResult && bridgeResult.errorMsg || "X_EVE_EVENT_DURABILITY_CIRCUIT_OPEN"
+        : "X_EVE_SOURCE_JOURNAL_FLUSH_FAILED";
+      eventBridge.reportLivingEconomyDurabilityFailure(reason, {
+        nowMs,
+        eventID: event.eventID,
+        sourceEpochMs: runtimeState.createdAtMs,
+        countRejected: false,
+      });
+      reportFailure("sourceEvent", event.eventID, new Error(reason));
+      const error = new Error(reason);
+      error.code = reason;
+      error.xEveProductionPaused = true;
+      throw error;
     }
     releaseSourceIntent(event, sourceKey);
     return event;
   }
 
   function assertEventProductionAvailable(nowMs = simNow()) {
-    if (config.xEveEnabled !== true) return true;
     const bridgeResult = getXEveEventBridge()
       .checkLivingEconomyProduction({
         nowMs,
@@ -2294,7 +2308,6 @@ function createLivingEconomyRuntime(options = {}) {
   }
 
   function isEventProductionPaused(nowMs = simNow()) {
-    if (config.xEveEnabled !== true) return false;
     return getXEveEventBridge()
       .getStatus({ nowMs }).productionPaused === true;
   }
@@ -2486,6 +2499,7 @@ function createLivingEconomyRuntime(options = {}) {
   const miningRefitRequests = require("../../../_secondary/miningRefitRequests").createMiningRefitRequests({
     state: () => runtimeState, ledger: getCorporationStockLedger,
     employer: require("./factionProductionOwners").getEmployer,
+    reserveDepth: require("./livingFactionLogistics").configuredReserveDepth,
     resolveFit: actor => {
       miningRefitFitResolver ||= require("./livingDeploymentFits").createDeploymentFitResolver(getNpcData());
       return miningRefitFitResolver(actor);
@@ -2732,7 +2746,7 @@ function createLivingEconomyRuntime(options = {}) {
   // economy initializes. Do not start economy migrations from a boarding read.
   function getReplacementHandoutRequests() {
     if (!on("livingEconomy")) return emptyHandoutRequests;
-    const state = runtimeState || (allocationRetirementSnapshot ||= stateStore.readState({ strict: config.xEveEnabled === true }));
+    const state = runtimeState || (allocationRetirementSnapshot ||= stateStore.readState({ strict: true }));
     if (!state) return emptyHandoutRequests;
     if (handoutRequestCache?.state !== state || handoutRequestCache.revision !== handoutRequestRevision ||
         handoutRequestCache.collection !== state.replacementDemands ||
@@ -3851,7 +3865,7 @@ function createLivingEconomyRuntime(options = {}) {
   const ALLOCATION_SECTION_STRIDE = 1e8;
   function buildAllocationReferenceIndex() {
     const economyState = runtimeState || (allocationRetirementSnapshot ||= stateStore.readState({
-      strict: config.xEveEnabled === true,
+      strict: true,
     }));
     if (!economyState || typeof economyState !== "object") return { unavailable: true };
     const index = { byFlight: new Map(), byActor: new Map(), byPerson: new Map(), byIdentity: new Map(),
@@ -4005,7 +4019,7 @@ function createLivingEconomyRuntime(options = {}) {
   // initialize or migrate the economy while population preparation is pending.
   function getManufacturerWorkplaces() {
     const state = runtimeState || (allocationRetirementSnapshot ||= stateStore.readState({
-      strict: config.xEveEnabled === true,
+      strict: true,
     }));
     return manufacturerIdentity.uniqueRows(Object.values(state?.industryPilots || {})).rows
       .filter(row => row.identityStatus === "authoritative" && row.countsAsPopulation !== false)
@@ -5529,9 +5543,11 @@ function createLivingEconomyRuntime(options = {}) {
           allow_create: true,
           create_only: true,
         }));
+        // LU 102: a new world's other market writers can hold the lock past the client's usual four tries.
+        // The batch is create-only with fixed ids, so more tries (about 6 s of waits) are safe.
         const call = () => marketDaemonClient.call("AdjustSeedStocks", {
           adjustments: requests,
-        });
+        }, { maximumAttempts: 8 });
         const responses = workBudget && typeof workBudget.waitFor === "function"
           ? await workBudget.waitFor("market.AdjustSeedStocks.initializeRegionalStock", call)
           : await call();
@@ -6031,7 +6047,7 @@ function createLivingEconomyRuntime(options = {}) {
       market: (method, params) => marketDaemonClient.call(method, params),
       purchase: trade => require(path.join(__dirname, "../../../services/market/marketProxyService")).executeFactionPurchase(trade),
       bidSale: trade => require(path.join(__dirname, "../../../services/market/marketProxyService")).executeFactionBidSale(trade),
-      // b27 L6b: paid haulers (default off): a delivered pick-up/import trip pays a freight fee, an ISK sink.
+      // b27 L6b: paid haulers (default on): a delivered pick-up/import trip pays a freight fee, an ISK sink.
       ...(gates.isEnabled("livingEconomy.marketFreightFees", config) ? {
         freightFee: require("../../../_secondary/factionMarkets/freight").createFreightFee({
           baseISK: config.livingEconomyMarketFreightFeeBaseIsk, rateISK: config.livingEconomyMarketFreightFeeRatePerM3Jump,
@@ -8348,6 +8364,7 @@ function createLivingEconomyRuntime(options = {}) {
         workerIndex: context.workerIndex,
         maxProductsPerStation: getStockInputProductsPerStation(),
         priorityRequirements: listReplacementRequirements(),
+        residentReserves: currentResidentReserves(),
         workBudget: context.workBudget,
       },
     );
@@ -8507,14 +8524,7 @@ function createLivingEconomyRuntime(options = {}) {
   // build puts them first. Undercut lines only: those are the asks that need stock. A premium line is the faction
   // BUYING, and building its own good to sell into its own bid would only cost it the fees.
   function marketWarGoods(factionID, regionID) {
-    const campaigns = runtimeState?.factionMarkets?.tradeWars?.campaigns;
-    const goods = new Set();
-    for (const campaign of Object.values(campaigns || {})) {
-      if (campaign?.status !== "open" || Number(campaign.factionID) !== Number(factionID) ||
-          Number(campaign.regionID) !== Number(regionID)) continue;
-      for (const line of campaign.basket || []) if (line?.mode === "undercut") goods.add(Number(line.typeID));
-    }
-    return goods;
+    return require("../../../_secondary/factionMarkets/campaigns").warGoodsOf(runtimeState, factionID, regionID);
   }
   function createBuildToOrderService(nowMs, stations = null) {
     const owners = require("./factionProductionOwners");
@@ -8605,6 +8615,7 @@ function createLivingEconomyRuntime(options = {}) {
       allStations,
       factionScoped: true,
       priorityRequirements: listReplacementRequirements(),
+      residentReserves: currentResidentReserves(),
       authoritativeManufacturerActors,
       authorizeWorkplace: supply.authorizeWorkplace,
       workBudget,
@@ -9100,9 +9111,7 @@ function createLivingEconomyRuntime(options = {}) {
 
   async function pruneOldState(nowMs, workBudget = null) {
     const dayMs = 24 * 60 * 60 * 1_000;
-    const deliveredMiningRetentionMs = config.xEveEnabled === true
-      ? 2 * 60 * 60 * 1_000
-      : dayMs;
+    const deliveredMiningRetentionMs = 2 * 60 * 60 * 1_000;
     const total = pruneBudgetSetting();
     let budget = null;
     if (Number.isFinite(total)) {
@@ -9323,6 +9332,7 @@ function createLivingEconomyRuntime(options = {}) {
       }),
       factionLogistics: require(path.join(__dirname, "./livingFactionLogistics")).createFactionLogistics({
         trace: logisticsTrace,
+        onResidentReserves: map => { residentReserveSnapshot = { state: runtimeState, map }; },
         // B2: side-station surplus by haulers; needs surplus selling ON (it only moves what the sale review could list).
         sideSurplus: { enabled: () => require("../../../_secondary/factionMarkets/sideSurplusFreight").enabled(gates, config),
           categories: () => factionSurplusCategories(),
@@ -9398,18 +9408,18 @@ function createLivingEconomyRuntime(options = {}) {
       factionTreasuryEnabled: () => gates.isEnabled("livingEconomy.factionTreasury", config),
       factionSurplusSalesEnabled: () => gates.isEnabled("livingEconomy.factionSurplusSales", config),
       factionLegacySurplusSalesEnabled: () => gates.isEnabled("livingEconomy.factionLegacySurplusSales", config),
-      // b25 L1 (market later phase A): hauler imports + dead-stock markdown, both off by default.
+      // b25 L1 (market later phase A): hauler imports (on by default) + dead-stock markdown (off by default).
       marketImportsEnabled: () => gates.isEnabled("livingEconomy.marketImports", config),
       // b29 #593-B: cross-faction surplus trade (needs imports), off by default.
       crossFactionTradeEnabled: () => gates.isEnabled("livingEconomy.crossFactionTrade", config),
       deadStockMarkdownEnabled: () => gates.isEnabled("livingEconomy.deadStockMarkdown", config),
-      // b26 Card 1: escorted low-sec market pick-ups, off by default.
+      // b26 Card 1: escorted low-sec market pick-ups, on by default.
       marketEscortedRoutesEnabled: () => gates.isEnabled("livingEconomy.marketEscortedRoutes", config),
       // b27 Card 2: pirate pick-ups (needs Card 1's switch); a 0 % daily cash cap means none at all.
       marketPirateHaulersEnabled: () => gates.isEnabled("livingEconomy.marketPirateHaulers", config) &&
         require("../../../_secondary/marketEscortedRoutes")
           .pirateDailyPercent(config.livingEconomyMarketPiratePickupDailyCashPercent) > 0,
-      // b27 L7: trade wars (stage 21-marketCampaigns), off by default.
+      // b27 L7: trade wars (stage 21-marketCampaigns), on by default.
       tradeWarsEnabled: () => gates.isEnabled("livingEconomy.tradeWars", config),
       tradeWarBorderTensionEnabled: () => config.livingEconomyTradeWarBorderTensionEnabled !== false,
       // Market lane B (7 Dec, owner item 3): each widening piece has its own switch while it is being proven.
@@ -9428,7 +9438,7 @@ function createLivingEconomyRuntime(options = {}) {
       tradeWarPhantomBidFloorEnabled: () => gates.isEnabled("livingEconomy.tradeWars", config) &&
         config.livingEconomyTradeWarPhantomBidFloorEnabled === true,
       // Market lane C: the war's visible half (stage 21-tradeWarNotices) and the combat-effect sampler
-      // (stage 22-tradeWarCombatSample), both off while the lane is proven.
+      // (stage 22-tradeWarCombatSample); notices on by default, the sampler off.
       tradeWarNoticesEnabled: () => gates.isEnabled("livingEconomy.tradeWarNotices", config),
       tradeWarCombatSampleEnabled: () => gates.isEnabled("livingEconomy.tradeWarCombatSample", config),
       marketLowsecPickupPriceLimit: () => require("../../../_secondary/marketEscortedRoutes")
@@ -9897,16 +9907,10 @@ function createLivingEconomyRuntime(options = {}) {
         snapshots: telemetryState.snapshots.length,
         lastSnapshotAtMs: telemetryState.lastSnapshotAtMs,
       },
-      eventBridge: config.xEveEnabled === true
-        ? getXEveEventBridge().getStatus({
-          nowMs: simNow(),
-          journalRows: Array.isArray(runtimeState.events) ? runtimeState.events.length : 0,
-        })
-        : {
-          enabled: false,
-          state: "disabled",
-          productionPaused: false,
-        },
+      eventBridge: getXEveEventBridge().getStatus({
+        nowMs: simNow(),
+        journalRows: Array.isArray(runtimeState.events) ? runtimeState.events.length : 0,
+      }),
       procurement: procurementStatus,
       salvage: salvageRecovery.getStatus(runtimeState),
       industry: industryStatus,
@@ -9966,25 +9970,21 @@ function createLivingEconomyRuntime(options = {}) {
 
   function getEventJournal(limit = X_EVE_MAX_EVENT_ROWS) {
     initialize();
-    const maximumRows = config.xEveEnabled === true
-      ? X_EVE_MAX_EVENT_ROWS
-      : LEGACY_MAX_EVENT_ROWS;
+    const maximumRows = X_EVE_MAX_EVENT_ROWS;
     const boundedLimit = Math.max(1, Math.min(
       maximumRows,
       toPositiveInt(limit, maximumRows),
     ));
-    if (config.xEveEnabled === true) {
-      const stored = stateStore.readSourceJournal({ strict: true });
-      if (
-        stored.exists &&
-        stored.sourceEpochMs === toPositiveInt(runtimeState.createdAtMs, 0)
-      ) {
-        return {
-          sourceEpochMs: stored.sourceEpochMs,
-          maximumRows,
-          events: stored.events.slice(-boundedLimit),
-        };
-      }
+    const stored = stateStore.readSourceJournal({ strict: true });
+    if (
+      stored.exists &&
+      stored.sourceEpochMs === toPositiveInt(runtimeState.createdAtMs, 0)
+    ) {
+      return {
+        sourceEpochMs: stored.sourceEpochMs,
+        maximumRows,
+        events: stored.events.slice(-boundedLimit),
+      };
     }
     return {
       sourceEpochMs: toPositiveInt(runtimeState.createdAtMs, 0),
@@ -10090,6 +10090,14 @@ function createLivingEconomyRuntime(options = {}) {
       .sort((left, right) => right[1] - left[1])
       .map(([name, count]) => `${name} ${count}`)
       .join(", ");
+    const setAsideRuns = status.oreReprocessing.byStatus.adjustment_conflict || 0;
+    const waitingRuns = status.oreReprocessing.oreTakenWaiting;
+    const setAsideJobs = status.industry.statuses.adjustment_conflict || 0;
+    const heldWork = [
+      setAsideRuns ? `${setAsideRuns} refinery run(s) set aside` : "",
+      waitingRuns ? `${waitingRuns} refinery run(s) with ore taken and not all minerals delivered for over 1 h` : "",
+      setAsideJobs ? `${setAsideJobs} factory job(s) set aside` : "",
+    ].filter(Boolean).join(", ");
     return [
       `Living economy is ${status.enabled ? "enabled" : "disabled"}: ${status.stations} regional stations, ${status.goods} basic goods, ${status.routes} authored fallback routes plus dynamic pathfinding.`,
       `Jobs active ${status.activeJobs}/${getMaxActiveJobs()}${statuses ? ` (${statuses})` : ""}.`,
@@ -10098,6 +10106,7 @@ function createLivingEconomyRuntime(options = {}) {
       `Procurement: ${status.procurement.openOrders} funded corporation buy orders, ${Number(status.procurement.cashISK || 0).toLocaleString("en-US")} ISK cash, ${Number(status.procurement.escrowISK || 0).toLocaleString("en-US")} ISK in escrow, ${Number(status.procurement.spentISK || 0).toLocaleString("en-US")} ISK spent.`,
       `Salvage recovery: ${status.salvage.activeJobs} active crew(s), ${status.metrics.salvageWrecksRecovered || 0} wreck(s) recovered, ${status.metrics.salvageWrecksClaimedByPlayers || 0} claimed first by players, and ${Number(status.metrics.salvageUnitsRecovered || 0).toLocaleString("en-US")} material units returned to regional stock.`,
       `Industry: ${status.industry.activeJobs} active blueprint job(s), ${status.industry.jobsCompleted} completed, ${Number(status.industry.inputUnitsConsumed || 0).toLocaleString("en-US")} mineral units consumed, ${Number(status.industry.outputUnitsProduced || 0).toLocaleString("en-US")} finished units produced.`,
+      ...(heldWork ? [`Held work: ${heldWork}.`] : []),
       `Replacement demand: ${status.replacements.pending} pending, ${status.replacements.fulfilled} fulfilled; ${status.metrics.replacementHullLosses || 0} hull losses have requested ${(status.metrics.replacementUnitsRequested || 0).toLocaleString("en-US")} hull/module/ammunition units worth ${Number(status.metrics.replacementValueISK || 0).toLocaleString("en-US")} ISK.`,
       `Replacement freight: ${status.freight.replacementPriority.activeJobs} active job(s), ${status.freight.replacementPriority.jobsAssigned} assigned and ${status.freight.replacementPriority.jobsDelivered} delivered; route recovery has repaired ${status.freight.recovery.routesRecovered}, replanned ${status.freight.recovery.routesReplanned}, safely unloaded ${status.freight.recovery.unloads}, and has ${status.freight.recovery.activeIssues} active issue(s).`,
       `Demand coverage: ${status.demandCoverage.requirements} open requirement line(s); ${status.demandCoverage.byStatus.awaiting_inputs || 0} awaiting factory-input freight, ${status.demandCoverage.byStatus.blocked_inputs || 0} blocked by exhausted inputs, ${status.demandCoverage.byStatus.awaiting_production || 0} ready for production, ${status.demandCoverage.byStatus.in_production || 0} in production, ${status.demandCoverage.byStatus.awaiting_freight || 0} awaiting output freight, and ${status.demandCoverage.byStatus.awaiting_faction_import || 0} awaiting scarce faction imports.`,
@@ -10533,7 +10542,6 @@ function createLivingEconomyRuntime(options = {}) {
       // anything is listening for mining demands.
       requestSources: {
         stockInputRows: listStockInputRows(),
-        miningMissionsEnabled: config.miningMissionsEnabled === true,
         getMission: options.requestSources && options.requestSources.getMission,
         pirateSupply: options.requestSources?.pirateSupply,
       },
@@ -10692,22 +10700,20 @@ function createLivingEconomyRuntime(options = {}) {
       error.activeEstateReservations = activeEstateReservations.length;
       throw error;
     }
-    if (config.xEveEnabled === true) {
-      const bridgeResult = getXEveEventBridge()
-        .drainBeforeSourceReset({
-          nowMs,
-          journalRows: Array.isArray(runtimeState.events) ? runtimeState.events.length : 0,
-          sourceCheckpoint: checkpointXEveSourceJournal,
-        });
-      if (!bridgeResult || bridgeResult.success !== true) {
-        const error = new Error(
-          bridgeResult && bridgeResult.errorMsg || "X_EVE_SOURCE_RESET_DRAIN_FAILED",
-        );
-        error.code = bridgeResult && bridgeResult.errorMsg ||
-          "X_EVE_SOURCE_RESET_DRAIN_FAILED";
-        error.xEveProductionPaused = true;
-        throw error;
-      }
+    const bridgeResult = getXEveEventBridge()
+      .drainBeforeSourceReset({
+        nowMs,
+        journalRows: Array.isArray(runtimeState.events) ? runtimeState.events.length : 0,
+        sourceCheckpoint: checkpointXEveSourceJournal,
+      });
+    if (!bridgeResult || bridgeResult.success !== true) {
+      const error = new Error(
+        bridgeResult && bridgeResult.errorMsg || "X_EVE_SOURCE_RESET_DRAIN_FAILED",
+      );
+      error.code = bridgeResult && bridgeResult.errorMsg ||
+        "X_EVE_SOURCE_RESET_DRAIN_FAILED";
+      error.xEveProductionPaused = true;
+      throw error;
     }
     const previousSourceEpochMs = Math.max(
       0,
@@ -10823,8 +10829,7 @@ function createLivingEconomyRuntime(options = {}) {
         restoreResult = stateStore.flushDurably({ caller: "economy.reset-restore" });
         if (
           restoreResult &&
-          restoreResult.success === true &&
-          config.xEveEnabled === true
+          restoreResult.success === true
         ) {
           restoreResult = stateStore.replaceSourceJournal(resetToken.previousState, {
             durable: true,
@@ -10910,8 +10915,7 @@ function createLivingEconomyRuntime(options = {}) {
     }
     if (
       flushResult &&
-      flushResult.success === true &&
-      config.xEveEnabled === true
+      flushResult.success === true
     ) {
       try {
         flushResult = stateStore.replaceSourceJournal(resetToken.nextState, {
@@ -10939,17 +10943,15 @@ function createLivingEconomyRuntime(options = {}) {
       }
       const reason = flushResult && flushResult.errorMsg ||
         "LIVING_ECONOMY_RESET_PERSIST_FAILED";
-      if (config.xEveEnabled === true) {
-        getXEveEventBridge()
-          .reportLivingEconomyDurabilityFailure(reason, {
-            nowMs,
-            bufferedEvents: 0,
-            countRejected: false,
-          });
-      }
+      getXEveEventBridge()
+        .reportLivingEconomyDurabilityFailure(reason, {
+          nowMs,
+          bufferedEvents: 0,
+          countRejected: false,
+        });
       const error = new Error(reason);
       error.code = reason;
-      error.xEveProductionPaused = config.xEveEnabled === true;
+      error.xEveProductionPaused = true;
       throw error;
     }
     const committed = commitPreparedReset(resetToken);

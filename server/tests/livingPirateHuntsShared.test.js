@@ -147,3 +147,136 @@ test("a new living state is a new world: the RUNTIME's leases are cleared; an in
   injected.hunts.tick({ runtime: { scenes: new Map() }, nowMs: 2010, pass: new Map([["livingState", { ...injected.state }]]) });
   assert.equal(injected.budget.get(P + 1).huntID, "old", "an injected budget belongs to its caller");
 });
+
+// C-W2: the budget is memory only; a restart rebuilds it from the saved hunt rows.
+const savedHunt = (id, extra = {}) => ({ id, report: { source: "sighting", targetCharacterID: P, systemID: SYSTEM, expiresAtMs: 600000,
+  observedAtMs: 1, targetID: 99, typeID: 1, location: { anchorID: 500, position: { x: 0, y: 0, z: 0 } } }, startedAtMs: 0, untilMs: 300000,
+  supportIDs: [], retries: 0, phase: "stalking", scoutIDs: [], initialHulls: 1, homeSystemID: SYSTEM, ...extra });
+function out(w, id, extra, flightID = "s0") {
+  const f = w.flights[flightID];
+  f.pirateHunt = savedHunt(id, extra); f.huntLeaderID = flightID;
+  f.missionJourney = { ownerID: id, kind: "pirate_hunt", status: "arrived", home: { systemID: SYSTEM }, casualties: [],
+    destination: { systemID: SYSTEM, anchorID: 500 } };
+  return f;
+}
+
+test("C-W2: a saved BIG hunt gets its lease back, and its end leaves the BIG cooldown", () => {
+  const w = world({ scouts: 2, budgetConfig: { smallPercent: 100, bigCooldownMs: 1000000 } });
+  // the saved row holds another ship of P than the shared sighting (99): only the lease can refuse a second hunt
+  out(w, "pirate-hunt:s0:1", { report: { ...savedHunt("x").report, targetID: 98 } });
+  w.tick(10);
+  assert.equal(w.budget.get(P).lease, true);
+  assert.equal(w.budget.get(P).mode, "big");
+  assert.equal(w.budget.get(P).huntID, "pirate-hunt:s0:1");
+  assert.equal(w.flights.s1.pirateHunt, undefined, "no second hunt on the same player");
+  w.flights.s0.missionJourney = null;
+  w.tick(2010);
+  assert.ok(w.budget.get(P).bigUntil >= 1000000, "the BIG cooldown runs from the end");
+});
+
+test("C-W2: an ended hunt's cooldown is back after a restart, from the time it turned home, and no longer", () => {
+  for (const [id, field, minutes] of [["pirate-hunt:s0:1:small:", "smallUntil", 30], ["pirate-hunt:s0:1", "bigUntil", 60]]) {
+    const w = world({ scouts: 2 });
+    w.flights.s0.lastPirateHunt = savedHunt(id, { phase: "returning", changedAtMs: 5000 });
+    w.seams.readFactionReports = () => [];
+    w.tick(10000);
+    assert.equal(w.budget.get(P)?.[field], 5000 + minutes * 60000, field);
+    assert.equal(w.budget.liveLeases(), 0);
+    const late = world({ scouts: 2 });
+    late.flights.s0.lastPirateHunt = savedHunt(id, { phase: "returning", changedAtMs: 5000 });
+    late.seams.readFactionReports = () => [];
+    late.tick(5000 + minutes * 60000);
+    assert.equal(late.budget.get(P), undefined, "a cooldown already over leaves nothing");
+  }
+});
+
+test("C-W2: the SMALL hunt retired on restart leaves its cooldown: the player is not hunted again at once", () => {
+  const w = world({ scouts: 2 });
+  out(w, "pirate-hunt:s0:1:small:");
+  w.tick(10);
+  assert.equal(w.flights.s0.pirateHunt.phase, "returning");
+  assert.equal(w.budget.get(P).smallUntil, 10 + 30 * 60000);
+  assert.equal(w.flights.s1.pirateHunt, undefined);
+});
+
+const NOW = 1000000000, MINUTE = 60000, YEAR = 365 * 24 * 60 * MINUTE;
+const freshReports = w => {
+  const report = w.seams.readFactionReports;
+  w.seams.readFactionReports = (f, now) => report(f, now).map(r => ({ ...r, expiresAtMs: now + 600000 }));
+};
+
+test("C-W2: a finished hunt saved without id and times leaves no lease: the player is hunted again", () => {
+  const w = world({ scouts: 2 });
+  freshReports(w);
+  const row = savedHunt("x", { phase: "returning" });
+  delete row.id; delete row.startedAtMs;
+  w.flights.s0.lastPirateHunt = row;
+  w.tick(NOW);
+  assert.equal(Object.values(w.flights).filter(f => f.pirateHunt).length, 1, "hunted again");
+  assert.ok(w.budget.get(P).huntID, "the lease belongs to the new hunt");
+});
+
+test("C-W2: an end time ahead of the clock blocks shared SMALL and BIG only for the normal cooldown", () => {
+  const ahead = { phase: "returning", changedAtMs: NOW + YEAR };
+  const small = world({ scouts: 2 });
+  freshReports(small);
+  small.flights.s0.lastPirateHunt = savedHunt("pirate-hunt:s0:1:small:", ahead);
+  small.tick(NOW);
+  assert.equal(small.budget.get(P).smallUntil, NOW + 30 * MINUTE);
+  small.tick(NOW + 30 * MINUTE);
+  assert.equal(small.budget.get(P).lease, true, "shared SMALL possible again");
+  const big = world({ scouts: 2, budgetConfig: { smallPercent: 0 } });
+  big.flights.s0.lastPirateHunt = savedHunt("pirate-hunt:s0:1", ahead);
+  big.seams.readFactionReports = () => [];
+  big.tick(NOW);
+  assert.equal(big.budget.get(P).bigUntil, NOW + 60 * MINUTE);
+  assert.equal(big.budget.prepare({ characterID: P, reportID: "r", own: true, bigGate: () => true, now: NOW + 60 * MINUTE }).mode, "big");
+});
+
+test("C-W2: a saved BIG hunt's extra scout targets get their secondary lease back", () => {
+  const w = world({ scouts: 2 });
+  out(w, "pirate-hunt:s0:1", { scoutTargets: { s1: { ...savedHunt("x").report, targetCharacterID: P + 1, targetID: 98 } } });
+  w.tick(10);
+  assert.equal(w.budget.get(P + 1)?.lease, true);
+  assert.equal(w.budget.get(P + 1).mode, "secondary");
+  assert.equal(w.budget.get(P + 1).huntID, "pirate-hunt:s0:1");
+});
+
+test("C-W2: with several finished hunts on one player an older row does not shorten the cooldown", () => {
+  for (const [tag, field, minutes] of [[":small:", "smallUntil", 30], ["", "bigUntil", 60]]) {
+    const w = world({ scouts: 2 });
+    w.flights.s0.lastPirateHunt = savedHunt(`pirate-hunt:s0:1${tag}`, { phase: "returning", changedAtMs: 5000 });
+    w.flights.s1.lastPirateHunt = savedHunt(`pirate-hunt:s1:1${tag}`, { phase: "returning", changedAtMs: 1000 });
+    w.seams.readFactionReports = () => [];
+    w.tick(10000);
+    assert.equal(w.budget.get(P)[field], 5000 + minutes * MINUTE, field);
+  }
+});
+
+test("C-W2: two saved BIG hunts on one player: the first lease is not overwritten", () => {
+  const w = world({ scouts: 2 });
+  out(w, "pirate-hunt:s0:1");
+  out(w, "pirate-hunt:s1:1", {}, "s1");
+  w.seams.readFactionReports = () => [];
+  w.tick(10);
+  assert.equal(w.budget.get(P).huntID, "pirate-hunt:s0:1");
+  assert.equal(w.budget.get(P).leaderFlightID, "s0");
+  assert.equal(w.budget.liveLeases(), 1);
+});
+
+test("C-W2 x C32: a saved BIG hunt whose road crosses high-sec ends after load and leaves its cooldown (M: no budget rebuild on load)", () => {
+  const corridors = require("../src/space/npc/ambientTraffic/livingLowsecCorridors");
+  const securities = [-0.5, 0.3, 0.7];   // 1 null (home) - 3 HIGH - 2 low: the only road
+  const systems = securities.map((security, i) => ({ solarSystemID: i + 1, solarSystemName: `S${i + 1}`, regionID: 10000001, security }));
+  const links = [[1, 3], [3, 2]];
+  const road = corridors.createAuthority({ world: { getSolarSystems: () => systems, getStations: () => [], getStationByID: () => null,
+    getSolarSystemByID: id => systems[id - 1],
+    getStargatesForSystem: id => links.filter(e => e.includes(id)).map(e => ({ destinationSolarSystemID: e.find(n => n !== id) })) } });
+  const w = world({ scouts: 1 });
+  w.seams.runtime.journeys.piratePathTo = (a, b) => road.piratePath(a, b);
+  w.seams.readFactionReports = () => [];
+  out(w, "pirate-hunt:s0:1", { report: { ...savedHunt("x").report, systemID: 2 } });
+  w.tick(10);
+  assert.equal(w.flights.s0.pirateHunt.phase, "returning", "no legal road: the hunt ends");
+  assert.ok(w.budget.get(P).bigUntil > 10, "and the player keeps the cooldown");
+});

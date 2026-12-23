@@ -403,6 +403,20 @@ Each is anchored, commented at the hunk, and droppable once upstream ships its o
   industry pass. If a port moves or renames those stock modules, change the three paths;
   `server/tests/playerCorpGoalDomains.test.js` checks every domain path. Drop it if upstream exposes them itself.
 
+- C50 F3, one mined rock written alone (the logic is the LU files `gameStore/shared-schema/miningRockSql.js` and
+  `gameStore/rockRowKey.js`). In `gameStore/sqliteStore.js`: the require, and in `applyChangeStatements` the `rocks`
+  writer in front of the ordinary upsert plus its `finish()` after the upsert loop. In `shared-schema/miningSchemas.js`
+  the `resourceFields` export; in `shared-schema/subtreeDigests.js` the `digest` export. A stock change to
+  `memberChild`, the rock columns or the digest keys must be followed in `miningRockSql.js`;
+  `server/tests/c50RockRowSql.test.js` compares both ways of writing.
+- C50 F3, the game side of the same (logic in the LU files `gameStore/rockRows.js` and `gameStore/rockRowKey.js`). In
+  `gameStore/index.js`: the require and `rockRows` instance; `noteWrite` in `markRowDirty`; `capture` in the partial diff
+  and in `runDiffCursorSlice` (and the rock pairs of a cursor at commit); `release` in `releaseScopedKeys`; `releaseTable`
+  where `dirtyRowKeys[table]` is deleted and in `markRootWriteDirty`; the rock key in `advanceFlushBaseline` and
+  `handleDirectLaneFailure`; `_rockRowEntriesForTests`. Same file, C50 F5: the row-scoped fence warning is said once per
+  10 s per table. A rock key must never be a key `rowSubsplit` or another store layout writes.
+  `server/tests/c50RockRowFlush.test.js` and `c50RockRowCrash.test.js` pin it.
+
 To decline a fix or a review finding on port-cost grounds, show the measurement: whose lines
 would change, how many, and which stock file would gain a new hunk.
 
@@ -453,6 +467,26 @@ nothing, because every committed row is already in the journal file (tests/walSi
   accept-time `ensureMissionSiteState` for an accepted mission whose site was purged and saves the new instance on the
   record (stock creates a mission site only at accept). Used by the b31 combat re-seed. Proof:
   `luMissionsB31RestartK4World.test.js` (red with a purge-only re-seed).
+- `services/agent/agentMissionRuntime.js`, new exported `getPendingMissionBonusDecision(characterID, agentID,
+  missionSequence)` (MW-6): the time-bonus decision frozen in the pending turn-in, or null. The supply missions
+  (`luMissions/shortageDelivery.js`) call it with `?.`, so a port that drops it gives no error: the faction then judges
+  the bonus by its own clock test again. Proof: the MW6 row in `luMissionsShortageDelivery.test.js`.
+- `services/agent/agentMissionRuntime.js`, `expireMissionIfNeeded` (MW-4): an ACCEPTED mission that runs out of time
+  also sends `accepted_expired` to the external mission listener (`notifyExternalMissionListener`, not to clients),
+  after `offer_expired`. The chain recorder (`luMissions/chainProgress.js`) closes the chain on it; a port that drops
+  it leaves a timed-out chain open with no error.
+- `services/agent/agentMissionRuntime.js`, `resolveExternalOffer` and its call in the offer path (C25): the LU offer
+  provider gets a third argument `past = { history, lastMissionID, sequence }` (`characterState.history`, the last offered
+  ID for this agent, `state.nextMissionSequence`). A port that drops it silently brings back repeated missions. Proof:
+  `luMissionsOfferMemory.test.js` (row R4 + R7; needs the reference data, skipped without it).
+
+- `services/mining/miningRuntime.js` (`executeMiningCycle`, native NPC branch), `services/mining/npcMiningCargo.js`
+  and `space/npc/nativeNpcStore.js` (`applyMiningCargoMutation`, `flushNativeCargoSync`), C50b: an AI miner
+  (`services/mining/npcOreBatch.js`, an LU file) skips the cargo journal and its hold row carries `deferSave`, so
+  no cycle waits for a save. `hasDeferredMiningOre` makes an exact grant on such a ship save the hold first. A port
+  that drops `deferSave` brings the four waiting saves per cycle back; proof: `server/tests/c50OreBatch.test.js`.
+  `services/mining/miningOreCustody.js` (`ensureStoreEntry`) calls `markUnsavedMiningOre` (C50b r1): without it a
+  crash after a hauler's pick-up can refuse the next start (`c50OreBatchCrash.test.js`, rows PRE b).
 
 ## After a port: pay down the hook count
 

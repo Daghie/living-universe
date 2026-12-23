@@ -78,6 +78,26 @@ function createPirateHuntCoordinator(d) {
       if (rec2 && rec2.lease && rec2.huntID === h.id) { budget.huntEnded(P2, h.id); budget.tryEnd(P2, liveCalls(P2, rec2.faction), now); }
     }
   }
+  // C-W2: the budget is memory only. On a freshly loaded world rebuild it from the saved hunt rows (after the SMALL
+  // retire): a BIG hunt still out gets its lease back, an ended hunt the rest of its cooldown.
+  function restoreBudget(flights, now) {
+    if (!budget) return;
+    for (const f of flights) for (const h of [f.lastPirateHunt, f.pirateHunt]) {
+      const P = h && playerOf(h.report);
+      if (!P) continue;
+      const live = h === f.pirateHunt && h.phase !== "returning";
+      if (live && isSmall(h)) continue;
+      const faction = d.factionOf ? d.factionOf(f) : 0;
+      budget.restore(P, { mode: isSmall(h) ? "small" : "big", faction, huntID: h.id, leaderFlightID: f.flightID,
+        // A saved end time is never missing (null would read as "still out") and never ahead of the clock.
+        startedAtMs: h.startedAtMs, endedAtMs: live ? null : Math.min(now, Number(h.changedAtMs ?? h.startedAtMs) || 0), now });
+      if (!live) continue;
+      for (const report of Object.values(h.scoutTargets || {})) {
+        const P2 = playerOf(report);
+        if (P2 && P2 !== P) budget.claimSecondary(P2, { faction, huntID: h.id, leaderFlightID: f.flightID, now });
+      }
+    }
+  }
   function end(leader, reason, now) {
     const h = leader.pirateHunt;
     if (!h || h.phase === "returning") return;
@@ -331,7 +351,7 @@ function createPirateHuntCoordinator(d) {
     issue(leader, now);
     d.mark(leader);
   }
-  return { start, update, end, viable };
+  return { start, update, end, viable, restoreBudget };
 }
 
 module.exports = { createPirateHuntCoordinator, judgeReport, LIMITS };

@@ -136,9 +136,15 @@ function createFactionEconomy({ ledger, catalog, getStockRow, adjustStock, adjus
     const result = [...catalog.STATIONS.filter(s => !views.has(Number(s.stationID))), ...views.values()];
     return Object.create(catalog, { STATIONS: { value: result } });
   }
+  // A bare getOperation waits up to 5 s for an owed save, per call. These reads stage nothing and share the stage's budget.
+  const custodyRead = read => pool.transaction(read, { syncWaitMs: getSyncWaitMs(), caller: "stock.economy" });
   return { getStockRow: stock, adjustStock: adjust, adjustStocks: adjustMany, stations, projectionCatalog,
-    getReprocessingCorrection: (run, output, token) => employers.getEmployer(run.corporationID)
-      ? require("../../../_secondary/refineryIdentity").correctionID(run, output, pool.getOperation, token) : null,
+    getReprocessingCorrection: (run, output, token) => employers.getEmployer(run.corporationID) ? custodyRead(() =>
+      require("../../../_secondary/refineryIdentity").correctionID(run, output, pool.getOperation, token)) : null,
+    // Null for a corporation that is no faction employer (the public-market lane): never released.
+    getReprocessingVerdicts: run => employers.getEmployer(run.corporationID) ? custodyRead(() => ({
+      outputs: require("../../../_secondary/refineryIdentity").verdicts(run, pool.getOperation),
+      dockUsable: pool.stationAuthorized(run.corporationID, run.stationID) })) : null,
     authorizeWorkplace: (corporationID, stationID) =>
       access.atStation(stationID, "industry")?.corporationID === Number(corporationID),
     getCommittedQuantity(token, corporationID, typeID) {

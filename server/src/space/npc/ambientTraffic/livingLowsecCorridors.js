@@ -328,7 +328,41 @@ function createAuthority({ world, rules = policy, getStationFactionID, authored 
       pirateFactionID: corridor.pirateFactionID, pirateJumps: row.pirateJumps, empireJumps: row.empireJumps, entries: row.entries });
   }
 
+  // C32 (owner 21 Dec): no pirate-faction pilot enters empire high-sec. ONE predicate and ONE road
+  // finder; every pirate path rule asks here. Only low and null space, never excluded space.
+  const pirateMayEnter = id => { const n = Number(id); return !excluded(n) && (band(n) === BANDS.LOWSEC || band(n) === BANDS.NULLSEC); };
+  const pirateRoads = new Map();
+  // Shortest gate road whose every system (both ends too) passes pirateMayEnter; null when none.
+  // Memoised per authority (one authority per world), same shape as requiredIceRoutes.
+  function piratePath(from, to) {
+    const source = Number(from), target = Number(to);
+    const key = `${source}:${target}`;
+    if (pirateRoads.has(key)) return pirateRoads.get(key);
+    let found = null;
+    if (pirateMayEnter(source) && pirateMayEnter(target)) {
+      if (source === target) found = [source];
+      else {
+        const parent = new Map([[source, null]]), queue = [source];
+        for (let at = 0; at < queue.length && !parent.has(target); at++) {
+          for (const next of graph.get(queue[at]) || []) {
+            if (parent.has(next) || !pirateMayEnter(next)) continue;
+            parent.set(next, queue[at]); queue.push(next);
+          }
+        }
+        if (parent.has(target)) {
+          found = [];
+          for (let id = target; id != null; id = parent.get(id)) found.push(id);
+          found.reverse();
+        }
+      }
+    }
+    if (pirateRoads.size >= 4096) pirateRoads.clear();
+    pirateRoads.set(key, found);
+    return found;
+  }
+
   return Object.freeze({
+    pirateMayEnter, piratePath,
     revision: rules.revision, build: rules.build, graph, corridors,
     authoredRevision: authored?.revision || 0,
     band, classify: id => band(Number(id)),

@@ -3,6 +3,7 @@
 const engine = require("../../modApi");
 const { rekeyRecovery } = require("./identity");
 const { createRecoveryDiagnostics } = require("./diagnostics");
+const { COMPLETED_RETENTION_MS, PRUNE_EVERY_MS, PRUNE_BATCH, prunable } = require("./retention");
 const copy = value => value == null ? value : JSON.parse(JSON.stringify(value));
 const HOUR_MS = 60 * 60_000;
 const RETRY_MS = 60_000;
@@ -33,7 +34,7 @@ function createCapsuleerRecovery(d) {
     phaseForKey: key => key.startsWith("retry:") ? "retry" : key.startsWith("hold:") ? "hold"
       : pilots.get(key.slice("pilot:".length))?.phase });
   const activePilots = new Set(), overdueStalls = new Set();
-  let nextStallAuditAtMs = 0;
+  let nextStallAuditAtMs = 0, nextPruneAtMs = 0, prunedHolds = 0;
   let retryObservedAtMs;
   // Option (b), FIND-capsuleer-checkpoints-per-pass s6+s8: with a fence port, a
   // loss batch or a rejoin makes no save of its own. Its effects are already
@@ -280,6 +281,38 @@ function createCapsuleerRecovery(d) {
       pilots.delete(source.id);
     }
     return copy(row);
+  }
+  // C-P1: completed holds (task released long ago) are deleted after the
+  // retention. Held/applying holds and any hold with a pending fence stay.
+  function pruneHolds(nowMs) {
+    if (typeof d.storage?.remove !== "function") return 0;
+    // A hold still named by a recovering pilot (same owner + loss, or its task) is
+    // replay protection for that pilot's settle/migrate retries: never prune it.
+    const live = new Set();
+    for (const p of pilots.values()) {
+      if (p.phase === "complete" || p.phase === "rekeyed") continue;
+      live.add(JSON.stringify([p.ownerPilotID, p.lossID]));
+      if (p.continuation?.taskID) live.add(`task:${d.taskKey ? d.taskKey(p.continuation.taskID) : encodeURIComponent(p.continuation.taskID)}`);
+    }
+    // One fence per pass: delete the batch from the cache, fence once. A pending
+    // fence keeps the rows in memory; the next pass deletes them again (already
+    // gone from the cache is tolerated) and fences.
+    const batch = [];
+    for (const [id, row] of holds) {
+      if (batch.length >= PRUNE_BATCH) break;
+      if (awaitingFence.has(`holds:${id}`) || pendingCheckpoints.has(`holds:${id}`) ||
+          !prunable(row, nowMs, d.retentionMs ?? COMPLETED_RETENTION_MS)) continue;
+      if (live.has(JSON.stringify([row.ownerPilotID, row.lossID])) || live.has(`task:${id}`)) continue;
+      try { if (d.storage.remove("holds", id, { deferFence: true }) !== true) break; }
+      catch { break; }
+      batch.push(id);
+    }
+    if (!batch.length) return 0;
+    try { d.storage.fence?.(); }
+    catch { return 0; }
+    for (const id of batch) { holds.delete(id); queue.remove(`hold:${id}`); }
+    prunedHolds += batch.length;
+    return batch.length;
   }
   function active(pilot) { const row = get(pilot); return Boolean(row && row.phase !== "complete"); }
   function hold(taskID, details, nowMs) {
@@ -616,6 +649,7 @@ function createCapsuleerRecovery(d) {
   }
   function tick(nowMs, { limit = 64, budgetMs = 8, observedSystemIDs = [], isObserved, clock = () => performance.now() } = {}) {
     load();
+    if (nowMs >= nextPruneAtMs) { nextPruneAtMs = nowMs + PRUNE_EVERY_MS; pruneHolds(nowMs); }
     // Only movers in observed systems are woken. Home clones require neither
     // scene polling nor materialization. The heap replaces entries by key.
     const observed = isObserved || (id => observedSystemIDs.includes(id));
@@ -734,11 +768,11 @@ function createCapsuleerRecovery(d) {
     activePilots.clear(); overdueStalls.clear(); nextStallAuditAtMs = 0;
     retryObservedAtMs = undefined;
     diagnostics.clear();
-    loaded = false; systemCursor = null; pilotCursor = null;
+    loaded = false; systemCursor = null; pilotCursor = null; nextPruneAtMs = 0;
   }
   const previous = pilot => copy(pilots.get(keyFor(pilot)) || pilots.get(byOwner.get(pilot.actorID || pilot.pilotID)) || null);
   const pendingPilot = pilot => pendingPilots.has(keyFor(pilot)) || pendingCheckpoints.has(`pilots:${keyFor(pilot)}`);
-  return { load, tick, clear, batchLosses, measureCheckpoint: diagnostics.measureCheckpoint,
+  return { load, tick, clear, pruneHolds, batchLosses, measureCheckpoint: diagnostics.measureCheckpoint,
     lose: (pilot, context) => guarded("lose", keyFor(pilot), () => lose(pilot, context),
       () => ({ success: false, errorMsg: "CAPSULEER_RECORD_SAVE_PENDING" }), context.nowMs),
     get: pilot => guarded("get", keyFor(pilot), () => get(pilot), () => previous(pilot)),
@@ -749,7 +783,7 @@ function createCapsuleerRecovery(d) {
     isHeld: taskID => (pendingCalls.size > 0 && pendingCalls.has(`retry:hold:${taskID}`)) || isHeld(taskID),
     wake: (pilot, nowMs) => guarded("wake", keyFor(pilot), () => wake(pilot, nowMs), () => null, nowMs),
     forOwner: id => { load(); return copy(pilots.get(byOwner.get(id)) || null); },
-    status: () => ({ ...work, queued: queue.size, pilots: pilots.size, holds: holds.size,
+    status: () => ({ ...work, queued: queue.size, pilots: pilots.size, holds: holds.size, prunedHolds,
       fence: { pending: fenced.size, ...fenceTotals } }) };
 }
 

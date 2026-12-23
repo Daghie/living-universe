@@ -9,7 +9,9 @@ const engine = require("../modApi");
 const normalizeItems = items => engine.capsuleerFleet.normalizeItems(items);
 const REVISION = 1;
 const AUTHORITY = "living-universe-fit-recovery";
-const COPIES = 3;
+// One rule for genesis and recovery (101 IND-M3): the pilot's issue plus the
+// configured number of complete spare fits.
+const copiesPerPilot = reserveDepth => 1 + Number(reserveDepth);
 const grantActor = token => /^(?:pilot-)?genesis:(.+)$/.exec(String(token || ""))?.[1];
 const same = (left, right) => JSON.stringify(normalizeItems(left)) === JSON.stringify(normalizeItems(right));
 const atHome = (row, actor) => Number(row.corporationID) === Number(actor.corporationID) &&
@@ -110,10 +112,10 @@ function classifyPilot(actor, history = { grants: [], operations: [], losses: []
   return result("unclear", "no positive proof of a missing genesis grant or displaced fits");
 }
 
-function grantItems(fit, heldItems = []) {
-  const held = new Map(heldItems.length ? normalizeItems(heldItems).map(item => [item.typeID, item.quantity]) : []);
+function grantItems(fit, heldItems, copies) {
+  const held = new Map(heldItems?.length ? normalizeItems(heldItems).map(item => [item.typeID, item.quantity]) : []);
   return normalizeItems(fit.items).map(item => ({ typeID: item.typeID,
-    quantity: Math.max(0, item.quantity * COPIES - Number(held.get(item.typeID) || 0)) }))
+    quantity: Math.max(0, item.quantity * copies - Number(held.get(item.typeID) || 0)) }))
     .filter(item => item.quantity > 0);
 }
 
@@ -124,7 +126,7 @@ function recoveryToken(state, actor) {
   return `fit-recovery:${REVISION}:${actor.actorID}`;
 }
 
-function createPilotFitRecovery({ getLedger, resolveFit, markActorDirty }) {
+function createPilotFitRecovery({ getLedger, resolveFit, markActorDirty, getReserveDepth }) {
   function readHistory(state, frozenPlan) {
     return indexHistory(state, frozenPlan, getLedger().factionResources?.listCustody() || []);
   }
@@ -187,14 +189,15 @@ function createPilotFitRecovery({ getLedger, resolveFit, markActorDirty }) {
       if (!fit || !(Number(actor.shipTypeID) > 0)) continue;
       const held = (record?.operations || []).filter(op => ["issued", "reserved"].includes(op.status));
       if (held.some(op => Number(op.shipTypeID) !== Number(actor.shipTypeID) || !same(op.items, fit.items))) continue;
-      const items = grantItems(fit, assessment.heldItems);
+      const copies = copiesPerPilot(getReserveDepth());
+      const items = grantItems(fit, assessment.heldItems, copies);
       if (!items.length) continue;
       const result = ledger.deployments.credit({ corporationID: Number(actor.corporationID),
         stationID: Number(actor.homeStationID), token, actorID: actor.actorID, shipTypeID: Number(actor.shipTypeID),
         items, nowMs, kind: "fit-recovery", authority: AUTHORITY, reason: assessment.reason,
         fitRecovery: { revision: REVISION, worldCreatedAtMs: Number(state.createdAtMs),
-          classification: assessment.classification, doctrineID: actor.doctrineID, copies: COPIES,
-          entitlementItems: fit.items.map(item => ({ ...item, quantity: item.quantity * COPIES })),
+          classification: assessment.classification, doctrineID: actor.doctrineID, copies,
+          entitlementItems: fit.items.map(item => ({ ...item, quantity: item.quantity * copies })),
           heldItems: assessment.heldItems, evidence: assessment.evidence } });
       if (!result.success) throw new Error(result.errorMsg || "FIT_RECOVERY_GRANT_FAILED");
       actor.stockLocationStationID = Number(actor.homeStationID);
@@ -208,4 +211,4 @@ function createPilotFitRecovery({ getLedger, resolveFit, markActorDirty }) {
   return { readHistory, classifyPilot, reconcile };
 }
 
-module.exports = { REVISION, AUTHORITY, COPIES, indexHistory, classifyPilot, grantItems, recoveryToken, createPilotFitRecovery };
+module.exports = { REVISION, AUTHORITY, copiesPerPilot, indexHistory, classifyPilot, grantItems, recoveryToken, createPilotFitRecovery };

@@ -185,6 +185,7 @@ const BOTS = {
 async function bootPanel({
   hash = "", actorSystemID = JITA, fitdetail = null, bots = BOTS, fit = null, actor = undefined,
   contracts = [], gasSites = { online: true, ok: true, available: true, sites: [] }, fleet = null,
+  clock = null, industry = null,
 } = {}) {
   const pilots = actor === null ? []
     : [actor || { characterID: ACTOR, characterName: "Rin Kado", systemID: actorSystemID, systemName: "Here" }];
@@ -192,12 +193,14 @@ async function bootPanel({
   const location = createFakeLocation(hash);
   const requests = [];
   const posts = [];
+  const intervals = [];
   let detail = fitdetail || ((actorID) => ({ online: true, ok: true, available: true, ship: ship({ actorID }) }));
+  const DateImpl = clock ? Object.assign(function FakeDate(...args) { return new Date(...args); }, Date, { now: () => clock() }) : Date;
   const context = {
-    console, Date, Math, JSON, URL, URLSearchParams,
+    console, Date: DateImpl, Math, JSON, URL, URLSearchParams,
     setTimeout: () => 0,
     clearTimeout: () => {},
-    setInterval: () => 0,
+    setInterval: (fn, ms) => { intervals.push({ fn, ms }); return intervals.length; },
     clearInterval: () => {},
     requestAnimationFrame: () => 0,
     cancelAnimationFrame: () => {},
@@ -221,7 +224,7 @@ async function bootPanel({
         : route === "api/fleet" ? (fleet ? { online: true, ok: true, available: true, status: "active", fleet }
           : fleetLookup(new URLSearchParams(text.split("?")[1] || "").get("id")))
         : route === "api/fitdetail" ? detail(actorID)
-          : route === "api/industry" ? INDUSTRY
+          : route === "api/industry" ? (typeof industry === "function" ? industry() : (industry || INDUSTRY))
             : route === "api/territory" ? TERRITORY
               : route === "api/pilots" ? PILOTS
                 : route === "api/bots" ? bots
@@ -256,6 +259,7 @@ async function bootPanel({
     location,
     requests,
     posts,
+    intervals,
     settle,
     body: document.body,
     setDetail(next) { detail = next; },
@@ -931,4 +935,93 @@ test("a pilot's teleport posts its system and names who moves; refusals are name
   const there = await bootPanel({ actorSystemID: PEROLD });
   await there.open("pilot:a-1");
   assert.ok(there.html("inspact").includes("Already in this system."));
+});
+
+test("MON-F6: periodic inspector polls throttle api/industry to 30 s while open and switch fetch at once", async () => {
+  let now = 1_700_000_000_000;
+  const panel = await bootPanel({ clock: () => now });
+  const industryCalls = () => panel.requests.filter((u) => u === "api/industry").length;
+
+  // Opening a corp inspector fetches api/industry at once.
+  await panel.open("corp:" + CORP);
+  assert.equal(industryCalls(), 1);
+  assert.ok(panel.html("inspbody").includes("Perold V - Moon 1"));
+
+  // Periodic ticks inside 30 s must not re-fetch api/industry.
+  const pollTick = async () => {
+    for (const timer of panel.intervals) timer.fn();
+    await panel.settle();
+  };
+  now += 5_000;
+  await pollTick();
+  assert.equal(industryCalls(), 1, "5 s periodic poll skips api/industry");
+
+  now += 24_999; // +29,999 ms total
+  await panel.app.inspector.pollInspector(true);
+  await panel.settle();
+  assert.equal(industryCalls(), 1, "29.999 s periodic poll still skips api/industry");
+
+  // At 30 s, periodic poll refreshes api/industry.
+  now += 1; // +30,000 ms total
+  await pollTick();
+  assert.equal(industryCalls(), 2, "30 s periodic poll refreshes api/industry");
+
+  // Switching tabs or opening another corp inside 30 s still fetches at once.
+  now += 5_000;
+  await panel.tab("fleets");
+  await panel.tab("overview");
+  assert.equal(industryCalls(), 3, "switching back to corp Overview fetches immediately");
+
+  now += 5_000;
+  await panel.open("corp:" + (CORP + 1));
+  assert.equal(industryCalls(), 4, "opening another corp fetches immediately");
+
+  // Non-industry routes keep polling on every periodic 5 s tick.
+  await panel.open("pilot:a-1");
+  const fitCallsBefore = panel.requests.filter((u) => u.startsWith("api/fitdetail")).length;
+  now += 5_000;
+  await panel.app.inspector.pollInspector(true);
+  await panel.settle();
+  assert.equal(panel.requests.filter((u) => u.startsWith("api/fitdetail")).length, fitCallsBefore + 1);
+});
+
+test("MON-F6 m5: periodic inspector retries api/industry after a failed fetch without waiting 30 s", async () => {
+  let now = 1_700_000_000_000;
+  let failNext = false;
+  const panel = await bootPanel({
+    clock: () => now,
+    industry: () => (failNext ? { online: false, error: "bridge offline" } : INDUSTRY),
+  });
+  const industryCalls = () => panel.requests.filter((u) => u === "api/industry").length;
+
+  await panel.open("corp:" + CORP);
+  assert.equal(industryCalls(), 1);
+
+  // At +10 s (goodAtMs is still < 30 s old), a non-periodic reopen fails -> sets prior.problem while keeping prior.good.
+  now += 10_000;
+  failNext = true;
+  await panel.open("corp:" + CORP);
+  assert.equal(industryCalls(), 2);
+
+  // At +15 s (goodAtMs is only 15 s old, inside 30 s), periodic poll MUST retry because prior.problem is set.
+  now += 5_000;
+  failNext = false;
+  await panel.app.inspector.pollInspector(true);
+  await panel.settle();
+  assert.equal(industryCalls(), 3, "failed fetch retries on the next 5 s periodic poll inside 30 s");
+});
+
+test("MON-F6 m6: periodic inspector keeps polling api/industry every 5 s while the server is down (running: false)", async () => {
+  let now = 1_700_000_000_000;
+  const savedOnly = { ...INDUSTRY, running: false };
+  const panel = await bootPanel({ clock: () => now, industry: savedOnly });
+  const industryCalls = () => panel.requests.filter((u) => u === "api/industry").length;
+
+  await panel.open("corp:" + CORP);
+  assert.equal(industryCalls(), 1);
+
+  now += 5_000;
+  await panel.app.inspector.pollInspector(true);
+  await panel.settle();
+  assert.equal(industryCalls(), 2, "server-down snapshot answer is not throttled to 30 s");
 });

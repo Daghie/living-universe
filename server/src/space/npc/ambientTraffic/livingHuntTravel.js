@@ -34,12 +34,15 @@ function createHuntTravel(d) {
     flight.nextTransitionAtMs = Math.min(flight.nextTransitionAtMs, now + 2000);
     return true;
   }
+  // C32: a pursuit and its way back are judged on the road this flight's journey will fly: a pirate pilot's on the
+  // legal low/null road, any other pilot's on the plain one.
+  const road = (flight, from, to) => d.journeys.piratePathTo ? d.journeys.piratePathTo(from, to, flight) : d.journeys.pathTo(from, to);
   function follow(flight, report, now) {
     const target = report?.location?.exitSystemID;
     if (report?.source !== "gate" || (d.canTarget && !d.canTarget(flight, report)) || report.expiresAtMs <= now ||
         report.systemID !== flight.currentSystemID || !d.safe(target) ||
         (d.permits && (!d.permits(flight, target) || !d.permits(flight, flight.currentSystemID)))) return false;
-    const path = d.journeys.pathTo(flight.currentSystemID, target);
+    const path = road(flight, flight.currentSystemID, target);
     const ingress = d.gate(target, flight.currentSystemID);
     const exit = d.gate(flight.currentSystemID, target);
     if (!path || path.length !== 2 || !path.every(d.safe) || !ingress ||
@@ -60,7 +63,7 @@ function createHuntTravel(d) {
       return false;
     }
     const home = j?.home.systemID || flight.currentSystemID;
-    const back = d.journeys.pathTo(target, home);
+    const back = road(flight, target, home);
     if (!back || back.length > 7 || !back.every(d.safe)) return false;
     const destination = { systemID: target, anchorID: ingress.itemID };
     const result = j

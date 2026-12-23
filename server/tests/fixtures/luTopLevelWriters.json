@@ -59,6 +59,7 @@
  "services/character/projectDiscoveryRewards.js:program": "typed:projectDiscoveryState",
  "services/contracts/contractRuntimeState.js:_meta": "typed:contractRuntime",
  "services/corporation/corpGoalsState.js:goalsByID": "typed:corporationGoals",
+ "services/corporation/lpWalletState.js:_meta": "typed:lpWallets",
  "services/exploration/probes/probeRuntimeState.js:charactersByID": "typed:probeRuntimeState",
  "services/faction/factionWarfareAuthority.js:state": "typed:fwOpenReplay",
  "services/industrialHirelings/industrialHirelingState.js:archive": "other",

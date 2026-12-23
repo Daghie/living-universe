@@ -50,7 +50,8 @@ function fixture() {
   const deps = { state: () => state, ledger: () => ledger, employer: id => id === 42 ? { factionID: 1 } : null,
     resolveFit, isModule: id => [30, 101, 102, 103].includes(id), requirements: () => [],
     requirement: typeID => ({ typeID, unitValueISK: 10, kind: "fitting" }),
-    reachable: () => route, register, credit, mark: () => { marks++; }, persist, notify() {} };
+    reachable: () => route, register, credit, mark: () => { marks++; }, persist, notify() {},
+    reserveDepth: require("../src/space/npc/ambientTraffic/livingFactionLogistics").configuredReserveDepth };
   let requests = createMiningRefitRequests(deps);
   const refits = createMiningRefits({ ledger: () => ledger, resolveFit, actors: f => f.actorIDs.map(id => actors[id]),
     berth: () => 100, healthy: () => true, holdUnits: () => 0,
@@ -79,6 +80,39 @@ test("a real failed refit records its intended fit and raises one request per sh
   await f.review(120_101);
   assert.equal(pending(f).length, 0, "delivery closes the requests");
   assert.equal(f.refits.check(Object.values(f.actors), 100, "ore").success, true);
+});
+
+test("101 FA-3: the refit review protects the same spare fits that freight keeps, at any reserve depth", async () => {
+  const config = require("../src/config"), saved = config.livingUniverseCorporationStockReserveDepth;
+  const { buildTargets } = require("../src/space/npc/ambientTraffic/livingFactionLogistics");
+  const [employer] = require("../src/services/corporation/empireEmployers").EMPLOYERS;
+  try {
+    for (const depth of [0, 2, 5]) for (const mining of [false, true]) for (const stockDrawn of [true, false]) {
+      config.livingUniverseCorporationStockReserveDepth = depth;
+      const label = `depth ${depth}, ${mining ? "mining" : "other"} pilot ${stockDrawn ? "with" : "without"} a ship`;
+      const f = fixture(); f.note();
+      const remote = { ...structuredClone(f.actors.a), actorID: "remote", homeStationID: 200, stockDrawn,
+        doctrineID: "ore", profileID: "ore", stockReservationID: "remote:0:ore" };
+      delete remote.miningRefitNeed;
+      if (!mining) delete remote.miningFits;
+      f.actors.remote = remote;
+      if (stockDrawn) f.issues.set("remote:0:ore", { status: "issued", actorID: "remote", shipTypeID: 10,
+        stationID: 200, items: [{ typeID: 102, quantity: 2 }] });
+      const freight = buildTargets({ state: { jobs: {} }, livingState: { actors: {
+        remote: { ...remote, corporationID: employer.corporationID } }, flights: {} },
+        pool: { listBalances: () => [], available: () => 0, getOperation: f.pool.getOperation },
+        access: { authorizeTransport: () => true, stations: () => [] }, catalog: {}, requirements: [],
+        resolveFit: actor => ({ items: [{ typeID: actor.doctrineID === "ore" ? 102 : 103, quantity: 2 }] }) });
+      const keep = freight.get(`${employer.factionID}:200:102`)?.quantity || 0;
+      assert.equal(keep, 2 * (depth + (stockDrawn ? 0 : 1)), `freight keep, ${label}`);
+      // One module more than freight keeps at 200, so exactly one of the three
+      // the wing still misses can come from there.
+      f.quantities.set("1:200:102", keep + 1);
+      await f.review(100);
+      const requested = pending(f).flatMap(row => row.requirements).reduce((sum, item) => sum + item.quantity, 0);
+      assert.equal(requested, 2, `refit protection, ${label}`);
+    }
+  } finally { config.livingUniverseCorporationStockReserveDepth = saved; }
 });
 
 test("missing-only requests protect shared pre-existing local modules and wait for a verified review after restart", async () => {

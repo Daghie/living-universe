@@ -41,8 +41,8 @@ function factionNameOf(factionID) {
 }
 
 function campaignsOf(root) {
-  const campaigns = root && root.factionMarkets && root.factionMarkets.tradeWars &&
-    root.factionMarkets.tradeWars.campaigns;
+  const wars = root && root.factionMarkets && root.factionMarkets.tradeWars;
+  const campaigns = wars && wars.paused !== true && wars.campaigns; // parked wars (switch OFF) are not shown
   return campaigns && typeof campaigns === "object" ? campaigns : {};
 }
 

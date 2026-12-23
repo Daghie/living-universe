@@ -77,6 +77,7 @@ const npcEngagementPolicy = require(path.join(__dirname, "../npcEngagementPolicy
 const livingCombatTransition = require(path.join(__dirname, "../livingCombatTransition"));
 const defaultLivingConflictRuntime = require(path.join(__dirname, "./livingConflictRuntime"));
 const conflictFactions = require("./livingConflictFactions");
+const pirateSpace = require(path.join(__dirname, "./livingPirateSpace"));
 const npcOrders = require(path.join(__dirname, "../npcOrders"));
 const { createFlightLossRecovery, hasRecordedPhysicalLoss } = require(
   path.join(__dirname, "./livingFlightLossRecovery"),
@@ -7236,8 +7237,11 @@ function createLivingUniverseRuntime(options = {}) {
     const cargo = require(folder + "nativeCargo").createNativeResearchCargo({ actor, flight, volume,
       store: nativeNpcStore, entity: (f, id) => getLiveEntities(getSpaceRuntime(), f).find(entity => entity.itemID === id), mark: markFlightDirty });
     const routes = require(folder + "routePlanner").createResearchRoutes({ world: worldData,
+      // C32: a pirate faction's research trip is frozen on low/null space only, before the claim and the cargo issue.
       permitsSystem: (factionID, id) => [500001, 500002, 500003, 500004].includes(Number(factionID))
-        ? livingEmpireTerritory.forWorld(worldData).permits(factionID, id) : Boolean(worldData.getSolarSystemByID(id)) });
+        ? livingEmpireTerritory.forWorld(worldData).permits(factionID, id)
+        : pirateSpace.PIRATE_FACTIONS.has(Number(factionID)) ? pirateSpace.mayEnter(worldData, id)
+          : Boolean(worldData.getSolarSystemByID(id)) });
     manufacturerCollections = require(folder + "collection").createResearchCollection({
       state: () => runtimeState, actor, flight, pool, journeys: missionJourneys,
       plans: () => getLivingEconomyRuntime().planManufacturerResearchCollections?.() || [],
@@ -7363,7 +7367,7 @@ function createLivingUniverseRuntime(options = {}) {
     // A supply injected by a caller may predate `awaitingKind`; the rule is the same.
     const kind = typeof deploymentSupply.awaitingKind === "function"
       ? deploymentSupply.awaitingKind(actor)
-      : (Number(actor.stockGeneration || 0) > 0 || Number(actor.losses || 0) > 0 ||
+      : (Number(actor.losses || 0) > 0 ||
         Number(actor.replacementCount || 0) > 0 ? "replacement" : "firstHull");
     const field = kind === "firstHull"
       ? "stockAwaitingFirstHull" : "stockAwaitingReplacement";
@@ -8104,6 +8108,12 @@ function createLivingUniverseRuntime(options = {}) {
     if (source === "conflict") {
       runtimeState.metrics.conflictShipLosses =
         toPositiveInt(runtimeState.metrics.conflictShipLosses, 0) + 1;
+      // C-M3: counted here, where a loss is booked once: a pending save counts when it lands, a refused one never.
+      runtimeState.metrics.replacements += 1;
+      if (context.killerCharacterID > 0) {
+        runtimeState.metrics.playerCreditedConflictLosses =
+          toPositiveInt(runtimeState.metrics.playerCreditedConflictLosses, 0) + 1;
+      }
     } else {
       runtimeState.metrics.physicalShipLosses =
         toPositiveInt(runtimeState.metrics.physicalShipLosses, 0) + 1;
@@ -8340,12 +8350,7 @@ function createLivingUniverseRuntime(options = {}) {
         opponentName: describeConflictOpponent(encounter, actor.actorID),
         killerCharacterID,
       });
-      runtimeState.metrics.replacements += 1;
-      if (killerCharacterID > 0) {
-        playerKillCreditsByActorID[actor.actorID] = killerCharacterID;
-        runtimeState.metrics.playerCreditedConflictLosses =
-          toPositiveInt(runtimeState.metrics.playerCreditedConflictLosses, 0) + 1;
-      }
+      if (killerCharacterID > 0) playerKillCreditsByActorID[actor.actorID] = killerCharacterID;
     }
     if (Object.keys(playerKillCreditsByActorID).length > 0) {
       encounter.playerKillCredits = {
@@ -11524,6 +11529,9 @@ function createLivingUniverseRuntime(options = {}) {
     logStoredHullStale: (flight, entityID, ageMs) => log.warn(
       `[LivingFlightLoss] flight=${flight.flightID} entity=${entityID} system=${flight.currentSystemID} stored native hull has not returned to its scene or left the store for ${Math.round(ageMs / 1000)}s; not booked as a loss`,
     ),
+    logMissingLossEvidence: (flight, actor, ageMs) => log.warn(
+      `[LivingFlightLoss] flight=${flight.flightID} actor=${actor.actorID} entity=${actor.liveEntityID} system=${flight.currentSystemID} missing hull has no stored row or destruction outcome for ${Math.round(ageMs / 1000)}s; retrying without booking a loss`,
+    ),
     isFlightPinnedByCombat,
     isFlightObserved: (runtime, flight) => Boolean(getSceneWithPlayers(runtime, flight.currentSystemID)),
     getEconomy: getLivingEconomyRuntime,
@@ -11670,7 +11678,7 @@ function createLivingUniverseRuntime(options = {}) {
 
   const prioritizePirateIce = require("../../../_secondary/miningMissions/pirateIcePriority").createPirateIcePriority({
     profile: (label, fn) => tickProfiler.section(label, fn), // T2 (b29 perf): measure only
-    enabled: () => config.miningMissionsEnabled === true,
+
     authority: options.miningMissionAuthority || (() => miningMissionsServer.getAuthority()),
     store: () => miningOrderStore ||= require("../../../_secondary/miningMissions/miningMissionStore").createMiningMissionStore(),
     qualify: (...args) => knownSpaceIceEligibility.qualify(...args),
@@ -11699,7 +11707,7 @@ function createLivingUniverseRuntime(options = {}) {
       }),
     continueMining: miningSites.continueMining, resumeMining: miningSites.resume,
     nativeReady: miningSites.nativeReady,
-    enabled: () => config.miningMissionsEnabled === true,
+
     offGrid: getMiningOffGridCycleService, mark: markFlightDirty, markMeta: markMetaDirty,
     checkpoint: now => {
       markMetaDirty();
@@ -11803,7 +11811,7 @@ function createLivingUniverseRuntime(options = {}) {
       isTaskHeld: taskID => capsuleers?.isHeld(taskID) === true,
       world: worldData,
       journeys: missionJourneys,
-      enabled: () => config.miningMissionsEnabled === true,
+
       replayDestruction: (flight, now) => recordKnownSpaceIceDestruction.replayPending(flight, now),
       candidateSystems: typeID => require(path.join(
         __dirname,
@@ -12057,7 +12065,7 @@ function createLivingUniverseRuntime(options = {}) {
     beltDispatch: miningBeltDispatch,
     continueMining: miningSites.continueMining, resumeMining: miningSites.resume, holdFull: miningSites.holdFull,
     state: () => runtimeState, sites: gasSites,
-    enabled: () => config.miningMissionsEnabled === true && gates.isEnabled("livingEconomy", config),
+    enabled: () => gates.isEnabled("livingEconomy", config),
     shortfalls: () => options.gasShortfalls ? options.gasShortfalls() : getLivingEconomyRuntime().getGasMiningShortfalls(),
     systems: () => [...new Set(dungeonRuntimeState
       .listInstanceSummariesByFamily("gas").filter(site => site.lifecycleState === "active" &&
@@ -12330,7 +12338,7 @@ function createLivingUniverseRuntime(options = {}) {
       const state = deploymentSupply.departureNow(getFlightActors(flight));
       return state === "wait" ? "wait" : state === "yes";
     },
-    enabled: () => gates.isEnabled("livingConflict.protection", config),
+    enabled: () => gates.isEnabled("livingConflict", config),
     mark: markFlightDirty,
     // combat-w5 (C5): a patrol on its peacetime tour that meets a marked attacker logs hold->watch->engage and drops the tour.
     tourEngage: flight => policeTour?.engage(flight),
@@ -12401,7 +12409,7 @@ function createLivingUniverseRuntime(options = {}) {
       if (own > 0 && theirs === own) return 1;
       return isConflictOpponentFaction(flight, own, theirs) ? null : 2;
     },
-    reports: (flight, now) => gates.isEnabled("livingConflict.protection", config)
+    reports: (flight, now) => gates.isEnabled("livingConflict", config)
       ? protection.threat(flight, now).reports : [],
     warp: (runtime, route, flight, anchor, finalPhase, now) => {
       stopFleeWork(runtime, route, flight, now);
@@ -12415,9 +12423,17 @@ function createLivingUniverseRuntime(options = {}) {
     supportShipID: flight => flight.family === "miner"
       ? toPositiveInt(getFlightActors(flight).find(actor => actor.role === "mining_support" && actor.liveEntityID)?.liveEntityID, 0) : 0,
     jump: fleeGateJump,
-    dock: (runtime, route, flight, now) => {
-      beginDeparture(runtime, flight, "dock", departureStation(runtime, route, flight));
+    // FA-8: with homeStationID (a visible ship sent home by the territory check: its base, or the best station of its
+    // system) it docks THERE and books nothing (no route settle: no delivery, ore deposit or trip count), then the ordinary
+    // (virtual) go-home puts it at its base.
+    dock: (runtime, route, flight, now, homeStationID = 0) => {
+      beginDeparture(runtime, flight, "dock", departureStation(runtime, route, flight, homeStationID));
       cleanupPhysicalFlight(flight, { reason: "dock" });
+      if (homeStationID > 0) {
+        protection.release(flight, now, "operation-docked");
+        sendRefusedFlightHome(flight, now);
+        return;
+      }
       settleAtStation(route, flight, now, "physical-station-dock");
     },
     shelter: (runtime, route, flight, now, resume, stationID) => {
@@ -16371,6 +16387,7 @@ function createLivingUniverseRuntime(options = {}) {
     accrualPause.forget(flightID);
     // B5a PL-05: the escape ladder's memory maps and the pilot log's per-flight entry leave with the flight.
     flightEscape.worker.forget(flightID);
+    flightRetryGuard.success(flightID); // and its failed-tick count (the PL-04 retry guard)
     (options.forgetPilotFlight || require("../../../_secondary/livingPilotLog/livingPilotLog").forgetFlight)(flightID);
     flightDeadlineQueue.remove(flightID);
     replacementFreightDeadlineQueue.remove(flightID);
@@ -16919,6 +16936,11 @@ function createLivingUniverseRuntime(options = {}) {
 
   // b29: refusals at INFO; one summary a minute, a WARN only when it sent a flight home (livingTerritoryRefusalLog.js).
   const territoryRefusalLog = require("./livingTerritoryRefusalLog").createTerritoryRefusalLog({ log });
+  function sendVisibleFlightHome(flight, stationID, nowMs, runtime) {
+    const route = routeDefinitionsByID.get(flight.routeID);
+    const scene = runtime?.scenes?.get(toPositiveInt(flight.currentSystemID, 0));
+    return Boolean(route && scene && flightEscape.goHome(runtime, route, flight, scene, getLiveEntities(runtime, flight), nowMs, stationID));
+  }
   // b22 B3 (#390): see livingTerritoryGoHome.js. A flight the territory check keeps refusing goes home.
   const sendRefusedFlightHome = require("./livingTerritoryGoHome").createTerritoryGoHome({
     returnHome: (flightID, ownerID, nowMs) => missionJourneys.returnHome(flightID, ownerID, nowMs),
@@ -16931,6 +16953,8 @@ function createLivingUniverseRuntime(options = {}) {
     // b29: a sent-home pick-up hauler frees its station-collection job at once (economy runtime, same refund path).
     onSentHome: (flight, nowMs) => getLivingEconomyRuntime().noteCollectionSentHome?.(flight, nowMs),
     log: line => log.warn(line),
+    // FA-8: a visible ship flies to its base station (livingFlightEscape.goHome) instead of waiting out of sight.
+    visibleHome: sendVisibleFlightHome,
   });
 
   function processScheduledFlight(runtime, flight, nowMs) {
@@ -16951,7 +16975,7 @@ function createLivingUniverseRuntime(options = {}) {
         markFlightDirty(flight);
         scheduleFlight(flight, nowMs);
       }, { log: territoryRefusalLog.refused, sentHome: territoryRefusalLog.sentHome,
-        goHome: () => sendRefusedFlightHome(flight, nowMs) });
+        goHome: () => sendRefusedFlightHome(flight, nowMs, runtime), homing: () => flightEscape.homing(flight) });
   }
 
   // PL-04: bounded retry for a flight tick that keeps failing (see livingFlightRetryGuard.js).
@@ -19226,14 +19250,12 @@ function createLivingUniverseRuntime(options = {}) {
       }
       const reason = flushResult && flushResult.errorMsg ||
         "LIVING_UNIVERSE_RESET_PERSIST_FAILED";
-      if (config.xEveEnabled === true) {
-        require("../../../services/xEve/xEveEventBridge")
-          .reportLivingEconomyDurabilityFailure(reason, {
-            nowMs: now,
-            bufferedEvents: 0,
-            countRejected: false,
-          });
-      }
+      require("../../../services/xEve/xEveEventBridge")
+        .reportLivingEconomyDurabilityFailure(reason, {
+          nowMs: now,
+          bufferedEvents: 0,
+          countRejected: false,
+        });
       const error = new Error(reason);
       error.code = reason;
       throw error;
@@ -20157,7 +20179,10 @@ function createLivingUniverseRuntime(options = {}) {
       getPilotProductionWorkCounts: () => pilotProductionUsage?.getWorkCounts() || null,
       markActorDirtyForTest: markActorDirty,
       workerEscape: () => flightEscape.worker,
+      sendVisibleFlightHomeForTest: (flight, stationID, nowMs, runtime) => sendVisibleFlightHome(flight, stationID, nowMs, runtime),
+      flightHomingForTest: flight => flightEscape.homing(flight),
       removeFlightFromScheduleForTest: flightID => removeFlightFromSchedule(flightID),
+      flightRetryGuardForTest: () => flightRetryGuard,
       avoidHold,
       setRuntimeStateForTest,
       getRuntimeStateForTest: () => runtimeState,

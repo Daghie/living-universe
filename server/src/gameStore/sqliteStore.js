@@ -33,6 +33,7 @@ const luWriterStartGuard = require("../_secondary/luWriterStartGuard");
 const { APPLICATION_ID, SCHEMA_VERSION, TYPED_TABLES } = require("./shared-schema/version");
 const { hasSubtreeDigests, subtreeDigests } = require("./shared-schema/subtreeDigests");
 const { tryWriteCorporationCharge } = require("./shared-schema/walletChargeSql");
+const miningRockSql = require("./shared-schema/miningRockSql"); // LU C50 F3: one mined rock as its own upsert
 
 let Database = null;
 let db = null;
@@ -2275,10 +2276,17 @@ function applyChangeStatements(table, upserts, deletes, setAside = null, deletes
   const upsert = getUpsertStatement(table);
   const remove = getDeleteStatement(table);
   const digests = sharedSchema && TYPED_TABLES.has(table) && hasSubtreeDigests(table);
-  const runUpsert = ([key, json]) => {
+  const upsertRow = ([key, json]) => {
     if (sharedSchema && table === "walletAuthorityState" && tryWriteCorporationCharge(requireDb(), String(key), json)) return;
     if (digests) upsert.run(String(key), json, subtreeDigests(table, key, json));
     else upsert.run(String(key), json);
+  };
+  // LU C50 F3: a rock row (rockRowKey.js) is written alone. Only on the typed store's strict lanes; elsewhere it throws.
+  const rocks = table === "miningRuntimeState"
+    ? miningRockSql.writer(requireDb(), { allowed: digests && !setAside, upsertWhole: upsertRow }) : null;
+  const runUpsert = (change) => {
+    if (rocks && rocks.write(String(change[0]), change[1])) return;
+    upsertRow(change);
   };
   const runDelete = (key) => remove.run(String(key));
   if (!setAside) {
@@ -2330,6 +2338,7 @@ function applyChangeStatements(table, upserts, deletes, setAside = null, deletes
       rowDiag.push({ key: String(change[0]), bytes: json.length, ms: performance.now() - rowStartedAt, path, json });
     }
     }
+    if (rocks) named("upsert", "rock-digests", () => rocks.finish());
     if (!deletesFirst) {
       const deleteStartedAt = performance.now();
       for (const key of deletes) named("delete", key, () => runDelete(key));

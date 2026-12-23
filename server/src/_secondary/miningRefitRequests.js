@@ -27,6 +27,8 @@ function recordMiningRefitNeed(rows, stationID, family, markActor, nowMs = simNo
 // Local/inbound/remote quantities are shared, never promised to several pilots.
 // Routes are queried once per source/destination pair. Derived maps expire here.
 function createMiningRefitRequests(d) {
+  // Freight's own reader, handed in by the runtime; refused at construction, not at the first review.
+  if (typeof d.reserveDepth !== "function") throw Error("MINING_REFIT_RESERVE_DEPTH_REQUIRED");
   let nextReviewAtMs = 0;
   let checkpointPending = false;
   let reviewedState = null, protectedLocal = new Map();
@@ -142,20 +144,22 @@ function createMiningRefitRequests(d) {
         protection.set(id, (protection.get(id) || 0) + positive(item.quantity));
       }
     };
-    // Match Logistics' finite fit protection: two complete spares, inactive
+    // Match Logistics' finite fit protection: the configured complete spares, inactive
     // mining sets, an unissued pilot's boarding fit and the tier-upgrade fit.
+    const { copiesPerPilot } = require("./pilotFitRecovery");
+    const depth = d.reserveDepth();
     for (const actor of actors) {
       if (++scanned % 256 === 0) await workBudget?.checkpoint();
       const employer = d.employer(actor.corporationID);
       if (!employer || !factions.has(Number(employer.factionID))) continue;
       const issue = actor.stockReservationID && ledger.deployments.getIssue(actor.corporationID, actor.stockReservationID);
-      if (actor.miningFits) protect(employer.factionID, actor.homeStationID, reserveItems(actor, resolveFit));
+      if (actor.miningFits) protect(employer.factionID, actor.homeStationID, reserveItems(actor, resolveFit, depth));
       else {
         const current = actor.stockDrawn === true && ["issued", "reserved"].includes(issue?.status) &&
           Number(issue.shipTypeID) === Number(actor.shipTypeID) && String(actor.stockReservationID).endsWith(`:${actor.doctrineID}`);
         const fit = current ? issue : resolveFit(actor);
         protect(employer.factionID, actor.homeStationID || issue?.stationID,
-          fit?.items.map(item => ({ ...item, quantity: item.quantity * (actor.stockDrawn === true ? 2 : 3) })));
+          fit?.items.map(item => ({ ...item, quantity: item.quantity * (actor.stockDrawn === true ? depth : copiesPerPilot(depth)) })));
       }
     }
     for (const requirement of d.requirements()) {

@@ -123,7 +123,7 @@ test("a refused cap write sends the player a CustomNotify naming the entry count
   } finally { sessionRegistry.findSessionByCharacterID = realFind; }
 });
 
-// Rule 15 (probe row from the B3 review): the notice is best effort. A dead session socket (sendNotification throws)
+// The notice is best effort. A dead session socket (sendNotification throws)
 // must leave the gateway 400 reply unchanged, personal and corp. Mutant: remove the try/catch in the notice sender
 // (skillPlanGatewayService) and the throw escapes handleRequest instead of the 400.
 test("a throwing notice send never changes the gateway 400 reply (personal and corp)", () => {

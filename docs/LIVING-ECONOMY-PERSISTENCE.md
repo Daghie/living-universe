@@ -317,10 +317,25 @@ before any credit; stock and its receipt commit together. Restart between ore
 consumption, co-product credits or the final run checkpoint replays those same
 identities. No reset, reseed, stock grant or operator migration is required.
 
+A set-aside faction run is looked at once per server start. When the consumed ore
+receipt is proven and a mineral of the run was never credited, the run goes back
+to pending and settlement pays it (at most 5 runs per pulse; at most 20 log lines per start).
+Before every credit, settlement reads the run's custody rows: a mineral that is
+already credited is not paid again, and one that cannot be proven owed is not
+submitted. A crash alone does not set a run aside.
+
 An unmatched debit or a conflicting correction remains as an explicit
 `adjustment_conflict` run for reconciliation, with its frozen debt retained.
 Neither path salts another faction credit or deletes the consumed run. The
 older public-market collision policy remains unchanged.
+
+`/economy status` and LU Monitor count set-aside runs, pending runs whose ore was
+taken over 1 h ago with minerals still outstanding, and set-aside factory jobs;
+nothing is shown at zero. At each start with set-aside runs, the server log has one
+line naming up to 20 of them, with station, ore, reason and the minerals not marked
+delivered. That line is written before the look described above, so a faction run
+it names may still be paid; what cannot be proven owed stays set aside. Factory
+jobs that are set aside are only shown.
 
 ### Mining source handoffs
 

@@ -156,3 +156,83 @@ test("the CLI preview run reports the applied layout and the same closed page", 
     fs.rmSync(out, { recursive: true, force: true });
   }
 });
+
+// Owner 22 Dec (1.0.2): in the open Distribution field a two-digit value showed only its last digit (box too narrow
+// for two digits) and the two longest labels ran under the box. Widths are read off the drawn
+// page with the preview tool's stand-in measure, 6 points a letter; it is not the client's font.
+const LETTER = 6;
+const LINE = 16;
+// A number box with its arrows needs this much for a value of so many digits: 44 shows one
+// digit and not two (seen in the client); the 60 and 72 point boxes of this window show 100 and 1000.
+const boxFor = (value) => 38 + LETTER * String(value).length;
+const AT_LEAST = "At least this many stay here; the rest follow the split. 0 = no minimum.";
+const BUILDERS = "Builders move here to meet this minimum.";
+// Every role that gets a minimum box, with the server's words (operationCenters.js), and
+// made-up saved values.
+const ROLES = [
+  ["mining", "Miners here", AT_LEAST, 4],
+  ["combat", "Combat here", AT_LEAST, 3],
+  ["manufacturing", "Manufacturing here", BUILDERS, 12],
+  ["research", "Research here", BUILDERS, 5],
+  ["trade", "Trade here", "not used for placement yet.", 2],
+  ["miningLogistics", "Mining Logistics here", AT_LEAST, 6],
+  ["combatLogistics", "Combat Supply Hauler here", AT_LEAST, 7],
+];
+
+function parseDump(text) {
+  return text.split("\n").map((line) => {
+    const hit = /^\s*(\S+) @(-?\d+),(-?\d+) (\d+)x(\d+)(?:.*? text=(".*"))?/.exec(line);
+    assert.ok(hit, `a dump line: ${line}`);
+    return { type: hit[1], x: Number(hit[2]), y: Number(hit[3]), w: Number(hit[4]), h: Number(hit[5]),
+      text: hit[6] ? JSON.parse(hit[6]) : "" };
+  });
+}
+
+// The narrowest window of each size class (the smallest the window can be made is 720).
+const WINDOWS = [["small", 720], ["medium", 900], ["large", 1180]];
+
+for (const [size, width] of WINDOWS) {
+  test(`the open Distribution field at ${width} points: labels clear the boxes, 10 and 999 fit, hints line up and fit`,
+    { skip }, () => {
+      const out = fs.mkdtempSync(path.join(os.tmpdir(), "lu-centers-widths-"));
+      try {
+        const mock = JSON.parse(fs.readFileSync(MOCK, "utf8"));
+        const given = mock.corp.plans.centers.list[0].distribution;
+        given.fields = ROLES.map(([role, label, hint]) => [role, label, hint]);
+        given.minimums = Object.fromEntries(ROLES.map(([role, , , value]) => [role, value]));
+        const file = path.join(out, "corp.json");
+        fs.writeFileSync(file, JSON.stringify(mock));
+        const run = spawnSync(python, ["-I", PROBE, "--corp", file, "--corp-window", CORP_WINDOW,
+          "--size", size, "--width", String(width)], { encoding: "utf8" });
+        assert.equal(run.status, 0, run.stdout + run.stderr);
+        const report = JSON.parse(run.stdout.trim().split("\n").pop());
+        assert.deepEqual(report.problems, [], "the renderer reports no problem");
+        const drawn = parseDump(report.open);
+
+        const hintStarts = [];
+        for (const [, label, hint] of ROLES) {
+          const at = drawn.findIndex((item) => item.text === label);
+          assert.ok(at >= 0, `${label} draws`);
+          const name = drawn[at];
+          const box = drawn.slice(at).find((item) => item.type === "SingleLineEditInteger");
+          const said = drawn.slice(at).find((item) => item.text === hint);
+          for (const value of [10, 999]) {
+            assert.ok(box.w >= boxFor(value), `${label}: a ${box.w} point box cuts ${value}`);
+          }
+          assert.ok(name.x + LETTER * label.length <= box.x,
+            `${label}: the label ends at ${name.x + LETTER * label.length}, the box starts at ${box.x}`);
+          hintStarts.push(said.x);
+          const lines = Math.ceil((LETTER * hint.length) / said.w);
+          assert.ok(lines * LINE <= said.h, `${label}: the hint needs ${lines} lines, it has ${said.h} points`);
+        }
+        assert.equal(new Set(hintStarts).size, 1, `the hints start in one line: ${hintStarts}`);
+
+        const guards = drawn.findIndex((item) => item.text === "Guards");
+        const box = drawn.slice(guards).find((item) => item.type === "SingleLineEditInteger");
+        assert.ok(box.w >= boxFor(20), `Guards: a ${box.w} point box cuts 20`);
+        assert.ok(drawn[guards].x + LETTER * "Guards".length <= box.x, "Guards: the label clears the box");
+      } finally {
+        fs.rmSync(out, { recursive: true, force: true });
+      }
+    });
+}

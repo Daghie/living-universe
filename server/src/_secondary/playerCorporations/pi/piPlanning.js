@@ -10,6 +10,7 @@
 //     pilots, canMake(typeID) -> bool,
 //     finish({ demand, have }) -> plans.pi
 //   }
+//   warm(corporationID, members, pace) -> Promise
 //   belowFloor(corporationID, systemID) -> bool
 // }
 //
@@ -98,6 +99,37 @@ function createPiPlanning(deps = {}) {
     }
   }
 
+  const ccLevelOf = (member) => Math.min(MAX_CC_LEVEL, Math.max(0, toPositiveInt((member.skills || {})[COMMAND_CENTER_UPGRADES], 0)));
+
+  // Works out the rates finish() asks for before the plan starts, one at a
+  // time with the thread given back between them (pace): after a start none
+  // are cached, and all of them in one plan step held the server for seconds.
+  // Fills the rate cache only: nothing is installed, charged or saved.
+  // members: the member rows, or a function giving them (asked only when the
+  // corp has colonies).
+  async function warm(corporationID, members, pace) {
+    try {
+      const corpID = toPositiveInt(corporationID, 0);
+      const records = corpID ? colonies.list(corpID) : [];
+      if (!records.length) return;
+      const roster = (typeof members === "function" ? members() : members) || [];
+      const levels = new Map(roster.filter((member) => member && toPositiveInt(member.piStep, 0) > 0)
+        .map((member) => [toPositiveInt(member.memberID, 0), ccLevelOf(member)]));
+      for (const record of records) {
+        for (const setup of [record, record.pendingChange]) {
+          if (!setup) continue;
+          // The colony's CC level, and the pilot's where the picker would move it there.
+          for (const ccLevel of new Set([setup.ccLevel, levels.has(record.characterID) ? levels.get(record.characterID) : setup.ccLevel])) {
+            await pace();
+            rates.rateFor({ planetID: record.planetID, product: setup.product, ccLevel });
+          }
+        }
+      }
+    } catch (error) {
+      warn(`rates not warmed corp=${corporationID}: ${error.message}`);
+    }
+  }
+
   function pilotRow(corporationID, member) {
     const skills = member.skills || {};
     let systems = [];
@@ -114,7 +146,7 @@ function createPiPlanning(deps = {}) {
       characterID: toPositiveInt(member.memberID, 0),
       name: member.name || String(member.memberID),
       step: toPositiveInt(member.piStep, 0),
-      ccLevel: Math.min(MAX_CC_LEVEL, Math.max(0, toPositiveInt(skills[COMMAND_CENTER_UPGRADES], 0))),
+      ccLevel: ccLevelOf(member),
       planetCount: 1 + toPositiveInt(skills[INTERPLANETARY_CONSOLIDATION], 0),
       systems,
       baseSystemID,
@@ -183,7 +215,7 @@ function createPiPlanning(deps = {}) {
     return Object.freeze({ pilots, canMake, finish });
   }
 
-  return Object.freeze({ begin, belowFloor });
+  return Object.freeze({ begin, belowFloor, warm });
 }
 
 module.exports = { createPiPlanning, DEFAULT_WEEKS, COMMAND_CENTER_UPGRADES, INTERPLANETARY_CONSOLIDATION };

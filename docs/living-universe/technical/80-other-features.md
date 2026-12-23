@@ -4,7 +4,7 @@ Plain-words page: [other features](../guide/80-other-features.md). Full file lis
 
 - **Baseline:** b4252629, the installed b20.1. Settings defaults and the b26-b31 numbers on this page were re-checked against the docs-full-audit head (261123.5 line, `76cdad1b3`) on 23 Nov 2026 (VERIFIED against schema, config and code). Config line numbers drift; newer cites name the key instead.
 - **Source:** report by LU Other Docs (9fe35829), 6 Nov 2026. Reviewed by the Documentation Orchestrator, who sampled 9 claims against the code; all were correct.
-- **Live events.** Live events are not a supported feature of LU 1.0; the remaining code is not maintained and will be removed. The settings, files and evidence rows for them were removed from this page. Kept: the deadline queue, pilot timers, wormholes, abyssal, alliances and the procession.
+- **Live events.** Live events are not an advertised 1.0 feature; their future use is being studied. The code is there and one industrial mining event runs at shipped settings (`docs/LU-EVENTS-AGENT-GUIDE.md` section 3.4). Their settings, files and evidence rows are not listed on this page. Listed here: the deadline queue, pilot timers, wormholes, abyssal, alliances and the procession.
 - **Faction Warfare** is a separate project. Its two files are listed by purpose only.
 
 ## Second-pass test evidence
@@ -101,7 +101,7 @@ Values below are the **effective shipped baseline**, after applying the play pro
 
 | Job | Files or family | Purpose and data |
 | --- | --- | --- |
-| Deadline queue | `deadlineQueue.js` in the liveEvents directory | Shared engine utility (`modApi.deadlineQueue`) used by corp, capsuleer recovery, xEve and the LU runtime; see `docs/LU-EVENTS-AGENT-GUIDE.md` section 3.3. |
+| Deadline queue | `deadlineQueue.js` in the liveEvents directory | Shared engine utility (`modApi.deadlineQueue`) used by corp, capsuleer recovery, xEve and the LU runtime; see `docs/LU-EVENTS-AGENT-GUIDE.md` section 3.1. |
 | Local chat and presence | `server/src/_secondary/chat/chatRuntime.js`, `chatStore.js`; chat `sessionRegistry.js`, `xmppStubServer.js` | Joins the retail chat transports to source-owned synthetic presence. Durable chat tables are `chatState`, `chatStaticContracts`, `chatBacklog`; connected sessions and LU presence indexes are memory-only. |
 | Mission rat loot and objective drops | `server/src/space/npc/missionLootFallback.js`; `server/src/_secondary/missionLoot/` (`index.js`, `server.js`, `generated.json`); `tools/lu-mission-loot/` (`rules.js`, `build.js`, `buildSpawns.js`); `npcLoot.js:rollNpcLootEntries`; `agentMissionRuntime.js:placeMissionObjectiveItemInWreck`, `reconcileMissionObjectiveWreckItem`, `noteMissionObjectiveLootedFromWreck`; `nativeNpcWreckService.js:addNativeWreckItem` | Loot: profiles `parity_mission_*` / `parity_storyline_mission_*` on one of six placeholder tables roll `loot_belt_normal_small/medium/large` by hull group; the 110 `parity_mission_special_entities_*` profiles (and 28 paper prices in `paperPrices`) (table `parity_mission_special_entities_pending_loot`) map by profile ID (`generated.json`, built from `rules.js` by group x hull size; `build.js` resolves item names against the static data and fails on a miss) to 11 `loot_lu_mission_*` tables registered as a runtime NPC row source (`server.js`, or on first roll): Mordu small/medium/large (T1/meta), Khanid small/medium/large and Thukker small/medium (T1/meta plus rare Khanid Navy / Thukker items), `hauler_cargo`, `freighter_cargo`, `drone_salvage`. 67 profiles are mapped (the Construction Freight and Ore Supply Freight hulls in the drone group get hauler cargo); 43 stay empty by owner decision (CONCORD/DED 19 including the CONCORD Surveillance Drone, empire navy 22 including the four empire fighters, the Gallente Federation Civilians and the capsule 2; per-hull overrides in `rules.js`). The rat loot chance setting still scales the empty chance. Cost: one map lookup per kill. Value check (`server/tests/missionSpecialLootValue.test.js`, `tools/lu-mission-loot/generated/spawns.json`): measured at static item prices, where a belt-large wreck is ~1.24M (about 155k at market scale, static / 8); every special table is at most 1.6x that per wreck (static ISK per wreck, ratio to belt-large: Mordu small 6k 0.01, medium 98k 0.08, large 1.71M 1.38; Khanid small 68k 0.05, medium 366k 0.29, large 1.90M 1.53; Thukker small 56k 0.05, medium 332k 0.27; hauler cargo 330k 0.27, freighter cargo 1.16M 0.93, drone salvage ~0); per-level mean value added per stock security mission, static (market scale): L1 337k (42k), L2 604k (76k), L3 2.16M (269k), L4 14.5M (1.8M), L5 85.8M (10.7M), each held within +10% of the table fixed at the 18 Nov ruling. Rare Khanid Navy / Thukker items use generous paper prices (1.5M small, 5M medium, 15M large), because the static data prices them at 0. Objective: the item row is tagged `missionObjective` in the newest owned wreck of the mission's dungeon instance; mission `cargo` keeps `placedInWreckID`, `placedWreckItemID`, `lootedAtMs`, `regrantedAtMs`. No owned wreck: stock cargo grant. One re-grant to cargo when the wreck is gone unlooted. |
 | Search, information and images | `server/src/services/_other/searchService.js`; character `charMgrService.js`, `characterState.js`; image `imageRequestResolver.js` | Makes synthetic pilot IDs usable through familiar client views. Reads the synthetic authority/name index and projected portrait source. Logo projection maps corporation IDs to factions. |
@@ -194,7 +194,7 @@ On by default since 17 Nov 2026 (owner: passed features ship on); needs the livi
     level, clamped to the stock range of the target level. A mission is a stock mining kill-mission record
     (`killMission.dungeonID` = the real client dungeon, `missionTemplateID` = `lu-missions:gen:mining:<index>:<level>`);
     the site template is built per call from the pocket (`siteFamily: "mission"`) through `templateRegistry`.
-    Offer: one Map lookup, a daily menu of 3 by rendezvous hash, one shell copy; pay is the stock table (authored
+    Offer: one Map lookup, the whole level pool in daily rendezvous-hash order, none of the last 8 offers, one shell copy; pay is the stock table (authored
     only when `luMissionsMiningRewardPercent` is not 100: ISK and bonus from `buildMissionRewards`, min 1).
     Share of a Mining agent's offers that are LU: `luMissionsMiningSharePercent`, default 100 (0-100; `luMissionsMiningRewardPercent` takes 50-200); the rest are
     the stock missions.
@@ -216,8 +216,9 @@ On by default since 17 Nov 2026 (owner: passed features ship on); needs the livi
   stand-in row and shows the journal title and the agent's briefing. Adds about 9 KB of source (before compression) to the login payload.
   [CLIENT-UI-DELIVERY.md](../../CLIENT-UI-DELIVERY.md#lu-missions-client).
 - **Unresolved rows:** a row the sweep cannot prove stays reserved (`unresolved`), also an accepted one whose history entry has rolled off; supply missions are always on; the `luMissionsShortageDeliveryEnabled` switch was retired in 1.0.1 and is ignored.
-- **Known limits:** the bonus is judged from the history close time against accept time + bonus interval; at the
-  deadline this can differ from stock's own check by about a second (the faction then pays or keeps one bonus).
+- **Known limits:** the faction takes the pilot's own bonus decision from the pending turn-in. Only when that record
+  is already gone (a crash between the turn-in and the LU checkpoint) it judges from the history close time against
+  accept time + bonus interval; the two can then differ (the faction pays or keeps one bonus).
   An LU offer whose reservation was lost is reserved late when it is accepted; if the faction cannot pay then,
   the mission is counted as `unbacked` and stock pays it alone.
 
@@ -225,7 +226,7 @@ On by default since 17 Nov 2026 (owner: passed features ship on); needs the livi
 
 On by default since b30 (`luMissionsCombatEnabled`).
 
-Chain progress (`mission_lu_chain_progress`) is recorded on completed/quit/declined parts but nothing reads it yet; continuation is decided only by `missionAuthority.getChainContinuationMissionID` from the catalogue.
+Chain progress (`mission_lu_chain_progress`) is recorded on completed/quit/declined parts (since 1.0.2 an accepted part that runs out of time counts as quit) but nothing reads it yet; continuation is decided only by `missionAuthority.getChainContinuationMissionID` from the catalogue.
 
 | Plain meaning | Setting key or constant | Default | Source |
 | --- | --- | --- | --- |
@@ -238,7 +239,7 @@ Chain progress (`mission_lu_chain_progress`) is recorded on completed/quit/decli
 | Highest high-sec level / lowest low-sec level | `luMissionsCombatHighSecMaxLevel` / `luMissionsCombatLowSecMinLevel` | 4 / 1 (each 1-5) | same |
 | LU mission sample agents (three agents in Sobaseki X, station 60003925; content IDs 910000001-910000003) | `luMissionSampleEnabled` | `true` | `server/src/config/schema/xeve.js` (`luMissionSampleEnabled`, env `EVEJS_LU_MISSION_SAMPLE`); `server/src/_secondary/luMissionSample/`. The client module is sent when `luMissionsFrameworkEnabled` or `luMissionSampleEnabled` is on |
 | Daily menu per agent (top N of the agent's level:faction bucket by hash(agent, UTC day)) | `luMissionsCombatMenuSize` | 16 (3-39, capped at the bucket of 39) | same |
-| No repeat: the pilot's last offers at one agent and the site layouts (base) of the last 4 are skipped while the menu has others (`picker.pickFromMenuAvoiding` tiers; one in-memory map with the offer count, 10,000 pilot:agent pairs, oldest dropped, restart forgets; Monitor `recentKeep`/`recentBases`). Site variety first: when the two rules collide (a menu of 8 to 16 missions with at most 4 site layouts, whose unseen missions are all on the layouts of the last 4 offers), another site wins and the oldest of the last 8 is offered again | `RECENT_KEEP` / `RECENT_BASES` | 8 / 4 | same, `picker.js` |
+| No repeat: the pilot's last offers at one agent and the site layouts (base) of the last 4 are skipped while the menu has others (`picker.pickFromMenuAvoiding` tiers; one in-memory map with the offer count, 10,000 pilot:agent pairs, oldest dropped; after a restart a pair is refilled from the saved history, last offered ID and mission sequence (C25); Monitor `recentKeep`/`recentBases`). Site variety first: when the two rules collide (a menu of 8 to 16 missions with at most 4 site layouts, whose unseen missions are all on the layouts of the last 4 offers), another site wins and the oldest of the last 8 is offered again | `RECENT_KEEP` / `RECENT_BASES` | 8 / 4 | same, `picker.js` |
 | Site band (hit points vs stock median of the level) | `BAND` | 70-130 % | `tools/lu-mission-builder/envelope.js` |
 
 - **Content:** `server/src/_secondary/luMissions/generated/combat.json`, built by `tools/lu-mission-builder/buildCombat.js`

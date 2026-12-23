@@ -33,6 +33,7 @@ const fullTree = require("./fullTree.js");
 const launcherReceipt = require("./launcherReceipt.js");
 const marketProgram = require("./marketProgram.js");
 const standardMarket = require("./standardMarket.js");
+const { createDryRunView, sweepLeftovers, isNoRoom } = require("./dryRunView.js");
 const moonPack = require("./moonPack.js");
 const worldUpgrade = require("./worldUpgrade.js");
 const worldContract = require("./worldContract.js");
@@ -43,6 +44,7 @@ const hotGate = require("./hotGate.js");
 const hotBackup = require("./hotBackup.js");
 const fastUpdate = require("./fastUpdate.js");
 const prebuiltMarketModule = require("./prebuiltMarket.js");
+const MARKET_REBUILD_NOTICE = "The market program must be rebuilt after this update";
 const { neededConversion, prepareSharedWorld } = require("./sharedWorldConversion.js");
 const { recoverHint, listInstallStaging } = require("./state.js");
 
@@ -364,14 +366,17 @@ function fenceHeartbeat(fences) {
   };
 }
 
+// pre.read maps a database to the file to open (a private copy in a dry run); absent = the file itself.
+const readOf = (pre) => pre.read || ((file) => file);
+
 async function prepareGameStore(pre, deps, dataRoot = null) {
   const target = pre.sharedConversion || pre.freshShared;
   if (!target) return null;
   try {
     return await prepareSharedWorld({
-      packageRoot: pre.plan.packageRoot, scratchDir: path.join(pre.backupRoot, ".work"), target, deps,
-      worldFile: pre.sharedConversion ? (dataRoot ? toAbs(dataRoot, pre.inventory.worldDatabase) : pre.worldFile) : null,
-      marketFile: pre.sharedConversion && pre.marketFile ? (dataRoot ? toAbs(dataRoot, pre.inventory.marketDatabase) : pre.marketFile) : null,
+      packageRoot: pre.plan.packageRoot, scratchDir: pre.scratchDir || path.join(pre.backupRoot, ".work"), target, deps,
+      worldFile: pre.sharedConversion ? (dataRoot ? toAbs(dataRoot, pre.inventory.worldDatabase) : readOf(pre)(pre.worldFile)) : null,
+      marketFile: pre.sharedConversion && pre.marketFile ? (dataRoot ? toAbs(dataRoot, pre.inventory.marketDatabase) : readOf(pre)(pre.marketFile)) : null,
       backupReady: Boolean(dataRoot),
     });
   } catch (error) {
@@ -432,7 +437,8 @@ function rehearseInWorker(input) {
 }
 
 async function rehearse(pre, backupPath, deps, preparedWorld = null) {
-  const work = path.join(pre.backupRoot, ".work");
+  // A dry run of update works outside the target folder (pre.scratchDir).
+  const work = pre.scratchDir || path.join(pre.backupRoot, ".work");
   // The path is fixed below this install's backup root; never use data paths
   // read from a migration or a save as recursive cleanup targets.
   const createdWork = !fs.existsSync(work);
@@ -445,7 +451,7 @@ async function rehearse(pre, backupPath, deps, preparedWorld = null) {
       const target = path.join(dir, name);
       if (name === "world.sqlite" && preparedWorld) await fs.promises.copyFile(preparedWorld.file, target);
       else if (rel && backupPath) await fs.promises.copyFile(toAbs(path.join(backupPath, "data"), rel), target);
-      else if (rel) (deps.backup.copySqlite || require("./backup.js").copySqlite)(toAbs(pre.plan.installRoot, rel), target);
+      else if (rel) (deps.backup.copySqlite || require("./backup.js").copySqlite)(readOf(pre)(toAbs(pre.plan.installRoot, rel)), target);
     }
     const input = { world: path.join(dir, "world.sqlite"), market: path.join(dir, "market.sqlite"),
       codeRoot: pre.plan.packageRoot, contract: pre.contract, target: pre.target };
@@ -665,6 +671,36 @@ function legacyWriterAdoption({ pkg, installed, shape, worldBaseline, marketBase
   return { ok: true, adopted: true, world: !worldBaseline.ok, market: marketAdopted };
 }
 
+// Dry run only. A port that answers refuses before anything is copied. Then every database the
+// pre-check reads is copied; null = done, else the room that was missing (nothing is kept).
+async function copyForDryRun(root, deps, options, inventory, stores) {
+  const ports = await deps.inventory.checkServersStopped(root, { env: options.env, skipWorld: true });
+  if (!ports.ok) {
+    const first = ports.refusals[0];
+    throw new Refused({ ...first, next: `${first.next} The dry run copied nothing.` });
+  }
+  const mains = inventory.entries.filter((e) => e.type === "file" && e.sqlite === "main").map((e) => toAbs(root, e.path));
+  try {
+    const space = await options.view.prepare([...stores, ...mains]);
+    return space.ok ? null : space;
+  } catch (error) {
+    const changed = error.code === "DRY_RUN_STORE_CHANGED";
+    throw new Refused(refusal(changed ? error.code : "DRY_RUN_COPY_FAILED", error.message,
+      changed ? "Stop the server or tool that writes to the install, then run the dry run again."
+        : "Check that the file can be read and the disk is healthy, then run the dry run again."));
+  }
+}
+
+// What the rehearsal of the data steps adds to the first copies (a save conversion: about four
+// times the world and three times the market in all).
+function rehearsalBytes(pre) {
+  const size = (file) => ["", "-wal"].reduce((sum, s) => sum + (file && fs.existsSync(file + s) ? fs.statSync(file + s).size : 0), 0);
+  const times = pre.sharedConversion ? [3, 2] : [1, 1];
+  return times[0] * size(pre.worldFile) + times[1] * size(pre.marketFile);
+}
+
+const spaceShort = (space) => `needs about ${sizeText(space.needed)}, the drive holding ${space.at} has ${sizeText(space.free)} free`;
+
 // audit: "full" = whole-store damage+outbox audit of every main store; "outbox" = the cheap queued-operations probe only.
 async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}) {
   if (!pkg || !fs.existsSync(pkg) || !fs.statSync(pkg).isDirectory()) {
@@ -705,8 +741,17 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
   const hotJournal = fastUpdate.journalRefusal(root, inventory);
   if (hotJournal) throw new Refused(hotJournal);
 
-  const servers = await deps.inventory.checkServersStopped(root, { env: options.env });
-  if (!servers.ok) throw new Refused(servers.refusals[0]);
+  // Every database open below goes through read(): the file itself in a real run, a private copy
+  // outside the install in a dry run (dryRunView.js).
+  const read = options.view ? options.view.read : (file) => file;
+  const worldFile = toAbs(root, inventory.worldDatabase || "_local/gameStore/gamestore.sqlite");
+  const marketFile = inventory.marketDatabase ? toAbs(root, inventory.marketDatabase) : null;
+  // Dry run without room for the copies: every fact that needs a database is "not checked".
+  const unchecked = options.view ? await copyForDryRun(root, deps, options, inventory, [worldFile, marketFile]) : null;
+  if (!unchecked) {
+    const servers = await deps.inventory.checkServersStopped(root, { env: options.env, ...(options.view ? { readFile: read } : {}) });
+    if (!servers.ok) throw new Refused(servers.refusals[0]);
+  }
 
   let installed;
   let pkgRead;
@@ -717,14 +762,13 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
     throw new Refused(refusal("STAMP_UNREADABLE", error.message, "Repair or remove the broken config/lu-version.json named above."));
   }
   const pkgStamp = pkgRead.present ? pkgRead.stamp : null;
-  const worldFile = toAbs(root, inventory.worldDatabase || "_local/gameStore/gamestore.sqlite");
-  const marketFile = inventory.marketDatabase ? toAbs(root, inventory.marketDatabase) : null;
-  const world = worldFile ? deps.worldLevel.readWorldLevel(worldFile) : { exists: false, level: 0, appliedSteps: [] };
+  const world = unchecked ? { exists: fs.existsSync(worldFile), level: 0, appliedSteps: [] }
+    : worldFile ? deps.worldLevel.readWorldLevel(read(worldFile)) : { exists: false, level: 0, appliedSteps: [] };
   // Save FORMAT, next to the level: a package that does not know the world's shared-schema version
   // would be a downgrade, and older builds reset such a save quietly instead of refusing it.
   let formatRefusal = null;
   try {
-    formatRefusal = worldFile ? require("./worldLevel.js").checkWorldFormat({ dbPath: worldFile, tree: pkg }) : null;
+    formatRefusal = worldFile && !unchecked ? require("./worldLevel.js").checkWorldFormat({ dbPath: read(worldFile), tree: pkg }) : null;
   } catch (error) {
     throw new Refused(refusal("WORLD_FORMAT_UNREADABLE", `The world's save format or the package's save format cannot be read: ${error.message}`,
       "Keep the current install and world in place; use an intact release."));
@@ -796,22 +840,22 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
 
   // New-world level (see readBirth): a world with no level table that was born at a level.
   const birth = readBirth(root);
-  const adopt = Boolean(world.exists && birth && birth.level > 0 && !hasTable(worldFile, deps.worldLevel.WORLD_LEVEL_TABLE || "_lu_world_level"));
+  const adopt = Boolean(!unchecked && world.exists && birth && birth.level > 0 && !hasTable(read(worldFile), deps.worldLevel.WORLD_LEVEL_TABLE || "_lu_world_level"));
   const backupRoot = backupRootOf(deps, root);
-  const pendingSteps = steps.filter((s) => s.level > world.level && s.level <= target && !world.appliedSteps.includes(s.id));
-  const pendingMarket = pendingMarketSteps(marketFile, marketSteps);
+  const pendingSteps = unchecked ? [] : steps.filter((s) => s.level > world.level && s.level <= target && !world.appliedSteps.includes(s.id));
+  const pendingMarket = unchecked ? [] : pendingMarketSteps(marketFile && read(marketFile), marketSteps);
   if (adopt) throw new Refused(refusal("LEGACY_BIRTH_REQUIRES_REVIEW", "This world has only an older birth-level assertion, without migration evidence.", "Use a release with a named adoption migration; the updater will not stamp old data as migrated."));
   if (options.runSovereigntyReset) throw new Refused(refusal("DESTRUCTIVE_RESET_NOT_MIGRATION", "A sovereignty reset cannot run as part of a preserving update.", "Use a named preserving migration for this world."));
 
   const contract = worldContract.readCodeContract(pkg);
   const blockers = [];
   if (!contract) {
-    blockers.push(checkSavedPopulation(worldFile, world.exists, plan.population) || "The release has no authoritative saved-world contract.");
-  } else {
+    blockers.push((!unchecked && checkSavedPopulation(read(worldFile), world.exists, plan.population)) || "The release has no authoritative saved-world contract.");
+  } else if (!unchecked) {
     try {
-      const migration = worldUpgrade.plan({ dbPath: worldFile, codeRoot: pkg, target: contract, steps, targetLevel: target });
+      const migration = worldUpgrade.plan({ dbPath: read(worldFile), codeRoot: pkg, target: contract, steps, targetLevel: target });
       if (world.exists && migration.fresh && plan.population.raised) {
-        const populationBlocker = checkSavedPopulation(worldFile, true, plan.population);
+        const populationBlocker = checkSavedPopulation(read(worldFile), true, plan.population);
         if (populationBlocker) blockers.push(populationBlocker);
       }
     } catch (error) {
@@ -820,11 +864,11 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
     }
   }
   // Read-only damage and outbox checks precede maintenance-owner metadata.
-  if (!blockers.length) {
+  if (!blockers.length && !unchecked) {
     for (const entry of inventory.entries) {
       if (entry.type !== "file" || entry.sqlite !== "main") continue;
-      if (audit === "full") worldUpgrade.capture(toAbs(root, entry.path));
-      else if (fs.existsSync(toAbs(root, entry.path))) worldUpgrade.probeOutbox(toAbs(root, entry.path));
+      if (audit === "full") worldUpgrade.capture(read(toAbs(root, entry.path)));
+      else if (fs.existsSync(toAbs(root, entry.path))) worldUpgrade.probeOutbox(read(toAbs(root, entry.path)));
     }
   }
   const notices = [];
@@ -844,7 +888,8 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
       "Every LU and market process from this folder is stopped, this release replaces the whole program tree with the fenced " +
       "writers, and the pinned backup is taken before any change.");
   }
-  const { sharedConversion, freshShared } = savePreparationTarget(pkg, worldFile, world.exists);
+  const { sharedConversion, freshShared } = unchecked && world.exists ? { sharedConversion: null, freshShared: null }
+    : savePreparationTarget(pkg, read(worldFile), world.exists);
   if (sharedConversion) {
     notices.push(`The LU updater converts this save to shared schema ${sharedConversion.schemaVersion} using the destination converter. ` +
       "It verifies the converted Game against the paired backup before installing it.");
@@ -865,7 +910,7 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
     // Linux launcher's build is also tied to the EveJS version, so an EveJS move needs one too.
     const why = plan.marketSourcesChanged ? "the market server's sources change, and the installed program does not fit them"
       : "the EveJS version changes, and the Linux launcher only starts a market program built for it";
-    notices.push(`The market program must be rebuilt after this update: ${why}. ${marketProgram.rebuildAdvice(root)}`);
+    notices.push(`${MARKET_REBUILD_NOTICE}: ${why}. ${marketProgram.rebuildAdvice(root)}`);
   }
   if (plan.dependencyChanged) notices.push(`Server packages changed (${plan.dependencyFiles.join(", ")}); they are reinstalled with npm ci.`);
   if (shape.shape === "integrated-lu") notices.push("The integrated-LU install record is not rewritten by this tool; the Linux installer may ask to verify the install.");
@@ -881,12 +926,16 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
     backupRoot,
     neededBytes: inventory.totals.neededBytes + plan.saveBytes,
     installNeededBytes: plan.writeBytes + modulesBytes,
+    ...(options.view ? { statfs: options.view.statfs } : {}),
   });
   if (!disk.ok) throw new Refused(disk.refusals[0]);
 
-  return { shape, inventory, plan, installed, pkgStamp, compat, worldFile, marketFile, world, steps, target, pendingSteps,
+  return { unchecked, shape, inventory, plan, installed, pkgStamp, compat, worldFile, marketFile, world, steps, target, pendingSteps,
     pendingMarket, marketSteps, contract, blockers, notices, writerBaselineAdoption: writerAdoption.adopted ? writerAdoption : null,
-    backupRoot, sharedConversion, freshShared,
+    // The installed market program is missing or not verified for this folder (never built, plain cargo
+    // build, folder copied or moved): the release's ready-built one is used if this system can run it.
+    marketUnverified: Boolean(marketBaseline && (!marketBaseline.ok || marketBaseline.state === "build-before-serve")),
+    backupRoot, sharedConversion, freshShared, read,
     installNeededBytes: plan.writeBytes + modulesBytes, moonPack: moonNeed.needed };
 }
 
@@ -931,14 +980,15 @@ function planHash(pre) {
   return sha256Text(JSON.stringify(canonicalJson(planBinding(pre))));
 }
 
-function planLines(summary, blockers, notices) {
+function planLines(summary, blockers, notices, unchecked = false) {
+  const steps = (list) => (unchecked ? "not checked in a dry run" : list.length ? list.join("; ") : "none");
   const lines = [
     `Update LU ${summary.from.luRelease || "(no stamp, bundle 0)"} -> LU ${summary.to.luRelease} (bundle ${summary.to.bundle}), EveJS ${summary.from.evejsVersion} -> ${summary.to.evejsVersion}.`,
     `  New files: ${summary.added.length}. Changed: ${summary.changed.length}. Unchanged: ${summary.unchanged}. No longer shipped, removed: ${summary.removed.length}.`,
     `  Your settings kept: ${summary.keptMine.length}. Settings carried over (your values kept, new keys added): ${summary.carried.length}.`,
     ...summary.carryDetails.flatMap((d) => fullTree.carryLines(d)).map((line) => `    ${line}`),
     `  Not part of a release, left where they are: ${summary.leftAlone.length}.`,
-    `  World steps: ${summary.worldSteps.length ? summary.worldSteps.join("; ") : "none"}. Market steps: ${summary.marketSteps.length ? summary.marketSteps.join("; ") : "none"}.`,
+    `  World steps: ${steps(summary.worldSteps)}. Market steps: ${steps(summary.marketSteps)}.`,
     "  The market (orders, stock, prices, wallets) is kept. Everything is backed up first.",
   ];
   for (const b of blockers) lines.push(`  BLOCKER: ${b}`);
@@ -1104,6 +1154,21 @@ function releaseLeftoverLease(deps, st, warnings) {
 // ---------------------------------------------------------------------------------------------
 // update
 
+// The plan's market notes follow from the class: nothing to rebuild when the release's program goes in,
+// and the build path when the folder has no verified program and the release's cannot be used.
+function marketNotices(pre, classified, root, platform, dryRun = false) {
+  if (classified.prebuilt.market) {
+    pre.notices = pre.notices.filter((n) => !n.startsWith(MARKET_REBUILD_NOTICE));
+    pre.notices.push(dryRun
+      ? "The update will install the ready-built market program from the release for this folder; you do not need to build it."
+      : "The ready-built market program from the release is installed for this folder; you do not need to build it.");
+  } else if (pre.marketUnverified && !pre.notices.some((n) => n.startsWith(MARKET_REBUILD_NOTICE))) {
+    const why = classified.prebuilt.marketProblem;
+    pre.notices.push(`The market program in this folder is not built and verified for it${why ? `, and the release's ready-built one cannot be used (${why})` : ""}. ` +
+      marketProgram.rebuildAdvice(root, platform));
+  }
+}
+
 /**
  * Update a full LU install from an unpacked release folder.
  *
@@ -1184,6 +1249,7 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
   // on every marker and phase change, removed when the run exits. Advisory only: a write that
   // fails never fails the update.
   const writeProgress = (extra = {}) => {
+    if (options.dryRun) return; // a dry run writes nothing into the target folder
     try {
       deps.progress.write(root, {
         op: "update", dryRun: Boolean(options.dryRun),
@@ -1214,8 +1280,11 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     return refused(refusal("MODULES_MISSING", `This copy of the update tool is incomplete (missing ${missing.join(", ")}).`,
       "Run the tool from a complete LU release."));
   }
-  const lock = deps.backup.acquireRunLock(root, { command: "update" });
+  // A dry run only reads the run lock: taking it would write into the target folder.
+  const lock = options.dryRun ? peekRunLock(deps, root) : deps.backup.acquireRunLock(root, { command: "update" });
   if (!lock.ok) return { ...lock, warnings };
+  const sweptNotes = sweepLeftovers(root);
+  const view = options.dryRun ? createDryRunView(root, { backupRoot: backupRootOf(deps, root) }) : null;
 
   let lease = null;
   let marketLease = null;
@@ -1256,24 +1325,26 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
       throw new Refused(refusal("STARTUP_REQUEST_MISMATCH", "A Game startup request exists without a matching pending backup.",
         "Keep the existing save and backups in place. Resolve the pending update before trying again."));
     }
-    let pre = await precheck(root, pkg, deps, options, notes, { audit: "outbox" });
+    let pre = await precheck(root, pkg, deps, view ? { ...options, view } : options, notes, { audit: "outbox" });
     const summary = summarize(pre);
     // A backup an earlier cut-off update left pinned (finding F1): named now, unpinned at the end.
     for (const b of leftoverPins(deps, root)) {
       pre.notices.push(`The backup ${b.name} (${sizeText(b.sizeBytes)}) is still pinned by an update or undo that did not finish. ` +
         "This update unpins it when it finishes; the keep rule then counts it.");
     }
-    const lines = planLines(summary, pre.blockers, pre.notices);
-    // Owner rule: the plan shows the backup folder's size and the free space before the question.
-    lines.push(...spaceLines(deps, root, { backupRoot: pre.backupRoot, comingKind: "pre-update" }));
     // FW5 piece A (design sec 2.1): pick the update class and show it in the plan. The fast
     // class never writes the world or the market; anything else runs today's full path below.
     const classified = fastUpdate.fastClass(pre, { deps, installRoot: root });
     if (classified.refusal) throw new Refused(classified.refusal);
+    marketNotices(pre, classified, root, options.platform, options.dryRun);
+    const lines = planLines(summary, pre.blockers, pre.notices, Boolean(pre.unchecked));
+    lines.push(...sweptNotes);
+    // Owner rule: the plan shows the backup folder's size and the free space before the question.
+    lines.push(...spaceLines(deps, root, { backupRoot: pre.backupRoot, comingKind: "pre-update", ...(view ? { freeBytes: view.freeBytes } : {}) }));
     lines.push(classified.line);
     // fw5 sec 2.5: `update --require-fast` is the hot-apply case: refuse (nothing written) unless
     // the update is of the fast class, so a "small fix" cannot silently become a 30-minute full run.
-    if (options.requireFast && !classified.fast) {
+    if (options.requireFast && !classified.fast && !classified.unknown) {
       throw new Refused(refusal("FAST_REQUIRED",
         `--require-fast: this update is not a fast-class update (${classified.reasons.join("; ")}).`,
         "Run the update without --require-fast (the full path), or use a release that only changes program files.",
@@ -1281,10 +1352,13 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     }
     // fw5 piece D: the plan's hash. A kit or launcher passes it back with --expect-plan, and the
     // run refuses PLAN_CHANGED unless the plan it executes hashes to exactly this value.
-    planSha256 = planHash(pre);
-    lines.push(`  Plan hash ${planSha256} (--expect-plan runs exactly this plan: file list, file contents and package stamp).`);
+    // The hash binds the world and market steps, so an unchecked dry run has none to offer.
+    planSha256 = pre.unchecked ? null : planHash(pre);
+    lines.push(planSha256
+      ? `  Plan hash ${planSha256} (--expect-plan runs exactly this plan: file list, file contents and package stamp).`
+      : "  Plan hash: not checked in a dry run.");
     at("checked", {});
-    if (expectPlan && expectPlan !== planSha256) {
+    if (expectPlan && planSha256 && expectPlan !== planSha256) {
       throw new Refused(refusal("PLAN_CHANGED",
         `This update's plan is not the one you approved with --expect-plan (approved ${expectPlan}, this update's plan ${planSha256}).`,
         "Run the dry run again for the plan hash it prints now, or run the update without --expect-plan.",
@@ -1302,25 +1376,48 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
       });
     }
     if (options.dryRun) {
+      const done = (extra) => ({ ok: true, dryRun: true, plan: summary, planSha256, lines, blockers: pre.blockers, notices: pre.notices,
+        notes, warnings, ...extra, refusals: [], ...finishTimings() });
+      if (pre.unchecked) {
+        lines.push("  Dry run: there is not enough free space for a private copy of the databases (" +
+          `${spaceShort(pre.unchecked)}). Not checked in a dry run: whether the world is marked in use, world and market steps, ` +
+          "save format and conversion, saved-data blockers and queued writes, the update class, the damage check of the stores " +
+          "and the backup itself. The real update checks all of this.");
+        return done({ unchecked: true });
+      }
+      pre.scratchDir = view.dir();
       // F1: files-only update -> plan-only dry-run (read-only trial, no 3 GB copy, no data rehearsal).
       const filesOnly = !pre.pendingSteps.length && !pre.pendingMarket.length && !pre.sharedConversion && !pre.freshShared &&
         !pre.writerBaselineAdoption && Boolean(pre.worldFile);
+      const trialFailed = (error) => new Refused(refusal("MIGRATION_DRY_RUN_FAILED", `A trial run of the data steps failed: ${error.message}`,
+        "Keep the installed save and report the migration error to LU."));
       let trialed = false;
       if (filesOnly) {
-        try { trialed = worldUpgrade.filesOnlyTrial({ dbPath: pre.worldFile, target: pre.contract }); }
-        catch (error) {
-          throw new Refused(refusal("MIGRATION_DRY_RUN_FAILED", `A trial run of the data steps failed: ${error.message}`,
-            "Keep the installed save and report the migration error to LU."));
+        try { trialed = worldUpgrade.filesOnlyTrial({ dbPath: pre.read(pre.worldFile), target: pre.contract }); }
+        catch (error) { throw trialFailed(error); }
+      }
+      let noRoom = null;
+      if (!trialed) {
+        const space = view.room(rehearsalBytes(pre));
+        if (!space.ok) noRoom = `not enough free space: ${spaceShort(space)}`;
+        else {
+          try {
+            preparedWorld = await prepareGameStore(pre, deps);
+            try { await rehearse(pre, null, deps, preparedWorld); }
+            catch (error) { throw trialFailed(error); }
+          } catch (error) {
+            if (!isNoRoom(error)) throw error;
+            noRoom = "the disk filled up during the trial";
+          }
         }
       }
-      if (!trialed) preparedWorld = await prepareGameStore(pre, deps);
-      try { if (!trialed) await rehearse(pre, null, deps, preparedWorld); }
-      catch (error) {
-        throw new Refused(refusal("MIGRATION_DRY_RUN_FAILED", `A trial run of the data steps failed: ${error.message}`,
-          "Keep the installed save and report the migration error to LU."));
-      }
-      return { ok: true, dryRun: true, plan: summary, planSha256, lines, blockers: pre.blockers, notices: pre.notices, notes, warnings,
-        ...(preparedWorld?.receipt ? { sharedSchemaConversion: preparedWorld.receipt } : {}), refusals: [], ...finishTimings() };
+      // Which damage check the real run makes depends on the class.
+      lines.push("  Dry run: databases were read from private copies outside the install. " + (classified.fast
+        ? "Not checked in a dry run: the backup itself and the quick check of the stores (both run after you confirm; " +
+          "a fast update runs no full damage audit)."
+        : "Not checked in a dry run: the full damage audit of every store and the backup itself (both run after you confirm)."));
+      if (noRoom) lines.push(`  The trial run of the data steps: not checked in a dry run (${noRoom}).`);
+      return done(preparedWorld?.receipt ? { sharedSchemaConversion: preparedWorld.receipt } : {});
     }
     if (!options.yes) {
       const yes = typeof options.confirm === "function" ? await options.confirm(lines, summary) : false;
@@ -1350,6 +1447,7 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
       throw new Refused(refusal("PACKAGE_CHANGED", "The target release changed after confirmation.", "Review the intact release and run update again."));
     }
     pre = rechecked;
+    marketNotices(pre, classified, root, options.platform);
     if (pre.blockers.length) {
       throw new Refused(refusal("MIGRATION_BLOCKED", pre.blockers.join(" "),
         "Keep using the installed version until a supported world-preserving migration is available."));
@@ -1487,6 +1585,20 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
         if (!res || !res.ok) throw new Error(`npm ci failed in ${dir || "the install folder"} (exit ${res ? res.code : "?"}): ${res ? String(res.output || "").trim().split("\n").slice(-3).join(" ") : ""}`);
       }
       at("dependencies", {});
+    }
+
+    // 5b. The release's ready-built market program, journalled like the fast class (undo and recover
+    // restore the old one). If it cannot go in, the update stays and the player builds it locally.
+    if (classified.prebuilt.market) {
+      at("market-binary", {});
+      const hook = fastUpdate.installPrebuiltMarket({ installRoot: root, packageRoot: pkg, backupPath, deps, log, plan: pre.plan,
+        entry: classified.prebuilt.market, writeState, updateProgram, track, onCreated: track, onStatePatch: writeState });
+      if (!hook || hook.ok !== true) {
+        const note = fastUpdate.marketNotInstalled(hook, root, options.platform);
+        pre.notices = [...pre.notices.filter((n) => !n.startsWith("The ready-built market program")), note];
+        warnings.push(note);
+        log(note);
+      }
     }
 
     // 6. World steps (P4) and market steps (spec 5), after the backup, on the live files.
@@ -1665,6 +1777,7 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
         writeProgress({ step });
         if (typeof options.onRollbackStep === "function") options.onRollbackStep(step);
       });
+      undoPrebuiltMarketOf(deps, root, st.prebuiltMarket, warnings, log);
       deps.state.clearState(root);
       st = null;
       updateProgram(backupPath, { rolledBack: true });
@@ -1710,7 +1823,12 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     }
     // fw5 piece D: the progress file is gone after every exit (ok, refused, failed, crashed). A
     // power cut can leave one behind; its updatedTs says when, and the next run overwrites it.
-    try { deps.progress.remove(root); } catch { /* best effort */ }
+    if (view) {
+      try { await view.dispose(); }
+      catch (error) { warnings.push(`Could not remove the dry run's private copies: ${error.message}`); }
+    } else {
+      try { deps.progress.remove(root); } catch { /* best effort */ }
+    }
     lock.release();
   }
 }
@@ -2979,6 +3097,13 @@ function getUpdateStatus(installRoot, options = {}) {
 }
 
 /** True while another live process on this machine holds the install's run lock. */
+// The dry run's run-lock check: same answer as acquireRunLock, nothing written.
+function peekRunLock(deps, root) {
+  if (typeof deps.backup.checkRunLock === "function") return deps.backup.checkRunLock(root);
+  if (!runLockHeld(deps, root)) return { ok: true, release() {} };
+  return refused(refusal("RUN_IN_PROGRESS", "Another backup, restore or update is running on this install.", "Wait for it to finish and try again."));
+}
+
 function runLockHeld(deps, root) {
   const file = typeof deps.backup.runLockPath === "function" ? deps.backup.runLockPath(root) : path.join(backupRootOf(deps, root), ".run.lock");
   let holder;

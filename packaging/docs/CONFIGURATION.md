@@ -174,12 +174,10 @@ The installed profile uses these principal values:
 | `livingEconomyEnabled` | `true` | `true` |
 | `livingConflictEnabled` | `true` | `true` |
 | `livingConflictCampaignsEnabled` | `true` | `true` |
-| `livingConflictProtectionEnabled` | `true` | `true` |
 | `livingConflictRoamingEnabled` | `true` | `true` |
 | `industrialHirelingsEnabled` | `false` | `false` |
 | `industrialMiningCrewsEnabled` | `true` | `true` |
 | `liveEventsEnabled` | `true` | `true` |
-| `xEveEnabled` | `true` | `true` |
 | `xEveMaxJobsPerPass` | `32` | `32` |
 | `livingUniversePopulationSize` | `10000` | `10000` |
 | `livingUniverseOreAnomalyMiningPercent` | `50` | `50` |
@@ -229,7 +227,6 @@ server after changing it. Nothing else needs doing — no reinstall, no repair.
 | `livingUniverseEnabled` | `EVEJS_LIVING_UNIVERSE_ENABLED` | `true` | Persistent pilots, virtual travel, and observed materialization. |
 | `livingEconomyEnabled` | `EVEJS_LIVING_ECONOMY_ENABLED` | `true` | Conserved regional stock, mining, hauling, procurement, and production. |
 | `liveEventsEnabled` | `EVEJS_LIVE_EVENTS_ENABLED` | `true` | Deadline-driven optional event framework. |
-| `xEveEnabled` | `EVEJS_X_EVE_ENABLED` | `true` | Experimental economic kernel and adaptive scheduler. |
 | `familyEstateEnabled` | `EVEJS_FAMILY_ESTATE_ENABLED` | `true` | Optional shared-corporation estate and restoration flow. |
 
 Some dependent settings default to `true`, but remain inert while their parent

@@ -2088,6 +2088,38 @@ function ensurePersistedAsteroidBaselines(systemID, options = {}) {
   };
 }
 
+// LU C31: what a belt holds, without writing any of it: the saved rows, and the
+// rows its seeding (moon slot included) would add. Corp miners rank belts on
+// this and seed only the belt they go to.
+function surveyBeltOre(systemID, beltID) {
+  const normalizedSystemID = toInt(systemID, 0);
+  const asteroidService = require(path.join(__dirname, "../../space/asteroids"));
+  const built = asteroidService.buildSystemAsteroidEntities(normalizedSystemID, { beltIDs: [beltID], moonBelts: false });
+  if (!built || built.success !== true) return built || { success: false, errorMsg: "ASTEROID_BASELINE_BUILD_FAILED" };
+  const existing = readPersistedSystemEntities(normalizedSystemID);
+  const saved = built.data.entities.map((entity) => existing[String(entity.itemID)]).filter(Boolean);
+  const unsaved = Object.values(buildPersistedAsteroidBaselines(normalizedSystemID, built.data.entities, existing).seeded);
+  const moonPolicy = require("../../_secondary/moonBeltPolicy");
+  const belt = require("../../space/asteroids/asteroidData").getBeltsForSystem(normalizedSystemID)
+    .find((row) => toInt(row.itemID, 0) === toInt(beltID, 0));
+  const band = require("./lowsecResourcePolicy").resolveSystemResourceBand(normalizedSystemID);
+  if (belt && moonPolicy.occupied(toInt(beltID, 0), band)) {
+    // A moon rock counts by what is left, its save pending or not (no resourceSource,
+    // so no ready filter): only a visit clears that mark, and the visit re-checks.
+    // The renewal is read from the slot, as renewalDue says no while it is marked.
+    const moonRuntime = getMoonBeltRuntime();
+    const slot = moonRuntime.readSlot(normalizedSystemID, toInt(beltID, 0));
+    const renewed = slot?.phase === "ready" && slot.depletedAtOnlineMs !== null &&
+      moonRuntime.onlineMs() - slot.depletedAtOnlineMs >= moonPolicy.RENEWAL_MS;
+    for (const rock of moonPolicy.definitions(belt, band, (slot?.generation || 1) + (renewed ? 1 : 0))) {
+      const row = existing[String(rock.itemID)];
+      (row ? saved : unsaved).push({ entityID: rock.itemID, beltID: rock.beltID, yieldTypeID: rock.typeID, yieldKind: "ore",
+        unitVolume: rock.volume, remainingQuantity: row ? row.remainingQuantity : rock.quantity });
+    }
+  }
+  return { success: true, data: { saved, unsaved } };
+}
+
 // Establish off-grid baseline rows for deterministic generated ice/gas sites.
 // Existing rows always win so a server restart cannot replenish depletion.
 function ensurePersistedGeneratedResourceBaselines(
@@ -2223,7 +2255,7 @@ function getMoonBeltRuntime() {
         ? (repo.getTableJournalMark?.(MINING_RUNTIME_TABLE) ?? repo.getTableJournalEpoch(MINING_RUNTIME_TABLE)) : null,
       handoff: handOffBaselineFlush,
       busy: () => repo.isTableFlushInFlight?.() === true,
-      elapsedMs: () => process.uptime() * 1000, nowMs: Date.now,
+      elapsedMs: () => process.uptime() * 1000, nowMs: () => Date.now(),
       resolveName: name => resolveItemByName(name, { exactOnly: true, includeSuggestions: false }), normalize: normalizeStateRecord, visual: resolveMiningVisualPresentation,
       band: systemID => require("./lowsecResourcePolicy").resolveSystemResourceBand(systemID),
       belts: systemID => require("../../space/asteroids/asteroidData").getBeltsForSystem(systemID),
@@ -2852,6 +2884,7 @@ module.exports = {
   syncPersistedMiningBatchToScene,
   ensurePersistedAsteroidBaselines,
   ensurePersistedGeneratedResourceBaselines,
+  surveyBeltOre,
   readPersistedMiningTransaction,
   commitCargoDepletion,
   isMineableStaticEntity,

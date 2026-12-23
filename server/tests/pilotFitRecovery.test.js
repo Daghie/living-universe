@@ -23,7 +23,7 @@ function items() {
     .map(([name, quantity]) => ({ typeID: itemTypeIDByName(name), quantity }))
     .sort((a, b) => a.typeID - b.typeID);
 }
-function fixture(factionID = 500020, { missedGenesis = false } = {}) {
+function fixture(factionID = 500020, { missedGenesis = false, reserveDepth = 2 } = {}) {
   const corporation = employers.EMPLOYERS.find(row => row.factionID === factionID);
   assert.ok(corporation);
   const fitItems = items();
@@ -77,7 +77,7 @@ function fixture(factionID = 500020, { missedGenesis = false } = {}) {
     const ledger = { deployments, factionResources: pool, isGenesisComplete: () => true,
       markGenesisComplete: () => {}, factionAccess: { configure: () => {} } };
     const supply = createDeploymentSupply({ getLedger: () => ledger, resolveFit: () => ({ shipTypeID, items: fitItems }),
-      markActorDirty: () => {}, getReserveDepth: () => 2, getSkillTier: () => "entry" });
+      markActorDirty: () => {}, getReserveDepth: () => reserveDepth, getSkillTier: () => "entry" });
     return { ledger, supply, pool };
   };
   let runtime = create();
@@ -159,7 +159,7 @@ test("a legacy epoch-scoped correction consumes the slot across worlds and corpo
     const legacyToken = `fit-recovery:1:100:${h.actor.actorID}`;
     h.runtime().ledger.deployments.credit({ corporationID: oldCorporation, stationID: 10,
       token: legacyToken, actorID: h.actor.actorID, shipTypeID: h.shipTypeID,
-      items: recovery.grantItems({ items: h.fitItems }), authority: recovery.AUTHORITY,
+      items: recovery.grantItems({ items: h.fitItems }, [], recovery.copiesPerPilot(2)), authority: recovery.AUTHORITY,
       fitRecovery: { revision: 1, worldCreatedAtMs: 100, classification: "our-error-displacement", evidence: [] } });
     h.state.createdAtMs = 300;
     h.actor.corporationID = employers.EMPLOYERS.find(row => row.factionID === h.actor.factionID &&
@@ -402,6 +402,43 @@ test("a late initial entitlement subtracts this pilot's complete fit already iss
   } finally { h.close(); }
 });
 
+test("101 IND-M3: at reserve depth 0 a pilot already holding its complete ship is skipped, others are still granted", { skip }, () => {
+  const h = fixture(500020, { missedGenesis: true, reserveDepth: 0 });
+  try {
+    const token = `${h.actor.actorID}:0:${h.actor.doctrineID}`;
+    const details = { corporationID: h.actor.corporationID, stationID: 20,
+      token, actorID: h.actor.actorID, shipTypeID: h.shipTypeID, items: h.fitItems };
+    h.runtime().pool.reserve(details); h.runtime().pool.issue(details);
+    h.actor.stockDrawn = true; h.actor.stockReservationID = token; h.actor.awaitingStockShipTypeID = 0;
+    const other = { ...h.actor, actorID: `${h.actor.actorID}-b`, stockDrawn: false, stockReservationID: null,
+      awaitingStockShipTypeID: h.shipTypeID };
+    h.state.actors[other.actorID] = other;
+    const before = h.runtime().pool.listBalances();
+    const result = h.runtime().supply.initialize(h.state, 200);
+    assert.equal(result.granted, 1); assert.equal(result.recovered, 0); assert.equal(result.issued, 1);
+    assert.equal(h.runtime().pool.getOperation(h.actor.corporationID, `pilot-genesis:${h.actor.actorID}`), null);
+    assert.deepEqual(h.runtime().pool.getOperation(other.corporationID, `pilot-genesis:${other.actorID}`).items, h.fitItems);
+    assert.deepEqual(h.runtime().pool.listBalances(), before, "the one new copy is issued to its pilot; nothing else moves");
+    assert.equal(h.runtime().supply.canDepart([h.actor, other]), true);
+    h.restart();
+    assert.equal(h.runtime().supply.initialize(h.state, 300).granted, 0);
+    assert.deepEqual(h.runtime().pool.listBalances(), before);
+  } finally { h.close(); }
+});
+
+test("101 IND-M3: a recovered pilot gets the same number of copies as genesis, 1 + reserve depth", { skip }, () => {
+  for (const reserveDepth of [0, 5]) {
+    const h = fixture(500020, { reserveDepth });
+    try {
+      const result = h.runtime().supply.initialize(h.state, 200);
+      assert.equal(result.recovered, 1);
+      assert.equal(result.itemsGranted, units(h.fitItems) * (1 + reserveDepth), `depth ${reserveDepth}`);
+      const credit = h.runtime().pool.getOperation(h.actor.corporationID, recovery.recoveryToken(h.state, h.actor));
+      assert.equal(credit.fitRecovery.copies, 1 + reserveDepth);
+    } finally { h.close(); }
+  }
+});
+
 test("grant amount subtracts only this pilot's complete current-home custody", { skip }, () => {
   const h = fixture();
   try {
@@ -416,7 +453,7 @@ test("grant amount subtracts only this pilot's complete current-home custody", {
     assert.equal(h.runtime().supply.canDepart([h.actor]), true);
     assert.deepEqual(h.runtime().pool.getOperation(h.actor.corporationID, recovery.recoveryToken(h.state, h.actor)).items,
       h.fitItems.map(item => ({ ...item, quantity: item.quantity * 2 })));
-    assert.deepEqual(recovery.grantItems({ items: h.fitItems }, h.fitItems.map(item => ({ ...item, quantity: item.quantity * 3 }))), []);
+    assert.deepEqual(recovery.grantItems({ items: h.fitItems }, h.fitItems.map(item => ({ ...item, quantity: item.quantity * 3 })), recovery.copiesPerPilot(2)), []);
   } finally { h.close(); }
 });
 
@@ -506,7 +543,7 @@ test("one reconciliation indexes unrelated custody once, without per-pilot whole
   try {
     for (let i = 0; i < 10000; i++) h.write(`/factionCustodyByID/unrelated-${i}`, { actorID: `unrelated-${i}`, token: `unrelated-${i}`, status: "lost" });
     const reconcile = recovery.createPilotFitRecovery({ getLedger: () => h.runtime().ledger,
-      resolveFit: () => ({ items: h.fitItems }), markActorDirty: () => {} });
+      resolveFit: () => ({ items: h.fitItems }), markActorDirty: () => {}, getReserveDepth: () => 2 });
     const reads = h.historyReads();
     h.runtime().pool.transaction(() => reconcile.reconcile(h.state, 200, h.frozen));
     assert.equal(h.historyReads() - reads, 1);
@@ -526,7 +563,7 @@ test("the ledger rejects a returned flush failure before acknowledging a cached 
       .createCorporationStockLedger({ repo, authorizeFactionBase: () => true });
     const details = { corporationID: h.actor.corporationID, stationID: h.actor.homeStationID,
       token: recovery.recoveryToken(h.state, h.actor), actorID: h.actor.actorID,
-      items: recovery.grantItems({ items: h.fitItems }), authority: recovery.AUTHORITY };
+      items: recovery.grantItems({ items: h.fitItems }, [], recovery.copiesPerPilot(2)), authority: recovery.AUTHORITY };
     assert.throws(() => ledger.deployments.credit(details), /fixture fence rejected/);
     assert.throws(() => ledger.deployments.getIssue(details.corporationID, details.token), /fixture fence rejected/);
     fail = false;

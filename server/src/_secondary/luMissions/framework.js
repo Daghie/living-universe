@@ -49,13 +49,13 @@ function createLuMissionFramework({ missionRuntime, missionAuthority, log = null
     return generator;
   }
 
-  function offerProvider(agentRecord, characterID) {
+  function offerProvider(agentRecord, characterID, past) {
     for (const generator of generators) {
       let claimed = false;
       try {
         claimed = generator.claims(agentRecord) === true;
         if (!claimed) continue;
-        const offer = generator.offer(agentRecord, characterID, now());
+        const offer = generator.offer(agentRecord, characterID, now(), past);
         if (offer === "unavailable") {
           counters.unavailable += 1;
           kindCounters(generator.kind).unavailable += 1;

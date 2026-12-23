@@ -122,7 +122,7 @@ check('x-eve profile installed by step 2', profileWasInstalled, 'absent - staged
 const profile = JSON.parse(fs.readFileSync(LU_PROFILE, 'utf8'));
 try {
   const c = probe(PORT, `const c=require("./src/config");const s=c.getConfigStateSnapshot();
-  console.log(JSON.stringify({vals:{familyEstateEnabled:c.familyEstateEnabled,livingUniverseEnabled:c.livingUniverseEnabled,livingUniversePopulationSize:c.livingUniversePopulationSize,xEveEnabled:c.xEveEnabled},
+  console.log(JSON.stringify({vals:{familyEstateEnabled:c.familyEstateEnabled,livingUniverseEnabled:c.livingUniverseEnabled,livingUniversePopulationSize:c.livingUniversePopulationSize},
   src:s.sources.familyEstateEnabled, srcPop:s.sources.livingUniversePopulationSize, srcUntouched:s.sources.ambientTrafficEnabled}))`);
   check('profile flips familyEstateEnabled false -> true', c.vals.familyEstateEnabled === true);
   check('profile flips livingUniverseEnabled false -> true', c.vals.livingUniverseEnabled === true);

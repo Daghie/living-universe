@@ -12,7 +12,8 @@ const test = require("node:test");
 
 const dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), "pilot-portraits-"));
 const previousDataRoot = process.env.EVEJS_DATA_ROOT;
-process.env.EVEJS_DATA_ROOT = dataRoot;
+// No game store to isolate: the image process reads the data root alone.
+require("./helpers/testEnv")({ isolate: false, dataRoot });
 
 const src = path.join(__dirname, "../src");
 const { createImageEdgeRuntime } = require(path.join(src, "edge/image/imageEdgeRuntime"));

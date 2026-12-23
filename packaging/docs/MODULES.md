@@ -39,7 +39,7 @@ drift every time work is promoted, and they had drifted by up to 19 before
 | `industrialHirelings` | `industrialHirelingsEnabled` | 37 | 6 | 1 | Corporation-visible industrial crews, mining crews, pooled drones, employee projection, contracts |
 | `familyEstate` | `familyEstateEnabled` | 13 | 6 | 0 | Shared-corporation estate, restoration flow, estate wormhole conduits/signatures |
 | `liveEvents` | `liveEventsEnabled` | 7 | 3 | 0 | Deadline-driven event framework and definitions |
-| `xEve` | `xEveEnabled` | 6 | 2 | 1 | Experimental economic kernel, ledger, event circuit, load governor, adaptive scheduler |
+| `xEve` | none (always on) | 6 | 2 | 1 | Experimental economic kernel, ledger, event circuit, load governor, adaptive scheduler |
 
 ## File kinds inside a module
 

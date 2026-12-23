@@ -16,7 +16,8 @@ const SITE_RANGE_METERS = 300_000; // a pocket's scenery is within a few tens of
 
 // Ports, so the logic runs without a world:
 //   events.on(name, fn)    missions(characterID) -> accepted records [{ contentID, instanceID }]
-//   objectiveOf(contentID) -> line | null     atSite(ship, instanceID) -> bool     notify(session, text)
+//   objectiveOf(contentID) -> line | null     atSite(ship, instanceID) -> metres to the site (or true), else false
+//   notify(session, text)
 function createCombatObjectiveNotices(d) {
   let detach = null;
 
@@ -24,12 +25,17 @@ function createCombatObjectiveNotices(d) {
     try {
       const characterID = Number(ship?.session?.characterID);
       if (!characterID || !ship.position) return;
+      // MW-12: one line per landing, for the mission whose site is nearest, not the first one in the pilot's records.
+      let best = null;
       for (const mission of d.missions(characterID)) {
         const line = d.objectiveOf(mission.contentID);
-        if (!line || !mission.instanceID || !d.atSite(ship, mission.instanceID)) continue;
-        d.notify(ship.session, line);
-        return;
+        if (!line || !mission.instanceID) continue;
+        const near = d.atSite(ship, mission.instanceID);
+        if (near === false || near === null || near === undefined) continue;
+        const metres = near === true ? 0 : Number(near);
+        if (!best || metres < best.metres) best = { line, metres };
       }
+      if (best) d.notify(ship.session, best.line);
     } catch (error) {
       d.log?.(`[LuMissions] objective notice failed: ${error.message}`);
     }
@@ -80,9 +86,14 @@ function createEnginePorts({ engine, log }) {
     },
     atSite: (ship, instanceID) => {
       const scene = engine.space.getSceneForSession(ship.session);
-      return Boolean(scene) && scene.staticEntities.some((entity) => Number(entity?.dungeonSiteInstanceID) === instanceID &&
-        entity.position && Math.hypot(entity.position.x - ship.position.x, entity.position.y - ship.position.y,
-          entity.position.z - ship.position.z) <= SITE_RANGE_METERS);
+      let nearest = false;
+      for (const entity of scene?.staticEntities || []) {
+        if (Number(entity?.dungeonSiteInstanceID) !== instanceID || !entity.position) continue;
+        const metres = Math.hypot(entity.position.x - ship.position.x, entity.position.y - ship.position.y,
+          entity.position.z - ship.position.z);
+        if (metres <= SITE_RANGE_METERS && (nearest === false || metres < nearest)) nearest = metres;
+      }
+      return nearest;
     },
     // The client's on-screen notice (the same message faction warfare uses).
     notify: (session, text) => session.sendNotification("OnRemoteMessage", "clientID", ["CustomNotify",

@@ -58,3 +58,9 @@ test("every 1.0 shipped evejs.config.x-eve.json key is still in the shipped file
   const missing = PINNED_1_0_PROFILE_KEYS.filter((key) => !(key in profile));
   assert.deepEqual(missing, [], `keys removed from the shipped profile (update carry would drop them): ${missing.join(", ")}`);
 });
+
+test("the shipped evejs.config.x-eve.json keeps the 1.0 keys in their 1.0 order", () => {
+  // A carry that rewrites a player's file writes the shipped order: a reorder here reorders theirs.
+  const profile = JSON.parse(fs.readFileSync(path.join(repoRoot, "evejs.config.x-eve.json"), "utf8"));
+  assert.deepEqual(Object.keys(profile).filter((key) => PINNED_1_0_PROFILE_KEYS.includes(key)), PINNED_1_0_PROFILE_KEYS);
+});

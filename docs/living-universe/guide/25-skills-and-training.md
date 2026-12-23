@@ -1,6 +1,6 @@
 # Skills and training
 
-How skills work for you, for the galaxy's AI pilots, and for members hired into your corporation. They are three separate systems.
+How skills work for you, for the galaxy's AI pilots, and for members recruited into your corporation. They are three separate systems.
 
 For files and code, see the [technical page](../technical/24-fitting-and-skills.md).
 
@@ -19,7 +19,7 @@ The normal speed is 1x. Typed values are held between 0.01x and 1000x. A stopped
 - Progress already earned stays earned. Active queues, including offline characters, first bank their time at the old speed.
 - Remaining time and finish times are then worked out at the new speed.
 - Paused queues stay paused.
-- Hired members of your corporation also bank their time at the old speed first, even if nobody opened their roster (since b21, installed 7 Nov 2026).
+- Recruited members of your corporation also bank their time at the old speed first, even if nobody opened their roster (since b21, installed 7 Nov 2026).
 - Skill points needed for a level do not change, and missing prerequisites are not granted.
 - Repeated changes do not create free skill points. Rounding only ever goes down.
 

@@ -2528,7 +2528,7 @@ function createPlanning(deps = {}) {
     const wantedCopyGoals = copyGoalsPossible || getCopyGoals(corporationID).some((entry) => entry.goal > 0);
     if (orders.length || planned.length || kits.length || ammo.length || fuelNeeds.length || saleGoals.length || wantedCopyGoals) {
       try {
-        stock = readStock(corporationID);
+        stock = slice("step:stock", () => readStock(corporationID));
         if (stock.note) plans.notice = plans.notice || `${stock.note[0].toUpperCase()}${stock.note.slice(1)}`;
       } catch (error) {
         warn(`stock unreadable corp=${corporationID}: ${error.message}`);
@@ -2536,7 +2536,7 @@ function createPlanning(deps = {}) {
       }
       yield;
       try {
-        members = readMembers(corporationID) || [];
+        members = slice("step:members", () => readMembers(corporationID)) || [];
       } catch (error) {
         warn(`members unreadable corp=${corporationID}: ${error.message}`);
         plans.notice = plans.notice || NOTICE_MEMBERS;
@@ -2876,7 +2876,7 @@ function createPlanning(deps = {}) {
             }
           }
         }
-        plans.pi = piCtx.finish({ demand, have: (stock && stock.items) || {} });
+        plans.pi = slice("step:pi", () => piCtx.finish({ demand, have: (stock && stock.items) || {} }));
         for (const target of plans.pi.targets) target.name = typeName(target.typeID) || `type ${target.typeID}`;
         for (const planet of plans.pi.planets) planet.productName = typeName(planet.product) || `type ${planet.product}`;
       } catch (error) {
@@ -2887,7 +2887,7 @@ function createPlanning(deps = {}) {
     // nearest station with one; the mod never rents an office itself.
     if (inventionLab && boardPlans.some((entry) => needsInvention(entry.tree))) {
       try {
-        const lab = inventionLab(corporationID);
+        const lab = slice("step:lab", () => inventionLab(corporationID));
         if (lab && !lab.offers) {
           const nearest = lab.nearest;
           const where = nearest
@@ -2971,7 +2971,7 @@ function createPlanning(deps = {}) {
     if (stock) {
       try {
         const claims = reservations ? reservations.list(corporationID) : [];
-        const board = deriveBoard({
+        const board = slice("step:board", () => deriveBoard({
           plans: boardPlans,
           staticData,
           onHand: stationStocks ? stationStocks.get(stock.stationID).onHand : boardStock(corporationID, stock),
@@ -3003,7 +3003,7 @@ function createPlanning(deps = {}) {
             cost: jobCost ? (stationID, blueprintTypeID, runs, blueprintItemID) => jobCost(corporationID, stationID, blueprintTypeID, runs, blueprintItemID) : null,
             offers: stationOffers,
           } : {}),
-        });
+        }));
         // Only listed batches keep a station: a claimed batch's choice is
         // dropped (also on a refresh without hubs), so a later batch on its
         // key chooses afresh.
@@ -3055,7 +3055,7 @@ function createPlanning(deps = {}) {
         else if (board && refiningAway(corporationID)) jobs = board.jobs.map((job) => (job.stationID ? job : { ...job, stationID: toPositiveInt(stock && stock.stationID, 0) }));
         // Work queue phase 2 (P2-2b): the ready ship orders, for their kits' deliveries.
         const shipOrders = Array.isArray(plans.shipOrders) ? plans.shipOrders.filter((row) => row && row.ready) : [];
-        const synced = deliveries.sync(corporationID, { jobs, shipOrders });
+        const synced = slice("step:deliveries", () => deliveries.sync(corporationID, { jobs, shipOrders }));
         if (synced && synced.off) plans.deliveriesNote = synced.off;
       } catch (error) {
         warn(`deliveries not sent corp=${corporationID}: ${error.message}`);

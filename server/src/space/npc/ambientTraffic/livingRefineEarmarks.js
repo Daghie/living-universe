@@ -21,6 +21,8 @@
 // stock open forever. State is one small record per (dock, factory, mineral),
 // persisted with the economy state, so a restart keeps it.
 
+const { isHeld } = require("../../../_secondary/refineryIdentity");
+
 const EARMARK_TTL_MS = 6 * 60 * 60 * 1000;
 
 function toPositiveInt(value, fallback = 0) {
@@ -78,7 +80,7 @@ function pendingFor(economyState, destStationID, typeID) {
   for (const run of Object.values(economyState && economyState.reprocessingRuns || {})) {
     if (!run || run.status !== "pending") continue;
     const credited = new Set(Array.isArray(run.creditedTypeIDs) ? run.creditedTypeIDs : []);
-    if (credited.has(Number(typeID))) continue;
+    if (credited.has(Number(typeID)) || isHeld(run, typeID)) continue;
     for (const mark of Array.isArray(run.earmarks) ? run.earmarks : []) {
       if (Number(mark.stationID) === Number(destStationID) && Number(mark.typeID) === Number(typeID)) {
         total += toPositiveInt(mark.quantity, 0);

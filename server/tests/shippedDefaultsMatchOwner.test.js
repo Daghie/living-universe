@@ -19,7 +19,7 @@ const FLIPPED = [
   "livingEconomyEmpireDeepOresEnabled", "livingEconomyNpcRestockEnabled",
   "livingUniverseSoloSplitEnabled", "livingUniverseNoobMinersEnabled", "livingUniverseSoloHaulerLandingEnabled",
 ];
-const MASTER_SWITCHES = ["livingEconomyEnabled", "livingUniverseEnabled", "xEveEnabled", "familyEstateEnabled", "liveEventsEnabled", "industrialMiningCrewsEnabled"];
+const MASTER_SWITCHES = ["livingEconomyEnabled", "livingUniverseEnabled", "familyEstateEnabled", "liveEventsEnabled", "industrialMiningCrewsEnabled"];
 
 function flat(json) {
   const out = {};
@@ -45,7 +45,7 @@ test("config/xeve.json does not turn any of them off; the play profile does NOT 
   }
 });
 
-test("owner answers 17:18: the six master switches default ON in the schema, the gates and config/xeve.json", () => {
+test("owner answers: the five master switches default ON in the schema, the gates and config/xeve.json", () => {
   const gates = require("../src/config/subsystemGates.js");
   const shipped = flat(JSON.parse(fs.readFileSync(path.join(ROOT, "config/xeve.json"), "utf8")));
   for (const key of MASTER_SWITCHES) {
