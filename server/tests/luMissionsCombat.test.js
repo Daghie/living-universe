@@ -921,3 +921,45 @@ test("text dedupe: no repeated constant lines, briefing derived, shell text iden
   // Re-pinned 12 Dec 2026: every offer, briefing and in-progress line now opens with its objective (objectiveLine).
   assert.equal(hash.digest("hex"), "df7e0c889bc9b6ea92825351ba1a2933ab49682cf59c96993bb69279ac4bd252");
 });
+
+test("MW5 the reward percent setting says that the global missions are not scaled by it", () => {
+  const setting = require("../src/config/schema/xeve").find((entry) => entry.key === "luMissionsCombatRewardPercent");
+  assert.match(setting.description.join(" "), /global missions .*not scaled by it: they keep their own pay/);
+});
+
+test("MW11 a quit or completion of a mission accepted before a restart is counted by all four generators", () => {
+  const { buildCombatGenerators } = require("../src/_secondary/luMissions/generatorsCombat");
+  const { buildGeneratorsB } = require("../src/_secondary/luMissions/generatorsB");
+  const sharedIndex = require("../src/_secondary/luMissions/sharedIndex");
+  sharedIndex._testing.reset();
+  const history = {}; // what the pilot's saved mission history holds after the restart
+  const engine = {
+    agentAuthority: { listAgents: () => [] },
+    securityBands: { getSecurityBand: () => "highsec" },
+    pirateFactionPolicy: { resolvePirateFactionKeyForSystem: () => "guristas" },
+    missionAuthority: { isOrdinarySecurityAgent: () => true },
+    livingSimClock: { simNow: () => 0 },
+    agentMissionRuntime: { getMissionRecord: () => null },
+    missionRuntimeState: { getCharacterStateSnapshot: (characterID) => ({ history: history[characterID] || [] }) },
+  };
+  const log = { warn() {}, info() {} };
+  const config = { luMissionsCombatEnabled: true, luMissionsCombatGlobalEnabled: true, luMissionsMiningEnabled: true,
+    luMissionsStationCourierEnabled: true };
+  const generators = [...buildCombatGenerators({ engine, config, log }), ...buildGeneratorsB({ engine, config, log })];
+  assert.equal(generators.length, 4);
+  for (const generator of generators) {
+    const mine = generator.shells[0].missionID;
+    history[7] = [{ agentID: 3001, contentID: mine, runtimeStatus: "quit" }];
+    generator.onEvent({ characterID: 7, agentID: 3001, event: "quit" });
+    history[7] = [{ agentID: 3001, contentID: mine, runtimeStatus: "completed" }];
+    generator.onEvent({ characterID: 7, agentID: 3001, event: "completed" });
+    history[7] = [{ agentID: 3001, contentID: 12345, runtimeStatus: "quit" }];
+    generator.onEvent({ characterID: 7, agentID: 3001, event: "quit" });
+    // The newest row ended as something else than the event: that mission is not the one just closed.
+    history[7] = [{ agentID: 3001, contentID: mine, runtimeStatus: "expired" }];
+    generator.onEvent({ characterID: 7, agentID: 3001, event: "quit" });
+    const stats = generator.stats();
+    assert.deepEqual([stats.quits, stats.completed], [1, 1], generator.kind);
+  }
+  sharedIndex._testing.reset();
+});

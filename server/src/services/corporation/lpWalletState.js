@@ -311,6 +311,44 @@ function writeLpWalletTable(table) {
   };
 }
 
+// LU: a balance change, a balance read and a receipt lookup work on their own rows. Stock cloned the whole table, every
+// receipt ever kept included, for each of them and wrote it back as one root write, which the next save compares row by
+// row: the longer a world had run, the longer each LP credit stalled it. The stored table is the same.
+function lpWalletRows(group) {
+  const result = database.read(LP_WALLETS_TABLE, "/");
+  const rows = result.success && result.data ? result.data[group] : null;
+  return rows && typeof rows === "object" ? rows : {};
+}
+
+function readLpWalletRow(group, key) {
+  const rows = lpWalletRows(group);
+  return Object.prototype.hasOwnProperty.call(rows, key) ? cloneValue(rows[key]) : undefined;
+}
+
+// value undefined removes the row.
+function writeLpWalletRow(group, key, value) {
+  // A "/" in a key would read as a path, so its group is written whole.
+  if (key.includes("/")) {
+    const rows = lpWalletRows(group);
+    if (value === undefined) delete rows[key];
+    else rows[key] = value;
+    return database.write(LP_WALLETS_TABLE, `/${group}`, rows);
+  }
+  const rowPath = `/${group}/${key}`;
+  if (value !== undefined) return database.write(LP_WALLETS_TABLE, rowPath, value);
+  return Object.prototype.hasOwnProperty.call(lpWalletRows(group), key)
+    ? database.remove(LP_WALLETS_TABLE, rowPath)
+    : { success: true };
+}
+
+function writeLpWalletMeta() {
+  const generatedAt = lpWalletRows("_meta").generatedAt;
+  return database.write(LP_WALLETS_TABLE, "/_meta", {
+    generatedAt: generatedAt ? String(generatedAt) : null,
+    lastUpdatedAt: new Date().toISOString(),
+  });
+}
+
 function normalizeWalletRows(source) {
   return Object.entries(source && typeof source === "object" ? source : {})
     .map(([issuerCorpID, amount]) => ({
@@ -327,8 +365,7 @@ function getCharacterWalletLPBalances(characterID) {
     return [];
   }
 
-  const table = readLpWalletTable();
-  return normalizeWalletRows(table.characterWallets[String(normalizedCharacterID)]);
+  return normalizeWalletRows(readLpWalletRow("characterWallets", String(normalizedCharacterID)));
 }
 
 /**
@@ -361,8 +398,7 @@ function getCorporationWalletLPBalances(corporationID) {
     return [];
   }
 
-  const table = readLpWalletTable();
-  return normalizeWalletRows(table.corporationWallets[String(normalizedCorporationID)]);
+  return normalizeWalletRows(readLpWalletRow("corporationWallets", String(normalizedCorporationID)));
 }
 
 function getCharacterWalletLPBalance(characterID, issuerCorpID) {
@@ -388,8 +424,7 @@ function exchangeConcordLp(session, issuerID, amount) {
     return { success: false, errorMsg: "INVALID_EXCHANGE" };
   }
 
-  const table = readLpWalletTable();
-  const wallet = table.characterWallets[characterID] || {};
+  const wallet = readLpWalletRow("characterWallets", String(characterID)) || {};
   const source = normalizeLpAmount(wallet[CONCORD_LP_ISSUER]);
   const target = normalizeLpAmount(wallet[issuerID]);
   const cost = Math.ceil(amount / rate);
@@ -404,9 +439,9 @@ function exchangeConcordLp(session, issuerID, amount) {
   wallet[issuerID] = target + amount;
   if (source === cost) delete wallet[CONCORD_LP_ISSUER];
   else wallet[CONCORD_LP_ISSUER] = source - cost;
-  table.characterWallets[characterID] = wallet;
-  const result = writeLpWalletTable(table);
-  if (!result.success) return result;
+  let result = writeLpWalletRow("characterWallets", String(characterID), wallet);
+  if (result.success) result = writeLpWalletMeta();
+  if (!result.success) return { success: false, errorMsg: result.errorMsg || "WRITE_FAILED" };
   notifyCharacterLpBalanceChange(characterID, CONCORD_LP_ISSUER, source, source - cost, "exchange");
   notifyCharacterLpBalanceChange(characterID, issuerID, target, target + amount, "exchange");
   return { success: true };
@@ -466,7 +501,6 @@ function updateWalletBalance(kind, ownerID, issuerCorpID, updater, options = {})
     };
   }
 
-  const table = readLpWalletTable();
   const hasIdempotencyKey = Object.prototype.hasOwnProperty.call(
     options,
     "idempotencyKey",
@@ -481,7 +515,7 @@ function updateWalletBalance(kind, ownerID, issuerCorpID, updater, options = {})
     ? String(options.idempotencyFingerprint || "")
     : null;
   if (idempotencyKey) {
-    const existingReceipt = table.operationReceipts[idempotencyKey];
+    const existingReceipt = readLpWalletRow("operationReceipts", idempotencyKey);
     if (existingReceipt) {
       if (existingReceipt.fingerprint !== idempotencyFingerprint) {
         return { success: false, errorMsg: "IDEMPOTENCY_KEY_REUSED" };
@@ -496,9 +530,8 @@ function updateWalletBalance(kind, ownerID, issuerCorpID, updater, options = {})
   const walletKey = kind === "corporation" ? "corporationWallets" : "characterWallets";
   const ownerKey = String(normalizedOwnerID);
   const issuerKey = String(normalizedIssuerCorpID);
-  const wallet = table[walletKey][ownerKey] && typeof table[walletKey][ownerKey] === "object"
-    ? cloneValue(table[walletKey][ownerKey])
-    : {};
+  const storedWallet = readLpWalletRow(walletKey, ownerKey);
+  const wallet = storedWallet && typeof storedWallet === "object" ? storedWallet : {};
   const previousAmount = normalizeLpAmount(wallet[issuerKey], 0);
   const minimumPreviousAmount = normalizeLpAmount(
     options.minimumPreviousAmount,
@@ -518,19 +551,8 @@ function updateWalletBalance(kind, ownerID, issuerCorpID, updater, options = {})
   }
   const nextAmount = normalizeLpAmount(updater(previousAmount), previousAmount);
 
-  if (nextAmount > 0) {
-    wallet[issuerKey] = nextAmount;
-    table[walletKey][ownerKey] = wallet;
-  } else if (table[walletKey][ownerKey] && Object.prototype.hasOwnProperty.call(wallet, issuerKey)) {
-    delete wallet[issuerKey];
-    if (Object.keys(wallet).length > 0) {
-      table[walletKey][ownerKey] = wallet;
-    } else {
-      delete table[walletKey][ownerKey];
-    }
-  } else if (Object.keys(wallet).length === 0) {
-    delete table[walletKey][ownerKey];
-  }
+  if (nextAmount > 0) wallet[issuerKey] = nextAmount;
+  else delete wallet[issuerKey];
 
   const resultData = {
     ownerID: normalizedOwnerID,
@@ -539,17 +561,34 @@ function updateWalletBalance(kind, ownerID, issuerCorpID, updater, options = {})
     amount: nextAmount,
     delta: nextAmount - previousAmount,
   };
-  if (idempotencyKey) {
-    table.operationReceipts[idempotencyKey] = {
-      fingerprint: idempotencyFingerprint,
-      result: { data: cloneValue(resultData) },
-      createdAt: new Date().toISOString(),
-    };
+  // One save batch takes all three (no await between). The receipt goes first and is taken back if it or the wallet
+  // write is refused or throws, so the retry pays (or charges) once. If taking it back is refused too, it stays: the
+  // retry then answers duplicate and that change is lost, never repeated.
+  let writeResult;
+  try {
+    writeResult = idempotencyKey
+      ? writeLpWalletRow("operationReceipts", idempotencyKey, {
+        fingerprint: idempotencyFingerprint,
+        result: { data: cloneValue(resultData) },
+        createdAt: new Date().toISOString(),
+      })
+      : { success: true };
+    if (writeResult.success) writeResult = writeLpWalletRow(walletKey, ownerKey, Object.keys(wallet).length > 0 ? wallet : undefined);
+  } catch (error) {
+    log.warn(`[LPWallet] write failed: ${error.message}`);
+    writeResult = { success: false, errorMsg: "WRITE_FAILED" };
   }
-
-  const writeResult = writeLpWalletTable(table);
+  if (!writeResult.success && idempotencyKey) {
+    try {
+      const takenBack = writeLpWalletRow("operationReceipts", idempotencyKey, undefined);
+      if (!takenBack.success) log.warn(`[LPWallet] receipt ${idempotencyKey} kept without its change: ${takenBack.errorMsg}`);
+    } catch (error) {
+      log.warn(`[LPWallet] receipt ${idempotencyKey} kept without its change: ${error.message}`);
+    }
+  }
+  if (writeResult.success) writeResult = writeLpWalletMeta();
   if (!writeResult.success) {
-    return writeResult;
+    return { success: false, errorMsg: writeResult.errorMsg || "WRITE_FAILED" };
   }
 
   if (kind === "corporation") {
@@ -901,12 +940,11 @@ function getOperationReceipt(idempotencyKey) {
   if (!key) {
     return null;
   }
-  const receipt = readLpWalletTable().operationReceipts[key];
-  return receipt ? cloneValue(receipt) : null;
+  return readLpWalletRow("operationReceipts", key) || null;
 }
 
 function listOperationReceiptKeys() {
-  return Object.keys(readLpWalletTable().operationReceipts);
+  return Object.keys(lpWalletRows("operationReceipts"));
 }
 
 module.exports = {

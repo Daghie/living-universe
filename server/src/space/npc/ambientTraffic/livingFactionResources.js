@@ -455,6 +455,11 @@ function createFactionResources({ read, write, remove, flush, authorize, authori
     return highest;
   }
   return { available, getOperation, highestMiningCycle, transaction, ...freightCustody,
+    // The station check a credit passes (identity), for a caller that must not try one that would be refused.
+    stationAuthorized: (corporationID, stationID) => {
+      const employer = employers.getEmployer(corporationID);
+      return Boolean(employer && authorize(employer, Number(stationID)));
+    },
     // MARKETS LANE D: install/clear the sell-only freight delivery destination check (see sellPointDestination above).
     setSellPointDestination(hook) { sellPointDestinationHook = typeof hook === "function" ? hook : null; },
     planetary, listPlanetaryHoldings: planetary.listHoldings, haulPlanetary: planetary.haul,

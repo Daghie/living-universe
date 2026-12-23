@@ -548,7 +548,7 @@ test("101 G1 row 1b: through the REAL op credit custody == rows, credited once, 
   assert.deepEqual(custody.debited, [1], "the retained row was debited once");
 });
 
-// 101 probe row (B7 review r1, mutant MP1: drop priorClosed.add): the general close runs ONCE per boot per op. The deposit is
+// Mutant MP1 (drop priorClosed.add): the general close runs ONCE per boot per op. The deposit is
 // an ambiguous (retry) deposit keeps both ops 'returning' for many passes after a successful close.
 test("101 G1 row 1c: the general close runs once per boot per op even while the op keeps returning for many passes", () => {
   const { h, closeCalls } = stuckWorld({ depositResult: () => ({ success: false, ambiguous: true, errorMsg: "OFFICE_BUSY" }) });
@@ -581,7 +581,7 @@ test("101 G3 row 3: an op unchanged for more than 2 h gets ONE watchdog WARN nam
   assert.equal(dogs().length, 2, "hourly at most");
 });
 
-// ---- 101 B7 round 1 (review F1-F3): the hold credit must land before the op may finish; the credit the ops pass is the one used.
+// ---- 101 B7: the hold credit must land before the op may finish; the credit the ops pass is the one used.
 const { world: rvCustodyWorld, A: RV_ORE, HULL: RV_HULL } = require("./helpers/custodyWorld");
 // Engine model (miningNpcOperations.recoverCorpHandoffs / closePriorPaidCorpMining, miningCargoCommits.completedMiningHolds): before
 // the journal tombstone the custody poll answers RECOVERY_PENDING; the close writes the tombstone FIRST, then credits the hold; after

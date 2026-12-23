@@ -292,7 +292,9 @@ function createSimulation(deps = {}) {
   const durable = typeof deps.durable === "function" ? deps.durable : null;
   // Corp combat missions v1 (b34): { enabled(), settingsOf(corporationID) -> { rangeJumps, maxLevel },
   // candidates(systemID, rangeJumps) -> { agents, jumpsBySystem }, payTable() -> { [level]: { isk, baseLP } },
-  // isT2(hullTypeID), postLp({ characterID, issuerCorporationID, lp, key }) -> { success } }.
+  // isT2(hullTypeID), postLp({ characterID, issuerCorporationID, lp, key }) -> { success },
+  // lpTax(corporationID, corporation, lp) -> { tax, net, rate, credit } and postCorpLp({ corporationID, issuerCorporationID, lp, key }).
+  // A taxed window's pending record holds lp (the member's net), lpShare, lpTaxRate and lpCorporationID.
   // Without it (or with the switch off) a combat pilot rats.
   const combatMissions = deps.combatMissions && typeof deps.combatMissions.candidates === "function" ? deps.combatMissions : null;
   const now = typeof deps.now === "function" ? deps.now : () => Date.now();
@@ -325,6 +327,8 @@ function createSimulation(deps = {}) {
   const acceptedReleaseOf = typeof deps.acceptedReleaseOf === "function" ? deps.acceptedReleaseOf : null;
   const acceptedCutsPendingFence = new Map();
   const admissionCutStamps = new Map();
+  // characterID -> { key, fence }: the journal mark taken before a window's LP split was written.
+  const lpSplitMarks = new Map();
   const acceptedOpOf = typeof deps.acceptedOpOf === "function" ? deps.acceptedOpOf : null;
   let timer = null;
   let timerDueAtMs = Infinity;
@@ -582,6 +586,7 @@ function createSimulation(deps = {}) {
     if (planned.mission) {
       delete next.mission;
       next.lp = 0;
+      delete next.lpShare;
       next.missionsDone = 0;
     }
     next.outcome = {
@@ -1170,7 +1175,7 @@ function createSimulation(deps = {}) {
   async function settleDue(characterID, nowMs) {
     const member = store.getMember(characterID);
     if (!member || member.state !== "active") {
-      acceptedCutsPendingFence.delete(characterID); admissionCutStamps.delete(characterID);
+      acceptedCutsPendingFence.delete(characterID); admissionCutStamps.delete(characterID); lpSplitMarks.delete(characterID);
       // A member dismissed with a paid buyback still waiting to stock: the corp's payment goes back (A1-N1), once.
       if (member && await refundDepartedBuyback(characterID, member) === "retry") { scheduleAt(characterID, nowMs + RETRY_MS); return "retry"; }
       return "dropped";
@@ -2051,6 +2056,7 @@ function createSimulation(deps = {}) {
       return dangerWaitWindow(base, pick);
     }
     const planned = idleMining.plan({
+      corporationID: toPositiveInt(member.corporationID, 0),
       ...miningScope(member, work, pick),
       shipTypeID: hull.typeID,
       modules: rung.modules,
@@ -2348,8 +2354,15 @@ function createSimulation(deps = {}) {
           pending = save(keptAtCap({ ...pending, stage: "priced", sales, marketAnswered, taxRate }, buyback, decision));
           continue;
         }
+        // The corporation's LP tax on a mission's LP, locked in here like the ISK tax. `lp` becomes the member's net, so a
+        // build without the share still posts the same amount under the same key.
+        const lpTax = pending.mission && pending.lp > 0 && combatMissions && combatMissions.lpTax
+          ? combatMissions.lpTax(toPositiveInt(member.corporationID, 0), corporation, pending.lp)
+          : null;
+        const lpMark = lpTax && lpTax.credit ? store.captureCareerPersistence?.() : null;
         pending = save({
           ...pending,
+          ...(lpTax && lpTax.credit ? { lp: lpTax.net, lpShare: lpTax.tax, lpTaxRate: lpTax.rate, lpCorporationID: toPositiveInt(member.corporationID, 0) } : {}),
           stage: "priced",
           ...(pending.activity === "mining" ? { sales, marketAnswered, buyback } : {}),
           taxRate,
@@ -2358,6 +2371,7 @@ function createSimulation(deps = {}) {
           net: buyback ? buyback.payment : roundIsk(gross - tax),
           ...(offer && !offer.take && offer.reason === "NO_OFFICE" ? { buybackNote: "buyback needs a corp office at home" } : {}),
         });
+        if (lpMark?.success === true) lpSplitMarks.set(characterID, { key: pending.key, fence: lpMark });
         continue;
       }
       if (pending.stage === "priced" && pending.buyback) {
@@ -2433,14 +2447,37 @@ function createSimulation(deps = {}) {
           }
         }
         // A mission's LP goes to the member's own LP wallet, once (its key is the window's).
-        if (pending.mission && pending.lp > 0 && combatMissions) {
+        if (pending.mission && missionLpOf(pending) > 0 && combatMissions) {
+          // The corp's share goes first: the member's durable credit below fences the one LP wallet table, so it saves both.
+          if (pending.lpShare > 0) {
+            // The split must be on disk before either credit, or a restart could price it again at another rate.
+            if (!lpSplitDurable(characterID, pending, save)) {
+              scheduleAt(characterID, now() + RETRY_MS);
+              return "retry";
+            }
+            const credited = combatMissions.postCorpLp({
+              corporationID: pending.lpCorporationID,
+              issuerCorporationID: pending.mission.issuerCorporationID,
+              lp: pending.lpShare,
+              key: `${pending.key}:lp:corp`,
+            });
+            if (!credited || credited.success !== true) {
+              if (log) log.warn(`[PlayerCorpSim] ${pending.key} corp LP credit failed: ${credited && credited.errorMsg}`);
+              scheduleAt(characterID, now() + RETRY_MS);
+              return "retry";
+            }
+          }
+          // Posted even when the whole amount is the corp's: it is what saves the corp's credit.
           const posted = combatMissions.postLp({
             characterID,
             issuerCorporationID: pending.mission.issuerCorporationID,
             lp: pending.lp,
             key: `${pending.key}:lp`,
           });
-          if (!posted || posted.success !== true) {
+          if (posted && posted.errorMsg === "IDEMPOTENCY_KEY_REUSED") {
+            // Paid under an earlier pricing of this window (a crash before the split was on disk): never a second credit.
+            if (log) log.warn(`[PlayerCorpSim] ${pending.key} LP was already credited under an earlier split; not credited again`);
+          } else if (!posted || posted.success !== true) {
             // X1-a: a bounded fence still pending is a wait, not a failure: no WARN, the same key retries (its receipt makes the credit once).
             if (log && !(posted && posted.pending === true)) log.warn(`[PlayerCorpSim] ${pending.key} LP credit failed: ${posted && posted.errorMsg}`);
             scheduleAt(characterID, now() + RETRY_MS);
@@ -2611,7 +2648,7 @@ function createSimulation(deps = {}) {
   }
 
   // The members table handed to the save journal: true when durable now (or no fence).
-  function durableNow(key) {
+  function durableNow(key, what = "buyback decision") {
     if (!durable) return true;
     let fenced;
     try {
@@ -2621,8 +2658,26 @@ function createSimulation(deps = {}) {
     }
     if (fenced && fenced.success === true && fenced.durable !== false && fenced.pending !== true) return true;
     if (log && !(fenced && fenced.success === true && fenced.pending === true)) {
-      log.warn(`[PlayerCorpSim] ${key} buyback decision not durable yet: ${(fenced && fenced.errorMsg) || "fence failed"}; retried`);
+      log.warn(`[PlayerCorpSim] ${key} ${what} not durable yet: ${(fenced && fenced.errorMsg) || "fence failed"}; retried`);
     }
+    return false;
+  }
+
+  // True once the journal holds the batch with this window's LP split. It waits for that batch only: the members table
+  // as a whole is seldom clean (other members' windows, wallets, ops).
+  function lpSplitDurable(characterID, pending, save) {
+    if (lpSplitMarks.get(characterID)?.key !== pending.key) {
+      // Not marked by this process (loaded after a restart): written again under a new mark.
+      const fence = store.captureCareerPersistence?.();
+      if (fence?.success !== true) return durableNow(pending.key, "LP split");
+      save(pending);
+      lpSplitMarks.set(characterID, { key: pending.key, fence });
+    }
+    const queued = store.queueCareerRows?.();
+    // Queued fences switched off: the whole-table fence, which then writes at once.
+    if (!queued || queued.errorMsg === "CAREER_QUEUE_UNSUPPORTED") return durableNow(pending.key, "LP split");
+    if (lpSplitMarks.get(characterID).fence.isDurable() === true) return true;
+    if (queued.success !== true && log) log.warn(`[PlayerCorpSim] ${pending.key} LP split not durable yet: ${queued.errorMsg}; retried`);
     return false;
   }
 
@@ -2637,12 +2692,18 @@ function createSimulation(deps = {}) {
     return { ...pending, stage: "priced", buyback: null, buybackNote: note, sales: [], gross: 0, tax: 0, net: 0 };
   }
 
+  // A mission window's whole LP: the member's net plus the corporation's share.
+  function missionLpOf(window) {
+    return (Number(window.lp) || 0) + (Number(window.lpShare) || 0);
+  }
+
   // The window's work in a few words, for the roster and the tax line.
   function summarize(window) {
     const where = window.systemID ? ` in ${systemName(window.systemID)}` : "";
     const ship = window.shipName || "ship";
     if (window.activity === "ratting" && window.mission) {
-      return `Ran a Level ${window.mission.level} mission${where}${window.lossRecorded ? `, lost its ${ship}` : window.lp > 0 ? ` for ${window.lp} LP` : ""}`;
+      const share = window.lpShare > 0 ? ` (${window.lpShare} LP to the corp)` : "";
+      return `Ran a Level ${window.mission.level} mission${where}${window.lossRecorded ? `, lost its ${ship}` : missionLpOf(window) > 0 ? ` for ${missionLpOf(window)} LP` : ""}${share}`;
     }
     if (window.activity === "ratting") {
       const rats = window.outcome ? window.outcome.rats : 0;
@@ -2724,6 +2785,7 @@ function createSimulation(deps = {}) {
 
   function finish(rowArg, member, window, flowing) {
     const characterID = toPositiveInt(member.characterID, 0);
+    lpSplitMarks.delete(characterID);
     const buyback = window.activity === "mining" && window.buyback ? window.buyback : null;
     // A window kept at the wallet cap sold nothing: no buyback sale, and it counts as mining (keptAtCap).
     const sold = buyback && !buyback.kept ? buyback : null;
@@ -2759,6 +2821,7 @@ function createSimulation(deps = {}) {
         windowEndMs: window.windowEndMs,
         systemID: window.systemID,
         kills: window.activity === "ratting" && window.outcome ? window.outcome.rats : 0,
+        ...(window.mission && missionLpOf(window) > 0 ? { lp: missionLpOf(window), lpShare: Number(window.lpShare) || 0 } : {}),
       });
       if (!recorded.success) throw new Error(recorded.errorMsg);
     }
@@ -2805,7 +2868,7 @@ function createSimulation(deps = {}) {
       ...(window.mission ? { missionsDone: Math.round(((Number(rowArg.missionsDone) || 0) + (Number(window.missionsDone) || 0)) * 1000) / 1000 } : {}),
       lastWindow: {
         serial: window.serial,
-        ...(window.mission ? { mission: { agentID: window.mission.agentID, level: window.mission.level, lp: window.lp || 0 } } : {}),
+        ...(window.mission ? { mission: { agentID: window.mission.agentID, level: window.mission.level, lp: missionLpOf(window) } } : {}),
         activity: window.activity,
         // what an ice or gas trip mined, then why it earned nothing.
         note: [window.minedNote, window.note || window.buybackNote].filter(Boolean).join("; ") || null,

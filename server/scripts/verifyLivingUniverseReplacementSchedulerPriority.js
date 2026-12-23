@@ -12,7 +12,8 @@ if (!process.env.EVEJS_VERIFY_ROOT) {
 process.env.EVEJS_SKIP_NPC_STARTUP = "1";
 process.env.EVEJS_LIVING_UNIVERSE_ENABLED = "false";
 process.env.EVEJS_LIVING_ECONOMY_ENABLED = "false";
-process.env.EVEJS_X_EVE_ENABLED = "false";
+// The X-Eve kernel has no switch; this verifier runs without one, on the test stand-in.
+require("../tests/helpers/idleXEveKernel")();
 
 const assert = require("assert/strict");
 const { performance } = require("perf_hooks");
@@ -33,7 +34,6 @@ const universeRuntime = require(
 
 const NOW_MS = 1_785_000_000_000;
 const CONFIG_KEYS = [
-  "xEveEnabled",
   "livingEconomyEnabled",
   "livingUniverseSchedulerBudgetMs",
   "livingUniverseMaxDueFlightsPerTick",
@@ -44,7 +44,6 @@ const originalConfig = Object.fromEntries(
 );
 
 function configure({ dueLimit = 4, budgetMs = 50 } = {}) {
-  config.xEveEnabled = false;
   config.livingEconomyEnabled = true;
   config.livingUniverseSchedulerBudgetMs = budgetMs;
   config.livingUniverseMaxDueFlightsPerTick = dueLimit;

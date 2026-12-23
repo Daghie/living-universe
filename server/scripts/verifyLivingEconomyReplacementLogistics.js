@@ -3,7 +3,8 @@
 process.env.EVEJS_SKIP_NPC_STARTUP = "1";
 process.env.EVEJS_LIVING_UNIVERSE_ENABLED = "false";
 process.env.EVEJS_LIVING_ECONOMY_ENABLED = "false";
-process.env.EVEJS_X_EVE_ENABLED = "false";
+// The X-Eve kernel has no switch; this verifier runs without one, on the test stand-in.
+require("../tests/helpers/idleXEveKernel")();
 
 const assert = require("assert/strict");
 
@@ -31,7 +32,6 @@ const GOOD_TYPE_ID = 34;
 const NOW_MS = 1_784_995_200_000;
 
 const CONFIG_KEYS = [
-  "xEveEnabled",
   "livingEconomyEnabled",
   "livingEconomyRegionalRoutingEnabled",
   "livingEconomyMaxActiveJobs",
@@ -52,7 +52,6 @@ function stockKey(stationID, typeID) {
 }
 
 function configure(maximumJobs) {
-  config.xEveEnabled = false;
   config.livingEconomyEnabled = true;
   config.livingEconomyRegionalRoutingEnabled = true;
   config.livingEconomyMaxActiveJobs = maximumJobs;

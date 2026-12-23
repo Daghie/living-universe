@@ -16,7 +16,6 @@ function createPirateIcePriority(d) {
   const profile = d.profile || ((_label, run) => run());
   return function prioritize(rows, nowMs) {
     const held = new Set();
-    if (!d.enabled()) return held;
     const home = profile("pirateMining.icePriority.home", () => rows.filter(f => f.pirateMining && f.family === "miner" && f.phase === "docked" &&
       !f.materialized && !f.missionID && !f.missionJourney && !f.knownSpaceIceExpedition && !f.gasExpedition &&
       !f.encounterID && !f.freightJobID && !f.dutyRelocation && !f.retirementOperationID &&

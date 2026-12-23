@@ -749,7 +749,11 @@ function buildCandidate(economyState, stockMap, getStockRow, station, good, nowM
   const producerCeiling = catalog.getProducerCeiling(station, good);
   if (producerCeiling <= 0) return null;
   const productRow = getStockRow(stockMap, station.stationID, good.typeID);
-  const currentQuantity = toPositiveInt(productRow && productRow.quantity, 0);
+  // Spares kept for the pilots who live here are not shelf stock: the factory
+  // builds until they are complete and its own shelf is free to send out.
+  const residentKept = toPositiveInt(options.residentReserves?.get(
+    `${station.factionID}:${station.stationID}:${good.typeID}`), 0);
+  const currentQuantity = Math.max(0, toPositiveInt(productRow && productRow.quantity, 0) - residentKept);
   const normalShortage = Math.max(0, producerCeiling - currentQuantity);
   const priorityDemandUnits = toPositiveInt(options.priorityDemandUnits, 0);
   const demandDriven = priorityDemandUnits > 0;
@@ -903,6 +907,7 @@ async function collectStockInputNeeds(economyState, stockMap, getStockRow, stati
         const candidate = buildCandidate(economyState, stockMap, reader, station, good, nowMs, {
           priorityInputReserveByTypeID: getPriorityInputReserveByTypeID(reservations, station.stationID, good.typeID),
           onShortInputs: (record) => { found.push(record); next.push(record); },
+          residentReserves: options.residentReserves,
         });
         if (candidate && !candidate.inventAhead) next.push(candidate);
       } catch (error) {
@@ -1060,6 +1065,7 @@ async function buildCandidates(economyState, stockMap, getStockRow, nowMs, optio
           nowMs,
           {
             idleRecorder: options.idleRecorder,
+            residentReserves: options.residentReserves,
             priorityDemandUnits: priorityDeficitByTypeID.get(good.typeID) || 0,
             priorityRequirementKind:
               priorityRequirementKindByTypeID.get(good.typeID) || "",
@@ -2520,6 +2526,7 @@ async function process(economyState, stockMap, dependencies, nowMs = simNow()) {
         reportFailure: dependencies.reportFailure,
         workBudget,
         priorityRequirements: dependencies && dependencies.priorityRequirements,
+        residentReserves: dependencies.residentReserves,
         workerIndex,
         stats: candidateStats,
         idleRecorder,

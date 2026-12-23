@@ -20,6 +20,8 @@ The time allowance does not cap everything the server does in a pass, so a due f
 
 **NPCs in fights (EveJS 261115.2 base).** An NPC thinks when something happens to it, such as a hit, a lost lock or a timer running out, not on every pass. NPCs that are due go most overdue first. A system with a fight in it gets a larger allowance for NPC thinking: about 8 milliseconds per pass in LU, where EveJS itself uses 20.
 
+**Fewer pauses after a start (1.0.2).** A corporation's first plan after a start now works out its planet prices in small pieces (a new corporation or a free slot can still cost one pause of 0.3 to 3 seconds, once). Creating pirate home ore sites saves once instead of once per site. Corporation explorers wait with new sites while saves are behind. The server log now says how long the X-Eve start took and on what.
+
 **A failed save tries again by itself (EveJS 261115.2 base).** It retries after 4 seconds, then waits twice as long each time, up to a minute, until the save works.
 
 **Arrivals.** Several wings arriving together can appear over a few passes. The normal limit is 6 flights per pass, within a time allowance of about 8 milliseconds. Flights involved with a player, recent arrivals and a player entering a system can change the order or skip the count limit, but not the time check. Busy queues or missing hull stock can delay a flight. Nothing wipes the population automatically.

@@ -2456,18 +2456,23 @@ function resumeIndustryJobsForStructureServices(structureID, serviceIDs, options
 // Each installed or paused job's time left is scaled by `timeFactor` (old speed / new speed),
 // the same way the structure resume above moves endDate. startDate is never changed: the v1
 // output receipt key reads it. Pending installs, due and finished jobs are left alone.
+// options.startedFrom / startedBefore (filetime) limit it to jobs installed in that window (MON-F3 retry).
 function retimeInstalledIndustryJobs(timeFactor, options = {}) {
   const factor = typeof timeFactor === "number" ? timeFactor : Number.NaN;
   if (!Number.isFinite(factor) || factor <= 0 || Math.abs(factor - 1) <= 1e-12) {
     return { success: true, data: { changedJobIDs: [] } };
   }
   const now = normalizeIndustryFileTime(options.nowFiletime, currentFileTime());
+  const startedFrom = options.startedFrom === undefined ? null : BigInt(options.startedFrom);
+  const startedBefore = options.startedBefore === undefined ? null : BigInt(options.startedBefore);
   const jobsTable = ensureJobsTable();
   const changedJobs = [];
   for (const [jobID, job] of Object.entries(jobsTable.jobs || {})) {
     const normalizedJob = normalizeIndustryJobRecord(job);
     const status = toInt(normalizedJob && normalizedJob.status, 0);
+    const startDate = normalizedJob ? normalizeIndustryFileTime(normalizedJob.startDate, 0n) : 0n;
     if (!normalizedJob || normalizedJob.installationPending === true ||
+        (startedFrom !== null && startDate < startedFrom) || (startedBefore !== null && startDate >= startedBefore) ||
         (status !== INDUSTRY_STATUS.INSTALLED && status !== INDUSTRY_STATUS.PAUSED)) {
       continue;
     }
@@ -2490,9 +2495,15 @@ function retimeInstalledIndustryJobs(timeFactor, options = {}) {
   if (!persistJobsTable(jobsTable)) {
     return { success: false, errorMsg: "WRITE_ERROR", data: { changedJobIDs: [] } };
   }
+  // The new end times are saved: a throw from here on must not read as a failed re-time, or a retry scales them twice.
   for (const job of changedJobs) {
-    queueDurableIndustryJobReconciliation(job.jobID);
-    notifyIndustryJob(job);
+    for (const tell of [() => queueDurableIndustryJobReconciliation(job.jobID), () => notifyIndustryJob(job)]) {
+      try {
+        tell();
+      } catch (error) {
+        log.warn(`[IndustryRuntime] re-timed job ${job.jobID} is saved, telling about it failed: ${error && error.message}`);
+      }
+    }
   }
   return {
     success: true,

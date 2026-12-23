@@ -318,14 +318,20 @@ function applyFeatureSettings({ config, resize = null }, body = {}, audience = "
   if (pendingApplied.length) {
     const domains = [...new Set(Object.keys(writes).map((key) => findDefinition(config, key))
       .filter(Boolean).map((definition) => definition.configFile))];
-    try {
-      if (Object.keys(writes).length) config.saveConfig(writes, domains.length ? { domains } : {});
-      if (Object.keys(localWrites).length) config.saveLocalProfile(localWrites);
-      applied.push(...pendingApplied);
-    } catch (error) {
-      const detail = Array.isArray(error && error.errors) ? error.errors.join(" ") : error.message;
-      for (const entry of pendingApplied) refused.push({ id: entry.id, error: `Not saved: ${detail}` });
-    }
+    // MON-F2: two files, two answers. A failure on one never reports the other file's saved values as refused.
+    const saveFile = (values, save) => {
+      const entries = pendingApplied.filter((entry) => Object.prototype.hasOwnProperty.call(values, entry.id));
+      if (!entries.length) return;
+      try {
+        save();
+        applied.push(...entries);
+      } catch (error) {
+        const detail = Array.isArray(error && error.errors) ? error.errors.join(" ") : error.message;
+        for (const entry of entries) refused.push({ id: entry.id, error: `Not saved: ${detail}` });
+      }
+    };
+    saveFile(writes, () => config.saveConfig(writes, domains.length ? { domains } : {}));
+    saveFile(localWrites, () => config.saveLocalProfile(localWrites));
   }
   return { statusCode: 200, body: { ...readFeatureSettings({ config, resize }, audience), ok: refused.length === 0, applied, refused } };
 }

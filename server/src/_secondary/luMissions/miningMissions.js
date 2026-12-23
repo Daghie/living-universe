@@ -12,18 +12,19 @@
 // Per offer: one Map lookup, a few integer hashes and one small shell copy. Nothing per tick, no timer.
 
 const picker = require("./picker");
-const { createHeldSet } = require("./heldSet");
+const { closedMissionID, createHeldSet } = require("./heldSet");
 
 const KIND = "mining";
-const MENU_SIZE = 3;
+// C25 (owner): the whole level pool is the menu; none of the last RECENT_KEEP offers at this agent comes back.
+const RECENT_KEEP = 8;
 const LEVELS = Object.freeze([1, 2, 3, 4]);
 
 function createMiningMissions({ catalog, agentIndex, settings, rewardsFor = null, rewardMultiplier = () => 1, clock = null,
-  getRecord = null, log = null }) {
+  getRecord = null, readHistory = null, log = null }) {
   if (!catalog || !catalog.byLevel || !agentIndex || typeof settings !== "function") {
     throw new TypeError("luMissions mining: catalog, agentIndex and settings are required");
   }
-  const counter = picker.createOfferCounter();
+  const memory = picker.createOfferMemory({ keep: RECENT_KEEP });
   const counters = { offers: 0, emptyMenu: 0, shareStock: 0, rewardsAuthored: 0, accepted: 0, quits: 0, completed: 0 };
   // pilot:agent pairs holding an ACCEPTED LU mining mission of this process (the record is gone when 'quit' arrives).
   const held = createHeldSet();
@@ -59,7 +60,7 @@ function createMiningMissions({ catalog, agentIndex, settings, rewardsFor = null
     return mission;
   }
 
-  function offer(agentRecord, characterID, nowMs) {
+  function offer(agentRecord, characterID, nowMs, past) {
     const found = eligible(agentRecord);
     if (!found) {
       counters.emptyMenu += 1;
@@ -69,15 +70,17 @@ function createMiningMissions({ catalog, agentIndex, settings, rewardsFor = null
     const agentID = Number(agentRecord.agentID);
     // The menu day follows the world clock (livingSimClock.simNow) when one is injected, else the offer's time.
     const day = picker.dayIndex(clock ? clock() : nowMs);
-    const n = counter.next(characterID, agentID);
+    const { n, recent } = memory.next(characterID, agentID, past,
+      (contentID) => (catalog.shellByContentID.has(contentID) ? contentID : null));
     if (!picker.shareRoll({ characterID, agentID, day, n, percent: config.sharePercent })) {
       counters.shareStock += 1;
       return null;
     }
-    const menu = picker.dailyMenu({ agentID, day, candidates: found.candidates, size: MENU_SIZE });
-    const contentID = picker.pickFromMenu({ menu, characterID, agentID, day, n });
+    const menu = picker.dailyMenu({ agentID, day, candidates: found.candidates, size: found.candidates.length });
+    const contentID = picker.pickFromMenuAvoiding({ menu, characterID, agentID, day, n, recent });
     const shell = catalog.shellByContentID.get(contentID);
     if (!shell) return null;
+    memory.record(characterID, agentID, contentID);
     const mission = structuredClone(shell);
     counters.offers += 1;
     const percent = Number(config.rewardPercent);
@@ -93,10 +96,11 @@ function createMiningMissions({ catalog, agentIndex, settings, rewardsFor = null
         held.add(key);
         counters.accepted += 1;
       }
-    } else if (event === "quit") {
-      if (held.delete(key)) counters.quits += 1;
-    } else if (event === "completed") {
-      if (held.delete(key)) counters.completed += 1;
+    } else if (event === "quit" || event === "completed") {
+      // MW-11: an accept of an earlier process is not held; the saved history says which mission just closed.
+      if (held.delete(key) || catalog.shellByContentID.has(closedMissionID(readHistory, characterID, agentID, event))) {
+        counters[event === "quit" ? "quits" : "completed"] += 1;
+      }
     } else if (event === "offer_expired") {
       held.delete(key);
     }
@@ -111,4 +115,4 @@ function createMiningMissions({ catalog, agentIndex, settings, rewardsFor = null
   return { kind: KIND, shells: catalog.shells, claims, offer, onEvent, stats };
 }
 
-module.exports = { KIND, MENU_SIZE, createMiningMissions };
+module.exports = { KIND, RECENT_KEEP, createMiningMissions };

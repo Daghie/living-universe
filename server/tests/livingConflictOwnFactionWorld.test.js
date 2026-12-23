@@ -74,8 +74,13 @@ test("mixed real population wings exclude patrols of every attacker faction", { 
   const attackers = [pick(500012, "pirate"), pick(500010, "pirate")];
   const friendly = [pick(500012, "police"), pick(500010, "police")];
   const foreign = pick(500001, "police");
+  // C32 (owner 21 Dec): no pirate is moved into high-sec, so the contact is staged where the first attacker already is
+  // (null-sec), and the adapters carry the security lookup every server caller passes.
+  foreign.currentSystemID = attackers[0].currentSystemID;
+  const world = require("../src/space/worldData");
+  const getSecurity = id => world.getSolarSystemByID(id)?.security ?? 1;
   const encounter = require("../src/space/npc/ambientTraffic/livingConflictRuntime")
-    .scheduleEncounter(base, NOW, { config: { livingConflictEnabled: true } }, {
+    .scheduleEncounter(base, NOW, { config: { livingConflictEnabled: true }, getSecurity }, {
       attackerFlightIDs: attackers.map(f => f.flightID),
       defenderFlightIDs: [foreign.flightID, ...friendly.map(f => f.flightID)], forceMajor: true,
     });

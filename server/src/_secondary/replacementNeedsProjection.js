@@ -141,7 +141,10 @@ function* buildReplacementNeedsSteps({ actors, demands = [], custody = [], balan
     const issue = matchingIssue(actor), awaiting = positive(actor.awaitingStockShipTypeID);
     let kind = null, missing = null;
     if (awaiting && Number(issue?.shipTypeID) !== awaiting) {
-      kind = positive(actor.losses) || positive(actor.replacementCount) || positive(actor.stockGeneration) ? "destroyed" : "firstIssue";
+      // 101 IND-W2: stockGeneration also advances past returned or cancelled records, so it is not evidence
+      // of a loss; a latest boarding that was handed back means this wait is not a destroyed ship either.
+      kind = (positive(actor.losses) || positive(actor.replacementCount)) &&
+        issuesByActor.get(String(actor.actorID))?.at(-1)?.status !== "returned" ? "destroyed" : "firstIssue";
     } else if (issue && actor.shipEquipment && !actor.shipEquipment.rearmed && typeof remainingItems === "function") {
       const remaining = normalize(remainingItems(actor));
       missing = rows(issue.items).map(item => ({ ...item, quantity: Math.max(0, positive(item.quantity) - (remaining.get(positive(item.typeID)) || 0)) })).filter(item => item.quantity);

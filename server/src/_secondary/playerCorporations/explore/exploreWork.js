@@ -27,6 +27,10 @@ const { pace: sharedPace } = require("../pace");
 
 const HACK_OVERHEAD_MS = 60_000; // time a member is busy hacking one site
 const MAX_SITES_PER_WINDOW = 4;
+// LU 102: a site's first visit saves its can layout and waits for it, at most 5 s. Behind a big or an old
+// save queue that wait runs out, so no site is started then.
+const SAVES_BEHIND_BYTES = 8 * 1024 * 1024;
+const SAVES_BEHIND_AGE_MS = 1500;
 const toPositiveInt = (value, fallback = 0) => {
   const numeric = Math.trunc(Number(value));
   return Number.isFinite(numeric) && numeric > 0 ? numeric : fallback;
@@ -52,6 +56,7 @@ const toPositiveInt = (value, fallback = 0) => {
 //   position }] (core.sites.listGasSites), siteActive?(siteID) -> true |
 //   false | null (unknown: kept), markScanned?({ ownerID, siteID, systemID,
 //   family }) },
+//   persistenceCounters?() (gameStore getPersistenceCounters; missing = no wait),
 //   pace?() (pace.js: yields the thread when the slice ran long; a run awaits
 //   it between systems and sites), memberActive?(characterID, corporationID)
 //   -> boolean (after a yield: a member removed meanwhile hacks no more sites)
@@ -68,6 +73,11 @@ function createExploreWork(deps = {}) {
   const areaSystems = typeof deps.areaSystems === "function" ? deps.areaSystems : () => null;
   const pace = typeof deps.pace === "function" ? deps.pace : sharedPace;
   const memberActive = typeof deps.memberActive === "function" ? deps.memberActive : () => true;
+  const persistenceCounters = typeof deps.persistenceCounters === "function" ? deps.persistenceCounters : () => null;
+  const savesBehind = () => {
+    const counters = persistenceCounters();
+    return Boolean(counters) && (counters.direct.backlogBytes > SAVES_BEHIND_BYTES || counters.oldestBatchAgeMs > SAVES_BEHIND_AGE_MS);
+  };
   // To Hack sites an explorer already finished: its bookmark is deleted, and
   // if that fails (it then stays up to 4 hours) the site is not walked again.
   const handled = new Set();
@@ -291,12 +301,18 @@ function createExploreWork(deps = {}) {
     let looted = 0;
     let blocked = 0;
     let lastSystemID = null;
+    let waiting = false;
     for (const site of ordered) {
       if (hacked >= budget) break;
       await pace();
       // Removed while the thread was free: nothing more for that corp.
       if (stopping()) return { worked: false, note: "stopped" };
       if (!memberActive(characterID, corporationID)) return { worked: false, note: "no longer a member" };
+      // No yield between this check and the site's save. The window's bookmarks below need no such save.
+      if (savesBehind()) {
+        waiting = true;
+        break;
+      }
       const done = await deps.exploreSites.hackSite({
         corporationID,
         characterID,
@@ -316,6 +332,7 @@ function createExploreWork(deps = {}) {
           continue;
         }
         if (done.errorMsg === "EXPLORE_PLAYER_IN_SYSTEM") blocked += 1;
+        else if (done.pending) log?.info?.(`[ExploreWork] ${site.siteKey}: its save is still pending; tried again later`);
         else if (log) log.warn(`[ExploreWork] ${site.siteKey}: ${done.errorMsg}`);
         continue;
       }
@@ -366,12 +383,13 @@ function createExploreWork(deps = {}) {
     if (hacked === 0 && bookmarked === 0 && gasFiled === 0) {
       let note = "no sites to scan out in range";
       if (ordered.length) note = blocked === ordered.length ? "every site in range had a player in it" : "no site in range had work left";
-      return { worked: false, note };
+      return { worked: false, note: waiting ? "waiting for saves" : note };
     }
     const parts = [];
     if (hacked) parts.push(`hacked ${notes.join("; ")}${looted ? ` (${looted} items to the corp hangar)` : ""}`);
     if (bookmarked) parts.push(`bookmarked ${bookmarked} combat site${bookmarked === 1 ? "" : "s"}`);
     if (gasFiled) parts.push(`bookmarked ${gasFiled} gas site${gasFiled === 1 ? "" : "s"}`);
+    if (waiting) parts.push("waiting for saves");
     return { worked: true, note: parts.join("; "), ...(lastSystemID ? { systemID: lastSystemID } : {}) };
   }
 

@@ -37,7 +37,7 @@ function createCorpActivity({ log = null, intervalMs = INTERVAL_MS, maxLines = M
     if (worked) {
       row.worked += 1;
       row.net += Number(window.net) || 0;
-      row.lp += Number(window.lp) || 0;
+      row.lp += (Number(window.lp) || 0) + (Number(window.lpShare) || 0);
       for (const entry of Array.isArray(window.ore) ? window.ore : []) {
         const id = String(entry.typeID);
         const held = row.ore.get(id) || { typeID: entry.typeID, typeName: entry.typeName || entry.name, quantity: 0 };

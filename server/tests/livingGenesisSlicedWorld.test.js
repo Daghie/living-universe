@@ -59,12 +59,14 @@ test("a sliced start-up (clock moving between passes) builds the same world as t
   const reference = oneShotReceipt();
   assert.equal(reference.notReadyPasses, 0, "one-shot: built in the first pass");
   assert.equal(reference.created, true);
-  // A fresh durable store can make the one-shot reference take ONE persist-wait pass;
-  // livingUniverseRuntime.js:15301 logs the pass count whenever job.slices > 1. Only that
-  // single persist pass is allowed - never the NOT_READY spread the sliced run shows below.
-  assert.ok(reference.spreadLine === null ||
-    /Start-up took 2 passes; largest slice \d+ ms \(ending in persist\)/.test(String(reference.spreadLine)),
-    `one-shot spread line: ${reference.spreadLine}`);
+  // A fresh durable store makes the one-shot reference wait for the save worker: once for the population
+  // fence (a queued first save, see livingFreshWorldFirstSave.test.js) and once for the
+  // final persist. A fast enough save skips either. Only these two waits, each at most once and in this
+  // order: any other reason (a NOT_READY spread included) or a further pass is red.
+  const waits = reference.startupWaits;
+  const allowedWaits = ["LIVING_UNIVERSE_STARTUP_POPULATION_PENDING", "LIVING_UNIVERSE_STARTUP_SAVE_PENDING"];
+  assert.deepEqual(waits, allowedWaits.filter((name) => waits.includes(name)),
+    `one-shot start-up waits: ${JSON.stringify(waits)}; ${reference.spreadLine}`);
   assert.ok(reference.actors >= 1000, `one-shot actors ${reference.actors}`);
 
   const sliced = remember(run(freshEnv({ EVEJS_TEST_GENESIS_SLICE_MS: "1" })));

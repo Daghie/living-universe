@@ -22,7 +22,7 @@ For files and code, see the [technical page](../technical/30-combat-and-losses.m
 - Ships already in active warp.
 - **Capsules. AI pilots never target pods, even under manual NPC orders.** The one exception is a hostile-wing hunt (on by default): in null sec the hunting wing can kill your capsule 5 seconds after your ship dies.
 
-An attacker can earn retaliation even from a victim with no faction. A live help call lets responders engage the attacker it names. A ship remembers attackers for 60 seconds, and switches target only if a new one out-damages the current one by more than 20%.
+An attacker can earn retaliation even from a victim with no faction. A live help call lets responders engage the attackers it names. A ship remembers attackers for 60 seconds, and switches target only if a new one out-damages the current one by more than 20%.
 
 **Locking and firing.**
 1. The ship requests a lock and waits. Lock time depends on its scan resolution and the target's signature, so small ships are locked more slowly. Since bundle 29 no NPC locks in under 2.5 seconds, and sentry guns and towers lock by your ship's size (about 4.4 s on a Rifter, 4.2 s on a Venture, 2.6 s on a cruiser, 2.5 s on bigger ships; before, a flat 2 s). Your own locks are unchanged. Setting `livingNpcLockBalanceEnabled`, on by default; off gives the stock EVE lock times.
@@ -56,7 +56,7 @@ Ships recheck their modules every few seconds. That is not the fire rate, which 
 - **Unwatched:** the result is a seeded casualty choice, influenced by security and ship survivability. Police can answer a raid without a player present (#285), and their strength helps the defenders only after they arrive. No locks or weapon cycles are simulated.
 - An observed encounter can also get a scripted ending after its window, if no live combat is holding it.
 
-**Ending a fight.** A route timer or one death does not clear survivors still fighting or tackled. Locks, active effects and recent aggression hold a flight in place, and normal travel resumes when that ends. A help call ends the hunt when its attacker turns from ship to pod.
+**Ending a fight.** A route timer or one death does not clear survivors still fighting or tackled. Locks, active effects and recent aggression hold a flight in place, and normal travel resumes when that ends. A help call stops hunting an attacker who turns from ship to pod; it goes on against any others it covers.
 
 **Scheduled conflict.** New encounters are tried about every 20 minutes (15 to 25), with at most 4 at once. The first can come 90 seconds after they start. An encounter's nominal length is 10 minutes, but a live fight can run past that.
 

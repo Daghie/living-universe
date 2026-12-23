@@ -133,6 +133,10 @@ const LEGACY_TOMBSTONES = new Set([
   "industrialMiningCrewsVirtualProductionEnabled",
   "industrialMiningCrewsEconomyEnabled",
   "livingUniverseCorporationStockGroundUnsuppliedPilots",
+  // Always on since 1.0.2 (owner, 19 Dec 2026): the on/off switch is gone. Old files still name them.
+  "miningMissionsEnabled",
+  "xEveEnabled",
+  "livingConflictProtectionEnabled",
   ...DELETE_KEYS,
   ...DECONFIGURED_KEYS,
   ...REPLACED_KEYS,
@@ -1166,4 +1170,5 @@ module.exports = {
   EVEJS_VERSION,
   ConfigValidationError,
   createConfigManager,
+  LEGACY_TOMBSTONES, // the update's settings carry keeps these (tools/lu-update/fullTree.js)
 };

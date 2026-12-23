@@ -1,6 +1,6 @@
 # Hired crews
 
-Crews of NPC pilots a player can hire to mine, haul or escort. **Hired crews are an early concept and are being removed after 1.0.** **This feature is off in the shipped settings**, so everything below applies only if the server owner turns it on. Turning it on takes effect after a server restart.
+Crews of NPC pilots a player can hire to mine, haul or escort. **Hired crews are no longer offered. The feature is switched off, and this page is kept only for reference.** Everything below applies only if the server owner turns it on. Turning it on takes effect after a server restart.
 
 For files and code, see the [technical page](../technical/40-flight-and-hired-crews.md).
 

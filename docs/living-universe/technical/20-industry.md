@@ -19,6 +19,13 @@ All three blueprint-library switches default on, in the schema and in `config/xe
 
 Value precedence: `EVEJS_*` environment, then `evejs.config.x-eve.local.json`, then `evejs.config.x-eve.json`, then `config/*.json`, then schema default (`server/src/config/manager.js`).
 
+## Changes in 1.0.2
+
+- A factory does not count the spares of pilots living at its station as shelf stock (totals from the previous freight walk, memory only).
+- Set-aside refinery runs are looked at once per start; owed minerals are paid (at most 5 runs per pulse). `/economy status` and LU Monitor count set-aside and overdue runs.
+- Fit recovery grants 1 + reserve depth copies; freight and refit spare demand follow the same setting. A returned hull counts as a first issue, not destroyed.
+- Limit: the market review keeps twice the spares only, so part of a factory's spare wing can be listed for sale.
+
 ## Second-pass test evidence
 
 See test results (kept with the team notes), run on 6 Nov 2026 on a build that contains the installed code. They are docs evidence only. Invention tests passed, on the faction path with fixture stock.

@@ -50,10 +50,11 @@ command it prints before retrying Setup.
   profile), `.env`, `.env.local` and `EvEJSConfig.bat` keep your copy.
   `evejs.config.x-eve.json` and `externalservices/market-server/config/market-server.local.toml`
   are carried over: your file stays, with the release's new settings added.
-  - A setting the release's file does not list is still yours and is kept. It is dropped only when
-    the new version's settings list (`server/src/config/schema`) no longer knows it, because the
-    server refuses to start on an unknown profile key. If that list cannot be read, nothing is
-    dropped.
+  - A setting the release's file does not list is still yours and is kept, a retired one (ignored by
+    the server, listed in `server/src/config/manager.js`) included. It is dropped, and named in the
+    plan, only when the new version neither knows nor retired it, because the server refuses to start
+    on such a profile key. If that list cannot be read, nothing is dropped.
+  - When there is nothing to add or drop, `evejs.config.x-eve.json` is left byte for byte.
   - The market file keeps keys and sections only you have. If a value spans several lines, your
     whole file is kept as it is and the release's new keys are not added.
   - The plan you answer y/n to names every key: your values that differ from the release's, your
@@ -172,7 +173,16 @@ This matters most on a first update of an install made before b23, which has no 
 
 ## Dry run, plan hash and the fast class
 
-`update --dry-run` changes nothing. It takes the run lock, refuses while an earlier run is unfinished
+`update --dry-run` changes nothing in the install folder, not one file or timestamp. Opening a database
+would already rewrite its `-wal`/`-shm` side files, so it reads private copies (database and `-wal`) in
+a `.lu-dry-run-*` folder beside the install (the system temp folder if that cannot be written) and removes
+them, also after an error or Ctrl-C. A folder a killed dry run left behind is removed at the next `update`
+of that install (only one that carries the dry run's own mark and whose process is gone; any other is only
+named). Free space is measured before anything is copied: without reflinks the copies need about the size of
+the databases (a trial of a save conversion about four times the world and three times the market). Too
+little room is not a refusal: the plan is still printed and what needs a database reads "not checked in a
+dry run", including the plan hash. If a server port answers, the dry run refuses before it copies. It only looks at
+the run lock. It refuses while another run holds it, while an earlier run is unfinished
 (`RUN_UNFINISHED`) or still waits for `confirm-update` (`PREVIOUS_UPDATE_PENDING`), runs the read-only
 checks and prints the plan:
 
@@ -186,7 +196,11 @@ checks and prints the plan:
 A dry run is a rehearsal, not a promise. Its first pass only probes queued writes; the full
 whole-store continuity audit runs at write time, so a real update can still refuse. A blocker ends the
 run with `MIGRATION_BLOCKED` and its text. If world or market steps are pending they are rehearsed on a
-private copy of the stores; a failure there is `MIGRATION_DRY_RUN_FAILED`.
+private copy of the stores; a failure there is `MIGRATION_DRY_RUN_FAILED` (a full disk is not: the trial
+then reads "not checked"). A database that cannot be copied refuses `DRY_RUN_COPY_FAILED`, one that changes
+while it is copied `DRY_RUN_STORE_CHANGED`. Not checked in a dry run: the backup itself and the damage
+check of the stores, which after you confirm is the full audit for a full update and only a quick check
+for a fast one.
 
 - `--expect-plan <hash>` (the 64 characters the dry run printed) runs only that exact plan: file list,
   file contents and release stamp. It does not pin the update class; add `--require-fast` for that. Any difference is `PLAN_CHANGED`, also if the release changes after
@@ -272,7 +286,7 @@ The market server is a Rust program built from `externalservices/market-server/`
 the old program behind. The Linux launcher also ties its build to the EveJS version, so an
 update that moves EveJS needs a rebuild too. The plan and the end-of-update text then say "The market program must be
 rebuilt" and name the command; `status` prints `Market program out of date` until it is rebuilt
-(`tools/lu-update/marketProgram.js`).
+(`tools/lu-update/marketProgram.js`). Not when the release's ready-built program was installed.
 
 | System | Where the program comes from | Rebuild command |
 |---|---|---|
@@ -281,7 +295,7 @@ rebuilt" and name the command; `status` prints `Market program out of date` unti
 | Windows | the LU start (`tools/ServerStack/EnsureMarketServer.ps1`) compares `target/release/market-server.sources.sha256` with the source digest (`status` accepts the digest in code-unit order and in PowerShell's culture order, since `Sort-Object FullName` sorts `phantom_buy_tests.rs` before `phantom_buy.rs`) | none: the next start rebuilds it by itself (Rust needed, takes minutes) |
 | Other | `externalservices/market-server/target/release/market-server` | `cargo build --release --locked` in that folder |
 
-The update never builds it: cargo may need the network for new crates and takes minutes, and the
+The update never builds it (from 1.0.2 it can install the release's ready-built Linux program, see the how-to): cargo may need the network for new crates and takes minutes, and the
 Linux build cache belongs to the launcher. No stale program starts silently: the Linux launcher
 ## After the first start
 

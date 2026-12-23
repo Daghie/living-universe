@@ -144,3 +144,24 @@ test("W8: a synchronous spin inside the async planner refreshAll is named by the
   const report = await w.next();
   assert.match(report.firstLabel, /^playerCorp\.refreshAll:/);
 });
+
+test("W9: the planetary industry part of a corp plan is named step:pi, not just step", async (t) => {
+  const { createPlanning } = require("../src/_secondary/playerCorporations/planner/planningRuntime");
+  const w = watch();
+  t.after(() => w.handle.stop());
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  const planning = createPlanning({
+    pi: { begin: () => ({ canMake: () => false, finish: () => { spin(1500); return { weeks: 2, targets: [], pilots: [], planets: [] }; } }) },
+    listGoals: () => [],
+    corpStock: { read: () => ({ items: {}, blueprints: [], stationID: 1, note: null }) },
+    staticData: { getType: () => null, isMineral: () => false, isInventedBlueprint: () => false, outOfScopeReason: () => null, getBlueprintForProduct: () => null },
+    readMembers: () => [],
+    getCorporationRecord: (id) => ({ corporationID: id, corporationName: "W9", ceoID: 1, stationID: 1 }),
+    listCorporationIDs: () => [98000001],
+    pace: async () => true,
+    now: () => 1_000_000, refreshMs: 60_000,
+  });
+  await planning.refreshAll();
+  const report = await w.next();
+  assert.equal(report.firstLabel, "playerCorp.refreshAll:step:pi");
+});

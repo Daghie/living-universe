@@ -42,7 +42,7 @@ behaviour, and say in your pull request what you ran and what you did not run.
 **Industry (NPC manufacturing, reprocessing, blueprints, replacement ships)**
 1. [LU-INDUSTRY-AGENT-GUIDE.md](LU-INDUSTRY-AGENT-GUIDE.md): rules before you edit, module map, known flaws; its last section lists the other docs for this area.
 
-**Freight and hired crews (haulers, freight custody, routes, industrial hirelings; hired crews: being removed after 1.0)**
+**Freight and hired crews (haulers, freight custody, routes, industrial hirelings; hired crews: out of use, code kept)**
 1. [LU-FREIGHT-AGENT-GUIDE.md](LU-FREIGHT-AGENT-GUIDE.md): rules before you edit, module map, known flaws; its last section lists the other docs for this area.
 
 **Factions (placement, coverage, territories, doctrines, skill tiers)**

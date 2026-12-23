@@ -1660,7 +1660,7 @@ function shortView(detail) {
   };
   return conflictLossesLink(detail.corporationID) + '<div class="minitot">' + tile('Destroyed ships waiting', indNum(needs.waitingDestroyed), 'one complete package per pilot') +
     tile('Survivors needing rearm', indNum(needs.survivorRearm), 'missing equipment on an issued ship') +
-    tile('First issues waiting', indNum(needs.firstIssue), 'pilots who have not received their first hull') + '</div>' +
+    tile('First issues waiting', indNum(needs.firstIssue), 'pilots waiting for a hull that was not destroyed: first issue or handed back') + '</div>' +
     list('Losses awaiting replacement', 'destroyed', needs.waitingDestroyed) +
     list('Survivor rearm', 'rearm', needs.survivorRearm) + list('First issues', 'firstIssue', needs.firstIssue) + historyTable +
     '<details class="rwrap"><summary>Catalogue recognition diagnostic</summary><div class="note">' +
@@ -1962,7 +1962,6 @@ const REQUEST_REASONS = {
   SUPPLY_AUDIT_UNAVAILABLE: "production and delivery progress unavailable",
   NO_SUPPORTED_SUPPLY_PATH: "no supported supply path",
   FACTION_IMPORT_STOCK_EXHAUSTED: "faction import stock is exhausted",
-  MINING_MISSIONS_DISABLED: "mining missions are switched off, so nothing will claim it",
   AWAITING_MISSION_CLAIM: "no mission has claimed it yet",
   MISSION_HAS_NO_FLIGHT: "a mission holds it but no miner is flying it",
   MISSION_RECORD_MISSING: "the mission it names is gone",

@@ -163,7 +163,7 @@ test("a refused total row is deferred: the job saves, the retry counts once", ()
   assert.equal(resumed.state.industryJobs[row.jobID].status, "completed");
 });
 
-// IND-S3 review C2: the stripped retry is a full rewrite, which deletes every stored row its source lacks.
+// IND-S3: the stripped retry is a full rewrite, which deletes every stored row its source lacks.
 // It must keep the totals already stored, so a crash during a deferral loses at most the unsaved new day.
 test("a deferral keeps the daily totals already stored", () => {
   const state = stateStore.buildDefaultState();

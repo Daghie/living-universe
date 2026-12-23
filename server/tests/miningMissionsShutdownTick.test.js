@@ -14,7 +14,6 @@ const log = require("../src/utils/logger");
 const missions = require("../src/_secondary/miningMissions/server");
 
 test("the tick skips once gameStore shutdown is in progress: no store access, no error line", (t) => {
-  t.mock.property(config, "miningMissionsEnabled", true);
   t.mock.method(engine.gameStore, "mayMutateTable", () => true);
   t.mock.method(engine.gameStore, "isShutdownInProgress", () => true);
   // Any store use during the skipped tick fails the way it did at the real stop.

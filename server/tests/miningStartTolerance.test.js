@@ -81,7 +81,7 @@ test("101-MN1c both tokens of an unreplayed mining refit (actor or wing holder) 
   assert.deepEqual(findOrphanedIssues(base(), operations).map(row => row.token), ["pilot:0:a", "pilot:1:b"], "without an intent they are orphans");
 });
 
-// 101 probe row H1 (mutant L1: drop the success-continue so every healed replay warns): skip conserves stock; the wing heals when its base is authorized again (one warn total, intent cleared).
+// H1 (mutant L1: drop the success-continue so every healed replay warns): skip conserves stock; the wing heals when its base is authorized again (one warn total, intent cleared).
 fixtureTest("101-MN1d unauthorized-base skip moves no stock and heals once the cause goes", t => {
   const warns = []; t.mock.method(logger, "warn", (...args) => { warns.push(args.join(" ")); });
   const { runtime, state } = fresh();

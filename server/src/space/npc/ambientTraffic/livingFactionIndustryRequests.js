@@ -68,7 +68,6 @@ const DEFAULT_CREW_JOIN_LIMIT = 150;
 const UNASSIGNED_REASONS = Object.freeze({
   // Nothing in the data claims this request yet.
   NO_ASSIGNMENT_RECORDED: "NO_ASSIGNMENT_RECORDED",
-  MINING_MISSIONS_DISABLED: "MINING_MISSIONS_DISABLED",
   AWAITING_MISSION_CLAIM: "AWAITING_MISSION_CLAIM",
   MISSION_HAS_NO_FLIGHT: "MISSION_HAS_NO_FLIGHT",
   MISSION_RECORD_MISSING: "MISSION_RECORD_MISSING",
@@ -269,9 +268,6 @@ function* readSourcesSteps(state, deps = {}, workCounts = {}) {
     pirateSupply,
     corporationIDs,
     getMission: typeof raw.getMission === "function" ? raw.getMission : null,
-    miningMissionsEnabled: raw.miningMissionsEnabled === true
-      ? true
-      : raw.miningMissionsEnabled === false ? false : null,
     availability: {
       replacement: { state: "available", reason: null },
       campaign: isCollection(state.campaignDemands)
@@ -327,7 +323,6 @@ function buildIndex(sources, context) {
   const stationOwnerByStationID = context.stationOwnerByStationID || new Map();
   const catalogByStationID = context.catalogByStationID || new Map();
   const corporationIndex = context.corporationIndex || new Map();
-  const missionsEnabled = sources.miningMissionsEnabled;
   const getMission = sources.getMission;
 
   const stationName = stationID => {
@@ -418,10 +413,9 @@ function buildIndex(sources, context) {
     const description = { demand, missionID, mission: null, reason: null, item: null };
     if (!missionID) {
       // Nothing has picked the demand up. The mission service writes its own
-      // refusal on the demand; with the layer off there is nobody to ask.
+      // refusal on the demand.
       description.reason = demand.missionError ? String(demand.missionError)
-        : missionsEnabled === false ? UNASSIGNED_REASONS.MINING_MISSIONS_DISABLED
-          : UNASSIGNED_REASONS.AWAITING_MISSION_CLAIM;
+        : UNASSIGNED_REASONS.AWAITING_MISSION_CLAIM;
       description.item = {
         kind: "mining_demand", demandID: key, missionID: null, flightID: null,
         oreTypeID: toPositiveInt(demand.oreTypeID, 0),

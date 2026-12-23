@@ -11,6 +11,7 @@
 
 import numbers
 import sys
+import time
 import types
 
 LU_CONTENT_ID_MIN = 910000000
@@ -18,6 +19,7 @@ LU_CONTENT_ID_MAX = 910999999
 FALLBACK_TITLE = u'Living Universe mission'
 BRIEFING_KEY = 'Mission Briefing ID'
 TITLE_KEY = 'Mission Title ID'
+EMPTY_RETRY_SECONDS = 10
 _MISSING = object()
 
 try:
@@ -134,6 +136,7 @@ class LuMissionsClient(object):
         self.failed = []
         self.original_get_mission = None
         self.get_mission = None
+        self.empty = {}
 
     # The agent window's own briefing call: the server answers an LU mission with its text.
     def briefing_info(self, agent_id):
@@ -141,6 +144,19 @@ class LuMissionsClient(object):
             return self.sm.GetService('agents').GetMissionBriefingInfo(agent_id)
         except Exception:
             return None
+
+    # One briefing text, or None. An empty answer is remembered for a few seconds, so redraws do not ask again.
+    def briefing_text(self, agent_id, key):
+        asked = self.empty.get((agent_id, key))
+        now = time.time()
+        if asked is not None and 0 <= now - asked < EMPTY_RETRY_SECONDS:
+            return None
+        text = _text(_value(self.briefing_info(agent_id), key))
+        if text:
+            self.empty.pop((agent_id, key), None)
+        else:
+            self.empty[(agent_id, key)] = now
+        return text
 
     def row(self, content_id):
         row = self.rows.get(content_id)
@@ -233,10 +249,13 @@ class LuMissionsClient(object):
                 return original_title.fget(job)
             text = _text(job.__dict__.get('_lu_title'))
             if text is None:
-                # Asked once: the answer is kept as the title, so a redraw makes no call.
-                if own(job):
-                    text = _text(_value(owner.briefing_info(job.agent_id), TITLE_KEY))
-                text = job._lu_title = text or FALLBACK_TITLE
+                # A real answer is kept, so a redraw makes no call; an empty one is not, so it is asked again later.
+                if not own(job):
+                    return FALLBACK_TITLE
+                text = owner.briefing_text(job.agent_id, TITLE_KEY)
+                if not text:
+                    return FALLBACK_TITLE
+                job._lu_title = text
             return text
 
         def description(job):
@@ -246,9 +265,10 @@ class LuMissionsClient(object):
                 return ''
             text = job.__dict__.get('_lu_description')
             if text is None:
-                text = _text(_value(owner.briefing_info(job.agent_id), BRIEFING_KEY))
-                text = _fix(text) if text else ''
-                job._lu_description = text
+                text = owner.briefing_text(job.agent_id, BRIEFING_KEY)
+                if not text:
+                    return ''
+                text = job._lu_description = _fix(text)
             return text
 
         self.patches.set(provider_cls, '_construct_job', _construct_job)
@@ -274,8 +294,10 @@ class LuMissionsClient(object):
                 return original_name.fget(mission)
             text = _text(mission.__dict__.get('_lu_title'))
             if text is None:
-                text = _text(_value(owner.briefing_info(mission.agent_id), TITLE_KEY))
-                text = mission._lu_title = text or FALLBACK_TITLE
+                text = owner.briefing_text(mission.agent_id, TITLE_KEY)
+                if not text:
+                    return FALLBACK_TITLE
+                mission._lu_title = text
             return text
 
         self.patches.set(cls, '__init__', __init__)
@@ -299,6 +321,7 @@ class LuMissionsClient(object):
                     pass
         self.get_mission = None
         self.rows = {}
+        self.empty = {}
 
 
 def install(sm_, session_, usable):

@@ -21,8 +21,9 @@ import corp_window_preview as preview  # noqa: E402
 import corp_window_render as renderer  # noqa: E402
 
 
-def dump(controller):
-    width, height = preview.SIZES['large']
+def dump(controller, width=None):
+    size_width, height = preview.SIZES['large']
+    width = width or size_width
     rows = []
     preview.layout(controller.view.window.content,
                    {'x': 0.0, 'y': 0.0, 'w': float(width), 'h': float(height)}, 0, rows)
@@ -37,6 +38,8 @@ def main(argv=None):
                         help='the window.py corpWindow.py is joined to')
     parser.add_argument('--view', default='centers', help='the page to draw')
     parser.add_argument('--center', default='hq', help='the center key to open (default hq)')
+    parser.add_argument('--width', type=int, help='window width in points (default: the large size)')
+    parser.add_argument('--size', default='large', choices=sorted(preview.SIZES), help='the window size class')
     args = parser.parse_args(argv)
 
     preview.install_preview_modules()
@@ -44,16 +47,16 @@ def main(argv=None):
     with io.open(args.corp_window, encoding='utf-8') as handle:
         source = handle.read()
     controller, seen, problems = preview.draw_view(source, args.corp_window, corp, args.view,
-                                                   'large', args.window)
+                                                   args.size, args.window)
     report = {'corp': mock_name, 'layout': seen[-1] if seen else None,
               'problems': [problem.splitlines()[-1] if problem.splitlines() else problem
                            for problem in problems]}
     try:
-        report['closed'] = dump(controller)
+        report['closed'] = dump(controller, args.width)
         controller.toggle_center('center:%s' % args.center)
         controller.view.Render()
         renderer.run_tasks(problems, 'centers open')
-        report['open'] = dump(controller)
+        report['open'] = dump(controller, args.width)
     except Exception:
         report['problems'].append('toggle: %s' % traceback.format_exc())
     print(json.dumps(report))

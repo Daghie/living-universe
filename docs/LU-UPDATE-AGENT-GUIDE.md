@@ -1,11 +1,11 @@
 # LU update tool - agent guide
 
-Status: written 19 Dec 2026, checked against LU 261219.1. Audience: coding agents and developers who change the LU
+Status: written 19 Dec 2026, checked against an earlier dev build (1.0.1). Audience: coding agents and developers who change the LU
 install/update tool (`lu-update`), the server-start guards, world migration steps, or anything a release must carry so an
 existing world survives an update. Read this before touching any file in section 1. This page is the map; the detailed
 operator texts are the docs in section 11 (link them, do not copy them here).
 
-Tags: **V** = read in code at LU 261219.1, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
+Tags: **V** = read in code at an earlier commit, cited as `file:line`; **I** = inferred (reason given). Sections changed for 1.0.2 cite a 1.0.2 build. Line numbers drift:
 search by function name first, use the number as a hint. Short names: `U/` = `tools/lu-update/`, `CLI` = `tools/lu-update.js`,
 `UG` = `server/src/_secondary/luUpdateGuard.js`, `WG` = `server/src/_secondary/luWriterStartGuard.js`,
 `XEVE` = `server/src/config/schema/xeve.js`. "Install" = the folder being updated; "release" = the unpacked new LU folder.
@@ -19,7 +19,7 @@ search by function name first, use the number as a hint. Short names: `U/` = `to
    guard or `recover` needs at start goes into that list, or a cut-off update can leave an unguarded server.
 3. A refusal before the first write is marked `nothingChanged`, prints "Nothing was changed." and exits 2; an unexpected error before the
    first write is `UPDATE_FAILED` "stopped before changing anything" and exits 1 although nothing changed; anything after the first write
-   is wrapped as `UPDATE_FAILED` and rolled back (exit 1) (V `U/updateCli.js:110-128`, `U/update.js:1650-1690`). Keep this split:
+   is wrapped as `UPDATE_FAILED` and rolled back (exit 1) (V `U/updateCli.js:158-176`, `U/update.js:1650-1690`). Keep this split:
    launchers read the exit code.
 4. A world step may not change protected data: each step runs inside a continuity proof and only the bookkeeping tables may
    differ (V `U/worldUpgrade.js:17`, `:43-49`). SQL schema changes cannot be a step in this release
@@ -29,25 +29,28 @@ search by function name first, use the number as a hint. Short names: `U/` = `to
 6. Settings are never flipped by the tool. Player settings files are kept (`LU_KEEP_PLAYER`, V `U/fullTree.js:49-58`); a new
    default never reaches a key that already exists. A feature that must be ON on old installs needs a flip helper run by hand
    (section 6).
-7. The CLI front door is `CLI`, but it routes only `RELEASE_COMMANDS` to `U/updateCli.js` (V `CLI:39-42`, `:109-119`). A new
+7. The CLI front door is `CLI`, but it routes only `RELEASE_COMMANDS` to `U/updateCli.js` (V `CLI:39-42`, `:110-120`). A new
    update-side command must be added to that list too (flaw UPD-04: `hot-apply` was missing; fixed in 1.0.1).
 8. The tool source has hard-coded machine paths in `U/linuxConf.js` and `U/trim-telemetry-snapshots.js` (flaw UPD-06). Do not add
    more; take folders from arguments.
 9. Tests: never run the tool on a real install; the test helpers build fake installs (section 8). Prove a fix with a test that
    FAILS on today's code.
 
-## 1. Module map (V `wc -l` at LU 261219.1)
+## 1. Module map (V `wc -l` at an earlier commit)
 
 ### 1.1 Command line and planning
 | File | Lines | Job |
 |---|---:|---|
-| `CLI` | 384 | Front door. Runs backup, list, verify, backup-folder, restore, status, prune, recover, moon-pack itself (strict parser, unknown `--x` -> exit 2, V `CLI:86`); hands `RELEASE_COMMANDS` to updateCli (V `:39-42`). |
-| `U/updateCli.js` | 373 | install, update, hot-apply, repair, undo-repair, migrate, build-market, undo-update/undo-migration, confirm-update, first-start-watch, recover, status, create-receipts, rewrite-linux-conf. Generic parser (V `:50-74`), confirmation (`:95-108`), exit codes (`:119-128`). |
+| `CLI` | 385 | Front door. Runs backup, list, verify, backup-folder, restore, status, prune, recover, moon-pack itself (strict parser, unknown `--x` -> exit 2, V `CLI:87`); hands `RELEASE_COMMANDS` to updateCli (V `:39-42`). |
+| `U/updateCli.js` | 441 | install, update, hot-apply, repair, undo-repair, migrate, build-market, undo-update/undo-migration, confirm-update, first-start-watch, recover, status, create-receipts, rewrite-linux-conf. Parser with a per-command option list (V `:55`, `:92-122`), confirmation (`:143-156`), exit codes (`:167-176`). |
 | `U/update.js` | 3062 | `precheck` (:669), full update `updateInstall` (:1142), `hotApply` (:1758), `undoUpdate` (:2142), `confirmUpdate` (:2753), `buildMarket` (:2823), `recover` (:2844), status (:2931), rollback `putBack` (:1014), `planHash` (:930), `migrateSavedWorld` (:2555). |
+| `U/dryRunView.js` (1.0.2) | 241 | Private copies of the databases for a dry run, the space check before copying (`isNoRoom`), and the removal of leftovers of a killed dry run (`sweepLeftovers`) (V 1.0.2). |
 | `U/fastUpdate.js` | 815 | Fast class decision `fastClass` (:204) and flow `runFastUpdate` (:412); journal refusal (:149-168). |
-| `U/fullTree.js` | 943 | File plan `planUpdate` (:549): add / replace / carry-json / carry-toml / keep-player / remove; `carryJson` (:361-369). |
+| `U/fullTree.js` | 958 | File plan `planUpdate` (:549): add / replace / carry-json / carry-toml / keep-player / remove; `carryJson` (:361-369). |
 | `U/inventory.js` | 1017 | What is data (`buildInventory` :331), install shape (`detectInstallShape` :656), servers stopped (:801), disk (:894). |
 | `U/linuxConf.js` | 283 | Update target rule (`resolveTarget`), `rewrite-linux-conf`. |
+| `U/recommendedFlips.js` | 21 | Settings flips a release recommends; printed after a finished `update`, never applied (empty in 1.0.1, V :11). |
+| `U/make-package.js` | 131 | Builds the release package, including `lu-<release>-files.sha256` and `SHA256SUMS` (1.0.1; `planUpdate` never lays them into the install, V `U/fullTree.js:566`, `:805`). |
 | `U/hotGate.js` | 89 | `hot-apply` eligibility (allow-list, size caps). |
 | `U/stamp.js` | 279 | Version stamp `config/lu-version.json` (format, compare). |
 | `U/state.js`, `U/progress.js` | 111, 38 | Run state file + `recoverHint`; live progress file. |
@@ -68,7 +71,7 @@ search by function name first, use the number as a hint. Short names: `U/` = `to
 ### 1.3 World checks, migrations, first start
 | File | Lines | Job |
 |---|---:|---|
-| `UG` | 167 | Server hook: `enforceAtStart` (:37) before the store opens; `publishAfterBind` (:104) after the listener binds. |
+| `UG` | 190 | Server hook: `enforceAtStart` (:37) before the store opens; `publishAfterBind` (:104) after the listener binds. |
 | `U/guard.js` | 170 | Start rules `checkServerStart` (:91). Read-only. Loaded by `UG` from the install. |
 | `WG` | 70 | SQLite writer admission: refuses while the state file exists. |
 | `U/worldLevel.js` | 421 | World-data level table, step loader/runner, save-format check, pristine-store test. |
@@ -114,10 +117,10 @@ There is no tick. Everything runs at a command or at server start.
 - **After the listener binds**: `publishAfterBind` writes the readiness receipt only if a pending receipt exists; a refusal logs
   `[LU update] NPC world readiness unconfirmed` and then, for a FULL-class update, stops the server (`stopOnRefusedReadiness`, exit 1) with the code, the reason and `undo-update`. It does not stop when LU start-up was skipped on purpose (`bootOutcome.ran === false` without an error: LU off or the boot-start env switch); it warns "LU is off, so this update cannot be confirmed" and runs on. A fast class is never stopped here (its watcher rolls back) (V `server/src/_secondary/luUpdateGuard.js` `stopOnRefusedReadiness`, `server/src/network/tcp/index.js` call after the warning).
 - **Config boot-fill** (first start after any update): every key missing in a `config/*.json` file is written with its schema default
-  (V `server/src/config/manager.js:1049-1055`). This is why a flip must happen BEFORE the first start (section 6).
+  (V `server/src/config/manager.js:1058-1064`). This is why a flip must happen BEFORE the first start (section 6).
 - **Fast class first start**: the guard spawns a detached watcher process (`first-start-watch`) that confirms or rolls back by itself
   (section 4.4). The watcher, `status`, `update` and the next start run a catch-up confirm if the watcher died (V `U/firstStart.js:31-33`,
-  `CLI:260`, `U/updateCli.js:225`).
+  `CLI:261`, `U/updateCli.js:289`).
 - **Start-time world migrations** outside the step registry guard themselves with markers (belt redraw marker row `beltGenerationsKept`,
   roster/wormhole/industry migrations) (I: only the belt one was traced). They are not update steps.
 
@@ -125,7 +128,7 @@ There is no tick. Everything runs at a command or at server start.
 
 ### 4.1 Target and pre-check (both dry run and real run)
 - `update` is run from the NEW release with `--install <install>`, or from the install with `<release folder>` as argument
-  (V `U/updateCli.js:208-222`). The folder must exist, hold `config/version.json` with the RELEASE's EveJS version, and be an LU
+  (V `U/updateCli.js:272-286`). The folder must exist, hold `config/version.json` with the RELEASE's EveJS version, and be an LU
   folder (stamp, install record, direct-deploy record or launcher receipt) or be named `EveJS <v> with LU <rel>` (V `U/linuxConf.js:183-192`).
   Nothing is searched; there is no default.
 - Install shapes (V `U/inventory.js:656-713`): git checkout (refused), integrated LU, direct deploy, xeve-patch (refused
@@ -138,9 +141,13 @@ There is no tick. Everything runs at a command or at server start.
   probe -> writer baselines -> notices -> disk space (margin 1.1).
 
 ### 4.2 Dry run and plan hash
-- `update --dry-run` takes the run lock, refuses an unfinished or unconfirmed earlier run, runs the pre-check, prints the plan and the
-  class line and `Plan hash <sha256>` (V `U/update.js:1142-1330`). With no pending data step it does a read-only trial; otherwise the steps
-  are rehearsed on COPIES of world and market (heavy IO, flaw UPD-09) (V `U/update.js:1304-1320`).
+- `update --dry-run` writes nothing into the install (it reads private database copies beside it), only reads the run lock, refuses an unfinished or unconfirmed earlier run, runs the pre-check, prints the plan and the
+  class line and `Plan hash <sha256>` (V `U/update.js:1188` on at an earlier commit). With no pending data step it does a read-only trial; otherwise the steps
+  are rehearsed on COPIES of world and market (heavy IO, flaw UPD-09) (V `U/update.js:1360-1400`). A database that cannot be copied
+  refuses `DRY_RUN_COPY_FAILED`, one that changes while copied `DRY_RUN_STORE_CHANGED` (V `U/update.js:686-687`). Too little room
+  for the copies is not a refusal: what needs a database, the plan hash included, reads "not checked in a dry run".
+  Only `update --dry-run` is like this: `hot-apply --dry-run` and `migrate --dry-run` still open the live world. Ctrl-C removes
+  the copies at once, but the process ends only when the file being copied is done.
 - The dry run only probes queued writes; the full continuity audit runs at write time, so a real run can still refuse (V `U/update.js:822-828`).
 - Plan hash = sha256 of `{summary, release stamp (with commit), per planned file: path, from, action, sha256 of release bytes}`
   (V `U/update.js:918-932`). It does NOT include the class line or notices (flaw UPD-11). `--expect-plan <64 hex>` refuses `PLAN_CHANGED`
@@ -149,7 +156,7 @@ There is no tick. Everything runs at a command or at server start.
 ### 4.3 Real run: fast or full class
 - Class decided from the plan (V `U/fastUpdate.js:204-260`). FAST only when: no world/market step, no save conversion, no writer-baseline
   adoption, no blocker; world exists with identity row and the same level and contract as the release; moon pack present; EveJS unchanged;
-  changed server packages / market sources come with a matching prebuilt set. Every unmet reason is printed after `Update class: full, because`.
+  changed server packages / market sources come with a matching prebuilt set. Every unmet reason is printed after `Update class: full, because`. From 1.0.2 the release's prebuilt market binary is also installed (fast and full class) when the installed program is missing or not verified for this folder; hash check first, and a bad binary falls back to the local build without rolling the update back (V `U/prebuiltMarket.js`, `U/fastUpdate.js`, `U/update.js` at an earlier commit).
   `--require-fast` refuses `FAST_REQUIRED` (exit 2, also with `--dry-run`) (V `U/update.js:1276-1282`).
 - **Fast**: state file first, re-check, one byte snapshot of every data file, `quick_check` in workers, apply guard-first, prebuilt
   modules/market binary, verify (hashes, stamp, every changed `.js` compiles, world and market byte-identical), pending receipt carrying the
@@ -171,7 +178,7 @@ There is no tick. Everything runs at a command or at server start.
   error line before ready, a non-zero exit before ready, a refused readiness publish, a market exit != 0, or no ready receipt within
   max(15 min, 3 x last ready time). Green = ready + 10 stable minutes or a clean stop after ready + market diagnostics 200.
 - Full class: no watcher. The operator runs `confirm-update` after a good start; it needs the readiness receipt, a verified backup, a verified
-  second copy if configured, and a built market program (V `U/update.js:2730-2822`). A refused readiness publish stops the server at start (UPD-08, fixed in 1.0.1; see section 6), so the update never sits pending unseen.
+  second copy if configured, and a built market program (V `U/update.js:2730-2822`). A refused readiness publish stops the server at start (fixed in 1.0.1: `stopOnRefusedReadiness`, V `UG:171`), so the update never sits pending unseen.
 - `undo-update [--backup <name>]` restores data, program files and `node_modules` from the newest committed `pre-update` backup after a
   `pre-restore` safety backup; a named older backup is refused `UNDO_WINDOW_CLOSED` (V `U/update.js:2142-2312`).
 - `recover` finishes a cut-off run from the state file: `preparing` -> cleared, `committed` -> finished, applying -> put back
@@ -198,12 +205,14 @@ The tool has no xeve settings of its own. Inputs that change behaviour (V where 
 **Settings carry at update** (V `U/fullTree.js:48-60`): `config/xeve.json`, `config/pos-legacy-production.json`,
 `evejs.config.x-eve.local.json`, `evejs.config.json`, `evejs.config.local.json`, `.env`, `.env.local`, `EvEJSConfig.bat` keep the player's
 copy. A key unknown to the new schema in `evejs.config.x-eve.local.json` is only warned about; if it is not on the retired list the server
-refuses to start (`contains unknown setting`, V `server/src/config/manager.js:862-870`, `U/update.js:869-875`).
+refuses to start (`contains unknown setting`, V `server/src/config/manager.js:871-879`, `U/update.js:869-875`).
+Since 1.0.2 the carry of `evejs.config.x-eve.json` keeps retired keys too, drops only a key that is neither known nor retired, and leaves
+the file byte for byte when nothing changes (V `U/fullTree.js:297-320` at an earlier commit).
 
 **Flips that ship with 1.0** (XEVE, both default false, operator text in `docs/LU-UPDATE-UPDATE.md`):
-- `luCommandWindowEnabled` (section `industrialHirelings`, V `XEVE:789-797`): restart to take effect. An install whose file already holds
+- `luCommandWindowEnabled` (section `industrialHirelings`, V `XEVE:731-739`): restart to take effect. An install whose file already holds
   `true` keeps it.
-- `luCorpOpsEnabled` (section `luCorpUi`, V `XEVE:798-810`): read live. The update does not add it; the first start boot-fills it `false`,
+- `luCorpOpsEnabled` (section `luCorpUi`, V `XEVE:740-752`): read live. The update does not add it; the first start boot-fills it `false`,
   and a start with it off turns due scheduled ops into drafts. Turn on BEFORE the first start with
   `python3 -I tools/lu-update/set-corp-ops-on.py <install> --add-missing` (V `U/set-corp-ops-on.py:1-15`). No update or server code calls this
   helper (V `git grep set-corp-ops-on`: schema comment, the helper, `docs/CLIENT-UI-DELIVERY.md`, `CHANGELOG.md`, and the test
@@ -238,7 +247,9 @@ refuses to start (`contains unknown setting`, V `server/src/config/manager.js:86
 - World checks: `luUpdateStartGuard`, `luWriterStartGuard`, `luUpdateStampWorldLevel`, `luWorldContinuityAudit`, `luWorldUpgrade{Boot,Integration,Mining}`,
   `luUpdateSavedPopulation`, `luUpdateWriterAdoption`; `luWorldMigrationCoverage` pins that an unsupported population is refused (I: 2 tests read).
 - Hot-apply: `luHotApply`, `luHotApplyR2` (they call `updateCli` / the functions). Corp-ops flip helper: `luHideCommandOps` runs `set-corp-ops-on.py`.
-- No test goes through `CLI` main for `hot-apply`, and none checks the `recover` text for `preparing` (I: tests not read in full; both flaws exist).
+- 1.0.1 CLI and update fixes: `luUpdateCliFlags101` (refused options, `--help`, `hot-apply` routing through `CLI` main, stop on refused readiness,
+  printed flips) (V test names).
+- No test was found that checks the `recover` text for `preparing` (I: tests not read in full; flaw UPD-05 exists).
 
 ## 9. Seams
 
@@ -253,28 +264,26 @@ With the Linux launcher: launcher receipt and `rewrite-linux-conf`.
 
 | Id | Sev | Flaw (V file:line) | Workaround |
 |---|---|---|---|
-| UPD-01 | S | (1.0.1: option B, the update never edits settings; a release's `recommendedFlips.js` list is PRINTED after a finished update, one exact command per flip; the 1.0.1 list is empty. An owner-edited flip list is 1.0.2.) No flips list: new default-ON keys and `luCorpOpsEnabled` stay off on old installs; boot-fill writes `false` before anyone runs the helper (V `server/src/config/manager.js:1049-1055`). | Run the flip helper after `update`, before the first start. |
-| UPD-03 | M | FIXED in 1.0.1 (unknown option refused). Was: generic parser accepts any `--name` in the space form: `--dryrun` runs a REAL update, `--expect_plan` drops the plan binding, `update --help` starts an update (V `U/updateCli.js:64-71`). The `--name=value` form is checked for the boolean flags (V `:57-62`). Known issue for 1.0. | Type flags exactly; use `--dry-run` and read the plan. |
-| UPD-04 | S | FIXED in 1.0.1 (`hot-apply` is in `RELEASE_COMMANDS`). Was: `hot-apply` is not in `RELEASE_COMMANDS` (V `CLI:39-42`): `node tools/lu-update.js hot-apply` says "Unknown command". Its refusal names a non-existent `update --package` flag (V `U/update.js:1837`). | `update --require-fast`. |
-| UPD-05 | W | `recover` of a cut-off update in `preparing` prints `undefined` (V `U/update.js:2895` returns no `op`; `CLI:317-337`). | Read `--json`; the run was cleared. |
+| UPD-01 | S | The update never edits settings: new default-ON keys and `luCorpOpsEnabled` stay off on old installs, and boot-fill writes `false` before anyone runs the helper (V `server/src/config/manager.js:1058-1064`). Since 1.0.1 a release's `recommendedFlips.js` list is printed after a finished update, one command per flip; the 1.0.1 list is empty. | Run the flip helper after `update`, before the first start. |
+| UPD-05 | W | `recover` of a cut-off update in `preparing` prints `undefined` (V `U/update.js:2895` returns no `op`; `CLI:318-338`). | Read `--json`; the run was cleared. |
 | UPD-06 | X | Machine-specific absolute paths hard-coded in the tool source (V `U/linuxConf.js:40`, `:47-48`; `U/trim-telemetry-snapshots.js:331`); tool hygiene only. | None needed for `update` (always given a folder). |
-| UPD-07 | X | EveJS-moving update is accepted by `precheck` (V `U/update.js:738-746`) but refused earlier by the target rule `TARGET_VERSION` (V `U/updateCli.js:43-47`, `U/linuxConf.js:185-187`). | Release for the same EveJS. |
-| UPD-08 | S | FIXED in 1.0.1 (full class stops with exit 1 unless LU start-up was skipped on purpose). Was: full class: a refused readiness publish is only a warning; the update stays pending and the next update refuses `PREVIOUS_UPDATE_PENDING` (V `server/src/network/tcp/index.js:602`). | Watch the start log; `confirm-update` or `undo-update`. |
-| UPD-09 | P | `--dry-run` with data steps copies world and market; disk check does not count it (I from V `U/update.js:1304-1320`). | Free space first. |
+| UPD-07 | X | EveJS-moving update is accepted by `precheck` (V `U/update.js:738-746`) but refused earlier by the target rule `TARGET_VERSION` (V `U/updateCli.js:44-48`, `U/linuxConf.js:185-187`). | Release for the same EveJS. |
+| UPD-09 | P | `--dry-run` copies every database outside the install first (about their size without reflinks; a save-conversion trial about 4x world + 3x market). Too little room: facts read "not checked in a dry run", no plan hash (V `U/dryRunView.js`). | Free space, then dry run again. |
+| - | W | `hot-apply --dry-run` and `migrate --dry-run` still open the live world and take the run lock; `migrate` puts its rehearsal copies inside the install. | Stop the server first; use `update --dry-run` where it fits. |
+| - | X | A dry-run leftover of an install reached through a symlink (or renamed) is neither removed nor named. | Delete the `.lu-dry-run-*` folder by hand. |
 | UPD-10 | X | Older readiness protocol still wired but nothing writes `startup-request.json` (V grep: readers only). | Ignore `startup-ready.json`. |
 | UPD-11 | W | Plan hash omits class line and notices (V `U/update.js:918-932`). | Use `--require-fast` to pin the class. |
 | UPD-12 | X | Readiness binds only a fixed list of 26 named files (V `U/worldReadiness.js:19-33`). | - |
-| UPD-13 | X | `migrations/README.md` says level 0 / no steps (V `U/migrations/README.md:4`). | Trust section 7.4. |
 
 ## 11. Other docs for this area (link, do not repeat)
 
-- `docs/LU-UPDATE-HOWTO.md` - operator command path for testers (install, update, undo, timings). Current; its hot-apply row and
-  "flips list" line need fixes.
+- `docs/LU-UPDATE-HOWTO.md` - operator command path for testers (install, update, undo, timings). Current except its P4 flips row, which says the update
+  applies and prints a flips list (the code only prints it, section 6).
 - `docs/LU-UPDATE-UPDATE.md` - the update command in detail: dry run, plan hash, fast class, first start, 1.0 flips, refusals, market program.
   Most current operator text for `update`.
-- `docs/LU-UPDATE-BACKUPS.md` - backup, list, verify, restore, pruning. Current except its "Server-start guard" section (predates the world checks).
+- `docs/LU-UPDATE-BACKUPS.md` - backup, list, verify, restore, pruning. Current.
 - `docs/LU-UPDATE-TOOL.md` - inventory and safety checks, first-time install, Docker. Current for what it covers; no update-time refusals.
-- `docs/LU-UPDATE-STAMP.md` - stamp and world-data level. Stale: says code level 0.
+- `docs/LU-UPDATE-STAMP.md` - stamp and world-data level. Current on the level (1, step `0001`).
 - `docs/LU-WORLD-MIGRATIONS.md` - save compatibility, step authoring, offline adoption, first-start confirm. Current; read before writing a step.
 - `docs/living-universe/guide/71-install-and-updates.md` - PLAYER text. Its Standard Market paragraph is stale (releases now carry the file).
 - `docs/living-universe/technical/71-install-and-updates.md` - stale (early Dec, no fast class, plan hash or first-start watcher); history only.

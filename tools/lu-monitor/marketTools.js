@@ -33,7 +33,7 @@ const ORDER_LIMIT = 500;
 if (!fs.existsSync(DB_PATH)) throw new Error("market.sqlite not found at " + DB_PATH);
 
 // B5a-3: no connection is kept. An open read-only handle keeps the WAL alive and blocked a launcher start
-// (DIAG-launcher-lu-test-world-20261220), so every query opens its own connection and closes it when done.
+// (seen in a launcher test world), so every query opens its own connection and closes it when done.
 function withDb(fn) {
   const db = new DatabaseSync(DB_PATH, { readOnly: true });
   try { return fn(db); } finally { db.close(); }

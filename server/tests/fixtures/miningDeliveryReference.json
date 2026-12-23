@@ -1,0 +1,1017 @@
+{
+ "lasers": 40,
+ "durationMs": 15000,
+ "endMs": 607500,
+ "ore": {
+  "dug": 163458,
+  "held": 163458
+ },
+ "miners": [
+  {
+   "miner": 0,
+   "rock": 5020483787265,
+   "hold": [
+    {
+     "typeID": 17463,
+     "quantity": 33266
+    }
+   ],
+   "cycles": 7,
+   "oreReceived": 933,
+   "lastCycleAtMs": 105000,
+   "deliveries": 7,
+   "lastDeliveryAtMs": 105000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 1,
+   "rock": 5020483787266,
+   "hold": [
+    {
+     "typeID": 17471,
+     "quantity": 49900
+    }
+   ],
+   "cycles": 7,
+   "oreReceived": 1400,
+   "lastCycleAtMs": 105000,
+   "deliveries": 7,
+   "lastDeliveryAtMs": 105000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 2,
+   "rock": 5020483787267,
+   "hold": [
+    {
+     "typeID": 1228,
+     "quantity": 33266
+    }
+   ],
+   "cycles": 7,
+   "oreReceived": 933,
+   "lastCycleAtMs": 105000,
+   "deliveries": 7,
+   "lastDeliveryAtMs": 105000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 3,
+   "rock": 5020483787268,
+   "hold": [
+    {
+     "typeID": 17464,
+     "quantity": 33266
+    }
+   ],
+   "cycles": 7,
+   "oreReceived": 933,
+   "lastCycleAtMs": 105000,
+   "deliveries": 7,
+   "lastDeliveryAtMs": 105000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 4,
+   "rock": 5020483787269,
+   "hold": [
+    {
+     "typeID": 17463,
+     "quantity": 33266
+    }
+   ],
+   "cycles": 7,
+   "oreReceived": 933,
+   "lastCycleAtMs": 105000,
+   "deliveries": 7,
+   "lastDeliveryAtMs": 105000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 5,
+   "rock": 5020483787270,
+   "hold": [
+    {
+     "typeID": 1230,
+     "quantity": 49900
+    }
+   ],
+   "cycles": 7,
+   "oreReceived": 1400,
+   "lastCycleAtMs": 105000,
+   "deliveries": 7,
+   "lastDeliveryAtMs": 105000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 6,
+   "rock": 5020483787271,
+   "hold": [
+    {
+     "typeID": 1230,
+     "quantity": 1200
+    }
+   ],
+   "cycles": 6,
+   "oreReceived": 1200,
+   "lastCycleAtMs": 90000,
+   "deliveries": 6,
+   "lastDeliveryAtMs": 90000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 7,
+   "rock": 5020483787272,
+   "hold": [
+    {
+     "typeID": 17456,
+     "quantity": 343
+    }
+   ],
+   "cycles": 6,
+   "oreReceived": 343,
+   "lastCycleAtMs": 90000,
+   "deliveries": 6,
+   "lastDeliveryAtMs": 90000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 8,
+   "rock": 5020483787273,
+   "hold": [
+    {
+     "typeID": 17471,
+     "quantity": 1200
+    }
+   ],
+   "cycles": 6,
+   "oreReceived": 1200,
+   "lastCycleAtMs": 90000,
+   "deliveries": 6,
+   "lastDeliveryAtMs": 90000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 9,
+   "rock": 5020483787274,
+   "hold": [
+    {
+     "typeID": 1228,
+     "quantity": 800
+    }
+   ],
+   "cycles": 6,
+   "oreReceived": 800,
+   "lastCycleAtMs": 90000,
+   "deliveries": 6,
+   "lastDeliveryAtMs": 90000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 10,
+   "rock": 5020483787275,
+   "hold": [
+    {
+     "typeID": 18,
+     "quantity": 343
+    }
+   ],
+   "cycles": 6,
+   "oreReceived": 343,
+   "lastCycleAtMs": 90000,
+   "deliveries": 6,
+   "lastDeliveryAtMs": 90000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 11,
+   "rock": 5020483787276,
+   "hold": [
+    {
+     "typeID": 17463,
+     "quantity": 800
+    }
+   ],
+   "cycles": 6,
+   "oreReceived": 800,
+   "lastCycleAtMs": 90000,
+   "deliveries": 6,
+   "lastDeliveryAtMs": 90000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": false
+   }
+  },
+  {
+   "miner": 12,
+   "rock": 5020483787277,
+   "hold": [
+    {
+     "typeID": 17463,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 13,
+   "rock": 5020483787278,
+   "hold": [
+    {
+     "typeID": 18,
+     "quantity": 2520
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2520,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 14,
+   "rock": 5020483787279,
+   "hold": [
+    {
+     "typeID": 17463,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 15,
+   "rock": 5020483787280,
+   "hold": [
+    {
+     "typeID": 17456,
+     "quantity": 2520
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2520,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 16,
+   "rock": 5020483787281,
+   "hold": [
+    {
+     "typeID": 17470,
+     "quantity": 8800
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 8800,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 17,
+   "rock": 5020483787282,
+   "hold": [
+    {
+     "typeID": 17460,
+     "quantity": 2920
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2920,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 18,
+   "rock": 5020483787283,
+   "hold": [
+    {
+     "typeID": 1228,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 19,
+   "rock": 5020483787284,
+   "hold": [
+    {
+     "typeID": 1228,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 20,
+   "rock": 5020483787285,
+   "hold": [
+    {
+     "typeID": 17471,
+     "quantity": 8800
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 8800,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 21,
+   "rock": 5020483787286,
+   "hold": [
+    {
+     "typeID": 1230,
+     "quantity": 8800
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 8800,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 22,
+   "rock": 5020483787287,
+   "hold": [
+    {
+     "typeID": 1228,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 23,
+   "rock": 5020483787288,
+   "hold": [
+    {
+     "typeID": 17463,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 24,
+   "rock": 5020483787289,
+   "hold": [
+    {
+     "typeID": 1228,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 25,
+   "rock": 5020483787290,
+   "hold": [
+    {
+     "typeID": 1230,
+     "quantity": 8800
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 8800,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 26,
+   "rock": 5020483787291,
+   "hold": [
+    {
+     "typeID": 17470,
+     "quantity": 8800
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 8800,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 27,
+   "rock": 5020483787292,
+   "hold": [
+    {
+     "typeID": 1230,
+     "quantity": 8800
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 8800,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 28,
+   "rock": 5020483787293,
+   "hold": [
+    {
+     "typeID": 17463,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 29,
+   "rock": 5020483787294,
+   "hold": [
+    {
+     "typeID": 1224,
+     "quantity": 2920
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2920,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 30,
+   "rock": 5020483787295,
+   "hold": [
+    {
+     "typeID": 1228,
+     "quantity": 5880
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 5880,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 31,
+   "rock": 5020483787296,
+   "hold": [
+    {
+     "typeID": 17460,
+     "quantity": 2920
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2920,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 32,
+   "rock": 5020483787297,
+   "hold": [
+    {
+     "typeID": 17470,
+     "quantity": 8800
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 8800,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 33,
+   "rock": 5020483787297,
+   "hold": [
+    {
+     "typeID": 17470,
+     "quantity": 8800
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 8800,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 34,
+   "rock": 5020483787298,
+   "hold": [
+    {
+     "typeID": 18,
+     "quantity": 2520
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2520,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 35,
+   "rock": 5020483787298,
+   "hold": [
+    {
+     "typeID": 18,
+     "quantity": 2520
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2520,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 36,
+   "rock": 5020483787299,
+   "hold": [
+    {
+     "typeID": 18,
+     "quantity": 2520
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2520,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 37,
+   "rock": 5020483787299,
+   "hold": [
+    {
+     "typeID": 18,
+     "quantity": 2520
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2520,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 38,
+   "rock": 5020483787300,
+   "hold": [
+    {
+     "typeID": 17455,
+     "quantity": 2520
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2520,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  },
+  {
+   "miner": 39,
+   "rock": 5020483787300,
+   "hold": [
+    {
+     "typeID": 17455,
+     "quantity": 2520
+    }
+   ],
+   "cycles": 40,
+   "oreReceived": 2520,
+   "lastCycleAtMs": 600000,
+   "deliveries": 40,
+   "lastDeliveryAtMs": 600000,
+   "lastDeliveryState": "completed",
+   "laser": {
+    "active": true,
+    "nextCycleAtMs": 615000
+   }
+  }
+ ],
+ "rocks": [
+  {
+   "rock": 5020483787265,
+   "before": 345000,
+   "after": 344067,
+   "saved": 344067
+  },
+  {
+   "rock": 5020483787266,
+   "before": 345600,
+   "after": 344200,
+   "saved": 344200
+  },
+  {
+   "rock": 5020483787267,
+   "before": 185533,
+   "after": 184600,
+   "saved": 184600
+  },
+  {
+   "rock": 5020483787268,
+   "before": 259133,
+   "after": 258200,
+   "saved": 258200
+  },
+  {
+   "rock": 5020483787269,
+   "before": 153333,
+   "after": 152400,
+   "saved": 152400
+  },
+  {
+   "rock": 5020483787270,
+   "before": 240000,
+   "after": 238600,
+   "saved": 238600
+  },
+  {
+   "rock": 5020483787271,
+   "before": 1200,
+   "after": 0,
+   "saved": 0
+  },
+  {
+   "rock": 5020483787272,
+   "before": 343,
+   "after": 0,
+   "saved": 0
+  },
+  {
+   "rock": 5020483787273,
+   "before": 1200,
+   "after": 0,
+   "saved": 0
+  },
+  {
+   "rock": 5020483787274,
+   "before": 800,
+   "after": 0,
+   "saved": 0
+  },
+  {
+   "rock": 5020483787275,
+   "before": 343,
+   "after": 0,
+   "saved": 0
+  },
+  {
+   "rock": 5020483787276,
+   "before": 800,
+   "after": 0,
+   "saved": 0
+  },
+  {
+   "rock": 5020483787277,
+   "before": 220800,
+   "after": 214920,
+   "saved": 214920
+  },
+  {
+   "rock": 5020483787278,
+   "before": 78171,
+   "after": 75651,
+   "saved": 75651
+  },
+  {
+   "rock": 5020483787279,
+   "before": 345000,
+   "after": 339120,
+   "saved": 339120
+  },
+  {
+   "rock": 5020483787280,
+   "before": 106400,
+   "after": 103880,
+   "saved": 103880
+  },
+  {
+   "rock": 5020483787281,
+   "before": 470400,
+   "after": 461600,
+   "saved": 461600
+  },
+  {
+   "rock": 5020483787282,
+   "before": 63333,
+   "after": 60413,
+   "saved": 60413
+  },
+  {
+   "rock": 5020483787283,
+   "before": 153333,
+   "after": 147453,
+   "saved": 147453
+  },
+  {
+   "rock": 5020483787284,
+   "before": 185533,
+   "after": 179653,
+   "saved": 179653
+  },
+  {
+   "rock": 5020483787285,
+   "before": 240000,
+   "after": 231200,
+   "saved": 231200
+  },
+  {
+   "rock": 5020483787286,
+   "before": 240000,
+   "after": 231200,
+   "saved": 231200
+  },
+  {
+   "rock": 5020483787287,
+   "before": 153333,
+   "after": 147453,
+   "saved": 147453
+  },
+  {
+   "rock": 5020483787288,
+   "before": 153333,
+   "after": 147453,
+   "saved": 147453
+  },
+  {
+   "rock": 5020483787289,
+   "before": 153333,
+   "after": 147453,
+   "saved": 147453
+  },
+  {
+   "rock": 5020483787290,
+   "before": 240000,
+   "after": 231200,
+   "saved": 231200
+  },
+  {
+   "rock": 5020483787291,
+   "before": 405600,
+   "after": 396800,
+   "saved": 396800
+  },
+  {
+   "rock": 5020483787292,
+   "before": 540000,
+   "after": 531200,
+   "saved": 531200
+  },
+  {
+   "rock": 5020483787293,
+   "before": 153333,
+   "after": 147453,
+   "saved": 147453
+  },
+  {
+   "rock": 5020483787294,
+   "before": 142500,
+   "after": 139580,
+   "saved": 139580
+  },
+  {
+   "rock": 5020483787295,
+   "before": 153333,
+   "after": 147453,
+   "saved": 147453
+  },
+  {
+   "rock": 5020483787296,
+   "before": 63333,
+   "after": 60413,
+   "saved": 60413
+  },
+  {
+   "rock": 5020483787297,
+   "before": 240000,
+   "after": 222400,
+   "saved": 222400
+  },
+  {
+   "rock": 5020483787298,
+   "before": 54286,
+   "after": 49246,
+   "saved": 49246
+  },
+  {
+   "rock": 5020483787299,
+   "before": 54286,
+   "after": 49246,
+   "saved": 49246
+  },
+  {
+   "rock": 5020483787300,
+   "before": 54286,
+   "after": 49246,
+   "saved": 49246
+  }
+ ]
+}

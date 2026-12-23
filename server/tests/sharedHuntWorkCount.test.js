@@ -29,8 +29,9 @@ test("row 11 work count: retirement <= 32/pass, END checks <= live leases, 1 get
   const manager = createCallManager({ now: () => clock.now, log: { info: l => lines.push(l) }, ops, fleetOf: () => 0, budget,
     plan: { worldCalls: 1000, perFactionCalls: 1000 } });
   records.gets = 0; records.hits = 0;
+  // one system each (no gates between them): since C24 attackers of one area share a call, and these 200 must stay unrelated
   for (let i = 0; i < 200; i++) manager.report({ factionID: FACTION, victimFlightID: `v${i}`, victimRole: "hauler", attackerCharacterID: 100_000 + i,
-    systemID: 1, attackerEntityID: 9000 + i, position: { x: 0, y: 0, z: 0 } });
+    systemID: 1 + i, attackerEntityID: 9000 + i, position: { x: 0, y: 0, z: 0 } });
   assert.equal(manager.inspect().live, 200);
   assert.equal(records.gets, 200, "an unrelated call = exactly one Map read");
   assert.equal(records.hits, 0, "and it is a miss");

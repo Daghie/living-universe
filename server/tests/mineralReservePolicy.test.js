@@ -58,6 +58,8 @@ test("mineral vectors pool grades, preserve portion remainders and count pending
   assert.equal(faction.minerals[0].ready, 0, "foreign berths cannot become strategic stock");
   assert.equal(faction.minerals[0].orePotential, 620);
   assert.equal(faction.minerals[0].promised, 200);
+  require("../src/_secondary/refineryIdentity").hold(state.reprocessingRuns.a, new Set([34]));
+  assert.equal(buildPolicy(state, deps, 1).factions[0].minerals[0].promised, 0, "a held mineral is not promised");
   assert.equal(faction.families.length, 1);
   assert.deepEqual(faction.families[0].grades.map(row => row.remainder), [50, 50]);
 });

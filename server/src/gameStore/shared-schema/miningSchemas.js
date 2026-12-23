@@ -226,6 +226,6 @@ function miningLedgerSchema() {
   ]), ...ledgerEventRoots.flatMap(roots => roots())]);
 }
 
-module.exports = { ledgerEventRoots, miningSystemDigestPlan, PAID_MINING_OPERATION_TABLE, miningSchemas: {
+module.exports = { ledgerEventRoots, miningSystemDigestPlan, PAID_MINING_OPERATION_TABLE, resourceFields, miningSchemas: {
   miningCargoCommits: miningCargoCommitSchema, miningRuntimeState: miningRuntimeSchema, miningLedger: miningLedgerSchema,
 } };

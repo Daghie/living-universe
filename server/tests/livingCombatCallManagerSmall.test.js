@@ -108,6 +108,16 @@ test("row 5 no replacement: a destroyed helper's slot is spent; no later wave re
   assert.equal(g.helpers().length, 4, "pre-existing wings count; nothing is added");
 });
 
+test("row 4 C24: a SMALL-leased player keeps his own call, and nobody is merged into it", () => {
+  const f = fixture(); f.report({ attackerCharacterID: 43, victimFlightID: "o1", attackerEntityID: 6002 });
+  f.lease(); f.report();
+  assert.equal(f.manager.list().length, 2, "the leased player is not merged into another call");
+  f.report({ attackerCharacterID: 44, victimFlightID: "o3", attackerEntityID: 6003 });
+  const mine = f.manager.list().find(c => c.members.has(P));
+  assert.deepEqual([...mine.members], [P]);
+  assert.equal(mine.wings.size, 2, "his call stays under the SMALL ceiling");
+});
+
 test("END side: endCall re-checks only this player; the lease ends with the last call after the coordinator end", () => {
   const f = fixture(); f.lease(); f.report();
   f.budget.huntEnded(P, "pirate-hunt:L:1:small:");

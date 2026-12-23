@@ -134,6 +134,7 @@ function createResearchCollection(d) {
       const packed = manifest(row, actor);
       if (!packed) {
         row.status = "empty_return"; row.lastError = "WANTED_ATTEMPT_NO_LONGER_AVAILABLE";
+        travelFences.delete(row.id);   // PUB6: the new status needs its own durable fence before the return order
       } else {
         row.items = packed.items; row.volumeM3 = packed.volumeM3;
         row.cargoToken = `${row.id}:cargo`; row.status = "loading";
@@ -167,7 +168,10 @@ function createResearchCollection(d) {
       row.status = "returning"; travelFences.delete(row.id); fence(flight, nowMs); return;
     }
     if (row.status === "empty_return" && journey?.ownerID === row.id && journey.status !== "returning") {
-      if (!fence(flight, nowMs)) return;
+      // PUB6: fence once (a refused checkpoint retries next pass), then issue the order once; an unchanged state is
+      // not re-checkpointed every pass while the journey has yet to consume its pending return.
+      if (!travelFences.has(row.id) && !fence(flight, nowMs)) return;
+      if (journey.pending?.returning === true) return;
       d.journeys.returnHome(flight.flightID, row.id, nowMs);
       return;
     }

@@ -368,8 +368,18 @@ function summarize() {
   const state = universeState.readState();
   const ledger = createLedger(state);
   const corporations = {};
-  for (const corporationID of relevantCorporations(meta, state)) {
+  const corporationIDs = new Set(relevantCorporations(meta, state));
+  for (const corporationID of corporationIDs) {
     corporations[corporationID] = ledger.deployments.get(corporationID);
+  }
+  // Balances are one pool per faction, so the ledger check needs the operations of every corporation that
+  // draws from it: later steps also issue and grant fits to pilots of the faction's other corporations.
+  const factionIDs = new Set(Object.values(corporations)
+    .filter(row => row.shared === true).map(row => Number(row.factionID)));
+  const custodyRows = ledger.factionResources ? ledger.factionResources.listCustody() : [];
+  for (const row of custodyRows) {
+    if (!factionIDs.has(Number(row.factionID)) || corporations[row.corporationID]) continue;
+    corporations[row.corporationID] = ledger.deployments.get(row.corporationID);
   }
   const factionReceipts = ledger.factionResources
     ? ledger.factionResources.listReceipts()

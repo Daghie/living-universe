@@ -269,7 +269,7 @@ expedition. Pending receipts, cargo still aboard and other reservations prevent 
 handoff. Empire arrivals use the same configured faction authority as the receiving
 economy's stock ledger; an unrelated ledger cannot grant or refuse that berth.
 
-**Travel and custody.** With `miningMissionsEnabled` enabled, a mission borrows a supplied,
+**Travel and custody.** A mission borrows a supplied,
 empty, docked miner belonging to its employer and the nearest available supplied escort of the
 same faction by legal gate distance. The escort's meeting journey has no jump limit. Tier-3 and
 tier-4 mining wings may take requests; idle trips retain tier 3 and their local escort selection.

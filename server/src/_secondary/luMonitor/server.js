@@ -5260,9 +5260,13 @@ const UNIVERSE_SETTINGS = [
     id: "recruitmentRate",
     label: "Recruitment rate",
     kind: "multiplier",
+    control: "slider",
+    section: "Corporation recruitment",
+    summary: "Controls how fast NPC pilots apply to join player corporations (0.5x to 10x; 1x is normal). Applies at once.",
     configKey: "playerCorpRecruitmentRate",
     minimum: 0.5,
     maximum: 10,
+    step: 0.5,
     choices: [0.5, 1, 2, 5, 10],
     note: "How many people apply to join player corporations. 1x is the normal rate, " +
       "10x is ten times as many applications a day, 0.5x is half as many. The limits stay " +
@@ -5270,6 +5274,21 @@ const UNIVERSE_SETTINGS = [
       "member cap. Custom values are clamped to 0.5\u201310x. Applies at once.",
     read(seams) {
       return require(path.join(__dirname, "../playerCorporations/config")).recruitmentRateOf(seams.config);
+    },
+    apply(seams, value) {
+      const source = describeSettingSource(seams, "playerCorpRecruitmentRate");
+      if (source.shadowed) {
+        throw new Error(`Recruitment rate is overridden by ${source.source}; remove that override before applying this setting.`);
+      }
+      const definition = findConfigDefinition(seams, "playerCorpRecruitmentRate");
+      try {
+        seams.config.saveConfig({ playerCorpRecruitmentRate: value }, definition ? { domains: [definition.configFile] } : {});
+      } catch (error) {
+        const detail = Array.isArray(error && error.errors) ? error.errors.join(" ") : error.message;
+        throw new Error(`Config write refused: ${detail}`);
+      }
+      invalidateUniverseCache();
+      return `Recruitment rate set to ${value}.`;
     },
   },
   {
@@ -5388,6 +5407,9 @@ function readUniverseSettings(seams) {
       id: setting.id,
       label: setting.label,
       kind: setting.kind,
+      ...(setting.control ? { control: setting.control } : {}),
+      ...(setting.section ? { section: setting.section } : {}),
+      ...(setting.summary ? { summary: setting.summary } : {}),
       value,
       unreadable,
       note: setting.note,
@@ -5574,6 +5596,45 @@ function playerMarketAnswer(answer = {}) {
 // here is that one -- a wider one would save a value other than the one typed; and industry and
 // science time is 0.1-100 on the player page only (coordinator, 14 Nov). The schema is unchanged,
 // so Debug and the config file can still set any value above 0.
+// MON-F3: running jobs a failed re-time left on an older speed, per server: [{ speed, from, before }], one row per
+// install-time window (filetime; from inclusive, before exclusive, null = open). Memory only, so it ends at a restart.
+const staleJobSpeeds = new WeakMap();
+
+// Re-times running industry jobs after a speed save and answers what happened in plain words. Each window is
+// scaled from the speed its own jobs are on, so a retry never scales a job twice.
+async function retimeRunningJobs(seams, old, value) {
+  const control = seams.industryJobs;
+  if (!control || typeof control.retimeInstalledIndustryJobs !== "function" || !(old > 0)) {
+    return "Running jobs were not re-timed (this server cannot) and keep their end time.";
+  }
+  const pending = staleJobSpeeds.get(seams) || [];
+  const now = BigInt(Date.now()) * 10_000n + 116_444_736_000_000_000n;
+  const windows = [...pending, { speed: old, from: pending.length ? pending[pending.length - 1].before : null, before: null }];
+  let count = 0;
+  let failure = "";
+  const after = [];
+  for (const window of windows) {
+    let result;
+    try {
+      const options = {};
+      if (window.from !== null) options.startedFrom = window.from;
+      if (window.before !== null) options.startedBefore = window.before;
+      result = await control.retimeInstalledIndustryJobs(window.speed / value, options);
+    } catch (error) {
+      result = { success: false, errorMsg: error.message };
+    }
+    const done = Boolean(result && result.success === true);
+    if (done) count += (result.data && result.data.changedJobIDs || []).length;
+    else failure = String(result && result.errorMsg || "no answer");
+    after.push({ speed: done ? value : window.speed, from: window.from, before: window.before === null ? now : window.before });
+  }
+  if (failure) staleJobSpeeds.set(seams, after);
+  else staleJobSpeeds.delete(seams);
+  const counted = count ? `${count} running jobs re-timed.` : "";
+  return failure ? [counted, `Running jobs could not be re-timed (${failure}) and keep their end time. ` +
+    "Save the speed again to retry; a server restart forgets the retry."].filter(Boolean).join(" ") : counted;
+}
+
 const PLAYER_SETTINGS = [
   {
     id: "skillTrainingSpeed",
@@ -5587,6 +5648,21 @@ const PLAYER_SETTINGS = [
     // The live re-anchor path the operator Sandbox uses; a plain config write would leave running
     // queues on the old speed.
     apply: (seams, value) => UNIVERSE_SETTINGS.find((entry) => entry.id === "skillTrainingSpeed").apply(seams, value),
+  },
+  {
+    id: "recruitmentRate",
+    label: "Corporation recruitment rate",
+    control: "slider",
+    step: 0.5,
+    configKey: "playerCorpRecruitmentRate",
+    range: { minimum: 0.5, maximum: 10, exclusiveMinimum: false, integer: false },
+    fallback: 1,
+    choices: [0.5, 1, 2, 5, 10],
+    unit: "x",
+    note: "How fast NPC pilots apply to join player corporations. 1x is normal; 10x is ten times as many applications a day. Applies at once.",
+    // Delegates read + apply to the UNIVERSE_SETTINGS recruitmentRate entry (no second implementation).
+    read: (seams) => UNIVERSE_SETTINGS.find((entry) => entry.id === "recruitmentRate").read(seams),
+    apply: (seams, value) => UNIVERSE_SETTINGS.find((entry) => entry.id === "recruitmentRate").apply(seams, value),
   },
   {
     id: "industryJobSpeedMultiplier",
@@ -5604,13 +5680,10 @@ const PLAYER_SETTINGS = [
       const definition = findConfigDefinition(seams, "industryJobSpeedMultiplier");
       seams.config.saveConfig({ industryJobSpeedMultiplier: value }, definition ? { domains: [definition.configFile] } : {});
       const saved = `Industry and science job speed set to ${value.toLocaleString("en-US")}.`;
-      const control = seams.industryJobs;
-      if (!control || typeof control.retimeInstalledIndustryJobs !== "function" || !(old > 0)) return saved;
-      const result = await control.retimeInstalledIndustryJobs(old / value);
-      if (!result || result.success !== true) return `${saved} Running jobs could not be re-timed and keep their end time.`;
-      const count = (result.data && result.data.changedJobIDs || []).length;
-      return count ? `${saved} ${count} running jobs re-timed.` : saved;
+      return [saved, await retimeRunningJobs(seams, old, value)].filter(Boolean).join(" ");
     },
+    // The same speed saved again is work while a re-time is still owed.
+    owesWork: (seams) => staleJobSpeeds.has(seams),
   },
   {
     id: "sandboxRatLootChanceMultiplier",
@@ -5647,6 +5720,7 @@ function playerSettingRange(seams, setting) {
 }
 
 function readPlayerSettingValue(seams, setting) {
+  if (typeof setting.read === "function") return setting.read(seams);
   const value = Number(seams.config[setting.configKey]);
   return Number.isFinite(value) ? value : setting.fallback;
 }
@@ -5660,6 +5734,7 @@ function readPlayerSettings(seams) {
     const range = playerSettingRange(seams, setting);
     return {
       id: setting.id, label: setting.label, value, note: setting.note, unit: setting.unit,
+      control: setting.control || null, step: setting.step ?? null,
       choices: setting.choices, minimum: range.minimum, maximum: range.maximum,
       exclusiveMinimum: range.exclusiveMinimum, integer: range.integer, allowed: describePlayerRange(range),
       // Whether the value can be changed here, and why not; which file or variable is not said.
@@ -5711,7 +5786,7 @@ async function applyPlayerSettings(seams, body = {}) {
       continue;
     }
     const before = current.settings.find((entry) => entry.id === setting.id);
-    if (before.value === value) continue;
+    if (before.value === value && !(setting.owesWork && setting.owesWork(seams))) continue;
     if (before.locked) {
       refused.push({ id: setting.id, error: `${setting.label} is fixed by the server's start-up settings and cannot be changed here.` });
       continue;
@@ -5958,6 +6033,13 @@ function summarizeEconomyStatus(status) {
   }
   const industry = status.industry || {};
   const manufacturerCoverage = industry.workforce && industry.workforce.careerCoverage;
+  const refinery = status.oreReprocessing || {};
+  // Sent only when there is something to show.
+  const heldWork = Object.fromEntries(Object.entries({
+    refineryRunsSetAside: refinery.byStatus && refinery.byStatus.adjustment_conflict,
+    refineryRunsWaiting: refinery.oreTakenWaiting,
+    factoryJobsSetAside: industry.statuses && industry.statuses.adjustment_conflict,
+  }).filter(([, count]) => toPositiveInt(count, 0) > 0));
   return {
     running: true,
     stations: toPositiveInt(status.stations, 0),
@@ -5966,6 +6048,7 @@ function summarizeEconomyStatus(status) {
     activeJobs: toPositiveInt(status.activeJobs, 0),
     pendingMiningDeposits: toPositiveInt(status.pendingMiningDeposits, 0),
     heldMiningDeposits: toPositiveInt(status.heldMiningDeposits, 0),
+    ...heldWork,
     stockRows: toPositiveInt(status.stockRows, 0),
     lastPulseAtMs: toPositiveInt(status.lastPulseAtMs, 0),
     lastPulseError: status.lastPulseError || null,

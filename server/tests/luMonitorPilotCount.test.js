@@ -229,3 +229,18 @@ test("the Monitor reads the last resize from the cached light universe status an
   assert.equal(lastResizeOf({ livingUniverse: { getStatus: () => ({}) } }, T + 300_000), null);
   assert.equal(lastResizeOf({ livingUniverse: { getStatus: () => { throw new Error("mid-reset"); } } }, T + 400_000), null);
 });
+
+test("MON-F2: one file saved and the other failed: each file answers for itself", () => {
+  for (const failing of ["saveConfig", "saveLocalProfile"]) {
+    const seams = { config: fakeConfig() };
+    seams.config[failing] = () => { throw new Error("disk full"); };
+    const before = feature.readFeatureSettings(seams, "player");
+    const answer = feature.applyFeatureSettings(seams, { expectedRevision: before.revision,
+      changes: { [KEY]: 10000, livingUniverseNoobMinersEnabled: false } }, "player");
+    const [saved, lost] = failing === "saveConfig" ? [KEY, "livingUniverseNoobMinersEnabled"] : ["livingUniverseNoobMinersEnabled", KEY];
+    assert.equal(answer.body.ok, false);
+    assert.deepEqual(answer.body.applied.map((entry) => entry.id), [saved], failing);
+    assert.deepEqual(answer.body.refused.map((entry) => entry.id), [lost], failing);
+    assert.match(answer.body.refused[0].error, /Not saved: disk full/);
+  }
+});

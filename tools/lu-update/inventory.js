@@ -851,9 +851,11 @@ async function checkServersStopped(installRoot, options = {}) {
 
   let leases = [];
   let worldChecked = false;
-  if (lstatOrNull(worldAbs)?.isFile()) {
+  // skipWorld: ports only (a dry run asks before it copies anything).
+  if (!options.skipWorld && lstatOrNull(worldAbs)?.isFile()) {
     try {
-      leases = readLeases(worldAbs, now);
+      // A dry run passes readFile: the lease rows come from a private copy (dryRunView.js).
+      leases = readLeases(options.readFile ? options.readFile(worldAbs) : worldAbs, now);
       worldChecked = true;
     } catch (error) {
       refusals.push(refusal(

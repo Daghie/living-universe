@@ -1,11 +1,13 @@
 # LU Factions - agent guide
 
-Status: written 19 Dec 2026, checked against LU 261219.1. Audience: coding agents and developers who change how the
+Status: written 19 Dec 2026, first checked against LU 261219.1, updated against the shipped LU 1.0.1 code: claims in files changed since were re-read,
+unchanged files keep their lines, moved lines were re-mapped from the diff. Sections changed for 1.0.2 say so and cite a 1.0.2 build.
+Audience: coding agents and developers who change how the
 Living Universe (LU) splits its NPC population over factions and corporations, where faction corporations are based, which
 hull and skill tier a pilot gets, what each faction owns at the start, and how faction money and custody rows are kept.
 Read this before touching any file listed in section 1.
 
-Tags: **V** = read in code at LU 261219.1, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
+Tags: **V** = read in code at an earlier commit, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
 search by function name first, use the number only as a hint. Short names:
 `AT/` = `server/src/space/npc/ambientTraffic/`, `GOV/` = `server/src/space/npc/governance/`,
 `SEC/` = `server/src/_secondary/`, `FM/` = `server/src/_secondary/factionMarkets/`, `XEVE` = `server/src/config/schema/xeve.js`.
@@ -28,7 +30,7 @@ only covers the faction side of those seams.
    a foreign corporation or leaves a role without a positive same-faction weight throws and LU does not load (V :1091-1128).
    The pirate employer IDs are hard-coded (V :71-77); a reference-data change that moves one of them breaks start-up.
 4. Fresh installs are lore-fleet worlds: genesis passes `loreFleetRevision: 1` only when the world guard reason is
-   `fresh-install` (V `AT/livingUniverseRuntime.js:15671`). The non-lore hull ladder (`GOV/skillTierHullLadder.js`) only
+   `fresh-install` (V `AT/livingUniverseRuntime.js:15702`). The non-lore hull ladder (`GOV/skillTierHullLadder.js`) only
    serves older saved worlds. Change the lore path (`GOV/loreFleetLadder.js`) for anything a new player sees.
 5. A pilot keeps its skill tier for life: already-tiered members are counted first and never re-dealt
    (V `GOV/pilotTierDistribution.js:195-203`). Changing the tier weights affects new pilots only (I: same rule plus rule 1).
@@ -41,10 +43,13 @@ only covers the faction side of those seams.
 8. A one-time grant marker is permanent proof. Never delete a `/factionStarting*ByID` row to "re-run" a grant on a played world
    (I: the marker is the only replay guard, `SEC/factionStartingAmmo.js:43`, `SEC/factionStartingSalvage.js` initialize).
 9. A throw inside a starting-grant `initialize` rolls back the whole deployment-supply transaction, hull issues included
-   (V `AT/livingDeploymentSupply.js:276-288`). New grant code must not throw on data it can skip (flaws FA-1, FA-2).
+   (V `AT/livingDeploymentSupply.js:276-288`). New grant code must not throw on data it can skip. Since 1.0.1 the ammo and
+   salvage grants skip a pilot, charge type or station they cannot use, with a named warning, and retry at a later start when a
+   faction has nothing usable (V `SEC/factionStartingAmmo.js:49-65`, :85-99; `SEC/factionStartingSalvage.js:41-46`, :70-92;
+   `canTransportAt` `AT/livingFactionResources.js:910`).
 10. Check section 10 before you change an area, and add a test that FAILS on the old code.
 
-## 1. Module map (V file sizes by `wc -l` at LU 261219.1)
+## 1. Module map (V file sizes by `wc -l` at an earlier commit)
 
 ### 1.1 Allocation, coverage, territories
 | File | Lines | Job |
@@ -76,13 +81,13 @@ only covers the faction side of those seams.
 |---|---|---|
 | `AT/livingFactionAccounts.js` | 64 | One shared account per faction on the economy procurement state. |
 | `FM/treasury.js` | 167 | Cent-exact ledger on that account; 5% emergency budget. |
-| `SEC/factionStartingAmmo.js`, `SEC/factionStartingDeepCore.js`, `SEC/factionStartingSalvage.js` | 96, 128, 82 | One-time per-faction starting grants. |
+| `SEC/factionStartingAmmo.js`, `SEC/factionStartingDeepCore.js`, `SEC/factionStartingSalvage.js` | 127, 128, 105 | One-time per-faction starting grants. |
 | `SEC/factionCustodyRollup.js` | 84 | Rules that fold finished custody rows into per faction/station/type totals. |
 | `SEC/factionResourceUsage.js` | 77 | 168-online-hour usage buckets and `rates`. |
 | `SEC/factionRequirements.js` | 78 | Which goods a faction's factory shelf requires (from pilot usage). |
 | `SEC/loreFleetStockTargets.js` + `.json` | 13, 2228 | Static whole-wing shelf floors (demand only, never a grant). |
 | `AT/livingFactionLogistics.js` | 1133 | Faction freight demand and ranking (policy half, :1-548). Dispatch/settle half belongs to the freight guide. |
-| `AT/livingFactionResources.js` | 1076 | The faction stock transaction, grant markers, compaction, usage clock. |
+| `AT/livingFactionResources.js` | 1082 | The faction stock transaction, grant markers, compaction, usage clock. |
 
 ## 2. Data model and persistence
 
@@ -97,7 +102,7 @@ only covers the faction side of those seams.
   (3 when the faction planner ran, else 0), `shuttleHaulersVersion`, `loreFleetRevision`,
   `scoutRevision`, `soloPilotPercent` (V `AT/livingTerritorialPopulation.js:88-109`).
 - `coveragePolicyApplied` is NOT genesis-only: false at plan start (V :92), set true by the allocation step (V :657) and copied
-  from the comparison plan at reconcile (V `AT/livingUniverseRuntime.js:3494`).
+  from the comparison plan at reconcile (V `AT/livingUniverseRuntime.js:3515`).
 - Storage schema `STORAGE_SCHEMA_VERSION = 6`, legacy 2-5 loadable (V `AT/livingUniverseStorage.js:23-24`).
 
 ### 2.2 Faction accounts (economy state, table `npcRuntimeState`)
@@ -124,9 +129,9 @@ only covers the faction side of those seams.
 | When | What | Where |
 |---|---|---|
 | Genesis / comparison plan | Plan steps in yield order: policy, routes, territories-plan, coverage-flights, allocation, tiers, ladder, skills-roaming, territories, allocation-check, logistics-scouts, coverage-audit | V `AT/livingTerritorialPopulation.js:61-756` |
-| Every start (reconcile) | Coverage audit result feeds the reconcile reasons ("coverage floor not met") | V `AT/livingUniverseRuntime.js:15548` |
-| Every start | Employer roster migration may keep the old territory audit until retirements settle (`retainTerritories`) | V `AT/livingUniverseRuntime.js:3504` |
-| Every boot, deployment-supply sync | Starting ammo, deep core, salvage `initialize`; each skips a faction whose marker exists | V `AT/livingDeploymentSupply.js:451-483` |
+| Every start (reconcile) | Coverage audit result feeds the reconcile reasons ("coverage floor not met") | V `AT/livingUniverseRuntime.js:15579` |
+| Every start | Employer roster migration may keep the old territory audit until retirements settle (`retainTerritories`) | V `AT/livingUniverseRuntime.js:3525` |
+| Every boot, deployment-supply sync | Starting ammo, deep core, salvage `initialize`; each skips a faction whose marker exists | V `AT/livingDeploymentSupply.js:460-492` |
 | Economy boot | `grantOpeningToExistingAccounts`, then treasury migration | V `AT/livingEconomyRuntime.js:1235-1236` |
 | Every flight step | Territory check `runFlight`; refusal re-checked every 60 s | V `AT/livingTerritorialPopulation.js:1319, 1378-1380` |
 | Every pulse | Usage clock advances at most 60 s; nothing on the first call after a restart | V `SEC/factionResourceUsage.js:53-60` |
@@ -171,9 +176,10 @@ only covers the faction side of those seams.
 - Flight-time check (`runFlight`): special permission paths first (security response, required ice, manufacturer trip,
   shipment escort, low-sec expedition, escorted pick-up); the empire test applies only when the home corporation is an empire
   specialty corporation (V :1319-1398). A refusal sets `EMPIRE_TERRITORY_ROUTE_REFUSED` and waits 60 s (V :1378-1380).
-  After `TERRITORY_REFUSAL_LIMIT = 3` refusals the flight is sent home (V :1295-1297): a mission journey returns home,
-  a virtual flight docks at its base, a materialized flight stays held (`goHome` returns false) until it is virtual
-  (V `AT/livingTerritoryGoHome.js:10-16`).
+  After `TERRITORY_REFUSAL_LIMIT = 3` refusals the flight is sent home (V :1295-1297): a journey is only ordered home (it
+  does not move, FA-8 in section 10), a virtual ordinary flight docks at its base. Since 1.0.2 a materialized ordinary flight warps to its base station (or the best station in its
+  system) and docks, and holds only when that cannot start (V `AT/livingTerritoryGoHome.js:25-31`,
+  `AT/livingFlightEscape.js:163-197` at an earlier commit).
 
 ### 4.3 Skill tiers and hulls
 - `assignSkillTiers` groups members by `role/factionID`, computes largest-remainder targets from the four weights, keeps
@@ -192,8 +198,9 @@ only covers the faction side of those seams.
   [SHIP-DOCTRINES.md](SHIP-DOCTRINES.md).
 
 ### 4.4 Faction demand (policy half)
-- Per pilot: full fit x 2 as replacement demand, plus one more fit when the pilot has no issued hull ("grounded")
-  (V `AT/livingFactionLogistics.js:204-210`).
+- Per pilot: full fit x reserve depth (default 2) as replacement demand, plus one more fit when the pilot has no issued hull
+  ("grounded"); miners' reserve and short drones follow the same depth (fixed in 1.0.2; V `AT/livingFactionLogistics.js:73-75`,
+  :199-228 at an earlier commit). A faction factory subtracts these resident spares from its own shelf count (see the industry guide).
 - Priority = shortfall/quantity x (1 + lossRate) x (1e-6 when stock-only) x class weight: grounded-with-capacity 1e6,
   grounded 1e3, factory need 100, HQ shelf 50, else 1 (V :22-33, :390-396).
 - Shelf requirements: a faction factory requires nothing until its usage is `available`; then every manufactured good its
@@ -207,10 +214,10 @@ only covers the faction side of those seams.
 | Move | Amount / rule | Key or marker | Order |
 |---|---|---|---|
 | Faction opening grant | `livingEconomyFactionOpeningGrantISK` (default 10,000,000,000) once per account | receipt `faction-opening:<factionID>`, guard `ledger.openingGrant` | ledger note, then cash, same object (V `FM/treasury.js:86-96`) |
-| Legacy starting capital | only when no corporations existed and the grant is 0; OVERWRITES merged cash, difference noted as `startingGrant` or `loss` | none | V `AT/livingFactionAccounts.js:31-39` (flaw FA-5) |
+| Legacy starting capital | only when no corporations existed and the grant is 0; tops a smaller merged balance up to it, a larger one is kept (fixed in 1.0.2) | none | V `AT/livingFactionAccounts.js:31-38` at an earlier commit |
 | Treasury spend | check only: `spendable = cash - emergencyCents` else `FACTION_CASH_UNAVAILABLE`; the caller debits | receipt `{version: 2, amountCents}` | V `FM/treasury.js:140-154` |
 | Emergency budget | 5% of cash once, then only realised profit refills it | `ledger.treasury` | V `FM/treasury.js:121-137`, `FM/policy.js:25` |
-| Starting ammo | per used charge type: max(1,000,000, weight x reserve depth) minus stock already there | token `faction-starting-ammo:v1:...`; marker | marker + credit in one transaction (V `SEC/factionStartingAmmo.js:4, 70-71, 86-90`; token and credit in `AT/livingFactionResources.js:593`) |
+| Starting ammo | per used charge type: max(1,000,000, weight x reserve depth) minus stock already there | token `faction-starting-ammo:v1:...`; marker | marker + credit in one transaction (V `SEC/factionStartingAmmo.js:4, 101-107, 115-120`; token and credit in `AT/livingFactionResources.js:593`) |
 | Starting salvage | 5,000 of each of 60 salvage types (41 + 19) per faction, split over its manufacturer workplaces | marker | V `SEC/factionStartingSalvage.js:8, 11-21` |
 | Starting deep core | 5 Modulated Deep Core Strip Miner II per faction (contract /2; old /1 worlds topped up) | marker | fresh world: marker only, genesis stock is exact (V `SEC/factionStartingDeepCore.js:9-13, 16-17`) |
 | Deep-core blueprint | one Deep Core Mining Laser I original (12109) per faction | receipt then marker (two steps) | crash between steps replays without minting (V `SEC/factionStartingDeepCore.js:83-85`) |
@@ -220,18 +227,18 @@ Ledger identity: `cash + escrow = baseline + sources - sinks + proceeds - paymen
 Sources: opening, allowance, startingGrant, warSubsidy, pirateOreSale, transfer; sinks: broker, tax, loss, freight (V :25-27).
 Unknown kinds throw. Who spends faction cash (market, missions, industry, station trading) is in the market guide.
 
-## 6. Switches (default at LU 261219.1)
+## 6. Switches (default at an earlier commit)
 
 | Key | Default | Applies | Source |
 |---|---|---|---|
-| `livingUniversePopulationSize` | 10000; allowed 1000-5000 step 1000, 10000, 15000, 20000 | restart (Monitor marks it restart); resize at start | V `XEVE:1184-1197`, `server/src/_secondary/luMonitor/featureSettings.js:44-48` |
-| `livingUniverseEmpireBaseBudget` | 12 (1-64), env `EVEJS_LIVING_UNIVERSE_EMPIRE_BASE_BUDGET` | new population only | V `XEVE:1199-1208` |
-| `livingUniverseSkillTierWeightEntry` / `Competent` / `Experienced` / `Specialist` | 0.2 / 0.4 / 0.3 / 0.1 | read at each plan build; new pilots only | V `XEVE:1213-1252`, `GOV/pilotTierDistribution.js:72-79` |
-| `livingUniverseSoloPilotPercent` | 50 (0-50) | a new world is cut to it and saves it in `state.soloPilotPercent`; a saved world moves toward the live value a few idle wings at a time while solo split (`livingUniverseSoloSplitEnabled`, default true) is on, which is why the Monitor marks it live | V `XEVE:4015-4040`, `AT/livingTerritorialPopulation.js:105-107`, `AT/livingModules/soloSplit.js:3`, `server/src/_secondary/luMonitor/featureSettings.js:49-51` |
-| `livingUniverseCorporationStockReserveDepth` | 2 (0-50) | read when the ammo grant runs | V `XEVE:1299-1300`, `AT/livingDeploymentSupply.js:454` |
-| `livingEconomyFactionTreasuryEnabled` (gate `livingEconomy.factionTreasury`, requires `livingEconomy.stationTrading`) | false (also false in `config/xeve.json`) | live, gate read per call | V `server/src/config/subsystemGates.js:213-219`, `AT/livingEconomyRuntime.js:9397` |
-| `livingEconomyFactionOpeningGrantISK` | 10,000,000,000 (0-100e9) | once per account; later changes grant nothing | V `XEVE:3315-3325`, `FM/treasury.js:85` |
-| `livingEconomyDeepCoreMercoxitEnabled` (gate `livingEconomy.deepCoreMercoxit`) | true | gate read at each grant call; no deep-core grant when off | V `XEVE:2644-2645`, `server/src/config/subsystemGates.js:369-373`, `AT/livingUniverseRuntime.js:6858-6860` |
+| `livingUniversePopulationSize` | 10000; allowed 1000-5000 step 1000, 10000, 15000, 20000 | restart (Monitor marks it restart); resize at start | V `XEVE:1126-1139`, `server/src/_secondary/luMonitor/featureSettings.js:44-48` |
+| `livingUniverseEmpireBaseBudget` | 12 (1-64), env `EVEJS_LIVING_UNIVERSE_EMPIRE_BASE_BUDGET` | new population only | V `XEVE:1141-1150` |
+| `livingUniverseSkillTierWeightEntry` / `Competent` / `Experienced` / `Specialist` | 0.2 / 0.4 / 0.3 / 0.1 | read at each plan build; new pilots only | V `XEVE:1155-1194`, `GOV/pilotTierDistribution.js:72-79` |
+| `livingUniverseSoloPilotPercent` | 50 (0-50) | a new world is cut to it and saves it in `state.soloPilotPercent`; a saved world moves toward the live value a few idle wings at a time while solo split (`livingUniverseSoloSplitEnabled`, default true) is on, which is why the Monitor marks it live | V `XEVE:3946-3971`, `AT/livingTerritorialPopulation.js:105-107`, `AT/livingModules/soloSplit.js:3`, `server/src/_secondary/luMonitor/featureSettings.js:49-51` |
+| `livingUniverseCorporationStockReserveDepth` | 2 (0-50) | reserve depth: first issue, fit recovery, freight spare demand (so what a faction keeps back from sale), mining refit review, starting ammo grant | V `XEVE:1241-1242`, `AT/livingFactionLogistics.js:73-75` at an earlier commit |
+| `livingEconomyFactionTreasuryEnabled` (gate `livingEconomy.factionTreasury`, requires `livingEconomy.stationTrading`) | false (also false in `config/xeve.json`) | live, gate read per call | V `server/src/config/subsystemGates.js:213-219`, `AT/livingEconomyRuntime.js:9398` |
+| `livingEconomyFactionOpeningGrantISK` | 10,000,000,000 (0-100e9) | once per account; later changes grant nothing | V `XEVE:3246-3256`, `FM/treasury.js:85` |
+| `livingEconomyDeepCoreMercoxitEnabled` (gate `livingEconomy.deepCoreMercoxit`) | true | gate read at each grant call; no deep-core grant when off | V `XEVE:2575-2576`, `server/src/config/subsystemGates.js:369-373`, `AT/livingUniverseRuntime.js:6879-6881` |
 
 Not settings (code constants): allocation tables, coverage packs, territory `DEFAULT_POLICY`, `TERRITORY_REFUSAL_LIMIT`,
 ladder roles, band policy, starting-grant quantities, compaction interval/age/size, wing floors (V files above).
@@ -272,18 +279,17 @@ No test is named for `livingTerritoryPlan.js` or `livingTerritoryRefusalLog.js` 
 
 ## 10. Known flaws (ids from the internal flaw list; short)
 
-- **FA-1 / FA-2 (stuck, unsure):** a throw in the starting ammo or salvage grant (unresolved fit, missing home, salvage type
-  count not exactly 41 + 19) rolls back the whole deployment-supply transaction, hull issues included, every boot.
-- **FA-3 (money/data, confirmed):** freight replacement demand is hard-coded at 2 spare fits while starting ammo follows
-  `livingUniverseCorporationStockReserveDepth`.
-- **FA-4 (money, unsure):** `treasury.spend` only checks; safety relies on every caller debiting before any await.
-- **FA-5 (money, confirmed, low):** legacy starting capital overwrites merged cash (difference booked as `loss`).
-- **FA-6 (data, unsure):** the custody rollup deletes the replay guard; safety rests on token shapes and source pruning.
+- **FA-3 (fixed in 1.0.2):** freight and refit review follow `livingUniverseCorporationStockReserveDepth`.
+- **FA-5 (fixed in 1.0.2):** legacy starting capital no longer overwrites a larger merged balance.
 - **FA-7 (stuck, unsure):** hard-coded pirate employer IDs make LU fail to load if reference data moves one.
-- **FA-8 / FA-9 (stuck, by design):** a materialized refused flight waits until it is virtual; a revision bump refuses start-up.
+- **FA-8 (fixed in 1.0.2 for ordinary flights):** such a visible ship with a refused route now warps to a station, docks and goes
+  home (pilots guide, section 4.4). Open: a ship on a journey with a refused route still stands still.
+  **FA-9 (stuck, by design):** a revision bump refuses start-up.
 - **FA-10 (data drift, confirmed):** wing stock floors are a static file built for 5,000 pilots; the default world is 10,000.
-- **FA-11 .. FA-15 (display):** coverage cells always "pending"; short-window usage rates extrapolated; possible `NaN` station
-  key in rollups; blueprint failure WARN after a landed grant; stale comments (storage row, coverage header, population minimum, ladder counts).
+  Since 1.0.2 factories also build the spares of their resident pilots (industry guide 4.5), so supply follows the real pilot
+  count; the file itself is unchanged.
+- **FA-11, FA-12, FA-15 (display):** coverage cells always "pending"; short-window usage rates extrapolated (FA-14, a blueprint
+  WARN after a landed grant, was re-checked for 1.0.2 and is not a flaw); stale comments (storage row, coverage header, population minimum, ladder counts).
 - **FA-16 .. FA-18 (perf):** compaction rescans the unfoldable prefix; audit deep clones; plan-time route lookups.
 - **FA-19 .. FA-24 (maintainability):** seed-free `chooseCorporation`, duplicate tier-weight reader, two ladder implementations,
   static caches, treasury reads that mutate, ladder tests that skip without reference data.

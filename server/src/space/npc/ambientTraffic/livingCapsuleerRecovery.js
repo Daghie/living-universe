@@ -206,6 +206,9 @@ function createLivingCapsuleerRecovery(d) {
         pilot.lastRecordedLossEntityID = row.lostEntityID;
       }
       d.clearLostCargo(pilot, flight, row);
+      // The destroyed ship's stored damage and cargo never come back, also for a wing that is on no journey. Only while
+      // the row is settling: the pilot has no newer hull yet.
+      delete flight?.journeyHullState?.[pilot.actorID];
       if (d.lossWork?.(pilot, flight, row, now) === false) return false;
       if (flight?.missionJourney && !flight.missionJourney.casualties.includes(pilot.actorID)) {
         flight.missionJourney.casualties.push(pilot.actorID);
@@ -275,6 +278,18 @@ function createLivingCapsuleerRecovery(d) {
         if (docked()) return { success: true, arrived: true };
         result = head();
       }
+      // C32: a pirate pilot 1.0.1 left in high-sec or a dead-end pocket can be ordered nowhere: home by data. The move is
+      // saved at once; from home it goes on like any returning pilot, to its wing wherever that is by then, and waits at
+      // home while there is no legal road. The same watched/held test as a wing's.
+      if (result.errorMsg === "JOURNEY_ROUTE_UNAVAILABLE" && mover.currentSystemID !== row.homeSystemID &&
+          travel.journeys.goHomeByData(mover, row.homeSystemID, now)) {
+        travel.hulls.capture(d.runtime(), mover); d.cleanup(mover);
+        mover.journeyHullState = mover.missionJourney?.hulls; mover.missionJourney = null;
+        mover.currentSystemID = row.homeSystemID; mover.currentNodeIndex = 0; mover.phase = "docked";
+        row.mover = mover; row.currentSystemID = row.homeSystemID; row.currentStationID = row.homeStationID;
+        row.reported = true;
+        return { success: true, arrived: false, nextWakeAtMs: now + 1000 };
+      }
       if (!result.success) return result;
       travel.journeys.tick(d.runtime(), mover, now);
       if (mover.lastError?.startsWith("MISSION_JOURNEY:")) return { success: false, errorMsg: mover.lastError };
@@ -303,7 +318,8 @@ function createLivingCapsuleerRecovery(d) {
           if (!d.transferHull(row.mover, parent, pilot, now)) return false;
         } else if (row.mover) {
           d.cleanup(row.mover);
-          const saved = row.mover.missionJourney?.hulls?.[pilot.actorID];
+          // A pilot moved home by data and rejoining there keeps its ship's state outside a journey.
+          const saved = (row.mover.missionJourney?.hulls || row.mover.journeyHullState)?.[pilot.actorID];
           if (saved) (parent.missionJourney?.hulls || (parent.journeyHullState ||= {}))[pilot.actorID] = copy(saved);
         }
         if (parent.missionJourney) parent.missionJourney.casualties = parent.missionJourney.casualties.filter(id => id !== pilot.actorID);

@@ -45,6 +45,15 @@ Code `6a309ae6` (bundle 22 stack), installed on a fresh owner world on 9 Nov 202
 | Wings beside the defender (#356) | New attacker wing i at 28 km + 4 km × i from the defender lead, new response wing 34 km, half-sphere away from the anchor, ring ≤ 1.9 km, wings ≥ 6 km apart; existing wings not moved. | `livingUniverseRuntime.js`; `npcAnchors.js` |
 | Late attackers (#269) | Arrival window = max(old, 1.5 × ETA + 120 s); deadline extends one step while every attacker progressed in the last 2 steps, capped at 2 × the first window; else `attacker-late`. | `livingConflictRuntime.js` |
 
+## 1.0.2 additions and corrections
+
+Facts below cite a 1.0.2 build; the rest of the page keeps the versions it names.
+
+| Topic | Fact | file:line |
+| --- | --- | --- |
+| Pirate space | A pirate-faction flight (keyed on faction, so pirate miners and fetch movers count) gets a low/null road only, and an encounter that would move one into empire high-sec is refused. No legal road home = data move home, never a strand. Not yet covered: patrol gangs on saved routes, and trips already under way at the update. Memory counters; `[C32] refused ...` line at most once a sim minute. | `livingPirateSpace.js:30`, `livingMissionJourney.js:57-71`, `livingConflictRuntime.js:617` |
+| Recovery row retention | Completed hold and group rows older than 7 days are deleted, at most 64 per table per hourly pass; holds named by a pilot still recovering stay. | `capsuleerRecovery/retention.js:8`, `index.js:287`, `groups.js:153` |
+
 ## Evidence for the guide page
 
 Evidence for section 1, by point:
@@ -80,7 +89,7 @@ These are the effective **shipped play-profile** values, not the lower-level def
 | Plain meaning | Setting key or constant | Baseline value and unit | Evidence |
 | --- | --- | --- | --- |
 | Living population and loss economy enabled | `livingUniverseEnabled`, `livingEconomyEnabled` | Both `true` | `evejs.config.x-eve.json` |
-| Conflict, campaigns, protection and roaming enabled | `livingConflictEnabled`, `livingConflictCampaignsEnabled`, `livingConflictProtectionEnabled`, `livingConflictRoamingEnabled` | All `true` | `evejs.config.x-eve.json` |
+| Conflict, campaigns, protection and roaming enabled | `livingConflictEnabled`, `livingConflictCampaignsEnabled`, `livingConflictRoamingEnabled` | All `true` | `evejs.config.x-eve.json` |
 | Modeled population | `livingUniversePopulationSize` | 5,000 pilots; domain default 1,000 is overridden. Allowed: 1,000–5,000 in steps of 1,000, then 10,000, 15,000 or 20,000 | `evejs.config.x-eve.json`; `config/xeve.json` |
 | Ordinary physical capacity | `livingUniverseMaxMaterializedPerSystem`, `livingUniverseMaxMaterializedGlobal` | 128 per system; 360 globally | `evejs.config.x-eve.json`; `server/src/space/npc/npcPhysicalBudget.js` |
 | Extra capacity for involved ships | `PRIORITY.INVOLVED`, `OVERFLOW_FRACTION`, `OVERFLOW_MINIMUM` | Extra max(12, ceil(limit × 0.5)); shipped ceilings 192 per system, 540 globally | `server/src/space/npc/npcPhysicalBudget.js` |

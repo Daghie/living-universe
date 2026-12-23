@@ -23,7 +23,7 @@ When a faction is short of materials, it can post a buy order alongside everyone
 
 - **Try a delivery.** Follow a short Distribution mission or take a small cargo to a nearby buyer. Check system security on the route before a low-sec shortcut. You may see NPC haulers, escorts or pirates on the same gates. [Travel](40-flight-warp-and-travel.md) and [pirates](32-pirates.md)
 - **Run a corporation.** If you lead a player corporation, open **LU Corp** from the Neocom or with `/lucommand corp`. Start with **Recruitment** to see who is available and **Overview** to see what the corporation needs. NPC members need equipment and supplies from the corporation before they can work. [AI pilots and corporations](11-ai-pilots-and-corporations.md#npc-members-in-your-corporation)
-- **Follow a crew or squad.** Open **LU Command** from the Neocom or with `/lucommand` if your server exposes it. It shows hired crews and called corporation squads. Standalone crew hiring is off in the shipped settings, so check whether your operator has enabled it before planning around a hire. The browser's **LU Monitor** player view is another way to look up regional markets and the star map. [Panels](50-lu-monitor.md#in-the-game-lu-command) and [hired crews](41-hired-crews.md)
+- **Follow a crew or squad.** Open **LU Command** from the Neocom or with `/lucommand` if your server exposes it. It shows hired crews and called corporation squads. Hired crews are no longer offered. The browser's **LU Monitor** player view is another way to look up regional markets and the star map. [Panels](50-lu-monitor.md#in-the-game-lu-command) and [hired crews](41-hired-crews.md)
 
 ## If you're returning to a saved world
 

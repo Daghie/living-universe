@@ -28,12 +28,11 @@ function ensureAccount(procurement, corporationID, startingCapitalISK, nowMs, op
     treasury.ensureLedger(account, nowMs);
     // An existing economy receives no fresh capital because its employer IDs
     // changed. Preservation of old stock-corporation accounts is a migration.
-    if (procurement.factionInitialFundingAllowed && !(openingGrantISK > 0)) {
-      // The old rule overwrites any merged cash with the starting capital; the
-      // ledger records the difference either way rather than hiding it.
-      const change = treasury.cents(money(startingCapitalISK)) - treasury.cents(account.cashISK);
-      if (change >= 0) treasury.noteSource(account, "startingGrant", change, nowMs);
-      else treasury.noteSink(account, "loss", -change, nowMs);
+    // 101 FA-5: the starting capital only tops a smaller merged balance up to it;
+    // a larger one is kept, so no money is made or lost.
+    const change = treasury.cents(money(startingCapitalISK)) - treasury.cents(account.cashISK);
+    if (procurement.factionInitialFundingAllowed && !(openingGrantISK > 0) && change >= 0) {
+      treasury.noteSource(account, "startingGrant", change, nowMs);
       account.cashISK = account.startingCapitalISK = money(startingCapitalISK);
       account.fundingEvents.push({ kind: "initial-capital", amountISK: account.cashISK, atMs: nowMs });
     }

@@ -169,7 +169,6 @@ image) or override individual settings through environment variables:
 services:
   server:
     environment:
-      EVEJS_X_EVE_ENABLED: "false"
       EVEJS_LIVING_UNIVERSE_POPULATION_SIZE: "1000"
       EVEJS_LIVING_ECONOMY_ENABLED: "true"
 ```

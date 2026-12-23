@@ -1,6 +1,6 @@
 "use strict";
 
-// 1.0.1 UPD-03 / UPD-04 / UPD-08 (FLAWS-UPDATE rows 1, 4, 5): the update CLI refuses an option it
+// 1.0.1 UPD-03 / UPD-04 / UPD-08: the update CLI refuses an option it
 // does not know (a typo such as --dryrun used to run a REAL update), --help never acts, a flag never
 // swallows the next word, hot-apply is routed by tools/lu-update.js, and a full-class update whose
 // readiness publish was refused stops the server instead of only warning.

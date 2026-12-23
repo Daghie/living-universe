@@ -79,6 +79,7 @@ test("J1: one fast update with changed server packages AND a changed market bina
   assert.equal(done.fast, true, `class lines:\n${lines.join("\n")}`);
   assert.ok(lines.some((l) => l === "Update class: fast (no world or market change; server packages from the release; market program from the release)"), lines.join("\n"));
   assert.equal(deps.runNpmCi.calls.length, 0, "no npm ci");
+  assert.ok(![...lines, ...done.notices].some((l) => /market program must be rebuilt/i.test(l)), `no rebuild advice after a prebuilt install:\n${lines.join("\n")}`);
   // both swapped
   assert.equal(fs.readFileSync(abs(root, "node_modules/node-forge/lib/index.js"), "utf8"), TREES[""]["node-forge/lib/index.js"]);
   assert.equal(fs.readFileSync(abs(root, "server/node_modules/x/index.js"), "utf8"), TREES.server["x/index.js"]);
@@ -126,6 +127,58 @@ test("J1b: a market binary whose bytes differ from the manifest stops the fast u
   }
   assert.notEqual(fs.readFileSync(abs(root, NATIVE), "utf8"), fs.readFileSync(binary, "utf8"), "the damaged binary is not the installed one");
   assert.equal(fs.readdirSync(path.join(marketProgram.linuxRuntimeRoot(root), "market-builds")).length, 0, "no digest build was created");
+});
+
+// 1.0.2: the release ships a prebuilt binary to players whose system may not be able to start it.
+for (const [id, what, bytes] of [
+  ["J1d", "needs a newer C library", "#!/bin/sh\necho 'version GLIBC_2.99 not found' >&2\nexit 1\n"],
+  ["J1e", "is built for another processor", Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0xb7, 0])],
+]) {
+  test(`${id}: an intact prebuilt market binary that ${what} gives the full class with a clear text, not a failed update`, { skip: process.platform !== "linux" && "G's prebuilt install is built for Linux" }, async (t) => {
+    const root = makeInstall(t);
+    writeFile(root, NATIVE, "OLD-ELF\n");
+    fs.mkdirSync(path.join(marketProgram.linuxRuntimeRoot(root), "market-builds"), { recursive: true });
+    const { pkg } = combinedRelease(t);
+    const rel = `prebuilt/market/linux-${process.arch}/market-server`;
+    fs.writeFileSync(abs(pkg, rel), bytes);
+    const manifestFile = abs(pkg, "prebuilt/manifest.json");
+    const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+    manifest.market[0].sha256 = sha(abs(pkg, rel)); // the release is intact; only this system cannot run it
+    fs.writeFileSync(manifestFile, JSON.stringify(manifest));
+    const deps = fakeDeps();
+    const lines = [];
+    const done = await update.updateInstall(root, pkg, { yes: true, deps, now: nextNow(), log: (l) => lines.push(l) });
+    assert.equal(done.ok, true, JSON.stringify(done.refusals));
+    assert.notEqual(done.fast, true);
+    assert.ok(lines.some((l) => /^Update class: full, because .*market program must be rebuilt \(the release's prebuilt market program does not start on this system/.test(l)), lines.join("\n"));
+    assert.equal(fs.readFileSync(abs(root, NATIVE), "utf8"), "OLD-ELF\n", "the installed program is left for the local build");
+    assert.equal(fs.readdirSync(path.join(marketProgram.linuxRuntimeRoot(root), "market-builds")).length, 0, "no digest build was created");
+  });
+}
+
+// The 1.0 / 1.0.1 -> 1.0.2 shape: the market sources do not change, so no market program is built or swapped.
+test("J1f: an update whose market sources equal the installed ones builds nothing and leaves the installed program alone", { skip: process.platform !== "linux" && "G's prebuilt install is built for Linux" }, async (t) => {
+  const root = makeInstall(t);
+  writeFile(root, "config/lu-version.json", JSON.stringify({ format: 1, luRelease: "261110.1", bundle: 31, commit: "a".repeat(40), evejsVersion: "261108.1", worldDataLevel: 0 }));
+  const { pkg } = combinedRelease(t);
+  for (const input of marketProgram.buildInputs(pkg)) writeFile(root, `externalservices/market-server/${input.path}`, fs.readFileSync(input.abs));
+  // A program built in this folder, with its record: the real writer check accepts it.
+  const program = `#!/bin/sh\n# installed\necho '${CAPABILITY}'\n`;
+  writeFile(root, NATIVE, program);
+  fs.chmodSync(abs(root, NATIVE), 0o755);
+  writeFile(root, NATIVE_RECEIPT, JSON.stringify({ schema: "lu.market-build.v1", repo: root, evejsVersion: "261108.1", platform: "linux",
+    sourceDigest: marketProgram.sourceDigest(root), binary: abs(root, NATIVE), binarySha256: sha(abs(root, NATIVE)), createdAt: "x" }));
+  const deps = { ...fakeDeps(), checkWriterBaseline: (r, o) => marketProgram.checkWriterFenceBaseline(r, o) };
+  assert.equal(marketProgram.checkWriterFenceBaseline(root, { platform: "linux" }).ok, true, "fixture: verified");
+  let builds = 0;
+  deps.buildNativeMarket = () => { builds += 1; return { ok: false }; };
+  const lines = [];
+  const done = await update.updateInstall(root, pkg, { yes: true, deps, now: nextNow(), log: (l) => lines.push(l) });
+  assert.equal(done.ok, true, JSON.stringify(done.refusals));
+  assert.equal(done.fast, true, lines.join("\n"));
+  assert.equal(builds, 0, "no market build");
+  assert.ok(!lines.some((l) => /must be rebuilt/.test(l)), lines.join("\n"));
+  assert.equal(fs.readFileSync(abs(root, NATIVE), "utf8"), program);
 });
 
 test("J1c (fw5 r2): a red after the market swap puts the program back AND removes the digest build this run created", { skip: process.platform !== "linux" && "G's prebuilt install is built for Linux" }, async (t) => {

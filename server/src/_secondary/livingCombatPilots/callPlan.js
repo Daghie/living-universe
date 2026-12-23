@@ -11,11 +11,12 @@ const PLAN = Object.freeze({
   waveEveryMs: 5 * MINUTE,         // ... then every 5 min
   waveWings: 4,                    // up to 4 wings per wave
   maxWings: 12,                    // live wings on one call
-  perFactionCalls: 3,              // live calls per faction
+  perFactionCalls: 5,              // live calls per faction (one call covers the attackers of one area)
   worldCalls: 24,                  // live calls in the world
   huntJumps: 5,                    // hunt radius and "escaped" distance
   dockedEndMs: 30 * MINUTE,        // he stays docked this long -> the call ends
   markMs: 15 * MINUTE,             // after an escape he stays marked for the faction
+  quietEndMs: 15 * MINUTE,         // no shot, sighting or near wing this long = quiet: may be ended to make room at a cap
   undockProtectionMs: 30_000,      // wings wait for his undock protection to end
   sightingRing: 4,
   maxVictims: 16,
@@ -50,7 +51,7 @@ function waveDueAt(openedAtMs, waveIndex) {
   return openedAtMs + PLAN.wave1AfterMs + (waveIndex - 1) * PLAN.waveEveryMs;
 }
 
-// One call per (faction, attacker). The attacker is the player's FLEET when he is in one (a four-man gang attacking the
+// One attacker of a call = (faction, this key). The attacker is the player's FLEET when he is in one (a four-man gang attacking the
 // same faction is one call, LU Fights review), else his character, or the attacking LU flight for an LU raider.
 function attackerKey({ fleetID = 0, characterID = 0, flightID = "" } = {}) {
   if (Number(fleetID) > 0) return `fleet${Math.trunc(Number(fleetID))}`;

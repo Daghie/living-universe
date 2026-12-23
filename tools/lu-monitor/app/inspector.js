@@ -1090,10 +1090,21 @@ export function inspectorViewChanged() {
   if (current()) writeHash();
 }
 
-export async function pollInspector() {
+// Match economy.js (INDUSTRY_POLL_MS): periodic polls of `api/industry` wait 30 s
+// instead of re-downloading the cluster payload every 5 s; opening or switching
+// the inspector still fetches at once.
+const INDUSTRY_POLL_MS = 30_000;
+
+export async function pollInspector(periodic = false) {
   const entry = current();
   if (!entry) return;
   const url = RENDERERS[entry.type].route(entry.id, currentTab(entry));
+  const prior = reads.get(url);
+  if (periodic && url === "api/industry" && prior && prior.good && prior.good.running === true &&
+      !prior.problem && Date.now() - prior.goodAtMs < INDUSTRY_POLL_MS) {
+    renderInspector();
+    return;
+  }
   // The item art, once per page: the Fit tab's icons and ring draw from it, and
   // `loadArt` answers at once after the first time.
   await Promise.all([readRoute(url), loadArt()]);
@@ -1279,5 +1290,5 @@ export function bootInspector() {
   }
   applyHash(location.hash, true);
   renderInspector();
-  setInterval(() => { if (!frozen) pollInspector(); }, POLL_MS);
+  setInterval(() => { if (!frozen) pollInspector(true); }, POLL_MS);
 }

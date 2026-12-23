@@ -6,6 +6,8 @@ const { createMissionHullState } = require(path.join(__dirname, "livingMissionHu
 const territory = require(path.join(__dirname, "livingTerritorialPopulation"));
 const { getMiningSiteJourney } = require("../../../_secondary/miningSiteJourney");
 const { sceneTime } = require("./livingHuntClock");
+const { simNow } = require("./livingSimClock");
+const pirateSpace = require("./livingPirateSpace");
 
 function createMissionTravel(d) {
   const copy = value => value == null ? value : JSON.parse(JSON.stringify(value));
@@ -57,7 +59,13 @@ function createMissionTravel(d) {
         ? d.getEconomy().getActorCargo(actor, flight) : d.getMiningCargo?.(flight, actor) || [],
   });
   const journeys = createMissionJourneys({
-    ...d, getAnchor, getHomeAnchor: homeAnchor,
+    ...d,
+    // C32: the one pirate rule (livingPirateSpace). Wired here, the only createMissionJourneys caller.
+    pirateGuard: d.pirateGuard || ((flight, systemIDs) => pirateSpace.refusesPath(flight, systemIDs, d.worldData)),
+    pirateFlight: d.pirateFlight || pirateSpace.isPirateFlight,
+    pirateRoute: d.pirateRoute || ((source, target) => pirateSpace.piratePath(d.worldData, source, target)),
+    pirateNote: d.pirateNote || ((kind, flight, systemID) => pirateSpace.note(kind, flight, systemID, simNow())),
+    getAnchor, getHomeAnchor: homeAnchor,
     getGate: (source, target) => normalize(d.getGate(source, target)),
     getPath: (source, target, flight, kind) => d.getJourneyPath ? d.getJourneyPath(source, target, flight, kind) : flight?.manufacturerTrip
       ? require("../../../_secondary/manufacturerTransport/routePermission").route(flight, source, target)

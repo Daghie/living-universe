@@ -44,7 +44,7 @@ for (const tableName of [
 process.env.EVEJS_GAMESTORE_DATA_DIR = path.join(temporaryDataDirectory, "data");
 // The logistics verifier isolates the native wallet/market/flight adapter.
 // X-Eve's source-journal circuit has its own fault-injection suite.
-process.env.EVEJS_X_EVE_ENABLED = "false";
+require("../tests/helpers/idleXEveKernel")();
 process.env.EVEJS_FAMILY_ESTATE_ENABLED = "true";
 process.env.EVEJS_FAMILY_ESTATE_LOGISTICS_ENABLED = "true";
 process.env.EVEJS_LIVING_UNIVERSE_ENABLED = "true";

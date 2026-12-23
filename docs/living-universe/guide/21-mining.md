@@ -78,6 +78,8 @@ Moving to a new site does not reset the trip's deadline.
 
 **Belt reset.** Ordinary belts refill when the server starts. Moon, ice and anomaly rocks are left as they are. A belt keeps the ore types and layout it was first generated with: a refill brings the same rocks back full, and a change to the ore mix (such as the empire deep-ores setting) reaches only belts generated for the first time after it. The first start on b30.3 drew every belt once more (with the settings of that start), then kept them. The ore-distribution update drew every saved belt once more (the same one-time marker, now version 2): about 1 in 4 ordinary low-sec belts now carries Bistot, Arkonor or Mercoxit, moon ore turns up in belts three times as often, and Asteroid Belt Remnants are about a tenth as common and hold the rarest ores. Belts keep the new draw from then on.
 
+**Since 1.0.2.** The server no longer freezes for a second or more when pirate home ore sites first appear, and pirate miners do not take moon, gas or ice trips into high-sec. Work by AI miners and your corporation's idle miners is now saved every few seconds instead of after every laser cycle, though many miners in your own operations or hired crews mining in step can still stall the server. After a server crash a little of that AI and idle ore can be counted twice, never ISK, wages or mission pay.
+
 ## Compared with real EVE
 
 **Same**

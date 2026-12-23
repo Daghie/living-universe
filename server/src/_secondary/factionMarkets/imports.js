@@ -10,7 +10,7 @@
 //   - FROM WHERE: the faction's own high-sec territory within 12 jumps (the collection route rule), nearest
 //     region first, at most 2 remote regions per target;
 //   - HOW MUCH HAULING: open import collections per faction <= 20% of its cargo haulers, and <= 4 world-wide (D15).
-// It moves no money and no goods itself. Behind livingEconomyMarketImportsEnabled (default off): with the switch
+// It moves no money and no goods itself. Behind livingEconomyMarketImportsEnabled (default on): with the switch
 // off the stage never creates this object, so nothing here runs and no state is written.
 
 const { readTestOnlyEnv, integerIn } = require("../testOnlyEnv");

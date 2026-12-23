@@ -4,7 +4,7 @@
 // generator that never offers anything (claims() is false) and only listens to the stock lifecycle events.
 //
 // On 'completed' the just-completed part is added to the pilot's progress at that agent; on 'quit' or
-// 'declined' the chain at that agent is marked closed and completed parts stay completed. The event does
+// 'declined' (or an accepted part running out of time) the chain at that agent is marked closed and completed parts stay completed. The event does
 // not name the mission, so the entry is the newest history row of that agent with the matching status
 // (the stock runtime unshifts it before it notifies). A mission that is not a chain part costs one
 // snapshot read and no write.
@@ -18,6 +18,8 @@ const STATUSES = Object.freeze({
   completed: ["completed"],
   declined: ["declined"],
   quit: ["quit", "expired"],
+  // An accepted part that ran out of time: the runtime's own listener-only event (an expired offer is not one).
+  accepted_expired: ["expired"],
 });
 
 function createChainProgressRecorder({ engine, log = null, now = () => Date.now() }) {
@@ -28,8 +30,9 @@ function createChainProgressRecorder({ engine, log = null, now = () => Date.now(
   }
 
   function onEvent(event) {
-    const eventName = String(event && event.event || "");
-    if (!Object.prototype.hasOwnProperty.call(STATUSES, eventName)) return;
+    const rawName = String(event && event.event || "");
+    if (!Object.prototype.hasOwnProperty.call(STATUSES, rawName)) return;
+    const eventName = rawName === "accepted_expired" ? "quit" : rawName;
     if (!chains.chainsEnabled()) return;
     const characterID = Number(event.characterID);
     const agentID = Number(event.agentID);
@@ -40,7 +43,7 @@ function createChainProgressRecorder({ engine, log = null, now = () => Date.now(
       const snapshot = engine.missionRuntimeState.getCharacterStateSnapshot(characterID);
       const history = snapshot && Array.isArray(snapshot.history) ? snapshot.history : [];
       const entry = history.find((row) => Number(row && row.agentID) === agentID &&
-        STATUSES[eventName].includes(String(row && row.runtimeStatus || "").toLowerCase()));
+        STATUSES[rawName].includes(String(row && row.runtimeStatus || "").toLowerCase()));
       if (!entry || !index.byContentID.has(Number(entry.contentID))) {
         counters.notChain += 1;
         return;

@@ -43,24 +43,26 @@ function createFreightCourier({ economy, itemVolume, stationSecurity, settings, 
     return eligibleRoutes(agentRecord).length > 0;
   }
 
-  function offer(agentRecord, characterID, nowMs) {
+  function offer(agentRecord, characterID, nowMs, past) {
     const routes = eligibleRoutes(agentRecord);
     if (!routes.length) return null;
-    // A different route per pilot and per hour, stable while the pilot reads the offer.
-    const start = Math.abs((Number(characterID) * 31 + Math.floor(nowMs / 3600000)) % routes.length);
     const caps = LEVEL_CAPS[agentRecord.level];
-    for (let index = 0; index < routes.length; index += 1) {
-      const route = routes[(start + index) % routes.length];
+    const loads = [];
+    for (const route of routes) {
       const volume = Math.max(0.0001, Number(itemVolume(route.typeID) || 0));
       const quantity = Math.min(route.quantity, Math.floor(caps.volumeM3 / volume),
         Math.floor(caps.cargoValueISK / route.priceISK));
-      if (!(quantity > 0)) continue;
-      counters.offers += 1;
-      return fillCourierShell(FREIGHT_COURIER_SHELL, {
-        typeID: route.typeID, quantity, dropoffStationID: route.destinationStationID,
-      });
+      if (quantity > 0) loads.push({ route, quantity });
     }
-    return null;
+    if (!loads.length) return null;
+    // C25: the saved mission sequence rises with every new mission, so the offer asked for right after one
+    // takes another route with a load, also after a restart. No memory: it would drift from the sequence.
+    const n = Number(past?.sequence) || 0;
+    const { route, quantity } = loads[Math.abs((Number(characterID) * 31 + n) % loads.length)];
+    counters.offers += 1;
+    return fillCourierShell(FREIGHT_COURIER_SHELL, {
+      typeID: route.typeID, quantity, dropoffStationID: route.destinationStationID,
+    });
   }
 
   async function sweep() {

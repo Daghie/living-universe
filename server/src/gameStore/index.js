@@ -28,6 +28,7 @@ const mainThreadBlockLedger = require("../utils/mainThreadBlockLedger");
 const { sharedSyncWaitBudget } = require("../_secondary/persistenceSyncBudget");
 const sqliteStore = require("./sqliteStore");
 const rowSubsplit = require("./rowSubsplit");
+const { createRockRows } = require("./rockRows");
 const persistenceWorker = require("./persistenceWorker");
 const persistenceLeasePolicy = require("./persistenceLeasePolicy");
 const persistenceRoles = require("./persistenceRoles");
@@ -1198,8 +1199,13 @@ const DIRTY_ROWS_TRACKING = process.env.EVEJS_GAMESTORE_DIRTY_ROWS !== "0";
 // table; the rest stay dirty. Rollback: EVEJS_ROW_SCOPED_FLUSH=0 = every fence flushes the whole table, as before.
 const ROW_SCOPED_FLUSH = process.env.EVEJS_ROW_SCOPED_FLUSH !== "0";
 const dirtyRowKeys = {};     // sqlite table → Set(rowKey) touched since last flush
+// C50 F3: systems whose only unsaved writes are mined rocks are saved as those rocks (rockRows.js).
+const rockRows = createRockRows({ sqliteStore, directLaneEnabled: () => directLaneEnabled(), transientPaths });
 const fullDirty = new Set(); // sqlite tables that must use the full diff next flush
 const flushStats = { partial: 0, full: 0, fullByTable: {} }; // observability for tests/diagnostics
+// C50 F5: the seeded-backlog warning is said at most once per 10 s per table (a mining tick fences many times).
+const SCOPED_BACKLOG_REPEAT_MS = 10000;
+const scopedBacklogWarnedAt = new Map(); // table -> { atMs, held }
 // b24 D1.4: budgeted partial diff (VERDICT-b23-D1 "D1.4 design ruling"). For these tables a
 // debounce flush serialises at most a slice of rows per turn and keeps the results on a cursor;
 // the rows are committed as ONE batch when the cursor ends, never split across commits. A sync
@@ -2081,6 +2087,8 @@ function advanceFlushBaseline(table, upserts = [], deletes = []) {
     flushBaselines[table] = baseline;
   }
   for (const [rowKey, serialized] of upserts) {
+    const systemKey = rockRows.systemKeyOf(table, rowKey);
+    if (systemKey !== rowKey) { baseline.set(systemKey, rockRows.NEWER_THAN_BASELINE); continue; }
     rowSubsplit.noteSavedRow(table, rowKey, serialized);
     baseline.set(rowKey, fingerprintRowText(serialized));
   }
@@ -2235,7 +2243,7 @@ function expandScopedSiblings(table, scopedKeys) {
 // Remove the flushed keys from the table's dirty-row set; report whether other keys are still owed (scopedOut.remaining).
 function releaseScopedKeys(table, scopedKeys, options) {
   const set = dirtyRowKeys[table];
-  if (set) for (const key of scopedKeys) set.delete(key);
+  if (set) for (const key of scopedKeys) { set.delete(key); rockRows.release(table, key); }
   const remaining = set ? set.size : 0;
   if (remaining === 0) delete dirtyRowKeys[table];
   if (options.scopedOut) { options.scopedOut.scoped = true; options.scopedOut.remaining = remaining; }
@@ -2339,8 +2347,14 @@ function flushSqliteTable(table, options = {}) {
     // Seeded-backlog age (G1-B/G3b): how long the budgeted diff of the un-fenced rows has been open while player fences keep passing it.
     const backlogAgeMs = Date.now() - cursor.startedAtMs;
     if (backlogAgeMs >= Number(process.env.EVEJS_SCOPED_BACKLOG_WARN_MS ?? 10000)) {
-      dbWarn(`[DATABASE] row-scoped fence on ${table}: the budgeted diff of the other dirty rows has been open ${Math.round(backlogAgeMs / 1000)} s ` +
-        `(${cursor.keys.length - cursor.index} of ${cursor.keysPlanned} rows still to diff, ${cursor.slices} slice(s))`);
+      const last = scopedBacklogWarnedAt.get(table);
+      if (last && Date.now() - last.atMs < SCOPED_BACKLOG_REPEAT_MS) last.held += 1;
+      else {
+        dbWarn(`[DATABASE] row-scoped fence on ${table}: the budgeted diff of the other dirty rows has been open ${Math.round(backlogAgeMs / 1000)} s ` +
+          `(${cursor.keys.length - cursor.index} of ${cursor.keysPlanned} rows still to diff, ${cursor.slices} slice(s))` +
+          (last?.held ? `, ${last.held} more fences since the last line` : ""));
+        scopedBacklogWarnedAt.set(table, { atMs: Date.now(), held: 0 });
+      }
     }
     cursor.keys = cursor.keys.filter((key, index) => index < cursor.index || !scopedKeys.has(key));
     for (const key of scopedKeys) { cursor.results.delete(key); if (cursor.touched) cursor.touched.delete(key); }
@@ -2379,6 +2393,7 @@ function flushSqliteTable(table, options = {}) {
   if (cursor) {
     for (const [rowKey, serialized] of cursor.results) {
       if (serialized === null) deletes.push(rowKey);
+      else if (Array.isArray(serialized)) upserts.push(...serialized); // C50 F3: rock pairs of one system
       else upserts.push([rowKey, serialized]);
     }
     serializedRows = cursor.totalRows;
@@ -2398,6 +2413,15 @@ function flushSqliteTable(table, options = {}) {
         if (value === undefined) {
           if (baseline.has(rowKey)) {
             deletes.push(rowKey);
+          }
+          continue;
+        }
+        const rocks = rockRows.capture(table, rowKey, value, baseline);
+        if (rocks) {
+          for (const pair of rocks) {
+            upserts.push(pair);
+            serializedRows += 1;
+            serializedBytes += pair[1].length;
           }
           continue;
         }
@@ -2452,6 +2476,7 @@ function flushSqliteTable(table, options = {}) {
     bumpTableJournalEpoch(table);
     fullDirty.delete(table);
     delete dirtyRowKeys[table];
+    rockRows.releaseTable(table);
     dirtySince.delete(table);
     return 0;
   }
@@ -2475,6 +2500,7 @@ function flushSqliteTable(table, options = {}) {
     } else {
       fullDirty.delete(table);
       delete dirtyRowKeys[table];
+      rockRows.releaseTable(table);
       dirtySince.delete(table);
     }
     if (options.sync === true) {
@@ -2503,6 +2529,7 @@ function flushSqliteTable(table, options = {}) {
   bumpTableJournalEpoch(table);
   fullDirty.delete(table);
   delete dirtyRowKeys[table];
+  rockRows.releaseTable(table);
 
   // A synchronous caller may block, so it reconciles the journal directly on
   // the main connection. Async writes retain the outbox row until the matching
@@ -2609,13 +2636,14 @@ function handleDirectLaneFailure(failure) {
   inFlightFlushes.delete(table);
   let keys = dirtyRowKeys[table];
   if (!keys) { keys = new Set(); dirtyRowKeys[table] = keys; }
-  for (const [rowKey] of inFlight.upserts) keys.add(rowKey);
-  for (const rowKey of inFlight.deletes) keys.add(rowKey);
+  // C50 F3: a rock key puts its SYSTEM back. Every row of the failed batch loses its rock entry, whole rows too: a rock written while
+  // the batch was in flight must not narrow the retry of what that batch carried.
+  const failedKeys = [...inFlight.upserts.map(([rowKey]) => rockRows.systemKeyOf(table, rowKey)), ...inFlight.deletes];
+  for (const rowKey of failedKeys) { keys.add(rowKey); rockRows.release(table, rowKey); }
   if (failure.mayBePartial === true) {
     let baseline = flushBaselines[table];
     if (!baseline) { baseline = new Map(); flushBaselines[table] = baseline; }
-    for (const [rowKey] of inFlight.upserts) baseline.set(rowKey, "x2-may-be-partial");
-    for (const rowKey of inFlight.deletes) baseline.set(rowKey, "x2-may-be-partial");
+    for (const rowKey of failedKeys) baseline.set(rowKey, "x2-may-be-partial");
   }
   dirty.add(table);
   resolveTableFlushWaiter(table);
@@ -2795,6 +2823,17 @@ function runDiffCursorSlice(table, cursor, budgetBytes, budgetMs, sliceStartedAt
       spent += BUDGETED_DIFF_DELETE_COST;
       continue;
     }
+    const rocks = rockRows.capture(table, rowKey, value, baseline);
+    if (rocks) {
+      let bytes = 0;
+      for (const [, text] of rocks) bytes += text.length;
+      spent += bytes;
+      cursor.totalRows += rocks.length;
+      cursor.totalBytes += bytes;
+      if (bytes > cursor.maxRowBytes) cursor.maxRowBytes = bytes;
+      cursor.results.set(rowKey, rocks);
+      continue;
+    }
     const serialized = JSON.stringify(value);
     spent += serialized.length;
     cursor.totalRows += 1;
@@ -2850,6 +2889,7 @@ function markRowDirty(table, segments) {
   // b24 D1.4: a row touched while its table's diff cursor is open is diffed again before the
   // commit, so the one batch carries its latest value (or its deletion).
   if (openDiffCursors > 0) noteDiffCursorTouch(table, segments);
+  rockRows.noteWrite(table, segments, dirtyRowKeys[table]);
   markRowDirtyKeys(table, segments);
 }
 
@@ -2924,6 +2964,7 @@ function markRootWriteDirty(table, changedSegments) {
       return;
     }
   }
+  rockRows.releaseTable(table); // C50 F3: the cache object was replaced; whole rows
 }
 
 // A failed multi-row compensation must not leak a partial preimage through a
@@ -4678,6 +4719,8 @@ module.exports = {
     partialDiffs: flushStats.partial,
     backpressureSkips: directBackpressureSkips,
     direct: persistenceWorker.getDirectStats(),
+    // LU 102: how long the oldest batch has been waiting for the save worker (0 = queue empty).
+    oldestBatchAgeMs: persistenceWorker.saveQueueNow().oldestAgeMs,
     };
   },
   _dirtyRowTrackingEnabled: DIRTY_ROWS_TRACKING,
@@ -4690,6 +4733,7 @@ module.exports = {
   // What the flush baseline holds for one stored row (a fingerprint, not the row text), and the two
   // ways it is rebuilt from the saved rows, so a test can prove each stays exact.
   _flushBaselineEntryForTests: (table, rowKey) => flushBaselines[table]?.get(rowKey),
+  _rockRowEntriesForTests: () => rockRows.sizeForTests(),
   _rebuildFlushBaselineFromDiskForTests: rebuildFlushBaselineFromDisk,
   // LU T3a: the saved-chunk index equals a scan of the table's baseline.
   _savedChunkIndexMatchesForTests: table => rowSubsplit.savedChunkIndexMatches(table, flushBaselines[table] || new Map()),

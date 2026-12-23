@@ -1,12 +1,12 @@
 # LU World Events and Alliances - agent guide
 
-Status: written 19 Dec 2026, checked against LU 261219.1. Audience: coding agents and developers who change Living Universe
+Status: written 19 Dec 2026, checked against an earlier dev build (1.0.1). Sections changed for 1.0.2 say so and cite a 1.0.2 build. Audience: coding agents and developers who change Living Universe
 world-event seams: the deadline queue, the pilot-event and crime/weapons timers, wormhole and abyssal seams, the family-estate seams,
 the alliance AI war (raids, defence, mining wings), the Imperial Procession (Amarr parade) and the lore fleet doctrine catalogs.
-Read this before touching a file in section 1. Live events are not a supported feature of LU 1.0; the remaining code is not
-maintained and will be removed - do not build on it (section 1.1). Faction Warfare is a separate project and is not covered here.
+Read this before touching a file in section 1. Live events are not an advertised 1.0 feature; their future use is being studied
+(sections 1.1, 3.4). Faction Warfare is a separate project and is not covered here.
 
-Tags: **V** = read in code at LU 261219.1, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
+Tags: **V** = read in code at an earlier commit, cited as `file:line`; **I** = inferred (reason given). Line numbers drift:
 search by function name first, use the number only as a hint. Short names:
 `LE/` = `server/src/space/liveEvents/`, `AA/` = `server/src/_secondary/allianceAi/`, `IP` = `server/src/_secondary/imperialProcession.js`,
 `GOV/` = `server/src/space/npc/governance/`, `WH/` = `server/src/services/exploration/wormholes/`,
@@ -31,18 +31,33 @@ search by function name first, use the number only as a hint. Short names:
    imports to `IP`.
 6. Lore doctrine catalogs fail closed: a duplicate doctrine id, a missing doctrine or a duplicate cell throws on first use
     (V `GOV/loreFleetLadder.js:43-51`). The cell counts are pinned by tests (section 8): a catalog edit must update the pins on purpose.
+7. A live event is saved BEFORE it is put back in the queue: `_advanceEvent` calls `stateStore.saveEvent`, then `_scheduleRecord`
+   (V `LE/liveEventRuntime.js:628-637`). The queue is rebuilt from the table at start (`rebuildQueue` :189-198).
+8. Live events have no "park forever": a missing or non-finite `nextTransitionAtMs` means "due now"
+   (V `LE/liveEventRuntime.js:569-580`). A handler that wants to wait returns a finite time.
+9. A new event type needs a registered handler: `scheduleEvent` refuses a type with none (`LIVE_EVENT_HANDLER_MISSING`,
+   V `LE/liveEventRuntime.js:214-218`). Only `noop` and `industrial_mining` are registered (V :689-694);
+   `battle_aftermath` and `simulated_battle` are valid catalog types with no handler (V `LE/liveEventCatalog.js:11-16`).
+10. A physical event fleet is spawned only after `physicalBudget.canReserve`, then reserved as `live-event:<eventID>`; every path
+    out of `active` releases it (V `LE/industrialMiningEventHandler.js:295-373`, `cleanupPhysicalState` :143-178).
+11. Fields in `liveEventDefinitions/data.json` do nothing unless a handler reads them: `aftermathSeconds`, `cooldownSeconds` and
+    `limits.dynamicObjects` have no reader, and `discovery.mode` is only copied to the event (V `LE/liveEventRuntime.js:255-258`).
 
 
-## 1. Module map (V `wc -l` at LU 261219.1)
+## 1. Module map (V `wc -l` at an earlier commit)
 
-### 1.1 Deadline queue, timers and leftover live-event code (`LE/`)
-Live events are not a supported feature of LU 1.0; the code that remains is not maintained and will be removed - do not build on it.
-Leftover, do not build on it: `liveEventCatalog.js`, `liveEventState.js`, `liveEventRuntime.js`, `liveEventOperator.js`, `industrialMiningEventHandler.js` and the `liveEventDefinitions` data. The folder also holds files that stay:
+### 1.1 Deadline queue, timers and live-event code (`LE/`)
+Live events are not an advertised 1.0 feature; their future use is being studied. The code is there and runs at shipped settings (section 3.4).
 
 | File | Lines | Job |
 |---|---:|---|
 | `deadlineQueue.js` | 184 | Binary min-heap keyed by string. `schedule` upserts, `remove`, `popDue(now)` (only when head `dueAtMs <= now`, :112-120), `peek`, `forEachDue`. `Infinity` = never; NaN, negative or text = 0 = due now (:18-23). Shared engine utility (section 3.1). |
-| `livingPilotEvents.js`, `livingCriminalTimer.js`, `livingWeaponsTimer.js` | 112 / 120 / 64 | Stay. Engine-moment listeners, per-hull crime/weapons timers. Combat area. |
+| `liveEventCatalog.js` | 160 | Loads and validates `server/src/gameStore/data/liveEventDefinitions/data.json` (`EVENT_TYPES` :11-16); throws on an invalid or duplicate definition. |
+| `liveEventState.js` | 204 | Table `liveEventRuntime`, strict repository. |
+| `liveEventRuntime.js` | 740 | `LiveEventRuntime`: phases, scheduler pass, producers, recovery. `getDefaultRuntime()` :689. |
+| `liveEventOperator.js` | 207 | `/event` text commands: status, list, telemetry, definitions, spawn, advance, despawn/cleanup. |
+| `industrialMiningEventHandler.js` | 637 | The only handler with gameplay: virtual mining while unwatched; a managed mining fleet while a player is in the system. |
+| `livingPilotEvents.js`, `livingCriminalTimer.js`, `livingWeaponsTimer.js` | 112 / 120 / 64 | Not live events: engine-moment listeners, per-hull crime/weapons timers. Combat area. |
 
 ### 1.2 Alliance AI (`AA/`, 25 files, 8,676 lines)
 | File | Lines | Job |
@@ -77,6 +92,7 @@ Leftover, do not build on it: `liveEventCatalog.js`, `liveEventState.js`, `liveE
 
 | Owner | Table / key | Shape | Save rule |
 |---|---|---|---|
+| Live events | `liveEventRuntime`: `/meta`, `/events/<id>`, `/archive/<id>`, `/transactions/<id>` | row groups `events`, `transactions`, `archive` (V `server/src/gameStore/sqliteStore.js:197`; `tableOwnership.js:120`) | Event saved before reschedule (rule 7). The queue and producer cursor are memory only. |
 | Alliance defence | `npcRuntimeState` `/allianceStrategy` | `{version:1, memberships, operations, sequence}`; version other than 1 throws (V `AA/allianceDefence.js:12-13`) | Skipped when unchanged; write + checkpoint must both succeed (rule 3). |
 | Wormholes | `wormholeRuntimeState` | `WORMHOLE_RUNTIME_VERSION = 6` (V `WH/wormholeRuntimeState.js:23`); LU pair fields `persistent`, `unlimitedMass`, `estateConnectionRole`, `managedSlotKey` | Stock lifecycle slices; strict `service:exploration` repository (V :7-12). |
 | Abyssal | `abyssalFilamentCompensations`, `abyssalRecoveryTombstones` | stock | LU adds sync flush + read-back (section 9). |
@@ -109,6 +125,19 @@ No timer of its own: `tickScene` runs in every scene tick when `config.imperialP
 respawn 600 s after all hulls die (:57), empty-system grace 60 s (:61), standoff 90 km (:64), doomsday windup 6 s (:112),
 2,000,000 EM (:119), cooldown 60 s (:126).
 
+### 3.4 Live events (`LE/`)
+- Boot: `server/bootstrap.js:452-481` starts the runtime and logs `[LiveEvents] Scheduler ready: queued=N`; a thrown start error is
+  logged and swallowed, a returned failure is silent (V). `start()` does nothing when `liveEventsEnabled` is off; else it rebuilds the queue and runs its own
+  interval timer, not the 100 ms space tick (V `LE/liveEventRuntime.js:150-178`).
+- Scheduler pass `runDueWork` (V :469-533): producers first, then due events up to the job cap (8) or time budget (2 ms).
+- Producers (V :374-467): top each enabled producer up to `targetActiveCount`, round-robin over `targetSystemIDs`.
+- Shipped definitions (V `server/src/gameStore/data/liveEventDefinitions/data.json`): `industrial.mining.highsec.small` is
+  enabled with a producer (one active high-sec mining operation, up to 15 ships, 30 minute engagement); `kernel.noop` and
+  `battle.aftermath.skirmish.small` are disabled. So at default settings a new world gets the mining operation on its first pass.
+- Phases (V `LE/liveEventRuntime.js:12-34`, :69-75): scheduled, dormant, materializing, active, resolving, aftermath, cleanup,
+  completed, plus `recovery_pending` (any failure; retried with growing delay up to 300 s, V :643-663).
+- `/event` needs a GM, content or programmer role (V `server/src/services/chat/commands/livingUniverse.js:569-584`).
+
 ## 4. Main flows
 
 ### 4.1 Alliance war
@@ -131,8 +160,8 @@ respawn 600 s after all hulls die (:57), empty-system grace 60 s (:61), standoff
   Without it no defence ever launches (flaw A1).
 
 ### 4.2 Monitor test fights (work with the war off)
-`server/src/_secondary/luMonitor/server.js:215` loads `AA/server`; buttons call `spawnSkirmish` (:1012), `spawnFcDuel` (:1115),
-`spawnMixedDuel` (:1254); sides come from `GOV/allianceWarDoctrineCatalog.js`.
+`server/src/_secondary/luMonitor/server.js:215` loads `AA/server`; buttons call `spawnSkirmish` (:1026), `spawnFcDuel` (:1129),
+`spawnMixedDuel` (:1268); sides come from `GOV/allianceWarDoctrineCatalog.js`.
 
 ### 4.3 Procession (V `IP`)
 A player in Amarr -> `spawnProcession` (:417): 7 hulls in a wedge, SKINs looked up per profile, then a warp circuit between stations
@@ -157,18 +186,17 @@ for all factions (I: the ORE catalog lists all 9 factions per cell). Doctrine gr
   damage choke-point comment `IP:100-106`).
 - Lore stock targets are demand floors, never a stock grant (V comment `server/src/space/npc/ambientTraffic/livingEconomyCatalog.js:957-959`).
 
-## 6. Switches (V schema lines; defaults at LU 261219.1)
-
-Live-event settings (`liveEventsEnabled` and the `liveEvents*` keys) are not listed: live events are not a supported feature (section 1.1).
+## 6. Switches (V schema lines; defaults at an earlier commit)
 
 | Key (env) | Default | Live / restart | Notes |
 |---|---|---|---|
-| `livingUniverseMaxMaterializedPerSystem` / `...Global` | schema XEVE:1360 / :1373; code fallback 128 / 360 (`BUDGET`:7-8) | live (read per call, I: `getLimits`) | shared physical budget |
-| `allianceWarEnabled` (`EVEJS_ALLIANCE_AI`) | false (XEVE:3456; `config/xeve.json` allianceAi block false) | restart (rule 2) | proof of concept |
+| `liveEventsEnabled` (`EVEJS_LIVE_EVENTS_ENABLED`) | true (XEVE:850-851; also true in `config/xeve.json`) | restart (scheduler starts at boot) | `liveEventsSchedulerIntervalMs` 5000, `...BudgetMs` 2, `...MaxJobsPerPass` 8, `...MaxActiveGlobal` 2, `...MaxActivePerSystem` 1 |
+| `livingUniverseMaxMaterializedPerSystem` / `...Global` | schema XEVE:1291 / :1304; code fallback 128 / 360 (`BUDGET`:7-8) | live (read per call, I: `getLimits`) | shared physical budget |
+| `allianceWarEnabled` (`EVEJS_ALLIANCE_AI`) | false (XEVE:3387; `config/xeve.json` allianceAi block false) | restart (rule 2) | proof of concept |
 | env `EVEJS_ALLIANCE_DEFENCE_MEMBERSHIPS` | unset | restart | JSON `{allianceKey:[corporationIDs]}`; must be an object or `start` throws (V `AA/server.js:101-105`) |
-| `imperialProcessionEnabled` (`EVEJS_IMPERIAL_PROCESSION_ENABLED`) | true (XEVE:892) | live, but turning it off leaves a spawned parade in place until restart (flaw P1) | |
+| `imperialProcessionEnabled` (`EVEJS_IMPERIAL_PROCESSION_ENABLED`) | true (XEVE:834) | live, but turning it off leaves a spawned parade in place until restart (flaw P1) | |
 | `wormholesEnabled` and `wormhole*` scales | true; see WORLD:72-147 | `wormholesEnabled` restart; lifetime/respawn scales read per use (I) | stock keys |
-| `familyEstateEnabled` (`EVEJS_FAMILY_ESTATE_ENABLED`) | true (XEVE:67; gate `server/src/config/subsystemGates.js:527`) | restart (gate read at boot, `server/src/network/tcp/index.js:246`) | `familyEstateLogisticsEnabled` (XEVE:185) requires it |
+| `familyEstateEnabled` (`EVEJS_FAMILY_ESTATE_ENABLED`) | true (XEVE:53; gate `server/src/config/subsystemGates.js:507`) | restart (gate read at boot, `server/src/network/tcp/index.js:246`) | `familyEstateLogisticsEnabled` (XEVE:171) requires it |
 | abyssal | no `abyssal*` keys in the schema (V `git grep abyssal -- server/src/config/schema` = 0) | | not switchable |
 
 ## 7. Invariants
@@ -183,6 +211,7 @@ Live-event settings (`liveEventsEnabled` and the `liveEvents*` keys) are not lis
 
 - Fast lane from `server/`: `npm test`; single file `node --env-file=tests/quiet.env --test tests/<file>.test.js` (same pattern as the
   corp guide, section 8). Test-queue rules live in the project's test-infra skill, not here.
+- Live events: `liveEventCatalog`, `liveEventRuntime`, `liveEventState` (`.test.js`).
 - Deadline queue: `deadlineQueue`, `npcPhysicalBudgetPriority`, `shippedDefaultsMatchOwner` (`.test.js`); script `server/scripts/verifyDeadlineQueue.js`.
 - Alliance: `allianceAiBrain`, `allianceAiMaterialization`, `allianceDefence`, `allianceDefenceWorld`, `allianceFcFleet`,
   `allianceFcFleetOnGrid`, `fleet*` tests; scripts `verifyAllianceAi.js`, `verifyAllianceRoleAi.js`, `reportDoctrineReach.js`.
@@ -195,9 +224,9 @@ Live-event settings (`liveEventsEnabled` and the `liveEvents*` keys) are not lis
 
 ## 9. Seams
 
-- Stock files touched (V `git diff f3db40bf9 LU 261219.1`): `server/src/network/tcp/index.js` (wormhole warm, lifecycle scheduler, estate bootstrap :236-262),
+- Stock files touched (V a diff of stock EveJS 261130.2 against LU 1.0.1): `server/src/network/tcp/index.js` (wormhole warm, lifecycle scheduler, estate bootstrap :236-262),
   `server/src/space/runtime/scene/tick.js` (procession :354-380, :653-655), `services/chat/chatCommands.js` (wormhole commands),
-  `gameStore/{index,sqliteStore,tableOwnership}.js` (tables). `server/bootstrap.js` also carries the leftover live-event start; it is not a supported feature.
+  `gameStore/{index,sqliteStore,tableOwnership}.js` (tables). `server/bootstrap.js` carries the live-event start (section 3.4).
 - Wormholes (V `git diff --numstat`): LU adds +618/-57 lines in `WH/wormholeRuntime.js` (lifetime/respawn scales, persistent and unlimited-mass pairs, estate
   connections in an `estate` maintenance phase), +16 in `wormholeMgrService.js` (estate jump hook), +447/-3 in `chat/wormhole/wormholeCommandHandlers.js`
   (`/estate`, `/estateprologue`), +4/-1 in `signatures/providers/wormholeSignatureProvider.js` (persistent pairs stay listed). Other wormhole files show equal add/remove counts (line-ending noise, not LU). The
@@ -205,6 +234,8 @@ Live-event settings (`liveEventsEnabled` and the `liveEvents*` keys) are not lis
 - Abyssal: LU changes 5 stock files, 80 added lines (10 more files show equal add/remove counts: line-ending noise): `runtime/abyssalManagerRuntimeGroup6.js` (strict repository),
   `runtime/abyssalRecoveryTombstones.js` (sync flush + read-back), `state/abyssalFilamentCompensationStore.js` (sync flush, ambiguous on
   failure), `runtime/abyssalSessionAudit.js` and `runtime/abyssalSessionDisconnect.js` (relog fix) (V diff stat).
+- Since 1.0.2 X-Eve has no on/off switch (always on). A world that had it off no longer gets the estate's old hourly income
+  (V `settleCommercialIncome` `EST/familyEstateProjectsRuntime.js:1621-1626` at an earlier commit; no backlog is paid).
 - Family estate (ships ON): boot `ensureFamilyEstate` (V `network/tcp/index.js:246-262`), wormhole connections, jump hook, chat
   commands, and economy pulse stage `livingEconomyPulseStages/04-estateReceiptReconcile.js` (V id :7; run from `livingEconomyRuntime.js:8849`). Gameplay is out of scope here.
 - Alliance AI library users: corp ops (rule 4), `ops/fleetTargetChoice.js`, `livingProtectionCombat.js` (`fleetTackleClaims`),
@@ -227,14 +258,14 @@ Known alliance issues (the war is off by default; plain words, ids for search):
 
 Procession:
 - **P1** Turning the switch off leaves a spawned parade parked and attackable until restart (V `tick.js:653`, `IP:685`).
-- **P2** The settings text says the parade locks players and carries no weapon (XEVE:897-899); code has no locks and does retaliate.
+- **P2** The settings text says the parade locks players and carries no weapon (XEVE:839-841); code has no locks and does retaliate.
 
 ## 11. Other docs for this area (link, do not repeat)
 
-- Player text: `docs/living-universe/guide/80-other-features.md` (Amarr parade; its live-event part describes a feature that is not supported in 1.0) and
+- Player text: `docs/living-universe/guide/80-other-features.md` (Amarr parade and a short live-events note) and
   `docs/living-universe/guide/10-factions-and-territory.md` (optional alliance war). Both current except the lines in the doc-fix list
   (defence fleet size, raid harm).
-- Technical reference: `docs/living-universe/technical/80-other-features.md` (ignore its live-event part) and
+- Technical reference: `docs/living-universe/technical/80-other-features.md` (live events: section 3.4 here) and
   `docs/living-universe/technical/10-factions-and-pilots.md` (alliance war tables and known gaps; mostly current).
 - History, not current rules: `docs/changelog/alliance-ai-poc.md`, `docs/changelog/alliance-fleet-doctrine.md`, `docs/SHIP-DOCTRINES.md`.
 - `packaging/docs/FAMILY_ESTATE.md`: old overlay text; the estate code that runs is `EST/`.

@@ -2,7 +2,7 @@
 require("./helpers/testEnv")();
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createFlightLossRecovery, STORED_HULL_STALE_MS } = require("../src/space/npc/ambientTraffic/livingFlightLossRecovery");
+const { createFlightLossRecovery, STORED_HULL_STALE_MS, MISSING_LOSS_EVIDENCE_STALE_MS } = require("../src/space/npc/ambientTraffic/livingFlightLossRecovery");
 const store = require("../src/space/npc/nativeNpcStore");
 const database = require("../src/gameStore");
 const budget = require("../src/space/npc/npcPhysicalBudget");
@@ -12,7 +12,7 @@ function fixture(options = {}) {
   const flight = { flightID: "miners", actorIDs: actors.map(a => a.actorID),
     entityIDs: [1, 2], currentSystemID: 30000142, miningManifest: { depositStatus: "pending" } };
   const state = { metrics: { replacements: 0 } };
-  const calls = { loss: [], demand: [], salvage: [], log: [], stale: [], stored: 0, recover: [], release: [] };
+  const calls = { loss: [], demand: [], salvage: [], log: [], stale: [], missingEvidence: [], stored: 0, recover: [], release: [] };
   let live = [], stored = new Set();
   const recovery = createFlightLossRecovery({
     getState: () => state, getFlightActors: () => actors, getLiveEntities: () => live,
@@ -26,10 +26,14 @@ function fixture(options = {}) {
     describeVictim: actor => ({ actorID: actor.actorID }), markActorDirty() {},
     logPhysicalLoss: actor => calls.log.push(actor.liveEntityID),
     logStoredHullStale: (flight, entityID, ageMs) => calls.stale.push({ entityID, ageMs }),
+    logMissingLossEvidence: (flight, actor, ageMs) => calls.missingEvidence.push({
+      flightID: flight.flightID, actorID: actor.actorID, systemID: flight.currentSystemID, entityID: actor.liveEntityID, ageMs,
+    }),
+    ...(options.confirmedLoss ? { markFlightDirty() {}, confirmedLoss: options.confirmedLoss } : {}),
     ...(options.recoverGroup ? {
       markFlightDirty() {},
       recoverGroup: (flight, lost) => calls.recover.push(lost.map(actor => actor.actorID)),
-      confirmedLoss: actor => ({ lossID: `loss-${actor.actorID}` }),
+      confirmedLoss: options.confirmedLoss || (actor => ({ lossID: `loss-${actor.actorID}` })),
     } : {}),
     releaseBudget: options.releaseBudget || (flight => calls.release.push(flight)),
   });
@@ -198,4 +202,90 @@ test("R5: one lost hull leaves the booking where it was", t => {
   const kept = budget.getReservation(id);
   assert.equal(kept.systemID, 30000142);
   assert.equal(kept.shipCount, 2);
+});
+
+test("PL-01: missing hull with no stored row and no outcome logs one warning and counter after 10 minutes without booking a loss", () => {
+  const windowMs = MISSING_LOSS_EVIDENCE_STALE_MS || STORED_HULL_STALE_MS;
+  const f = fixture({ confirmedLoss: () => null });
+  assert.equal(f.tick(1_000), true);
+  assert.equal(f.flight.lastError, "PHYSICAL_LOSS_EVIDENCE_PENDING");
+  assert.equal(f.flight.nextTransitionAtMs, 61_000);
+
+  assert.equal(f.tick(1_000 + windowMs - 1), true);
+  assert.deepEqual(f.calls.missingEvidence, [], "inside the 10-minute window nothing is warned");
+  assert.equal(f.state.metrics.missingLossEvidenceStale, undefined);
+
+  assert.equal(f.tick(1_000 + windowMs), true);
+  assert.deepEqual(f.calls.missingEvidence.map(row => row.actorID).sort(), ["pilot-1", "pilot-2"]);
+  assert.equal(f.calls.missingEvidence[0].flightID, "miners");
+  assert.equal(f.calls.missingEvidence[0].systemID, 30000142);
+  assert.equal(f.calls.missingEvidence[0].ageMs, windowMs);
+  assert.equal(f.state.metrics.missingLossEvidenceStale, 2, "counted once per missing hull");
+  assert.equal(MISSING_LOSS_EVIDENCE_STALE_MS, 10 * 60_000);
+
+  // Retries continue unchanged after the warning, with no repeat warning and no invented kill or demand.
+  assert.equal(f.tick(1_000 + windowMs * 2), true);
+  assert.equal(f.calls.missingEvidence.length, 2, "reported once, not on every 60 s retry");
+  assert.equal(f.state.metrics.missingLossEvidenceStale, 2);
+  assert.equal(f.flight.lastError, "PHYSICAL_LOSS_EVIDENCE_PENDING");
+  assert.equal(f.flight.nextTransitionAtMs, 1_000 + windowMs * 2 + 60_000);
+  assert.deepEqual(f.calls.loss, []);
+  assert.deepEqual(f.calls.demand, []);
+  assert.deepEqual(f.calls.salvage, []);
+  assert.deepEqual(f.flight.entityIDs, [1, 2]);
+});
+
+test("PL-01: missing-evidence watch clears if the hull returns, enters the store, or receives a confirmed outcome", () => {
+  const windowMs = MISSING_LOSS_EVIDENCE_STALE_MS || STORED_HULL_STALE_MS;
+  let confirmed = false;
+  const f = fixture({ confirmedLoss: actor => confirmed ? { lossID: `loss-${actor.actorID}` } : null });
+  f.tick(1_000);
+  f.live([1, 2]); f.tick(1_000 + windowMs - 10);
+  f.live([]); f.tick(1_000 + windowMs + 10);
+  f.tick(1_000 + windowMs * 2 - 20);
+  assert.deepEqual(f.calls.missingEvidence, [], "window restarted when hulls came back");
+
+  f.stored([1, 2]); f.tick(1_000 + windowMs * 2);
+  f.stored([]); f.tick(1_000 + windowMs * 2 + 10);
+  assert.deepEqual(f.calls.missingEvidence, [], "stored hull cleared missing-evidence watch");
+
+  confirmed = true;
+  f.tick(1_000 + windowMs * 4);
+  assert.equal(f.calls.loss.length, 2, "confirmed outcome books the loss cleanly");
+  assert.deepEqual(f.calls.missingEvidence, [], "no false stale warning once outcome arrives");
+  assert.equal(f.state.metrics.missingLossEvidenceStale, undefined);
+});
+
+test("PL-01 m4: missing-evidence watch map is capped at 4096 entries and evicts the oldest", () => {
+  const windowMs = MISSING_LOSS_EVIDENCE_STALE_MS;
+  const state = { metrics: { replacements: 0 } };
+  const warnings = [];
+  const recovery = createFlightLossRecovery({
+    getState: () => state,
+    getFlightActors: flight => flight._actors,
+    getLiveEntities: () => [],
+    getStoredHull: () => null,
+    getEconomy: () => ({ registerReplacementLoss: () => [] }),
+    consumeKillCredit: () => 0,
+    recordShipDestruction() {},
+    describeVictim: actor => ({ actorID: actor.actorID }),
+    markActorDirty() {},
+    markFlightDirty() {},
+    confirmedLoss: () => null,
+    logMissingLossEvidence: (flight, actor, ageMs) => warnings.push({ flightID: flight.flightID, entityID: actor.liveEntityID, ageMs }),
+  });
+  const makeFlight = id => ({
+    flightID: `f-${id}`, currentSystemID: 30000142, entityIDs: [id],
+    _actors: [{ actorID: `a-${id}`, liveEntityID: id, role: "miner" }],
+  });
+  for (let id = 1; id <= 4097; id++) {
+    recovery.handleLoss(null, makeFlight(id), {}, 1_000, { preserveFlight: true });
+  }
+  // Entry 1 was evicted by entry 4097 -> restarts its 10-minute clock instead of warning at 1_000 + windowMs.
+  recovery.handleLoss(null, makeFlight(1), {}, 1_000 + windowMs, { preserveFlight: true });
+  assert.deepEqual(warnings, [], "oldest entry (1) was evicted by the 4096 cap");
+  // Entry 3 stayed in the map (re-inserting 1 evicted 2) -> warns at 1_000 + windowMs.
+  recovery.handleLoss(null, makeFlight(3), {}, 1_000 + windowMs, { preserveFlight: true });
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].entityID, 3);
 });

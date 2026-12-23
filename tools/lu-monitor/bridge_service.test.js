@@ -3872,12 +3872,19 @@ check("C29 Recruitment rate reads 1x when the key is absent, and 0.5 is not roun
   const rate = () => readUniverseSettings(seams).settings.find((entry) => entry.id === "recruitmentRate");
   assert.strictEqual(rate().value, 1, "an old settings file without the key reads 1x");
   assert.strictEqual(rate().kind, "multiplier");
+  assert.strictEqual(rate().control, "slider");
   assert.strictEqual(rate().minimum, 0.5);
   assert.strictEqual(rate().maximum, 10);
+  assert.strictEqual(rate().step, 0.5);
+  assert.strictEqual(rate().section, "Corporation recruitment");
+  assert.strictEqual(typeof rate().summary, "string");
+  assert.strictEqual(readUniverseSettings(seams).settings.find((entry) => entry.id === "skillTrainingSpeed").control, undefined);
   assert.strictEqual(rate().configKey, "playerCorpRecruitmentRate");
   assert.strictEqual(rate().configFile, "config/xeve.json");
   seams.config.playerCorpRecruitmentRate = 0.5;
   assert.strictEqual(rate().value, 0.5, "the half-rate is shown as 0.5, not truncated");
+  seams.config.playerCorpRecruitmentRate = 1.3;
+  assert.strictEqual(rate().value, 1.3, "an off-step saved value is kept without rounding");
   seams.config.playerCorpRecruitmentRate = 100;
   assert.strictEqual(rate().value, 10, "a hand-edited value out of range reads as the clamp");
 });
@@ -3893,6 +3900,7 @@ check("C29 Recruitment rate writes 10x and 0.5x to its key; out-of-range is clam
   };
   assert.deepStrictEqual(save(10).written, [{ playerCorpRecruitmentRate: 10 }]);
   assert.deepStrictEqual(save(0.5).written, [{ playerCorpRecruitmentRate: 0.5 }]);
+  assert.deepStrictEqual(save(1.3).written, [{ playerCorpRecruitmentRate: 1.3 }], "off-step value still saves cleanly");
   assert.deepStrictEqual(save(100).written, [{ playerCorpRecruitmentRate: 10 }], "100 clamps to 10x");
   assert.deepStrictEqual(save(0.1).written, [{ playerCorpRecruitmentRate: 0.5 }], "0.1 clamps to 0.5x");
   for (const bad of [0, -1, "abc", "5", null, NaN]) {
@@ -3901,6 +3909,17 @@ check("C29 Recruitment rate writes 10x and 0.5x to its key; out-of-range is clam
     assert.strictEqual(result.body.ok, false);
     assert.match(result.body.refused[0].error, /^Recruitment rate takes a positive/, String(bad));
   }
+  // C34-R2 mutant n3: shadowed recruitmentRate is refused by applyUniverseSettings without writing config.
+  const shadowedSeams = makeUniverseSeams();
+  shadowedSeams.config.getConfigStateSnapshot = () => ({ sources: { playerCorpRecruitmentRate: "env" } });
+  const shadowedResult = applyUniverseSettings(shadowedSeams, {
+    expectedRevision: readUniverseSettings(shadowedSeams).revision,
+    changes: { recruitmentRate: 2.5 },
+  });
+  assert.strictEqual(shadowedResult.body.ok, false);
+  assert.strictEqual(shadowedResult.body.refused[0].id, "recruitmentRate");
+  assert.match(shadowedResult.body.refused[0].error, /overridden by env/);
+  assert.deepStrictEqual(shadowedSeams.config.written, [], "env-shadowed recruitmentRate writes nothing");
 });
 
 check("the population setting resizes the running world instead of writing config", () => {

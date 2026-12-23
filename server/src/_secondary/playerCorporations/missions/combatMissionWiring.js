@@ -39,7 +39,8 @@ function centerRadiusOf({ centers, basePlacement }, member) {
 }
 
 function buildCombatMissionDeps({ enabled, settings, agentIndex, systemsWithin, isOrdinarySecurityAgent = () => true, getAgentByID,
-  payTable, techLevelOf, adjustLp, centers = null, basePlacement = null, log = null }) {
+  payTable, techLevelOf, adjustLp, centers = null, basePlacement = null, log = null,
+  computeCorporationTax = null, isNpcCorporationID = () => false, adjustCorpLp = null }) {
   let bySystem = null;
   const pendingLp = { count: 0, loggedAt: -Infinity };
   function systemMap() {
@@ -115,9 +116,22 @@ function buildCombatMissionDeps({ enabled, settings, agentIndex, systemsWithin, 
           pendingLp.loggedAt = nowMs;
           log.info(`[combatMissions] LP credits waiting for the persistence worker: ${pendingLp.count} so far (retried with the same key, never credited twice)`);
         }
-      } else if ((!result || result.success !== true) && log) log.warn(`[combatMissions] LP ${key} refused: ${result && result.errorMsg}`);
+      } else if ((!result || result.success !== true) && result?.errorMsg !== "IDEMPOTENCY_KEY_REUSED" && log) log.warn(`[combatMissions] LP ${key} refused: ${result && result.errorMsg}`);
       return result;
     },
+    ...(computeCorporationTax && adjustCorpLp ? {
+      // The stock corporation LP tax (its rounding, its rule for NPC corps) on a mission's LP. The rate is read from the
+      // corporation record the caller holds: members are synthetic, so stock's per-character profile does not find them.
+      lpTax(corporationID, corporation, lp) {
+        const rate = Math.max(0, Math.min(1, Number(corporation && corporation.loyaltyPointTaxRate) || 0));
+        const profile = { corporationID, isNPC: isNpcCorporationID(corporationID) === true, loyaltyPointTaxRate: rate };
+        return { ...computeCorporationTax(profile, "LP", lp), rate };
+      },
+      // The corp's share into the corp LP wallet, once by key.
+      postCorpLp({ corporationID, issuerCorporationID, lp, key }) {
+        return adjustCorpLp(corporationID, issuerCorporationID, lp, { reason: "mission_reward_corporation_tax", idempotencyKey: key });
+      },
+    } : {}),
     pendingLpCount: () => pendingLp.count,
   });
 }

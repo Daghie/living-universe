@@ -794,11 +794,14 @@ living runtime, reset with it). Never a saved field, timer or world read.
 - **Bounds.** 4096 keys (a full map refuses a new key and the hunt start fails safe); <= 32 retirement visits per pass on a
   persistent cursor; one `Map.get` per admission (a miss for every unrelated call); nothing per tick for calls without a lease.
 - **New living state.** When the living state object is replaced (a reload, or a live population change that reconciles to a new state) the
-  runtime's leases and cooldowns are cleared and saved SMALL hunts are retired; same-faction calls still live against that player then run
-  on the native limits for the rest of their life. Bounded and rare.
+  runtime's leases and cooldowns are cleared, saved SMALL hunts are retired, and BIG leases and cooldowns are rebuilt from the saved
+  hunts (see Restart); same-faction calls still live against a retired hunt's player then run on the native limits for the rest of
+  their life. Bounded and rare.
 - **Restart.** The budget is not saved. A saved hunt whose id ends in `:small:` is retired home once at load (hunts startup visit); a
   group-recovery journey with a `:small:` saved owner is retired home on resume (`livingCapsuleerGroups.resume`). Untagged (BIG/native)
-  journeys resume as before.
+  journeys resume as before. The budget is then rebuilt from the saved hunts: a BIG hunt still out gets its lease (and its extra
+  targets' leases) back, and a finished or retired hunt leaves the rest of its cooldown, counted from the time it turned home (never
+  later than the load). A leader saves only its newest finished hunt, so an older one's cooldown is lost at a restart.
 - **Disclosed limits.** A genuinely new sighting report draws again (bounded by the BIG cooldown); replaced pilots sit out the rest of a
   SMALL hunt; a restart retires live SMALL hunts.
 - **Settings** (`xeve.json`): `livingUniverseHuntSmallPercent` 80, `livingUniverseHuntSmallCooldownMinutes` 30,

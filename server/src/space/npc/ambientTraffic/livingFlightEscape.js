@@ -59,6 +59,9 @@ function createFlightEscape(d) {
   const w = d.worker || createWorkerEscape(d);
   const leasedFlights = new Set();   // flights whose hulls carry the movement lease (cleared at once when the escape ends)
   const loggedAligningStays = new WeakSet(); // diagnostic only, once per escape episode
+  // FA-8: visible flights flying to their base station on purpose (territory refusal), flightID -> stationID. Memory only;
+  // one is dropped as soon as its flee episode is gone (docked, left the system, destroyed).
+  const goingHome = new Map();
 
   // Attackers still in space in the system, a drone counting as its ship. A capsule cannot
   // attack: neither it nor a drone whose source is now a capsule may keep a worker hiding.
@@ -156,6 +159,42 @@ function createFlightEscape(d) {
   function avoidSystem(flight, ships, systemID, gateID, now, from = flight.phase) {
     w.noteAvoid(flight.flightID, gateID, systemID, now);
     pilot(flight, ships[0], "avoiding", "avoidGate", { target: gateID }, from);
+  }
+
+  // FA-8 (owner rule): a visible ship whose route the territory check refuses warps to its own base station and
+  // docks there, like a player would; it is never parked until it is out of sight. It rides the flee episode's
+  // "on the way to a station" branch below (any family, the base station only), so a tackle/scramble still pins it
+  // (the combat pin) and its destruction is booked as ever. False = could not start (no such station on the grid, in warp,
+  // scrambled, no warp plan): the caller holds the flight in place as before.
+  // stationID 0/null = the base is not in this system: the best station in the current system (dockRank, never a conflict opponent).
+  function goHome(runtime, route, flight, scene, ships, now, stationID) {
+    const anchor = Number(stationID) > 0
+      ? (scene?.staticEntities || []).find(s => s?.kind === "station" && Number(s.itemID) === Number(stationID))
+      : stations(scene, route, flight, ships[0] || null, 0)[0];
+    if (!anchor || !ships.length || !d.landed(runtime, flight) || ships.some(ship => d.scrambled(ship))) return false;
+    const finalPhase = route.kind === "duty" ? PHASE.RETURNING_TO_STATION : PHASE.WARPING_ACROSS_SYSTEM;
+    const e = flight.flee = { systemID: Number(flight.currentSystemID), startedAtMs: now, handledShotAtMs: 0,
+      attackerIDs: [], weaponsAtMs: 0, resume: { phase: flight.phase, finalPhase: flight.warpPlan?.finalPhase || null,
+        nextTransitionAtMs: flight.nextTransitionAtMs } };
+    if (!d.warp(runtime, route, flight, anchor, finalPhase, now)) { delete flight.flee; return false; }
+    Object.assign(e, { targetID: Number(anchor.itemID), targetKind: "station", finalPhase, hiding: false });
+    goingHome.set(flight.flightID, Number(anchor.itemID));
+    note(flight, "warp-home", "territory-refused-flying-home", anchor.itemID);
+    pilot(flight, ships[0], "escaping", "warp", { target: Number(anchor.itemID) });
+    d.mark(flight);
+    d.wake?.(flight, now);
+    return true;
+  }
+
+  // True while a flight is on its way home by goHome (the refused-route check lets it run its physical tick).
+  function homing(flight) {
+    const id = flight && flight.flightID;
+    if (!goingHome.has(id)) return false;
+    if (flight.materialized === true && flight.flee && Number(flight.flee.targetID) === goingHome.get(id)) return true;
+    goingHome.delete(id);
+    // A non-worker has no ladder once it is not homing: its flee state would keep the movement lease for ever.
+    if (flight.flee && !FAMILIES.has(flight.family)) { delete flight.flee; d.mark(flight); }
+    return false;
   }
 
   // Step 1: it just came through a gate and is still near it. Break the jump cloak, burn to the gate
@@ -315,7 +354,7 @@ function createFlightEscape(d) {
   }
 
   function ladder(runtime, route, flight, scene, now) {
-    if (!FAMILIES.has(flight.family) || flight.encounterID) return null;
+    if ((!FAMILIES.has(flight.family) && !goingHome.has(flight.flightID)) || flight.encounterID) return null;
     const ships = d.live(runtime, flight);
     if (!ships.length) return null;
     let asked = w.take(flight.flightID);
@@ -373,6 +412,16 @@ function createFlightEscape(d) {
     // On the way to a station or celestial it chose.
     if (e.targetID && !e.hiding) {
       if (flight.phase === e.finalPhase && landed) {
+        if (e.targetKind === "station" && goingHome.has(flight.flightID)) {
+          if (timer) return wait(flight, now, "fleeing-weapons-timer"); // a player cannot dock with a weapons timer either
+          const stationID = goingHome.get(flight.flightID);
+          goingHome.delete(flight.flightID);
+          delete flight.flee;
+          note(flight, "dock", "territory-refused-docked-home", stationID);
+          pilot(flight, ships[0], "docked", "dock", { target: stationID });
+          d.dock(runtime, route, flight, now, stationID);
+          return "done";
+        }
         if (e.targetKind === "station") {
           return timer ? wait(flight, now, "fleeing-weapons-timer") : shelter(runtime, route, flight, now, e, e.targetID);
         }
@@ -547,7 +596,7 @@ function createFlightEscape(d) {
     return true;
   }
 
-  return { physical, sheltered, escape, prepare, unprepare, release, dispose, worker: w, burnAway: (...args) => d.burnAway?.(...args), helpers: { subscribe, stations, celestial, attackersPresent, offensive, note, pilot, MAX_ATTACKERS, WARNING_HOLD_MS,
+  return { physical, goHome, homing, sheltered, escape, prepare, unprepare, release, dispose, worker: w, burnAway: (...args) => d.burnAway?.(...args), helpers: { subscribe, stations, celestial, attackersPresent, offensive, note, pilot, MAX_ATTACKERS, WARNING_HOLD_MS,
       SHELTER_FALLBACK_MS, WEAPONS_TIMER_MS, SHOT_GRACE_MS, sceneNow }, homeBound: (...args) => d.homeBound?.(...args) === true };
 }
 

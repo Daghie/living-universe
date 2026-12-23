@@ -40,6 +40,7 @@ module.exports = {
         getStation: port.catalog.getStation,
         adjustStocks: supply.adjustStocks,
         getReprocessingCorrection: supply.getReprocessingCorrection,
+        getReprocessingVerdicts: supply.getReprocessingVerdicts,
         maxRunsPerPulse: port.getOreReprocessingMaxRunsPerPulse(),
         // Minerals ordinary stock production has asked for; served after replacement.
         stockShortfallsByScope: port.getStockInputPlan()?.mineralShortfallsByScope,

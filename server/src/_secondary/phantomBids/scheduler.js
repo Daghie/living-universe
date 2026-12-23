@@ -9,7 +9,7 @@
 // so an idle tick touches no station record at all.
 //
 // Safety, in the order a reader should check it:
-//   * Default OFF. A world that never enabled the feature sends the daemon nothing.
+//   * Default ON (phantomBidsEnabled). A world with the feature off sends the daemon nothing.
 //   * Kill switch: turning it off while rows exist holds ALL phantom rows (one RPC); turning it on
 //     releases them and re-rolls whatever expired.
 //   * World ceiling: held (one RPC) until the next UTC day, then released. Rolls wait meanwhile.
@@ -725,12 +725,14 @@ function createScheduler({ policy, state, ledger, daemon: marketDaemon, universe
     if (meta.worldHalted && meta.haltedDayKey === dayKey) {
       await holdAll(true, "resume_world_hold");
       report.holdSynced = "repeated";
-    } else if (!meta.worldHalted && worldFlag) {
+    } else if (!meta.worldHalted && (worldFlag || atCeiling)) {
+      // 1.0.2 MK-15: at the ceiling with NO daemon flag is the restart between the exhausting sale and the next tick
+      // (pendingWorldHold lived in memory only): the bids still show quantity the caps refuse, so hold them now.
       if (atCeiling) {
-        await holdAll(true, "finish_world_hold");
+        await holdAll(true, worldFlag ? "finish_world_hold" : "restart_world_hold");
         meta.worldHalted = true;
         meta.haltedDayKey = dayKey;
-        report.holdSynced = "finished";
+        report.holdSynced = worldFlag ? "finished" : "restarted";
       } else {
         await holdAll(false, "stray_world_hold");
         report.holdSynced = "released";
@@ -747,6 +749,18 @@ function createScheduler({ policy, state, ledger, daemon: marketDaemon, universe
   let paced = 0;
   async function pace() {
     if (paced++ > 0 && policy.rollSpacingMs > 0) await sleep(policy.rollSpacingMs);
+  }
+
+  function queueSpentLanes(record) {
+    const halted = record.haltedLanes || {};
+    const budget = Number(record.budgetIsk) || 0;
+    const lanes = [];
+    if (budget > 0 && budget - (Number(record.spentIsk) || 0) < Math.max(1, 0.01 * budget) && !halted.normal) lanes.push("normal");
+    if ((Number(record.rareSales) || 0) > 0 && !halted.rare) lanes.push("rare");
+    if (lanes.length === 0) return;
+    const set = pendingZero.get(Number(record.stationID)) || new Set();
+    for (const lane of lanes) set.add(lane);
+    pendingZero.set(Number(record.stationID), set);
   }
 
   async function reconcile(nowMs) {
@@ -813,6 +827,10 @@ function createScheduler({ policy, state, ledger, daemon: marketDaemon, universe
           report.orphansCleared += 1;
         }
         if (record.nextRollAtMs <= nowMs) report.rerolled += 1;
+        // 1.0.2 MK-15: pendingZero lived in memory only. A saved station whose normal budget is spent (or whose rare
+        // sale is made) but whose lane is not yet halted still shows quantity the caps refuse: queue the zeroing the
+        // sale would have queued (the next tick does it; zeroLane skips a lane that is already halted).
+        if (record.applied && record.nextRollAtMs > nowMs) queueSpentLanes(state.getStation(record.stationID) || record);
         books.delete(record.stationID);
       }
       for (const [stationID] of books) {

@@ -349,7 +349,7 @@ test("picker: the avoiding pick also avoids the site layout (base) of the last t
   const pick = picker.pickFromMenuAvoiding({ menu: two, characterID: 1, agentID: 1, day: 1, n: 0,
     recent: [21, 11, 12], baseOf, avoidBases: 2 });
   assert.equal(pick, 21, "every mission seen: the other base beats a repeat on the last offer's base");
-  // Mining and station courier keep their menu of 3 (they share dailyMenu; only combat changed, 22 Nov 2026).
-  assert.equal(require("../src/_secondary/luMissions/miningMissions").MENU_SIZE, 3);
-  assert.equal(require("../src/_secondary/luMissions/stationCourier").MENU_SIZE, 3);
+  // Mining and station courier draw from their whole pool and remember the last 8 offers (owner C25).
+  assert.equal(require("../src/_secondary/luMissions/miningMissions").RECENT_KEEP, 8);
+  assert.equal(require("../src/_secondary/luMissions/stationCourier").RECENT_KEEP, 8);
 });

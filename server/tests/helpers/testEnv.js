@@ -49,10 +49,7 @@ const GATES = Object.freeze({
   livingUniverse: ["EVEJS_LIVING_UNIVERSE_ENABLED", "false", "true"],
   livingEconomy: ["EVEJS_LIVING_ECONOMY_ENABLED", "false", "true"],
   industrialHirelings: ["EVEJS_INDUSTRIAL_HIRELINGS_ENABLED", "false", "true"],
-  // The X-Eve kernel is ON in this tree's config, and its event bridge refuses
-  // to journal for a runtime it does not know — so an economy test that does not
-  // want the bridge must turn it off, and five of them do. Off by default here
-  // like everything else, which means a test that wants it must say so.
+  // The X-Eve kernel has no switch since 1.0.2; off here means its stand-in (helpers/idleXEveKernel).
   xEve: ["EVEJS_X_EVE_ENABLED", "false", "true"],
   // Two blueprint policies, each with exactly one test that wants it on. They
   // are here rather than left inline so the "gates are set in one call" rule has
@@ -72,6 +69,8 @@ const GATES = Object.freeze({
 // otherwise the lane's own value is left alone.
 const LANE_OPTIONS = Object.freeze({
   testWorld: ["EVEJS_TEST_WORLD", "1"],
+  // The typed save store (mining save suites, C50).
+  testStoreV35: ["EVEJS_TEST_STORE_V35", "1"],
   // The lane env files run with queued durable fences off (tight synchronous tick loops cannot wait
   // for a worker acknowledgment); the suites that test queueing turn them on.
   // true -> "1"; false -> "0" (the documented rollback switch, for the suite that pins the queue-off behaviour).
@@ -97,6 +96,8 @@ const SITE_OPTIONS = Object.freeze({
 // so the "gates are set in one call" rule has no exceptions.
 const PATH_OPTIONS = Object.freeze({
   runtimePerformanceDir: "EVEJS_RUNTIME_PERFORMANCE_DIR",
+  // A scratch data root, for a test whose child process serves files out of it (imageEdgePilotPortraits).
+  dataRoot: "EVEJS_DATA_ROOT",
   // Where luMonitor/server.js writes its bridge handshake: a scratch path, so a test beside a running server
   // never touches that server's real _local/luMonitor/bridge.json.
   luMonitorBridgeHandshake: "EVEJS_LU_MONITOR_BRIDGE_HANDSHAKE",
@@ -124,6 +125,10 @@ const VALUE_OPTIONS = Object.freeze({
   // sets it here, beside the gates, instead of by hand after the preamble (marketsADIntegration AD3).
   marketSellPointsEnabled: "EVEJS_LIVING_ECONOMY_MARKET_SELL_POINTS_ENABLED",
   directBusyRetryBudgetMs: "EVEJS_PERSISTENCE_DIRECT_BUSY_RETRY_BUDGET_MS",
+  // Switches 1.0.2 retired: no product code reads them. alwaysOnSwitches.test.js sets the old "off" a player's
+  // environment may still carry, to show that it changes nothing.
+  retiredMiningMissions: "EVEJS_MINING_MISSIONS",
+  retiredConflictProtection: "EVEJS_LIVING_CONFLICT_PROTECTION_ENABLED",
 });
 
 const HELPERS_DIR = __dirname;
@@ -208,6 +213,8 @@ function setupTestEnv(options = {}) {
     if (options[option] !== undefined) process.env[variable] = option === "universeSiteCountsByFamily"
       ? JSON.stringify(options[option]) : String(options[option]);
   }
+
+  if (options.xEve !== true) require("./idleXEveKernel")();
 
   // The lanes' cross-process doctrine catalog; nothing unless EVEJS_TEST_DOCTRINE_CACHE=1.
   require("./doctrineCatalogCache").install();

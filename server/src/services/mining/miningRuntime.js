@@ -1126,7 +1126,13 @@ function executeMiningCycle(
     const cargo = require("./npcMiningCargo");
     // A moon deposit was already debited durably above, so the receipt-checked
     // commit (which debits the resource itself) does not apply to it.
-    if (shouldPersistMineableState(targetEntity) && mineableState.resourceSource !== "moon-belt") {
+    // LU C50b: an AI miner takes the site-rock way below on every rock, and its hold waits for no save.
+    const batched = require("./npcOreBatch").isBatchedOreShip(entity, effectState);
+    if (batched) {
+      const recovered = require("./miningCargoCommits").reconcileActor(entity.itemID);
+      if (!recovered.success) return { success: false, stopReason: "cargo", errorMsg: recovered.errorMsg };
+    }
+    if (!batched && shouldPersistMineableState(targetEntity) && mineableState.resourceSource !== "moon-belt") {
       const journal = require("./miningCargoCommits");
       cargoCommit = journal.commit({ scene, entity, target: targetEntity, paid: effectState.corpPaidMining,
         state: mineableState, moduleID: moduleItem.itemID, cycleMs: cycleBoundaryMs,
@@ -1148,7 +1154,8 @@ function executeMiningCycle(
     } else if (transferredQuantity > 0) {
       // Site-specific depletion stays with its existing authority. Refuse a
       // failed cargo write and compensate only this grant if depletion rejects.
-      const granted = cargo.appendNpcMiningCargoWithReceipt(entity, mineableState.yieldTypeID, transferredQuantity);
+      const granted = cargo.appendNpcMiningCargoWithReceipt(entity, mineableState.yieldTypeID, transferredQuantity,
+        { deferSave: batched });
       if (!granted.success) return { success: false, stopReason: "cargo" };
       cargoCompensation = granted.data.receipt;
       if (deltaResult) recordNpcCargo(transferredQuantity);

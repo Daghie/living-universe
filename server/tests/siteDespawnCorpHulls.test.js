@@ -69,7 +69,7 @@ test("X1 a live hull marked corpIssuedMiningHull is kept even when its stored re
   assert.deepEqual(destroyed, []);
 });
 
-// 101 probe row (B2 review F2, mutant M3: drop the !isCorpOpHull guard of isCanonicalNativeNpc in removeSceneSiteContent).
+// Mutant M3 (drop the !isCorpOpHull guard of isCanonicalNativeNpc in removeSceneSiteContent).
 // The REAL hull shape: site scope tags only (no dungeonMaterializedSiteContent), and a stored record that carries the site tags
 // but NO operatorKind, so the stored-list filter cannot see it. Only the live entity's corpIssuedMiningHull keeps the scene
 // path from destroying it.

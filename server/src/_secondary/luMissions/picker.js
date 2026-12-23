@@ -106,8 +106,9 @@ function createOfferCounter({ max = 10000 } = {}) {
 }
 
 // Per pilot+agent in this process (combat mix fix, 22 Nov 2026): the offer count n (as createOfferCounter) and the last
-// `keep` missions offered, oldest first, in ONE bounded map: the oldest pair is dropped first, and a restart forgets
-// (the next pick may then repeat one mission once).
+// `keep` missions offered, oldest first, in ONE bounded map: the oldest pair is dropped first. A pair not in the map
+// (after a restart) is filled from the save (C25): `past` = { history (newest first), lastMissionID, sequence } of this
+// pilot, `known(contentID)` = the ID to remember, or null when the mission is not this generator's.
 function createOfferMemory({ keep = 4, max = 10000 } = {}) {
   const pairs = new Map();
   function touch(key) {
@@ -117,9 +118,24 @@ function createOfferMemory({ keep = 4, max = 10000 } = {}) {
     while (pairs.size > max) pairs.delete(pairs.keys().next().value);
     return entry;
   }
-  // Counts this offer and returns its n (0 first) and the missions offered before it (a copy).
-  function next(characterID, agentID) {
-    const entry = touch(`${characterID}:${agentID}`);
+  function seed(agentID, past, known) {
+    const map = (id) => (id ? known(Number(id)) : null);
+    const recent = [];
+    for (const row of past.history || []) { // newest first
+      if (recent.length >= keep) break;
+      const id = row && Number(row.agentID) === Number(agentID) ? map(row.contentID) : null;
+      if (id != null && !recent.includes(id)) recent.unshift(id);
+    }
+    const last = recent.length === 0 ? map(past.lastMissionID) : null;
+    if (last != null) recent.push(last);
+    // The sequence is saved and rises with every new mission, so the pick does not replay the day from 0.
+    return { n: Number(past.sequence) || 0, recent };
+  }
+  // Counts this offer and returns its n and the missions offered before it (a copy).
+  function next(characterID, agentID, past = null, known = (id) => id) {
+    const key = `${characterID}:${agentID}`;
+    if (past && !pairs.has(key)) pairs.set(key, seed(agentID, past, known));
+    const entry = touch(key);
     const n = entry.n;
     entry.n += 1;
     return { n, recent: [...entry.recent] };

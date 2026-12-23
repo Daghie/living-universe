@@ -212,9 +212,17 @@ async function bootPanel({ view = universePayload(), settings = settingsPayload(
     posts,
     settle,
     listeners,
+    document,
+    nodes,
     setView(next) { current = next; },
     html: (id) => String(nodes.get(id) ? nodes.get(id).innerHTML : ""),
     hidden: (id) => Boolean(nodes.get(id) && nodes.get(id).hidden),
+    input(matches, selector = "input[data-setting]", container = "unisettings") {
+      for (const handler of listeners.get(container + ":input") || []) {
+        handler({ target: { value: matches.value, dataset: matches.dataset, closest: (s) => (s === selector ? matches : null) } });
+      }
+      return settle();
+    },
     change(matches, selector = "select[data-setting]", container = "unisettings") {
       for (const handler of listeners.get(container + ":change") || []) {
         handler({ target: { value: matches.value, dataset: matches.dataset, closest: (s) => (s === selector ? matches : null) } });
@@ -769,6 +777,21 @@ test("held mining deposits get their own tile, and none when nothing is held", a
 });
 
 
+test("set-aside and waiting refinery runs and factory jobs get tiles, and none when there are none", async () => {
+  const titles = ["Refinery runs set aside", "Refinery runs waiting", "Factory jobs set aside"];
+  const one = await bootPanel({ view: universePayload({ economy: { running: true,
+    refineryRunsSetAside: 1, refineryRunsWaiting: 2, factoryJobsSetAside: 3 } }) });
+  for (const [index, title] of titles.entries()) {
+    assert.ok(one.html("unihealth").includes(`<div class="k">${title}</div><div class="v badv">${index + 1}</div>`), title);
+  }
+  for (const note of ["checked once per server start; the log names up to 20 at each server start",
+    "ore taken, not all minerals delivered for over 1 h"]) {
+    assert.ok(one.html("unihealth").includes(note), note);
+  }
+  const none = await bootPanel({ view: universePayload({ economy: { running: true } }) });
+  for (const title of titles) assert.ok(!none.html("unihealth").includes(title), title);
+});
+
 function trainingSpeedSetting(value = 1) {
   return { id: "skillTrainingSpeed", label: "Skill training speed", kind: "multiplier", value,
     choices: [1, 2, 5, 10, 25, 50, 100], minimum: 0, maximum: 1000,
@@ -923,3 +946,160 @@ for (const { layer, source } of SOURCES.filter((entry) => entry.shadowed)) {
     assert.deepEqual(panel.posts, []);
   });
 }
+
+// ---- C34: Corp recruitment rate slider (0.5x-10x, step 0.5, in Sandbox alongside Skill training) ----
+function realUniverseSettings({ rate = 1, rateSource = "default", populationTarget = 5000 } = {}) {
+  const service = require("../../server/src/_secondary/luMonitor/server");
+  const seams = {
+    config: {
+      skillTrainingSpeed: 2.5,
+      livingUniverseMaxMaterializedGlobal: 360,
+      livingConflictRoamingEnabled: true,
+      playerCorpRecruitmentRate: rate,
+      getConfigDefinitions() {
+        return [
+          { key: "skillTrainingSpeed", configFile: "gameplay" },
+          { key: "livingUniverseMaxMaterializedGlobal", configFile: "xeve" },
+          { key: "livingConflictRoamingEnabled", configFile: "xeve" },
+          { key: "playerCorpRecruitmentRate", configFile: "xeve" },
+        ];
+      },
+      getConfigStateSnapshot() {
+        return { sources: { playerCorpRecruitmentRate: rateSource } };
+      },
+    },
+    livingUniverse: { getStatus: () => ({ populationTarget }) },
+  };
+  return { ...service.__testing.readUniverseSettings(seams), online: true };
+}
+
+test("C34 row 1: recruitment rate renders as a 0.5-10x step-0.5 slider with tied label, updates live in place without card redraw, and first Apply saves", async () => {
+  const settings = realUniverseSettings({ rate: 1 });
+  const after = realUniverseSettings({ rate: 2.5 });
+  const panel = await openTraining(await bootPanel({
+    settings,
+    answer: { ...after, applied: [{ id: "recruitmentRate", value: 2.5, message: "Recruitment rate set to 2.5." }], refused: [] },
+  }));
+  const sandNode = panel.nodes.get("sandtraining");
+  const html = panel.html("sandtraining");
+  assert.match(html, /<label[^>]*for="uni-recruitmentRate"[^>]*>/, "label tied to input by id");
+  assert.match(html, /<input type="range" id="uni-recruitmentRate" data-setting="recruitmentRate" min="0\.5" max="10" step="0\.5" value="1" aria-valuetext="1x">/, html);
+  assert.match(html, /<output[^>]*id="uni-val-recruitmentRate"[^>]*for="uni-recruitmentRate"[^>]*>1x<\/output>/, "live value readout next to slider");
+  assert.doesNotMatch(html, /<select[^>]*data-setting="recruitmentRate"/, "old dropdown is gone");
+  assert.doesNotMatch(html, /<input type="number"[^>]*data-setting="recruitmentRate"/, "old number box is gone");
+
+  // Unfocused track press + drag (input) updates live controls in place WITHOUT redrawing #sandtraining innerHTML.
+  const aria = {};
+  sandNode.innerHTML = "<!-- no-redraw-sentinel -->";
+  await panel.input({
+    value: "2.5",
+    dataset: { setting: "recruitmentRate" },
+    setAttribute(k, v) { aria[k] = v; },
+  }, "input[data-setting]", "sandtraining");
+  assert.equal(sandNode.innerHTML, "<!-- no-redraw-sentinel -->", "input on unfocused slider does not redraw the card");
+  assert.equal(panel.nodes.get("uni-val-recruitmentRate").textContent, "2.5x", "live readout shows 2.5x while dragging");
+  assert.equal(aria["aria-valuetext"], "2.5x");
+  assert.match(panel.nodes.get("uni-dirty-recruitmentRate").innerHTML, /class="unidirty">changed</);
+  assert.equal(panel.nodes.get("sandtraining button[data-save]").disabled, false, "Apply enables in place");
+  assert.equal(panel.posts.length, 0, "dragging alone does not save");
+
+  // Mouseup change event also updates in place without queuing a held redraw that would break the first Apply click.
+  await panel.change({
+    value: "2.5",
+    dataset: { setting: "recruitmentRate" },
+    setAttribute(k, v) { aria[k] = v; },
+  }, "input[data-setting]", "sandtraining");
+  assert.equal(sandNode.innerHTML, "<!-- no-redraw-sentinel -->", "change on slider does not redraw the card");
+
+  // First Apply click after drag posts once.
+  await panel.click("sandtraining", { "button[data-save]": { disabled: false, dataset: {} } });
+  assert.deepEqual(panel.posts, [{
+    route: "api/universe/settings",
+    body: { expectedRevision: settings.revision, changes: { recruitmentRate: 2.5 } },
+  }]);
+});
+
+test("C34 row 2: an off-step saved value (1.3) is shown truly and never rounded or saved by opening the page", async () => {
+  const settings = realUniverseSettings({ rate: 1.3 });
+  const panel = await openTraining(await bootPanel({ settings }));
+  const html = panel.html("sandtraining");
+  assert.match(html, /Active: 1\.3x/, "active text preserves 1.3x");
+  assert.match(html, /<input type="range"[^>]*data-setting="recruitmentRate"[^>]*value="1\.3"/, "slider attribute keeps 1.3");
+  assert.match(html, /<output[^>]*id="uni-val-recruitmentRate"[^>]*>1\.3x<\/output>/, "readout keeps 1.3x without rounding");
+  assert.doesNotMatch(html, /class="unidirty"/, "opening the page does not mark 1.3 dirty");
+  assert.match(html, /<button class="applybtn" data-save disabled>/, "Apply stays disabled");
+
+  await panel.click("sandtraining", { "button[data-save]": { disabled: false, dataset: {} } });
+  assert.equal(panel.posts.length, 0, "opening and pressing Apply sends nothing");
+
+  // Saving an unrelated Sandbox setting must not drag recruitmentRate along.
+  await panel.change({ value: "5", dataset: { setting: "skillTrainingSpeed" } }, "input[data-setting]", "sandtraining");
+  await panel.click("sandtraining", { "button[data-save]": { disabled: false, dataset: {} } });
+  assert.deepEqual(panel.posts, [{
+    route: "api/universe/settings",
+    body: { expectedRevision: settings.revision, changes: { skillTrainingSpeed: 5 } },
+  }]);
+});
+
+test("C34 row 3: saving the slider posts the same recruitmentRate field to api/universe/settings", async () => {
+  const settings = realUniverseSettings({ rate: 1 });
+  const after = realUniverseSettings({ rate: 2.5 });
+  const panel = await openTraining(await bootPanel({
+    settings,
+    answer: { ...after, applied: [{ id: "recruitmentRate", value: 2.5, message: "Recruitment rate set to 2.5." }], refused: [] },
+  }));
+  await panel.input({ value: "2.5", dataset: { setting: "recruitmentRate" } }, "input[data-setting]", "sandtraining");
+  await panel.click("sandtraining", { "button[data-save]": { disabled: false, dataset: {} } });
+
+  assert.deepEqual(panel.posts, [{
+    route: "api/universe/settings",
+    body: { expectedRevision: settings.revision, changes: { recruitmentRate: 2.5 } },
+  }]);
+  assert.match(panel.html("sandtraining"), /Recruitment rate set to 2\.5\./);
+});
+
+test("C34 row 4: an env-shadowed recruitment slider is disabled, says what wins, and ignores edits", async () => {
+  const panel = await openTraining(await bootPanel({ settings: realUniverseSettings({ rate: 3, rateSource: "env" }) }));
+  const html = panel.html("sandtraining");
+  assert.match(html, /class="unislider-field shadowed"/, "shadowed styling applied");
+  assert.match(html, /env wins/, "names the overriding source");
+  assert.match(html, /<input type="range"[^>]*data-setting="recruitmentRate"[^>]*disabled>/, "slider is disabled");
+
+  await panel.input({ value: "8", dataset: { setting: "recruitmentRate" } }, "input[data-setting]", "sandtraining");
+  await panel.change({ value: "8", dataset: { setting: "recruitmentRate" } }, "input[data-setting]", "sandtraining");
+  await panel.click("sandtraining", { "button[data-save]": { disabled: false, dataset: {} } });
+  assert.equal(panel.posts.length, 0, "shadowed slider ignores edits and posts nothing");
+  assert.doesNotMatch(panel.html("sandtraining"), /class="unidirty"/);
+});
+
+test("C34 row 5: skill training speed control HTML stays byte-for-byte identical", async () => {
+  const EXPECTED_SKILL_TRAINING_HTML =
+    '<label class=""><span class="k">Skill training speed &middot; Active: 2.5x' +
+    '<i class="i" title="Changes training live and keeps earned SP. Written to config/gameplay.json.">i</i></span>' +
+    '<select data-setting="skillTrainingSpeed"><option value="1">1x</option><option value="2">2x</option>' +
+    '<option value="5">5x</option><option value="10">10x</option><option value="25">25x</option>' +
+    '<option value="50">50x</option><option value="100">100x</option><option value="custom" selected>Custom</option></select>' +
+    '<input type="number" data-setting="skillTrainingSpeed" min="0.01" max="1000" step="any"' +
+    ' aria-label="Custom skill training speed multiplier" value="2.5"></label>';
+  const setting = { ...trainingSpeedSetting(2.5), minimum: 0.01 };
+  const panel = await openTraining(await bootPanel({ settings: settingsPayload({ settings: [setting] }) }));
+  const match = panel.html("sandtraining").match(/<label[\s\S]*?<\/label>/);
+  assert.ok(match, "skill training renders a label control");
+  assert.strictEqual(match[0], EXPECTED_SKILL_TRAINING_HTML);
+  const serverSkill = realUniverseSettings().settings.find((entry) => entry.id === "skillTrainingSpeed");
+  assert.equal(serverSkill.control, undefined, "skillTrainingSpeed carries no slider marker");
+});
+
+test("C34 row 6: recruitment slider lives in Sandbox only, removed from Server -> Settings, with plain sentence", async () => {
+  const panel = await openTraining(await bootPanel({ settings: realUniverseSettings({ rate: 1 }) }));
+  const settingsHtml = panel.html("unisettings");
+  const sandboxHtml = panel.html("sandtraining");
+
+  assert.ok(!settingsHtml.includes("recruitmentRate"), "removed from Server -> Settings");
+  assert.ok(!settingsHtml.includes("Corporation recruitment"), "heading is not in Server -> Settings");
+  assert.ok(sandboxHtml.includes("<h3>Corporation recruitment</h3>"), "has Corporation recruitment heading in Sandbox");
+  assert.match(sandboxHtml, /<p class="uninote">[^<]*apply to join player corporations[^<]*<\/p>/i,
+    "shows a plain-English sentence next to the slider");
+  assert.equal((sandboxHtml.match(/data-setting="recruitmentRate"/g) || []).length, 1, "rendered once in Sandbox");
+  assert.ok(sandboxHtml.includes('data-setting="skillTrainingSpeed"'), "sits alongside Skill training speed in Sandbox");
+});

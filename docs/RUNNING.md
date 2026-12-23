@@ -600,7 +600,7 @@ incomplete coverage. The following measurements describe the older manually prov
 **Historically, green meant no PORT failures, not a count** — the count moved with what happened to be
 running on your box, and the runner classifies every red for you. Measured 2026-08-26 with the
 market daemon up and the game server stopped: **51 of 54, no PORT failures**, the three being
-`verifyLivingUniversePortraits` (ENV — needs the portrait image store that only exists after a
+a portrait verifier since removed (ENV — it needed the portrait image store that only exists after a
 server launch) plus `verifyFamilyEstateLogistics` and `verifyXEveCore` (TEARDOWN — both verified
 clean and lied about it in the exit code). With the daemon down instead, `verifyLivingEconomy` joins
 them as a fourth, also ENV.
@@ -792,8 +792,8 @@ recur:
 - **It persisted.** Stopping the daemon did not help; every later
   `livingEconomyRuntime.initialize()` threw. So the six failures showed up on the *next* run, with
   no daemon in sight, looking exactly like a port regression.
-- **The silent variant is worse.** With `xEveEnabled` false, `addEvent()` never reaches the
-  validator at all, so the bad document is written with no error raised. `verifyFamilyEstateLogistics.js`
+- **The silent variant is worse.** Before 1.0.2, with the xEve switch off, `addEvent()` never reached the
+  validator at all, so the bad document was written with no error raised. `verifyFamilyEstateLogistics.js`
   does this twice; it escapes notice only because it redirects `EVEJS_GAMESTORE_DATA_DIR` to a temp
   directory.
 

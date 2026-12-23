@@ -1621,7 +1621,7 @@ function calculateHourlyCommercialSettlement(context, state) {
 function settleCommercialIncome(state, nowMs, options = {}) {
   // X-Eve replaces this prototype's synthetic hourly wallet credit with
   // explicit buyers, expenses, and balanced settlement accounts.
-  if (config.xEveEnabled === true && options.allowSyntheticIncome !== true) {
+  if (options.allowSyntheticIncome !== true) {
     return state;
   }
   const context = getContext(options);

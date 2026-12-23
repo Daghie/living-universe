@@ -83,7 +83,7 @@ test("the schema declares the key as auto/on/off with an environment variable", 
 });
 
 test("a fresh economy state records ON, survives a restart, and prices locally", () => {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const catalog = fixtureCatalog();
   const first = runtimeFor({}, { catalog });
   first.getEventJournal();
@@ -101,7 +101,7 @@ test("a fresh economy state records ON, survives a restart, and prices locally",
 });
 
 test("a state saved without a policy (a world from before) stays OFF, on every boot", () => {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const old = stateStore.buildDefaultState();
   old.createdAtMs = 123_456;
   old.catalogRevision = 9;
@@ -120,7 +120,7 @@ test("a state saved without a policy (a world from before) stays OFF, on every b
 });
 
 test("an old world saved on an older catalog revision is migrated without turning ON", () => {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const old = stateStore.buildDefaultState();
   old.createdAtMs = 99;
   old.catalogRevision = 1;
@@ -131,7 +131,7 @@ test("an old world saved on an older catalog revision is migrated without turnin
 });
 
 test("the owner override decides the price rule whatever the world recorded", () => {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const catalog = fixtureCatalog();
   // A world recorded OFF, owner forces ON: local prices (the fixture station has no supplier and
   // no hub, so only the 25% scarcity premium shows and the numbers equal the legacy rule).
@@ -149,7 +149,7 @@ test("the owner override decides the price rule whatever the world recorded", ()
   stillOff.getEventJournal();
   assert.equal(stillOff._testing.computePrice(GOOD, lowSec, 500), stillOff._testing.computePrice(GOOD, STATION, 500));
   // A fresh world, owner forces OFF: ON is recorded, but prices stay legacy.
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const forcedOff = runtimeFor({ livingEconomyLocalPricing: "off" }, { catalog });
   forcedOff.getEventJournal();
   assert.equal(forcedOff._testing.getRuntimeState().localPricingPolicy.enabled, true);

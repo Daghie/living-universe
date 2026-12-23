@@ -1086,6 +1086,8 @@ function createLuCommandService(deps) {
         const nowMs = now();
         const bucket = clientErrorWindow.get(characterID);
         const entry = bucket && nowMs - bucket.startMs < 60000 ? bucket : { startMs: nowMs, count: 0 };
+        // CMD-23: bounded like the order buckets; the oldest character's window goes first.
+        if (!bucket && clientErrorWindow.size >= MAX_ORDER_BUCKETS) clientErrorWindow.delete(clientErrorWindow.keys().next().value);
         clientErrorWindow.set(characterID, entry);
         entry.count += 1;
         if (entry.count > CLIENT_ERROR_LINES_PER_MINUTE) return { ok: true, logged: false };
@@ -1997,7 +1999,9 @@ function createLuCommandService(deps) {
 
   const service = new LuCommandService();
   // Any request that can change corp state drops the cached GetCorp replies (polls and reads do not).
-  const READS = new Set(["Handle_ClientReady", "Handle_GetClientPage", "Handle_GetState", "Handle_GetSystem", "Handle_GetGrid", "Handle_GetCorp"]);
+  const READS = new Set(["Handle_ClientReady", "Handle_GetClientPage", "Handle_GetState", "Handle_GetSystem", "Handle_GetGrid", "Handle_GetCorp",
+    // CMD-15: only appends to lu-client.log. A draw-error loop must not turn every Corp poll into a full rebuild.
+    "Handle_LogClientError"]);
   for (const name of Object.getOwnPropertyNames(LuCommandService.prototype)) {
     if (!name.startsWith("Handle_") || READS.has(name)) continue;
     const original = LuCommandService.prototype[name];

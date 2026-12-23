@@ -923,19 +923,6 @@ module.exports = [
   {
     domain: "xeve",
     section: "xEve",
-    key: "xEveEnabled",
-    defaultValue: true,
-    envVar: "EVEJS_X_EVE_ENABLED",
-    envType: "boolean",
-    description: [
-      "Enables the X-Eve economic kernel, balanced ledger, event inbox, and adaptive background scheduler.",
-      "This first slice is disabled by default and does not yet settle native wallets, market orders, inventory, or contracts.",
-    ],
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "xEve",
     key: "xEveSchedulerIntervalMs",
     defaultValue: 1000,
     envVar: "EVEJS_X_EVE_SCHEDULER_INTERVAL_MS",
@@ -1245,7 +1232,7 @@ module.exports = [
     minValue: 0,
     maxValue: 50,
     description:
-      "Complete spare fits in the initial world grant, per corporation and hull type. Spares are located at a pilot's actual home base. Restarting or resizing the population adds no further grant; migrating an existing ledger retains its remaining hull reserve. 0 grants no new-world spares.",
+      "Complete spare fits per pilot, kept at the pilot's home base, on top of the fit it flies. Sets what the first issue and a fit recovery grant, how many spare fittings and drones freight keeps stocked for each pilot while the world runs, and so how much a faction keeps back from sale. Restarting or resizing the population adds no further grant; migrating an existing ledger retains its remaining hull reserve. 0 grants and keeps no spares; a pilot without a ship still gets one complete fit.",
     validValues: "Integer from 0 through 50.",
   },
   {
@@ -1794,17 +1781,6 @@ module.exports = [
     envType: "boolean",
     description:
       "Distributes combat flights across named regional fronts and attributes encounters, losses and supply demand to those campaigns.",
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "livingConflict",
-    key: "livingConflictProtectionEnabled",
-    defaultValue: true,
-    envVar: "EVEJS_LIVING_CONFLICT_PROTECTION_ENABLED",
-    envType: "boolean",
-    description:
-      "Lets corporations escort, reroute or delay their own traffic after witnessed attacks and losses, and faction police answer credible distress in their jurisdiction.",
     validValues: "true or false.",
   },
   {
@@ -2699,7 +2675,7 @@ module.exports = [
       "The most one faction surplus listing may pay in broker fee, as a percent of that faction's spendable cash. A bigger listing is made smaller until it fits, or not listed when even the market's 100 ISK minimum fee is over the cap. At the default of 1, a faction with 10 billion ISK pays at most 100 million ISK for one listing.",
     validValues: "A number above 0 and up to 100. Default 1.",
   },
-  // b27 L6b: paid haulers - a freight fee on delivered market pick-up/import trips, an ISK sink. Default off.
+  // b27 L6b: paid haulers - a freight fee on delivered market pick-up/import trips, an ISK sink. Default on.
   {
     domain: "xeve",
     section: "livingEconomy",
@@ -2837,8 +2813,8 @@ module.exports = [
       "Requires station trading. While faction surplus sales are off, factions used to list new sell orders of their mineral and finished-goods surplus (the old #254 rule). That rule is now behind this switch and stays off by default, so station trading only buys and no new faction listing pays a broker fee. Open sell orders are still cancelled when their stock falls under the keep or access is lost, which costs nothing.",
     validValues: "true or false.",
   },
-  // b25 L1 (market later phase A): one block, both switches default off.
-  // b27 L7: trade wars - short market campaigns during a war between two empire factions. Default off.
+  // b25 L1 (market later phase A): one block; imports default on, dead-stock markdown default off.
+  // b27 L7: trade wars - short market campaigns during a war between two empire factions. Default on.
   {
     domain: "xeve",
     section: "livingEconomy",
@@ -2861,8 +2837,8 @@ module.exports = [
       "Only matters while trade wars are on (livingEconomyTradeWarsEnabled). Gives them something to start from: when two empire factions that are not friends both have an armed patrol at the same LOW-SEC border gate between their space at two hourly checks within 24 hours, that counts as a war between them in that region (no fighting is created, only the market campaign can follow). High-sec border gates never count. After a pair's campaign ends, that pair waits 3 days before it can start another. Off: only conflict engagements between empire factions can start a trade war, and in practice none do.",
     validValues: "true or false.",
   },
-  // Market lane B (7 Dec 2026, owner item 3): each widening piece has its own switch, default off while it is
-  // being built and proven; the coordinator flips a proven switch to its shipped default (owner rule 50).
+  // Market lane B (7 Dec 2026, owner item 3): each widening piece has its own switch; a proven one ships on
+  // (owner rule 50). Each entry's defaultValue says which.
   {
     domain: "xeve",
     section: "livingEconomy",
@@ -2999,7 +2975,7 @@ module.exports = [
       "Requires faction surplus sales. A faction surplus sell order that sells nothing for 7 days is relisted about 10% cheaper, at most 5 times, never below the best standing buy order x 1.02, another seller's buy-back price, half the reference price or what the faction paid for the goods. Each relist pays the normal broker fee from the daily broker budget. Off: surplus prices follow the old rules.",
     validValues: "true or false.",
   },
-  // b26 Card 1: escorted LOW-SEC market pick-ups. Switch default off; the two settings only matter while it is on.
+  // b26 Card 1: escorted LOW-SEC market pick-ups. Switch default on; the two settings only matter while it is on.
   {
     domain: "xeve",
     section: "livingEconomy",
@@ -3396,25 +3372,6 @@ module.exports = [
       "pilot names or portraits, and an observed mining wing delivers no ore.",
       "LU-Monitor's staged fights do not need it: all three spawn buttons build their two",
       "sides from the doctrine catalog and work with the war stopped.",
-    ],
-    validValues: "true or false.",
-  },
-  {
-    domain: "xeve",
-    section: "miningMissions",
-    key: "miningMissionsEnabled",
-    defaultValue: true,
-    envVar: "EVEJS_MINING_MISSIONS",
-    envType: "boolean",
-    description: [
-      "Runs the mining mission layer: a demand names an ore and a reason, the layer picks a",
-      "miner, picks a system that carries that ore and actually has a roid of it right now,",
-      "watches the trip, and replans onto the next candidate system when a belt turns out",
-      "empty. Known-space ice requests use temporary territory-aware journeys to a live field",
-      "with enough uncommitted supply, then deliver to the authorized requesting station.",
-      "Missions run many at a time and resume after a restart.",
-      "On by default since b30 (ice missions seen working in the b29 proof run: 61 trips, no",
-      "time-outs). It commands real miners; turn it off to keep belts to their own miners only.",
     ],
     validValues: "true or false.",
   },
@@ -3824,7 +3781,7 @@ module.exports = [
     defaultValue: true,
     envVar: "EVEJS_LIVING_UNIVERSE_GAS_HARVESTING_ENABLED",
     envType: "boolean",
-    description: "Run faction gas expeditions from recipe input and usage reserve shortages. Disabling pauses gas expeditions; miningMissionsEnabled only stops new trips.",
+    description: "Run faction gas expeditions from recipe input and usage reserve shortages. Disabling pauses gas expeditions.",
     validValues: "true or false.",
   },
   {
@@ -4462,6 +4419,7 @@ module.exports = [
       "ISK, bonus and LP of an LU combat mission as a percentage of what a stock security mission of the same",
       "level pays at the same agent (the median of the stock missions). 100 is exactly the stock pay. Standing",
       "is always the stock one; NPC bounties come on top as for any mission.",
+      "The global missions (the three-part arcs) are not scaled by it: they keep their own pay.",
     ],
     validValues: "Whole percent from 50 through 200. Default 100.",
   },

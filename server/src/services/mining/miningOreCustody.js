@@ -350,6 +350,8 @@ function createOreCustodyService(options = {}) {
     }, {
       transient,
     });
+    // LU C50b: a row that goes to disk has no waiting save yet. A memory-only row never does.
+    if (!transient) nativeStore.markUnsavedMiningOre?.(entity.itemID);
   }
 
   // Ledger and holdings for ore that was mined into a hold by a path that wrote the

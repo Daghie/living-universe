@@ -139,12 +139,13 @@ function createShortageDelivery({ board, economy, missionRuntime, readHistory, i
   function onOffered(characterID, agentID, nowMs) {
     const intent = pending.get(`${characterID}:${agentID}`);
     pending.delete(`${characterID}:${agentID}`);
-    if (!intent) return;
     const record = missionRuntime.getMissionRecord(characterID, agentID);
     if (!record || !isSupplyContentID(record.contentID) || !record.cargo) return;
-    const row = buildRow(characterID, agentID, record, intent.row, nowMs);
+    // MW-9: the intent can be gone (the oldest of MAX_PENDING is dropped, or a restart). The offer is then reserved
+    // from the record itself; either way an offer the faction cannot back is withdrawn, never left to be minted.
+    const row = buildRow(characterID, agentID, record, intent ? intent.row : whereFromAgent(agentID, record), nowMs);
     const key = row.key;
-    const result = economy().reserve(row);
+    const result = row.factionID && row.stationID ? economy().reserve(row) : { success: false, errorMsg: "LU_MISSION_AGENT_UNKNOWN" };
     if (!result.success) {
       counters.refused += 1;
       logInfo(`[LuMissions] offer withdrawn char=${characterID} agent=${agentID} reason=${result.errorMsg}`);
@@ -159,9 +160,12 @@ function createShortageDelivery({ board, economy, missionRuntime, readHistory, i
   }
 
   function settleRow(row, closedAtMs, at) {
-    const deadline = Number(row.acceptedAtMs || 0) + row.bonusMinutes * 60000;
-    const bonusEarned = row.bonusCents > 0 && row.bonusMinutes > 0 && row.acceptedAtMs > 0 && closedAtMs <= deadline;
-    const paidCents = row.rewardCents + (bonusEarned || (row.bonusCents > 0 && !(row.bonusMinutes > 0)) ? row.bonusCents : 0);
+    // MW-6: one decision, the pilot's own (frozen in the pending turn-in). The clock test below is only the fallback
+    // for a row reconciled after the turn-in record is gone (a crash between the turn-in and the LU checkpoint).
+    const pilot = missionRuntime.getPendingMissionBonusDecision?.(row.characterID, row.agentID, row.missionSequence);
+    const inTime = !(row.bonusMinutes > 0) ||
+      (row.acceptedAtMs > 0 && closedAtMs <= Number(row.acceptedAtMs) + row.bonusMinutes * 60000);
+    const paidCents = row.rewardCents + ((typeof pilot === "boolean" ? pilot : inTime) ? row.bonusCents : 0);
     const result = economy().settle(row.key, { paidCents, at });
     if (result.replayed) return;
     board.addReserved(row.boardKey, -row.quantity);
@@ -213,19 +217,25 @@ function createShortageDelivery({ board, economy, missionRuntime, readHistory, i
     if (RELEASE_EVENTS.has(event)) releaseRow(row, event, nowMs);
   }
 
-  // Code-review must-fix: an LU offer whose row was lost (a crash between the stock offer's own flush and
-  // the LU checkpoint) or whose 'offered' event was missed would be minted by stock and paid by nobody.
-  // On 'accepted' the reward is reserved late from the record; if the faction cannot pay, it is counted.
-  function reserveLate(characterID, agentID, nowMs) {
-    const record = missionRuntime.getMissionRecord(characterID, agentID);
-    if (!record || !isSupplyContentID(record.contentID) || !record.cargo) return null;
+  // Where a reservation belongs when only the stock record is left: the agent's faction and station.
+  function whereFromAgent(agentID, record) {
     const agentRecord = agentOf(agentID);
     const factionID = Number(agentRecord && agentRecord.factionID) || 0;
     const stationID = Number(agentRecord && agentRecord.stationID) || 0;
     const boardKey = board.keyOf(factionID, stationID, record.cargo.typeID);
     const boardRow = board.rowFor(boardKey);
-    const where = { key: boardKey, factionID, stationID,
+    return { key: boardKey, factionID, stationID,
       corporationID: boardRow ? boardRow.corporationID : Number(agentRecord && agentRecord.corporationID) || 0 };
+  }
+
+  // An LU offer whose row was lost (a crash between the stock offer's own flush and
+  // the LU checkpoint) or whose 'offered' event was missed would be minted by stock and paid by nobody.
+  // On 'accepted' the reward is reserved late from the record; if the faction cannot pay, it is counted.
+  function reserveLate(characterID, agentID, nowMs) {
+    const record = missionRuntime.getMissionRecord(characterID, agentID);
+    if (!record || !isSupplyContentID(record.contentID) || !record.cargo) return null;
+    const where = whereFromAgent(agentID, record);
+    const { factionID, stationID } = where;
     const row = buildRow(characterID, agentID, record, where, nowMs);
     const result = factionID && stationID ? economy().reserve(row) : { success: false, errorMsg: "LU_MISSION_AGENT_UNKNOWN" };
     if (!result.success) {

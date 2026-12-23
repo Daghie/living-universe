@@ -65,3 +65,26 @@ test("landing at the site of an accepted combat mission shows its objective; els
   service.stop();
   assert.equal(handlers.length, 0);
 });
+
+test("MW12 with two accepted sites in range, the line is the one whose site is nearest, once", () => {
+  const lines = { 1: "Far mission.", 2: "Near mission." };
+  const handlers = [];
+  const shown = [];
+  const scene = { staticEntities: [
+    { dungeonSiteInstanceID: 11, position: { x: 200_000, y: 0, z: 0 } },
+    { dungeonSiteInstanceID: 22, position: { x: 250_000, y: 0, z: 0 } },
+    { dungeonSiteInstanceID: 22, position: { x: 5_000, y: 0, z: 0 } },
+  ] };
+  const ports = notices.createEnginePorts({ engine: { livingPilotEvents: null, space: { getSceneForSession: () => scene } },
+    log: { warn() {} } });
+  const service = notices.createCombatObjectiveNotices({
+    ...ports,
+    events: { on: (name, fn) => { handlers.push(fn); return () => {}; } },
+    objectiveOf: (contentID) => lines[contentID] || null,
+    missions: () => [{ contentID: 1, instanceID: 11 }, { contentID: 2, instanceID: 22 }],
+    notify: (session, text) => shown.push(text),
+  });
+  service.attach();
+  handlers[0]({ session: { characterID: 1 }, position: { x: 0, y: 0, z: 0 } });
+  assert.deepEqual(shown, ["Near mission."]);
+});

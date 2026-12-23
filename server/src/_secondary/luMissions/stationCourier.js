@@ -15,7 +15,7 @@
 // Per offer: one Map lookup, a few integer hashes, one shell copy. No timer, no sweep, nothing per tick.
 
 const picker = require("./picker");
-const { createHeldSet } = require("./heldSet");
+const { closedMissionID, createHeldSet } = require("./heldSet");
 const { buildCourierShell, fillCourierShell, freelanceTitle } = require("./shells");
 const { stationCourierContentID } = require("./contentIds");
 const { LEVEL_CAPS: FREIGHT_CAPS } = require("./freightCourier");
@@ -31,7 +31,8 @@ const LEVEL_CAPS = Object.freeze({
   4: { volumeM3: FREIGHT_CAPS[4].volumeM3, cargoValueISK: 143000 },
   5: { volumeM3: FREIGHT_CAPS[5].volumeM3, cargoValueISK: 312000 },
 });
-const MENU_SIZE = 3;
+// C25 (owner): every cargo is on the menu; none of the last RECENT_KEEP offers at this agent comes back.
+const RECENT_KEEP = 8;
 
 // index is part of the content ID and never changes. refPriceISK is a deliberately high estimate per unit
 // (the cap is value / refPriceISK): the cargo is free at accept, so the estimate must not be low. Every theme is a
@@ -98,12 +99,12 @@ function cargoQuantity(theme, level, volumeM3, fraction = 1, priceAnchor = 0) {
   return most > 0 ? Math.max(1, Math.floor(most * (0.4 + 0.6 * Math.min(1, Math.max(0, fraction))))) : 0;
 }
 
-function createStationCourier({ agentIndex, itemVolume, settings, clock = null, getRecord = null, priceAnchorOf = () => 0,
+function createStationCourier({ agentIndex, itemVolume, settings, clock = null, getRecord = null, readHistory = null, priceAnchorOf = () => 0,
   log = null }) {
   if (!agentIndex || typeof itemVolume !== "function" || typeof settings !== "function") {
     throw new TypeError("luMissions stationCourier: agentIndex, itemVolume and settings are required");
   }
-  const counter = picker.createOfferCounter();
+  const memory = picker.createOfferMemory({ keep: RECENT_KEEP });
   const counters = { offers: 0, shareStock: 0, noCargo: 0, accepted: 0, quits: 0, completed: 0 };
   const held = createHeldSet(); // pilot:agent pairs holding an accepted LU station courier of this process
   const candidates = THEMES.map((theme) => stationCourierContentID(theme.index));
@@ -119,23 +120,25 @@ function createStationCourier({ agentIndex, itemVolume, settings, clock = null, 
     return settings().enabled === true && eligible(agentRecord) !== null;
   }
 
-  function offer(agentRecord, characterID, nowMs) {
+  function offer(agentRecord, characterID, nowMs, past) {
     const entry = eligible(agentRecord);
     if (!entry) return null;
     const config = settings();
     const agentID = Number(agentRecord.agentID);
     // The menu day follows the world clock (livingSimClock.simNow) when one is injected, else the offer's time.
     const day = picker.dayIndex(clock ? clock() : nowMs);
-    const n = counter.next(characterID, agentID);
+    const { n, recent } = memory.next(characterID, agentID, past,
+      (contentID) => (SHELL_BY_ID.has(contentID) ? contentID : null));
     if (!picker.shareRoll({ characterID, agentID, day, n, percent: config.sharePercent })) {
       counters.shareStock += 1;
       return null;
     }
-    const menu = picker.dailyMenu({ agentID, day, candidates, size: MENU_SIZE });
-    const contentID = picker.pickFromMenu({ menu, characterID, agentID, day, n });
+    const menu = picker.dailyMenu({ agentID, day, candidates, size: candidates.length });
+    const contentID = picker.pickFromMenuAvoiding({ menu, characterID, agentID, day, n, recent });
     const shell = SHELL_BY_ID.get(contentID);
     const theme = THEMES[contentID - stationCourierContentID(1)];
     if (!shell || !theme) return null;
+    memory.record(characterID, agentID, contentID);
     const fraction = (picker.hash32("cargo", characterID, agentID, day, n) % 1000) / 1000;
     const quantity = cargoQuantity(theme, entry.level, itemVolume(theme.typeID), fraction, priceAnchorOf(theme.typeID));
     if (!(quantity > 0)) {
@@ -158,10 +161,11 @@ function createStationCourier({ agentIndex, itemVolume, settings, clock = null, 
         held.add(key);
         counters.accepted += 1;
       }
-    } else if (event === "quit") {
-      if (held.delete(key)) counters.quits += 1;
-    } else if (event === "completed") {
-      if (held.delete(key)) counters.completed += 1;
+    } else if (event === "quit" || event === "completed") {
+      // MW-11: an accept of an earlier process is not held; the saved history says which mission just closed.
+      if (held.delete(key) || SHELL_BY_ID.has(closedMissionID(readHistory, characterID, agentID, event))) {
+        counters[event === "quit" ? "quits" : "completed"] += 1;
+      }
     } else if (event === "offer_expired") {
       held.delete(key);
     }
@@ -176,4 +180,4 @@ function createStationCourier({ agentIndex, itemVolume, settings, clock = null, 
   return { kind: KIND, shells: THEME_SHELLS, claims, offer, onEvent, stats };
 }
 
-module.exports = { KIND, MENU_SIZE, LEVEL_CAPS, THEMES, THEME_SHELLS, cargoQuantity, createStationCourier };
+module.exports = { KIND, RECENT_KEEP, LEVEL_CAPS, THEMES, THEME_SHELLS, cargoQuantity, createStationCourier };

@@ -85,9 +85,9 @@ test("repeated hits by the same ship measure it once (a hull lookup per NEW atta
   assert.equal(f.manager.list()[0].strength, 2 + 3, "a second ship adds its weight");
 });
 
-test("a different faction's victim opens its own call; a second player opens his own", () => {
+test("a different faction's victim opens its own call; a second player far away opens his own", () => {
   const f = fixture();
-  f.report(); f.report({ factionID: 500010, victimFlightID: "v9" }); f.report({ attackerCharacterID: 43, victimFlightID: "v10" });
+  f.report(); f.report({ factionID: 500010, victimFlightID: "v9" }); f.report({ attackerCharacterID: 43, victimFlightID: "v10", systemID: 7 });
   assert.equal(f.manager.inspect().live, 3);
 });
 
@@ -125,16 +125,17 @@ test("wave 0 asks for today's reserve() rules; later waves ask one class step up
   assert.equal(f.manager.list()[0].wings.size, 12);
 });
 
-test("caps: 3 live calls per faction, 24 in the world; the refusal is logged with reason=cap", () => {
+test("caps: 5 live calls per faction, 24 in the world; the refusal is logged with reason=cap", () => {
   const f = fixture();
-  for (let i = 0; i < 4; i++) f.report({ attackerCharacterID: 100 + i, victimFlightID: `x${i}` });
-  assert.equal(f.manager.inspect().live, 3);
+  // attacks far apart (systems without gates between them): each needs its own call (C24)
+  for (let i = 0; i < 6; i++) f.report({ attackerCharacterID: 100 + i, victimFlightID: `x${i}`, systemID: 100 + i });
+  assert.equal(f.manager.inspect().live, 5);
   assert.equal(f.count(/event=refused reason=cap/), 1);
-  assert.match(f.lines.find(l => /event=refused/.test(l)), /^\[LivingCall\] flight=x3 /);
-  f.report({ attackerCharacterID: 103, victimFlightID: "x3" });
+  assert.match(f.lines.find(l => /event=refused/.test(l)), /^\[LivingCall\] flight=x5 /);
+  f.report({ attackerCharacterID: 105, victimFlightID: "x5", systemID: 105 });
   assert.equal(f.count(/event=refused/), 1, "one refusal line per attacker per minute, not per hit");
   const g = fixture();
-  for (let i = 0; i < 30; i++) g.report({ factionID: 500000 + (i % 10), attackerCharacterID: 200 + i, victimFlightID: `y${i}` });
+  for (let i = 0; i < 30; i++) g.report({ factionID: 500000 + (i % 10), attackerCharacterID: 200 + i, victimFlightID: `y${i}`, systemID: 200 + i });
   assert.equal(g.manager.inspect().live, 24);
 });
 

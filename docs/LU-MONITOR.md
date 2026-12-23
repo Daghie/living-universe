@@ -1306,7 +1306,7 @@ A row shows the kind, item, quantity (**requested, delivered, remaining**), the 
 station and system, the requesting corporation, the status or blocker in words, the age, and the
 assignment. An assignment is always a record that exists -- a job ID, a mission ID, a Manufacturer's
 name -- never an inference. A row with no carrier says **unassigned** and the reason the data gives
-(`PRODUCTION_INPUT_STOCK_EXHAUSTED`, `AWAITING_MISSION_CLAIM`, `MINING_MISSIONS_DISABLED`, a mission that
+(`PRODUCTION_INPUT_STOCK_EXHAUSTED`, `AWAITING_MISSION_CLAIM`, a mission that
 holds a demand but has no miner on it, and so on). A mission with no flight on it is listed but does not
 count as carrying the request.
 
@@ -1355,8 +1355,9 @@ or mining-state lookup.
 ### Help calls in Conflict
 
 **Conflict → Help calls** lists calls against player characters. **All calls**
-also includes NPC attackers for testing. Each call names its first caller, the
-attacker, faction and attack system, followed by its answering wings: current
+also includes NPC attackers for testing. One call covers the attackers of one
+area, so it can name several. Each call names its first caller, the attackers,
+faction and the first attacker's attack system, followed by its answering wings: current
 system, destination, jumps left, rough ETA and recorded state. Ended calls keep
 their reason, and failed wings remain visible with why they failed. A flight
 that can no longer be read shows **unknown**.
@@ -1914,7 +1915,7 @@ The Sandbox's **Skill training** card shows the active global skill-training mul
 5x, 10x, 25x, 50x or 100x, or enter a positive decimal custom value, then Apply.
 Custom values clamp to 0.01–1000x. The response confirms the active value.
 
-Hired corporation members also keep their earned training when the speed changes,
+Recruited corporation members also keep their earned training when the speed changes,
 including members whose roster has not been opened. Their training is saved through
 the change before the new speed is published.
 

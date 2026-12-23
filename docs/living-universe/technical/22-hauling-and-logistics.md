@@ -9,6 +9,12 @@ Plain-words page: [hauling and logistics](../guide/22-hauling-and-logistics.md).
 
 The old setting `livingUniverseCorporationStockGroundUnsuppliedPilots` is retired (C16-D) and no longer exists in `config/xeve.json`: `shouldGroundUnsuppliedPilots` follows `livingUniverseCorporationStockEnabled` (`livingUniverseRuntime.js:7105`). See the [fitting and skills reference](24-fitting-and-skills.md).
 
+## Changes in 1.0.2
+
+- Freight spare and replacement demand follows `livingUniverseCorporationStockReserveDepth` (was fixed at 2); each planning walk also records residents' spares for the factory.
+- A route over the search cap through an Incursion is refused; pirate-faction stock runs stay in low and null; a visible hauler on an ordinary run with a refused route docks and goes home (a journey flight still stands still).
+- A research pickup trip that came back empty is no longer lost or ordered again every pass (`manufacturerTransport/collection.js`, `livingMissionJourney.js`).
+
 ## Second-pass test evidence
 
 See test results (kept with the team notes), run on 6 Nov 2026 on a build that contains the installed code. They are docs evidence only. A probe confirmed inbound counts ignore a partial loss.
@@ -82,7 +88,7 @@ Values below are the **effective shipped play configuration**, before operator o
 | Over-cap priority exception | `isPriorityHull`, `byValue` | 1 unit, still limited by physical volume, stock and need | `server/src/space/npc/ambientTraffic/livingEconomyRoutePlanner.js:36`; `server/src/_secondary/singleTaskFreightLoad.js:14` |
 | Actual cargo capacity | `createFactionFreightProfile`, fitted hold service | Derived m³ from current lead hull, fit, skills and eligible bays. Nominal profile capacities are not effective fitted capacities | `server/src/_secondary/singleTaskFreightLoad.js:29`; `server/src/_secondary/freightBayPlan.js:8` |
 | Hauling pack and new-crew mix | `shipsPerFlight`, `bands` | Standard pack 3 pilots; approximate faction-local proportions 55/27/12/5/1%; integer cohort sizes affect rounding | `server/src/space/npc/ambientTraffic/flightFamilies/families/hauler.js:14`; `server/src/_secondary/factionHaulerMix.js:5` |
-| Spare supply targets | `item.quantity * 2`; move-up target | 2 complete spare fits per ordinary assigned pilot; 1 selected larger package per waiting move-up pilot | `server/src/space/npc/ambientTraffic/livingFactionLogistics.js:163`; `server/src/space/npc/ambientTraffic/livingFactionLogistics.js:189` |
+| Spare supply targets | `item.quantity * reserveDepth` (1.0.2); move-up target | reserve-depth setting (default 2) complete spare fits per ordinary assigned pilot; 1 selected larger package per waiting move-up pilot | `livingFactionLogistics.js:192`, :214 (at an earlier commit) |
 | Route distance/security access | `routeSupportsProfile` | No jump-count or security-band limit for the five real hauling classes; physical/base/escort checks still apply | `server/src/space/npc/ambientTraffic/livingEconomyRoutePlanner.js:840` (`routeSupportsProfile`); `server/src/_secondary/factionFreightTravel.js:24` |
 | Ranking geometry | `livingUniverseRouteGateGeometryEnabled`, `livingUniverseTypicalInSystemWarpAU` | `true`; fallback 20 AU per jump | `config/xeve.json`; `server/src/space/npc/ambientTraffic/livingEconomyRoutePlanner.js:61` (`isGateGeometryEnabled`; a run-time flip affects new route specs only, cache at `:284`) |
 | Minimum priced warp leg | `MINIMUM_LEG_AU` | 0.05 AU; final gate-to-destination station approach excluded | `server/src/_secondary/routeGeometry/routeGeometry.js:21`; `server/src/_secondary/routeGeometry/routeGeometry.js:91` |

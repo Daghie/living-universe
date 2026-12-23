@@ -88,9 +88,13 @@ test("a save refused after its write is rolled back on disk, and its change land
 test("a crash in the middle of the rollback leaves the disk at the previous save, and it loads", () => {
   const { state, before } = seeded();
   changePilot(state);
-  const { storage } = injected({ crashAt: 2 });
-  assert.throws(() => storage.writeState(state,
-    { fullRewrite: false, metaDirty: true, dirtyActorIDs: ["living_actor_11"] }, ROOT), /process died during the rollback/);
+  const { storage, warns } = injected({ crashAt: 2 });
+  // Since LU 1.0.1 (PF1) a throwing rollback is caught: the save reports "not rolled back".
+  const failed = storage.writeState(state,
+    { fullRewrite: false, metaDirty: true, dirtyActorIDs: ["living_actor_11"] }, ROOT);
+  assert.equal(failed.success, false);
+  assert.equal(failed.rolledBack, false, "half a rollback is not a rollback");
+  assert.ok(warns.some(line => /Rolling back a failed save threw: process died during the rollback/.test(line)), warns.join("\n"));
   // What a restart finds is the disk: nothing of the failed save or of the half rollback was flushed.
   const disk = only(diskRows(sqlite.getDatabasePath()));
   assert.deepEqual(disk, before);

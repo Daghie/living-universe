@@ -9,7 +9,7 @@
 // orders, and one of them appends a `procurement_order_placed` event to the persisted
 // `npcRuntimeState./livingEconomy` document while its `createdAtMs` is still 0 -
 // `buildDefaultState()`'s value. `validateSourceJournal` rejects exactly that pair, and because
-// the mod's own `evejs.config.x-eve.json` sets `xEveEnabled: true`, `readState` runs strict and
+// the X-Eve kernel is always on, `readState` runs strict and
 // throws rather than rebuilding.
 //
 // It PERSISTS: stopping the daemon does not fix it. This resets the journal fields to

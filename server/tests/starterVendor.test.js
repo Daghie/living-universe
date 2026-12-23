@@ -359,7 +359,7 @@ function runtimeFor(mode, d, catalog = fixtureCatalog()) {
 // A saved world that carries the starter shop (made before 17 Dec 2026): policy ON with the v3 shop mark.
 // Nothing writes that mark any more, so the tests that need the shop write it themselves.
 function writeLegacyVendorWorld(extra = {}) {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const old = stateStore.buildDefaultState();
   old.createdAtMs = 123_456;
   old.catalogRevision = 9;
@@ -369,7 +369,7 @@ function writeLegacyVendorWorld(extra = {}) {
 }
 // A saved, pre-existing world: has createdAtMs, so its policy is recorded OFF.
 function writeExistingWorld() {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const old = stateStore.buildDefaultState();
   old.createdAtMs = 123_456;
   old.catalogRevision = 9;
@@ -441,7 +441,7 @@ test("a second start (and a start after everything sold) creates nothing; sold-o
 
 test("a NEW world is left alone: no vendor rows, no start stock, no daemon call at all (seed boots untouched)", async () => {
   for (const mode of ["auto", "on"]) {
-    stateStore.removeState();
+    require("./helpers/removeEconomyWorld")();
     const d = daemon();
     const catalog = fixtureCatalog();
     const runtime = runtimeFor(mode, d, catalog);
@@ -458,7 +458,7 @@ test("a NEW world is left alone: no vendor rows, no start stock, no daemon call 
 
 test("a NEW world on LU's OWN seed (daemon says foreign_seed false) gets the shop price lock, start stock and seed stations as before", async () => {
   for (const mode of ["auto", "off"]) {
-    stateStore.removeState();
+    require("./helpers/removeEconomyWorld")();
     const d = daemon("own");
     const catalog = fixtureCatalog();
     const runtime = runtimeFor(mode, d, catalog);
@@ -480,7 +480,7 @@ test("a NEW world on LU's OWN seed (daemon says foreign_seed false) gets the sho
 test("a NEW world on a foreign, unidentified or old-daemon seed gets nothing, in every mode; a transient error asks again next start", async () => {
   for (const identity of ["foreign", "old", "unsupported"]) {
     for (const mode of ["auto", "on", "off"]) {
-      stateStore.removeState();
+      require("./helpers/removeEconomyWorld")();
       const d = daemon(identity);
       const runtime = runtimeFor(mode, d);
       runtime.getEventJournal();
@@ -494,7 +494,7 @@ test("a NEW world on a foreign, unidentified or old-daemon seed gets nothing, in
       assert.equal(runtime._testing.AUTOMATIC_REGIONAL_STOCK_SPECS.length, 0);
     }
   }
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const flaky = daemon("error");
   const first = runtimeFor("auto", flaky);
   first.getEventJournal();
@@ -519,7 +519,7 @@ test("an old world is never asked who its seed is", async () => {
 });
 
 test("switch off: a new world gets no vendor rows and today's hub stock only", async () => {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const d = daemon();
   const catalog = fixtureCatalog();
   const runtime = runtimeFor("off", d, catalog);
@@ -682,7 +682,7 @@ test("bootstrap of a legacy shop world never asks the daemon to remove anything;
 });
 
 test("a foreign Jita/New Caldari seed on a NEW world keeps every row; LU adds nothing and removes nothing", async () => {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const catalog = fixtureCatalog();
   const d = copyDaemon(catalog);
   const before = new Map([...d.rows].map(([k, r]) => [k, JSON.stringify(r)]));

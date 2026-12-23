@@ -1,6 +1,8 @@
 "use strict";
 const path = require("node:path"), assert = require("node:assert/strict");
 const { finishPendingSave } = require("../helpers/finishPending");
+// These child processes skip testEnv, so they take the X-Eve stand-in kernel themselves.
+require("../helpers/idleXEveKernel")();
 function buildGasFixture(storeRoot, { units = 2, wanted = units, waitForRefit = false } = {}) {
   if (process.env.EVEJS_TEST_STORE_ISOLATED !== "1") throw Error("SCRATCH_STORE_REQUIRED");
   process.env.EVEJS_CONTENT_PACKS_DIR = path.join(storeRoot, "gas-packs");
@@ -43,6 +45,9 @@ function buildGasFixture(storeRoot, { units = 2, wanted = units, waitForRefit = 
     // corporation specialty/revision contract, native travel is legacy known space.
     corporations: [{ corporationID: supplier, factionID: 500001, specialty: "mining", bases: [{ stationID: destination.stationID,
       systemID, kind: "headquarters", specialty: "mining", operatingSystemIDs: [systemID] }] }] } });
+  // Installing the universe already started the economy, which dated the source journal after `now`. The
+  // made-up economy below is another world, so that journal goes.
+  require("../helpers/removeEconomyWorld")();
   const { state: economyState } = world.installEconomy({ runtime: economy, nowMs: now });
   const ledger = runtime.machines.getCorporationStockLedger(); ledger.factionAccess.configure(state);
   assert.equal(runtime.machines.ensureCorporationStockGenesis(state, now).issued, 2);

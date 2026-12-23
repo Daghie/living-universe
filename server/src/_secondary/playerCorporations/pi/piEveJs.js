@@ -265,28 +265,62 @@ function createPiEveJs(deps = {}) {
     return true;
   }
 
+  // One read per calculation: every planetRuntimeStore read copies the whole
+  // planet table, and one cold rate asked for it about 100 times. Inside
+  // withPlanetRead the planet's record is read once, handed to eve.js's own
+  // functions as their `state`, and dropped at the end. The calculation never
+  // gives the thread back, so the record cannot change meanwhile.
+  let held = null; // planetID -> { resourcesByPlanetID } | null
+
+  function withPlanetRead(fn) {
+    const outer = held;
+    held = outer || new Map();
+    try {
+      return fn();
+    } finally {
+      held = outer;
+    }
+  }
+
+  // The options naming the held record, or none (today's path, eve.js reads).
+  function heldOptions(planetID) {
+    const id = toPositiveInt(planetID, 0);
+    if (!held) return [];
+    if (!held.has(id)) {
+      const meta = planetMeta(id);
+      const record = meta ? planetRuntimeStore.getOrCreatePlanetResources(meta, resourceTypesOf(meta.typeID)) : null;
+      if (record) ensuredPlanets.add(id);
+      held.set(id, record ? { state: { resourcesByPlanetID: { [id]: record } } } : null);
+    }
+    const options = held.get(id);
+    return options ? [options] : [];
+  }
+
   function resourceLayer(planetID, resourceTypeID) {
-    if (!ensureResources(planetID)) return null;
-    return planetRuntimeStore.getResourceLayer(toPositiveInt(planetID, 0), toPositiveInt(resourceTypeID, 0)) || null;
+    const options = heldOptions(planetID);
+    if (!options.length && !ensureResources(planetID)) return null;
+    return planetRuntimeStore.getResourceLayer(toPositiveInt(planetID, 0), toPositiveInt(resourceTypeID, 0), ...options) || null;
   }
 
   // Ranking only: eve.js's gaussian hotspot value, not the harmonic the
   // program estimate uses.
   function resourceValueAt(planetID, resourceTypeID, latitude, longitude) {
     if (typeof planetRuntimeStore.evaluateResourceValueAt !== "function") return null;
-    const value = Number(planetRuntimeStore.evaluateResourceValueAt(toPositiveInt(planetID, 0), toPositiveInt(resourceTypeID, 0), latitude, longitude));
+    const value = Number(planetRuntimeStore.evaluateResourceValueAt(toPositiveInt(planetID, 0), toPositiveInt(resourceTypeID, 0), latitude, longitude, ...heldOptions(planetID)));
     return Number.isFinite(value) ? value : null;
   }
 
   // eve.js's own program quote: { qtyToDistribute, cycleTime (ticks), numCycles }.
   function estimateProgram({ planetID, resourceTypeID, heads, headRadius, ecuTypeID }) {
-    if (!ensureResources(planetID)) return { qtyToDistribute: 0, cycleTime: 0, numCycles: 0 };
+    const [options] = heldOptions(planetID);
+    if (!options && !ensureResources(planetID)) return { qtyToDistribute: 0, cycleTime: 0, numCycles: 0 };
     const result = planetRuntimeStore.estimateProgramResult({
       planetID: toPositiveInt(planetID, 0),
       resourceTypeID: toPositiveInt(resourceTypeID, 0),
       heads,
       headRadius,
       ecuTypeID: toPositiveInt(ecuTypeID, DEFAULT_ECU_TYPE_ID),
+      ...options,
     }) || {};
     return {
       qtyToDistribute: Math.max(0, toInt(result.qtyToDistribute, 0)),
@@ -467,6 +501,7 @@ function createPiEveJs(deps = {}) {
     basePrice,
     commodityTier,
     schematicFor,
+    withPlanetRead,
     resourceLayer,
     resourceValueAt,
     estimateProgram,

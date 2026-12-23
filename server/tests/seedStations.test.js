@@ -244,7 +244,7 @@ const planned = (catalog, seedPlan) => planStartStock({ catalog, seedPlan }).row
 // A saved world made under the old rule: local pricing ON with the seed-station mark. Nothing writes
 // that mark any more (17 Dec 2026: a new world's seed is left as installed), so the test writes it.
 function writeSeedStationsWorld() {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const old = stateStore.buildDefaultState();
   old.createdAtMs = 123_456;
   old.catalogRevision = runtimeModule.CATALOG_REVISION;
@@ -253,7 +253,7 @@ function writeSeedStationsWorld() {
 }
 
 test("a NEW world is not marked and gets no start stock at all; its seed is left as installed", async () => {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const d = daemon();
   const catalog = catalogOf(stockWorld());
   const runtime = runtimeFor("auto", d, catalog);
@@ -263,7 +263,7 @@ test("a NEW world is not marked and gets no start stock at all; its seed is left
   assert.equal(record.seedLeftAsInstalled, true);
   await runtime._testing.initializeMissingRegionalStock(new Map(), null, 1_000);
   assert.equal(sentOf(d).length, 0);
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
 });
 
 test("a world made under the seed-station rule keeps creating its seed-station stock, the same on a second boot", async () => {
@@ -285,12 +285,12 @@ test("a world made under the seed-station rule keeps creating its seed-station s
     runs.push(key(sent));
   }
   assert.deepEqual(runs[1], runs[0], "two fresh worlds open with the same rows");
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
 });
 
 test("an existing world is never marked and keeps its start stock rule, even switched on", async () => {
   for (const mode of ["auto", "on"]) {
-    stateStore.removeState();
+    require("./helpers/removeEconomyWorld")();
     const old = stateStore.buildDefaultState();
     old.createdAtMs = 123_456;
     old.catalogRevision = runtimeModule.CATALOG_REVISION;
@@ -304,7 +304,7 @@ test("an existing world is never marked and keeps its start stock rule, even swi
     const sent = sentOf(d).filter((a) => [34, 39].includes(a.type_id));
     assert.deepEqual(key(sent), mode === "on" ? planned(catalog, null) : [], mode);
   }
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
 });
 
 test("a world made before the rule (policy on, no seed mark) keeps the one-hub start stock", () => {

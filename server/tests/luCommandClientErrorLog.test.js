@@ -165,3 +165,15 @@ test("the default log is lu-client.log under the data root's logs folder", () =>
   assert.match(source, /resolveDataRootPath\("logs", "lu-client\.log"\)/);
   assert.match(source, /rotatingLog\.append\(logPath, line\)/);
 });
+
+test("CMD-23: the per-character error windows are bounded; the oldest goes first", () => {
+  const lines = [];
+  const service = serviceWith({ clientLog: (line) => lines.push(line) });
+  const send = (characterID) => call(service, { window: "a", where: "b", text: "again" }, { characterID }).logged;
+  for (let i = 0; i < 21; i += 1) send(1);
+  assert.equal(send(1), false, "over the per-minute limit");
+  for (let i = 2; i <= 512; i += 1) send(i);
+  assert.equal(send(1), false, "512 characters are all still tracked");
+  send(513);
+  assert.equal(send(1), true, "the 513th pushed out the oldest window");
+});

@@ -155,6 +155,18 @@ Player page only (#558 Market, #561 layout and Killmails); the Debug page keeps 
 | Off-grid rows | Read from `inspect.listOffgridKills()` (rows of the b28 recorder) by reference, at most every 15 s (`SCAN_MS`) and only when asked. Listed only when the victim and at least one attacker have a character ID (`isPilotRow`). Value = hull + fit at base price (`iskEstimate: true`); `attackerCount` = the recorded true count. Recorder limits: 30 days, 5,000 rows, 16 attackers a row, 6 KB a row; a fight a player watched is not recorded | `offgridKillView.js`, `_secondary/offgridKills.js` |
 | Killmails page | Filter buttons All / On grid / Off-grid battles with `counts`; a search over the rows of the page shown (client side); polls every 30 s (`KILLS_POLL_MS`); off-grid rows show "Off-grid battle", a value marked about, the campaign, and "Off-grid battles since <oldest date>" in the notes. The killmail says "Damage and drops are not simulated for off-grid battles", "This fit was shortened when it was recorded" when `trimmed`, and "Showing N of M pilots" when fewer are kept | `app/player.js`, `app/playerKillmail.js` |
 | Settings | None new. `luMonitorMarketHistoryEnabled` (default `true` since b30) still gates the price history | `server/src/config/schema/xeve.js` |
+## 1.0.2 additions and corrections
+
+Facts below cite a 1.0.2 build; the rest of the page keeps the versions it names.
+
+| Topic | Fact | file |
+| --- | --- | --- |
+| Failed job re-time (corrects the job speed row below) | The reply says so and saving the same speed again retries, scaling each job once. Retry state is memory only. | `server.js` `retimeRunningJobs` |
+| Recruitment slider | In the player Sandbox too; 0.5x to 10x, reuses the operator entry. | `server.js` `PLAYER_SETTINGS` |
+| Features save | `config/xeve.json` and the local profile answer separately, so a saved value is not shown as refused. | `featureSettings.js` |
+| Held-work tiles | Refinery runs set aside, refinery runs waiting, factory jobs set aside; only when above zero; `/economy status` "Held work". | `app/server.js`, `server.js`, `livingEconomyRuntime.js` |
+| Inspector polls | Periodic `api/industry` reads wait 30 s; open and tab switch read at once. | `app/inspector.js` |
+
 ## Evidence for the guide page
 
 Evidence for this section, all read at the baseline:

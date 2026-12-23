@@ -101,7 +101,7 @@
     {
       "path": "config/xeve.json",
       "operation": "overlay",
-      "kind": "added",
+      "kind": "seeded",
       "source": "patch",
       "baseline": {
         "sha256": "",
@@ -138,8 +138,8 @@
         "size": 0
       },
       "installed": {
-        "sha256": "A7FAEC12DD87A8EDC125B237A21DFE72A45A03A6E42F5A2E9653FC490FC84F35",
-        "size": 1094
+        "sha256": "4B989D2042CCE524D98499EC4399403DACAB03092E00A438F220B2B4D84A6C88",
+        "size": 1095
       },
       "module": "core"
     },
@@ -382,21 +382,6 @@
         "size": 8650
       },
       "module": "livingEconomy"
-    },
-    {
-      "path": "server/scripts/syncLivingUniversePortraits.js",
-      "operation": "overlay",
-      "kind": "added",
-      "source": "patch",
-      "baseline": {
-        "sha256": "",
-        "size": 0
-      },
-      "installed": {
-        "sha256": "52970329D66210B50D4F3EE9809281A44C45A9022094AF846FA0029D43D1A036",
-        "size": 3941
-      },
-      "module": "livingUniverse"
     },
     {
       "path": "server/scripts/verifyAmbientTrafficPilot.js",
@@ -1085,21 +1070,6 @@
       "installed": {
         "sha256": "4D6A4BE0C895CE6931F478E1E716DB5A28B696D6349905A9B6696A987367F7BD",
         "size": 24259
-      },
-      "module": "livingUniverse"
-    },
-    {
-      "path": "server/scripts/verifyLivingUniversePortraits.js",
-      "operation": "overlay",
-      "kind": "added",
-      "source": "patch",
-      "baseline": {
-        "sha256": "",
-        "size": 0
-      },
-      "installed": {
-        "sha256": "50BB57D970C9D8FFAAC89C01E7CF6786F774B25A5DF9397F1FB768C1BC407001",
-        "size": 4612
       },
       "module": "livingUniverse"
     },

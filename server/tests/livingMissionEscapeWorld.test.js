@@ -37,6 +37,8 @@ function overrideScene(t, scene, name, fn) {
 // thread, before the next case starts; the fence contract itself is not touched.
 test.afterEach(async () => {
   if (skip) return;
+  // clear() does not save: do it here, so the removals are not in the same waited save as the next case's grant.
+  require(root + "livingCorporationStock").createCorporationStockLedger().clear();
   await require("../src/gameStore").waitForDirtyTableFlushes();
 });
 
@@ -67,7 +69,11 @@ function wing(t, { pilotLines = null, oreName = "Brimful Zeolites", lowsec = fal
   afterCase(t, () => { universe._testing.setRuntimeStateForTest(null, now); state = null; ports = null; }, { last: true });
   let now = 1800000000000, state = universe.plan.buildPopulationPlan(5000, now);
   universe._testing.setRuntimeStateForTest(state, now);
-  const stock = universe.machines.getCorporationStockLedger(); stock.factionAccess.configure(state);
+  // Each case starts with its own empty stock: the previous case's issued fits would otherwise be returned here in
+  // one transaction (about 15,000 rows), which can miss the 5 s fence on a loaded host.
+  const stock = universe.machines.getCorporationStockLedger(); stock.clear();
+  assert.equal(stock.factionResources.listCustody().length, 0, "no custody left from an earlier case");
+  stock.factionAccess.configure(state);
   assert.equal(universe.machines.ensureCorporationStockGenesis(state, now).deficits, 0);
   const world = require("../src/space/worldData"), space = require("../src/space/runtime");
   const oreTypeID = require("../src/space/npc/governance/doctrineAuthoring").itemTypeIDByName(oreName);

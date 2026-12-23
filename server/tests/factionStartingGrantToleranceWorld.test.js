@@ -47,7 +47,7 @@ fixtureTest("101-c new world: a manufacturer station removed from world data war
   assert.equal(warns.filter(line => line.includes("Starting salvage") && line.includes(String(stationID))).length, 1);
 });
 
-// Reviewer finding 1 (REPRODUCED probe P1): a pilot HOME removed from world data must not roll back the genesis.
+// A pilot HOME removed from world data must not roll back the genesis.
 fixtureTest("101-d new world: one pilot whose home station was removed from world data is skipped; genesis finishes", t => {
   const warns = []; t.mock.method(logger, "warn", (...args) => { warns.push(args.join(" ")); });
   const { runtime, state } = fresh();

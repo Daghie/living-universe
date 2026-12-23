@@ -33,7 +33,7 @@ in the shipped profile, including the experimental `xEve` (whose *schema* defaul
 | `industrialHirelings` | `industrialHirelingsEnabled` | Player-hireable industrial crews, pooled drones, employee projection, contracts |
 | `familyEstate` | `familyEstateEnabled` | Shared-corporation estate, restoration flow, estate wormhole conduits |
 | `liveEvents` | `liveEventsEnabled` | Deadline-driven event framework and definitions |
-| `xEve` | `xEveEnabled` | Experimental economic kernel — ledger, event circuit, load governor, adaptive scheduler |
+| `xEve` | none (always on) | Experimental economic kernel — ledger, event circuit, load governor, adaptive scheduler |
 
 `core` owns the cross-cutting files, so **module selection can never be a pure file subset.**
 

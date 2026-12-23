@@ -95,3 +95,58 @@ test("#529 review note 2: the re-time persists, re-plans the readiness job and n
     industryRuntime.unbindDurableScheduler(scheduler);
   }
 });
+
+test("MON-F3: the re-time can be limited to jobs installed in a window", () => {
+  seedJobs([baseJob(1, { status: INDUSTRY_STATUS.INSTALLED, startDate: at(-100), endDate: at(100), timeInSeconds: 200 }),
+    baseJob(2, { status: INDUSTRY_STATUS.INSTALLED, startDate: at(-10), endDate: at(100), timeInSeconds: 110 })]);
+  let result = industryRuntime.retimeInstalledIndustryJobs(0.5, { nowFiletime: NOW, startedBefore: BigInt(at(-50)) });
+  assert.deepEqual(result.data.changedJobIDs, [1]);
+  result = industryRuntime.retimeInstalledIndustryJobs(2, { nowFiletime: NOW, startedFrom: BigInt(at(-50)) });
+  assert.deepEqual(result.data.changedJobIDs, [2]);
+  assert.deepEqual([readJob(1).endDate, readJob(2).endDate], [at(50), at(200)]);
+});
+
+test("MON-F3: a notice that throws after the save is not a failed re-time, so the next save cannot scale twice", async () => {
+  const sessionRegistry = require("../src/services/chat/sessionRegistry");
+  const config = require("../src/config");
+  const monitor = require("../src/_secondary/luMonitor/server").__testing;
+  const realNow = BigInt(Date.now()) * 10_000n + 116_444_736_000_000_000n; // the Monitor re-times on the real clock
+  const atReal = (seconds) => (realNow + BigInt(seconds) * TICKS_PER_SECOND).toString();
+  const secondsLeft = (jobID) => Number(BigInt(readJob(jobID).endDate) - realNow) / Number(TICKS_PER_SECOND);
+  seedJobs([1, 2].map((jobID) => baseJob(jobID, { ownerID: 90000000 + jobID, installerID: 90000000 + jobID,
+    status: INDUSTRY_STATUS.INSTALLED, startDate: atReal(-100), endDate: atReal(10000), timeInSeconds: 10100 })));
+  const notices = [];
+  const broken = { characterID: 90000001, socket: { destroyed: false }, sendNotification() { throw new Error("encode failed"); } };
+  const healthy = { characterID: 90000002, socket: { destroyed: false },
+    sendNotification: (name, idType, payload) => notices.push(payload[0]) };
+  const seams = {
+    config: { skillTrainingSpeed: 1, industryJobSpeedMultiplier: 1, sandboxRatLootChanceMultiplier: 1,
+      newCharacterStartingIsk: 0, getConfigDefinitions: () => config.getConfigDefinitions(),
+      getConfigStateSnapshot: () => ({ sources: {} }), saveConfig(writes) { Object.assign(this, writes); } },
+    industryJobs: industryRuntime,
+  };
+  const save = () => monitor.applyPlayerSettings(seams,
+    { expectedRevision: monitor.readPlayerSettings(seams).revision, changes: { industryJobSpeedMultiplier: 10 } });
+  sessionRegistry.register(broken);
+  sessionRegistry.register(healthy);
+  try {
+    let result = await save();
+    assert.match(result.body.applied[0].message, /2 running jobs re-timed\./);
+    assert.doesNotMatch(result.body.applied[0].message, /could not be re-timed/);
+    assert.ok(Math.abs(secondsLeft(1) - 1000) < 60, `save 1 leaves 1000 s, got ${secondsLeft(1)}`);
+    assert.deepEqual(notices, [2], "the other job's owner is still told");
+    const saved = [readJob(1).endDate, readJob(2).endDate];
+    result = await save();
+    assert.deepEqual([readJob(1).endDate, readJob(2).endDate], saved, "save 2 leaves the end times alone");
+  } finally {
+    sessionRegistry.unregister(broken);
+    sessionRegistry.unregister(healthy);
+  }
+});
+
+test("MON-F3: a re-time that could not be saved still answers failure", (t) => {
+  seedJobs([baseJob(1, { status: INDUSTRY_STATUS.INSTALLED, startDate: at(-10), endDate: at(30), timeInSeconds: 40 })]);
+  t.mock.method(database, "write", () => ({ success: false, errorMsg: "DISK" }));
+  const result = industryRuntime.retimeInstalledIndustryJobs(0.5, { nowFiletime: NOW });
+  assert.deepEqual([result.success, result.errorMsg, result.data.changedJobIDs], [false, "WRITE_ERROR", []]);
+});

@@ -54,6 +54,8 @@ Current factory bills and spare equipment are protected at the source. Salvage m
 
 **Market buying.** A faction can send a hauler to collect goods bought on the market, and credit them only when it gets home. Station trading is on in the shipped settings since bundle 26, but it only runs when the living economy (`livingEconomyEnabled`) is on, which the shipped play profile (`evejs.config.x-eve.json`) turns on; `config/xeve.json` alone leaves it off. If it is on, at most 8 collection jobs run worldwide. Since b21 a purchase is only made if the hauler may fly there and back through its faction's space, a pickup with no progress for 30 minutes is cancelled, and a purchase that never starts is refunded after 2 hours (server downtime does not count). See [market](23-market.md).
 
+**Since 1.0.2.** How many spare ships haulers keep at faction bases follows the server's spare setting (normally 2). A hauler route through an active Incursion is refused, and research pickup trips that came back empty no longer get stuck.
+
 ## Compared with real EVE
 
 **Same**

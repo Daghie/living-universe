@@ -488,18 +488,14 @@ async function bootWorld(options = {}) {
         __dirname,
         "./src/services/xEve/xEveRuntime",
       ));
-      const xEveStartOptions = config.xEveEnabled === true
-        ? { spaceRuntime: require(path.join(__dirname, "./src/space/runtime")) }
-        : {};
-      const startResult = xEveRuntime.start(xEveStartOptions);
+      const startResult = xEveRuntime.start({
+        spaceRuntime: require(path.join(__dirname, "./src/space/runtime")),
+      });
       if (
-        config.xEveEnabled === true &&
-        (
-          !startResult ||
-          startResult.success !== true ||
-          !startResult.data ||
-          startResult.data.started !== true
-        )
+        !startResult ||
+        startResult.success !== true ||
+        !startResult.data ||
+        startResult.data.started !== true
       ) {
         throw new Error(startResult && startResult.errorMsg || "X_EVE_RUNTIME_NOT_READY");
       }
@@ -529,9 +525,7 @@ async function bootWorld(options = {}) {
     } catch (err) {
       log.err(`[X-Eve] Failed startup: ${err.message}`);
       log.spacer();
-      if (config.xEveEnabled === true) {
-        throw err;
-      }
+      throw err;
     }
   }
 

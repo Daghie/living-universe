@@ -157,10 +157,10 @@ function createHomeDeposits(d) {
         }
         if (!currentGeneration) {
           if (instance?.lifecycleState === "active") d.complete(instance.instanceID, nowMs);
+          // 102 D1: no save here (one per site froze the server). A restart finds the site again by its fixed key.
           instance = d.create(row, nowMs);
-          row.instanceID = instance.instanceID;
-          checkpoint(row);
-        } else row.instanceID = instance.instanceID;
+        }
+        row.instanceID = instance.instanceID; // rides the ordinary save (finish marks it)
         if (instance.lifecycleState !== "active") { depleted(row, instance); continue; }
         // Once seeded, read only the saved rocks. Rebuilding the system's full
         // anomaly geometry for each of 22 slots every minute is unnecessary.

@@ -265,6 +265,30 @@ test("R2/R4/R5: parts 2 and 3 are offered by the stock settlement, saved progres
     assert.ok(Number(character.getCharacterRecord(characterID).balance) > charBefore, "the pilot was paid for parts 1 and 2");
   });
 
+test("MW4 an accepted part that times out closes the chain; an offer that times out does not", needsReference, () => {
+  offeredPart = catalog.chains[0].parts[0];
+  install();
+  const agent = realAgent(1);
+  const expire = (characterID) => {
+    assert.equal(missionState.mutateCharacterState(characterID, (state) => {
+      state.missionsByAgentID[String(agent.agentID)].expiresAtFileTime = "116444736010000000";
+      return true;
+    }).success, true);
+    runtime.getJournalDetails(characterID); // the stock runtime expires on a read of the journal, not on a raw record read
+    assert.equal(runtime.getMissionRecord(characterID, agent.agentID), null, "the stock runtime expired it");
+  };
+  const offeredOnly = newPilot(agent);
+  runtime.doAgentAction(offeredOnly, agent.agentID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_REQUEST);
+  expire(offeredOnly);
+  assert.equal(progressOf(offeredOnly, agent.agentID), null, "an expired offer closes nothing");
+  const accepted = newPilot(agent);
+  runtime.doAgentAction(accepted, agent.agentID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_REQUEST);
+  runtime.doAgentAction(accepted, agent.agentID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_ACCEPT);
+  assert.equal(runtime.getMissionRecord(accepted, agent.agentID).runtimeStatus, "accepted");
+  expire(accepted);
+  assert.equal(progressOf(accepted, agent.agentID)?.closedStatus, "quit");
+});
+
 test("R5 decline: a declined offer closes the chain at that agent and keeps completed parts", () => {
   const chain = catalog.chains[0];
   const nowMs = 1750000000000;

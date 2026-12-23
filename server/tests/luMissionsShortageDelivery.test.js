@@ -323,6 +323,21 @@ test("G6 completed inside the bonus time: reward + bonus paid; after it: reward 
   assert.equal(balanced(slow.account), true);
 });
 
+test("MW6 the faction books the bonus exactly when the pilot's turn-in carries it, whatever the history time says", async () => {
+  for (const [minutes, pilot, paid] of [[61, true, 28750 + 2875], [59, false, 28750]]) {
+    const w = generatorWorld();
+    await acceptedMission(w, 10000000);
+    const asked = [];
+    w.runtime.getPendingMissionBonusDecision = (...args) => { asked.push(args); return pilot; };
+    complete(w, 10000000 + minutes * 60000);
+    w.generator.onEvent({ characterID: 7, agentID: 3001, event: "completed", nowMs: 10000000 + minutes * 60000 });
+    assert.deepEqual(asked, [[7, 3001, 1]], "asked for this mission sequence");
+    assert.equal(w.account.ledger.paymentsCents, paid * 100, `closed after ${minutes} min, pilot bonus ${pilot}`);
+    assert.equal(w.account.escrowISK, 0);
+    assert.equal(balanced(w.account), true);
+  }
+});
+
 test("G7 declined, quit and expiry release the whole reservation", async () => {
   for (const event of ["declined", "quit", "offer_expired", "offer_removed"]) {
     const w = generatorWorld();
@@ -507,6 +522,22 @@ test("G9 sweep withdraws an offer after the hold time, and once the station is n
   assert.deepEqual(filled.removed, ["7:3001"]);
 });
 
+test("MW9 an offer whose intent was evicted (256 cap) is reserved from the record, or withdrawn if the faction cannot pay", async () => {
+  for (const [cashISK, rows] of [[1e9, 1], [10, 0]]) {
+    const w = generatorWorld();
+    await fillBoard(w);
+    const offer = w.generator.offer(agent(), 7, 1000);
+    // 256 offers to other pilots that the stock never records push pilot 7's intent out.
+    for (let pilot = 100; pilot < 356; pilot += 1) assert.ok(w.generator.offer(agent(), pilot, 1000));
+    stockRecord(w, 7, 3001, offer);
+    w.account.cashISK = cashISK;
+    w.generator.onEvent({ characterID: 7, agentID: 3001, event: "offered", nowMs: 1000 });
+    assert.equal(w.port.listRows().length, rows, `cash ${cashISK}: reservation rows`);
+    assert.deepEqual(w.removed, rows ? [] : ["7:3001"], `cash ${cashISK}: withdrawn`);
+    assert.equal(w.account.escrowISK, rows ? 28750 + 2875 : 0);
+  }
+});
+
 // ---- end to end through the real stock mission runtime ----
 
 const reference = require("./helpers/referenceData").linkReferenceData();
@@ -571,6 +602,8 @@ test("P3-E2E a real Distribution agent offers, the pilot delivers, the faction p
     assert.equal(port.listRows()[0].status, "accepted");
     assert.equal(itemStore.grantItemsToOwnerLocation(characterID, real.stationID, itemStore.ITEM_FLAGS.HANGAR,
       [{ itemType: TRITANIUM, quantity: 3000 }]).success, true);
+    // MW-6: LU's own clock now says the bonus time is over; the pilot's turn-in still carries the bonus.
+    port.update(port.listRows()[0].key, { acceptedAtMs: port.listRows()[0].acceptedAtMs - 7 * 24 * 3600 * 1000 });
     const before = Number(character.getCharacterRecord(characterID).balance || 0);
     const done = await runtime.completeMission(characterID, real);
     assert.equal(done.success, true, JSON.stringify(done));

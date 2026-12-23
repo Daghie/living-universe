@@ -87,6 +87,8 @@ async function main() {
   let notReadyPasses = 0;
   let opened = null;
   let whileBuilding = null;
+  // Why each pass of the pass loop did not finish the start-up, in order (the thrown reason, unfiltered).
+  const startupWaits = [];
   const trace = process.env.EVEJS_TEST_GENESIS_TRACE === "1" ? { units: {}, heapMaxMB: 0 } : null;
   let unit = "start";
   const startedAt = performance.now();
@@ -122,7 +124,12 @@ async function main() {
     try {
       opened = await finishPendingSave(() => {
         const openedAt = performance.now();
-        try { return runtime.pass.open(NOW + notReadyPasses * 1_000, { sliced: sliceMs > 0 }); }
+        try {
+          const result = runtime.pass.open(NOW + notReadyPasses * 1_000, { sliced: sliceMs > 0 });
+          if (!(result && result.livingState)) startupWaits.push("NOT_ACCEPTED");
+          return result;
+        }
+        catch (error) { startupWaits.push(String(error.message)); throw error; }
         finally { openMs += performance.now() - openedAt; }
       }, {
         pendingErrors: ["LIVING_UNIVERSE_STARTUP_POPULATION_PENDING", "LIVING_UNIVERSE_STARTUP_SAVE_PENDING",
@@ -246,7 +253,7 @@ async function main() {
     }
   }
   console.log(JSON.stringify({
-    sliceMs, notReadyPasses, digest, whileBuilding, trace, gcCalls: gcProbe && gcProbe.calls, bootStart,
+    sliceMs, notReadyPasses, startupWaits, digest, whileBuilding, trace, gcCalls: gcProbe && gcProbe.calls, bootStart,
     gcSkipLines: lines.filter((line) => /garbage collection skipped: player in space/.test(line)),
     timelineGaps: timelineGaps && { droppedMs: Math.round(timelineGaps.droppedMs), markedMs: Math.round(timelineGaps.markedMs),
       resumes: timelineGaps.resumes },

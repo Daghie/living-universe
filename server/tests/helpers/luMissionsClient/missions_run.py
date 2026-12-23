@@ -199,6 +199,33 @@ untitled = active_mod.ActiveAgentMission(journal(LU_ID, None))
 calls[:] = []
 check('active LU mission without a journal title: server title, asked once',
       untitled.mission_name == u'Server title' and untitled.mission_name == u'Server title' and len(calls) == 1)
+# MW-16: an empty briefing answer is not kept and not asked again on every redraw; later it is asked again.
+clock = [1000.0]
+namespace['time'] = types.SimpleNamespace(time=lambda: clock[0])
+answer = Agents.GetMissionBriefingInfo
+Agents.GetMissionBriefingInfo = lambda self, agent_id: calls.append(('briefing', agent_id))
+late_job = provider._construct_job(5, journal(LU_ID, None))
+calls[:] = []
+check('empty briefing: fallback title, empty description',
+      late_job.title == u'Living Universe mission' and late_job.description == '' and len(calls) == 2)
+calls[:] = []
+check('empty briefing: a redraw right after makes no call',
+      late_job.title == u'Living Universe mission' and late_job.description == '' and calls == [])
+Agents.GetMissionBriefingInfo = answer
+clock[0] += 10
+check('empty briefing not cached: title and description arrive on a later draw',
+      late_job.title == u'Server title' and late_job.description == u'fixed:Bring the goods.')
+# The mission tracker: the same for its name (another agent, so nothing is remembered for it).
+Agents.GetMissionBriefingInfo = lambda self, agent_id: calls.append(('briefing', agent_id))
+late_active = active_mod.ActiveAgentMission(journal(LU_ID, None, 3008418))
+calls[:] = []
+check('active mission, empty briefing: fallback name, asked once over two reads',
+      late_active.mission_name == u'Living Universe mission' and
+      late_active.mission_name == u'Living Universe mission' and len(calls) == 1)
+Agents.GetMissionBriefingInfo = answer
+clock[0] += 10
+check('active mission, empty briefing not stored: the name arrives on a later read',
+      late_active.mission_name == u'Server title')
 check('data lookups of an LU ID answer', data.get_mission_name_id(LU_ID) is None)
 check('an LU ID the client knows nothing about outside the range stays None', data.get_mission(911000000) is None)
 

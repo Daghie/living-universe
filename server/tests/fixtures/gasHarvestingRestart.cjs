@@ -2,6 +2,7 @@
 if (process.env.EVEJS_TEST_STORE_ISOLATED !== "1") throw Error("SCRATCH_STORE_REQUIRED");
 const fs = require("node:fs"), assert = require("node:assert/strict");
 const fixture = JSON.parse(fs.readFileSync(process.argv[2], "utf8")), mode = process.argv[3];
+require("../helpers/idleXEveKernel")();
 const ambient = "../../src/space/npc/ambientTraffic/";
 const universeStore = require(ambient + "livingUniverseState"), economyStore = require(ambient + "livingEconomyState");
 const state = universeStore.readState({ strict: true }), economyState = economyStore.readState({ strict: true });

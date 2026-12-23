@@ -31,7 +31,7 @@ const { dayIndex, dailyMenu, pickFromMenuAvoiding, shareRoll, createOfferMemory 
 const { menuSizeOf, RECENT_KEEP, RECENT_BASES } = require("./combatMissions");
 const combatCatalog = require("./combatCatalog");
 const combatGlobalCatalog = require("./combatGlobalCatalog");
-const { createHeldSet } = require("./heldSet");
+const { closedMissionID, createHeldSet } = require("./heldSet");
 const plan = require("./combatGlobalPlan");
 
 const KIND = "combatGlobal";
@@ -79,7 +79,7 @@ function indexOfferable(catalog) {
 }
 
 function createCombatGlobalMissions({ catalog, agentIndex, isOrdinarySecurityAgent, settings, clock = null,
-  getRecord = null, log = null }) {
+  getRecord = null, readHistory = null, log = null }) {
   if (!catalog || !agentIndex || typeof isOrdinarySecurityAgent !== "function" || typeof settings !== "function") {
     throw new TypeError("luMissions combatGlobal: catalog, agentIndex, isOrdinarySecurityAgent and settings are required");
   }
@@ -99,6 +99,11 @@ function createCombatGlobalMissions({ catalog, agentIndex, isOrdinarySecurityAge
     const row = index.byContentID.get(contentID);
     return row ? row.base : null;
   };
+
+  // A later part of a chain counts as its part 1 (the only part ever offered), so one chain is remembered once.
+  const heads = new Map();
+  for (const chain of catalog.chains || []) for (const part of chain.parts) heads.set(Number(part), Number(chain.parts[0]));
+  const headOf = (contentID) => (shells.has(contentID) ? heads.get(contentID) || contentID : null);
 
   // The group-filtered offerable list for one agent's level: all global groups plus the agent empire's own
   // deserter group (never another empire's deserters).
@@ -175,13 +180,13 @@ function createCombatGlobalMissions({ catalog, agentIndex, isOrdinarySecurityAge
     return combatGlobalCatalog.rewardsFor(catalog, row.level, site.stats.ratio);
   }
 
-  function offer(agentRecord, characterID, nowMs) {
+  function offer(agentRecord, characterID, nowMs, past) {
     const current = settings();
     const found = eligible(agentRecord, current);
     if (!found) return null;
     const agentID = Number(agentRecord.agentID);
     const day = dayIndex(typeof clock === "function" ? clock() : nowMs);
-    const { n, recent } = memory.next(characterID, agentID);
+    const { n, recent } = memory.next(characterID, agentID, past, headOf);
     if (!shareRoll({ characterID, agentID, day, n, percent: found.share })) {
       counters.shareCombat += 1;
       return null;
@@ -216,10 +221,11 @@ function createCombatGlobalMissions({ catalog, agentIndex, isOrdinarySecurityAge
         held.add(key);
         counters.accepted += 1;
       }
-    } else if (event === "quit") {
-      if (held.delete(key)) counters.quits += 1;
-    } else if (event === "completed") {
-      if (held.delete(key)) counters.completed += 1;
+    } else if (event === "quit" || event === "completed") {
+      // MW-11: an accept of an earlier process is not held; the saved history says which mission just closed.
+      if (held.delete(key) || shells.has(closedMissionID(readHistory, characterID, agentID, event))) {
+        counters[event === "quit" ? "quits" : "completed"] += 1;
+      }
     } else if (event === "offer_expired") {
       held.delete(key);
     }

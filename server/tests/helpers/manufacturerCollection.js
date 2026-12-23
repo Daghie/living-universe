@@ -23,7 +23,7 @@ function collectionFixture() {
   const materials = [{ typeID: 10, lane: "datacore" }, { typeID: 11, lane: "datacore" },
     { typeID: 12, lane: "datacore" }, { typeID: 20, lane: "decryptor" }, { typeID: 30, lane: "relic" }];
   let check = () => true, durable = structuredClone(state), plans = [plan], ready = true,
-    project = () => true, clear = () => true, returnOK = true, trips = [], journeys, service;
+    project = () => true, clear = () => true, returnOK = true, trips = [], scheduled = [], journeys, service;
   const volume = id => id === 30 ? 5 : 1;
   const anchor = (systemID, itemID = systemID * 100) => ({ itemID, kind: "station", systemID,
     position: { x: systemID * 1000000, y: 0, z: 0 } });
@@ -33,7 +33,7 @@ function collectionFixture() {
       getPath: (a, b) => a === b ? [a] : [a, b], validatePath: () => true,
       getHomeAnchor: () => anchor(1), getAnchor: anchor, getGate: (a, b) => anchor(a, a * 10 + b),
       getOrigin: f => anchor(f.currentSystemID), liveOrigin: f => anchor(f.currentSystemID),
-      mark() {}, schedule() {}, detachRoaming() {}, capture() {}, estimate: () => 10_000, transitMs: () => 5_000,
+      mark() {}, schedule: (flight, now) => scheduled.push({ flightID: flight.flightID, now }), detachRoaming() {}, capture() {}, estimate: () => 10_000, transitMs: () => 5_000,
       sync: flight => { for (const id of flight.missionJourney?.actorIDs || flight.actorIDs) state.actors[id].currentSystemID = flight.currentSystemID; },
       observed: () => false, pinned: () => false, landed: () => true,
       cleanup: flight => { flight.materialized = false; flight.entityIDs = []; }, resume() {}, recordLosses() {},
@@ -53,11 +53,12 @@ function collectionFixture() {
   }
   return { employer, plan, materials, pool, credit, stored, volume,
     get state() { return state; }, get flight() { return state.flights.f; }, get actor() { return state.actors.m; },
-    get service() { return service; }, get journeys() { return journeys; }, get trips() { return trips; },
+    get service() { return service; }, get journeys() { return journeys; }, get trips() { return trips; }, get scheduled() { return scheduled; },
     balance: (typeID, station = 200) => pool.available(employer.factionID, typeID, station),
     checkpoint: fn => { check = fn; }, ready: value => { ready = value; },
     project: fn => { project = fn; }, clear: fn => { clear = fn; }, returnOK: value => { returnOK = value; },
     plans: value => { plans = value; },
+    persist() { durable = structuredClone(state); },
     restart(now) { state = structuredClone(durable); create(); journeys.recover(state.flights.f, now); },
     advance(now) { service.tick(now); journeys.tick({}, state.flights.f, now); },
     until(predicate, start = 0) {

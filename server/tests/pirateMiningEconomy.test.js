@@ -187,6 +187,16 @@ test("a failed pirate journey claim preserves settled history and cargo still ab
   assert.equal(miner.miningManifest, manifest);
 });
 
+test("a pirate journey claim that throws keeps the settled history and the error", () => {
+  const f = miningFixture(), miner = f.flights.m0;
+  const manifest = { depositStatus: "delivered", depositID: "previous-receipt" };
+  miner.miningManifest = manifest;
+  for (const id of ["m1", "m2", "m3", "escort"]) delete f.flights[id];
+  f.d.journeys.assign = () => { throw new Error("journey store down"); };
+  assert.throws(() => f.dispatch(100), /journey store down/);
+  assert.equal(miner.miningManifest, manifest);
+});
+
 const { createMaterialAllocator } = require("../src/_secondary/pirateFactoryMaterials");
 const refining = require("../src/space/npc/ambientTraffic/livingEconomyReprocessing");
 const TRIT = 34, PYER = 35, ORE = 1230;
@@ -623,6 +633,10 @@ test("in-flight cargo, dock earmarks, pending refining and existing raw ore are 
   m.stocks.set(`100:${ORE}`, 200); // 100 reserved by R, 100 still available
   m.build();
   assert.deepEqual(m.d.keep(m.deposit("covered-plan"), 10, 100), [], "finite promised inputs already cover demand");
+  const identity = require("../src/_secondary/refineryIdentity");
+  identity.hold(m.state.reprocessingRuns.R, new Set([TRIT])); m.build();
+  assert.notDeepEqual(m.d.keep(m.deposit("covered-plan"), 10, 100), [], "a held mineral does not cover demand");
+  identity.hold(m.state.reprocessingRuns.R, new Set()); m.build();
   settleDeposit(m.deposit("covered"), 10, 10, m.d);
   assert.equal(m.operations.size, 1); assert.equal(m.f.account.cashISK, 0);
   assert.equal(m.stocks.get(`100:${ORE}`), 1200, "new raw custody is separate from already promised inputs");

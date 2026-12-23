@@ -50,3 +50,20 @@ test("changed employer IDs do not grant capital to an existing economy", () => {
   accounts.recordFunding(account, 20, 2, "replacement procurement shortfall");
   assert.deepEqual(account.fundingEvents, [{ kind: "subsidy", amountISK: 20, atMs: 2, reason: "replacement procurement shortfall" }]);
 });
+
+test("101 FA-5: the legacy starting capital never overwrites a larger merged balance", () => {
+  const [a, b] = EMPLOYERS;
+  const state = { factionInitialFundingAllowed: true, corporations: {
+    [a.corporationID]: { corporationID: a.corporationID, cashISK: 700, escrowISK: 3 },
+    [b.corporationID]: { corporationID: b.corporationID, cashISK: 600 },
+  } };
+  const account = accounts.ensureAccount(state, a.corporationID, 1000, 1);
+  assert.equal(account.cashISK, 1300); assert.equal(account.escrowISK, 3);
+  assert.equal(account.ledger.sinks.loss || 0, 0, "nothing lost");
+  assert.equal(account.ledger.sources.startingGrant, 0, "nothing made");
+  const small = { factionInitialFundingAllowed: true,
+    corporations: { [a.corporationID]: { corporationID: a.corporationID, cashISK: 400 } } };
+  const toppedUp = accounts.ensureAccount(small, a.corporationID, 1000, 1);
+  assert.equal(toppedUp.cashISK, 1000, "a smaller balance still gets the starting capital");
+  assert.equal(toppedUp.ledger.sources.startingGrant, 60000);
+});

@@ -165,7 +165,7 @@ function* policySteps(state, deps, nowMs) {
     work.runs++; if (run.status !== "pending") continue;
     const factionID = employer(run.corporationID)?.factionID;
     if (!run.oreDebitedAtMs) add(reservedOre, `${factionID}:${run.stationID}:${run.oreTypeID}`, run.oreUnits);
-    for (const output of run.outputs || []) if (!run.creditedTypeIDs?.includes(output.typeID)) add(promised, `${factionID}:${output.typeID}`, output.quantity);
+    for (const output of run.outputs || []) if (!run.creditedTypeIDs?.includes(output.typeID) && !require("./refineryIdentity").isHeld(run, output.typeID)) add(promised, `${factionID}:${output.typeID}`, output.quantity);
   }
   for (const row of deps.balances) {
     work.balanceRows++;

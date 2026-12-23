@@ -115,21 +115,6 @@ test.afterEach(() => {
   bridge._testing.resetCircuit();
 });
 
-test("with the kernel switched off the bridge does nothing and says so", () => {
-  // Off is not an error: the economy runs without X-Eve, and every call site
-  // has to be able to tell the two apart.
-  const kernel = createFakeKernel();
-  useKernel(kernel);
-  withXEveEnabled(false, () => {
-    const result = publish({ eventID: "e1" }, { nowMs: T0 });
-    assert.equal(result.success, true);
-    assert.equal(result.skipped, true);
-    assert.equal(result.reason, "X_EVE_DISABLED");
-    assert.deepEqual(kernel.ingested, []);
-    assert.equal(bridge.checkLivingEconomyProduction({ nowMs: T0 }).skipped, true);
-  });
-});
-
 test("a healthy kernel takes the event, tagged as living-economy", () => {
   const kernel = createFakeKernel();
   useKernel(kernel);

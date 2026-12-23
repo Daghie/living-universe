@@ -27,7 +27,7 @@ test("b30: the features seen working in the b29 proof run ship ON; the held ones
   // The file is grouped by section; a key it does not carry gets the schema default at boot.
   const shipped = (key) => Object.values(json).find((section) => section && typeof section === "object" && key in section)?.[key];
   for (const key of ["livingEconomyPirateProcurementEnabled", "luMonitorMarketHistoryEnabled",
-    "livingEconomyFactionSurplusSalesEnabled", "livingEconomyMarketEscortedRoutesEnabled", "miningMissionsEnabled",
+    "livingEconomyFactionSurplusSalesEnabled", "livingEconomyMarketEscortedRoutesEnabled",
     "luMissionsCombatEnabled", "luMissionsCombatGlobalEnabled", "luMissionsMiningEnabled", "luMissionsStationCourierEnabled",
     "livingEconomyMarketImportsEnabled"]) {
     assert.equal(defaultOf(key), true, `${key} ships ON`);

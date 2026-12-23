@@ -311,6 +311,8 @@ function createDangerMap(d = {}) {
       return { systemIDs: normal, detoured: false, avoided, dependency: dependencyFor(faction, normal), capped: false };
     }
     if (!takeSearch(nowMs)) {
+      // 1.0.2 PL-07: over the cap a blocked (live Incursion) system on the way is never accepted: wait, re-check later.
+      if (blockedOnWay) return blockedAnswer(faction, normal, avoided, nowMs);
       return { systemIDs: normal, detoured: false, avoided, dependency: null, capped: true };
     }
     const around = pathAvoidingRed({ factionID: faction, from: normal[0], to: normal[normal.length - 1], neighbors, nowMs });

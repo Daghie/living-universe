@@ -108,7 +108,23 @@ function stateOf(root) {
   state.checkedAtMs = Number(state.checkedAtMs) || 0;
   return state;
 }
-// Switch OFF: drop the state once (L1 pattern). True when something was deleted.
+// Switch OFF (1.0.2 MK-3): the running wars are PARKED, not deleted. The state stays (campaigns, war chests, spend),
+// the hooks see nothing (forState answers null) and the Monitor shows no war; switch ON resumes them, so a toggle
+// never hands a faction a fresh 2 % chest. True when the state went from running to parked (write it once).
+function pause(root) {
+  const state = root?.factionMarkets?.tradeWars;
+  if (!state || state.paused === true) return false;
+  state.paused = true;
+  return true;
+}
+// Switch ON: lift the park. True when something was parked.
+function resume(root) {
+  const state = root?.factionMarkets?.tradeWars;
+  if (!state || state.paused !== true) return false;
+  delete state.paused;
+  return true;
+}
+// Delete the state (kept for callers/tests that really want a reset; the stage no longer uses it).
 function drop(root) {
   if (!root?.factionMarkets?.tradeWars) return false;
   delete root.factionMarkets.tradeWars;
@@ -820,8 +836,23 @@ function createTradeWars({ root, nowMs, markDirty = () => {} }) {
     isOpen, ledgerLeft, state };
 }
 
+// Goods of the open UNDERCUT lines of this faction's wars in this region (the industry market line builds them first).
+// Parked wars (switch OFF) steer nothing.
+function warGoodsOf(root, factionID, regionID) {
+  const state = root?.factionMarkets?.tradeWars;
+  const goods = new Set();
+  if (!state || state.paused === true) return goods;
+  for (const campaign of Object.values(state.campaigns || {})) {
+    if (campaign?.status !== "open" || Number(campaign.factionID) !== Number(factionID) ||
+        Number(campaign.regionID) !== Number(regionID)) continue;
+    for (const line of campaign.basket || []) if (line?.mode === "undercut") goods.add(Number(line.typeID));
+  }
+  return goods;
+}
+
 // Monitor rows: open campaigns and those closed in the last 7 days.
 function listCampaigns(root) {
+  if (root?.factionMarkets?.tradeWars?.paused === true) return []; // parked (switch OFF): no war is shown
   return Object.values(root?.factionMarkets?.tradeWars?.campaigns || {}).map(c => ({ id: c.id, factionID: c.factionID,
     enemyFactionID: c.enemyFactionID, regionID: c.regionID, basket: (c.basket || []).map(row => ({ ...row })),
     budgetISK: c.budgetCents / 100, spentISK: c.spentCents / 100, openedAtMs: c.openedAtMs, endsAtMs: c.endsAtMs,
@@ -831,7 +862,7 @@ function listCampaigns(root) {
 // The hooks' entry point: the trade-war object only while the stage keeps state (switch on); null otherwise, so every
 // hook is a no-op with the switch off or no campaign yet.
 function forState(root, nowMs, markDirty) {
-  return root?.factionMarkets?.tradeWars ? createTradeWars({ root, nowMs, ...(markDirty ? { markDirty } : {}) }) : null;
+  return root?.factionMarkets?.tradeWars && root.factionMarkets.tradeWars.paused !== true ? createTradeWars({ root, nowMs, ...(markDirty ? { markDirty } : {}) }) : null;
 }
 
 // The enemy's lowest faction sell order in a book (faction asks are source "living_station" rows owned by a faction
@@ -859,4 +890,4 @@ function bestRegionalBid(book) {
 }
 
 module.exports = { TRADE_WAR, CATEGORY_RANK, categoryRank, createTradeWars, detectWars,
-  applyEconomicTension, economicSignals, drop, listCampaigns, stateOf, forState, lowestEnemyAsk, bestRegionalBid };
+  applyEconomicTension, economicSignals, drop, pause, resume, warGoodsOf, listCampaigns, stateOf, forState, lowestEnemyAsk, bestRegionalBid };

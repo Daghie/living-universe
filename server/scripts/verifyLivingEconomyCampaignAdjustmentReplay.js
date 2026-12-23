@@ -1,12 +1,14 @@
 "use strict";
 
-process.env.EVEJS_X_EVE_ENABLED = "false";
 process.env.EVEJS_LIVING_ECONOMY_ENABLED = "false";
 process.env.EVEJS_LIVING_UNIVERSE_ENABLED = "false";
 process.env.EVEJS_SKIP_NPC_STARTUP = "1";
 
 const assert = require("assert/strict");
 const path = require("path");
+
+// The X-Eve kernel has no switch; this verifier runs without one, on the test stand-in.
+require("../tests/helpers/idleXEveKernel")();
 
 const config = require(path.join(__dirname, "../src/config"));
 const catalog = require(path.join(
@@ -28,7 +30,6 @@ const MISSILE_TYPE_ID = 210;
 const CHARGE_TYPE_ID = 222;
 const SOURCE_EPOCH_MS = 1_785_000_000_000;
 
-config.xEveEnabled = false;
 config.livingEconomyEnabled = false;
 
 function stockKey(stationID, typeID) {

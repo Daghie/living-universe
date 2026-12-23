@@ -71,11 +71,15 @@ Flights involved with a player, recent jump-ins and a player entering a system s
 
 A scrambler away from a gate or station holds the wing. A disruptor alone makes it burn out of range first. Tackle alone does not stop a jump or docking. Workers also obey their own 60-second weapons timer.
 
-**Waiting it out.** A hiding worker waits for the attackers recorded in that episode to leave the system. A capsule, or a drone from a capsule, does not keep it hiding. After a gate escape it avoids that system for 10 minutes, except on the way home. Mission miners earn nothing while hiding and flying back.
+**Waiting it out.** A hiding worker waits for the attackers recorded in that episode to leave the system. A capsule, or a drone from a capsule, does not keep it hiding. After a gate escape it avoids that system for 10 minutes (since 1.0.2 also after a server restart), except on the way home. Mission miners earn nothing while hiding and flying back.
 
 ## Fighting wings
 
 A wing held in a fight cancels warps that have not started, and can pull back ships that already warped. A leave order sends everyone to one refuge. If any member is scrammed, the others stay with it until it can leave. Some fighters who left wait nearby for 3 minutes, up to 10 minutes while a help call stays open. See the combat page for how fighting decisions are made. Every warp a real LU ship starts writes one log line naming who ordered it, with the distance and whether the ship was fighting or leaving. Operators can use it to find out why a wing warped.
+
+## When a ship may not go on (1.0.2)
+
+If the next route of a visible AI ship on an ordinary flight is not allowed for its faction, it no longer sits still. It warps to a station (its base if that is in this system), docks like a player would, and then goes home out of sight. Its weapons timer and a scramble still hold it. If there is no station here, it waits. A ship on a mission, ice trip or escort job does not do this yet (see Known gaps).
 
 ## Incursion systems (bundle 25)
 
@@ -103,6 +107,7 @@ While an Incursion is live, Living Universe traffic stays out of its systems: ha
 ## Known gaps
 
 - A restart can forget a worker's hiding episode and the mining pause.
+- An AI ship on a mission, ice trip or escort job whose route is no longer allowed stands still.
 
 ## Not confirmed
 

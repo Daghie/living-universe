@@ -98,7 +98,7 @@ function runtimeFor(d, { mode = "auto", log = logger().log, catalog = fixtureCat
 }
 // A saved world with the given policy record (a world played before this build).
 function savedWorld(policy) {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const old = stateStore.buildDefaultState();
   old.createdAtMs = 123_456;
   old.catalogRevision = 9;
@@ -258,7 +258,7 @@ test("boot correction module: calls of at most 256, one in flight, a refused rec
 });
 
 test("a new world gets no shop, no stock and no correction pass: its seed is left as installed", async () => {
-  stateStore.removeState();
+  require("./helpers/removeEconomyWorld")();
   const d = daemon();
   const runtime = runtimeFor(d);
   runtime.getEventJournal();

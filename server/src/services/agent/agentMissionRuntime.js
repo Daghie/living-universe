@@ -2477,6 +2477,13 @@ function isMissionBonusRewardAvailable(missionRecord) {
   return resolveMissionBonusTimeRemainingTicks(missionRecord) > 0;
 }
 
+// LU (MW-6): the time-bonus decision frozen in the turn-in that is being settled, so whoever funds an external
+// mission books the bonus exactly when the pilot is paid it. Null when no settlement of that mission is pending.
+function getPendingMissionBonusDecision(characterID, agentID, missionSequence) {
+  const pending = missionRewardSettlementState.findPendingMissionRewardSettlement(characterID, agentID, missionSequence);
+  return pending ? pending.bonusAvailable === true : null;
+}
+
 function buildClientMissionObjectiveContext(clientMissionRecord) {
   const context = {};
   const clientObjectives = normalizeObject(
@@ -5273,7 +5280,11 @@ function expireMissionIfNeeded(characterID, agentID, missionRecord) {
       : { expired: true, quitAtFileTime: missionRecord.expiresAtFileTime });
     if (!result.success) return false;
     if (priorQuit) notifyMissionQuit(characterID, agentID);
-    else notifyMissionChange(characterID, AGENT_MISSION_OFFER_EXPIRED, agentID);
+    else {
+      notifyMissionChange(characterID, AGENT_MISSION_OFFER_EXPIRED, agentID);
+      // LU (MW-4): the client is told "offer_expired" for both; external missions must know this one was accepted.
+      notifyExternalMissionListener(characterID, "accepted_expired", agentID);
+    }
     return true;
   }
   if (getMissionQuitStandingReceipt(characterID, agentID, missionRecord, "decline")) {
@@ -7242,13 +7253,22 @@ function setExternalMissionHooks({ offerProvider = null, listener = null } = {})
   externalMissionListener = typeof listener === "function" ? listener : null;
 }
 
-function resolveExternalOffer(agentRecord, characterID) {
+function resolveExternalOffer(agentRecord, characterID, past) {
   if (!externalOfferProvider) return null;
   try {
-    return externalOfferProvider(agentRecord, characterID) || null;
+    return externalOfferProvider(agentRecord, characterID, past) || null;
   } catch (error) {
     log.warn(`[AgentMissionRuntime] LU offer provider failed agent=${agentRecord && agentRecord.agentID}: ${error.message}`);
     return null;
+  }
+}
+
+function notifyExternalMissionListener(characterID, eventName, agentID) {
+  if (!externalMissionListener) return;
+  try {
+    externalMissionListener(characterID, eventName, agentID);
+  } catch (error) {
+    log.warn(`[AgentMissionRuntime] LU mission listener failed event=${eventName}: ${error.message}`);
   }
 }
 
@@ -7258,13 +7278,7 @@ function notifyMissionChange(characterID, eventName, agentID) {
   if (!normalizedCharacterID || !normalizedAgentID) {
     return;
   }
-  if (externalMissionListener) {
-    try {
-      externalMissionListener(normalizedCharacterID, eventName, normalizedAgentID);
-    } catch (error) {
-      log.warn(`[AgentMissionRuntime] LU mission listener failed event=${eventName}: ${error.message}`);
-    }
-  }
+  notifyExternalMissionListener(normalizedCharacterID, eventName, normalizedAgentID);
 
   for (const session of sessionRegistry.getSessions()) {
     if (
@@ -7471,7 +7485,12 @@ function offerMission(characterID, agentRecord) {
       return { kind: "unavailable" };
     }
     // LU missions seam (b26): an LU mission object for this agent, else the stock pick below.
-    const externalMission = resolveExternalOffer(agentRecord, normalizedCharacterID);
+    // `past` (C25): what the save says this pilot was offered, so a restart does not repeat it. Read only.
+    const externalMission = resolveExternalOffer(agentRecord, normalizedCharacterID, {
+      history: characterState.history,
+      lastMissionID: characterState.lastOfferedMissionIDByAgentID?.[normalizedAgentID],
+      sequence: state.nextMissionSequence,
+    });
     if (externalMission === "unavailable") {
       return { kind: "unavailable" };
     }
@@ -10411,6 +10430,7 @@ module.exports = {
   evaluateMissionProgress,
   noteMissionObjectiveLootedFromWreck,
   finalizeMissionCompletion,
+  getPendingMissionBonusDecision,
   _testing: {
     getAgentInteractionChoiceMissionIDs,
     buildAgentInteractionActions,

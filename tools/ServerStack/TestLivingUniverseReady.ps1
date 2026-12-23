@@ -70,7 +70,6 @@ try {
 
     $livingUniverseEnabled = $false
     $economyExpected = $false
-    $xEveExpected = $false
     foreach ($configText in $configTexts) {
         $livingUniverseEnabled = Get-ConfiguredBoolean `
             -Text $configText `
@@ -80,10 +79,6 @@ try {
             -Text $configText `
             -Key "livingEconomyEnabled" `
             -Fallback $economyExpected
-        $xEveExpected = Get-ConfiguredBoolean `
-            -Text $configText `
-            -Key "xEveEnabled" `
-            -Fallback $xEveExpected
     }
     $livingUniverseEnabled = Get-EnvironmentBoolean `
         -Name "EVEJS_LIVING_UNIVERSE_ENABLED" `
@@ -91,9 +86,6 @@ try {
     $economyExpected = Get-EnvironmentBoolean `
         -Name "EVEJS_LIVING_ECONOMY_ENABLED" `
         -Fallback $economyExpected
-    $xEveExpected = Get-EnvironmentBoolean `
-        -Name "EVEJS_X_EVE_ENABLED" `
-        -Fallback $xEveExpected
 
     if (-not $livingUniverseEnabled) {
         exit 0
@@ -143,10 +135,8 @@ try {
             exit 1
         }
     }
-    if ($xEveExpected) {
-        if ($telemetry.xEve.enabled -ne $true -or $telemetry.xEve.started -ne $true) {
-            exit 1
-        }
+    if ($telemetry.xEve.enabled -ne $true -or $telemetry.xEve.started -ne $true) {
+        exit 1
     }
 
     exit 0

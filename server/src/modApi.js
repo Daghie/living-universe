@@ -211,6 +211,8 @@ const domains = {
   // Corp combat missions v1 (_secondary/playerCorporations/wiring.js): a combat pilot's mission LP goes to the member's own LP
   // wallet, idempotent by key (adjustCharacterWalletLPBalanceDurable).
   "lpWalletState": "services/corporation/lpWalletState",
+  // Corp combat missions (same wiring): the stock corporation LP tax on that LP.
+  "corporationTax": "services/corporation/corporationTax",
   // Item 87 lane A (playerCorpFlightsWiring/playerCorpFlightComposition): the
   // corp flight engine, its corp hull identity, and the mission journey the
   // flight plans on - the same named boundary as every other LU engine use.

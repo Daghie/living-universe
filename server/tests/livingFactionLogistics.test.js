@@ -323,3 +323,44 @@ test("b25: a REAL checkpoint failure through checkpointOrThrow is still STALLED"
   assert.equal(f.state.stageFailures.freightSettlement.lastFailure.error, "FACTION_FREIGHT_CHECKPOINT_FAILED");
   assert.equal(f.pool.available(mining.factionID, 1, 30), 0);
 });
+
+test("101 FA-3: freight's spare-fit demand follows the reserve-depth setting", () => {
+  const config = require("../src/config");
+  const saved = config.livingUniverseCorporationStockReserveDepth;
+  const f = fixture();
+  f.livingState.actors = {
+    flying: { actorID: "flying", corporationID: mining.corporationID, homeStationID: 30,
+      stockDrawn: true, fitItems: [{ typeID: 1, quantity: 3 }] },
+    grounded: { actorID: "grounded", corporationID: mining.corporationID, homeStationID: 40,
+      stockDrawn: false, fitItems: [{ typeID: 1, quantity: 3 }] },
+  };
+  try {
+    for (const depth of [0, 5]) {
+      config.livingUniverseCorporationStockReserveDepth = depth;
+      const targets = buildTargets({ ...f, requirements: [], resolveFit: actor => ({ items: actor.fitItems }) });
+      const flying = targets.get(`${mining.factionID}:30:1`);
+      assert.equal(flying?.quantity || 0, 3 * depth, `flying pilot, depth ${depth}`);
+      assert.equal(flying?.spareFitQuantity || 0, 3 * depth, `spare keep, depth ${depth}`);
+      assert.equal(targets.get(`${mining.factionID}:40:1`).quantity, 3 * depth + 3, `grounded pilot, depth ${depth}`);
+    }
+    // A mining pilot's spare sets, and a flying pilot whose drone bay is short two drones.
+    const issue = { corporationID: mining.corporationID, stationID: 20, token: "drone-pilot:0:combat",
+      actorID: "drone-pilot", shipTypeID: 1, items: [{ typeID: 1, quantity: 1 }, { typeID: 2, quantity: 3 }] };
+    f.pool.credit({ corporationID: issue.corporationID, stationID: 20, token: "drone-stock", items: issue.items });
+    f.pool.reserve(issue); f.pool.issue(issue);
+    f.livingState.actors = {
+      miner: { actorID: "miner", corporationID: mining.corporationID, homeStationID: 30, stockDrawn: true,
+        shipTypeID: 1, miningFits: { ore: { shipTypeID: 1, doctrineID: "ore" } }, fitItems: [{ typeID: 3, quantity: 4 }] },
+      drones: { actorID: "drone-pilot", corporationID: mining.corporationID, homeStationID: 20, stockDrawn: true,
+        shipTypeID: 1, doctrineID: "combat", stockReservationID: issue.token, droneBay: [{ typeID: 2, quantity: 5 }] },
+    };
+    for (const depth of [0, 5]) {
+      config.livingUniverseCorporationStockReserveDepth = depth;
+      const targets = buildTargets({ ...f, requirements: [], resolveFit: actor => ({ items: actor.fitItems }) });
+      assert.equal(targets.get(`${mining.factionID}:30:3`)?.quantity || 0, 4 * depth, `mining pilot, depth ${depth}`);
+      const drone = targets.get(`${mining.factionID}:20:2`);
+      assert.equal(drone.quantity, 2 + 5 * depth, `short drone bay, depth ${depth}`);
+      assert.equal(drone.spareFitQuantity, 5 * depth, `drone spare keep, depth ${depth}`);
+    }
+  } finally { config.livingUniverseCorporationStockReserveDepth = saved; }
+});

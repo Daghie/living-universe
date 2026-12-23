@@ -6,7 +6,7 @@ For files and code, see the [technical page](../technical/31-combat-pilots-and-p
 
 ## How it plays
 
-**Home and hunting ground.** Each pirate faction has home systems and set low-sec corridors where it works. New gangs hunt within that area. Travel to a posting can cross empire high-sec if needed, but pursuit must follow its own safety rules. See [factions and territory](10-factions-and-territory.md) for the home regions.
+**Home and hunting ground.** Each pirate faction has home systems and set low-sec corridors where it works. New gangs hunt within that area. Since 1.0.2 a new pirate trip, hunt or pursuit is planned through low and null-sec only, and no fight moves a pirate into empire high-sec. This does not cover everything yet: patrol gangs on their saved routes, and trips already under way when you update, can still cross high-sec. A pirate wing or pilot that this rule leaves with no way home is put back at base without flying, and one fetching a new ship through high-sec simply arrives, never while you can see it. See [factions and territory](10-factions-and-territory.md) for the home regions.
 
 **Watching home space.** Pirate raiders can notice players in their home area without first checking if they could win. This special report requires your raw standing with them to be zero or below, so positive standing blocks it. It excludes friends, workers, escorts, help-call ships and fleeing ships. Since bundle 22 pirate police do this too, but they first check whether they could win (see [protection and police](31-combat-pilots-protection-and-police.md)). If you shoot first, normal self-defence applies regardless.
 
@@ -36,7 +36,7 @@ If the tackler dies, the roles are chosen again.
 - Reports last a minute, and precise fixes last 10 seconds.
 - Cloaked, protected or warping ships are not normal sightings.
 
-**Capped hunts** (since bundle 22, installed 9 Nov 2026). A player has at most one live hunt at a time. A hunt started from sightings shared across the faction is always **small**. A hunt from a pirate's own sighting is small 80% of the time; it can be **big** only if you are in low or null-sec, fly a cruiser or larger (or fly with 2 or more players) and no big hunt against you ended in the last hour. A small hunt is at most 2 combat wings and 1 scout wing, with no replacement waves. After a small hunt against you ends, the next one from shared sightings waits 30 minutes (a pirate's own sighting is not held back). These limits are kept in memory, so a restart resets them.
+**Capped hunts** (since bundle 22, installed 9 Nov 2026). A player has at most one live hunt at a time. A hunt started from sightings shared across the faction is always **small**. A hunt from a pirate's own sighting is small 80% of the time; it can be **big** only if you are in low or null-sec, fly a cruiser or larger (or fly with 2 or more players) and no big hunt against you ended in the last hour. A small hunt is at most 2 combat wings and 1 scout wing, with no replacement waves. After a small hunt against you ends, the next one from shared sightings waits 30 minutes (a pirate's own sighting is not held back). Since 1.0.2 these waits survive a restart: a big hunt still out stays your one live hunt, a small hunt still under way ends and its wait counts, and an ended hunt keeps the rest of its wait. One exception: if the same pirate group finished another hunt after yours, your older wait is forgotten.
 
 **Raids on trips** (since bundle 22, installed 9 Nov 2026). In low and null-sec a pirate raid can now pick an empire or civilian hauler or miner on a tracked trip (freight, collection, mining, ice and gas trips). Escorts, security standby, capsule recovery, retiring flights and trips already heading home are left alone, and high-sec is excluded. Help calls work as before. Since bundle 25, 60% of raid attempts pick only miners and haulers (was 35%), and at most one raid on a police patrol runs at a time.
 
@@ -115,7 +115,7 @@ If the tackler dies, the roles are chosen again.
 ## Known gaps
 
 - **Crowded home:** the special home sensing has 32 slots per faction. When full, some players go unreported.
-- **Restarts:** hunt start limits are held in memory, so a restart resets them.
+- **Restarts:** the limits on how often pirates start new hunts (per faction and per system) are held in memory, so a restart resets them.
 - **Hostile-wing hunt wings can back off:** a gank wing still checks whether it would win, so one that thinks it would lose can hold fire or leave.
 - **Hostile-wing hunt and camps:** a wing already on your grid, such as a gate camp, can still win the roll; it then waits out the gank timer instead of camping.
 

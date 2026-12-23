@@ -203,7 +203,7 @@ test("through the host: the protection module's 10 s dispatch never holds one ti
   } } };
   try {
     const descriptor = require(descriptorPath);
-    const host = createLivingModuleHost({ config: { stateEnabled: true, livingConflictProtectionEnabled: true },
+    const host = createLivingModuleHost({ config: { stateEnabled: true, livingConflictEnabled: true },
       log: { warn() {}, info() {}, error() {} }, workClock: () => clock.now, sliceBudgetMs: 10 });
     host.register({ id: "state", gateKey: "stateEnabled", order: 40, tickIntervalMs: 1_000, produces: ["livingState"],
       prepare({ pass }) { pass.set("livingState", {}); }, tick() {} });

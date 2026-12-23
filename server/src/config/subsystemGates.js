@@ -407,17 +407,6 @@ const GATES = Object.freeze({
     requires: "livingConflict",
     disabledCode: "LIVING_CONFLICT_ROAMING_DISABLED",
   }),
-  // Traffic protection is a mode of the conflict engine, like roaming: escorts,
-  // reroutes and delays only exist because conflict produced the losses that
-  // justify them. It carried livingConflictEnabled as its own gateKey until the
-  // host's one-key-one-module rule caught it, and a shared key meant switching
-  // protection off was impossible without switching conflict off with it.
-  "livingConflict.protection": Object.freeze({
-    key: "livingConflictProtectionEnabled",
-    defaultValue: true,
-    requires: "livingConflict",
-    disabledCode: "LIVING_CONFLICT_PROTECTION_DISABLED",
-  }),
   "livingConflict.campaigns": Object.freeze({
     key: "livingConflictCampaignsEnabled",
     defaultValue: true,

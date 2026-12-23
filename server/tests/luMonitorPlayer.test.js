@@ -169,13 +169,16 @@ function settingsSeams({ values = {}, sources = {}, saves = [], speeds = [] } = 
   };
 }
 
-test("O6: /player/settings reads exactly the four options, with the schema's ranges, and no status walk", async () => {
+test("O6: /player/settings reads the sandbox options including recruitmentRate, with the schema's ranges, and no status walk", async () => {
   monitorTesting.setBridgeTokenForTest(TOKEN);
   const answer = await callRoute(settingsSeams(), "/player/settings");
   assert.equal(answer.code, 200);
   const byID = Object.fromEntries(answer.body.settings.map((setting) => [setting.id, setting]));
-  assert.deepEqual(Object.keys(byID), ["skillTrainingSpeed", "industryJobSpeedMultiplier",
+  assert.deepEqual(Object.keys(byID), ["skillTrainingSpeed", "recruitmentRate", "industryJobSpeedMultiplier",
     "sandboxRatLootChanceMultiplier", "newCharacterStartingIsk"]);
+  assert.deepEqual([byID.recruitmentRate.minimum, byID.recruitmentRate.maximum, byID.recruitmentRate.step, byID.recruitmentRate.control],
+    [0.5, 10, 0.5, "slider"], "recruitment: 0.5-10x slider next to skill training speed");
+  assert.equal(byID.recruitmentRate.allowed, "from 0.5 to 10");
   assert.deepEqual([byID.sandboxRatLootChanceMultiplier.minimum, byID.sandboxRatLootChanceMultiplier.maximum], [0.5, 5]);
   assert.deepEqual([byID.industryJobSpeedMultiplier.minimum, byID.industryJobSpeedMultiplier.maximum,
     byID.industryJobSpeedMultiplier.exclusiveMinimum], [0.1, 100, false], "industry: 0.1-100 on the player page");
@@ -280,8 +283,8 @@ test("O6 ruling 3: every player payload row has exactly its allowlisted keys", a
   const settings = monitorTesting.readPlayerSettings(settingsSeams());
   assert.deepEqual(Object.keys(settings).sort(), ["ok", "revision", "serverTime", "settings"]);
   for (const setting of settings.settings) {
-    assert.deepEqual(Object.keys(setting).sort(), ["allowed", "choices", "exclusiveMinimum", "id", "integer", "label",
-      "locked", "maximum", "minimum", "note", "unit", "value"]);
+    assert.deepEqual(Object.keys(setting).sort(), ["allowed", "choices", "control", "exclusiveMinimum", "id", "integer", "label",
+      "locked", "maximum", "minimum", "note", "step", "unit", "value"]);
   }
 });
 
@@ -334,4 +337,116 @@ test("GET /player/orders through handleRequest answers the first character's ope
   assert.equal(answer.body.ok, true);
   assert.equal(answer.body.character, "Pilot");
   assert.equal(answer.body.orders.length, 1);
+});
+
+// ---- C34-R1: Corp recruitment rate slider in PLAYER Sandbox options ----
+test("C34-R1 server: recruitmentRate reads via UNIVERSE_SETTINGS, saves through /player/settings, refuses outside 0.5-10, keeps 1.3, locks override", async () => {
+  const saves = [];
+  const seams = settingsSeams({ saves });
+  let state = monitorTesting.readPlayerSettings(seams);
+  const rec = () => state.settings.find((entry) => entry.id === "recruitmentRate");
+  assert.ok(rec(), "present in player settings answer");
+  assert.equal(rec().value, 1);
+  assert.equal(rec().control, "slider");
+  assert.equal(rec().step, 0.5);
+  assert.equal(rec().minimum, 0.5);
+  assert.equal(rec().maximum, 10);
+  for (const id of ["skillTrainingSpeed", "industryJobSpeedMultiplier", "sandboxRatLootChanceMultiplier", "newCharacterStartingIsk"]) {
+    assert.equal(state.settings.find((entry) => entry.id === id).control, null, `${id} keeps non-slider control`);
+  }
+
+  // Saved through the player route (delegating to UNIVERSE_SETTINGS -> playerCorpRecruitmentRate in xeve).
+  let result = await monitorTesting.applyPlayerSettings(seams, { expectedRevision: state.revision, changes: { recruitmentRate: 2.5 } });
+  assert.equal(result.body.ok, true, JSON.stringify(result.body.refused));
+  assert.deepEqual(saves.map((entry) => entry.writes), [{ playerCorpRecruitmentRate: 2.5 }]);
+  assert.deepEqual(saves[0].options.domains, ["xeve"]);
+  state = monitorTesting.readPlayerSettings(seams);
+  assert.equal(rec().value, 2.5);
+
+  // Refused outside 0.5-10 (never clamped on the player route).
+  for (const bad of [0.4, 10.5, 0, -1, "2.5"]) {
+    state = monitorTesting.readPlayerSettings(seams);
+    result = await monitorTesting.applyPlayerSettings(seams, { expectedRevision: state.revision, changes: { recruitmentRate: bad } });
+    assert.equal(result.body.ok, false, `recruitmentRate=${bad} must be refused`);
+    assert.equal(result.body.refused[0].id, "recruitmentRate");
+  }
+  assert.equal(saves.length, 1, "no refused value reached saveConfig");
+
+  // 1.3 off-step value kept unrounded and untouched on no-op.
+  const oddSaves = [];
+  const oddSeams = settingsSeams({ saves: oddSaves, values: { playerCorpRecruitmentRate: 1.3 } });
+  const oddState = monitorTesting.readPlayerSettings(oddSeams);
+  assert.equal(oddState.settings.find((entry) => entry.id === "recruitmentRate").value, 1.3);
+  const noop = await monitorTesting.applyPlayerSettings(oddSeams, { expectedRevision: oddState.revision, changes: { recruitmentRate: 1.3 } });
+  assert.equal(noop.body.ok, true);
+  assert.equal(oddSaves.length, 0, "1.3 unchanged writes nothing");
+
+  // Env override locked and refused without leaking env source.
+  const lockedSaves = [];
+  const lockedSeams = settingsSeams({ saves: lockedSaves, sources: { playerCorpRecruitmentRate: "env" } });
+  const lockedState = monitorTesting.readPlayerSettings(lockedSeams);
+  const lockedEntry = lockedState.settings.find((entry) => entry.id === "recruitmentRate");
+  assert.equal(lockedEntry.locked, true);
+  assert.equal(JSON.stringify(lockedEntry).includes("env"), false, "player payload does not leak override source");
+  const lockedReply = await monitorTesting.applyPlayerSettings(lockedSeams, { expectedRevision: lockedState.revision, changes: { recruitmentRate: 3 } });
+  assert.equal(lockedReply.body.ok, false);
+  assert.equal(lockedSaves.length, 0);
+});
+
+test("MON-F3: a failed re-time says so, and saving the same speed again re-times the running jobs once", async () => {
+  const saves = [], calls = [];
+  const seams = settingsSeams({ saves, values: { industryJobSpeedMultiplier: 1 } });
+  let failing = "return";
+  seams.industryJobs = { retimeInstalledIndustryJobs(factor, options = {}) {
+    calls.push({ factor, ...options });
+    if (failing === "throw") throw new Error("table busy");
+    return failing ? { success: false, errorMsg: "WRITE_ERROR" } : { success: true, data: { changedJobIDs: factor === 1 ? [] : [11] } };
+  } };
+  const save = (value) => monitorTesting.applyPlayerSettings(seams,
+    { expectedRevision: monitorTesting.readPlayerSettings(seams).revision, changes: { industryJobSpeedMultiplier: value } });
+
+  let result = await save(10);
+  assert.equal(result.body.ok, true, "the speed was saved, so it is not shown as refused");
+  assert.match(result.body.applied[0].message, /set to 10\. Running jobs could not be re-timed \(WRITE_ERROR\).*Save the speed again/);
+  failing = "throw";
+  result = await save(10);
+  assert.equal(result.body.ok, true);
+  assert.deepEqual(result.body.refused, []);
+  assert.match(result.body.applied[0].message, /could not be re-timed \(table busy\)/);
+
+  failing = "";
+  calls.length = 0;
+  result = await save(10);
+  assert.match(result.body.applied[0].message, /1 running jobs re-timed\./);
+  assert.equal(calls[0].factor, 1 / 10, "the old jobs still run at speed 1");
+  assert.ok(typeof calls[0].startedBefore === "bigint" && calls[0].startedFrom === undefined, "only jobs installed before the first save");
+  assert.deepEqual(calls.slice(1).map((call) => call.factor), [1, 1], "jobs installed since are already at 10");
+  calls.length = 0;
+  result = await save(10);
+  assert.deepEqual([calls.length, result.body.applied], [0, []], "nothing left to do: nothing re-timed twice");
+});
+
+test("MON-F3: another speed after a failed re-time scales each job from the speed it really runs at", async () => {
+  const calls = [];
+  const seams = settingsSeams({ values: { industryJobSpeedMultiplier: 1 } });
+  let failing = true;
+  seams.industryJobs = { retimeInstalledIndustryJobs(factor, options = {}) {
+    calls.push({ factor, ...options });
+    return failing ? { success: false, errorMsg: "WRITE_ERROR" } : { success: true, data: { changedJobIDs: [] } };
+  } };
+  const save = (value) => monitorTesting.applyPlayerSettings(seams,
+    { expectedRevision: monitorTesting.readPlayerSettings(seams).revision, changes: { industryJobSpeedMultiplier: value } });
+  await save(10);
+  failing = false;
+  calls.length = 0;
+  await save(5);
+  assert.deepEqual(calls.map((call) => call.factor), [1 / 5, 10 / 5]);
+  assert.equal(calls[1].startedFrom, calls[0].startedBefore, "the two windows meet: no job in both");
+});
+
+test("MON-F3: a server that cannot re-time says so", async () => {
+  const seams = settingsSeams();
+  const result = await monitorTesting.applyPlayerSettings(seams,
+    { expectedRevision: monitorTesting.readPlayerSettings(seams).revision, changes: { industryJobSpeedMultiplier: 2 } });
+  assert.match(result.body.applied[0].message, /Running jobs were not re-timed/);
 });

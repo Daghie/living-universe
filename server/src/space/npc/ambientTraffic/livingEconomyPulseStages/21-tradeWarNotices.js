@@ -10,8 +10,7 @@
 // restart announces nothing it did not see change and no notice is repeated. The first run after boot
 // takes a baseline silently. The rules themselves live in factionMarkets/warNotices.js.
 //
-// Switch: livingEconomyTradeWarNoticesEnabled (default off while the lane is being proven; the
-// coordinator flips it with the rest of the lane). Off: one flag read, the seen map is cleared so the
+// Switch: livingEconomyTradeWarNoticesEnabled (shipped default on). Off: one flag read, the seen map is cleared so the
 // next ON run takes a fresh baseline.
 //
 // The line is only sent when a faction pilot exists to speak it, and prefers a pilot working in the war

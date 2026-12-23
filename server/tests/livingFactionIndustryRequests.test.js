@@ -539,12 +539,7 @@ test("assignments are read off records that exist, and unassigned rows say why",
   assert.equal(order.assignment.items.length, 0);
 });
 
-test("a switched-off mission layer, a vanished mission and a closed one are told apart", () => {
-  const off = requestsFor(fullDeps({
-    requestSources: { miningMissionsEnabled: false },
-  }), CALDARI);
-  assert.equal(byID(off).get("mining:98190101:1232").assignment.reason, "MINING_MISSIONS_DISABLED");
-
+test("a vanished mission and a closed one are told apart", () => {
   const gone = requestsFor(fullDeps({
     requestSources: { getMission: () => null },
   }), CALDARI);

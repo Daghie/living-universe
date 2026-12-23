@@ -188,7 +188,7 @@ test("the image process gets the map and the worn-faces list from the 2 s sync (
     }
     const target = path.join(resolveRuntimeImagesDir(), "Character", "assigned-portraits.json");
     const worn = [...new Set(actors.map((one) => one.pilot.portraitSourceCharacterID))].sort((a, b) => a - b);
-    assert.deepEqual(JSON.parse(fs.readFileSync(target, "utf8")).agentIDs, worn, "the sync script's list is written");
+    assert.deepEqual(JSON.parse(fs.readFileSync(target, "utf8")).agentIDs, worn, "the download tool's list is written");
     assert.equal(await __testing.syncPortraitSources(owner), false, "no change, nothing sent");
     assert.equal(sent.length, 1);
     directory.syncActors([...actors, {

@@ -106,7 +106,7 @@ function createTreasury(deps = {}) {
   }
 
   // window: { corporationID, characterID, name, serial, key, activity, gross,
-  // tax, net, windowEndMs, systemID, kills }. A window with kills (a ratting
+  // tax, net, windowEndMs, systemID, kills, lp, lpShare }. A window with kills (a ratting
   // trip's rats) adds one kill event in the same write, so a replayed window
   // adds none.
   function recordWindow(window = {}) {
@@ -164,6 +164,17 @@ function createTreasury(deps = {}) {
       systemID: toPositiveInt(window.systemID, 0) || null,
       windowEndMs: endMs,
     }].slice(-MAX_RECENT_WINDOWS);
+    // Mission LP, in its own field (older builds rewrite byMember and totals but keep unknown row fields):
+    // what each member earned and what the corp's LP tax took, counted from the first window that carried LP.
+    const lp = toPositiveInt(window.lp, 0);
+    if (lp > 0) {
+      const counted = row.lp || { sinceMs: endMs, corp: 0, byMember: {} };
+      row.lp = {
+        sinceMs: counted.sinceMs,
+        corp: counted.corp + toPositiveInt(window.lpShare, 0),
+        byMember: { ...counted.byMember, [characterID]: (Number(counted.byMember[characterID]) || 0) + lp },
+      };
+    }
     const kills = toPositiveInt(window.kills, 0);
     if (kills > 0) {
       row.kills = [...row.kills, {
@@ -274,6 +285,7 @@ function createTreasury(deps = {}) {
     const lastDay = hourly.filter((bucket) => bucket.hourStartMs > nowMs - DAY_MS);
     return {
       totals: row.totals,
+      ...(row.lp ? { lp: { corp: row.lp.corp, sinceSecondsAgo: Math.max(0, Math.round((nowMs - row.lp.sinceMs) / 1000)) } } : {}),
       lastDay: {
         tax: roundIsk(lastDay.reduce((sum, bucket) => sum + bucket.tax, 0)),
         gross: roundIsk(lastDay.reduce((sum, bucket) => sum + bucket.gross, 0)),
@@ -289,6 +301,7 @@ function createTreasury(deps = {}) {
           tax: entry.tax,
           gross: entry.gross,
           windows: entry.windows,
+          ...(row.lp && row.lp.byMember[characterID] ? { lp: row.lp.byMember[characterID] } : {}),
           lastActivity: entry.lastActivity || null,
           lastWindowSecondsAgo: entry.lastWindowEndMs
             ? Math.max(0, Math.round((nowMs - entry.lastWindowEndMs) / 1000))

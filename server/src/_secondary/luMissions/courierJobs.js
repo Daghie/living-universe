@@ -208,7 +208,7 @@ function createCourierJobs({ agentIndex, itemVolume, settings, rewardsFor = null
   if (!agentIndex || typeof itemVolume !== "function" || typeof settings !== "function") {
     throw new TypeError("luMissions courierJobs: agentIndex, itemVolume and settings are required");
   }
-  const counter = picker.createOfferCounter();
+  const memory = picker.createOfferMemory({ keep: 1 });
   const counters = { offers: 0, shareStock: 0, noCargo: 0, noRoute: 0 };
   const jobsAt = (level) => (routes ? ALL_JOBS.filter((job) => !(job.minLevel > level || job.maxLevel < level)) : JOBS);
 
@@ -248,13 +248,15 @@ function createCourierJobs({ agentIndex, itemVolume, settings, rewardsFor = null
     };
   }
 
-  // Declining and asking again walks the jobs in turn, so a pilot sees them all.
-  function offer(agentRecord, characterID, nowMs) {
+  // Declining and asking again walks the jobs in turn, so a pilot sees them all; never the kind offered last.
+  function offer(agentRecord, characterID, nowMs, past) {
     const entry = eligible(agentRecord);
     if (!entry) return null;
     const agentID = Number(agentRecord.agentID);
     const day = picker.dayIndex(clock ? clock() : nowMs);
-    const n = counter.next(characterID, agentID);
+    const { n, recent } = memory.next(characterID, agentID, past,
+      (contentID) => (jobOfContentID(contentID) ? contentID : null));
+    const lastKind = recent.length > 0 ? jobOfContentID(recent[recent.length - 1]).key : null;
     if (picker.hash32("job-share", characterID, agentID, day, n) % 100 >= settings().sharePercent) {
       counters.shareStock += 1;
       return null;
@@ -267,8 +269,11 @@ function createCourierJobs({ agentIndex, itemVolume, settings, rewardsFor = null
     const others = jobsHere.filter((candidate, i) =>
       candidate !== run && jobsHere.findIndex((other) => other.key === candidate.key) === i);
     const { sharePercent, nullRunPercent = NULL_RUN_PERCENT } = settings();
-    let job = run && picker.hash32("job-null", characterID, agentID, day, n) % 100 < nullRunPercent * 100 / sharePercent
-      ? run : others[first % others.length];
+    let turn = first % others.length;
+    if (others[turn].key === lastKind) turn = (turn + 1) % others.length;
+    let job = run && run.key !== lastKind &&
+      picker.hash32("job-null", characterID, agentID, day, n) % 100 < nullRunPercent * 100 / sharePercent
+      ? run : others[turn];
     const loads = jobsHere.filter((candidate) => candidate.key === job.key);
     // The high bits: the low ones of this hash move with the rotation above, which would pin one load.
     job = loads[(picker.hash32("job-load", characterID, agentID, day, n) >>> 16) % loads.length];
@@ -278,6 +283,7 @@ function createCourierJobs({ agentIndex, itemVolume, settings, rewardsFor = null
       if (!route) { // nowhere to send this agent's pilots: the first job takes its place
         counters.noRoute += 1;
         job = JOBS[first % JOBS.length];
+        if (job.key === lastKind) job = JOBS[(first + 1) % JOBS.length];
       }
     }
     const fraction = (picker.hash32("job-cargo", characterID, agentID, day, n) % 1000) / 1000;
@@ -295,6 +301,7 @@ function createCourierJobs({ agentIndex, itemVolume, settings, rewardsFor = null
       delete mission.luCourierDropoffStationID; // the stock runtime picks the destination
       authorRewards(mission, agentRecord, job, entry.level);
     }
+    memory.record(characterID, agentID, contentID);
     counters.offers += 1;
     return mission;
   }

@@ -4,7 +4,7 @@
 //
 // Every 48 h of sim time a NPC seed line that sold down is refilled to its initial quantity, at a price
 // that stays ABOVE the best player/faction ask and bid and above the phantom bid ceiling of the type, so
-// the NPC is always the worse deal and never an arbitrage source. Necessity fallback, off by default.
+// the NPC is always the worse deal and never an arbitrage source. Necessity fallback, on by default.
 //
 // Cost per pulse (Perf N1-N8): switch OFF = one flag read. ON = ONE ListSeedStocks page (read-only),
 // at most K_books GetOrders, at most ONE AdjustSeedStocks batch, all inside the work budget. The scan

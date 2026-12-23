@@ -9,6 +9,7 @@ const { performance } = require("perf_hooks");
 const config = require(path.join(__dirname, "../../config"));
 const log = require(path.join(__dirname, "../../utils/logger"));
 const { DeadlineQueue } = require(path.join(__dirname, "../../space/liveEvents/deadlineQueue"));
+const { createStepTimer } = require("../../utils/bootStepTimer");
 const { createLedger, fingerprint } = require("./xEveLedger");
 const { getDefaultStateStore } = require("./xEveState");
 const { MODE, WORK_CLASS, XEveLoadGovernor } = require("./xEveLoadGovernor");
@@ -219,7 +220,7 @@ function normalizeRuntimeOptions(raw = {}) {
 
 function buildDefaultRuntimeOptions() {
   return normalizeRuntimeOptions({
-    enabled: config.xEveEnabled === true,
+    enabled: true,
     schedulerIntervalMs: config.xEveSchedulerIntervalMs,
     schedulerBudgetMs: config.xEveSchedulerBudgetMs,
     durabilityIntervalMs: config.xEveDurabilityIntervalMs,
@@ -1300,78 +1301,92 @@ class XEveRuntime {
       return { success: true, data: this.getSnapshot() };
     }
     if (startOptions.spaceRuntime) this.spaceRuntime = startOptions.spaceRuntime;
-    const initializeResult = this._getStateStore().ensureInitialized(this.clock());
-    if (!initializeResult || initializeResult.success !== true) {
-      return initializeResult || { success: false, errorMsg: "X_EVE_STATE_INIT_FAILED" };
-    }
-    const preRecoveryAudit = this.auditRuntimeState();
-    if (!preRecoveryAudit || preRecoveryAudit.success !== true) {
-      return preRecoveryAudit || { success: false, errorMsg: "X_EVE_RUNTIME_STATE_AUDIT_FAILED" };
-    }
-    const observationReceipts = this._getStateStore().listReceipts();
-    const observationRebuildStartedAt = this.monotonicClock();
-    this._rebuildObservation(observationReceipts);
-    this.observationRebuildDurationMs = Math.max(
-      0,
-      this.monotonicClock() - observationRebuildStartedAt,
-    );
-    let softQuarantineRecovery;
+    // LU 102: one line says where the start's time went, also when it stops early or throws.
+    const timer = createStepTimer("xEve.start");
     try {
-      softQuarantineRecovery = this._recoverSoftDurationQuarantines(this.clock());
-    } catch (error) {
-      const errorMsg = error && (error.code || error.message) ||
-        "X_EVE_QUARANTINE_RECOVERY_FAILED";
-      this._markPersistenceFailure(errorMsg);
-      return { success: false, errorMsg, details: error && error.details || {} };
-    }
-    if (
-      softQuarantineRecovery &&
-      softQuarantineRecovery.data &&
-      softQuarantineRecovery.data.recoveredHandlers > 0
-    ) {
-      const recoveryAudit = this.auditRuntimeState();
-      if (!recoveryAudit || recoveryAudit.success !== true) {
-        return recoveryAudit || { success: false, errorMsg: "X_EVE_RUNTIME_STATE_AUDIT_FAILED" };
+      const initializeResult = timer.step("state", () => this._getStateStore().ensureInitialized(this.clock()));
+      if (!initializeResult || initializeResult.success !== true) {
+        return initializeResult || { success: false, errorMsg: "X_EVE_STATE_INIT_FAILED" };
       }
+      const preRecoveryAudit = timer.step("audit", () => this.auditRuntimeState());
+      if (!preRecoveryAudit || preRecoveryAudit.success !== true) {
+        return preRecoveryAudit || { success: false, errorMsg: "X_EVE_RUNTIME_STATE_AUDIT_FAILED" };
+      }
+      timer.step("observation", () => {
+        const observationReceipts = this._getStateStore().listReceipts();
+        const observationRebuildStartedAt = this.monotonicClock();
+        this._rebuildObservation(observationReceipts);
+        this.observationRebuildDurationMs = Math.max(
+          0,
+          this.monotonicClock() - observationRebuildStartedAt,
+        );
+      });
+      let softQuarantineRecovery;
+      try {
+        softQuarantineRecovery = timer.step("quarantines", () => this._recoverSoftDurationQuarantines(this.clock()));
+      } catch (error) {
+        const errorMsg = error && (error.code || error.message) ||
+          "X_EVE_QUARANTINE_RECOVERY_FAILED";
+        this._markPersistenceFailure(errorMsg);
+        return { success: false, errorMsg, details: error && error.details || {} };
+      }
+      if (
+        softQuarantineRecovery &&
+        softQuarantineRecovery.data &&
+        softQuarantineRecovery.data.recoveredHandlers > 0
+      ) {
+        const recoveryAudit = timer.step("auditAfterQuarantines", () => this.auditRuntimeState());
+        if (!recoveryAudit || recoveryAudit.success !== true) {
+          return recoveryAudit || { success: false, errorMsg: "X_EVE_RUNTIME_STATE_AUDIT_FAILED" };
+        }
+      }
+      const ledgerResult = timer.step("ledger", () => this._getLedger().ensureInitialized(this.clock(), { durable: false }));
+      if (!ledgerResult || ledgerResult.success !== true) return ledgerResult;
+      const ledgerRecovery = timer.step("ledgerRecover", () => this._getLedger().recover());
+      if (!ledgerRecovery || ledgerRecovery.success !== true) {
+        this._markPersistenceFailure(
+          ledgerRecovery && ledgerRecovery.errorMsg || "X_EVE_LEDGER_RECOVERY_FAILED",
+        );
+        return ledgerRecovery || { success: false, errorMsg: "X_EVE_LEDGER_RECOVERY_FAILED" };
+      }
+      try {
+        timer.step("queues", () => this.rebuildQueues(this.clock()));
+      } catch (error) {
+        const errorMsg = error && (error.code || error.message) || "X_EVE_QUEUE_RECOVERY_FAILED";
+        this._markPersistenceFailure(errorMsg);
+        return { success: false, errorMsg, details: error && error.details || {} };
+      }
+      const inboxRecovery = timer.step("inbox", () => this.reconcileInbox(this.clock()));
+      if (!inboxRecovery || inboxRecovery.success !== true) {
+        this._markPersistenceFailure(
+          inboxRecovery && inboxRecovery.errorMsg || "X_EVE_INBOX_RECONCILE_FAILED",
+        );
+        return inboxRecovery || { success: false, errorMsg: "X_EVE_INBOX_RECONCILE_FAILED" };
+      }
+      const postRecoveryAudit = timer.step("audit2", () => this.auditRuntimeState());
+      if (!postRecoveryAudit || postRecoveryAudit.success !== true) {
+        return postRecoveryAudit || { success: false, errorMsg: "X_EVE_RUNTIME_STATE_AUDIT_FAILED" };
+      }
+      let recoveryFlush;
+      const flushTimed = timer.begin("flush"); // no callback: the fence census names its owner
+      try {
+        recoveryFlush = this._getStateStore().flushDurably();
+      } finally {
+        flushTimed();
+      }
+      if (!recoveryFlush || recoveryFlush.success !== true) {
+        return recoveryFlush || { success: false, errorMsg: "X_EVE_RECOVERY_FLUSH_FAILED" };
+      }
+      this.persistenceHealthy = true;
+      this.persistenceError = null;
+      this.lastDurableHandoffAtMs = this.clock();
+      this.nextDurableHandoffAtMs = this.lastDurableHandoffAtMs + this.options.durabilityIntervalMs;
+      this.started = true;
+      this._armTimer();
+      return { success: true, data: this.getSnapshot() };
+    } finally {
+      log.info(`[XEve] start ${this.started ? "ready" : "stopped"}, ${timer.summary()}`);
     }
-    const ledgerResult = this._getLedger().ensureInitialized(this.clock(), { durable: false });
-    if (!ledgerResult || ledgerResult.success !== true) return ledgerResult;
-    const ledgerRecovery = this._getLedger().recover();
-    if (!ledgerRecovery || ledgerRecovery.success !== true) {
-      this._markPersistenceFailure(
-        ledgerRecovery && ledgerRecovery.errorMsg || "X_EVE_LEDGER_RECOVERY_FAILED",
-      );
-      return ledgerRecovery || { success: false, errorMsg: "X_EVE_LEDGER_RECOVERY_FAILED" };
-    }
-    try {
-      this.rebuildQueues(this.clock());
-    } catch (error) {
-      const errorMsg = error && (error.code || error.message) || "X_EVE_QUEUE_RECOVERY_FAILED";
-      this._markPersistenceFailure(errorMsg);
-      return { success: false, errorMsg, details: error && error.details || {} };
-    }
-    const inboxRecovery = this.reconcileInbox(this.clock());
-    if (!inboxRecovery || inboxRecovery.success !== true) {
-      this._markPersistenceFailure(
-        inboxRecovery && inboxRecovery.errorMsg || "X_EVE_INBOX_RECONCILE_FAILED",
-      );
-      return inboxRecovery || { success: false, errorMsg: "X_EVE_INBOX_RECONCILE_FAILED" };
-    }
-    const postRecoveryAudit = this.auditRuntimeState();
-    if (!postRecoveryAudit || postRecoveryAudit.success !== true) {
-      return postRecoveryAudit || { success: false, errorMsg: "X_EVE_RUNTIME_STATE_AUDIT_FAILED" };
-    }
-    const recoveryFlush = this._getStateStore().flushDurably();
-    if (!recoveryFlush || recoveryFlush.success !== true) {
-      return recoveryFlush || { success: false, errorMsg: "X_EVE_RECOVERY_FLUSH_FAILED" };
-    }
-    this.persistenceHealthy = true;
-    this.persistenceError = null;
-    this.lastDurableHandoffAtMs = this.clock();
-    this.nextDurableHandoffAtMs = this.lastDurableHandoffAtMs + this.options.durabilityIntervalMs;
-    this.started = true;
-    this._armTimer();
-    return { success: true, data: this.getSnapshot() };
   }
 
   stop() {

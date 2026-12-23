@@ -41,6 +41,7 @@ function buildGeneratorsB({ engine, config, log }) {
       settings: () => courierSettings(config),
       clock: () => engine.livingSimClock.simNow(),
       getRecord: (characterID, agentID) => engine.agentMissionRuntime.getMissionRecord(characterID, agentID),
+      readHistory: (characterID) => engine.missionRuntimeState.getCharacterStateSnapshot(characterID)?.history || [],
       // The living-economy catalog's price anchor: a theme is valued at max(its reference price, the anchor).
       // Read through the mod API (modApi.livingEconomyCatalog), not a direct engine path: the stock-import rule.
       priceAnchorOf: (typeID) => Number(engine.livingEconomyCatalog.getGood(typeID)?.priceAnchor) || 0,
@@ -68,6 +69,7 @@ function buildGeneratorsB({ engine, config, log }) {
         rewardMultiplier: () => engine.agentMissionRuntime.resolveMissionRewardMultiplier(),
         clock: () => engine.livingSimClock.simNow(),
         getRecord: (characterID, agentID) => engine.agentMissionRuntime.getMissionRecord(characterID, agentID),
+        readHistory: (characterID) => engine.missionRuntimeState.getCharacterStateSnapshot(characterID)?.history || [],
         log,
       }));
     }

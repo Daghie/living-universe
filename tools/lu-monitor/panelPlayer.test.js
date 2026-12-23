@@ -103,15 +103,16 @@ const JITA_SPOT = { id: 30000142, name: "Jita" };
 const AMARR_SPOT = { id: 30002187, name: "Amarr" };
 
 // The page opens on the landing page; most tests start from the Market, one click in.
-async function bootPlayer({ storage = createFakeStorage(), offline = false, home = false, where = null, hash = "", locationFails = false } = {}) {
+async function bootPlayer({ storage = createFakeStorage(), offline = false, home = false, where = null, hash = "", locationFails = false, settings = SETTINGS } = {}) {
   const { document, nodes, listeners } = createFakeDocument();
   const asked = [];
   const posts = [];
   const reloads = [];
+  const intervals = [];
   let gate = null;   // a test may hold a read: async (url) => {}
   const context = {
     console, Math, Date: class extends Date { static now() { return NOW; } }, JSON, Number, String, Object, Array, Promise, Set, Map, RegExp, Error, URLSearchParams,
-    setTimeout: (fn) => { fn(); return 0; }, clearTimeout() {}, setInterval: () => 0, clearInterval: () => {}, setImmediate,
+    setTimeout: (fn) => { fn(); return 0; }, clearTimeout() {}, setInterval: (fn, ms) => { intervals.push({ fn, ms }); return intervals.length; }, clearInterval: () => {}, setImmediate,
     encodeURIComponent, decodeURIComponent, localStorage: storage,
     document,
     window: { devicePixelRatio: 1 },
@@ -142,7 +143,7 @@ async function bootPlayer({ storage = createFakeStorage(), offline = false, home
       }
       else if (route === "api/player/killmails") body = query.get("kind") === "offgrid" ? { ...KILLS, kind: "offgrid", total: 1, rows: [KILLS.rows[1]] } : KILLS;
       else if (route === "api/player/killmail") body = query.get("ref") ? OFFGRID_KILLMAIL : KILLMAIL;
-      else if (route === "api/player/settings") body = options.method === "POST" ? { ...SETTINGS, applied: [{ id: "x", message: "Saved." }], refused: [] } : SETTINGS;
+      else if (route === "api/player/settings") body = options.method === "POST" ? { ...settings, applied: [{ id: "x", message: "Saved." }], refused: [] } : settings;
       else if (route === "api/player/features") body = { ok: true, revision: "f", settings: [] };
       else if (route === "api/art") body = { available: false, problem: "no client cache in this test", chrome: [] };
       else if (route === "api/map") {
@@ -161,7 +162,7 @@ async function bootPlayer({ storage = createFakeStorage(), offline = false, home
     await settle();
   };
   if (!home) await fire("tabs", "click", button({ view: "market" }));
-  return { app, document, setGate: (fn) => { gate = fn; }, asked, posts, reloads, settle, fire, storage, html: (id) => String(nodes.get(id) ? nodes.get(id).innerHTML : ""), nodes };
+  return { app, document, setGate: (fn) => { gate = fn; }, asked, posts, reloads, intervals, settle, fire, storage, html: (id) => String(nodes.get(id) ? nodes.get(id).innerHTML : ""), nodes };
 }
 
 // A click target whose closest(selector) finds it when the selector names one of its data-* keys.
@@ -678,4 +679,166 @@ test("the corner says Guest and Click to Login while nobody is logged in", async
   assert.ok(require("node:fs").statSync(require("node:path").join(__dirname, "app", "playerGuest.webp")).size > 0);
   assert.equal(page.nodes.get("charbox").hidden, false);
   assert.ok(page.nodes.get("charbox").classList.contains("loggedout"));
+});
+
+// ---- C34-R1: Corp recruitment rate slider in PLAYER view Sandbox options ----
+function playerSettingsWithRecruitment({ rate = 1, locked = false } = {}) {
+  const monitor = require("../../server/src/_secondary/luMonitor/server").__testing;
+  const config = require("../../server/src/config");
+  const seams = {
+    config: {
+      skillTrainingSpeed: 1,
+      playerCorpRecruitmentRate: rate,
+      industryJobSpeedMultiplier: 1,
+      sandboxRatLootChanceMultiplier: 1,
+      newCharacterStartingIsk: 2_000_000,
+      getConfigDefinitions: () => config.getConfigDefinitions(),
+      getConfigStateSnapshot: () => ({ sources: locked ? { playerCorpRecruitmentRate: "env" } : {} }),
+    },
+  };
+  return monitor.readPlayerSettings(seams);
+}
+
+test("C34-R1 page row 1+2: recruitment slider shows next to skill training, drags live to 2.5x, and saves via api/player/settings", async () => {
+  const live = playerSettingsWithRecruitment({ rate: 1 });
+  const page = await bootPlayer({ settings: live });
+  await page.fire("tabs", "click", button({ view: "sandbox" }));
+  const html = page.html("settings");
+  const skillPos = html.indexOf("Skill training speed");
+  const recPos = html.indexOf("Corporation recruitment rate");
+  const indPos = html.indexOf("Industry and science job speed");
+  assert.ok(skillPos >= 0 && recPos > skillPos && recPos < indPos, "recruitment sits right next to skill training speed");
+  assert.match(html, /<label for="set-recruitmentRate">Corporation recruitment rate<\/label>/, "label tied to slider");
+  assert.match(html, /<input type="range" id="set-recruitmentRate" data-slider="recruitmentRate" min="0\.5" max="10" step="0\.5" value="1" aria-valuetext="1x">/, html);
+  assert.match(html, /<output class="now" id="set-val-recruitmentRate" for="set-recruitmentRate">1x<\/output>/);
+  assert.match(html, /apply to join player corporations.*Applies at once/i, "plain sentence + when it applies");
+  assert.match(html, /<button type="button" id="set-apply-recruitmentRate" data-apply="recruitmentRate" disabled>Apply<\/button>/);
+
+  const aria = {};
+  const sliderTarget = {
+    value: "2.5",
+    dataset: { slider: "recruitmentRate" },
+    setAttribute(k, v) { aria[k] = v; },
+    closest(s) { return s === "input[data-slider]" ? this : null; },
+  };
+  await page.fire("settings", "input", sliderTarget);
+  assert.equal(page.nodes.get("set-val-recruitmentRate").textContent, "2.5x", "live readout shows 2.5x while dragging");
+  assert.equal(aria["aria-valuetext"], "2.5x");
+  assert.equal(page.nodes.get("set-apply-recruitmentRate").disabled, false, "Apply enables on drag");
+  assert.equal(page.posts.length, 0, "dragging alone posts nothing");
+
+  await page.fire("settings", "click", button({ apply: "recruitmentRate" }));
+  assert.deepEqual(page.posts, [["api/player/settings", { expectedRevision: live.revision, changes: { recruitmentRate: 2.5 } }]]);
+});
+
+test("C34-R1 page row 3: out-of-range values below 0.5 or above 10 are refused before sending", async () => {
+  const live = playerSettingsWithRecruitment({ rate: 1 });
+  const page = await bootPlayer({ settings: live });
+  const rec = live.settings.find((entry) => entry.id === "recruitmentRate");
+  assert.ok(rec, "recruitmentRate is present in player settings");
+  assert.ok(page.app.player.checkSettingInput(rec, "0.4").error, "0.4 refused");
+  assert.ok(page.app.player.checkSettingInput(rec, "10.5").error, "10.5 refused");
+  assert.equal(page.app.player.checkSettingInput(rec, "2.5").value, 2.5);
+});
+
+test("C34-R1 page row 4: saved 1.3 value is shown truly and never rounded or saved by opening or pressing Apply", async () => {
+  const live = playerSettingsWithRecruitment({ rate: 1.3 });
+  const page = await bootPlayer({ settings: live });
+  await page.fire("tabs", "click", button({ view: "sandbox" }));
+  const html = page.html("settings");
+  assert.match(html, /<output class="now" id="set-val-recruitmentRate" for="set-recruitmentRate">1\.3x<\/output>/);
+  assert.match(html, /<input type="range"[^>]*data-slider="recruitmentRate"[^>]*value="1\.3"/);
+  assert.match(html, /<button type="button" id="set-apply-recruitmentRate" data-apply="recruitmentRate" disabled>Apply<\/button>/);
+  assert.equal(page.posts.length, 0, "opening does not save");
+
+  await page.fire("settings", "click", button({ apply: "recruitmentRate" }));
+  assert.equal(page.posts.length, 0, "pressing Apply untouched does not round or save 1.3");
+});
+
+test("C34-R1 page row 5: env-overridden recruitment slider is locked, says why, disables controls, and ignores edits", async () => {
+  const live = playerSettingsWithRecruitment({ rate: 3, locked: true });
+  const page = await bootPlayer({ settings: live });
+  await page.fire("tabs", "click", button({ view: "sandbox" }));
+  const html = page.html("settings");
+  const card = html.split('<div class="setting panel').find((part) => part.includes('data-slider="recruitmentRate"'));
+  assert.ok(card, "recruitment slider card present");
+  assert.match(card, /^ locked">/);
+  assert.match(card, /Fixed by the server's start-up settings; it cannot be changed here\./);
+  assert.match(card, /<input type="range"[^>]*data-slider="recruitmentRate"[^>]*disabled>/);
+  assert.match(card, /<button type="button"[^>]*data-apply="recruitmentRate"[^>]*disabled>/);
+
+  const sliderTarget = { value: "8", dataset: { slider: "recruitmentRate" }, closest(s) { return s === "input[data-slider]" ? this : null; } };
+  await page.fire("settings", "input", sliderTarget);
+  await page.fire("settings", "click", button({ apply: "recruitmentRate" }));
+  assert.equal(page.posts.length, 0, "locked slider ignores drag and Apply");
+});
+
+test("C34-R1 page row 6: every other player setting card (skill training speed included) stays byte-equal", async () => {
+  const EXPECTED_NEIGHBOURS_HTML =
+    '<div class="setting panel"><h3><span>Skill training speed</span><span class="now">1x</span></h3>' +
+    '<div class="note">n</div><div class="note">Allowed: from 0.01 to 1,000</div><div class="row">' +
+    '<button type="button" class="chip" data-setting="skillTrainingSpeed" data-value="1" aria-pressed="true">1x</button>' +
+    '<button type="button" class="chip" data-setting="skillTrainingSpeed" data-value="2" aria-pressed="false">2x</button>' +
+    '<input id="set-skillTrainingSpeed" size="10" placeholder="Custom" aria-label="Custom value">' +
+    '<button type="button" data-apply="skillTrainingSpeed">Apply</button></div></div>' +
+    '<div class="setting panel"><h3><span>Industry and science job speed</span><span class="now">1x</span></h3>' +
+    '<div class="note">n</div><div class="note">Allowed: from 0.1 to 100</div><div class="row">' +
+    '<button type="button" class="chip" data-setting="industryJobSpeedMultiplier" data-value="1" aria-pressed="true">1x</button>' +
+    '<button type="button" class="chip" data-setting="industryJobSpeedMultiplier" data-value="2" aria-pressed="false">2x</button>' +
+    '<input id="set-industryJobSpeedMultiplier" size="10" placeholder="Custom" aria-label="Custom value">' +
+    '<button type="button" data-apply="industryJobSpeedMultiplier">Apply</button></div></div>' +
+    '<div class="setting panel locked"><h3><span>Rat loot chance</span><span class="now">1x</span></h3>' +
+    '<div class="note">n</div><div class="note">Allowed: from 0.5 to 5</div>' +
+    '<div class="note bad">Fixed by the server\'s start-up settings; it cannot be changed here.</div><div class="row">' +
+    '<button type="button" class="chip" data-setting="sandboxRatLootChanceMultiplier" data-value="1" aria-pressed="true" disabled>1x</button>' +
+    '<button type="button" class="chip" data-setting="sandboxRatLootChanceMultiplier" data-value="5" aria-pressed="false" disabled>5x</button>' +
+    '<input id="set-sandboxRatLootChanceMultiplier" size="10" placeholder="Custom" aria-label="Custom value" disabled>' +
+    '<button type="button" data-apply="sandboxRatLootChanceMultiplier" disabled>Apply</button></div></div>' +
+    '<div class="setting panel"><h3><span>New-player starting ISK</span><span class="now">2,000,000 ISK</span></h3>' +
+    '<div class="note">n</div><div class="note">Allowed: from 0 to 1,000,000,000,000</div><div class="row">' +
+    '<button type="button" class="chip" data-setting="newCharacterStartingIsk" data-value="2000000" aria-pressed="true">2,000,000 ISK</button>' +
+    '<input id="set-newCharacterStartingIsk" size="10" placeholder="Custom" aria-label="Custom value">' +
+    '<button type="button" data-apply="newCharacterStartingIsk">Apply</button></div></div>';
+  const page = await bootPlayer({ settings: SETTINGS });
+  assert.strictEqual(page.app.player.settingsHtml(SETTINGS), EXPECTED_NEIGHBOURS_HTML);
+});
+
+test("C34-R2 player timer: 5 s refresh keeps #settings untouched while an input is focused, and refreshes once focus leaves", async () => {
+  const live = playerSettingsWithRecruitment({ rate: 1 });
+  const page = await bootPlayer({ settings: live });
+  await page.fire("tabs", "click", button({ view: "sandbox" }));
+  const settingsNode = page.nodes.get("settings");
+  const focusedSlider = { tagName: "INPUT", id: "set-recruitmentRate" };
+  settingsNode.contains = (candidate) => candidate === focusedSlider;
+  page.document.activeElement = focusedSlider;
+
+  // Replace innerHTML with a sentinel; a timer redraw would overwrite it.
+  settingsNode.innerHTML = "<!-- kept-same-element -->";
+  for (const timer of page.intervals) timer.fn();
+  await page.settle();
+  assert.equal(settingsNode.innerHTML, "<!-- kept-same-element -->",
+    "5 s timer must not replace #settings while an input inside it is focused");
+
+  // Once focus leaves the input, the next 5 s timer pass refreshes #settings.
+  page.document.activeElement = null;
+  for (const timer of page.intervals) timer.fn();
+  await page.settle();
+  assert.match(settingsNode.innerHTML, /data-slider="recruitmentRate"/,
+    "after focus leaves, the next 5 s timer refreshes #settings");
+});
+
+test("C34-R2 mutant n1: player save clears settingsDraft so a later poll reflects the server value instead of stale draft", async () => {
+  const live = playerSettingsWithRecruitment({ rate: 1 });
+  const page = await bootPlayer({ settings: live });
+  await page.fire("tabs", "click", button({ view: "sandbox" }));
+  const slider = { value: "2.5", dataset: { slider: "recruitmentRate" }, setAttribute() {}, closest(s) { return s === "input[data-slider]" ? this : null; } };
+  await page.fire("settings", "input", slider);
+  assert.equal(page.nodes.get("set-val-recruitmentRate").textContent, "2.5x");
+
+  // Save succeeds (mock returns live with rate 1); draft for recruitmentRate MUST be cleared so readout resets to server's 1x, not stuck on draft 2.5x.
+  await page.fire("settings", "click", button({ apply: "recruitmentRate" }));
+  assert.equal(page.posts.length, 1);
+  assert.match(page.html("settings"), /<output class="now" id="set-val-recruitmentRate" for="set-recruitmentRate">1x<\/output>/,
+    "cleared draft after save shows server value rather than stale draft 2.5x");
+  assert.match(page.html("settings"), /<button type="button" id="set-apply-recruitmentRate" data-apply="recruitmentRate" disabled>Apply<\/button>/);
 });

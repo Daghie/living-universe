@@ -56,8 +56,8 @@ strategic stockpile placement. Ordinary lending and resupply protect source work
 needs; real factory mineral bills may draw below those buffers while source job
 inputs and spare fits stay protected. The faction-wide strategic goal still guides
 mining and mineral sales.
-See [mineral reserves](MINERAL-RESERVES.md). Fleet bases target two spare complete
-fits per assigned pilot; a grounded pilot also needs a complete issue. Pending
+See [mineral reserves](MINERAL-RESERVES.md). Fleet bases target spare complete
+fits per assigned pilot (the reserve-depth setting, default two; fixed two before 1.0.2); a grounded pilot also needs a complete issue. Pending
 replacement requirements remain visible alongside those targets. These targets
 use the pilots' validated loadouts, including fittings outside the small public
 market catalogue. Freight uses each item's packaged volume and the hauler's fitted

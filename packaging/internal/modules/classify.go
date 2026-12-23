@@ -193,7 +193,6 @@ var rules = []struct {
 	}},
 	{"livingUniverse", []string{
 		"server/scripts/verifyLivingUniverse",
-		"server/scripts/syncLivingUniversePortraits",
 		"server/scripts/verifyAmbientTrafficPilot",
 		"server/scripts/verifySyntheticChatPresence",
 		"server/src/space/npc/ambientTraffic/livingUniverse",
