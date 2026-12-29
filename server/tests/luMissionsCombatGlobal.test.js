@@ -260,7 +260,6 @@ function tableHasLoot(table) {
 
 test("every rat of every site has a loot table that can drop (a rat on the empty pending table fails)", needsReference, () => {
   const npcData = require("../src/space/npc/npcData");
-  require("../src/_secondary/missionLoot").ensureRowSource();
   // P2: the sites' rats are the group's own guaranteed-loot profiles (lu_global_<group>_<stock>).
   require("../src/_secondary/luMissions/globalLoot").ensureRowSource();
   const seen = new Map();

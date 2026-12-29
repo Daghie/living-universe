@@ -1,6 +1,7 @@
 "use strict";
 
 const { bumpDogmaInvalidationVersion } = require("../character/dogmaInvalidationVersion");
+const { noteLocationDogmaChanged } = require("../character/locationDogmaVersion");
 
 // The verified numeric base-resource subset of the native /dogma editor.
 // These are temporary staff-session inputs, never type or mutaplasmid data.
@@ -56,6 +57,7 @@ function setAttributeOverride(session, item, attributeID, value) {
   if (!bySession.has(session)) bySession.set(session, new Set());
   bySession.get(session).add(itemID);
   bumpDogmaInvalidationVersion();
+  noteLocationDogmaChanged(itemID);
   return true;
 }
 
@@ -64,6 +66,7 @@ function clearShipOverrides(session, itemID) {
   byItemID.delete(Number(itemID));
   bySession.get(session)?.delete(Number(itemID));
   bumpDogmaInvalidationVersion();
+  noteLocationDogmaChanged(itemID);
   return true;
 }
 

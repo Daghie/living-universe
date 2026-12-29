@@ -320,6 +320,7 @@ function initializeManagerGroup1Binding14(scope) {
       : undefined;
   },
   getContentProfile: (...args) => (0, scope.getContentProfile)(...args),
+  isPersistedAbyssalContentProfileReference: (...args) => (0, scope.isPersistedAbyssalContentProfileReference)(...args),
   isAbyssalFilamentItem: (...args) => (0, scope.isAbyssalFilamentItem)(...args),
   getActiveTraceState: (...args) => (0, scope.getActiveTraceState)(...args),
   getCharacterID: (...args) => (0, scope.getCharacterID)(...args),

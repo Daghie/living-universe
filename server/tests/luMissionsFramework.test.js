@@ -3,7 +3,7 @@
 // b26 P2: the LU missions framework on the two stock seams (offer provider, lifecycle listener).
 // Design: internal-docs/reviewers/missions/DESIGN-b26-missions-P2-P3-20261117.md section 2.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const reference = require("./helpers/referenceData").linkReferenceData();
@@ -19,6 +19,7 @@ const agentAuthority = require("../src/services/agent/agentAuthority");
 const missionAuthority = require("../src/services/agent/missionAuthority");
 const runtime = require("../src/services/agent/agentMissionRuntime");
 const itemStore = require("../src/services/inventory/itemStore");
+const random = require("../src/common/random");
 const { createLuMissionFramework } = require("../src/_secondary/luMissions/framework");
 const shells = require("../src/_secondary/luMissions/shells");
 
@@ -43,8 +44,15 @@ function newCharacter(agent) {
   return characterID;
 }
 
+// Stock 261223.2 draws a Distribution offer at random. The draw is the same in every request here, so another stock
+// mission can only come from a pool or a pick that LU changed.
 function request(characterID, agentID) {
-  runtime.doAgentAction(characterID, agentID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_REQUEST);
+  const restore = random.overrideRandomSource(() => 0.5);
+  try {
+    runtime.doAgentAction(characterID, agentID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_REQUEST);
+  } finally {
+    restore();
+  }
   return runtime.getMissionRecord(characterID, agentID);
 }
 

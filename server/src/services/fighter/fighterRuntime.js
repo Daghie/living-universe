@@ -77,6 +77,8 @@ const {
   listHostFighterOccupancy,
 } = require(path.join(__dirname, "./fighterInventory"));
 const {
+  beginFighterDogmaTick,
+  endFighterDogmaTick,
   resolveFighterOperationalAttributes,
   resolveFighterAbilitySnapshot,
 } = require(path.join(__dirname, "./fighterDogma"));
@@ -2142,8 +2144,6 @@ function clearFighterCommandState(entity) {
 
   entity.fighterCommand = null;
   entity.fighterRecallTubeFlagID = null;
-  // A manual move, launch or recall overrides an attack order still flying in.
-  entity.fighterApproachOrders = null;
 }
 
 function resolveRuntimeSceneForSession(runtime, session, systemID = 0) {
@@ -2684,16 +2684,6 @@ function getFighterOrbitDistance(fighterItemOrTypeID) {
   );
 }
 
-// includePending: a warp order still waiting in the scene's movement queue
-// (EveJS 261028; the old pendingWarp) counts for the fighter's own hull.
-function isFighterWarpTravel(scene, entity, includePending = true) {
-  return Boolean(entity && (
-    String(entity.mode || "").toUpperCase() === "WARP" ||
-    (includePending && scene && typeof scene.hasQueuedWarpOrder === "function" &&
-      scene.hasQueuedWarpOrder(entity))
-  ));
-}
-
 // The distance a squadron orbits at while it uses an ability. Its own orbit
 // range is kept when that is inside the ability's reach (range, plus falloff
 // where the range check allows it). A longer orbit range would hold the
@@ -2728,15 +2718,10 @@ function syncFighterOffensiveMovement(
     return false;
   }
 
-  // Do not replace a native warp/alignment with a subwarp follow, or chase a
-  // target's moving warp ball. Its landing point is reconsidered on the next tick.
-  if (isFighterWarpTravel(scene, fighterEntity) || isFighterWarpTravel(scene, targetEntity, false)) {
-    return false;
-  }
-  const fireGate = getAbilityFireGateMeters(abilitySnapshot);
-  const preferredOrbitDistance = Math.min(
+  const preferredOrbitDistance = resolveFighterAbilityOrbitDistance(
     getFighterOrbitDistance(fighterEntity),
-    fireGate > 0 ? fireGate : Infinity,
+    Math.max(0, toNumber(abilitySnapshot.rangeMeters, 0)) +
+      Math.max(0, toNumber(abilitySnapshot.falloffMeters, 0)),
   );
   const desiredAttackRange = Math.max(
     preferredOrbitDistance,
@@ -2755,174 +2740,22 @@ function syncFighterOffensiveMovement(
   );
 
   if (currentSurfaceDistance > chaseRange + 1) {
-    // Fighters already use native dynamic-entity warp for recall. Use it for
-    // a distant same-system chase too, retaining ordinary interdiction checks.
-    if (
-      currentSurfaceDistance > FIGHTER_RECALL_WARP_MINIMUM_DISTANCE_METERS &&
-      typeof scene.warpDynamicEntityToPoint === "function"
-    ) {
-      const warpResult = scene.warpDynamicEntityToPoint(
-        fighterEntity, cloneVector(targetEntity.position), { warpSpeedAU: 3 },
-      );
-      if (warpResult && warpResult.success) {
-        persistFighterEntityState(fighterEntity);
-        return false;
-      }
-    }
-    if (
-      fighterEntity.mode !== "FOLLOW" ||
-      !entityIDsEqual(fighterEntity.targetEntityID, targetEntity.itemID) ||
-      Math.abs(toNumber(fighterEntity.followRange, 0) - desiredAttackRange) >= 1
-    ) {
-      scene.followShipEntity(
-        fighterEntity, targetEntity.itemID, desiredAttackRange, { broadcast: true },
-      );
-    }
-    return false;
-  }
-
-  if (
-    fighterEntity.mode !== "ORBIT" ||
-    !entityIDsEqual(fighterEntity.targetEntityID, targetEntity.itemID) ||
-    Math.abs(toNumber(fighterEntity.orbitDistance, 0) - preferredOrbitDistance) >= 1
-  ) {
-    scene.orbitShipEntity(
-      fighterEntity, targetEntity.itemID, preferredOrbitDistance, { broadcast: true },
+    scene.followShipEntity(
+      fighterEntity,
+      targetEntity.itemID,
+      desiredAttackRange,
+      { broadcast: true },
     );
-  }
-  return currentSurfaceDistance <= chaseRange + 1;
-}
-
-// Distance at which the fire cycle starts shooting (optimal + falloff).
-function getAbilityFireGateMeters(abilityMeta) {
-  return Math.max(0, toNumber(abilityMeta && abilityMeta.rangeMeters, 0)) +
-    Math.max(0, toNumber(abilityMeta && abilityMeta.falloffMeters, 0));
-}
-
-// An item-targeted order given out of range is parked here instead of refused:
-// the squadron flies in and the ability is activated for real (charge,
-// cooldown, duration) once it is inside getAbilityFireGateMeters. The slot
-// stays idle on the client meanwhile. Runtime-only; never persisted.
-function setFighterApproachOrder(fighterEntity, slotID, targetID, nowMs) {
-  if (!fighterEntity.fighterApproachOrders) {
-    fighterEntity.fighterApproachOrders = {};
-  }
-  fighterEntity.fighterApproachOrders[toInt(slotID, -1)] = {
-    targetID: toInt(targetID, 0),
-    sinceMs: nowMs,
-  };
-}
-
-function clearFighterApproachOrder(fighterEntity, slotID) {
-  const orders = fighterEntity && fighterEntity.fighterApproachOrders;
-  if (!orders || !orders[toInt(slotID, -1)]) {
     return false;
   }
-  delete orders[toInt(slotID, -1)];
-  return true;
-}
 
-// Scene removal is the normal dock/jump/destruction path. Also reject a
-// retained entity whose lifecycle or session has already left this system.
-function isFighterOrderEntityPresent(scene, entity) {
-  if (
-    !entity || entity.destroyed === true ||
-    entity.destructionState === "destroyed" ||
-    (toNumber(entity.structureHP, 0) > 0 &&
-      toNumber(entity.conditionState && entity.conditionState.damage, 0) >= 1)
-  ) {
-    return false;
-  }
-  const systemID = toInt(scene && scene.systemID, 0);
-  if (systemID > 0 && toInt(entity.systemID, systemID) !== systemID) {
-    return false;
-  }
-  const session = entity.session;
-  return !(
-    session && Object.prototype.hasOwnProperty.call(session, "_space") &&
-    (!session._space ||
-      (systemID > 0 && toInt(session._space.systemID, 0) !== systemID))
+  scene.orbitShipEntity(
+    fighterEntity,
+    targetEntity.itemID,
+    preferredOrbitDistance,
+    { broadcast: true },
   );
-}
-
-function returnFighterAfterCancelledOrder(scene, fighterEntity, controllerEntity, ownerSession, nowMs) {
-  // Use the ordinary recall path, including tube validation and active-slot cleanup.
-  if (ownerSession && recallFightersToTubes(ownerSession, [fighterEntity.itemID]).success) {
-    return;
-  }
-  // A disconnected controller can still have its carrier in this scene.
-  clearFighterCommandState(fighterEntity);
-  removeAllFighterEwarEffects(scene, fighterEntity, controllerEntity);
-  clearEntityAbilityStates(fighterEntity);
-  fighterEntity.fighterCommand = "RECALL_TUBE";
-  fighterEntity.fighterRecallTubeFlagID = toInt(fighterEntity.tubeFlagID, 0);
-  syncFighterRecallTravel(scene, fighterEntity, controllerEntity,
-    surfaceDistance(fighterEntity, controllerEntity, scene, nowMs, "fighter-cancel-return"));
-}
-
-function processFighterApproachOrders(scene, fighterEntity, controllerEntity, ownerSession, nowMs) {
-  const orders = fighterEntity.fighterApproachOrders;
-  if (!orders) {
-    return;
-  }
-  if (fighterEntity.fighterCommand === "RECALL_TUBE") {
-    fighterEntity.fighterApproachOrders = null;
-    return;
-  }
-  for (const slotID of ABILITY_SLOT_IDS) {
-    const order = orders[slotID];
-    if (!order) {
-      continue;
-    }
-    const abilityMeta =
-      resolveFighterAbilitySnapshot(fighterEntity, controllerEntity, slotID) ||
-      getFighterAbilityMetaForSlot(fighterEntity.typeID, slotID);
-    const targetEntity = scene.getEntityByID(order.targetID);
-    if (
-      !ownerSession ||
-      !abilityMeta ||
-      !isFighterOrderEntityPresent(scene, targetEntity) ||
-      !canPlayerCompanionActOnTarget(
-        scene,
-        ownerSession,
-        fighterEntity,
-        controllerEntity,
-        targetEntity,
-      )
-    ) {
-      // A same-system warp remains a valid chase. Dock/jump/loss cancels it.
-      delete orders[slotID];
-      notifyAbilityDeactivated(ownerSession, fighterEntity.itemID, slotID, null);
-      returnFighterAfterCancelledOrder(scene, fighterEntity, controllerEntity, ownerSession, nowMs);
-      return;
-    }
-    if (isFighterWarpTravel(scene, fighterEntity) || isFighterWarpTravel(scene, targetEntity, false)) {
-      continue;
-    }
-    if (
-      surfaceDistance(
-        fighterEntity,
-        targetEntity,
-        scene,
-        nowMs,
-        "fighter-approach-order",
-      ) > getAbilityFireGateMeters(abilityMeta)
-    ) {
-      syncFighterOffensiveMovement(scene, fighterEntity, targetEntity, abilityMeta, nowMs);
-      continue;
-    }
-    delete orders[slotID];
-    const result = activateAbilitySlots(
-      ownerSession,
-      [fighterEntity.itemID],
-      slotID,
-      order.targetID,
-      { allowApproach: false },
-    );
-    if (!result || result.success !== true) {
-      notifyAbilityDeactivated(ownerSession, fighterEntity.itemID, slotID, null);
-    }
-  }
+  return currentSurfaceDistance <= chaseRange + 1;
 }
 
 function buildCombinedFighterDamageResult(passes, rawDamage, fighterEntity, destroyed) {
@@ -3071,12 +2904,9 @@ function handleFighterDestroyed(scene, fighterEntity) {
     return false;
   }
 
-  clearFighterCommandState(fighterEntity);
   const controllerID = toInt(fighterEntity.controllerID, 0);
   const controllerEntity = controllerID > 0 ? scene.getEntityByID(controllerID) : null;
   removeAllFighterEwarEffects(scene, fighterEntity, controllerEntity);
-  // Effect removal needs the old target IDs before the slot data is discarded.
-  clearEntityAbilityStates(fighterEntity);
   const controllerOwnerID = toInt(fighterEntity.controllerOwnerID, 0);
   const ownerSession = resolveFighterControllerSession(fighterEntity, controllerEntity);
   let notified = false;
@@ -3132,9 +2962,6 @@ function executeFighterOffensiveCycle(scene, fighterEntity, controllerEntity, sl
     return { continueActive: false, deactivate: true };
   }
 
-  if (isFighterWarpTravel(scene, fighterEntity) || isFighterWarpTravel(scene, targetEntity, false)) {
-    return { continueActive: true, deactivate: false };
-  }
   syncFighterOffensiveMovement(
     scene,
     fighterEntity,
@@ -3146,10 +2973,7 @@ function executeFighterOffensiveCycle(scene, fighterEntity, controllerEntity, sl
     fighterEntity, targetEntity, scene, nowMs, "fighter-offensive-cycle",
   );
   // Turrets already apply falloff in their solver; missiles need it below.
-  // LU: past optimal + 3x falloff nothing hits, so no cycle is spent on a target that far off
-  // (a squadron chasing a target that warped away flies in first, see the approach order).
-  if (shotDistance > snapshot.rangeMeters + Math.max(0, snapshot.falloffMeters) * 3 + 1 ||
-      (snapshot.falloffMeters <= 0 && shotDistance > snapshot.rangeMeters + 1)) {
+  if (snapshot.falloffMeters <= 0 && shotDistance > snapshot.rangeMeters + 1) {
     return { continueActive: true, deactivate: false };
   }
 
@@ -4472,8 +4296,6 @@ function recallFightersToTubes(session, rawFighterIDs) {
       notifyAbilityDeactivated(ownerSession, fighterEntity.itemID, slotID, null);
     }
 
-    // Return commands supersede every deferred attack before recall can tick.
-    clearFighterCommandState(fighterEntity);
     fighterEntity.fighterCommand = "RECALL_TUBE";
     fighterEntity.fighterRecallTubeFlagID = tubeFlagID;
     scene.followShipEntity(
@@ -4546,8 +4368,6 @@ function queueControlledFightersReturnToTubes(scene, controllerEntity, options =
       continue;
     }
 
-    // Return commands supersede every deferred attack before recall can tick.
-    clearFighterCommandState(fighterEntity);
     cancelPendingAbilityForRecall(fighterEntity, ownerSession);
     fighterEntity.fighterCommand = "RECALL_TUBE";
     fighterEntity.fighterRecallTubeFlagID = tubeFlagID;
@@ -4607,7 +4427,6 @@ function validateAbilityActivation(
   rawTarget,
   nowMs,
   offenseAtMs,
-  options = {},
 ) {
   if (!scene || !isFighterEntity(fighterEntity) || !abilityMeta) {
     return {
@@ -4688,40 +4507,22 @@ function validateAbilityActivation(
           error: safetyRestrictionError,
         };
       }
-      // Fighter commands have no carrier-distance limit (stock 261115.2 dropped
-      // the 261108.1 control-range rule). Ability reach is measured from the
-      // squadron.
-      // Beyond the ability's own range the order still stands and the squadron closes in.
-      // 261108.1 does this with pendingAbilityActivation; LU's approach order (with warp
-      // chase and the fire gate) already does it, so validation answers `approach` and
-      // stock's beyondAbilityRange path stays unused.
-      if (
-        isFighterWarpTravel(scene, fighterEntity) || isFighterWarpTravel(scene, targetEntity, false) ||
-        (abilityMeta.rangeMeters > 0 &&
+      // Fighter commands have no carrier-distance limit. Ability reach is
+      // measured from the squadron; out-of-range orders stay pending while it
+      // closes in, until OnFighterAbilitySlotActivated starts the client cycle.
+      const beyondAbilityRange =
+        abilityMeta.rangeMeters > 0 &&
         surfaceDistance(
           fighterEntity,
           targetEntity,
           scene,
           nowMs,
           "fighter-ability-activation",
-        ) > getAbilityFireGateMeters(abilityMeta))
-      ) {
-        if (options.allowApproach === false) {
-          return {
-            success: false,
-            error: buildAbilityError("That target is outside fighter ability range."),
-          };
-        }
-        // Out of range: the squadron flies in first (see setFighterApproachOrder).
-        return {
-          success: true,
-          approach: true,
-          targetID: toInt(targetEntity.itemID, 0),
-        };
-      }
+        ) > abilityMeta.rangeMeters;
       return {
         success: true,
         targetID: toInt(targetEntity.itemID, 0),
+        beyondAbilityRange,
       };
     }
     case TARGET_MODE_POINTTARGETED: {
@@ -4804,7 +4605,7 @@ function recordFighterOffensiveAggression(
   }
 }
 
-function activateAbilitySlots(session, rawFighterIDs, rawAbilitySlotID, rawTarget = null, options = {}) {
+function activateAbilitySlots(session, rawFighterIDs, rawAbilitySlotID, rawTarget = null) {
   const shipState = getShipStateForSession(session);
   const fighterIDs = normalizeFighterIDList(rawFighterIDs);
   const errors = [];
@@ -4901,19 +4702,9 @@ function activateAbilitySlots(session, rawFighterIDs, rawAbilitySlotID, rawTarge
       rawTarget,
       nowMs,
       offenseAtMs,
-      options,
     );
     if (!validation.success) {
       errors.push([fighterID, validation.error]);
-      continue;
-    }
-    // An accepted ability replaces the squadron's previous pending order,
-    // including orders in another slot or on another target.
-    clearFighterCommandState(fighterEntity);
-    if (validation.approach === true) {
-      const approachTarget = scene.getEntityByID(validation.targetID);
-      setFighterApproachOrder(fighterEntity, abilitySlotID, validation.targetID, nowMs);
-      syncFighterOffensiveMovement(scene, fighterEntity, approachTarget, abilityMeta, nowMs);
       continue;
     }
 
@@ -5044,6 +4835,7 @@ function activateAbilitySlots(session, rawFighterIDs, rawAbilitySlotID, rawTarge
     } else if (
       abilityMeta.isOffensive === true &&
       !isJammerAbilitySnapshot(abilityMeta) &&
+      !usesContinuousAbilityCycle(abilityMeta) &&
       !isKamikazeAbility(abilityMeta) &&
       !isLaunchBombAbility(abilityMeta)
     ) {
@@ -5134,9 +4926,6 @@ function deactivateAbilitySlots(session, rawFighterIDs, rawAbilitySlotID) {
         abilitySlotID,
       ) ||
       getFighterAbilityMetaForSlot(fighterEntity.typeID, abilitySlotID);
-    if (clearFighterApproachOrder(fighterEntity, abilitySlotID)) {
-      continue;
-    }
     let existingState = refreshAbilityCharges(
       fighterEntity,
       abilitySlotID,
@@ -5678,6 +5467,11 @@ function resolvePendingAbilityActivation(scene, fighterEntity, ownerSession, now
 }
 
 function tickScene(scene, now) {
+  beginFighterDogmaTick();
+  try { return tickSceneInner(scene, now); } finally { endFighterDogmaTick(); }
+}
+
+function tickSceneInner(scene, now) {
   const numericNow = toNumber(
     now,
     scene && typeof scene.getCurrentSimTimeMs === "function"
@@ -5689,15 +5483,6 @@ function tickScene(scene, now) {
   for (const fighterEntity of getSceneFighterEntities(scene)) {
     const controllerID = toInt(fighterEntity.controllerID, 0);
     const controllerEntity = controllerID > 0 ? scene.getEntityByID(controllerID) : null;
-    if (
-      !isFighterOrderEntityPresent(scene, fighterEntity) ||
-      (fighterEntity.squadronSize !== undefined && toInt(fighterEntity.squadronSize, 0) <= 0)
-    ) {
-      removeAllFighterEwarEffects(scene, fighterEntity, controllerEntity);
-      clearFighterCommandState(fighterEntity);
-      clearEntityAbilityStates(fighterEntity);
-      continue;
-    }
     const controllerScopeMismatch = Boolean(
       controllerEntity &&
       !securityScopesExactlyMatch(
@@ -5705,7 +5490,7 @@ function tickScene(scene, now) {
         getPlayerCompanionSecurityScope(controllerEntity, { controller: true }),
       )
     );
-    if ((controllerID > 0 && !isFighterOrderEntityPresent(scene, controllerEntity)) || controllerScopeMismatch) {
+    if ((controllerID > 0 && !controllerEntity) || controllerScopeMismatch) {
       abandonFighterInSpace(scene, fighterEntity, {
         notify: true,
         stopMovement: true,
@@ -5723,13 +5508,6 @@ function tickScene(scene, now) {
         scene,
         fighterEntity,
         controllerEntity,
-        numericNow,
-      );
-      processFighterApproachOrders(
-        scene,
-        fighterEntity,
-        controllerEntity,
-        ownerSession,
         numericNow,
       );
       resolvePendingAbilityActivation(scene, fighterEntity, ownerSession, numericNow);
@@ -5765,7 +5543,7 @@ function tickScene(scene, now) {
         if (scopedTargetID > 0) {
           const scopedTargetEntity = scene.getEntityByID(scopedTargetID);
           if (
-            !isFighterOrderEntityPresent(scene, scopedTargetEntity) ||
+            !scopedTargetEntity ||
             !canPlayerCompanionActOnTarget(
               scene,
               ownerSession,
@@ -5801,12 +5579,6 @@ function tickScene(scene, now) {
               );
             }
             abilityStateChanged = true;
-            if (hadActiveWindow) {
-              returnFighterAfterCancelledOrder(
-                scene, fighterEntity, controllerEntity, ownerSession, numericNow,
-              );
-              break;
-            }
             continue;
           }
         }

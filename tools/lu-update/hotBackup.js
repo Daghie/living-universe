@@ -33,7 +33,7 @@ async function createHotBackup(installRoot, options = {}) {
   const root = path.resolve(installRoot);
   const deps = options.deps;
   const inventory = deps.buildInventory(root, {});
-  const override = backup.dataRootOverrideRefusal(inventory);
+  const override = backup.dataRootOverrideRefusal(inventory, root);
   if (override) return { ok: false, refusals: [override], warnings: [] };
   const sidecars = pendingSidecars(root, inventory.entries);
   if (sidecars.length) {
@@ -141,7 +141,7 @@ async function createFastSnapshot(installRoot, options = {}) {
   const root = path.resolve(installRoot);
   const deps = options.deps;
   const inventory = deps.buildInventory(root, {});
-  const override = backup.dataRootOverrideRefusal(inventory);
+  const override = backup.dataRootOverrideRefusal(inventory, root);
   if (override) return { ok: false, refusals: [override], warnings: [] };
   const journals = pendingJournals(root, inventory.entries);
   if (journals.length) {

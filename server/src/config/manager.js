@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const EVEJS_VERSION = "261130.2";
+const EVEJS_VERSION = "261223.2";
 const CONFIG_SCHEMA_VERSION = 1;
 const DOMAIN_NAMES = Object.freeze([
   "server",
@@ -137,6 +137,8 @@ const LEGACY_TOMBSTONES = new Set([
   "miningMissionsEnabled",
   "xEveEnabled",
   "livingConflictProtectionEnabled",
+  // Stock 261223.2 places the wormhole Sleepers itself: LU's module and its switch are gone.
+  "wormholeSleeperGuardsEnabled",
   ...DELETE_KEYS,
   ...DECONFIGURED_KEYS,
   ...REPLACED_KEYS,

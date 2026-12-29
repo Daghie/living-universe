@@ -1,6 +1,5 @@
 "use strict";
 
-const { cloneValue: walkCloneValue } = require("../../common/clone");
 const path = require("path");
 
 const BaseService = require(path.join(__dirname, "../baseService"));
@@ -11,17 +10,12 @@ const missionAuthority = require(path.join(__dirname, "./missionAuthority"));
 const visionsOfGreatness = require("./visionsOfGreatness");
 const fracturedLegacy = require("./fracturedLegacy");
 const bloodStainedStars = require("./bloodStainedStars");
-// Phase 0 / 0.C: agent/epic-arc state via an ownership-scoped repository.
 const {
-  createTableRepository,
-} = require(path.join(__dirname, "../../gameStore/tableRepository"));
-const repo = createTableRepository("service:agent", { strict: true });
-const {
+  getCharacterStateSnapshot,
   getEpicArcReplayBlock,
 } = require(path.join(__dirname, "./missionRuntimeState"));
 
 const AGENT_TYPE_EPIC_ARC = 10;
-const MISSION_RUNTIME_TABLE = "missionRuntimeState";
 
 let availabilityCache = null;
 
@@ -43,10 +37,6 @@ function normalizeMissionID(value) {
     return null;
   }
   return /^-?\d+$/.test(text) ? Number.parseInt(text, 10) : text;
-}
-
-function cloneValue(value) {
-  return value === undefined ? JSON.parse(JSON.stringify(value)) : walkCloneValue(value);
 }
 
 function isEpicMissionRecord(missionRecord) {
@@ -170,21 +160,6 @@ function characterStateReferencesAgent(characterState, agentID) {
     .some((missionRecord) => missionRecordReferencesAgent(missionRecord, agentID));
 }
 
-function getExistingCharacterStateSnapshot(characterID) {
-  const normalizedCharacterID = normalizePositiveInteger(characterID, 0);
-  if (!normalizedCharacterID) {
-    return null;
-  }
-  const result = repo.read(
-    MISSION_RUNTIME_TABLE,
-    `/charactersByID/${normalizedCharacterID}`,
-  );
-  if (!result.success || !result.data || typeof result.data !== "object") {
-    return null;
-  }
-  return cloneValue(result.data);
-}
-
 function isRootEpicArcAgent(agentID) {
   return getAvailabilityCache().rootSourceAgentIDs.has(
     normalizePositiveInteger(agentID, 0),
@@ -222,7 +197,7 @@ function agentHasEpicMissionsForCharacter(agentID, characterID = 0, options = {}
   const characterState = Object.prototype.hasOwnProperty.call(options, "characterState")
     ? options.characterState
     : normalizePositiveInteger(characterID, 0) > 0
-      ? getExistingCharacterStateSnapshot(characterID)
+      ? getCharacterStateSnapshot(characterID)
       : null;
   const capturedArc = [visionsOfGreatness, fracturedLegacy, bloodStainedStars].find(arc => arc.isAgent(normalizedAgentID));
   if (capturedArc) {
@@ -262,7 +237,6 @@ EpicArcStatusService._testing = {
   agentHasEpicMissionsForCharacter,
   characterStateReferencesAgent,
   clearAvailabilityCacheForTests,
-  getExistingCharacterStateSnapshot,
   getAvailabilitySnapshot() {
     const cache = getAvailabilityCache();
     return {

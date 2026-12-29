@@ -43,6 +43,7 @@ const SETTINGS_PATH = "_local/lu-update/settings.json";
 const DEFAULT_BACKUP_ROOT = "_backup/lu-data";
 const RUN_LOCK_FILE = ".run.lock";
 const runState = require("./state.js");
+const storeJob = require("./storeJob.js");
 
 let sqliteModule = null;
 function sqlite() {
@@ -403,12 +404,13 @@ function acquireMarketSnapshotLock(root, selected, lease) {
     assertMarketFileIdentity(root, selected);
     // The existing writer reservation prevents even a raw SQLite writer. Check
     // the owner here without opening another writer or creating a journal.
-    lease.assertHeldInTransaction(db);
+    lease.assertHeldInTransaction(db, { allowExpiredWhileLocked: true });
   };
-  const release = () => {
+  // A lock that ends well renews the lease: the owner row still shows its age from before the copy.
+  const release = (keep = false) => {
     if (!db) return;
     try {
-      if (db.isTransaction) db.exec("ROLLBACK");
+      if (db.isTransaction) db.exec(keep ? "COMMIT" : "ROLLBACK");
     } finally {
       const closing = db;
       db = null;
@@ -422,6 +424,8 @@ function acquireMarketSnapshotLock(root, selected, lease) {
     // changing journal mode, leaving the separate VACUUM INTO reader usable.
     db = new (sqlite().DatabaseSync)(`${pathToFileURL(identity.canonical).href}?mode=rw`);
     db.exec("BEGIN IMMEDIATE");
+    lease.reserveInTransaction(db);
+    db.exec("PRAGMA busy_timeout = 5000"); // for the renewal at the end; a busy Market was refused above at once
     check();
   } catch (error) {
     release();
@@ -433,7 +437,12 @@ function acquireMarketSnapshotLock(root, selected, lease) {
     }
     throw error;
   }
-  return { file, check, release };
+  return { file, check, renew: check,
+    release() {
+      if (!db) return;
+      try { lease.renewInTransaction(db, { allowExpiredWhileLocked: true }); } catch (error) { release(); throw error; }
+      release(true);
+    } };
 }
 
 function acquireMaintenanceLease(worldFile, options = {}) {
@@ -627,17 +636,11 @@ function worldLevelOfCopy(deps, copyFile) {
 // server's world is then outside this install, and the tool would back up or restore the wrong
 // one. P1's server check refuses on it, but a caller with skipChecks never runs that, so every
 // run checks the inventory itself.
-function dataRootOverrideRefusal(inventory) {
-  const override = inventory && inventory.dataRootOverride;
-  if (!override || typeof override !== "object" || !Object.keys(override).length) return null;
-  const names = Object.keys(override);
-  return refusal(
-    "DATA_ROOT_OVERRIDE",
-    `${names.join(" and ")} ${names.length > 1 ? "are" : "is"} set, so the server keeps its world outside ` +
-      "this install's _local folder. The tool only backs up and restores the install's own data.",
-    `Run the command again without ${names.join(" or ")} set.`,
-    { variables: override },
-  );
+// The same goes for a world kept elsewhere by _local/gameStore.root.
+function dataRootOverrideRefusal(inventory, installRoot) {
+  const found = require("../../server/src/_secondary/luWorldLevelGate")
+    .worldElsewhere(path.resolve(installRoot), inventory?.dataRootOverride, "Run the command again.");
+  return found && refusal(found.code, found.message, found.next, { variables: inventory?.dataRootOverride || null });
 }
 
 function defaultDeps() {
@@ -691,7 +694,8 @@ function uniqueBackupDir(root, date, kind) {
  *                 readWorldLevel? }  (P4's reader; loaded from ./worldLevel.js when absent)
  *   now         Date used for the folder name and manifest time
  *   onStep(step, info)  progress callback: "checked", "leased", "copied", "manifest", "second", "pruned"
- *   onMarketSnapshotReservation(lease)  Market fence under the SQLite write lock, or null after release
+ *   keeper      storeFence.keepFences() of the caller, when it keeps its own fences alive already
+ *   teller      progress.createTeller() of the caller: says how far the copy is
  *
  * Returns { ok: true, backup: { name, path, manifest }, secondCopy, pruned, warnings, refusals: [] }
  *      or { ok: false, refusals: [Refusal], warnings }.
@@ -726,13 +730,15 @@ async function createBackup(installRoot, options = {}) {
 
   let held = null;
   let marketLock = null;
+  // Copying a big store takes longer than a lease lasts: every fence is renewed until the backup is whole.
+  let ownKeeper = null;
+  const keeperOf = (lease) => (options.keeper?.has(lease) ? options.keeper : ownKeeper);
   const releaseMarketSnapshot = () => {
     if (!marketLock) return;
-    try { marketLock.release(); }
-    finally {
-      marketLock = null;
-      options.onMarketSnapshotReservation?.(null);
-    }
+    const { lease, release } = marketLock;
+    marketLock = null;
+    keeperOf(lease).reservedBy(lease, null);
+    release();
   };
   let dir = null;
   try {
@@ -753,7 +759,7 @@ async function createBackup(installRoot, options = {}) {
 
     const inventory = deps.buildInventory(root, { withLogs: Boolean(options.withLogs) });
     warnings.push(...(inventory.warnings || []));
-    const override = dataRootOverrideRefusal(inventory);
+    const override = dataRootOverrideRefusal(inventory, root);
     if (override) return refused(override, { warnings });
     const disk = deps.checkDiskSpace({ installRoot: root, backupRoot, neededBytes: inventory.totals.neededBytes });
     if (!disk.ok) return refused(disk.refusals, { warnings });
@@ -766,10 +772,13 @@ async function createBackup(installRoot, options = {}) {
     const worldLease = held.forFile(worldFile);
     const marketLease = market ? held.forFile(market.file) : null;
     if (market) {
-      marketLock = acquireMarketSnapshotLock(root, market, marketLease);
-      options.onMarketSnapshotReservation?.(marketLease);
+      marketLock = { ...acquireMarketSnapshotLock(root, market, marketLease), lease: marketLease };
     }
+    const own = held.leases.filter(lease => !options.keeper?.has(lease));
+    if (own.length) ownKeeper = require("./storeFence.js").keepFences(own);
+    if (marketLock) keeperOf(marketLease).reservedBy(marketLease, marketLock);
     const assertSnapshotHeld = () => {
+      for (const keeper of [ownKeeper, options.keeper]) keeper?.tick();
       held.assertHeld(marketLease);
       marketLock?.check();
     };
@@ -801,12 +810,15 @@ async function createBackup(installRoot, options = {}) {
       const copy = toAbs(path.join(dir, "data"), entry.path);
       fs.mkdirSync(path.dirname(copy), { recursive: true });
       const record = { path: entry.path, type: "file", linkTarget: null, category: entry.category, copyMethod: entry.copyMethod };
-      held.renew(marketLease);
+      assertSnapshotHeld();
       if (entry.copyMethod === "vacuum-into") {
         const lease = held.forFile(source);
         if (!lease) throw new Error(`SQLite source has no maintenance fence: ${entry.path}`);
         if (lease === marketLease) marketLock.check();
-        const result = copySqlite(source, copy, { leaseInstanceId: lease.instanceId });
+        const keeper = keeperOf(lease);
+        options.teller?.file(copy, entry.size);
+        const result = await keeper.whileReading(lease, source,
+          () => storeJob.runStoreJob("copySqlite", [source, copy, { leaseInstanceId: lease.instanceId }], { keeper }));
         record.sqlite = { tables: result.tables, quickCheck: "ok" };
         record.leaseReleasedInCopy = result.leaseReleasedInCopy;
       } else {
@@ -820,7 +832,7 @@ async function createBackup(installRoot, options = {}) {
         }
         record.mode = st.mode & 0o777;
       }
-      // A synchronous VACUUM/copy may outlast a TTL; never certify that snapshot.
+      // Never certify a copy of a store that someone else may have written meanwhile.
       assertSnapshotHeld();
       const st = fs.statSync(copy);
       record.size = st.size;
@@ -916,6 +928,7 @@ async function createBackup(installRoot, options = {}) {
     ), { warnings });
   } finally {
     try { releaseMarketSnapshot(); } catch (error) { warnings.push(`Could not close the Market backup connection: ${error.message}`); }
+    ownKeeper?.stop();
     if (dir) fs.rmSync(dir, { recursive: true, force: true });
     if (held?.ok) warnings.push(...held.releaseOwned());
     if (ownLock) lock.release();
@@ -992,6 +1005,7 @@ function readManifest(backupDir) {
 /**
  * Re-hash every file, open every SQLite copy read-only (quick_check + recorded tables).
  * Records the result in `verify.json` beside the manifest unless options.record === false.
+ * options.checkedBefore: only for a backup createBackup() just made in this run; its quick_check is not made twice.
  * Returns { ok, name, path, manifest, checked, problems: [{ path, problem }], refusals }.
  */
 async function verifyBackup(backupDir, options = {}) {
@@ -1026,7 +1040,9 @@ async function verifyBackup(backupDir, options = {}) {
     }
     if (entry.sqlite) {
       try {
-        const check = quickCheck(file);
+        // checkedBefore: this run checked the copy and took its hash after that. The same hash is the same bytes.
+        const known = options.checkedBefore === true && entry.sqlite.quickCheck === "ok";
+        const check = known ? { ok: true, result: ["ok"], tables: entry.sqlite.tables || [] } : await storeJob.runStoreJob("quickCheck", [file]);
         const missing = (entry.sqlite.tables || []).filter((name) => !check.tables.includes(name));
         if (!check.ok) problems.push({ path: entry.path, problem: `SQLite check failed: ${check.result.slice(0, 3).join("; ")}` });
         else if (missing.length) problems.push({ path: entry.path, problem: `missing tables: ${missing.join(", ")}` });

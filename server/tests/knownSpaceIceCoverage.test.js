@@ -33,7 +33,9 @@ const EXPECTED_SYSTEMS_BY_TYPE = new Map([
 test("every configured known-space slot and exact field composition is discoverable", {
   skip: unavailable,
 }, () => {
-  const rows = iceAuthority.listIceSystemAuthorityRows();
+  // Stock 261223.2 also lists the shattered wormholes' fields; LU's search stays in known space.
+  const allRows = iceAuthority.listIceSystemAuthorityRows();
+  const rows = allRows.filter(row => row.solarSystemID < 31_000_000);
   const intelligence = getDefaultResourceIntelligenceService();
   intelligence.reload();
   const definitions = [];
@@ -98,7 +100,12 @@ test("every configured known-space slot and exact field composition is discovera
     sources: ["generated-ice-definition"],
     authorityAdvertised: false,
   });
-  assert.equal(rows.some(row => row.solarSystemID >= 31_000_000), false, "wormhole row admitted");
+  const shattered = allRows.filter(row => row.solarSystemID >= 31_000_000);
+  assert.ok(shattered.length > 0, "stock lists shattered wormhole ice");
+  for (const typeID of new Set(shattered.flatMap(row => row.iceTypeIDs))) {
+    assert.equal(intelligence.systemsForIceType(typeID).some(systemID => systemID >= 31_000_000), false,
+      `wormhole field admitted to the search for ${typeID}`);
+  }
   assert.deepEqual(intelligence.systemsForIceType(28_627), [], "Azure Ice entered known-space scope");
   assert.deepEqual(
     intelligence.systemsForIceType(28_628),

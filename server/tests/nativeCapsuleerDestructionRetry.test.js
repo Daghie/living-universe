@@ -85,6 +85,7 @@ function fixture(failure) {
     wreckUtils: { resolveEntityWreckType: () => ({ typeID: 2, name: "Wreck" }), buildDunRotationFromDirection: () => [] },
     interactionScope: { canEntitiesInteractLocally: () => true, resolveEntityInteractionScope: () => ({ valid: true }), buildChildEntityScopeMetadata: () => ({}) },
     spaceLootEntitlement: { LOOT_RIGHTS_SNAPSHOT_VERSION: 1 }, npcEquipment: {}, // 261108.1: wreck loot security reads the owner character.
+    npcDropIdentity: { resolveNpcDropIdentity: () => ({}) }, // 261223.2; only sentries ask here
     characterState: { getCharacterRecord: () => null },
     npcSentryPolicy: { isDestructibleNpcSentry: () => false }, dungeonUniverseSiteService: {},
     // b23 rat loot chance setting at its default: multiplier 1, chances unchanged.
@@ -97,13 +98,21 @@ function fixture(failure) {
     livingUniverseRuntime: { capsuleerOutcomes: outcomes, missions: { recordKnownSpaceIceDestruction: () => ({ success: true }) } },
   };
   const filename = repo + "/server/src/space/npc/nativeNpcWreckService.js";
-  const loaded = new Module(filename, module); loaded.filename = filename;
-  loaded.require = id => {
-    if (id === "path") return path;
-    const name = path.basename(id); assert.ok(Object.hasOwn(stubs, name), "unexpected dependency " + id);
-    return stubs[name];
+  // The LU add-ons of the wreck service run for real, on the same fixtures.
+  const ADD_ONS = new Set(["luNpcWrecks", "luNpcLoot", "luShip"]);
+  const load = (file) => {
+    const loaded = new Module(file, module); loaded.filename = file;
+    loaded.require = id => {
+      if (id === "path") return path;
+      const name = path.basename(id);
+      if (ADD_ONS.has(name)) return load(path.resolve(path.dirname(file), id + ".js")).exports;
+      assert.ok(Object.hasOwn(stubs, name), "unexpected dependency " + id);
+      return stubs[name];
+    };
+    loaded._compile(fs.readFileSync(file, "utf8"), file);
+    return loaded;
   };
-  loaded._compile(fs.readFileSync(filename, "utf8"), filename);
+  const loaded = load(filename);
   ports.commitRemoval = loaded.exports.commitCapsuleerDestruction;
   return { service: loaded.exports, ship, scene, wrecks, items, rows, spawned, counts,
     get outcomes() { return outcomes; },

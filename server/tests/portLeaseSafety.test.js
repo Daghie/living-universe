@@ -140,7 +140,7 @@ test("R-L1f a foreign writer holds the lock across two due renews: the busy rene
   assert.ok(withRetry.stats.retries >= 1, "and retried");
   const old = await scenario(0);
   assert.ok(old.lapsedSamples >= 1, `the old keeper (retry off) lets the stored lease lapse across two due renews (min left ${old.minLeft} ms)`);
-  const index = fs.readFileSync(path.join(__dirname, "../src/gameStore/index.js"), "utf8").replace(/\r\n/g, "\n");
+  const index = fs.readFileSync(path.join(__dirname, "../src/gameStore/luSaveEngine.js"), "utf8").replace(/\r\n/g, "\n");
   assert.match(index, /lapsed and was reclaimed `\s*\+\s*`unclaimed|lapsed and was reclaimed \$\{[^}]*\}\s*`?\s*\+/, "the world/wallet 'lapsed and was reclaimed' wording");
   assert.match(index, /could not be read; keeping the role/, "the exact wallet text the rehearse showed ('owner row could not be read') comes from a lapse the game thread sees");
 });
@@ -212,19 +212,22 @@ test("R-L1g (R35 23:19, X2 integration) a CHUNKED batch publishes the lease afte
   assert.ok(directStats.chunks >= 4, `the batch really ran chunked (chunks=${directStats.chunks})`);
   const stats = directStats.lease.world;
   assert.ok(stats.inTxnRefreshes >= 2, `in-txn refreshes published per chunk: ${JSON.stringify(stats)} (published only at the batch end: 1)`);
-  const worker = fs.readFileSync(path.join(__dirname, "../src/gameStore/persistenceWorker.worker.js"), "utf8").replace(/\r\n/g, "\n");
-  assert.match(worker, /sqliteStore\.applyDirectBatch\(message\.table, rows, deletes, ownerFence[^\n]*\);\n\s+publishCommittedLeaseRefresh\(\);/, "applyDirect (the one call every chunk goes through) publishes after the commit");
+  const worker = fs.readFileSync(path.join(__dirname, "../src/gameStore/luDirectLane.js"), "utf8").replace(/\r\n/g, "\n");
+  assert.match(worker, /sqliteStore\.applyDirectBatch\(message\.table, rows, deletes, host\.ownerFence[^\n]*\);\n\s+publishCommittedLeaseRefresh\(\);/, "applyDirect (the one call every chunk goes through) publishes after the commit");
 });
 
 test("R-L1h (R37 S1) EVERY committed fenced txn hands its refreshed lease over: each applyDirectBatch / applyPersistenceOperation call site in the worker is followed by publishCommittedLeaseRefresh, and a new call site fails this pin until it is classified", () => {
-  const worker = fs.readFileSync(path.join(__dirname, "../src/gameStore/persistenceWorker.worker.js"), "utf8").replace(/\r\n/g, "\n");
+  // LU's lane (luDirectLane.js) and the stock worker file whose two journaled lanes call back into it
+  const read = file => fs.readFileSync(path.join(__dirname, "../src/gameStore", file), "utf8").replace(/\r\n/g, "\n");
+  const lane = read("luDirectLane.js"), stock = read("persistenceWorker.worker.js"), worker = lane + stock;
   const sites = [...worker.matchAll(/sqliteStore\.(applyDirectBatch|applyPersistenceOperation)\(/g)];
   assert.equal(sites.length, 3, `the worker has exactly 3 fenced-txn call sites (found ${sites.length}): applyDirect, applyWrite, finishDeferredWrite - classify a new one`);
   // 1. the direct lane (plain batch, jumped batch and every X2 chunk all go through applyDirect)
-  assert.match(worker, /sqliteStore\.applyDirectBatch\(message\.table, rows, deletes, ownerFence[^\n]*\);\n\s+publishCommittedLeaseRefresh\(\);/);
+  assert.match(worker, /sqliteStore\.applyDirectBatch\(message\.table, rows, deletes, host\.ownerFence[^\n]*\);\n\s+publishCommittedLeaseRefresh\(\);/);
   // 2. the 'write' lane: applyWrite wraps applyPersistenceOperation; its only caller publishes right after
-  assert.match(worker, /const applied = applyWrite\(msg\);\n\s+publishCommittedLeaseRefresh\(\);/);
+  assert.match(stock, /applied = applyWrite\(msg\);\n\s+\} finally \{\n\s+writeEnded\(\);\n\s+\}\n\s+if \(lu\.on\) lu\.journaledWriteSaved\(msg\);/);
+  assert.match(lane, /function journaledWriteSaved\(msg\) \{[^}]*publishCommittedLeaseRefresh\(\);\n/);
   assert.equal((worker.match(/applyWrite\(msg\)/g) || []).length, 1, "applyWrite has one caller");
   // 3. the deferred (shutdown-flush) lane
-  assert.match(worker, /if \(!sqliteStore\.applyPersistenceOperation\(operationId, table, ownerFence\)\) \{\n\s+throw new Error\([^\n]+\);\n\s+\}\n\s+publishCommittedLeaseRefresh\(\);/, "finishDeferredWrite publishes after its apply");
+  assert.match(stock, /applied = sqliteStore\.applyPersistenceOperation\(operationId, table, ownerFence\);\n\s+\} finally \{\n\s+writeEnded\(\);\n\s+\}\n\s+if \(!applied\) \{\n\s+throw new Error\([^\n]+\);\n\s+\}\n\s+if \(lu\.on\) lu\.publishCommittedLeaseRefresh\(\);/, "finishDeferredWrite publishes after its apply");
 });

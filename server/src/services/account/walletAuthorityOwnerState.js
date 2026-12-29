@@ -2,16 +2,7 @@
 
 const path = require("node:path");
 
-// Ownership repository (strict): mutations are limited to the tables
-// tableOwnership.js assigns to "service:account"; reads pass through unrestricted.
-// The repository's processRole reads the store's _processRole; the raw gameStore
-// exports only that name, so binding it directly left OWNS_TABLE false in the
-// wallet process (it read the empty mirror, and seedOwnedRecords could overwrite
-// saved balances).
-const {
-  createTableRepository,
-} = require(path.join(__dirname, "../../gameStore/tableRepository"));
-const database = createTableRepository("service:account", { strict: true });
+const database = require(path.join(__dirname, "../../gameStore"));
 const persistenceRoles = require(path.join(
   __dirname,
   "../../gameStore/persistenceRoles",
@@ -28,8 +19,10 @@ const TABLE_NAME = "walletAuthorityState";
 // corporation it has not seen yet, from the game's memory (seedOwnedRecords), before the command
 // that needs it.
 const walletAuthorityMirror = require(path.join(__dirname, "./walletAuthorityMirror"));
+// Chosen once, at load. Exported so the receipt ledger (walletAuthorityReceiptState.js) can answer
+// its questions from the game's wallet copy's receipt index in the processes that read the copy.
 const OWNS_TABLE = persistenceRoles.roleMayMutateTable(
-  database.processRole,
+  database._processRole,
   TABLE_NAME,
 );
 const CHARACTER_FIELDS = Object.freeze([
@@ -88,41 +81,37 @@ function readOwnedPath(pth) {
   return walletAuthorityMirror.read(pth);
 }
 
-function readOwnedRecord(key) {
+// The stored record itself, not a copy: see the peek readers below.
+function peekOwnedRecord(key) {
   const result = readOwnedPath(`/${key}`);
-  return result && result.success ? cloneValue(result.data) : null;
+  return result && result.success ? result.data ?? null : null;
 }
 
-function listOwnedRecords() {
-  const result = readOwnedPath("/");
-  const table = result && result.success && result.data &&
-    typeof result.data === "object" && !Array.isArray(result.data)
-    ? result.data
-    : {};
-  return Object.values(table).map((record) => cloneValue(record));
-}
-
-// LU: the LIVE root of the table (the store's own cached object, not a copy),
-// for the wallet worker's boot receipt trim
-// (corpWalletReceiptTrim.trimOwnedCorporations), which looks at every
-// corporation row and clones only the rows it trims, through
-// updateCorporationRuntime; listOwnedRecords would clone every row first.
-// READ ONLY: an edit to what this returns changes the cache with no write, is
-// lost at restart, and trips the test lanes' lost-write detector.
-function peekOwnedTableUnsafe() {
+// The table object of the answer: in the wallet process the store's cached table, in other
+// processes a new object holding the copy's frozen records.
+function peekOwnedTable() {
   const result = readOwnedPath("/");
   return result && result.success && result.data &&
     typeof result.data === "object" && !Array.isArray(result.data)
     ? result.data
-    : null;
+    : {};
 }
 
+function readOwnedRecord(key) {
+  return cloneValue(peekOwnedRecord(key));
+}
+
+function listOwnedRecords() {
+  return Object.values(peekOwnedTable()).map((record) => cloneValue(record));
+}
+
+// Stores `record` as it is: the caller hands over an object nothing else holds. The result carries
+// no record, so holding it gives no way to change the stored one.
 function writeOwnedRecord(key, record) {
   database.ensureTable(TABLE_NAME);
-  const detached = cloneValue(record);
-  const result = database.write(TABLE_NAME, `/${key}`, detached);
+  const result = database.write(TABLE_NAME, `/${key}`, record);
   return result && result.success
-    ? { success: true, data: detached }
+    ? { success: true }
     : { success: false, errorMsg: result && result.errorMsg || "WRITE_ERROR" };
 }
 
@@ -156,8 +145,9 @@ function seedOwnedRecords({ characters = [], corporations = [] } = {}) {
     ...characters.map((record) => [characterKey(record && record.characterID), record]),
     ...corporations.map((record) => [corporationKey(record && record.corporationID), record]),
   ]) {
-    if (key.endsWith(":0") || !record || readOwnedRecord(key)) continue;
-    const result = writeOwnedRecord(key, record);
+    if (key.endsWith(":0") || !record || peekOwnedRecord(key)) continue;
+    // The seed is the sender's own object: store a copy of it.
+    const result = writeOwnedRecord(key, cloneValue(record));
     if (result.success) written.push(key);
   }
   return written;
@@ -171,16 +161,24 @@ function getCharacterRecord(characterID) {
   return readOwnedRecord(characterKey(ownerID));
 }
 
+// An update copies the current record once (getCharacterRecord) and hands that private copy to
+// the updater. What the updater returns is stored as written, stamped with the owner ID. An
+// updater that returns nothing has its changes to the copy dropped: the record as it is in the
+// store is written again unchanged, stamped with the owner ID, and not copied. The store's entry
+// is replaced, not edited, so a record read through a peek reader before the update stays as it
+// was. The result is `{ success: true }` or `{ success: false, errorMsg }`: no caller reads the
+// written record from it, and holding it gives no way to change the stored one.
 function updateCharacterRecord(characterID, updater) {
   const current = getCharacterRecord(characterID);
   if (!current) {
     return { success: false, errorMsg: "CHARACTER_NOT_FOUND" };
   }
+  // A value in place of an updater is the caller's own object: store a copy of it.
   const next = typeof updater === "function"
-    ? updater(cloneValue(current))
-    : updater;
+    ? updater(current)
+    : cloneValue(updater);
   return writeOwnedRecord(characterKey(characterID), {
-    ...cloneValue(next || current),
+    ...(next || peekCharacterRecord(characterID)),
     characterID: normalizeOwnerID(characterID),
   });
 }
@@ -193,36 +191,63 @@ function getCorporationRuntime(corporationID) {
   return readOwnedRecord(corporationKey(ownerID));
 }
 
+// Non-copying, READ-ONLY views of the owner records, named after characterState's
+// peekCharacterRecord. getCharacterRecord, getCorporationRuntime and listOwnedRecords deep-copy
+// whole records, and a corporation's record carries up to 1,024 receipts plus its transaction
+// history; read-only callers (receipt lookups, the startup sequence watermarks) paid that copy on
+// every question. These return the record by reference instead, on purpose: in the game process
+// the game's wallet copy's frozen record (walletAuthorityMirror.js; the same object on every read
+// until a newer record arrives), in the wallet process the game store's cached record, neither
+// copied nor frozen. Callers MUST NOT change what they return; a caller that changes a record
+// uses the getX readers, which hand back a private copy. An absent owner reads as null.
+function peekCharacterRecord(characterID) {
+  const ownerID = normalizeOwnerID(characterID);
+  return ownerID ? peekOwnedRecord(characterKey(ownerID)) : null;
+}
+
+function peekCorporationRuntime(corporationID) {
+  const ownerID = normalizeOwnerID(corporationID);
+  return ownerID ? peekOwnedRecord(corporationKey(ownerID)) : null;
+}
+
+// Every owner record, read-only and not copied, as peekCharacterRecord.
+function peekOwnedRecords() {
+  return Object.values(peekOwnedTable());
+}
+
+// As updateCharacterRecord. A value in place of an updater is ignored: the current record is
+// stored again.
 function updateCorporationRuntime(corporationID, updater) {
   const current = getCorporationRuntime(corporationID);
   if (!current) {
     return { success: false, errorMsg: "CORPORATION_NOT_FOUND" };
   }
-  const next = typeof updater === "function"
-    ? updater(cloneValue(current)) || current
-    : current;
+  const next = typeof updater === "function" ? updater(current) : null;
   return writeOwnedRecord(corporationKey(corporationID), {
-    ...cloneValue(next),
+    ...(next || peekCorporationRuntime(corporationID)),
     corporationID: normalizeOwnerID(corporationID),
   });
 }
 
-// Every record with its key, for the wallet process's start snapshot.
+// Every record with its key, each the caller's own copy.
 function listOwnedEntries() {
-  const result = readOwnedPath("/");
-  const table = result && result.success && result.data && typeof result.data === "object" ? result.data : {};
-  return Object.entries(table).map(([key, record]) => ({ key, record: cloneValue(record) }));
+  return peekOwnedEntries().map(({ key, record }) => ({ key, record: cloneValue(record) }));
 }
 
-// LU: the corp wallet receipt trim's boot pass flushes the rows it trimmed
-// through the owner, once, before the wallet reports READY.
+// Every record with its key, read-only and not copied, as peekCharacterRecord: for the wallet
+// process's start snapshot, which serialises the records on their way to the game.
+function peekOwnedEntries() {
+  return Object.entries(peekOwnedTable()).map(([key, record]) => ({ key, record }));
+}
+
+// LU: the wallet worker's own fence (_secondary/walletCommitFence.js, corpWalletReceiptTrim).
 function flushSync() {
   return database.flushTableSync(TABLE_NAME);
 }
 
 module.exports = {
+  OWNS_TABLE,
   TABLE_NAME,
-  flushSync,
   buildCharacterSeed,
   buildCorporationSeed,
   characterKey,
@@ -232,7 +257,12 @@ module.exports = {
   seedOwnedRecords,
   getCorporationRuntime,
   listOwnedRecords,
-  peekOwnedTableUnsafe,
+  peekCharacterRecord,
+  peekCorporationRuntime,
+  peekOwnedEntries,
+  peekOwnedRecords,
+  peekOwnedTableUnsafe: peekOwnedTable, // LU: the live root for the boot receipt trim, READ ONLY
+  flushSync,
   updateCharacterRecord,
   updateCorporationRuntime,
 };

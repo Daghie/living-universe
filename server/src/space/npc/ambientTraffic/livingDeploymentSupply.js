@@ -202,10 +202,14 @@ function createDeploymentSupply({ getLedger, npcData, getReserveDepth, markActor
       const tackler = require("./livingTacklerStock");
       const before = tackler.degrade(actor);
       if (!before) return "refused";
-      const result = draw(actor, actor.loreFleetRevision === 1 ? actor.shipTypeID : shipTypeID,
-        { ...options, tacklerDegraded: true });
-      if (result === "drawn") markActorDirty(actor);
-      else tackler.restore(actor, before);
+      let result = "refused";
+      try {
+        result = draw(actor, actor.loreFleetRevision === 1 ? actor.shipTypeID : shipTypeID,
+          { ...options, tacklerDegraded: true });
+      } finally {
+        if (result === "drawn") markActorDirty(actor);
+        else tackler.restore(actor, before);
+      }
       return result;
     }
     const newIssue = actor.stockDrawn !== true || actor.stockReservationID !== token;
@@ -447,18 +451,35 @@ function createDeploymentSupply({ getLedger, npcData, getReserveDepth, markActor
       require("../../../utils/logger").warn(`[LivingEconomy] ${ghostClaimsCleared} pilot(s) claimed a hull the corporation ` +
         `ledger has no record of; their claim is cleared and the fit is issued again from station stock.`);
     }
+    const collided = [];
     for (const actor of actors) {
       // Retirement owns this actor's deployment custody until the outgoing
       // identity is released. In particular, do not replace a confirmed-lost
       // retiring hull on restart; only the later replacement identity may draw.
       if (actor.retirementOperationID) continue;
       if (actor.pendingIceDestruction || actor.capsuleerRecovery) continue;
+      // On its way to a ship at another station, or home with it: the trip ends that itself (livingShipFetch).
+      if (actor.fetch) continue;
       if (actor.stockReservationID && (actor.stockFitRecovery?.status !== "corrected" || actor.stockDrawn === true)) continue;
       actor.stockDrawn = false;
-      if (draw(actor, actor.shipTypeID, { nowMs }) === "drawn" ||
-          haulerMix?.drawFallback(actor, draw, { nowMs })) issued++;
+      let supplied = false;
+      try {
+        supplied = draw(actor, actor.shipTypeID, { nowMs }) === "drawn" ||
+          Boolean(haulerMix?.drawFallback(actor, draw, { nowMs }));
+      } catch (error) {
+        // A ship an earlier run set aside for this pilot has the token of this draw, but lies at another station or has
+        // another item list. The ledger refuses that before it changes anything, and one such pilot stopped the whole
+        // start. It waits: the first fetch wave gives the old ship back (livingShipFetch recover). The others start.
+        if (error?.message !== "FACTION_TOKEN_COLLISION") throw error;
+        collided.push(actor.actorID);
+      }
+      if (supplied) issued++;
       else actor.awaitingStockShipTypeID = actor.shipTypeID;
       markActorDirty(actor);
+    }
+    if (collided.length) {
+      require("../../../utils/logger").warn(`[LivingEconomy] ${collided.length} pilot(s) wait: the ship an earlier run set aside ` +
+        `for them is not the one they would get now, and goes back first (${collided.slice(0, 5).join(", ")}).`);
     }
     const waiting = actors.filter(actor => actor.awaitingStockShipTypeID);
     const firstHullDeficits = waiting.filter(actor => awaitingKind(actor) === "firstHull").length;

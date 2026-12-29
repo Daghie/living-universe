@@ -306,7 +306,9 @@ history, demand TTL 2 h, back-off 15-90 min, yield cap 0.9, station yield 0.5, b
 
 ## 9. Seams
 
-With stock EveJS (files that exist in `stock-261130.2` = `f3db40bf9`, the newest stock merged, V `git cat-file`):
+Since the port this tree is on `stock-261223.2`; the list below was last checked against 261130.2.
+
+With stock EveJS (files that exist in `stock-261130.2` = `f3db40bf9`, the newest stock merged when this list was checked, V `git cat-file`):
 - `server/src/services/reprocessing/` - profiles and type materials, read by the advanced bill refiner (V `A/factionProductionRecipes.js:43-48`).
 - `server/src/services/industry/industryRuntimeState.js` - native player jobs; `quoteCopyInstallationCost` also prices the faction copying fee
   (I: per technical page section 6).

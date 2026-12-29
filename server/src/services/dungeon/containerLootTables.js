@@ -499,12 +499,13 @@ const DATA_CAN_ROLLS = Object.freeze({
 // reshaped as independent rolls scaled by wormhole class. Rates are
 // APPROXIMATION (no published official table for wormhole cans).
 
+// Sleeper databanks hold the T3 subsystem datacores (UniWiki T3 production).
+// Electronic Subsystems Engineering is unpublished since the 2017 T3C rework.
 const SLEEPER_DATACORE_POOL = Object.freeze([
-  "Datacore - Electronic Engineering",
-  "Datacore - Mechanical Engineering",
-  "Datacore - Quantum Physics",
-  "Datacore - Rocket Science",
-  "Datacore - Laser Physics",
+  "Datacore - Defensive Subsystems Engineering",
+  "Datacore - Propulsion Subsystems Engineering",
+  "Datacore - Core Subsystems Engineering",
+  "Datacore - Offensive Subsystems Engineering",
 ]);
 
 const SLEEPER_DATA_POOL = Object.freeze([
@@ -541,6 +542,47 @@ const SLEEPER_COMMON_SALVAGE_POOL = Object.freeze([
   "Charred Micro Circuit",
 ]);
 
+// Sleeper relics: the T3 invention sources (category 34), found only in
+// wormhole relic cans and Talocan wrecks. Each family lists [Intact,
+// Malfunctioning, Wrecked]. Electronics relics are unpublished.
+const SLEEPER_RELIC_FAMILIES = Object.freeze({
+  hull: Object.freeze(["Intact Hull Section", "Malfunctioning Hull Section", "Wrecked Hull Section"]),
+  smallHull: Object.freeze([
+    "Small Intact Hull Section",
+    "Small Malfunctioning Hull Section",
+    "Small Wrecked Hull Section",
+  ]),
+  propulsion: Object.freeze([
+    "Intact Thruster Sections",
+    "Malfunctioning Thruster Sections",
+    "Wrecked Thruster Sections",
+  ]),
+  engineering: Object.freeze(["Intact Power Cores", "Malfunctioning Power Cores", "Wrecked Power Cores"]),
+  defensive: Object.freeze(["Intact Armor Nanobot", "Malfunctioning Armor Nanobot", "Wrecked Armor Nanobot"]),
+  offensive: Object.freeze([
+    "Intact Weapon Subroutines",
+    "Malfunctioning Weapon Subroutines",
+    "Wrecked Weapon Subroutines",
+  ]),
+});
+
+// APPROXIMATION: no published rates. Lower classes give mostly wrecked
+// relics and intact ones appear in C5-C6 (UniWiki-cited 2010 survey).
+// Quality weights are [Intact, Malfunctioning, Wrecked] per C1-C2 / C3-C4 /
+// C5-C6 band; `relic` is the per-can chance of one relic.
+const SLEEPER_RELIC_QUALITY_WEIGHTS = Object.freeze([
+  Object.freeze([0, 25, 75]),
+  Object.freeze([5, 40, 55]),
+  Object.freeze([20, 45, 35]),
+]);
+const SLEEPER_ARTIFACT_RELIC_ROLLS = Object.freeze([
+  Object.freeze({ probability: 0.5, quantity: [1, 1] }),
+  Object.freeze({ probability: 0.6, quantity: [1, 1] }),
+  Object.freeze({ probability: 0.7, quantity: [1, 1] }),
+]);
+// A Talocan hull "normally contains one or two hull sections".
+const TALOCAN_HULL_SECTION_ROLL = Object.freeze({ probability: 1, quantity: [1, 2] });
+
 // C1-C2 / C3-C4 / C5-C6 bands.
 const SLEEPER_RELIC_BAND_ROLLS = Object.freeze([
   Object.freeze({
@@ -563,7 +605,6 @@ const SLEEPER_RELIC_BAND_ROLLS = Object.freeze([
 const SLEEPER_DATA_ROLLS = Object.freeze({
   datacore: { probability: 0.15, quantity: [1, 4] },
   decryptor: { probability: 0.08, quantity: [1, 1] },
-  sleeperData: { probability: 0.22, quantity: [1, 3] },
 });
 
 // ---------------------------------------------------------------------------
@@ -846,12 +887,34 @@ function rollPirateDataLoot(seed, role, siteLabel, securityBand) {
   return entries;
 }
 
-function rollSleeperRelicLoot(seed, wormholeClassID) {
-  const bandRolls = SLEEPER_RELIC_BAND_ROLLS[resolveSleeperBandIndex(wormholeClassID)];
+// One relic from the given families, quality weighted by wormhole band.
+function rollSleeperRelic(seed, families, bandIndex, rollSpec) {
+  const weights = SLEEPER_RELIC_QUALITY_WEIGHTS[bandIndex];
+  const pool = families.flatMap((family) =>
+    SLEEPER_RELIC_FAMILIES[family].map((name, quality) => [name, weights[quality]]));
+  return rollWeightedPick(seed, pool, rollSpec.probability, rollSpec.quantity);
+}
+
+// The known-space Sleeper Caches share this profile, but T3 relics come only from wormhole cans.
+function rollSleeperRelicLoot(seed, wormholeClassID, role = "") {
+  const bandIndex = resolveSleeperBandIndex(wormholeClassID);
+  const bandRolls = SLEEPER_RELIC_BAND_ROLLS[bandIndex];
   return [
+    ...(role.startsWith("sleeper_cache") ? [] : rollSleeperRelic(`${seed}::relic`,
+      Object.keys(SLEEPER_RELIC_FAMILIES), bandIndex, SLEEPER_ARTIFACT_RELIC_ROLLS[bandIndex])),
     ...rollIndependentPool(`${seed}::ancient`, ANCIENT_SALVAGE_POOL, bandRolls.ancient),
     ...rollIndependentPool(`${seed}::ancient_rare`, ANCIENT_SALVAGE_RARE_POOL, bandRolls.ancientRare),
     ...rollIndependentPool(`${seed}::salvage`, SLEEPER_COMMON_SALVAGE_POOL, bandRolls.salvage),
+  ];
+}
+
+function rollTalocanRelicLoot(seed, wormholeClassID) {
+  const bandIndex = resolveSleeperBandIndex(wormholeClassID);
+  const bandRolls = SLEEPER_RELIC_BAND_ROLLS[bandIndex];
+  return [
+    ...rollSleeperRelic(`${seed}::hull`, ["hull", "smallHull"], bandIndex, TALOCAN_HULL_SECTION_ROLL),
+    ...rollIndependentPool(`${seed}::ancient`, ANCIENT_SALVAGE_POOL, bandRolls.ancient),
+    ...rollIndependentPool(`${seed}::ancient_rare`, ANCIENT_SALVAGE_RARE_POOL, bandRolls.ancientRare),
   ];
 }
 
@@ -859,7 +922,6 @@ function rollSleeperDataLoot(seed) {
   return [
     ...rollIndependentPool(`${seed}::datacore`, SLEEPER_DATACORE_POOL, SLEEPER_DATA_ROLLS.datacore),
     ...rollWeightedPick(`${seed}::decryptor`, DECRYPTOR_WEIGHTS, SLEEPER_DATA_ROLLS.decryptor.probability, SLEEPER_DATA_ROLLS.decryptor.quantity),
-    ...rollIndependentPool(`${seed}::sleeper_data`, SLEEPER_DATA_POOL, SLEEPER_DATA_ROLLS.sleeperData),
   ];
 }
 
@@ -932,8 +994,10 @@ function rollTieredContainerLoot({ profileKey, role, siteLabel, securityBand, wo
       entries = rollPirateDataLoot(normalizedSeed, normalizedRole, siteLabel, securityBand);
       break;
     case "sleeper_relic_loot":
+      entries = rollSleeperRelicLoot(normalizedSeed, wormholeClassID, normalizedRole);
+      break;
     case "talocan_relic_loot":
-      entries = rollSleeperRelicLoot(normalizedSeed, wormholeClassID);
+      entries = rollTalocanRelicLoot(normalizedSeed, wormholeClassID);
       break;
     case "sleeper_data_loot":
       entries = rollSleeperDataLoot(normalizedSeed);
@@ -979,6 +1043,10 @@ module.exports = {
   ANCIENT_SALVAGE_POOL,
   ANCIENT_SALVAGE_RARE_POOL,
   SLEEPER_RELIC_BAND_ROLLS,
+  SLEEPER_RELIC_FAMILIES,
+  SLEEPER_RELIC_QUALITY_WEIGHTS,
+  SLEEPER_ARTIFACT_RELIC_ROLLS,
+  TALOCAN_HULL_SECTION_ROLL,
   SLEEPER_DATA_ROLLS,
   GHOST_TIER_ROLLS,
   resolveFactionFromLabel,

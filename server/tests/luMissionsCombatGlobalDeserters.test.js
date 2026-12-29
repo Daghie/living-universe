@@ -141,7 +141,6 @@ test("R3: the four new groups have 3 rows per base at each of L1-5 (5 original b
 test("R4: every deserter site ship is its group's own stock faction; renegades are outlaw/renegade/deserter hulls only",
   needsReference, () => {
     const npcData = require("../src/space/npc/npcData");
-    require("../src/_secondary/missionLoot").ensureRowSource();
     require("../src/_secondary/luMissions/globalLoot").ensureRowSource();
     for (const groupKey of DESERTER_GROUPS) {
       const rows = catalog.missions.filter((row) => row.groupKey === groupKey);
@@ -192,7 +191,7 @@ test("R5: every new group's rats sit on emptyChance-0 tables that roll at least 
           assert.equal(Number(table.emptyChance), 0, `${profile.lootTableID} can never be empty`);
           assert.ok(Number(table.minEntries) >= 1, `${profile.lootTableID}: at least one entry`);
           assert.ok(Array.isArray(table.selectors) && table.selectors.length > 0, `${profile.lootTableID}: real selectors`);
-          const rolled = rollNpcLootEntries(table, { source: { seed: `${groupKey}:${profileID}` } });
+          const rolled = rollNpcLootEntries(table, { seed: `${groupKey}:${profileID}` });
           assert.ok(rolled.length >= 1, `${profileID}: ${profile.lootTableID} rolled ${rolled.length} entries`);
           ships += 1;
         }

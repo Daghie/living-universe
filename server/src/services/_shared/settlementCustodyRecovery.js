@@ -110,9 +110,14 @@ function reportSettlementRetry(context = {}) {
     `[${scope}] Settlement retry attempt=${attempt} owner=` +
     `${String(context.ownerID || "unknown")}: ${String(context.errorMsg || "UNKNOWN")}`;
   if (attempt >= 10) {
+    // A settlement whose request is answered and that owes only a cleanup
+    // (cleanupOnly) still needs review, but blocks no one.
     log.error(
-      `${message}; the pending record is blocking new requests and needs ` +
-        `operator review`,
+      context.cleanupOnly === true
+        ? `${message}; only a cleanup is owed and nothing is blocked, but it ` +
+          `needs operator review`
+        : `${message}; the pending record is blocking new requests and needs ` +
+          `operator review`,
     );
     return;
   }

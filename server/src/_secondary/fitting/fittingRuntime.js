@@ -7,19 +7,16 @@ const {
 const path = require("path");
 
 const {
-  getSkillMutationVersion,
-} = require(path.join(__dirname, "../../services/skills/skillState"));
-const {
-  getExpertSystemMutationVersion,
+  getCharacterRecordInputVersion,
 } = require(path.join(
   __dirname,
-  "../../services/skills/expertSystems/expertSystemState",
+  "../../services/character/characterRecordInputs",
 ));
 const {
-  getDogmaInvalidationVersion,
+  getLocationDogmaVersion,
 } = require(path.join(
   __dirname,
-  "../../services/character/dogmaInvalidationVersion",
+  "../../services/character/locationDogmaVersion",
 ));
 
 function getFittingSnapshotBuilder() {
@@ -53,6 +50,13 @@ function withoutPilotDroneAttributes(attributes, shipTypeID) {
 
 let nextSnapshotVersion = 1;
 const shipSnapshotCache = new Map();
+// Oldest-first cap (Map insertion order); a hit does not move an entry.
+const DEFAULT_SNAPSHOT_CACHE_MAX = 4096;
+function readSnapshotCacheMax() {
+  const value = Math.trunc(Number(process.env.EVEJS_FITTING_SNAPSHOT_CACHE_MAX));
+  return Number.isFinite(value) && value > 0 ? value : DEFAULT_SNAPSHOT_CACHE_MAX;
+}
+let snapshotCacheMax = readSnapshotCacheMax();
 
 function toInt(value, fallback = 0) {
   const numeric = Number(value);
@@ -99,11 +103,17 @@ function normalizeSnapshotAttributes(attributes = {}) {
   );
 }
 
-function getDogmaDependencyVersions() {
+// An entry is valid while the ship's and the character's location versions
+// (fit, online state, charges, GM overrides; implants, boosters, expert
+// systems, security status) and the character's record inputs are what they
+// were. Every skill write stamps the record inputs of its own character
+// (skillState.writeSkillData), so a skill change of another pilot costs
+// nothing here. A write for no named character moves them all.
+function getDogmaDependencyVersions(characterID, shipID) {
   return {
-    dogmaInvalidationVersion: toInt(getDogmaInvalidationVersion(), 0),
-    skillMutationVersion: toInt(getSkillMutationVersion(), 0),
-    expertSystemMutationVersion: toInt(getExpertSystemMutationVersion(), 0),
+    shipLocationVersion: getLocationDogmaVersion(shipID),
+    characterLocationVersion: getLocationDogmaVersion(characterID),
+    characterInputVersion: getCharacterRecordInputVersion(characterID),
   };
 }
 
@@ -111,14 +121,11 @@ function isSnapshotDogmaCurrent(snapshot) {
   if (!snapshot) {
     return false;
   }
-  const dependencyVersions = getDogmaDependencyVersions();
+  const current = getDogmaDependencyVersions(snapshot.characterID, snapshot.shipID);
   return (
-    toInt(snapshot.dogmaInvalidationVersion, 0) ===
-      dependencyVersions.dogmaInvalidationVersion &&
-    toInt(snapshot.skillMutationVersion, 0) ===
-      dependencyVersions.skillMutationVersion &&
-    toInt(snapshot.expertSystemMutationVersion, 0) ===
-      dependencyVersions.expertSystemMutationVersion
+    snapshot.shipLocationVersion === current.shipLocationVersion &&
+    snapshot.characterLocationVersion === current.characterLocationVersion &&
+    snapshot.characterInputVersion === current.characterInputVersion
   );
 }
 
@@ -137,7 +144,12 @@ function buildRuntimeSnapshotRecord(characterID, shipReference, options = {}) {
     builtSnapshot.shipItem && builtSnapshot.shipItem.typeID,
   );
   const reasons = normalizeReasonList(options.reasons || options.reason);
-  const dependencyVersions = getDogmaDependencyVersions();
+  // Read after the build: its first read bootstraps the pilot's skills and
+  // stamps the character, which must not leave the new entry stale.
+  const dependencyVersions = getDogmaDependencyVersions(
+    toInt(characterID, 0),
+    toInt(builtSnapshot.shipID, 0),
+  );
 
   return {
     version: nextSnapshotVersion++,
@@ -168,6 +180,9 @@ function getShipFittingSnapshot(characterID, shipReference, options = {}) {
   if (!options.forceRefresh && cacheKey && shipSnapshotCache.has(cacheKey)) {
     const cachedSnapshot = shipSnapshotCache.get(cacheKey);
     if (isSnapshotDogmaCurrent(cachedSnapshot)) {
+      // A hit makes the entry the newest, so the cap evicts the least recently used.
+      shipSnapshotCache.delete(cacheKey);
+      shipSnapshotCache.set(cacheKey, cachedSnapshot);
       return cachedSnapshot;
     }
     shipSnapshotCache.delete(cacheKey);
@@ -175,7 +190,11 @@ function getShipFittingSnapshot(characterID, shipReference, options = {}) {
 
   const record = buildRuntimeSnapshotRecord(characterID, shipReference, options);
   if (record && cacheKey) {
+    shipSnapshotCache.delete(cacheKey);
     shipSnapshotCache.set(cacheKey, record);
+    while (shipSnapshotCache.size > snapshotCacheMax) {
+      shipSnapshotCache.delete(shipSnapshotCache.keys().next().value);
+    }
   }
   return record;
 }
@@ -313,9 +332,9 @@ function buildShipFittingSnapshotDiagnostics(snapshot) {
     builtAt: toInt(snapshot.builtAt, 0),
     reasons: [...normalizeReasonList(snapshot.reasons)],
     characterID: toInt(snapshot.characterID, 0),
-    dogmaInvalidationVersion: toInt(snapshot.dogmaInvalidationVersion, 0),
-    skillMutationVersion: toInt(snapshot.skillMutationVersion, 0),
-    expertSystemMutationVersion: toInt(snapshot.expertSystemMutationVersion, 0),
+    shipLocationVersion: toInt(snapshot.shipLocationVersion, 0),
+    characterLocationVersion: toInt(snapshot.characterLocationVersion, 0),
+    characterInputVersion: toInt(snapshot.characterInputVersion, 0),
     shipID: toInt(snapshot.shipID, 0),
     fittedItemCount: Array.isArray(snapshot.fittedItems)
       ? snapshot.fittedItems.length
@@ -336,9 +355,16 @@ function buildShipFittingSnapshotDiagnostics(snapshot) {
 function resetFittingRuntimeForTests() {
   shipSnapshotCache.clear();
   nextSnapshotVersion = 1;
+  snapshotCacheMax = readSnapshotCacheMax();
+}
+
+function getShipFittingSnapshotCount() {
+  return shipSnapshotCache.size;
 }
 
 module.exports = {
+  DEFAULT_SNAPSHOT_CACHE_MAX,
+  getShipFittingSnapshotCount,
   buildShipSnapshotCacheKey,
   getShipFittingSnapshot,
   refreshShipFittingSnapshot,

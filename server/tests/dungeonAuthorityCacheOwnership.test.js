@@ -18,6 +18,7 @@ test("dungeon cache shares private payload records while public reads stay isola
     dungeonNameID: 8,
     resourceComposition: { iceTypeIDs: [16265] },
   };
+  let mergeOptions = null;
   const objectiveChain = { objectiveChainID: 11, steps: [1] };
   const objectiveType = { objectiveTypeID: 12, name: "mine" };
   const spawnProfile = { waves: [{ count: 1 }] };
@@ -43,8 +44,8 @@ test("dungeon cache shares private payload records while public reads stay isola
       filename: managerPath,
       loaded: true,
       exports: {
-        applyDungeonContentPacks: value => value,
-        iterateInstalledContentPacks: function* iterateInstalledContentPacks() {},
+        applyDungeonContentPacks: (value, packs, options) => { mergeOptions = options; return value; },
+        initializeContentPacks: () => [],
       },
     };
     require.cache[payloadPath] = {
@@ -60,12 +61,22 @@ test("dungeon cache shares private payload records while public reads stay isola
     const authority = require(authorityPath);
     authority.initializeDungeonAuthority();
 
-    assert.equal(template.templateID, "fixture:ice");
-    assert.equal(template.source, "client");
-    assert.equal(template.siteFamily, "ice");
-    assert.equal(template.sourceDungeonID, 42);
-    assert.equal(template.archetypeID, 7);
-    assert.deepEqual(authority.listTemplatesByResourceTypeID(16265), [template]);
+    // No second copy of the base: the merge owns it, and the cache keeps the records' contents.
+    assert.deepEqual(mergeOptions, { takeOwnership: true });
+    template.resourceComposition.iceTypeIDs.push(777);
+    assert.deepEqual(authority.getTemplateByID("fixture:ice").resourceComposition.iceTypeIDs, [16265, 777],
+      "the cache holds the payload's own nested records");
+    template.resourceComposition.iceTypeIDs.pop();
+
+    // Stock 261223.2 writes the cleaned fields to a new outer record; the source row stays as read.
+    const cached = authority.getTemplateByID("fixture:ice");
+    assert.equal(cached.templateID, "fixture:ice");
+    assert.equal(cached.source, "client");
+    assert.equal(cached.siteFamily, "ice");
+    assert.equal(cached.sourceDungeonID, 42);
+    assert.equal(cached.archetypeID, 7);
+    assert.equal(template.source, " Client ");
+    assert.deepEqual(authority.listTemplatesByResourceTypeID(16265), [cached]);
 
     const publicTemplate = authority.getTemplateByID("fixture:ice");
     const publicChain = authority.getObjectiveChainByID(11);

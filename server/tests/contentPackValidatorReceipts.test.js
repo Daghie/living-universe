@@ -1,12 +1,12 @@
 "use strict";
-// Port 261108.1, Perf N2. Stock re-validates every content pack on each dungeon merge (~19 s at
-// boot for the shipped packs) because a stored receipt could come from an older validator. LU
-// trusts a receipt only when it was written for the same raw bytes by the same validator
-// (getValidatorVersion = hash of the content-pack sources).
-//   (1) unchanged packs + same validator: zero validations at the merge, receipts reused
-//   (2) validator changed: every pack re-validates once and the new receipts are stored
-//   (3) one pack changed: only that pack re-validates
-//   mutant: trusting a receipt without a validator match -> (2) goes RED
+// Perf N2. A pack is checked once per file content and checking code, not at every start and not a second time
+// in the merge (about 19 s for the shipped packs). Since stock 261223.2 stock keeps the receipts itself
+// (content-packs/validated.json); LU lets the merge use them too (_secondary/contentPackBoot.js receiptOf).
+//   (1) unchanged packs + same checking code: nothing is checked, neither at load nor in the merge
+//   (2) other checking code: every pack is checked once and the new receipts are stored
+//   (3) one pack changed: only that pack is checked
+// How a row sees it: a receipt's payload hash is replaced by a mark. The merge reports the mark for a pack it
+// took from the receipt, the true hash for a pack it checked.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -37,49 +37,78 @@ function install(root, packs) {
     JSON.stringify({ schema: "evejs.content-pack-registry.v1", installed }));
 }
 
-function bootMerge(root) {
+const IDS = ["fixture.a", "fixture.b", "fixture.c"];
+const receiptsFile = root => path.join(root, "validated.json");
+const readReceipts = root => JSON.parse(fs.readFileSync(receiptsFile(root), "utf8"));
+
+function markReceipts(root, change = () => {}) {
+  const stored = readReceipts(root);
+  for (const receipt of Object.values(stored.byRawSha256)) receipt.payloadSha256 = `receipt of ${receipt.id}`;
+  change(stored);
+  fs.writeFileSync(receiptsFile(root), JSON.stringify(stored));
+}
+
+const merge = loaded => manager.applyDungeonContentPacks({ templatesByID: {}, spawnProfiles: { families: {} } },
+  loaded, { takeOwnership: true });
+
+// One server start: the packs the merge took from a receipt, and the ones it has the true hash of.
+function boot(root, packs) {
   manager.clearContentPackSnapshotForTests(); // a new process: receipts come from disk
-  manager._resetValidationStatsForTests();
-  const options = { contentPacksRoot: root, engineVersion: ENGINE };
-  manager.applyDungeonContentPacks({ templatesByID: {}, spawnProfiles: { families: {} } },
-    manager.iterateInstalledContentPacks(options), { takeOwnership: true });
-  return manager._validationStatsForTests();
+  const merged = merge(manager.initializeContentPacks({ contentPacksRoot: root, engineVersion: ENGINE }));
+  const result = { reused: [], checked: [] };
+  for (const applied of merged.meta.installedContentPacks) {
+    const pack = packs.find(entry => entry.manifest.id === applied.id);
+    if (applied.payloadSha256 === `receipt of ${applied.id}`) result.reused.push(applied.id);
+    else {
+      assert.equal(applied.payloadSha256, pack.manifest.payloadSha256);
+      result.checked.push(applied.id);
+    }
+    assert.equal(merged.templatesByID[`${applied.id}:t`].marker, pack.payload.dungeon.templatesByID[`${applied.id}:t`].marker);
+  }
+  return result;
 }
 
 test("Perf N2: receipts are reused only for the same bytes and the same validator", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "evejs-validator-receipts-"));
   try {
-    install(root, [makePack("fixture.a", 1), makePack("fixture.b", 1), makePack("fixture.c", 1)]);
-    const first = bootMerge(root);
-    assert.equal(first.calls, 3, "first boot validates every pack once and stores receipts");
+    const packs = IDS.map(id => makePack(id, 1));
+    install(root, packs);
+    assert.deepEqual(boot(root, packs), { reused: [], checked: IDS }, "first boot checks every pack");
+    assert.deepEqual(Object.values(readReceipts(root).byRawSha256).map(row => row.id).sort(), IDS, "and stores receipts");
 
-    const second = bootMerge(root);
-    assert.equal(second.calls, 0, "(1) unchanged packs + same validator: nothing re-validates");
-    assert.equal(second.reused, 3);
+    markReceipts(root);
+    assert.deepEqual(boot(root, packs), { reused: IDS, checked: [] },
+      "(1) unchanged packs + same validator: nothing is checked, at load or in the merge");
 
-    manager._setValidatorVersionForTests("older-or-newer-validator");
-    const changed = bootMerge(root);
-    assert.equal(changed.calls, 3, "(2) a different validator re-validates every pack");
-    const again = bootMerge(root);
-    assert.equal(again.calls, 0, "(2) and stores the new receipts");
+    const current = readReceipts(root).compatibility;
+    markReceipts(root, stored => {
+      const other = JSON.parse(stored.compatibility);
+      assert.match(other.validatorSha256, /^[a-f0-9]{64}$/);
+      stored.compatibility = JSON.stringify({ ...other, validatorSha256: "0".repeat(64) });
+    });
+    assert.deepEqual(boot(root, packs), { reused: [], checked: IDS }, "(2) a different validator checks every pack");
+    assert.equal(readReceipts(root).compatibility, current);
+    markReceipts(root);
+    assert.deepEqual(boot(root, packs), { reused: IDS, checked: [] }, "(2) and stores the new receipts");
 
-    manager._setValidatorVersionForTests(null);
-    bootMerge(root); // back to the real validator: re-validated and stored once
-    install(root, [makePack("fixture.a", 1), makePack("fixture.b", 2), makePack("fixture.c", 1)]);
-    const onePack = bootMerge(root);
-    assert.equal(onePack.calls, 1, "(3) only the changed pack re-validates");
-    assert.equal(onePack.reused, 2);
+    const changed = [packs[0], makePack("fixture.b", 2), packs[2]];
+    install(root, changed);
+    assert.deepEqual(boot(root, changed), { reused: ["fixture.a", "fixture.c"], checked: ["fixture.b"] },
+      "(3) only the changed pack is checked");
   } finally {
-    manager._setValidatorVersionForTests(null);
     manager.clearContentPackSnapshotForTests();
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
 test("a merge of envelopes that did not come from the file reader always validates", () => {
-  manager._resetValidationStatsForTests();
   const pack = makePack("fixture.loose", 1);
-  manager.applyDungeonContentPacks({ templatesByID: {}, spawnProfiles: { families: {} } },
-    [{ pack, validation: { id: "fixture.loose", version: "1.0.0", validatorVersion: manager.getValidatorVersion() } }]);
-  assert.equal(manager._validationStatsForTests().calls, 1, "no rawSha256: not a file receipt");
+  const claimed = { id: "fixture.loose", version: "1.0.0", packSha256: manager.sha256Canonical(pack), payloadSha256: "claimed" };
+  const applied = more => merge([{ pack, validation: claimed, ...more }]).meta.installedContentPacks[0].payloadSha256;
+  assert.equal(applied({}), pack.manifest.payloadSha256, "no file: not a file receipt");
+  assert.equal(applied({ filePath: "/pack.json", bytes: 1, validation: { ...claimed, id: "fixture.other" } }),
+    pack.manifest.payloadSha256, "the receipt of another pack");
+  const broken = makePack("fixture.loose", 1);
+  broken.payload.dungeon.templatesByID["fixture.loose:t"].marker = 2; // no longer what its hash says
+  assert.throws(() => merge([{ pack: broken, validation: claimed }]), /payloadSha256 does not match payload/);
 });

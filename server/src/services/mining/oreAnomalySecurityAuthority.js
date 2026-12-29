@@ -9,49 +9,14 @@ const {
 
 const path = require("path");
 
-const lowsecResourcePolicy = require(path.join(__dirname, "lowsecResourcePolicy"));
-const securityBands = require(path.join(__dirname, "../../space/securityBands"));
+const worldData = require(path.join(__dirname, "../../space/worldData"));
+const pirateFactionPolicy = require(path.join(
+  __dirname,
+  "../../space/npc/pirateFactionPolicy",
+));
+const dungeonAuthority = require(path.join(__dirname, "../dungeon/dungeonAuthority"));
 
-// Runtime dependencies resolve lazily and can be replaced for tests, so the catalog
-// arithmetic below runs without world data, dungeon tables or a game store.
-const deps = {
-  worldData: null,
-  dungeonAuthority: null,
-  pirateFactionPolicy: null,
-  corridorAdmits: null,
-};
-
-function worldData() {
-  if (!deps.worldData) deps.worldData = require(path.join(__dirname, "../../space/worldData"));
-  return deps.worldData;
-}
-
-function dungeonAuthority() {
-  if (!deps.dungeonAuthority) deps.dungeonAuthority = require(path.join(__dirname, "../dungeon/dungeonAuthority"));
-  return deps.dungeonAuthority;
-}
-
-function pirateFactionPolicy() {
-  if (!deps.pirateFactionPolicy) deps.pirateFactionPolicy = require(path.join(__dirname, "../../space/npc/pirateFactionPolicy"));
-  return deps.pirateFactionPolicy;
-}
-
-// Corridor membership comes from the lowsec corridor authority, derived once per world and
-// cached there; this is a Set lookup per call. The question is `enriches` rather than
-// `admits`: the advanced deposits belong to the half of each pirate region that carries the
-// band, not to every system a pirate happens to roam.
-function corridorAdmits(systemID) {
-  if (!deps.corridorAdmits) {
-    const corridors = require(path.join(__dirname, "../../space/npc/ambientTraffic/livingLowsecCorridors"));
-    deps.corridorAdmits = (id) => {
-      const authority = corridors.forWorld(worldData());
-      return (authority.enriches || authority.admits).call(authority, id);
-    };
-  }
-  return deps.corridorAdmits(systemID) === true;
-}
-
-const AUTHORITY_VERSION = 2;
+const AUTHORITY_VERSION = 1;
 const AUTHORED_FOR_CLIENT_BUILD = 3475087;
 const LAST_VALIDATED_SDE_BUILD = 3484357;
 
@@ -59,18 +24,11 @@ const SECURITY_TIER = Object.freeze({
   HIGHSEC_09_TO_10: "highsec_0_9_to_1_0",
   HIGHSEC_05_TO_08: "highsec_0_5_to_0_8",
   LOWSEC_01_TO_04: "lowsec_0_1_to_0_4",
-  // Lowsec admitted by the corridor authority: the advanced deposits and moon fields live here.
-  LOWSEC_CORRIDOR: "lowsec_corridor",
   NULLSEC_00_AND_BELOW: "nullsec_0_0_and_below",
   WORMHOLE: "wormhole_excluded",
   SPECIAL_SPACE: "special_space_excluded",
   UNKNOWN: "unknown_excluded",
 });
-
-// Asteroid Belt Remnants (5641) is offered in highsec, lowsec and corridor tiers alike (coord decision 28 Nov, owner ore numbers).
-const SHARED_ACROSS_TIERS = Object.freeze(new Set([5641]));
-const ORE_FAMILY = "ore";
-const MOON_FAMILY = lowsecResourcePolicy.MOON_SPAWN_FAMILY;
 
 const SOURCE_REFS = Object.freeze({
   ccpCatalystMiningContent: Object.freeze({
@@ -85,46 +43,52 @@ const SOURCE_REFS = Object.freeze({
     title: "EVE Developer Documentation: Static Data Export",
     url: "https://developers.eveonline.com/docs/services/static-data/",
   }),
-  livingUniverseLowsecResourcePolicy: Object.freeze({
-    title: "Living Universe: lowsec resource policy",
-    url: "docs/LOWSEC-RESOURCE-POLICY.md",
-  }),
 });
 
-function entry(sourceDungeonID, expectedName, weight = 1) {
+function entry(sourceDungeonID, expectedName) {
   return Object.freeze({
     sourceDungeonID,
     templateID: `client-dungeon:${sourceDungeonID}`,
     expectedName,
-    weight,
   });
 }
 
-function bandEntries(band) {
-  return Object.freeze(lowsecResourcePolicy.anomalyCatalog(band).map((row) => entry(row.sourceDungeonID, row.expectedName, row.weight)));
-}
-
-// Ordinary ore anomalies by tier, authored in lowsecResourcePolicy. Moon ore fields are a
-// second family that only the corridor tier admits; their entries carry no client dungeon
-// and are ranked by tier rarity weight.
-const CATALOG_BY_FAMILY = Object.freeze({
-  [ORE_FAMILY]: Object.freeze({
-    [SECURITY_TIER.HIGHSEC_05_TO_08]: bandEntries(lowsecResourcePolicy.BANDS.HIGHSEC),
-    [SECURITY_TIER.LOWSEC_01_TO_04]: bandEntries(lowsecResourcePolicy.BANDS.LOWSEC),
-    [SECURITY_TIER.LOWSEC_CORRIDOR]: bandEntries(lowsecResourcePolicy.BANDS.CORRIDOR),
-    [SECURITY_TIER.NULLSEC_00_AND_BELOW]: bandEntries(lowsecResourcePolicy.BANDS.NULLSEC),
-  }),
-  [MOON_FAMILY]: Object.freeze({
-    [SECURITY_TIER.LOWSEC_CORRIDOR]: Object.freeze(lowsecResourcePolicy.MOON_FAMILIES.map((family) => Object.freeze({
-      sourceDungeonID: 0,
-      templateID: lowsecResourcePolicy.moonTemplateID(family),
-      expectedName: family.name,
-      weight: family.weight,
-    }))),
-  }),
+const CATALOG_BY_TIER = Object.freeze({
+  [SECURITY_TIER.HIGHSEC_05_TO_08]: Object.freeze([
+    entry(1345, "Small Omber Deposit"),
+    entry(1349, "Average Omber Deposit"),
+    entry(1413, "Large Omber Deposit"),
+    entry(1347, "Small Kernite and Omber Deposit"),
+    entry(1448, "Average Kernite and Omber Deposit"),
+    entry(1456, "Large Kernite and Omber Deposit"),
+  ]),
+  [SECURITY_TIER.LOWSEC_01_TO_04]: Object.freeze([
+    entry(1466, "Average Jaspet Deposit"),
+    entry(1464, "Small Gneiss Deposit"),
+    entry(1465, "Average Gneiss Deposit"),
+    entry(1482, "Large Gneiss Deposit"),
+    entry(1499, "Small Dark Ochre and Gneiss Deposit"),
+    entry(1505, "Average Dark Ochre and Gneiss Deposit"),
+    entry(1521, "Large Dark Ochre and Gneiss Deposit"),
+    entry(1540, "Small Crokite and Dark Ochre Deposit"),
+    entry(1527, "Average Crokite and Dark Ochre Deposit"),
+    entry(1533, "Small Crokite, Dark Ochre and Gneiss Deposit"),
+    entry(1555, "Large Crokite, Dark Ochre and Gneiss Deposit"),
+    entry(1348, "Small Hedbergite, Hemorphite and Jaspet Deposit"),
+    entry(1344, "Average Hedbergite, Hemorphite and Jaspet Deposit"),
+    entry(1350, "Large Hedbergite, Hemorphite and Jaspet Deposit"),
+  ]),
+  [SECURITY_TIER.NULLSEC_00_AND_BELOW]: Object.freeze([
+    entry(1565, "Small Arkonor and Bistot Deposit"),
+    entry(1455, "Medium Arkonor and Bistot Deposit"),
+    entry(1564, "Average Arkonor and Bistot Deposit"),
+    entry(1562, "Large Arkonor and Bistot Deposit"),
+    entry(1558, "Small Bistot Deposit"),
+    entry(1563, "Average Bistot Deposit"),
+    entry(1559, "Large Bistot Deposit"),
+  ]),
 });
 
-const CATALOG_BY_TIER = CATALOG_BY_FAMILY[ORE_FAMILY];
 const ELIGIBLE_TIERS = Object.freeze(Object.keys(CATALOG_BY_TIER));
 
 function toInt(value, fallback = 0) {
@@ -132,30 +96,12 @@ function toInt(value, fallback = 0) {
   return Number.isFinite(numeric) ? Math.trunc(numeric) : fallback;
 }
 
-function normalizeFamily(family) {
-  const normalized = String(family == null ? "" : family).trim().toLowerCase();
-  return normalized || ORE_FAMILY;
-}
-
-function isStrictSecurityFamily(family) {
-  return Object.prototype.hasOwnProperty.call(CATALOG_BY_FAMILY, normalizeFamily(family));
-}
-
-function catalogForFamily(family) {
-  return CATALOG_BY_FAMILY[normalizeFamily(family)] || {};
-}
-
-function eligibleTiers(family) {
-  return Object.keys(catalogForFamily(family));
-}
 function isWormholeSystemID(systemID) {
   const numericSystemID = toInt(systemID, 0);
   return numericSystemID >= 31_000_000 && numericSystemID <= 31_999_999;
 }
 
-// Pure classification of one system record. `options.corridor` tells it whether the corridor
-// authority admits the system; resolveSecurityTierForSystemID supplies that at runtime.
-function resolveSecurityTier(systemRecord, options = {}) {
+function resolveSecurityTier(systemRecord) {
   const record = systemRecord && typeof systemRecord === "object"
     ? systemRecord
     : null;
@@ -169,23 +115,21 @@ function resolveSecurityTier(systemRecord, options = {}) {
   if (!record) {
     return SECURITY_TIER.UNKNOWN;
   }
-  if (pirateFactionPolicy().isSpecialSpaceSystem(systemID, record)) {
+  if (pirateFactionPolicy.isSpecialSpaceSystem(systemID, record)) {
     return SECURITY_TIER.SPECIAL_SPACE;
   }
   const security = Number(record.securityStatus ?? record.security);
   if (!Number.isFinite(security)) {
     return SECURITY_TIER.UNKNOWN;
   }
-  // 0.85 is this ladder's own split inside highsec, for ore richness; the highsec line itself
-  // is space/securityBands', so it moves with everything else rather than on its own.
   if (security >= 0.85) {
     return SECURITY_TIER.HIGHSEC_09_TO_10;
   }
-  if (securityBands.isHighsecSecurityStatus(security)) {
+  if (security >= 0.45) {
     return SECURITY_TIER.HIGHSEC_05_TO_08;
   }
   if (security >= 0) {
-    return options.corridor === true ? SECURITY_TIER.LOWSEC_CORRIDOR : SECURITY_TIER.LOWSEC_01_TO_04;
+    return SECURITY_TIER.LOWSEC_01_TO_04;
   }
   return SECURITY_TIER.NULLSEC_00_AND_BELOW;
 }
@@ -195,54 +139,49 @@ function resolveSecurityTierForSystemID(systemID) {
   if (isWormholeSystemID(numericSystemID)) {
     return SECURITY_TIER.WORMHOLE;
   }
-  const systemRecord = worldData().getSolarSystemByID(numericSystemID) || null;
-  const tier = resolveSecurityTier(systemRecord);
-  if (tier !== SECURITY_TIER.LOWSEC_01_TO_04) {
-    return tier;
-  }
-  return corridorAdmits(numericSystemID) ? SECURITY_TIER.LOWSEC_CORRIDOR : tier;
+  const systemRecord = worldData.getSolarSystemByID(numericSystemID) || null;
+  return resolveSecurityTier(systemRecord);
 }
 
-function isEligibleSecurityTier(tier, family = ORE_FAMILY) {
-  return Object.prototype.hasOwnProperty.call(catalogForFamily(family), String(tier || ""));
+function isEligibleSecurityTier(tier) {
+  return Object.prototype.hasOwnProperty.call(CATALOG_BY_TIER, String(tier || ""));
 }
 
-function listCatalogEntries(tier, family = ORE_FAMILY) {
-  return cloneValue(catalogForFamily(family)[String(tier || "")] || []);
+function listCatalogEntries(tier) {
+  return cloneValue(CATALOG_BY_TIER[String(tier || "")] || []);
 }
 
-function listAllowedSourceDungeonIDs(tier, family = ORE_FAMILY) {
-  return listCatalogEntries(tier, family).map((row) => row.sourceDungeonID).filter((id) => id > 0);
+function listAllowedSourceDungeonIDs(tier) {
+  return listCatalogEntries(tier).map((row) => row.sourceDungeonID);
 }
 
-function listAllowedTemplateIDs(tier, family = ORE_FAMILY) {
-  return listCatalogEntries(tier, family).map((row) => row.templateID);
+function listAllowedTemplateIDs(tier) {
+  return listCatalogEntries(tier).map((row) => row.templateID);
 }
 
-function listEligibleTemplatesForTier(tier, family = ORE_FAMILY) {
-  return listAllowedTemplateIDs(tier, family)
-    .map((templateID) => dungeonAuthority().getTemplateByID(templateID))
+function listEligibleTemplatesForTier(tier) {
+  return listAllowedTemplateIDs(tier)
+    .map((templateID) => dungeonAuthority.getTemplateByID(templateID))
     .filter(Boolean);
 }
 
-function listEligibleTemplatesForSystem(systemID, family = ORE_FAMILY) {
-  return listEligibleTemplatesForTier(resolveSecurityTierForSystemID(systemID), family);
+function listEligibleTemplatesForSystem(systemID) {
+  return listEligibleTemplatesForTier(resolveSecurityTierForSystemID(systemID));
 }
 
 // The shared frozen authority views, paired with their IDs. Selection only
 // reads templates; callers get a private copy of the ones they are handed.
-function listEligibleTemplateViewsForTier(tier, family = ORE_FAMILY) {
-  return listAllowedTemplateIDs(tier, family)
+function listEligibleTemplateViewsForTier(tier) {
+  return listAllowedTemplateIDs(tier)
     .map((templateID) => ({
       templateID,
-      view: dungeonAuthority().getTemplateByIDReadOnly(templateID),
+      view: dungeonAuthority.getTemplateByIDReadOnly(templateID),
     }))
     .filter((entry) => entry.view);
 }
 
-// LU: takes the family, since the moon-ore family has its own catalog per tier.
-function countEligibleTemplatesForSystem(systemID, family = ORE_FAMILY) {
-  return listEligibleTemplateViewsForTier(resolveSecurityTierForSystemID(systemID), family).length;
+function countEligibleTemplatesForSystem(systemID) {
+  return listEligibleTemplateViewsForTier(resolveSecurityTierForSystemID(systemID)).length;
 }
 
 function hashValue(value) {
@@ -289,48 +228,14 @@ function buildAllocationError(code, details = {}) {
   return error;
 }
 
-function resolveTemplateSourceDungeonID(template) {
-  const direct = toInt(template && template.sourceDungeonID, 0);
-  if (direct > 0) {
-    return direct;
-  }
-  const match = /^client-dungeon:(\d+)$/i.exec(String(template && template.templateID || ""));
-  return match ? toInt(match[1], 0) : 0;
-}
-
-// A client template is identified by its source dungeon; an authored template (the moon
-// fields) by its templateID. Both are strings here so one Set can hold either.
-function resolveTemplateIdentity(template) {
-  const sourceDungeonID = resolveTemplateSourceDungeonID(template);
-  if (sourceDungeonID > 0) {
-    return `dungeon:${sourceDungeonID}`;
-  }
-  const templateID = String(template && template.templateID || "").trim();
-  return templateID ? `template:${templateID}` : "";
-}
-
-function catalogIdentity(catalogEntry) {
-  return catalogEntry.sourceDungeonID > 0
-    ? `dungeon:${catalogEntry.sourceDungeonID}`
-    : `template:${catalogEntry.templateID}`;
-}
-
-function catalogWeightFor(template, tier, family) {
-  const identity = resolveTemplateIdentity(template);
-  const row = (catalogForFamily(family)[String(tier || "")] || []).find((candidate) => catalogIdentity(candidate) === identity);
-  return Math.max(0.000001, toFiniteNumber(row && row.weight, 1));
-}
-
 function allocateTemplatesForSystem(options = {}) {
   const systemID = Math.max(0, toInt(options.systemID, 0));
-  const family = normalizeFamily(options.family);
   const configuredCount = Math.max(0, toInt(options.configuredCount, 0));
   const securityTier = resolveSecurityTierForSystemID(systemID);
-  const catalog = listEligibleTemplateViewsForTier(securityTier, family);
+  const catalog = listEligibleTemplateViewsForTier(securityTier);
   if (configuredCount <= 0) {
     return {
       systemID,
-      family,
       securityTier,
       configuredCount,
       catalogSize: catalog.length,
@@ -340,7 +245,6 @@ function allocateTemplatesForSystem(options = {}) {
   if (catalog.length < configuredCount) {
     throw buildAllocationError("ORE_SECURITY_CATALOG_TOO_SMALL", {
       systemID,
-      family,
       securityTier,
       configuredCount,
       catalogSize: catalog.length,
@@ -355,7 +259,7 @@ function allocateTemplatesForSystem(options = {}) {
     }
     const template = rawSlot && rawSlot.template && typeof rawSlot.template === "object"
       ? rawSlot.template
-      : dungeonAuthority().getTemplateByID(String(rawSlot && rawSlot.templateID || "").trim());
+      : dungeonAuthority.getTemplateByID(String(rawSlot && rawSlot.templateID || "").trim());
     existingBySlot.set(slotIndex, {
       slotIndex,
       rotationIndex: getRotationIndex(rawSlot),
@@ -372,34 +276,33 @@ function allocateTemplatesForSystem(options = {}) {
     ? options.rotationIndexes
     : {};
   const assignments = new Array(configuredCount).fill(null);
-  const usedIdentities = new Set();
-  const previousIdentityBySlot = new Map();
+  const usedSourceDungeonIDs = new Set();
+  const previousSourceDungeonIDsBySlot = new Map();
   const vacancyReasonsBySlot = new Map();
-  const weighted = (catalogForFamily(family)[securityTier] || []).some((row) => toFiniteNumber(row.weight, 1) !== 1);
 
   for (let slotIndex = 0; slotIndex < configuredCount; slotIndex += 1) {
     const existing = existingBySlot.get(slotIndex) || null;
     const template = existing && existing.template || null;
-    const identity = resolveTemplateIdentity(template);
-    if (identity) {
-      previousIdentityBySlot.set(slotIndex, identity);
+    const sourceDungeonID = resolveTemplateSourceDungeonID(template);
+    if (sourceDungeonID > 0) {
+      previousSourceDungeonIDsBySlot.set(slotIndex, sourceDungeonID);
     }
     if (forcedRotationSlots.has(slotIndex)) {
       vacancyReasonsBySlot.set(slotIndex, "forced_rotation");
       continue;
     }
-    if (!template || !isTemplateAllowedInTier(template, securityTier, family)) {
+    if (!template || !isTemplateAllowedInTier(template, securityTier)) {
       vacancyReasonsBySlot.set(
         slotIndex,
         existing ? "wrong_security_or_unknown_template" : "empty_slot",
       );
       continue;
     }
-    if (usedIdentities.has(identity)) {
+    if (usedSourceDungeonIDs.has(sourceDungeonID)) {
       vacancyReasonsBySlot.set(slotIndex, "duplicate_template");
       continue;
     }
-    usedIdentities.add(identity);
+    usedSourceDungeonIDs.add(sourceDungeonID);
     assignments[slotIndex] = {
       slotIndex,
       rotationIndex: Math.max(
@@ -421,44 +324,51 @@ function allocateTemplatesForSystem(options = {}) {
       0,
       toInt(rotationIndexes[slotIndex], existing && existing.rotationIndex),
     );
-    const previousIdentity = previousIdentityBySlot.get(slotIndex) || "";
-    let available = catalog.filter((entry) => !usedIdentities.has(resolveTemplateIdentity(entry.view)));
-    if (forcedRotationSlots.has(slotIndex) && previousIdentity) {
-      const withoutPrevious = available.filter((entry) => resolveTemplateIdentity(entry.view) !== previousIdentity);
+    const previousSourceDungeonID = previousSourceDungeonIDsBySlot.get(slotIndex) || 0;
+    let available = catalog.filter((entry) => (
+      !usedSourceDungeonIDs.has(resolveTemplateSourceDungeonID(entry.view))
+    ));
+    if (forcedRotationSlots.has(slotIndex) && previousSourceDungeonID > 0) {
+      const withoutPrevious = available.filter((entry) => (
+        resolveTemplateSourceDungeonID(entry.view) !== previousSourceDungeonID
+      ));
       if (withoutPrevious.length > 0) {
         available = withoutPrevious;
       }
     }
-    // Deterministic per (system, slot, rotation). Uniform catalogs keep the original hash
-    // order; a weighted catalog ranks by log(u) / weight so rarer tiers appear less often
-    // without any per-system state.
-    const rankOf = (template) => {
-      const identity = resolveTemplateIdentity(template);
-      const hash = hashText(["strict-security-ore", family, systemID, slotIndex, rotationIndex, identity].join(":"));
-      if (!weighted) {
-        return hash;
-      }
-      const unit = (hash + 1) / 4294967297;
-      return -Math.log(unit) / catalogWeightFor(template, securityTier, family);
-    };
     available.sort((left, right) => {
-      const delta = rankOf(left.view) - rankOf(right.view);
-      return delta || resolveTemplateIdentity(left.view).localeCompare(resolveTemplateIdentity(right.view));
+      const leftSourceDungeonID = resolveTemplateSourceDungeonID(left.view);
+      const rightSourceDungeonID = resolveTemplateSourceDungeonID(right.view);
+      const leftRank = hashText([
+        "strict-security-ore",
+        systemID,
+        slotIndex,
+        rotationIndex,
+        leftSourceDungeonID,
+      ].join(":"));
+      const rightRank = hashText([
+        "strict-security-ore",
+        systemID,
+        slotIndex,
+        rotationIndex,
+        rightSourceDungeonID,
+      ].join(":"));
+      return (leftRank - rightRank) || (leftSourceDungeonID - rightSourceDungeonID);
     });
     const template = available[0]
-      ? dungeonAuthority().getTemplateByID(available[0].templateID)
+      ? dungeonAuthority.getTemplateByID(available[0].templateID)
       : null;
     if (!template) {
       throw buildAllocationError("ORE_SECURITY_ALLOCATION_EXHAUSTED", {
         systemID,
-        family,
         securityTier,
         configuredCount,
         slotIndex,
-        usedIdentities: [...usedIdentities],
+        usedSourceDungeonIDs: [...usedSourceDungeonIDs],
       });
     }
-    usedIdentities.add(resolveTemplateIdentity(template));
+    const sourceDungeonID = resolveTemplateSourceDungeonID(template);
+    usedSourceDungeonIDs.add(sourceDungeonID);
     const vacancyReason = vacancyReasonsBySlot.get(slotIndex) || "empty_slot";
     assignments[slotIndex] = {
       slotIndex,
@@ -477,7 +387,6 @@ function allocateTemplatesForSystem(options = {}) {
 
   return {
     systemID,
-    family,
     securityTier,
     configuredCount,
     catalogSize: catalog.length,
@@ -485,119 +394,131 @@ function allocateTemplatesForSystem(options = {}) {
   };
 }
 
-function isTemplateAllowedInTier(template, tier, family = ORE_FAMILY) {
-  const identity = resolveTemplateIdentity(template);
-  return Boolean(identity) &&
-    (catalogForFamily(family)[String(tier || "")] || []).some((row) => catalogIdentity(row) === identity);
+function resolveTemplateSourceDungeonID(template) {
+  const direct = toInt(template && template.sourceDungeonID, 0);
+  if (direct > 0) {
+    return direct;
+  }
+  const match = /^client-dungeon:(\d+)$/i.exec(String(template && template.templateID || ""));
+  return match ? toInt(match[1], 0) : 0;
 }
 
-function isTemplateAllowedInSystem(template, systemID, family = ORE_FAMILY) {
-  return isTemplateAllowedInTier(template, resolveSecurityTierForSystemID(systemID), family);
+function isTemplateAllowedInTier(template, tier) {
+  const sourceDungeonID = resolveTemplateSourceDungeonID(template);
+  return sourceDungeonID > 0 && listAllowedSourceDungeonIDs(tier).includes(sourceDungeonID);
+}
+
+function isTemplateAllowedInSystem(template, systemID) {
+  return isTemplateAllowedInTier(template, resolveSecurityTierForSystemID(systemID));
 }
 
 function validateAuthority(options = {}) {
   const errors = [];
   const warnings = [];
-  const family = normalizeFamily(options.family);
-  const families = Object.keys(CATALOG_BY_FAMILY);
-  const identitiesByFamily = new Map(families.map((name) => [name, new Set()]));
+  const allSourceDungeonIDs = new Set();
 
-  for (const catalogFamily of families) {
-    const allIdentities = identitiesByFamily.get(catalogFamily);
-    for (const tier of eligibleTiers(catalogFamily)) {
-      const entries = CATALOG_BY_FAMILY[catalogFamily][tier] || [];
-      const tierIdentities = new Set();
-      for (const catalogEntry of entries) {
-        const sourceDungeonID = toInt(catalogEntry && catalogEntry.sourceDungeonID, 0);
-        const authored = catalogFamily !== ORE_FAMILY;
-        if (!authored && sourceDungeonID <= 0) {
-          errors.push({ code: "invalid_source_dungeon_id", family: catalogFamily, tier, sourceDungeonID });
-          continue;
-        }
-        if (authored && sourceDungeonID > 0) {
-          // The moon fields must not take over a client dungeon identity.
-          errors.push({ code: "authored_template_claims_client_dungeon", family: catalogFamily, tier, sourceDungeonID, templateID: catalogEntry.templateID });
-          continue;
-        }
-        const identity = catalogIdentity(catalogEntry);
-        if (tierIdentities.has(identity)) {
-          errors.push({ code: "duplicate_source_dungeon_id_in_tier", family: catalogFamily, tier, sourceDungeonID, templateID: catalogEntry.templateID });
-        }
-        tierIdentities.add(identity);
-        if (allIdentities.has(identity) && !SHARED_ACROSS_TIERS.has(sourceDungeonID)) {
-          errors.push({ code: "source_dungeon_id_shared_across_tiers", family: catalogFamily, tier, sourceDungeonID, templateID: catalogEntry.templateID });
-        }
-        allIdentities.add(identity);
-        if (!(toFiniteNumber(catalogEntry.weight, 1) > 0)) {
-          errors.push({ code: "invalid_catalog_weight", family: catalogFamily, tier, templateID: catalogEntry.templateID });
-        }
+  for (const tier of ELIGIBLE_TIERS) {
+    const entries = CATALOG_BY_TIER[tier] || [];
+    const tierIDs = new Set();
+    for (const catalogEntry of entries) {
+      const sourceDungeonID = toInt(catalogEntry && catalogEntry.sourceDungeonID, 0);
+      if (sourceDungeonID <= 0) {
+        errors.push({
+          code: "invalid_source_dungeon_id",
+          tier,
+          sourceDungeonID,
+        });
+        continue;
+      }
+      if (tierIDs.has(sourceDungeonID)) {
+        errors.push({
+          code: "duplicate_source_dungeon_id_in_tier",
+          tier,
+          sourceDungeonID,
+        });
+      }
+      tierIDs.add(sourceDungeonID);
+      if (allSourceDungeonIDs.has(sourceDungeonID)) {
+        errors.push({
+          code: "source_dungeon_id_shared_across_tiers",
+          tier,
+          sourceDungeonID,
+        });
+      }
+      allSourceDungeonIDs.add(sourceDungeonID);
 
-        // Validation reads only catalog identity and selection metadata.  Keep it
-        // on the immutable descriptor path so compiling universe spawn families
-        // cannot deep-clone every full ore dungeon on a player's first undock.
-        const template = dungeonAuthority().getTemplateSelectionDescriptorByID(
-          catalogEntry.templateID,
-        );
-        if (!template) {
-          errors.push({
-            code: "template_not_found",
-            family: catalogFamily,
-            tier,
-            sourceDungeonID,
-            templateID: catalogEntry.templateID,
-          });
-          continue;
-        }
-        if (dungeonAuthority().isBannedDungeonTemplateRecord(template)) {
-          errors.push({ code: "template_is_banned", family: catalogFamily, tier, sourceDungeonID, templateID: catalogEntry.templateID });
-        }
-        if (String(template.templateID || "") !== catalogEntry.templateID) {
-          errors.push({
-            code: "template_id_mismatch",
-            family: catalogFamily,
-            tier,
-            sourceDungeonID,
-            expected: catalogEntry.templateID,
-            actual: String(template.templateID || ""),
-          });
-        }
-        if (resolveTemplateSourceDungeonID(template) !== sourceDungeonID) {
-          errors.push({
-            code: "template_source_dungeon_id_mismatch",
-            family: catalogFamily,
-            tier,
-            sourceDungeonID,
-            actual: resolveTemplateSourceDungeonID(template),
-          });
-        }
-        if (String(template.resolvedName || "") !== catalogEntry.expectedName) {
-          errors.push({
-            code: "template_name_mismatch",
-            family: catalogFamily,
-            tier,
-            sourceDungeonID,
-            expected: catalogEntry.expectedName,
-            actual: String(template.resolvedName || ""),
-          });
-        }
-        if (String(template.siteFamily || "").trim().toLowerCase() !== "ore") {
-          errors.push({ code: "template_family_mismatch", family: catalogFamily, tier, sourceDungeonID, actual: String(template.siteFamily || "") });
-        }
-        if (String(template.siteKind || "").trim().toLowerCase() !== "anomaly") {
-          errors.push({ code: "template_kind_mismatch", family: catalogFamily, tier, sourceDungeonID, actual: String(template.siteKind || "") });
-        }
+      // Validation reads only catalog identity and selection metadata.  Keep it
+      // on the immutable descriptor path so compiling universe spawn families
+      // cannot deep-clone every full ore dungeon on a player's first undock.
+      const template = dungeonAuthority.getTemplateSelectionDescriptorByID(
+        catalogEntry.templateID,
+      );
+      if (!template) {
+        errors.push({
+          code: "template_not_found",
+          tier,
+          sourceDungeonID,
+          templateID: catalogEntry.templateID,
+        });
+        continue;
+      }
+      if (dungeonAuthority.isBannedDungeonTemplateRecord(template)) {
+        errors.push({
+          code: "template_is_banned",
+          tier,
+          sourceDungeonID,
+          templateID: catalogEntry.templateID,
+        });
+      }
+      if (String(template.templateID || "") !== catalogEntry.templateID) {
+        errors.push({
+          code: "template_id_mismatch",
+          tier,
+          sourceDungeonID,
+          expected: catalogEntry.templateID,
+          actual: String(template.templateID || ""),
+        });
+      }
+      if (resolveTemplateSourceDungeonID(template) !== sourceDungeonID) {
+        errors.push({
+          code: "template_source_dungeon_id_mismatch",
+          tier,
+          sourceDungeonID,
+          actual: resolveTemplateSourceDungeonID(template),
+        });
+      }
+      if (String(template.resolvedName || "") !== catalogEntry.expectedName) {
+        errors.push({
+          code: "template_name_mismatch",
+          tier,
+          sourceDungeonID,
+          expected: catalogEntry.expectedName,
+          actual: String(template.resolvedName || ""),
+        });
+      }
+      if (String(template.siteFamily || "").trim().toLowerCase() !== "ore") {
+        errors.push({
+          code: "template_family_mismatch",
+          tier,
+          sourceDungeonID,
+          actual: String(template.siteFamily || ""),
+        });
+      }
+      if (String(template.siteKind || "").trim().toLowerCase() !== "anomaly") {
+        errors.push({
+          code: "template_kind_mismatch",
+          tier,
+          sourceDungeonID,
+          actual: String(template.siteKind || ""),
+        });
       }
     }
   }
 
-  const tiers = eligibleTiers(family);
   const poolSizes = Object.fromEntries(
-    tiers.map((tier) => [tier, (catalogForFamily(family)[tier] || []).length]),
+    ELIGIBLE_TIERS.map((tier) => [tier, (CATALOG_BY_TIER[tier] || []).length]),
   );
-  const minimumPoolSize = tiers.length ? Math.min(...Object.values(poolSizes)) : 0;
-  if (!tiers.length) {
-    errors.push({ code: "unknown_strict_security_family", family });
-  }
+  const minimumPoolSize = Math.min(...Object.values(poolSizes));
   if (options.configuredCount !== undefined && options.configuredCount !== null) {
     const configuredCount = Number(options.configuredCount);
     if (!Number.isInteger(configuredCount) || configuredCount < 0) {
@@ -608,7 +529,6 @@ function validateAuthority(options = {}) {
     } else if (configuredCount > minimumPoolSize) {
       errors.push({
         code: "configured_count_exceeds_minimum_pool",
-        family,
         configuredCount,
         minimumPoolSize,
       });
@@ -623,21 +543,16 @@ function validateAuthority(options = {}) {
     });
   }
 
-  // Only the requested family's catalog decides validity; the other family may be absent
-  // (its content pack not installed) without blocking this one.
-  const relevantErrors = errors.filter((error) => !error.family || error.family === family);
   return {
-    valid: relevantErrors.length <= 0,
-    family,
+    valid: errors.length <= 0,
     authorityVersion: AUTHORITY_VERSION,
     authoredForClientBuild: AUTHORED_FOR_CLIENT_BUILD,
     lastValidatedSdeBuild: LAST_VALIDATED_SDE_BUILD,
-    eligibleTiers: [...tiers],
+    eligibleTiers: [...ELIGIBLE_TIERS],
     poolSizes,
     minimumPoolSize,
-    sourceDungeonCount: identitiesByFamily.get(family) ? identitiesByFamily.get(family).size : 0,
-    errors: relevantErrors,
-    otherFamilyErrors: errors.filter((error) => error.family && error.family !== family),
+    sourceDungeonCount: allSourceDungeonIDs.size,
+    errors,
     warnings,
   };
 }
@@ -660,40 +575,26 @@ function getDescriptor() {
     authorityVersion: AUTHORITY_VERSION,
     authoredForClientBuild: AUTHORED_FOR_CLIENT_BUILD,
     lastValidatedSdeBuild: LAST_VALIDATED_SDE_BUILD,
-    lowsecResourcePolicyVersion: lowsecResourcePolicy.POLICY_VERSION,
-    inputs: ["solarSystemID", "securityStatus", "lowsecCorridorMembership"],
+    inputs: ["solarSystemID", "securityStatus"],
     requiresSovereignty: false,
     securityTiers: SECURITY_TIER,
-    families: Object.keys(CATALOG_BY_FAMILY),
     eligibleTiers: ELIGIBLE_TIERS,
-    eligibleTiersByFamily: Object.fromEntries(Object.keys(CATALOG_BY_FAMILY).map((name) => [name, eligibleTiers(name)])),
     sourceRefs: SOURCE_REFS,
     catalogs: CATALOG_BY_TIER,
-    catalogsByFamily: CATALOG_BY_FAMILY,
   });
-}
-
-function setDependenciesForTests(overrides = null) {
-  for (const key of Object.keys(deps)) {
-    deps[key] = overrides && overrides[key] !== undefined ? overrides[key] : null;
-  }
 }
 
 module.exports = {
   AUTHORITY_VERSION,
   AUTHORED_FOR_CLIENT_BUILD,
   LAST_VALIDATED_SDE_BUILD,
-  MOON_FAMILY,
-  ORE_FAMILY,
   SECURITY_TIER,
   SOURCE_REFS,
   allocateTemplatesForSystem,
   countEligibleTemplatesForSystem,
   assertAuthority,
-  eligibleTiers,
   getDescriptor,
   isEligibleSecurityTier,
-  isStrictSecurityFamily,
   isTemplateAllowedInSystem,
   isTemplateAllowedInTier,
   listAllowedSourceDungeonIDs,
@@ -703,15 +604,15 @@ module.exports = {
   listEligibleTemplatesForTier,
   resolveSecurityTier,
   resolveSecurityTierForSystemID,
-  resolveTemplateIdentity,
   resolveTemplateSourceDungeonID,
   validateAuthority,
   _testing: {
-    CATALOG_BY_FAMILY,
     CATALOG_BY_TIER,
     ELIGIBLE_TIERS,
     isWormholeSystemID,
-    setDependenciesForTests,
     toFiniteNumber,
   },
 };
+
+// LU: the owner's ore mix of 28 Nov answers instead of the list above.
+module.exports = require("../../_secondary/oreAnomalyMix").insteadOf(module.exports);

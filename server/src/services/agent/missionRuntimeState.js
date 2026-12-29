@@ -6,6 +6,8 @@ const {
 } = require("../../common/numbers");
 
 const path = require("path");
+const { isDeepStrictEqual } = require("util");
+const luObjectiveWreckItem = require("../../_secondary/luMissions/objectiveWreckItem");
 
 // Phase 0 / 0.C: agent/mission state via an ownership-scoped repository.
 const {
@@ -122,6 +124,24 @@ function isRetiredActiveMissionRuntimeRecord(record = null, fallbackAgentID = 0)
     record,
   );
 }
+
+// Whether an epic arc mission status record, for the mission it is keyed by, names a
+// retired mission.
+function isRetiredEpicArcMissionStatus(statusRecord, missionID) {
+  return isRetiredMissionIdentifier(missionID) ||
+    isRetiredActiveMissionRuntimeRecord(
+      { ...statusRecord, missionID },
+      statusRecord && statusRecord.agentID,
+    );
+}
+
+// How each storyline offer map decides that an offer is retired: a pending offer is
+// still live, so it is checked as an active mission is.
+const RETIRED_STORYLINE_OFFER_CHECKS = {
+  pendingOffersByAgentID: isRetiredActiveMissionRuntimeRecord,
+  declinedOffersByAgentID: isRetiredMissionRuntimeRecord,
+  expiredOffersByAgentID: isRetiredMissionRuntimeRecord,
+};
 
 function cleanupRetiredMissionBookmarks(characterID, bookmarkIDs) {
   if (!(bookmarkIDs instanceof Set) || bookmarkIDs.size <= 0) {
@@ -385,11 +405,7 @@ function createDefaultStorylineProgress() {
 }
 
 function normalizeMissionRecord(record, agentID, fallbackMissionSequence) {
-  if (
-    !record ||
-    typeof record !== "object" ||
-    isRetiredActiveMissionRuntimeRecord(record, agentID)
-  ) {
+  if (!record || typeof record !== "object") {
     return null;
   }
 
@@ -486,13 +502,7 @@ function normalizeMissionRecord(record, agentID, fallbackMissionSequence) {
             volume: Math.max(0, toFiniteNumber(record.cargo.volume, 0)),
             hasCargo: toBoolean(record.cargo.hasCargo, false),
             granted: toBoolean(record.cargo.granted, false),
-            // LU b23 M-1: where the objective item was dropped and whether it was looted or
-            // re-granted (agentMissionRuntime placeMissionObjectiveItemInWreck). Kept only when set.
-            ...Object.fromEntries(
-              ["placedInWreckID", "placedWreckItemID", "placedAtMs", "lootedAtMs", "regrantedAtMs"]
-                .map((key) => [key, toPositiveInteger(record.cargo[key], 0)])
-                .filter(([, value]) => value > 0),
-            ),
+            ...luObjectiveWreckItem.savedFields(record.cargo),
           }
         : null,
     pickupLocation:
@@ -508,11 +518,7 @@ function normalizeMissionRecord(record, agentID, fallbackMissionSequence) {
 }
 
 function normalizeHistoryEntry(entry) {
-  if (
-    !entry ||
-    typeof entry !== "object" ||
-    isRetiredMissionRuntimeRecord(entry)
-  ) {
+  if (!entry || typeof entry !== "object") {
     return null;
   }
 
@@ -551,11 +557,7 @@ function normalizeEpicArcStatusRecord(record, fallbackMissionID = 0) {
     source.missionID ?? source.contentID ?? fallbackMissionID,
     null,
   );
-  if (
-    missionID === null ||
-    isRetiredMissionIdentifier(missionID) ||
-    isRetiredActiveMissionRuntimeRecord({ ...source, missionID }, source.agentID)
-  ) {
+  if (missionID === null) {
     return null;
   }
 
@@ -587,7 +589,7 @@ function normalizeEpicArcCompletionRecord(record, fallbackArcID = 0) {
     source.epicArcID ?? source.arcID ?? fallbackArcID,
     0,
   );
-  if (!epicArcID || isRetiredMissionRuntimeRecord(source)) {
+  if (!epicArcID) {
     return null;
   }
 
@@ -691,8 +693,6 @@ function normalizeStorylineCounter(record, fallbackKey = "") {
     return null;
   }
 
-  const hasRetiredLastMission = isRetiredMissionIdentifier(source.lastContentID) ||
-    isRetiredMissionIdentifier(source.lastMissionTemplateID);
   return {
     factionID,
     missionLevel,
@@ -700,12 +700,8 @@ function normalizeStorylineCounter(record, fallbackKey = "") {
     lastMissionSequence: toPositiveInteger(source.lastMissionSequence, 0) || null,
     lastAgentID: toPositiveInteger(source.lastAgentID, 0) || null,
     lastSolarSystemID: toPositiveInteger(source.lastSolarSystemID, 0) || null,
-    lastContentID: hasRetiredLastMission
-      ? null
-      : normalizeMissionContentID(source.lastContentID, null),
-    lastMissionTemplateID: hasRetiredLastMission
-      ? ""
-      : normalizeText(source.lastMissionTemplateID, ""),
+    lastContentID: normalizeMissionContentID(source.lastContentID, null),
+    lastMissionTemplateID: normalizeText(source.lastMissionTemplateID, ""),
     lastCompletedAtFileTime: normalizeText(source.lastCompletedAtFileTime, ""),
     lastUpdatedAtMs: toFiniteNumber(source.lastUpdatedAtMs, 0) || null,
   };
@@ -713,9 +709,6 @@ function normalizeStorylineCounter(record, fallbackKey = "") {
 
 function normalizeStorylineOfferRecord(record, fallbackAgentID = 0) {
   const source = record && typeof record === "object" ? record : {};
-  if (isRetiredMissionRuntimeRecord(source)) {
-    return null;
-  }
   const agentID = toPositiveInteger(source.agentID, toPositiveInteger(fallbackAgentID, 0));
   if (!agentID) {
     return null;
@@ -739,19 +732,10 @@ function normalizeStorylineOfferRecord(record, fallbackAgentID = 0) {
   };
 }
 
-function normalizeStorylineOfferMap(value, options = {}) {
+function normalizeStorylineOfferMap(value) {
   const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const result = {};
   for (const [agentKey, record] of Object.entries(source)) {
-    if (
-      options.excludeRetiredActive === true &&
-      isRetiredActiveMissionRuntimeRecord(record, agentKey)
-    ) {
-      continue;
-    }
-    if (options.excludeRetired === true && isRetiredMissionRuntimeRecord(record)) {
-      continue;
-    }
     const normalizedOffer = normalizeStorylineOfferRecord(record, agentKey);
     if (!normalizedOffer) {
       continue;
@@ -767,9 +751,6 @@ function normalizeStorylineMilestoneMap(value) {
   for (const [counterKey, record] of Object.entries(source)) {
     const normalizedCounterKey = normalizeText(counterKey, "");
     if (!normalizedCounterKey) {
-      continue;
-    }
-    if (isRetiredMissionRuntimeRecord(record)) {
       continue;
     }
     if (record && typeof record === "object" && !Array.isArray(record)) {
@@ -834,15 +815,12 @@ function normalizeStorylineProgress(progress) {
   );
   normalized.pendingOffersByAgentID = normalizeStorylineOfferMap(
     source.pendingOffersByAgentID,
-    { excludeRetiredActive: true },
   );
   normalized.declinedOffersByAgentID = normalizeStorylineOfferMap(
     source.declinedOffersByAgentID,
-    { excludeRetired: true },
   );
   normalized.expiredOffersByAgentID = normalizeStorylineOfferMap(
     source.expiredOffersByAgentID,
-    { excludeRetired: true },
   );
   return normalized;
 }
@@ -1209,14 +1187,21 @@ function expirePendingStorylineOffers(characterState, options = {}) {
   return expiredOffers;
 }
 
-function normalizeLastOfferedMissionIDs(characterState, retiredAgentIDs) {
-  const previous = characterState.lastOfferedMissionIDByAgentID;
+function normalizeLastOfferedMissionIDMap(value, excludedAgentIDs) {
   const result = {};
-  for (const [key, value] of Object.entries(previous && typeof previous === "object" && !Array.isArray(previous) ? previous : {})) {
+  for (const [key, missionValue] of Object.entries(value && typeof value === "object" && !Array.isArray(value) ? value : {})) {
     const agentID = toPositiveInteger(key, 0);
-    const missionID = toPositiveInteger(value, 0);
-    if (agentID && missionID && !retiredAgentIDs.has(agentID)) result[agentID] = missionID;
+    const missionID = toPositiveInteger(missionValue, 0);
+    if (agentID && missionID && !excludedAgentIDs.has(agentID)) result[agentID] = missionID;
   }
+  return result;
+}
+
+function normalizeLastOfferedMissionIDs(characterState, retiredAgentIDs) {
+  const result = normalizeLastOfferedMissionIDMap(
+    characterState.lastOfferedMissionIDByAgentID,
+    retiredAgentIDs,
+  );
   // Migrate older saves. Normalized history is newest first; current offers
   // take priority. The map survives the bounded history filling with other agents.
   for (const row of [...Object.values(characterState.missionsByAgentID), ...characterState.history]) {
@@ -1227,23 +1212,132 @@ function normalizeLastOfferedMissionIDs(characterState, retiredAgentIDs) {
   characterState.lastOfferedMissionIDByAgentID = result;
 }
 
-function ensureCharacterState(state, characterID) {
-  const normalizedCharacterID = toPositiveInteger(characterID, 0);
-  if (!normalizedCharacterID) {
-    return null;
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+// Normalized history: valid entries, newest first, not yet capped.
+function normalizeHistory(history) {
+  return (Array.isArray(history) ? history : [])
+    .map((entry) => normalizeHistoryEntry(entry))
+    .filter(Boolean)
+    .sort((left, right) => right.missionSequence - left.missionSequence);
+}
+
+// Removes every retired mission record a character holds, and clears a storyline
+// counter's last mission when that mission is retired. Returns how many it removed
+// or cleared. It runs only in the startup reconcile: nothing during play builds a
+// retired record. Offers draw only allowed content and refuse a record this would
+// remove (agentMissionRuntime's buildMissionRecord), and the epic arc and storyline
+// writers refuse one themselves.
+function scrubRetiredMissionRecords(characterState) {
+  let removed = 0;
+  const missionsByAgentID = characterState.missionsByAgentID;
+  if (missionsByAgentID && typeof missionsByAgentID === "object") {
+    for (const [agentKey, missionRecord] of Object.entries(missionsByAgentID)) {
+      if (
+        missionRecord &&
+        typeof missionRecord === "object" &&
+        isRetiredActiveMissionRuntimeRecord(missionRecord, agentKey)
+      ) {
+        delete missionsByAgentID[agentKey];
+        removed += 1;
+      }
+    }
   }
 
-  if (
-    !state.charactersByID[String(normalizedCharacterID)] ||
-    typeof state.charactersByID[String(normalizedCharacterID)] !== "object"
-  ) {
-    state.charactersByID[String(normalizedCharacterID)] =
-      createDefaultCharacterState(normalizedCharacterID);
+  if (Array.isArray(characterState.history)) {
+    const keptHistory = characterState.history.filter(
+      (entry) => !isRetiredMissionRuntimeRecord(entry),
+    );
+    removed += characterState.history.length - keptHistory.length;
+    characterState.history = keptHistory;
   }
 
-  const characterState = state.charactersByID[String(normalizedCharacterID)];
-  characterState.characterID = normalizedCharacterID;
-  characterState.lastUpdatedAtMs = Date.now();
+  const storylineProgress = isPlainObject(characterState.storylineProgress)
+    ? characterState.storylineProgress
+    : null;
+  if (storylineProgress) {
+    for (const [mapName, isRetiredOffer] of Object.entries(RETIRED_STORYLINE_OFFER_CHECKS)) {
+      const offerMap = storylineProgress[mapName];
+      if (!isPlainObject(offerMap)) {
+        continue;
+      }
+      for (const [agentKey, offerRecord] of Object.entries(offerMap)) {
+        if (isRetiredOffer(offerRecord, agentKey)) {
+          delete offerMap[agentKey];
+          removed += 1;
+        }
+      }
+    }
+    const issuedMilestones = storylineProgress.issuedMilestonesByCounterKey;
+    if (isPlainObject(issuedMilestones)) {
+      for (const [counterKey, milestoneRecord] of Object.entries(issuedMilestones)) {
+        if (isRetiredMissionRuntimeRecord(milestoneRecord)) {
+          delete issuedMilestones[counterKey];
+          removed += 1;
+        }
+      }
+    }
+    const counters = storylineProgress.countersByFactionAndLevel;
+    if (isPlainObject(counters)) {
+      for (const counterRecord of Object.values(counters)) {
+        if (
+          counterRecord &&
+          typeof counterRecord === "object" &&
+          (isRetiredMissionIdentifier(counterRecord.lastContentID) ||
+            isRetiredMissionIdentifier(counterRecord.lastMissionTemplateID))
+        ) {
+          counterRecord.lastContentID = null;
+          counterRecord.lastMissionTemplateID = "";
+          removed += 1;
+        }
+      }
+    }
+  }
+
+  const epicArcProgress = isPlainObject(characterState.epicArcProgress)
+    ? characterState.epicArcProgress
+    : null;
+  if (epicArcProgress) {
+    const missionStatusByArcID = epicArcProgress.missionStatusByArcID;
+    for (const missionMap of Object.values(
+      isPlainObject(missionStatusByArcID) ? missionStatusByArcID : {},
+    )) {
+      if (!missionMap || typeof missionMap !== "object") {
+        continue;
+      }
+      for (const [missionKey, statusRecord] of Object.entries(missionMap)) {
+        const source = statusRecord && typeof statusRecord === "object" ? statusRecord : {};
+        const missionID = normalizeMissionContentID(
+          source.missionID ?? source.contentID ?? missionKey,
+          null,
+        );
+        if (missionID !== null && isRetiredEpicArcMissionStatus(source, missionID)) {
+          delete missionMap[missionKey];
+          removed += 1;
+        }
+      }
+    }
+    const completedArcsByID = epicArcProgress.completedArcsByID;
+    if (isPlainObject(completedArcsByID)) {
+      for (const [arcKey, completionRecord] of Object.entries(completedArcsByID)) {
+        if (isRetiredMissionRuntimeRecord(completionRecord)) {
+          delete completedArcsByID[arcKey];
+          removed += 1;
+        }
+      }
+    }
+  }
+  return removed;
+}
+
+// Startup repairs: the repairs of a stored character that depend on the mission
+// policy, the content packs and the agent catalogue. Those are fixed for the life of
+// the process, so a character needs them once per start, before
+// normalizeCharacterStateOnWrite. Returns { retiredRecordsRemoved }: the retired
+// records it removed or cleared, plus the retired agents' cursors and decline timers.
+function repairCharacterStateForStartup(state, characterState, characterID) {
   const retiredMissionAgentIDs = new Set();
   const retiredMissionBookmarkIDs = new Set();
   const collectRetiredMissionAgentID = (record, fallbackAgentID = 0, forceRetired = false) => {
@@ -1285,21 +1379,12 @@ function ensureCharacterState(state, characterID) {
     collectRetiredMissionAgentID(historyEntry);
   }
   const storylineProgress = characterState.storylineProgress;
-  for (const mapName of [
-    "pendingOffersByAgentID",
-    "declinedOffersByAgentID",
-    "expiredOffersByAgentID",
-  ]) {
+  for (const [mapName, isRetiredOffer] of Object.entries(RETIRED_STORYLINE_OFFER_CHECKS)) {
     const offerMap = storylineProgress && storylineProgress[mapName];
     for (const [agentKey, offerRecord] of Object.entries(
       offerMap && typeof offerMap === "object" ? offerMap : {},
     )) {
-      collectRetiredMissionAgentID(
-        offerRecord,
-        agentKey,
-        mapName === "pendingOffersByAgentID" &&
-          isRetiredActiveMissionRuntimeRecord(offerRecord, agentKey),
-      );
+      collectRetiredMissionAgentID(offerRecord, agentKey, isRetiredOffer(offerRecord, agentKey));
     }
   }
   const issuedMilestones = storylineProgress &&
@@ -1347,8 +1432,106 @@ function ensureCharacterState(state, characterID) {
   )) {
     collectRetiredMissionAgentID(completionRecord);
   }
-  cleanupRetiredMissionBookmarks(normalizedCharacterID, retiredMissionBookmarkIDs);
 
+  let retiredRecordsRemoved = scrubRetiredMissionRecords(characterState);
+  cleanupRetiredMissionBookmarks(characterID, retiredMissionBookmarkIDs);
+
+  // A retired agent's cursor and decline timer go with its missions.
+  for (const mapName of ["missionSelectionCursorByAgentID", "declineTimersByAgentID"]) {
+    const agentMap = characterState[mapName];
+    if (!agentMap || typeof agentMap !== "object") {
+      continue;
+    }
+    for (const agentID of retiredMissionAgentIDs) {
+      if (Object.hasOwn(agentMap, String(agentID))) {
+        delete agentMap[String(agentID)];
+        retiredRecordsRemoved += 1;
+      }
+    }
+  }
+
+  // The last-offered migration reads the rows as normalisation leaves them (current
+  // offers, then history newest first) and runs before the history cap drops old rows.
+  const offeredRows = {
+    lastOfferedMissionIDByAgentID: characterState.lastOfferedMissionIDByAgentID,
+    missionsByAgentID: Object.entries(
+      characterState.missionsByAgentID && typeof characterState.missionsByAgentID === "object"
+        ? characterState.missionsByAgentID
+        : {},
+    )
+      .map(([agentKey, missionRecord]) =>
+        normalizeMissionRecord(missionRecord, agentKey, state.nextMissionSequence))
+      .filter(Boolean),
+    history: normalizeHistory(characterState.history),
+  };
+  normalizeLastOfferedMissionIDs(offeredRows, retiredMissionAgentIDs);
+  characterState.lastOfferedMissionIDByAgentID = offeredRows.lastOfferedMissionIDByAgentID;
+
+  return { retiredRecordsRemoved };
+}
+
+// Whether a stored decline timer still runs at nowFileTime (a BigInt file time). A
+// timer that cannot be read counts as ended.
+function isDeclineTimerRunning(replayUntilFileTime, nowFileTime) {
+  const text = normalizeText(replayUntilFileTime, "");
+  if (!text) {
+    return false;
+  }
+  try {
+    return BigInt(text) > nowFileTime;
+  } catch (_error) {
+    // ignored: an unreadable timer has ended
+    return false;
+  }
+}
+
+// Removes the decline timers that have ended from a copy of a character handed to a
+// reader. The stored timers stay until that character's next write purges them.
+function dropEndedDeclineTimers(characterState) {
+  const declineTimers = characterState && characterState.declineTimersByAgentID;
+  if (!isPlainObject(declineTimers)) {
+    return characterState;
+  }
+  const nowFileTime = BigInt(currentFileTimeString());
+  for (const [agentKey, replayUntilFileTime] of Object.entries(declineTimers)) {
+    if (!isDeclineTimerRunning(replayUntilFileTime, nowFileTime)) {
+      delete declineTimers[agentKey];
+    }
+  }
+  return characterState;
+}
+
+// Keeps state.nextMissionSequence above one stored mission sequence.
+function raiseNextMissionSequenceAbove(state, missionSequence) {
+  state.nextMissionSequence = Math.max(
+    toPositiveInteger(state.nextMissionSequence, 1),
+    toPositiveInteger(missionSequence, 0) + 1,
+  );
+}
+
+// Keeps state.nextMissionSequence above every mission sequence a stored character
+// holds, in its active missions and its history, read as stored.
+function raiseNextMissionSequenceAboveCharacter(state, characterState) {
+  if (!isPlainObject(characterState)) {
+    return;
+  }
+  const missions = isPlainObject(characterState.missionsByAgentID)
+    ? Object.values(characterState.missionsByAgentID)
+    : [];
+  const history = Array.isArray(characterState.history) ? characterState.history : [];
+  for (const record of [...missions, ...history]) {
+    if (isPlainObject(record)) {
+      raiseNextMissionSequenceAbove(state, record.missionSequence);
+    }
+  }
+}
+
+// On-write normalisation: the invariants every stored character keeps (default
+// maps, the record whitelists and keys, history order and cap, chain progress, the
+// mission sequence counter above every stored sequence). It also purges expired
+// decline timers. It needs nothing that changes while the server runs.
+function normalizeCharacterStateOnWrite(state, characterState, characterID) {
+  characterState.characterID = characterID;
   if (
     !characterState.missionSelectionCursorByAgentID ||
     typeof characterState.missionSelectionCursorByAgentID !== "object"
@@ -1394,40 +1577,19 @@ function ensureCharacterState(state, characterID) {
     if (String(normalizedMissionRecord.agentID) !== String(agentKey)) {
       delete characterState.missionsByAgentID[agentKey];
     }
-    state.nextMissionSequence = Math.max(
-      toPositiveInteger(state.nextMissionSequence, 1),
-      normalizedMissionRecord.missionSequence + 1,
-    );
+    raiseNextMissionSequenceAbove(state, normalizedMissionRecord.missionSequence);
   }
 
-  for (const agentID of retiredMissionAgentIDs) {
-    delete characterState.missionSelectionCursorByAgentID[String(agentID)];
-    delete characterState.declineTimersByAgentID[String(agentID)];
-  }
-
-  const now = BigInt(Date.now()) * 10000n + 116444736000000000n;
+  const now = BigInt(currentFileTimeString());
   for (const [agentKey, replayUntilFileTime] of Object.entries(
     characterState.declineTimersByAgentID,
   )) {
     const normalizedAgentID = toPositiveInteger(agentKey, 0);
-    if (!normalizedAgentID) {
+    if (!normalizedAgentID || !isDeclineTimerRunning(replayUntilFileTime, now)) {
       delete characterState.declineTimersByAgentID[agentKey];
       continue;
     }
     const normalizedReplayUntilFileTime = normalizeText(replayUntilFileTime, "");
-    if (!normalizedReplayUntilFileTime) {
-      delete characterState.declineTimersByAgentID[agentKey];
-      continue;
-    }
-    try {
-      if (BigInt(normalizedReplayUntilFileTime) <= now) {
-        delete characterState.declineTimersByAgentID[agentKey];
-        continue;
-      }
-    } catch (error) {
-      delete characterState.declineTimersByAgentID[agentKey];
-      continue;
-    }
     characterState.declineTimersByAgentID[String(normalizedAgentID)] =
       normalizedReplayUntilFileTime;
     if (String(normalizedAgentID) !== String(agentKey)) {
@@ -1449,95 +1611,169 @@ function ensureCharacterState(state, characterID) {
     }
   }
 
-  characterState.history = characterState.history
-    .map((entry) => normalizeHistoryEntry(entry))
-    .filter(Boolean)
-    .sort((left, right) => right.missionSequence - left.missionSequence);
+  characterState.history = normalizeHistory(characterState.history);
+  for (const entry of characterState.history) {
+    raiseNextMissionSequenceAbove(state, entry.missionSequence);
+  }
   careerAgentMissions.reconcileChainProgress(characterState, getAgentByID);
-  normalizeLastOfferedMissionIDs(characterState, retiredMissionAgentIDs);
+  characterState.lastOfferedMissionIDByAgentID = normalizeLastOfferedMissionIDMap(
+    characterState.lastOfferedMissionIDByAgentID,
+    new Set(),
+  );
   characterState.history = characterState.history.slice(0, 128);
 
   return characterState;
 }
 
-function getMutableState() {
+// The startup repair of one stored character: the startup repairs, then the on-write
+// normalisation. Returns what repairCharacterStateForStartup returns.
+function reconcileStoredCharacter(state, characterState, characterID) {
+  const repair = repairCharacterStateForStartup(state, characterState, characterID);
+  normalizeCharacterStateOnWrite(state, characterState, characterID);
+  return repair;
+}
+
+// A detached copy of the whole table with the root defaults filled in. It repairs no
+// character and writes nothing: the startup reconcile repairs saved characters, and
+// every mutation normalises the character it changes.
+function readDetachedState() {
   const result = repo.read(MISSION_RUNTIME_TABLE, "/");
-  let state =
-    result.success && result.data && typeof result.data === "object"
-      ? result.data
-      : null;
-
-  if (!state) {
-    state = createDefaultState();
-    repo.write(MISSION_RUNTIME_TABLE, "/", state);
-    return state;
-  }
-
-  let mutated = false;
+  const state =
+    result.success && isPlainObject(result.data)
+      ? cloneValue(result.data)
+      : createDefaultState();
   if (toPositiveInteger(state.version, 0) !== 1) {
     state.version = 1;
-    mutated = true;
   }
   if (toPositiveInteger(state.nextMissionSequence, 0) <= 0) {
     state.nextMissionSequence = 1;
-    mutated = true;
   }
-  if (!state.charactersByID || typeof state.charactersByID !== "object") {
+  if (!isPlainObject(state.charactersByID)) {
     state.charactersByID = {};
-    mutated = true;
-  }
-
-  for (const characterID of Object.keys(state.charactersByID)) {
-    const before = JSON.stringify(state.charactersByID[characterID]);
-    ensureCharacterState(state, characterID);
-    if (JSON.stringify(state.charactersByID[characterID]) !== before) {
-      mutated = true;
-    }
-  }
-
-  if (mutated) {
-    repo.write(MISSION_RUNTIME_TABLE, "/", state);
   }
   return state;
+}
+
+// The error a refused game store write or remove reports.
+function writeErrorMessage(writeResult) {
+  return (writeResult && writeResult.errorMsg) || "WRITE_FAILED";
 }
 
 function persistState(state) {
   return repo.write(MISSION_RUNTIME_TABLE, "/", state);
 }
 
+// The whole table. For startup and settlement recovery only: those passes run once
+// and need every character. Every other reader uses getCharacterStateSnapshot.
 function getStateSnapshot() {
-  return cloneValue(getMutableState());
+  const state = readDetachedState();
+  for (const characterState of Object.values(state.charactersByID)) {
+    dropEndedDeclineTimers(characterState);
+  }
+  return state;
 }
 
+// "<characterID>:<missionSequence>" for every mission a character holds. Read in place,
+// without a copy of the table. Null when the table could not be read, so that a caller which
+// removes what no mission names does not take a failed read for a table without missions.
+function listStoredMissionOperationIDs() {
+  const result = repo.read(MISSION_RUNTIME_TABLE, "/");
+  if (!result || result.success !== true) {
+    return result && result.errorMsg === "ENTRY_NOT_FOUND" ? [] : null;
+  }
+  if (!result.data || typeof result.data !== "object") {
+    return null;
+  }
+  const operationIDs = [];
+  for (const [characterID, character] of Object.entries(result.data.charactersByID || {})) {
+    for (const mission of Object.values((character && character.missionsByAgentID) || {})) {
+      const missionSequence = toPositiveInteger(mission && mission.missionSequence, 0);
+      if (missionSequence > 0) {
+        operationIDs.push(`${characterID}:${missionSequence}`);
+      }
+    }
+  }
+  return operationIDs;
+}
+
+// Reads one stored path of one character from the game store, without repair and
+// without writing. The game store hands back its cached object, so callers clone
+// what they return.
+function readCharacterPath(normalizedCharacterID, subPath = "") {
+  const result = repo.read(
+    MISSION_RUNTIME_TABLE,
+    `/charactersByID/${normalizedCharacterID}${subPath}`,
+  );
+  return result && result.success ? result.data : undefined;
+}
+
+// A copy of a stored character's state, or the default state when none is stored.
+function cloneStoredCharacterOrDefault(stored, normalizedCharacterID) {
+  return isPlainObject(stored)
+    ? cloneValue(stored)
+    : createDefaultCharacterState(normalizedCharacterID);
+}
+
+// One character's mission state. A character with no stored state reads as the
+// default state, which is not stored. Decline timers that have ended are left out.
 function getCharacterStateSnapshot(characterID) {
-  // LU #419 (found by the LU mission sample, 51009ee3): ensureCharacterState stamps lastUpdatedAtMs =
-  // Date.now() and creates a missing pilot entry, so running it on the live cache object edited the
-  // cache with no write (LostWriteError under the gameStore mutation detector once the clock ticked
-  // after getMutableState's pass). A snapshot reads; it works on a copy. Only this pilot's entry is
-  // copied (the root is a shallow copy: ensureCharacterState touches nothing else but the primitive
-  // nextMissionSequence), so a read costs the same one-pilot clone it did before.
-  const liveState = getMutableState();
-  const characterKey = String(toPositiveInteger(characterID, 0));
-  const liveCharacterState = liveState.charactersByID[characterKey];
-  const state = {
-    ...liveState,
-    charactersByID: liveCharacterState && typeof liveCharacterState === "object"
-      ? { [characterKey]: cloneValue(liveCharacterState) }
-      : {},
-  };
-  return ensureCharacterState(state, characterID);
+  const normalizedCharacterID = toPositiveInteger(characterID, 0);
+  if (!normalizedCharacterID) {
+    return null;
+  }
+  return dropEndedDeclineTimers(cloneStoredCharacterOrDefault(
+    readCharacterPath(normalizedCharacterID),
+    normalizedCharacterID,
+  ));
 }
 
-function mutateState(mutator) {
-  // Mutate a detached root: refused writes must not leak completion or career
-  // evidence through the gameStore cache by reference.
-  const state = cloneValue(getMutableState());
+// One character's mission with one agent, or null when there is none.
+function getMissionRecordSnapshot(characterID, agentID) {
+  const normalizedCharacterID = toPositiveInteger(characterID, 0);
+  const normalizedAgentID = toPositiveInteger(agentID, 0);
+  if (!normalizedCharacterID || !normalizedAgentID) {
+    return null;
+  }
+  const stored = readCharacterPath(
+    normalizedCharacterID,
+    `/missionsByAgentID/${normalizedAgentID}`,
+  );
+  return isPlainObject(stored) ? cloneValue(stored) : null;
+}
+
+// The file time until which one agent's decline timer runs for one character, or ""
+// when there is none, or null when the character ID is not one. An expired timer
+// still stored reads as absent: the next write of that character purges it.
+function getDeclineTimerFileTime(characterID, agentID) {
+  const normalizedCharacterID = toPositiveInteger(characterID, 0);
+  if (!normalizedCharacterID) {
+    return null;
+  }
+  const normalizedAgentID = toPositiveInteger(agentID, 0);
+  if (!normalizedAgentID) {
+    return "";
+  }
+  const replayUntilFileTime = readCharacterPath(
+    normalizedCharacterID,
+    `/declineTimersByAgentID/${normalizedAgentID}`,
+  );
+  return isDeclineTimerRunning(replayUntilFileTime, BigInt(currentFileTimeString()))
+    ? normalizeText(replayUntilFileTime, "")
+    : "";
+}
+
+// Runs the mutator on a detached copy of the whole table, lets normalizeAfter
+// normalise what the mutator changed, and writes the table back. Refused writes must
+// not leak completion or career evidence through the gameStore cache by reference.
+function commitStateMutation(mutator, normalizeAfter) {
+  const state = readDetachedState();
   const result = typeof mutator === "function" ? mutator(state) : state;
+  normalizeAfter(state);
   const writeResult = persistState(state);
   if (!writeResult.success) {
     return {
       success: false,
-      errorMsg: writeResult.errorMsg || "WRITE_FAILED",
+      errorMsg: writeErrorMessage(writeResult),
     };
   }
   return {
@@ -1546,37 +1782,221 @@ function mutateState(mutator) {
   };
 }
 
-function mutateCharacterState(characterID, mutator) {
-  return mutateState((state) => {
-    const characterState = ensureCharacterState(state, characterID);
-    if (!characterState) {
-      return null;
+// Whole-table mutation. For startup and settlement recovery only: every other change
+// goes through mutateCharacterState, which saves one character. Every character the
+// mutator changes is normalised before the write.
+function mutateState(mutator) {
+  const storedRead = repo.read(MISSION_RUNTIME_TABLE, "/charactersByID");
+  const storedCharacters =
+    storedRead.success && isPlainObject(storedRead.data) ? storedRead.data : {};
+  return commitStateMutation(mutator, (state) => {
+    if (!isPlainObject(state.charactersByID)) {
+      return;
     }
-    characterState.lastUpdatedAtMs = Date.now();
-    return typeof mutator === "function"
-      ? mutator(characterState, state)
-      : characterState;
+    for (const [characterKey, characterState] of Object.entries(state.charactersByID)) {
+      const characterID = toPositiveInteger(characterKey, 0);
+      if (
+        !characterID ||
+        String(characterID) !== characterKey ||
+        !isPlainObject(characterState) ||
+        isDeepStrictEqual(characterState, storedCharacters[characterKey])
+      ) {
+        continue;
+      }
+      normalizeCharacterStateOnWrite(state, characterState, characterID);
+    }
   });
 }
 
-function resetCharacterState(characterID) {
-  return mutateState((state) => {
-    delete state.charactersByID[String(toPositiveInteger(characterID, 0))];
-    return true;
-  });
-}
-
-function getEpicArcStatusRecord(characterState, epicArcID, missionID) {
-  const epicArcProgress = ensureEpicArcProgress(characterState);
-  const normalizedArcID = toPositiveInteger(epicArcID, 0);
-  const normalizedMissionID = normalizeMissionContentID(missionID, null);
-  if (!epicArcProgress || !normalizedArcID || normalizedMissionID === null) {
-    return null;
+function writeMissionStatePath(pathArg, value) {
+  const writeResult = repo.write(MISSION_RUNTIME_TABLE, pathArg, value);
+  if (!writeResult || writeResult.success !== true) {
+    throw new Error(writeErrorMessage(writeResult));
   }
-  const statusRecord =
-    epicArcProgress.missionStatusByArcID[String(normalizedArcID)] &&
-    epicArcProgress.missionStatusByArcID[String(normalizedArcID)][String(normalizedMissionID)];
-  return statusRecord ? cloneValue(statusRecord) : null;
+}
+
+// The shared mission sequence counter as stored: the next number to hand out.
+function readNextMissionSequence() {
+  const result = repo.read(MISSION_RUNTIME_TABLE, "/nextMissionSequence");
+  return toPositiveInteger(result && result.success ? result.data : 0, 0) || 1;
+}
+
+const MISSION_SEQUENCE_WRITE_FAILED = "MISSION_SEQUENCE_WRITE_FAILED";
+
+// Saves the shared mission sequence counter. A counter that cannot be saved throws
+// MISSION_SEQUENCE_WRITE_FAILED; inside mutateCharacterState that refuses the whole
+// change.
+function saveNextMissionSequence(nextMissionSequence) {
+  const writeResult = repo.write(
+    MISSION_RUNTIME_TABLE,
+    "/nextMissionSequence",
+    nextMissionSequence,
+  );
+  if (!writeResult || writeResult.success !== true) {
+    const error = new Error(writeErrorMessage(writeResult));
+    error.code = MISSION_SEQUENCE_WRITE_FAILED;
+    throw error;
+  }
+}
+
+// Hands out the next mission sequence number, shared by every character, and saves
+// the advanced counter before returning it, so a number is never handed out twice,
+// even when the change that asked for it is then refused.
+function allocateMissionSequence() {
+  const missionSequence = readNextMissionSequence();
+  saveNextMissionSequence(missionSequence + 1);
+  return missionSequence;
+}
+
+// Normalises a character for saving, against the stored mission sequence counter,
+// and saves the counter when the character holds a sequence at or above it.
+function normalizeCharacterAndCounterOnWrite(characterState, normalizedCharacterID) {
+  const storedNextMissionSequence = readNextMissionSequence();
+  const sequence = { nextMissionSequence: storedNextMissionSequence };
+  normalizeCharacterStateOnWrite(sequence, characterState, normalizedCharacterID);
+  if (sequence.nextMissionSequence > storedNextMissionSequence) {
+    saveNextMissionSequence(sequence.nextMissionSequence);
+  }
+}
+
+// Mutates one character and saves only that character's path. The mutator receives
+// a normalised copy of the stored character (the default state when none is
+// stored); a new mission takes its sequence from allocateMissionSequence. The
+// character is normalised again after the mutator and stamped with the time of this
+// change. Whenever normalising raises the shared counter (a record holding a
+// sequence at or above it), the counter's own path is saved too: before the mutator
+// runs, so the allocator never hands out a number the character already holds.
+function mutateCharacterState(characterID, mutator) {
+  const normalizedCharacterID = toPositiveInteger(characterID, 0);
+  if (!normalizedCharacterID) {
+    return { success: true, data: null };
+  }
+  const characterState = cloneStoredCharacterOrDefault(
+    readCharacterPath(normalizedCharacterID),
+    normalizedCharacterID,
+  );
+
+  let result;
+  try {
+    normalizeCharacterAndCounterOnWrite(characterState, normalizedCharacterID);
+    characterState.lastUpdatedAtMs = Date.now();
+    result = typeof mutator === "function"
+      ? mutator(characterState)
+      : characterState;
+    normalizeCharacterAndCounterOnWrite(characterState, normalizedCharacterID);
+  } catch (error) {
+    if (error && error.code === MISSION_SEQUENCE_WRITE_FAILED) {
+      return { success: false, errorMsg: error.message };
+    }
+    throw error;
+  }
+  const writeResult = repo.write(
+    MISSION_RUNTIME_TABLE,
+    `/charactersByID/${normalizedCharacterID}`,
+    characterState,
+  );
+  if (!writeResult || writeResult.success !== true) {
+    return {
+      success: false,
+      errorMsg: writeErrorMessage(writeResult),
+    };
+  }
+  return {
+    success: true,
+    data: cloneValue(result),
+  };
+}
+
+// Removes one character's mission state; a character with none stored is already
+// reset.
+function resetCharacterState(characterID) {
+  const normalizedCharacterID = toPositiveInteger(characterID, 0);
+  if (
+    !normalizedCharacterID ||
+    readCharacterPath(normalizedCharacterID) === undefined
+  ) {
+    return { success: true, data: true };
+  }
+  const removeResult = repo.remove(
+    MISSION_RUNTIME_TABLE,
+    `/charactersByID/${normalizedCharacterID}`,
+  );
+  if (!removeResult || removeResult.success !== true) {
+    return {
+      success: false,
+      errorMsg: writeErrorMessage(removeResult),
+    };
+  }
+  return { success: true, data: true };
+}
+
+// Runs once at startup, before anything reads mission state: applies the startup
+// repairs and the on-write normalisation to every stored character, and writes only
+// the characters (and root fields) that change. A character that fails is left as
+// stored and reported; the rest are still repaired. Returns a summary for the caller
+// to log.
+function reconcileSavedMissionState() {
+  const summary = {
+    charactersChecked: 0,
+    charactersRepaired: 0,
+    retiredRecordsRemoved: 0,
+    failedCharacters: [],
+  };
+  const readResult = repo.read(MISSION_RUNTIME_TABLE, "/");
+  const root =
+    readResult.success && readResult.data && typeof readResult.data === "object"
+      ? readResult.data
+      : null;
+  if (!root) {
+    writeMissionStatePath("/", createDefaultState());
+    return summary;
+  }
+
+  if (toPositiveInteger(root.version, 0) !== 1) {
+    writeMissionStatePath("/version", 1);
+  }
+  if (!root.charactersByID || typeof root.charactersByID !== "object") {
+    writeMissionStatePath("/charactersByID", {});
+  }
+  const sequence = {
+    nextMissionSequence: toPositiveInteger(root.nextMissionSequence, 0) || 1,
+  };
+
+  for (const characterKey of Object.keys(root.charactersByID || {})) {
+    const characterID = toPositiveInteger(characterKey, 0);
+    if (!characterID || String(characterID) !== characterKey) {
+      continue;
+    }
+    summary.charactersChecked += 1;
+    const stored = root.charactersByID[characterKey];
+    // Read as stored, so a character whose repair fails still keeps its numbers
+    // from being handed out again.
+    raiseNextMissionSequenceAboveCharacter(sequence, stored);
+    try {
+      const characterState = cloneStoredCharacterOrDefault(stored, characterID);
+      const { retiredRecordsRemoved } = reconcileStoredCharacter(
+        sequence,
+        characterState,
+        characterID,
+      );
+      if (isDeepStrictEqual(characterState, stored)) {
+        continue;
+      }
+      writeMissionStatePath(`/charactersByID/${characterKey}`, characterState);
+      summary.charactersRepaired += 1;
+      summary.retiredRecordsRemoved += retiredRecordsRemoved;
+    } catch (error) {
+      summary.failedCharacters.push({
+        characterID,
+        error: error && error.message ? error.message : String(error),
+      });
+    }
+  }
+
+  if (sequence.nextMissionSequence !== root.nextMissionSequence) {
+    saveNextMissionSequence(sequence.nextMissionSequence);
+  }
+  return summary;
 }
 
 function recordEpicArcMissionStatus(characterState, statusRecord = {}, options = {}) {
@@ -1599,12 +2019,15 @@ function recordEpicArcMissionStatus(characterState, statusRecord = {}, options =
   const existingStatus =
     epicArcProgress.missionStatusByArcID[arcKey] &&
     epicArcProgress.missionStatusByArcID[arcKey][missionKey];
-  const normalizedStatus = normalizeEpicArcStatusRecord({
+  const statusSource = {
     ...(existingStatus || {}),
     ...source,
     missionID,
     lastUpdatedAtMs: toFiniteNumber(options.nowMs, Date.now()),
-  }, missionID);
+  };
+  const normalizedStatus = isRetiredEpicArcMissionStatus(statusSource, missionID)
+    ? null
+    : normalizeEpicArcStatusRecord(statusSource, missionID);
   if (!normalizedStatus) {
     return {
       recorded: false,
@@ -1642,13 +2065,16 @@ function recordEpicArcCompletion(characterState, completionRecord = {}, options 
     completionRecord.replayUntilFileTime,
     futureFileTimeString(EPIC_ARC_REPLAY_DELAY_MS),
   );
-  const normalizedCompletion = normalizeEpicArcCompletionRecord({
+  const completionSource = {
     ...completionRecord,
     epicArcID,
     completedAtFileTime,
     replayUntilFileTime,
     lastUpdatedAtMs: toFiniteNumber(options.nowMs, Date.now()),
-  }, epicArcID);
+  };
+  const normalizedCompletion = isRetiredMissionRuntimeRecord(completionSource)
+    ? null
+    : normalizeEpicArcCompletionRecord(completionSource, epicArcID);
   if (!normalizedCompletion) {
     return {
       recorded: false,
@@ -1700,33 +2126,33 @@ function getEpicArcReplayBlock(characterState, epicArcID, options = {}) {
 }
 
 module.exports = {
-  EPIC_ARC_REPLAY_DELAY_MS,
+  // One character at a time.
+  getCharacterStateSnapshot,
+  getMissionRecordSnapshot,
+  getDeclineTimerFileTime,
+  mutateCharacterState,
+  allocateMissionSequence,
+  resetCharacterState,
+  // Startup and settlement recovery only.
+  reconcileSavedMissionState,
+  getStateSnapshot,
+  listStoredMissionOperationIDs,
+  mutateState,
+  // Constants and rules callers apply to one character's state.
   OFFER_EXPIRY_MS,
   REPLAY_DELAY_MS,
   STORYLINE_THRESHOLD,
-  currentFileTimeString,
   createDefaultEpicArcProgress,
-  createDefaultStorylineProgress,
-  expirePendingStorylineOffers,
+  currentFileTimeString,
   futureFileTimeString,
-  getCharacterStateSnapshot,
   getEpicArcReplayBlock,
-  getEpicArcStatusRecord,
-  getIssuedStorylineMilestoneRecord,
-  getMutableState,
-  getStateSnapshot,
   getStorylineCounterKey,
-  hasStorylineMilestoneBeenIssued,
+  isRetiredActiveMissionRuntimeRecord,
   isStorylineQualifyingNormalMission,
   markStorylineMilestoneIssued,
-  mutateCharacterState,
-  mutateState,
   normalizeEpicArcProgress,
-  normalizeStorylineProgress,
   recordEpicArcCompletion,
   recordEpicArcMissionStatus,
-  recordPendingStorylineOffer,
   recordStorylineQualifyingCompletion,
-  resetCharacterState,
   transitionPendingStorylineOffer,
 };

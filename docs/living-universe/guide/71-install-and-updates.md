@@ -4,6 +4,58 @@ What installing LU does, what it keeps, and why moving to a new version takes wo
 
 For files and code, see the [technical page](../technical/71-install-and-updates.md).
 
+**LU needs a new world. A world already played in plain EveJS cannot be taken over yet; the server stops and leaves it unchanged. Planned for 1.0.4.1.**
+(This is about worlds of plain EveJS; a world that already runs LU is not affected.)
+
+A release on a newer EveJS version (1.0.3 moves to 261223.2) is not installed over the old folder: the world moves to
+a new folder and the game data is built again with your EVE client. The steps are below.
+
+## Windows 11: check Smart App Control first
+
+Look at **Windows Security > App & browser control > Smart App Control** before you install.
+
+**If it is On, LU may not run:** Windows blocks the setup and start files of the download, with no **Run anyway**, and it can block our unsigned market program, sometimes only later, even after it has run.
+
+- At the setup and start files Windows says: "Smart App Control blocked a file that may be unsafe", "This file was blocked because files of this type from the internet can be dangerous."
+- At the market program Windows says "... was blocked by your organization's Device Guard policy. Contact your support person for more info.", or "Part of this app has been blocked" with "we can't confirm who published market-server.exe that the app tried to load." The cause is that no publisher has signed the program.
+- Unblocking the ZIP is not enough.
+
+That alone does not mean a virus was found. Leave Smart App Control on, do not use LU on that PC, and tell us.
+
+## Windows: LU does not start
+
+- **A file or the market program is blocked:** see Smart App Control above. When Windows blocks the market program, LU itself says "The market service did not start: no market-server process after 30 seconds. Its message stands in the LU Market tab."
+- **The market was ended in Task Manager, or the PC lost power:** wait up to 10 minutes at the next start. The market window counts down and the market starts by itself; nothing is lost.
+- **"The world is active in another instance":** stop LU with Ctrl+C in the server window and wait until it has ended. If you closed the window with the X while other Terminal windows were open, LU can go on running without a window: a new start then waits about two minutes and says that the world is active in another instance. Close all other Terminal windows too: that ends LU as well. If that does not help: Ctrl+Shift+Esc, search for node, choose Node.js JavaScript Runtime, End task. This also ends other Node programs on your PC. Then start LU once and wait: like after a crash, the world is checked by itself.
+
+## Move a 1.0.2 world into the new folder
+
+The move has been tried on Linux in our own tests, and once on a real Windows 11 test PC with an earlier build of this version, its ZIP unpacked by hand, and a new, small 1.0.2 world: it finished, the moved world started twice with a clean world check, and the update was confirmed. The way with the `install` command has not been run on Windows yet. It has not been tried on a world someone had played in, and the game itself was not started there. The release page says what we have tried ourselves.
+
+Your old folder is only read. A 1.0.2 world is converted once on the way, and the 1.0.2 server and updater refuse it afterwards: the way back is the old folder.
+
+**Before you start:**
+- **Was the old folder used after the copy? What was played there since is not in the new folder.** Used means played, its server or market started, or a backup made there with the LU tool. The same command then refuses, writes nothing and says so; your later play is safe in the old folder. To bring it over, set up ANOTHER new, empty LU folder (Setup, no start) and move into that one.
+- After a finished move, do not delete the first new folder: what you played there is only there. The two worlds cannot be joined; choose the one you go on with. If you only started or backed up the old folder, just play on in the new one.
+- Keep the old folder until you have played in the new one for some days. Never copy the new save, market file or settings back into it, and never run both folders at once.
+- With the V0nCleef Linux launcher, wait until it supports EveJS 261223.2.
+
+The commands below are typed in a command window opened in the new folder (Windows: type `cmd` in the folder's address bar and press Enter; Linux: right click, "Open terminal here").
+
+1. The old folder must have LU 1.0.2. Close the game, the server and the market.
+2. Put the new LU into a new folder beside the old one and run Setup there (`SetupEveJS.bat` on Windows), with the same EVE client and market choice. Do not start the server yet. The EveJS Linux Setup v1.24.3 or newer, started with `--lu-tag v261229.3`, does all of this in one run. With another Linux setup also run `node tools/lu-update.js build-market` (needs Rust), and do not run "Prepare/Verify Runtime Compatibility" yet: it needs the market file that step 4 brings.
+3. Look first, in the new folder: `node tools/lu-update.js move-world --from "<old folder>" --dry-run`. It changes nothing and shows what moves, the space and time needed, and every problem it finds.
+4. Run the same line without `--dry-run`, answer `y` and wait for "Done: your world is in the new folder."
+5. Only on Linux with a setup older than v1.24.3: now run its "Prepare/Verify Runtime Compatibility" once.
+6. Start the server once and do not log in. After "EveJS Elysian is running!" wait for the line with "TIDI autoscaler" (if "The updated world is not checked yet" stands above it, wait for "the updated world is checked and ready"). Stop the server the normal way and run `node tools/lu-update.js confirm-update` in this folder: it must say "Update confirmed." Then start the server and the game and check your ISK, ships and market orders.
+
+- What moves: the save, the market, images, chat, ship skins and the LU settings. EveJS settings you changed in other `config` files are listed; set them again by hand.
+- Stopped halfway: do not use the old folder first (no play, no start, no backup there); run the same line again. It may ask you to answer `y` again or to wait up to 10 minutes. Until it is finished the new folder's server does not start.
+- Do not start the new folder's server before you see "Done": without your world it would begin a new one, and the move never overwrites a world. Did it happen? Set up another new, empty LU folder and move into that one.
+- To play in the old folder again, the game client needs the old folder's certificate: on Windows run `SetupEveJS.bat -Only certs,client-offline` there first; on Linux just start it, the launcher of the EveJS Linux Setup v1.24.3 does this by itself.
+- Free space: about four times the size of your save and market, plus the new folder; the dry run says it exactly.
+- If you set `EVEJS_MOON_WORLD_SEED` yourself, set the same value before Setup in the new folder. Docker installations are not covered.
+
 ## What an install does
 
 An install is a manual job done while the game server and market are stopped. Nothing updates on a schedule.
@@ -69,6 +121,8 @@ The next start should load your kept world and start LU normally. An install rec
 
 **Going back after bundle 29.** Do not start bundle 28 on a world saved by bundle 29: it would quietly reset the faction economy and the AI pilot population. Bundle 29 stores both saves differently; bundle 28 does not refuse them, but loads old or default data and its next save overwrites the bundle 29 rows. To go back, use the update tool's undo (`node tools/lu-update.js undo-update`), which restores the pre-update backup (`_backup/lu-data/<date>-pre-update`). Keep that backup until you are sure: `confirm-update` releases it, and after that it stays only while it is one of the 2 newest pre-update backups.
 
+The first start after an update may be slow: if the AI pilots need more than two minutes, the update is checked once they are up (the game can stand still while it is checked: about a minute on a normal PC, several minutes on a very slow one, and more than once), and if you stop the server before that, nothing is undone and the next start checks it. But a quick update that is still not checked after 15 minutes (or 3 times your last start) and is then stopped is undone, and what you played is in the safety backup. On a very slow PC a save that hangs for over a minute counts as an error, and an error undoes a quick update that is not confirmed yet.
+
 **The market program after an update.** The update never builds the market program itself. From 1.0.2 the public release carries a ready-built one for Linux (64-bit PC, glibc 2.34 or newer): the update installs it when the market sources changed, or when the program in your folder is missing or not verified for that folder (never built, built by hand, folder copied or moved). A program that is already verified is left alone. V0nCleef's launcher accepts the ready-built program at once; the Linux launcher (`evejs-linux-launcher.sh`) accepts it when its `market-builds` cache already existed, and in a new, copied or moved folder it still asks for Prepare/Verify Runtime Compatibility as before (to be improved in a later version). Where no ready-built program goes in (Windows, another system, a damaged file) and the program needs rebuilding, for example after a change of the market server's sources or, on Linux, a move to a newer EveJS version (the Linux launcher only starts a market program built for that version), the plan and the end of the update say "The market program must be rebuilt" and say what to do on your system. `status` keeps saying `Market program out of date` until it is rebuilt, also after `undo-update`. On Linux, run the rebuild command shown by `status`. It uses the installed compatibility helper when present and Cargo otherwise. On Windows, the next server start rebuilds it by itself (Rust is needed and it takes minutes). An old program does not start unnoticed: the Linux launcher refuses to start the market without a matching build, and the Windows start rebuilds when its build no longer matches the sources.
 
 **A new EveJS version** needs LU to be carried across first:
@@ -99,7 +153,7 @@ These apply to the general installer.
 ## Known gaps
 
 - **Edited settings can fail verification.** The general installer's verify step can refuse after you keep or edit your own LU settings file, even though its docs say this cannot happen. Your settings are not lost. Read from the code, not reproduced.
-- **The public package is out of date.** The checked-in package still says LU 0.3.0 for EveJS 0.12.6, while the current code and the owner's installed build use EveJS 261115.2. It is no guide to the current install.
+- **The public package is out of date.** The checked-in package still says LU 0.3.0 for EveJS 0.12.6, while the current code uses EveJS 261223.2. It is no guide to the current install.
 - **The general installer does not follow the market rule.** It handles source files only and refuses database paths. The full backup and market replacement are a separate owner procedure.
 
 ## Not confirmed

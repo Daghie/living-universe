@@ -109,6 +109,12 @@ function sandboxFor(text, world, opts = {}) {
     // Legacy rows without blueprintInventoryFlagID: a read-only location lookup.
     resolveIndustryLocationFlagID: (_locationID, _ownerID, flagID) => flagID,
     reconcileIndustrySourceSettlements: () => ({ recovered: 0, unresolved: 0 }),
+    // EveJS 261223.2 starts its receipt clean-up in this pass and does not wait for it. The clean-up itself reads
+    // the item store and has its own rows (portMoneyReceiptSweeps.test.js); here only that each pass starts it.
+    sweepFinishedJobDeliveryReceipts: () => {
+      events.push(["receiptSweep"]);
+      return Promise.resolve({ removed: 0, complete: true });
+    },
     notifyIndustryJob: (job) => events.push(["notify", job.jobID, job.status]),
     createIndustryJobStructureNotification: (job, type) => events.push(["structureNotification", job.jobID, type]),
   };
@@ -228,6 +234,7 @@ test("reconcile with the skip leaves the same table, scheduler calls, notificati
   assert.ok(kinds.includes("cancel:industry-job:970000000000006:" + world.table.jobs["970000000000006"].endDate),
     "a delivered job's recorded readiness job is cancelled on the next pass");
   assert.ok(kinds.includes("structureNotification:970000000000007"), "offline structure service pauses its job");
+  assert.equal(patched.events.filter(([kind]) => kind === "receiptSweep").length, 2, "each pass starts stock's receipt clean-up once");
   assert.ok(kinds.includes("posReconcile:1000000000111") && kinds.includes("posReconcile:1000000000211"));
   assert.equal(stock.table.jobs["970000000000014"].status, STATUS.PAUSED, "offline POS array pauses its job");
   assert.equal(stock.table.jobs["970000000000009"].status, STATUS.INSTALLED, "pending installation is untouched");

@@ -1652,6 +1652,11 @@ def corp_settings_rows(corp, topic):
                          else 'off, not available yet',
                          'what': 'Until the corp trades on the real market',
                          'hint': 'The corp builds hulls until it trades. Then pilots buy from real sell orders.', 'edit': bool(buying.get('available'))})
+        routes = plans.get('haulRoutes')
+        if routes is not None:
+            rows.append({'key': 'haulRoutes', 'title': 'Hauler routes', 'now': (routes.get('style') or 'safer').capitalize(),
+                         'what': 'The way deliveries and couriers fly',
+                         'hint': 'Safer: the high-sec way if there is one, else null-sec last and at most 10 extra jumps per low-sec system left out. Shorter: fewest jumps. Both go around systems where the corp was attacked in the last 30 minutes, if they can.', 'edit': True})
     elif topic == 'divisions':
         layout = plans.get('divisions')
         if layout:

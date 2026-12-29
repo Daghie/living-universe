@@ -33,6 +33,19 @@ function buildOwnerTransferIdempotencyKey() {
   );
 }
 
+// A key from another process can never be minted again: its boot segment died
+// with that process, and no caller keeps a key to retry with. So nothing can
+// look up its receipt any more, and the receipt is only ledger weight.
+const OWNER_TRANSFER_KEY_PATTERN = new RegExp(
+  `^${itemCustody.CUSTODY_REASON.INV_BROKER_OWNER_TRANSFER}:([A-Za-z0-9_-]{16}):[1-9][0-9]*$`,
+);
+
+function isEarlierProcessOwnerTransferKey(idempotencyKey) {
+  const match = OWNER_TRANSFER_KEY_PATTERN.exec(String(idempotencyKey || ""));
+  return Boolean(match) && match[1] !== OWNER_TRANSFER_BOOT_INSTANCE_ID;
+}
+
 module.exports = {
   buildOwnerTransferIdempotencyKey,
+  isEarlierProcessOwnerTransferKey,
 };

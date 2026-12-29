@@ -76,6 +76,15 @@ Try this:
    Windows elevation prompt when the selected tool requests it.
 4. Return to the wizard and select **Retry**.
 
+## Problem: Windows Blocks A File, Or The Market Does Not Start
+
+With **Smart App Control** On (Windows Security > App & browser control >
+Smart App Control), Windows 11 blocks files Living Universe needs: "Smart App
+Control blocked a file that may be unsafe", or "... was blocked by your
+organization's Device Guard policy." LU may not run on such a PC: leave Smart
+App Control on and tell us. More in the
+[install guide](../docs/living-universe/guide/71-install-and-updates.md#windows-11-check-smart-app-control-first).
+
 ## Problem: The Optional Market Looks Empty
 
 Check these in order:

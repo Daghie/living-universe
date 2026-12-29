@@ -1870,14 +1870,6 @@ function materializeNativeRuntimeEntity(scene, entityRecord, controllerRecord, d
     }
     return [presented, registered];
   });
-  // Pay for naming this hull's wreck now rather than in the tick that kills it.
-  // Resolution is memoized, so this is free for every ship after the first of
-  // its kind -- but that first one costs up to 1.3 s, and spawning happens off
-  // the 100 ms space tick while dying happens on it. Required lazily because
-  // this is the only edge from the spawn path into the wreck service, and the
-  // directory's other cross-module reaches are lazy for the same reason.
-  npcSpawnCost.phase("native.wreckWarm", () => require(path.join(__dirname, "./nativeNpcWreckService"))
-    .warmNativeNpcWreckType(entityRecord, entity));
   let warpIngress;
   if (warpLanding) {
     const removeFailedProjection = (failure) => {

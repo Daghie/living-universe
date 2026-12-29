@@ -177,6 +177,8 @@ function commitAbyssalRewardArtifactDestructionOperationState({
         writeResult &&
           writeResult.persistenceResult &&
           writeResult.persistenceResult.instance,
+        // Evidence of the write only; no play uses this content.
+        { allowUnresolvedContent: true },
       ),
     coordinatorResult,
   };

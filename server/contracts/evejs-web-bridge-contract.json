@@ -6,8 +6,8 @@
     "bffWritePolicy": "evejs-web-poc/src/bridgeCallPolicy.js#BRIDGE_WRITE_PAIR_KEYS"
   },
   "gatewayAllowlist": {
-    "count": 731,
-    "sha256": "5263cc4bcbff7304ffed072a0ef3f8d8b1612a0f8169e5604b7afcfa8fd85990",
+    "count": 733,
+    "sha256": "8806ca2ca8b8a0d825fdd0ef280db69a796983a66ec8ea56fb66cb4e7a259bce",
     "pairs": [
       "FastCheckoutService.GetOffersForUser",
       "FastCheckoutService.IsFastCheckoutEnabledForUser",
@@ -24,6 +24,7 @@
       "LPSvc.TransferLPFromMyCorpWalletToOtherCorp",
       "LPSvc.TransferLPFromMyWalletToOtherCorp",
       "RWManager.get_closest_rw_stations",
+      "RWManager.solarsystem_contains_rw_instances",
       "abyssalMgr.AbyssalEndGateActivation",
       "abyssalMgr.AbyssalEntranceDeployment",
       "abyssalMgr.AbyssalEntranceGateActivation",
@@ -192,6 +193,7 @@
       "charUnboundMgr.UpdateCharacterBloodline",
       "charUnboundMgr.UpdateCharacterGender",
       "charUnboundMgr.ValidateNameEx",
+      "config.GetOldStationData",
       "contractProxy.AcceptContract",
       "contractProxy.CollectMyPageInfo",
       "contractProxy.CompleteContract",

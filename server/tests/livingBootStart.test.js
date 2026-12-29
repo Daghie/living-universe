@@ -282,6 +282,112 @@ test("the game listener opens only after the boot start (the anchored line in ne
   assert.match(listener, /listenerBound: server.listening/);
 });
 
+// A start that is only slow (27 Dec 2026): the outcome says so and carries the wait the update check needs.
+test("only the time cap and saves still writing are 'slow'; an error, an unfinished or refused start-up is not", async () => {
+  const capped = harness([building()], { maxMs: 100 });
+  const late = await capped.bootStart.beforeListen();
+  assert.equal(late.slow, true);
+  assert.equal(typeof late.whenUp, "function");
+  const writing = harness([true], { settleSaves: () => new Promise(() => {}), settleCap: async () => {} });
+  const saving = await writing.bootStart.beforeListen();
+  assert.deepEqual([saving.done, saving.slow, typeof saving.whenUp], [false, true, "function"]);
+  for (const [name, built] of [
+    ["kept failing", harness([new Error("PILOT_GENESIS_GRANT_COLLISION")])],
+    ["unfinished", harness([false])],
+    ["no runtime", harness([true], { getRuntime: () => { throw new Error("MODULE_NOT_FOUND"); } })],
+    ["save refused", harness([true], { settleSaves: async () => [{ success: false }] })],
+    ["save failed", harness([true], { settleSaves: () => { throw new Error("NO_STORE"); } })],
+    ["up", harness([true])],
+  ]) {
+    const outcome = await built.bootStart.beforeListen();
+    assert.deepEqual([outcome.slow, outcome.whenUp], [undefined, undefined], name);
+  }
+});
+
+function waiting(states, { saves = ["saved"], blocked = () => [], ...extra } = {}) {
+  const calls = { states: 0, saves: 0, idles: [] };
+  const built = harness([true], {
+    getRuntime: () => ({ getBootStartState: () => states[Math.min(calls.states++, states.length - 1)] }),
+    durableSaves: async () => {
+      const step = saves[Math.min(calls.saves++, saves.length - 1)];
+      if (step === "saved") return [{ success: true }, { success: true }];
+      if (step === "busy") return [{ success: true }, { success: false, errorMsg: "FLUSH_ERROR", busy: true, timedOut: true }];
+      if (step === "held") return [{ success: false, errorMsg: "TABLE_FLUSH_HELD" }, { success: true }];
+      if (step === "retried") return [{ success: false, errorMsg: "FLUSH_ERROR", busy: true }, { success: true }];
+      return [{ success: false, errorMsg: step }, { success: true }];
+    },
+    blockedSaves: blocked,
+    idle: async (ms) => { calls.idles.push(ms); if (calls.idles.length > 50) throw new Error("waits without end"); },
+    ...extra,
+  });
+  return { whenUp: built.bootStart.whenUp, calls };
+}
+const notUp = { up: false, failedInRow: 0, error: null };
+const up = { up: true, failedInRow: 0, error: null };
+
+test("whenUp waits a second at a time until the passes have finished the start-up and its saves are durable", async () => {
+  const slow = waiting([notUp, notUp, up], { saves: ["busy", "held", "saved"] });
+  assert.deepEqual(await slow.whenUp(), { ran: true, done: true, persistenceSettled: true });
+  assert.equal(slow.calls.saves, 3, "a save still writing is asked again");
+  assert.deepEqual(slow.calls.idles, [1000, 1000, 1000, 1000, 1000]);
+});
+
+test("whenUp says what it is waiting for: the start, a save still being written, a save refused for now", async () => {
+  const told = [];
+  const slow = waiting([notUp, up], { saves: ["busy", "held", "retried", "saved"] });
+  assert.equal((await slow.whenUp(undefined, (reason) => told.push(reason))).done, true);
+  assert.deepEqual(told, ["start", "writing", "writing", "refused"]);
+});
+
+test("whenUp: more than three failed passes in a row is a start error, as before logins; three are not", async () => {
+  const retried = waiting([{ up: false, failedInRow: 3, error: "LIVING_UNIVERSE_STARTUP_RETURNS_PENDING" }, up]);
+  assert.equal((await retried.whenUp()).done, true);
+  const broken = waiting([{ up: false, failedInRow: 4, error: "PILOT_GENESIS_GRANT_COLLISION" }]);
+  assert.deepEqual(await broken.whenUp(), { ran: true, done: false, error: "PILOT_GENESIS_GRANT_COLLISION" });
+});
+
+test("whenUp: a refused save is a fault, up or not; a stopped game ends the wait without an answer", async () => {
+  const held = waiting([notUp], { blocked: () => ["npcRuntimeState"] });
+  assert.deepEqual(await held.whenUp(), { ran: true, done: false, error: "the save of npcRuntimeState was refused" });
+  const failed = waiting([up], { saves: ["FLUSH_ERROR"] });
+  assert.deepEqual(await failed.whenUp(), { ran: true, done: false, persistenceSettled: false, error: "boot save flush refused (FLUSH_ERROR)" });
+  const stopped = waiting([notUp]);
+  assert.equal(await stopped.whenUp(() => stopped.calls.idles.length >= 2), null);
+  assert.equal(stopped.calls.idles.length, 2);
+});
+
+test("whenUp through forProcess(): the real runtime state, the real store's durable fence on both boot tables and its refused list", async () => {
+  const asked = [];
+  let refused = ["someOtherTable"];
+  const restore = withFakeModules({
+    "../src/space/npc/ambientTraffic/livingUniverseRuntime": { getDefaultLivingUniverseRuntime: () => ({ getBootStartState: () => up }) },
+    "../src/gameStore": { flushTableDurable: async (table) => { asked.push(table); return { success: true }; }, getBlockedTables: () => refused },
+    "../src/utils/logger": { info() {}, warn() {} },
+  });
+  try {
+    const product = require("../src/space/npc/ambientTraffic/livingBootStart").forProcess();
+    assert.deepEqual(await product.whenUp(), { ran: true, done: true, persistenceSettled: true });
+    assert.deepEqual(asked.sort(), ["livingCorporationStock", "npcRuntimeState"]);
+    refused = ["livingCorporationStock"];
+    assert.match((await product.whenUp()).error, /the save of livingCorporationStock was refused/);
+  } finally { restore(); }
+});
+
+test("whenUp and the update check use what the real store offers: a durable fence that answers under later writes, and the refused list", async () => {
+  const database = require("../src/gameStore");
+  const repository = require("../src/modApi").tableRepository.createTableRepository("in-space", { strict: true });
+  assert.deepEqual(database.getBlockedTables(), []);
+  assert.equal(repository.write("npcRuntimeState", "/slowStartProbe", { at: 1 }).success, true);
+  const writing = setInterval(() => repository.write("npcRuntimeState", "/slowStartProbe", { at: Date.now() }), 5);
+  try {
+    const saved = await repository.flushTableDurable("npcRuntimeState");
+    assert.equal(saved.success, true, JSON.stringify(saved));
+    const { whenUp } = require("../src/space/npc/ambientTraffic/livingBootStart").forProcess();
+    const restore = withFakeModules({ "../src/space/npc/ambientTraffic/livingUniverseRuntime": { getDefaultLivingUniverseRuntime: () => ({ getBootStartState: () => up }) } });
+    try { assert.deepEqual(await whenUp(), { ran: true, done: true, persistenceSettled: true }); } finally { restore(); }
+  } finally { clearInterval(writing); }
+});
+
 // The real start-up, through tests/fixtures/livingGenesisSlicedRun.js (one process per world).
 const skip = reference.available ? false : reference.reason;
 const fixture = path.join(__dirname, "fixtures/livingGenesisSlicedRun.js");
@@ -343,4 +449,13 @@ test("before the listener: the world is up before the first pass, the same world
   // ('Recovered N persistent actors' is logged for both paths; 'population reconciled' only when re-planned.)
   if (!restart.reconciled) assert.equal(restart.replanLine, null, "recovered as is: nothing to explain");
   else assert.match(String(restart.replanLine), /re-planned, not recovered as is: (?!no gate condition failed)\S/);
+});
+
+test("the runtime counts failed start-up passes in a row, not slices or waits, and says when it is up (whenUp reads this)", { skip, timeout: 600_000 }, () => {
+  const probe = run(freshEnv({ EVEJS_TEST_GENESIS_SLICE_MS: "1", EVEJS_TEST_GENESIS_DRIVER: "start-state", EVEJS_TEST_GENESIS_MINING_FAILS: "5" }));
+  assert.deepEqual(probe.failed.map((state) => state.failedInRow), [1, 2, 3, 4, 5], JSON.stringify(probe.failed));
+  assert.ok(probe.failed.every((state) => state.up === false && /LIVING_UNIVERSE_STARTUP_MINING_PENDING/.test(state.error)), JSON.stringify(probe.failed));
+  assert.ok(probe.built > 0, "slices were run");
+  assert.equal(probe.otherMaximum, 0, "a slice boundary or a wait for the save worker is no failure");
+  assert.deepEqual(probe.end, { up: true, failedInRow: 0, error: null });
 });

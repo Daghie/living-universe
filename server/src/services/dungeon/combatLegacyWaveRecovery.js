@@ -4,6 +4,7 @@
 // saved. Recover that evidence, never a fresh copy of the whole encounter.
 const crypto = require("node:crypto");
 const { isDeepStrictEqual } = require("node:util");
+const { hasPatrols } = require("./mercenaryOperationEncounters");
 const fail = detail => Object.assign(new Error(`COMBAT_SAVED_WAVE_REPAIR_REQUIRED: ${detail}`),
   { code: "COMBAT_SAVED_WAVE_REPAIR_REQUIRED" });
 const digest = plan => crypto.createHash("sha256").update(JSON.stringify(plan)).digest("hex");
@@ -11,7 +12,8 @@ const transientID = id => Number.isSafeInteger(id) && id >= 980050000000 && id <
 const isDed = template => template?.spawnFamilyKey === "ded_rated" && template?._contentPack?.id === "evejs.ded-rated-sites";
 const isGhost = template => template?.spawnFamilyKey === "ghost" && template?._contentPack?.id === "evejs.ghost-sites";
 const isBooster = template => ["booster_facility", "booster_lab"].includes(template?.spawnFamilyKey) && template?._contentPack?.id === "evejs.booster-production";
-const supportsDurableActors = template => ["combat_anomaly", "drone_anomaly"].includes(template?.spawnFamilyKey) || isDed(template) || isGhost(template) || isBooster(template);
+const supportsDurableActors = template => ["combat_anomaly", "drone_anomaly"].includes(template?.spawnFamilyKey) ||
+  isDed(template) || isGhost(template) || isBooster(template) || hasPatrols(template);
 function ids(value, label) {
   if (!Array.isArray(value) || value.some(id => !Number.isSafeInteger(id) || id <= 0) || new Set(value).size !== value.length)
     throw fail(`invalid ${label}`);

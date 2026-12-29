@@ -25,8 +25,13 @@ const fracturedLegacyRuntime = require("./fracturedLegacyRuntime");
 const bloodStainedStarsRuntime = require("./bloodStainedStarsRuntime");
 const bloodStainedStarsRemainingRuntime = require("./bloodStainedStarsRemainingRuntime");
 const requiredActorPolicy = require("./requiredActorPolicy");
+const mercenaryOperationEncounters = require("./mercenaryOperationEncounters");
+const { isMercenaryOperationSite, settleClearedOperation } = require("./mercenaryOperationSites");
 const { supportsDurableActors } = require("./combatLegacyWaveRecovery");
-const corpCombatReceipts = require("./corpCombatReceipts");
+// Living Universe's own additions: all of their code is in these files.
+const luSeams = require("../../_secondary/dungeonSiteSeams");
+const luSaveFence = require("../../_secondary/dungeonSaveFence");
+const luQuietSites = require("../../_secondary/siteQuietWindow");
 const loadedMissionRuntime = require(path.join(__dirname, "../agent/loadedMissionRuntime"));
 const { resolveSessionCharacterID } = require("../_shared/sessionIdentity");
 const {
@@ -66,7 +71,7 @@ const {
   listItemsMatching,
   listContainerItems,
   ITEM_FLAGS,
-  pruneIdempotentGrantReceipts,
+  retireIdempotentGrantReceipts,
   removeInventoryItem,
   updateInventoryItem,
 } = require(path.join(__dirname, "../inventory/itemStore"));
@@ -460,8 +465,6 @@ function resolveSiteFamilyLabel(family) {
       return "Relic";
     case "ore":
       return "Ore";
-    case "moon_ore":
-      return "Moon Ore";
     case "gas":
       return "Gas";
     case "ghost":
@@ -502,7 +505,7 @@ function resolveFallbackStrengthAttribute(family) {
     // what the client itself uses: mapMarkerUtil.GetSiteBracketIcon returns the ore-site icon for
     // dunArchetypeIceBelt (28) as well as dunArchetypeOreAnomaly, and miningAnomalyProvider.js
     // already maps ice -> "ore" on the generated-mining path.
-    case "ore":
+    case "ore": // LU: its home deposits
     case "ice":
       return explorationAuthority.getScanStrengthAttribute("ore") || 211;
     default:
@@ -1557,8 +1560,16 @@ function buildLootGrantEntriesForContainer(containerEntity, populationHints, con
   const seed = `${context.instance?.instanceID || containerEntity?.dungeonSiteInstanceID || 0}:${containerEntity?.dungeonSiteContentKey || containerEntity?.itemID || profileKey}:${source.id}`;
   // Drop weights are emulation values; the evidence establishes reward pools
   // and licensed runs, not CCP's private drop probability distributions.
-  if (hashText(`${seed}:chance`) % source.chanceOneIn !== 0) return entries;
-  const candidates = source.candidates.map((candidate) => ({
+  const roll = hashText(`${seed}:chance`);
+  let pool = source.candidates;
+  if (source.rollCandidate) {
+    const candidate = source.rollCandidate(roll);
+    if (!candidate) return entries;
+    pool = [candidate];
+  } else if (roll % source.chanceOneIn !== 0) {
+    return entries;
+  }
+  const candidates = pool.map((candidate) => ({
     ...candidate, itemType: candidate.typeID
       ? resolveItemByTypeID(candidate.typeID) : resolveLootTypeRecordByName(candidate.name),
   })).filter((candidate) => isBlueprintCopyRewardType(candidate.itemType));
@@ -2580,59 +2591,6 @@ function mergeDerivedMissionPopulationHints(baseHints, derivedHints) {
   return merged;
 }
 
-const FIRST_VISIT_DELAY_SITE_FAMILIES = new Set(["ore", "gas"]);
-
-function readFirstVisitDelaySecondsRange() {
-  const config = require("../../config");
-  const readMs = (key, fallback) => {
-    const value = Number(config[key]);
-    return Number.isFinite(value) && value >= 0 ? value : fallback;
-  };
-  const minMs = Math.max(900_000, readMs("asteroidBeltNpcRatFirstVisitDelayMinMs", 900_000));
-  const maxMs = Math.max(minMs, readMs("asteroidBeltNpcRatFirstVisitDelayMaxMs", 1_200_000));
-  return { minSeconds: Math.round(minMs / 1000), maxSeconds: Math.round(maxMs / 1000) };
-}
-
-function applyFirstVisitEncounterDelay(instance, template, hints) {
-  if (!hints || typeof hints !== "object" || !instance) {
-    return hints;
-  }
-  const flags = instance.runtimeFlags || {};
-  if (
-    flags.universeSeeded !== true || flags.missionRuntime === true ||
-    flags.incursionRuntime === true || flags.generatedMining === true
-  ) {
-    return hints;
-  }
-  const family = normalizeLowerText(
-    instance.siteFamily || (template && template.siteFamily) || hints.siteFamily, "",
-  );
-  if (!FIRST_VISIT_DELAY_SITE_FAMILIES.has(family)) {
-    return hints;
-  }
-  const { minSeconds, maxSeconds } = readFirstVisitDelaySecondsRange();
-  if (maxSeconds <= 0) {
-    return hints;
-  }
-  const delaySeconds = minSeconds === maxSeconds
-    ? minSeconds
-    : minSeconds + Math.floor(
-      stableUnitInterval(`${instance.instanceID}:first-visit-delay`) * ((maxSeconds - minSeconds) + 1));
-  const retime = (plan) => (
-    plan && typeof plan === "object" && normalizeLowerText(plan.trigger, "on_load") === "on_load"
-      ? { ...plan, trigger: "timer", delaySeconds, armOnVisit: true }
-      : plan
-  );
-  const next = { ...hints };
-  if (Array.isArray(hints.encounters) && hints.encounters.length > 0) {
-    next.encounters = hints.encounters.map(retime);
-  }
-  if (hints.encounter && typeof hints.encounter === "object") {
-    next.encounter = retime(hints.encounter);
-  }
-  return next;
-}
-
 // The caller's own hints object. Interned instance hints and read-only template
 // views are frozen all the way down, so a shallow copy is enough: callers add or
 // replace top-level fields, and nothing writes inside the shared parts (a write
@@ -2642,28 +2600,79 @@ function ownHintsCopy(hints) {
   return isDeepFrozen(hints) ? { ...hints } : cloneValue(hints);
 }
 
-function resolvePopulationHints(instance, template) {
-  // Wormhole ore and gas guards are Sleepers, not pirate commanders (wormholeSleeperGuards.js).
-  // Applied before the first-visit delay so an on_load wave still becomes the silent timer.
-  return applyFirstVisitEncounterDelay(
-    instance,
-    template,
-    require("./wormholeSleeperGuards").applyWormholeSleeperGuards(
-      instance,
-      template,
-      resolveStoredPopulationHints(instance, template),
-    ),
-  );
+// Wormhole ore deposits and the shattered ore and ice fields.
+const WORMHOLE_SLEEPER_DELAY_SECONDS = 15 * 60;
+const WORMHOLE_SLEEPER_PROFILES = new Map([
+  [30202, "parity_sleeper_30202_awakened_escort"],
+  [30206, "parity_sleeper_30206_awakened_sentinel"],
+  [30209, "parity_sleeper_30209_emergent_patroller"],
+  [30210, "parity_sleeper_30210_emergent_watchman"],
+  [30211, "parity_sleeper_30211_emergent_escort"],
+  [30201, "parity_sleeper_30201_awakened_watchman"],
+  [30200, "parity_sleeper_30200_awakened_patroller"],
+  [30212, "parity_sleeper_30212_emergent_defender"],
+  [30203, "parity_sleeper_30203_awakened_defender"],
+  [30204, "parity_sleeper_30204_awakened_upholder"],
+  [30196, "parity_sleeper_30196_sleepless_sentinel"],
+  [30216, "parity_sleeper_30216_emergent_keeper"],
+  [30197, "parity_sleeper_30197_sleepless_keeper"],
+]);
+
+// EVE University mining-site tables. A separate entry per ship avoids
+// rolling the ore pack's generic hostile pool. Keep the saved wave key.
+const MINING_SLEEPER_ROSTERS = new Map();
+// A saved site can use either the client ID or the EVE University name.
+for (const [id, name, types] of [
+  [3807, "Average_Frontier_Deposit", [30209, 30209, 30209, 30200]],
+  [3811, "Common_Perimeter_Deposit", [30209, 30209, 30209, 30209, 30209]],
+  [3822, "Exceptional_Core_Deposit", [30196]],
+  [3818, "Infrequent_Core_Deposit", [30203, 30203]],
+  [3813, "Isolated_Core_Deposit", [30201, 30209, 30209]],
+  [3815, "Ordinary_Perimeter_Deposit", [30209, 30209, 30209, 30210, 30210]],
+  [3820, "Rarified_Core_Deposit", [30196, 30206, 30206]],
+  [5605, "Shattered_Debris_Field", [30212, 30212, 30203]],
+  [3823, "Uncommon_Core_Deposit", [30202, 30210, 30210]],
+  [3814, "Unexceptional_Frontier_Deposit", [30211, 30209, 30209, 30210, 30210]],
+  [3817, "Unusual_Core_Deposit", [30200, 30200]],
+  [5633, "Shattered_Ice_Field", [30212, 30212, 30203]],
+]) {
+  MINING_SLEEPER_ROSTERS.set("client-dungeon:" + id, types);
+  MINING_SLEEPER_ROSTERS.set("eve-university:" + name, types);
 }
 
-function resolveStoredPopulationHints(instance, template) {
+function armMiningSleepersForWarp(scene, request, nowMs) {
+  const id = request.destinationStaticInstanceID;
+  const instance = id ? dungeonRuntime.getInstanceReadOnly(id)
+    : resolveManagedUniverseSiteInstance(scene, null, { siteID: request.destinationDungeonSiteID });
+  if (!instance || instance.solarSystemID !== scene.systemID ||
+      !MINING_SLEEPER_ROSTERS.has(instance.templateID) ||
+      !isManagedUniverseSiteInstance(instance)) return;
+  const template = dungeonAuthority.getTemplateByIDReadOnly(instance.templateID);
+  const hints = resolvePopulationHints(instance, template);
+  if (hints?.miningSleeperTypes) {
+    armDeferredEncounterPlans(instance, hints, { nowMs, miningWarp: true });
+  }
+}
+
+function resolvePopulationHints(instance, template) {
+  const hints = luQuietSites.delayFirstWave(instance, template, resolveBasePopulationHints(instance, template),
+    stableUnitInterval); // LU: quiet first minutes
+  if (hints && (hints.siteFamily === "ore" || hints.siteFamily === "ice")) {
+    const types = MINING_SLEEPER_ROSTERS.get(instance?.templateID || template?.templateID);
+    if (types) return { ...hints, miningSleeperTypes: types };
+  }
+  return hints;
+}
+
+function resolveBasePopulationHints(instance, template) {
   const incursionHints = hints => require("../incursion/incursionFriendlyActors").projectPopulationHints(instance,
     require("../incursion/incursionReinforcements").projectPopulationHints(instance,
     require("../incursion/incursionLogistics").projectPopulationHints(instance, require("../incursion/incursionStructures").projectPopulationHints(instance,
       require("../incursion/incursionCargo").projectPopulationHints(instance,
         require("../incursion/incursionMining").projectPopulationHints(instance, hints))))));
   const layout = instance?.spawnState?.hackingContainerLayout;
-  if (layout?.version === 1 && layout.populationHints) return incursionHints(ownHintsCopy(layout.populationHints));
+  const project = hints => mercenaryOperationEncounters.projectPopulationHints(template, incursionHints(hints));
+  if (layout?.version === 1 && layout.populationHints) return project(ownHintsCopy(layout.populationHints));
   const legacyLayout = !layout &&
     (Object.keys(normalizeObject(instance?.spawnState?.contentEntityRefsByKey)).some(key => key.startsWith("container:")) ||
       Object.keys(normalizeObject(instance?.spawnState?.hackingContainers)).length > 0);
@@ -2676,7 +2685,7 @@ function resolveStoredPopulationHints(instance, template) {
       ? instance.spawnState.populationHints
       : null;
   if (spawnHints) {
-    return incursionHints({ ...ownHintsCopy(spawnHints), ...(legacyLayout ? { hackingLayoutVersion: 0 } : {}) });
+    return project({ ...ownHintsCopy(spawnHints), ...(legacyLayout ? { hackingLayoutVersion: 0 } : {}) });
   }
   const templateHints =
     template &&
@@ -2695,7 +2704,7 @@ function resolveStoredPopulationHints(instance, template) {
     }
   if (baseHints && legacyLayout) baseHints.hackingLayoutVersion = 0;
   if (normalizeLowerText(template && template.siteFamily, "") !== "mission") {
-    return baseHints;
+    return mercenaryOperationEncounters.projectPopulationHints(template, baseHints);
   }
   return mergeDerivedMissionPopulationHints(baseHints, buildDerivedMissionPopulationHints(template));
 }
@@ -2745,10 +2754,13 @@ function resolveEncounterPlans(populationHints) {
         proximityTargetKey: normalizeText(entry && entry.proximityTargetKey, "") || null,
         proximityRangeMeters:
           Math.max(0, toFiniteNumber(entry && entry.proximityRangeMeters, 0)) || null,
+        // Only player ships of these groups fire a proximity trigger (TQ's wormhole capital
+        // escalation watches for capitals and nothing else). Empty means any player ship.
+        proximityShipGroupIDs: normalizeIDList(entry && entry.proximityShipGroupIDs),
         countdownSeconds: Math.max(0, toInt(entry && entry.countdownSeconds, 0)) || null,
         delaySeconds: Math.max(0, toInt(entry && entry.delaySeconds, 0)) || null,
-        // LU Beacon Race: see encounterHeldByRoomCeiling.
-        maxAlive: Math.max(0, toInt(entry && entry.maxAlive, 0)) || null,
+        maxAlive: Math.max(0, toInt(entry && entry.maxAlive, 0)) || null, // LU: heldByRoomCeiling
+        ...(entry && entry.armOnMiningWarp === true ? { armOnMiningWarp: true } : {}), // LU: quiet first minutes
         waveIndex: Math.max(1, toInt(entry && entry.waveIndex, index + 1)),
         prerequisiteKey: normalizeText(entry && entry.prerequisiteKey, "") || null,
         prerequisiteKeys: [...new Set(normalizeArray(entry && entry.prerequisiteKeys)
@@ -2781,10 +2793,32 @@ function resolveEncounterPlans(populationHints) {
           ? Number(entry.spawnChance)
           : null,
         chanceGroup: entry && entry.chanceGroup === true,
-        armOnVisit: entry && entry.armOnVisit === true,
+        // A wave that may never spawn (TQ's C5/C6 capital escalation): it is not counted as a
+        // wave, and it holds the site open only once it has spawned.
+        optional: entry && entry.optional === true,
+        // Alternative rosters: the first whose condition holds replaces spawnEntries when the
+        // plan spawns (resolveEncounterSpawnVariant).
+        spawnVariants: normalizeArray(entry && entry.spawnVariants)
+          .filter((variant) => variant && typeof variant === "object" && Array.isArray(variant.spawnEntries)),
       };
     })
     .filter((entry) => entry.spawnQuery && entry.amount > 0);
+  if (populationHints?.miningSleeperTypes) {
+    const spawnEntries = populationHints.miningSleeperTypes.map((typeID, index) => ({
+      key: "mining_sleeper_" + index,
+      typeID,
+      profileID: WORMHOLE_SLEEPER_PROFILES.get(typeID),
+    }));
+    // Ice has no authored encounter. Ore already has a room and a wave key.
+    return [{
+      ...normalizedPlans[0],
+      key: normalizedPlans[0]?.key || "wave_01",
+      label: "Sleeper defenders", waveIndex: 1, supported: true,
+      trigger: "timer", delaySeconds: WORMHOLE_SLEEPER_DELAY_SECONDS, armOnMiningWarp: true,
+      spawnQuery: "sleepers_deadspace", amount: spawnEntries.length, spawnEntries,
+      lootProfile: "sleeper_blue_loot", lootTags: ["blue_loot", "salvage"],
+    }];
+  }
   return normalizedPlans;
 }
 
@@ -2914,7 +2948,7 @@ function buildClientWaveValues(instance, options = {}) {
   }
   const plans = normalizeArray(
     options.plans || resolveEncounterPlans(resolvePopulationHints(instance, template)),
-  ).filter((plan) => plan && plan.supported);
+  ).filter((plan) => plan && plan.supported && plan.optional !== true);
   const plansByWave = new Map();
   for (const plan of plans) {
     const waveIndex = Math.max(1, toInt(plan.waveIndex, 1));
@@ -3180,10 +3214,15 @@ function isEncounterCompletionSatisfied(instance, plans, populationHints) {
       : plans.map((plan) => normalizeText(plan && plan.key, "")).filter(Boolean);
     return targetKeys.every((planKey) => {
       const plan = plans.find((entry) => normalizeText(entry && entry.key, "") === planKey);
-      return plan && isEncounterPlanSettled(instance, plan);
+      return plan && (isEncounterPlanSettled(instance, plan) || isUnspawnedOptionalPlan(instance, plan));
     });
   }
-  return plans.every((plan) => isEncounterPlanSettled(instance, plan));
+  return plans.every((plan) => isEncounterPlanSettled(instance, plan) || isUnspawnedOptionalPlan(instance, plan));
+}
+
+function isUnspawnedOptionalPlan(instance, plan) {
+  return Boolean(plan && plan.optional === true &&
+    Math.max(0, toInt(getEncounterStateByKey(instance, plan.key).spawnedAtMs, 0)) <= 0);
 }
 
 function areSortedNumberListsEqual(left, right) {
@@ -3284,9 +3323,7 @@ function buildSpawnedIdentityMap(spawned) {
       dunObjectID: Math.max(0, toInt(entity && entity.dunObjectID, 0)) || null,
       label: normalizeText(entity && (entity.label || entity.itemName || entity.slimName), "") || null,
       contentKey: normalizeText(entity && (entity.dungeonSiteContentKey || entity.dungeonObjectiveTargetKey), "") || null,
-      // Spawn identity is distinct from a hacking/objective content key.
-      ...(normalizeText(entity && entity.dungeonSpawnEntryKey, "")
-        ? { spawnEntryKey: normalizeText(entity.dungeonSpawnEntryKey, "") } : {}),
+      ...(entity?.dungeonSpawnEntryKey ? { spawnEntryKey: entity.dungeonSpawnEntryKey } : {}), // LU
     };
   }
   return identitiesByEntityID;
@@ -3450,7 +3487,7 @@ function recoverRequiredActorBirth(instance, declaration, entityID, record, opti
     nonObjectiveEntityIDs: classify("nonObjectiveEntityIDs", !objectiveBlocking),
     spawnedIdentitiesByEntityID: { ...identities, [entityID]: identities[entityID] || {
       typeID: declaration.typeID, nameID: null, dunObjectID: null, label: declaration.label || null, contentKey: declaration.key,
-      ...(declaration.profileID ? { spawnEntryKey: declaration.key } : {}),
+      ...(declaration.profileID ? { spawnEntryKey: declaration.key } : {}), // LU
     } }, roomKey: declaration.roomKey,
     ...(blocking && !retired ? { completedAtMs: 0 } : {}),
     ...(retired ? { [terminal.reason === "destroyed" ? "destroyedEntityIDs" : "departedEntityIDs"]:
@@ -3525,11 +3562,7 @@ function rematerializeStoredDungeonEncounterEntities(
   for (const record of nativeNpcStore.listNativeEntitiesForSystem(systemID)) {
     const declaration = required.find(row => requiredActorPolicy.recordMatches(record, instance, siteID, row));
     if (!declaration) continue;
-    if (record.nativeDeathWreck?.wreck?.issuedVictory?.retainedActor === true) {
-      const settled = require("../../space/npc/nativeNpcDeathWrecks").settle(scene, record);
-      if (!settled.success) throw new Error(settled.errorMsg || "REQUIRED_ACTOR_DEATH_PENDING");
-      continue;
-    }
+    if (luSeams.settleIssuedDeath(scene, record)) continue; // LU
     const terminal = requiredActorPolicy.terminalRecord(latestInstance(), record);
     if (declaration.recoverMembership && record.dungeonSiteContentRole === requiredActorPolicy.ACTIVE_ROLE && !terminal &&
         (!nativeNpcStore.getNativeController(record.entityID) || Number(record.conditionState?.damage) >= 1)) {
@@ -3556,8 +3589,6 @@ function rematerializeStoredDungeonEncounterEntities(
         { persistState: false, broadcast: false });
       const removed = detached?.success && nativeNpcStore.removeNativeEntityCascade(record.entityID);
       if (!removed?.success) throw new Error(removed?.errorMsg || "REQUIRED_ACTOR_CLEANUP_PENDING");
-      const flushed = require("../../gameStore").flushTablesSync(["npcEntities", "npcRuntimeControllers", "npcModules", "npcCargo"]);
-      if (!flushed.success) throw new Error("REQUIRED_ACTOR_CLEANUP_PENDING");
       continue;
     }
     if (!storedEntityIDs.includes(record.entityID)) storedEntityIDs.push(record.entityID);
@@ -3647,7 +3678,7 @@ function rematerializeStoredDungeonEncounterEntities(
   if (recoveryPlanKey) return { npcCount, wreckCount: 0 };
   const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
   let wreckCount = 0;
-  require("../../space/npc/nativeNpcDeathWrecks").recoverAuthored(scene, latestInstance());
+  require("../../space/npc/nativeNpcDeathWrecks").recoverAuthored?.(scene, latestInstance()); // LU
   // Select this site's wrecks on the live rows and copy only those, in the
   // same wreckID order, before the loop (as before), instead of copying and
   // sorting every stored wreck in the universe for each restored site.
@@ -3680,8 +3711,7 @@ function rematerializeStoredDungeonEncounterEntities(
 }
 
 function rehydrateMissingEncounterStates(scene, instance, populationHints, options = {}) {
-  // The required-actor owner rematerializes this roster (including durable deaths)
-  // before this pass and repairs missing births in the existing membership path.
+  // LU: a kept corporation roster is rebuilt by the required-actor pass, durable deaths included.
   if (instance.spawnState?.corpCombatRoster) return { instance, resetCount: 0 };
   const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
   let workingInstance = instance;
@@ -3755,9 +3785,16 @@ function rehydrateMissingEncounterStates(scene, instance, populationHints, optio
       spawnedEntityIDs: [],
       remainingEntityIDs: [],
       lastRehydratedAtMs: nowMs,
-      originalSpawnedAtMs: encounterState.originalSpawnedAtMs || spawnedAtMs,
+      originalSpawnedAtMs: encounterState.originalSpawnedAtMs || spawnedAtMs, // LU: the wreck receipt's birth
     }, { nowMs });
     resetCount += 1;
+    // An optional wave that answered an attack was already earned. Its target can be dead by now,
+    // so no new attack would bring it back: return it here, with the roster it had.
+    if (plan.optional === true && plan.trigger === "attacked") {
+      spawnEncounterPlan(scene, workingInstance, options.siteEntity || buildSiteEntity(workingInstance), plan,
+        { ...options, nowMs, trigger: "attacked", broadcast: false });
+      workingInstance = dungeonRuntime.getInstance(workingInstance.instanceID) || workingInstance;
+    }
   }
   return {
     instance: workingInstance,
@@ -3984,6 +4021,7 @@ function isManagedUniverseSiteInstance(instance) {
     ) &&
     (
       instance.runtimeFlags.manualSpawn === true ||
+      instance.siteKind === "escalation" && instance.siteOrigin === "expedition_award" ||
       // Only the two kinds a scene site provider will actually list. "belt" was accepted here
       // alongside the compiler that emitted it (both bd385737); nothing downstream understands
       // it, so letting it through only produced a site registered under sceneSignatureSite and
@@ -4732,9 +4770,9 @@ function prepareRetailMiningResourceRevision(instance, siteEntity, populationHin
 }
 
 function buildMiningRockEntities(instance, siteEntity, populationHints, template = null) {
-  const legacy = instance.spawnState?.gasLegacyMembers?.length
-    ? require("../mining/miningResourceSiteService").buildLegacyGasEntities(instance, siteEntity) : [];
-  if (!populationHints || !Array.isArray(populationHints.miningRocks)) return legacy;
+  if (!populationHints || !Array.isArray(populationHints.miningRocks)) {
+    return [];
+  }
   const siteID = Math.max(0, toInt(siteEntity && siteEntity.itemID, 0));
   const instanceID = Math.max(0, toInt(instance && instance.instanceID, 0));
   template ||= instance && instance.templateID ? dungeonAuthority.getTemplateByID(instance.templateID) : null;
@@ -4822,8 +4860,6 @@ function buildMiningRockEntities(instance, siteEntity, populationHints, template
   if (total <= 0) {
     return [];
   }
-  const sharedOre = (instance.siteFamily === "ore" && instance.runtimeFlags?.universeSeeded === true &&
-    instance.runtimeFlags?.missionRuntime !== true) || String(instance.templateID || "").startsWith("living-universe:moon-ore:");
   return rockSpecs.map((rock, index) => {
     const oreRecord = resolveItemByTypeID(rock.oreTypeID) || {};
     const generatedMember = rock.generatedMember && typeof rock.generatedMember === "object"
@@ -4882,9 +4918,7 @@ function buildMiningRockEntities(instance, siteEntity, populationHints, template
       kind: gasCloud ? "gasCloud" : "asteroid",
       dungeonMaterializedSiteContent: true,
       dungeonMaterializedMiningRock: true,
-      lowsecPersistentMiningRock: sharedOre,
-      fieldStyleID: sharedOre ? "lowsec-anomaly" : null,
-      beltID: sharedOre ? siteID : 0,
+      ...luSeams.sharedOreFields(instance, siteID), // LU
       dungeonSiteID: siteID,
       dungeonSiteInstanceID: instanceID,
       dungeonSiteContentKey: rock.sourceObjectID > 0
@@ -4922,7 +4956,6 @@ function buildMiningRockEntities(instance, siteEntity, populationHints, template
       slimName: "",
       miningYieldTypeID: rock.oreTypeID,
       miningYieldKind: rock.yieldKind,
-      gasPersistentSource: require("../../_secondary/gasSiteCatalog").isAmbientGas(instance),
       miningRemainingQuantity: exactGeneratedIce && generatedMember
         ? Math.max(0, toFiniteNumber(generatedMember.remainingQuantity, rock.quantity))
         : (recordedRemaining === null ? rock.quantity : Math.min(rock.quantity, recordedRemaining)),
@@ -4939,7 +4972,7 @@ function buildMiningRockEntities(instance, siteEntity, populationHints, template
       staticVisibilityScope: "bubble",
       ...exactWireFields(rock.exactWire),
     }, instance);
-  }).filter(Boolean).concat(legacy);
+  }).filter(Boolean);
 }
 
 function listMiningObjectiveRockDescriptors(instance, populationHints) {
@@ -4950,13 +4983,9 @@ function listMiningObjectiveRockDescriptors(instance, populationHints) {
       instance && instance.siteID,
     ),
   );
-  // Living Universe: gas clouds carried over from the old gas sites are listed as
-  // legacy members alongside whatever the hints describe.
-  const legacy = (instance.spawnState?.gasLegacyMembers || []).map(member => ({
-    entityID: member.entityID, oreTypeID: member.yieldTypeID, quantity: member.originalQuantity,
-    remainingQuantity: member.remainingQuantity,
-  }));
-  if (!siteID || !populationHints || !Array.isArray(populationHints.miningRocks)) return legacy;
+  if (!siteID || !populationHints || !Array.isArray(populationHints.miningRocks)) {
+    return [];
+  }
   const exactClientContent = populationHints.exactClientContent === true;
   const apportionedRockCounts = resolveMiningRockCounts(instance, populationHints);
   const rockSpecs = populationHints.miningRocks
@@ -4979,16 +5008,6 @@ function listMiningObjectiveRockDescriptors(instance, populationHints) {
   return rockSpecs.map((rock, index) => ({
     ...rock,
     entityID: miningRockEntityID(siteID, index + 1, rock),
-  })).concat(legacy);
-}
-
-function listGasCloudDescriptors(instance, hints) {
-  const recorded = instance.spawnState?.miningRockRemainingByID || {};
-  const pending = instance.spawnState?.gasExtraction;
-  return listMiningObjectiveRockDescriptors(instance, hints).map(rock => ({
-    cloudID: rock.entityID, typeID: rock.oreTypeID, originalQuantity: rock.quantity,
-    remainingQuantity: String(pending?.cloudID) === String(rock.entityID) ? pending.after
-      : Math.max(0, Math.min(rock.quantity, recorded[String(rock.entityID)] ?? rock.remainingQuantity ?? rock.quantity)),
   }));
 }
 
@@ -5354,9 +5373,55 @@ function materializeFetchObjectiveContainer(scene, instance, siteEntity, templat
   return 1;
 }
 
+const SCOUT_OUTPOST_TRANSMISSIONS = new Map([
+  ["client-dungeon:14211", 1046442],
+  ["client-dungeon:14212", 1046450],
+]);
+const SCOUT_OUTPOST_AWARD_CHANCE = 0.05;
+const SCOUT_OUTPOST_AWARD_LIFETIME_MS = 24 * 60 * 60 * 1000;
+
+function scoutOutpostTransmission(instance) {
+  if (instance.siteOrigin !== "universe_dungeon" || instance.siteKind !== "anomaly" ||
+      instance.instanceScope === "private") return null;
+  return SCOUT_OUTPOST_TRANSMISSIONS.get(instance.templateID) ?? null;
+}
+
+function settleScoutOutpostAward(instance, scene, nowMs) {
+  const journalEntryTemplateID = scoutOutpostTransmission(instance);
+  const characterID = instance.spawnState?.expeditionFinalBlowCharacterID;
+  const seed = `scout-outpost:${instance.instanceID}`;
+  if (!journalEntryTemplateID || !characterID || stableUnitInterval(`${seed}:roll`) >= SCOUT_OUTPOST_AWARD_CHANCE) return;
+  const destinationTemplateID = "client-dungeon:2400";
+  if (dungeonAuthority.getTemplateByIDReadOnly(destinationTemplateID)?.siteKind !== "escalation") return;
+
+  const world = require("../../space/worldData");
+  const destinations = [...new Set(world.getStargatesForSystem(instance.solarSystemID)
+    .map(gate => gate.destinationSolarSystemID))]
+    .filter(systemID => {
+      const system = world.getSolarSystemByID(systemID);
+      return systemID !== instance.solarSystemID && Number(system?.securityStatus ?? system?.security) >= 0.45;
+    })
+    .sort((left, right) => left - right);
+  if (destinations.length === 0) return;
+  const solarSystemID = destinations[Math.floor(stableUnitInterval(`${seed}:system`) * destinations.length)];
+  const anchor = world.getCelestialsForSystem(solarSystemID).find(celestial => celestial.groupID === 6)?.position;
+  if (!anchor || ![anchor.x, anchor.y, anchor.z].every(Number.isFinite)) return;
+  const angle = stableUnitInterval(`${seed}:angle`) * 2 * Math.PI;
+  const distance = 15_000_000_000 + 5_000_000_000 * stableUnitInterval(`${seed}:distance`);
+  const session = [...(scene?.sessions?.values() || [])]
+    .find(candidate => resolveSessionCharacterID(candidate) === characterID);
+  grantExpedition(session || { characterID }, {
+    sourceTemplateID: instance.templateID,
+    destinationTemplateID,
+    solarSystemID,
+    position: { x: anchor.x + distance * Math.cos(angle), y: anchor.y, z: anchor.z + distance * Math.sin(angle) },
+    journalEntryTemplateID,
+    grantKey: seed,
+    expiresAtMs: nowMs + SCOUT_OUTPOST_AWARD_LIFETIME_MS,
+  });
+}
+
 function maybeCompleteClearedEncounterSite(instance, populationHints, options = {}) {
-  // Gas remains playable after defenders die; only depletion or normal expiry retires it.
-  if (require("../../_secondary/gasSiteCatalog").isAmbientGas(instance)) return false;
   if (!instance) {
     return false;
   }
@@ -5406,6 +5471,13 @@ function maybeCompleteClearedEncounterSite(instance, populationHints, options = 
   if (dungeonTrackingRuntime.settleSiteCompletionAchievements(options.scene, latestInstance, {
     nowMs: completionAtMs,
   }).success !== true) {
+    return false;
+  }
+  try {
+    settleScoutOutpostAward(latestInstance, options.scene, completionAtMs);
+  } catch (error) {
+    // Keep the cleared site active so the next pass can finish the idempotent grant.
+    log.warn(`[DungeonSites] Scout Outpost award for ${latestInstance.instanceID} deferred: ${error.message}`);
     return false;
   }
   const updated = dungeonRuntime.setLifecycleState(latestInstance.instanceID, "completed", {
@@ -5980,9 +6052,8 @@ function materializeContainerEntity(scene, instance, siteEntity, template, popul
       blueprintLootPlan: cloneValue(containerLootEntries),
     }, { nowMs })) return false;
   }
-  // A prior plan write may still be dirty after a failed flush. Confirm its
-  // durability on retries too, before creating the inventory receipt or items.
-  if (hasBlueprintLoot && require("../../gameStore").flushTableSync("dungeonRuntimeState").success !== true) return false;
+  // LU: the loot plan is saved before the blueprint copies are made, on a retry too.
+  if (hasBlueprintLoot && !luSaveFence.commit("dungeonRuntimeState").success) return false;
   const grantContainerItems = (ownerID,locationID,flagID,entries) => {
     // Required mission cargo must retain its hull and loot across spawn retries.
     // Preserve existing rescue receipts; fetch cargo gets its own namespace.
@@ -6003,8 +6074,10 @@ function materializeContainerEntity(scene, instance, siteEntity, template, popul
     const copyEntries = entries.filter((entry) => entry.options?.blueprintState);
     const fabricator = require("../seasons/eventHooks").fabricator.isFabricator(instance);
     if (!fabricator && !hasBlueprintLoot) return grantItemsToOwnerLocation(ownerID,locationID,flagID,entries);
+    const receiptKey = `${fabricator ? "fabricator" : "site-blueprint-loot"}:${instance.instanceID}:${containerEntity.dungeonSiteContentKey}:${locationID}:${flagID}`;
+    if (!fabricator) noteSiteBlueprintLootReceipt(instance.instanceID, receiptKey);
     const result = require("../inventory/itemStore").grantItemsToOwnerLocationIdempotent(ownerID,locationID,flagID,entries,{
-      receiptKey:`${fabricator ? "fabricator" : "site-blueprint-loot"}:${instance.instanceID}:${containerEntity.dungeonSiteContentKey}:${locationID}:${flagID}`,
+      receiptKey,
     });
     if (!result.success) {
       if (fabricator) throw new Error(`Fabricator loot settlement deferred: ${result.errorMsg}`);
@@ -7649,16 +7722,14 @@ function armDeferredEncounterPlans(instance, populationHints, options = {}) {
     // waves stays unarmed until one of them has spawned (= the player actually entered the
     // pocket; room auto-activation on previous-room-clear must not start the clock early).
     // A room with no other waves falls back to arming when the room itself activates.
-    if (plan.armOnVisit === true && options.visited !== true) {
-      continue;
-    }
-    const planRoomKey = plan.armOnVisit === true ? "" : resolveEncounterRoomKey(instance, populationHints, plan);
+    const planRoomKey = resolveEncounterRoomKey(instance, populationHints, plan);
     const capturedActionArmed = (bloodPolicy?.delivery?.gatedEncounterKeys?.includes(plan.key) ||
       bloodPolicy?.objectiveAcquiredEncounterKeys?.includes(plan.key)) &&
       bloodStainedStarsRuntime.canSpawnEncounter(instance, template, plan);
     // The ransom ambush begins combat in this room. Its real delivery receipt
     // supplies the start anchor; waiting for a later kill wave would deadlock.
-    if (planRoomKey && !capturedActionArmed) {
+    // Mining defenders start on activation and do not wait for room combat.
+    if (planRoomKey && !capturedActionArmed && !plan.armOnMiningWarp) {
       const planKey = normalizeText(plan.key, "");
       const siblingRoomPlans = resolveEncounterPlans(populationHints).filter((other) => (
         normalizeText(other && other.key, "") !== planKey &&
@@ -7688,6 +7759,15 @@ function armDeferredEncounterPlans(instance, populationHints, options = {}) {
     }
     if (Math.max(0, toInt(existingState && existingState.spawnedAtMs, 0)) > 0) {
       continue;
+    }
+    // Scene creation preloads ice. Only a successful warp order or an actual
+    // pilot on grid (coordinate bookmarks and reconnects) starts this wave.
+    if (plan.armOnMiningWarp && !options.miningWarp) {
+      const position = options.siteEntity?.position || instance.position;
+      if (!position || !listPilotedShips(options.scene).some(ship =>
+        ship.mode !== "WARP" &&
+        isPositionWithinRangeSquared(ship.position, position, SITE_OCCUPANCY_GRACE_RANGE_METERS ** 2)
+      )) continue;
     }
     upsertEncounterState(instance.instanceID, plan.key, {
       armedAtMs: nowMs,
@@ -7837,15 +7917,12 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
   // The scrape path carries no per-NPC spawnEntries on the plan, so it uses the procedural batch below,
   // whose spawnQuery is already the exact profile (resolved upstream in normalizeMissionSpawnQuery).
   const encounterFallbackQuery = normalizeText(encounterPlan.spawnQuery, "npc_hostiles");
-  const retiredUnborn = corpUnbornRetirementKeys(instance);
-  const explicitSpawnEntries = normalizeArray(legacyRecovery?.survivors.map(row => row.entry) || encounterPlan.spawnEntries)
-    .filter((entry) => entry && typeof entry === "object" && (legacyRecovery ||
-      (!retiredUnborn?.has(entry.key) && !existingState.issuedCombatDeaths?.[entry.key])));
-  if (!legacyRecovery && !explicitSpawnEntries.length && encounterPlan.spawnEntries?.length && retiredUnborn?.size) {
-    // A fully virtual wave already has a terminal encounter checkpoint.
-    // Never roll the procedural fallback for an authored empty cohort.
-    throw new Error("CORP_COMBAT_VIRTUAL_WAVE_CHECKPOINT_MISSING");
-  }
+  const spawnVariant = legacyRecovery ? null : resolveEncounterSpawnVariant(scene, instance, siteEntity, encounterPlan);
+  const authoredSpawnEntries = normalizeArray(legacyRecovery?.survivors.map(row => row.entry) ||
+    (spawnVariant ? spawnVariant.spawnEntries : encounterPlan.spawnEntries))
+    .filter((entry) => entry && typeof entry === "object");
+  const explicitSpawnEntries = legacyRecovery ? authoredSpawnEntries // LU: ships settled off grid are not born
+    : luSeams.unsettledSpawnEntries(instance, encounterPlan, existingState, authoredSpawnEntries);
   const structureSpawnEntries = explicitSpawnEntries.filter(isKillableStructureSpawnEntry);
   const identitySpawnEntries = explicitSpawnEntries.filter((entry) => !isKillableStructureSpawnEntry(entry));
   // Combat, drone, DED, ghost and booster encounters carry durable membership. Their live native
@@ -7858,6 +7935,7 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
   const atomicVisionsSpawn = Boolean((legacyRecovery || require("./combatLegacyWaveRecovery").isDed(template) ||
       require("./combatLegacyWaveRecovery").isGhost(template) || require("./combatLegacyWaveRecovery").isBooster(template) ||
       requiredPlan || visionsSceneRuntime.contract(template) || fracturedLegacyRuntime.contract(template) ||
+      mercenaryOperationEncounters.hasPatrols(template) ||
       require("../incursion/incursionAdmission").isTemplate(template) ||
       template?._contentPack?.id === "evejs.career-agents" || template?.populationHints?.source === "career_agents") &&
     identitySpawnEntries.length > 0 && structureSpawnEntries.length === 0);
@@ -7874,9 +7952,6 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
     return 0;
   }
   const aggregatedSpawns = [];
-  // LU missions passive-until-close: entityID -> the spawned ship's group ordinal within its wave. Kept
-  // in the encounter state so the site pass and a hit can wake exactly that group (luMissions/passiveWake).
-  const spawnedGroupByEntityID = {};
   const alreadyPublishedIDs = new Set(repairingRequiredMembership ? normalizeIDList(existingState.spawnedEntityIDs) : []);
   const legacyBirths = new Map();
   if (legacyRecovery) {
@@ -7917,10 +7992,6 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
         if (!detached?.success || !removed?.success) remaining.push(entityID);
       } catch (_error) { remaining.push(entityID); }
     }
-    if (requiredPlan && !remaining.length && !scopeReadFailed) {
-      const flushed = require("../../gameStore").flushTablesSync(["npcEntities", "npcRuntimeControllers", "npcModules", "npcCargo"]);
-      if (!flushed.success) scopeReadFailed = true;
-    }
     scene._visionsPendingSpawnRollbacks ||= new Map();
     if (remaining.length || scopeReadFailed) scene._visionsPendingSpawnRollbacks.set(encounterKey, remaining);
     else scene._visionsPendingSpawnRollbacks.delete(encounterKey);
@@ -7952,19 +8023,15 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
           );
       let singleSpawn;
       const objectiveTargetGroup = require("./visionsObjectiveRuntime").targetGroup(instance, template, entry);
-      const spawnEntryKey = normalizeText(entry.key, "");
-      const objectiveMetadata = {
-        ...(objectiveTargetGroup ? { objectiveTargetGroup } : {}),
-        ...(spawnEntryKey ? { dungeonSpawnEntryKey: spawnEntryKey } : {}),
-      };
+      const objectiveMetadata = { ...(objectiveTargetGroup ? { objectiveTargetGroup } : {}),
+        ...(entry.key ? { dungeonSpawnEntryKey: normalizeText(entry.key, "") } : {}) }; // LU: every ship knows its entry
       try {
         if (legacyBirths.has(entry.key)) {
           const restored = getNativeNpcService().materializeStoredNativeController(scene, legacyBirths.get(entry.key).entityID,
             { broadcast: false });
           singleSpawn = restored.success ? { success: true, data: { spawned: [{ ...restored.data, spawnEntry: entry }] } } : restored;
         } else singleSpawn = npcSpawnService.spawnNpcBatchInSystem(scene.systemID, {
-        ...(requiredActor?.profileID ? { profileID: requiredActor.profileID }
-          : { profileQuery: resolveSpawnIdentityProfileQuery(entry, encounterFallbackQuery) }),
+        profileQuery: resolveSpawnIdentityProfileQuery(entry, encounterFallbackQuery),
         amount: 1,
         transient: !requiredActor && !durableAnomalyActors,
         ...(legacyRecovery ? { skipInitialBehaviorTick: true } : {}),
@@ -7986,8 +8053,9 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
         // NPC owner the client's mission tracker does not count them as hostiles ("Hostiles
         // remaining") and points to the locked gate instead.
         fallbackOwnerID: Math.max(0, toInt(entry && entry.ownerID, 0)) || undefined,
-        ownerIDOverride: requiredActor?.profileID ? requiredActor.ownerID
-          : bloodStainedStarsRuntime.contract(template) ? Math.max(0, toInt(entry.ownerID, 0)) || undefined : undefined,
+        ownerIDOverride: bloodStainedStarsRuntime.contract(template)
+          ? Math.max(0, toInt(entry.ownerID, 0)) || undefined : undefined,
+        ...luSeams.rosterSpawn(requiredActor), // LU
         anchorName: `${normalizeText(siteEntity && siteEntity.itemName, "Site")} ${normalizeText(entry.label || encounterPlan.label, "Encounter")}`,
         runtimeKind: "nativeCombat",
         // An NPC that is one of the objective targets carries its entry's key, as a structure
@@ -7995,11 +8063,13 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
         entityScopeMetadata: isObjectiveTargetSpawnEntry(entry, encounterPlan, completion) && normalizeText(entry.key, "")
           ? { ...encounterScopeMetadata,
               ...objectiveMetadata,
+              ...(bloodStainedStarsRuntime.contract(template) ? { dungeonSpawnEntryKey: normalizeText(entry.key, "") } : {}),
               ...(requiredActor ? { dungeonSiteContentRole: requiredActorPolicy.PREPARING_ROLE } : {}),
               ...(atomicVisionsSpawn || identifyFetchEntries ? { dungeonSiteContentKey: normalizeText(entry.key, "") } : {}),
               dungeonObjectiveTargetKey: normalizeText(entry.key, "") }
           : { ...encounterScopeMetadata,
               ...objectiveMetadata,
+              ...(bloodStainedStarsRuntime.contract(template) ? { dungeonSpawnEntryKey: normalizeText(entry.key, "") } : {}),
               ...(requiredActor ? { dungeonSiteContentRole: requiredActorPolicy.PREPARING_ROLE } : {}),
               ...(atomicVisionsSpawn || identifyFetchEntries ? { dungeonSiteContentKey: normalizeText(entry.key, "") } : {}) },
         broadcast: atomicVisionsSpawn ? false : options.broadcast !== false,
@@ -8012,19 +8082,15 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
       if (atomicVisionsSpawn) {
         const entries = Array.isArray(singleSpawn?.data?.spawned) ? singleSpawn.data.spawned : [];
         aggregatedSpawns.push(...entries);
-        const expectedTypeID = requiredActor?.typeID || toInt(entry.typeID, 0);
         if (!singleSpawn?.success || entries.length !== 1 || !entries[0]?.entity ||
-            (expectedTypeID > 0 && toInt(entries[0].entity.typeID, 0) !== expectedTypeID)) {
+            (requiredActor?.profileID && toInt(entries[0].entity.typeID, 0) !== requiredActor.typeID) || // LU
+            (toInt(entry.typeID, 0) > 0 && toInt(entries[0].entity.typeID, 0) !== toInt(entry.typeID, 0))) {
           lastSpawnFailure = singleSpawn?.success === false ? singleSpawn : { success: false, errorMsg: "VISIONS_EXACT_ENTRY_NOT_SPAWNED" };
           break;
         }
       }
       if (singleSpawn && singleSpawn.success && singleSpawn.data && Array.isArray(singleSpawn.data.spawned)) {
         for (const spawned of singleSpawn.data.spawned) {
-          const spawnedGroupEntityID = Math.max(0, toInt(spawned && spawned.entity && spawned.entity.itemID, 0));
-          if (spawnedGroupEntityID > 0 && Number.isInteger(entry && entry.groupIndex)) {
-            spawnedGroupByEntityID[spawnedGroupEntityID] = entry.groupIndex;
-          }
           if ((fracturedLegacyRuntime.contract(template) || bloodStainedStarsRuntime.contract(template)) && typeof entry.blocksEncounterProgress === "boolean") {
             spawned.encounterProgressBlocker = entry.blocksEncounterProgress;
             spawned.entity.dungeonEncounterBlocksProgress = entry.blocksEncounterProgress;
@@ -8144,10 +8210,10 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
     upsertEncounterState(instance.instanceID, planKey, { lastAttemptAtMs: nowMs }, { nowMs });
     return 0;
   }
-  if (legacyRecovery) {
-    const flushed = require("../../gameStore").flushTablesSync(["npcEntities", "npcRuntimeControllers", "npcModules", "npcCargo"]);
-    if (!flushed.success) { rollbackVisionsSpawns(); return 0; }
-  }
+  // LU: the ships of a recovered old wave are saved before the wave is marked recovered.
+  if (legacyRecovery && !luSaveFence.commit(["npcEntities", "npcRuntimeControllers", "npcModules", "npcCargo"], {
+    syncWaitMs: require("../../_secondary/persistenceSyncBudget").getSyncWaitMs(), caller: "dungeon.legacyWave",
+  }).success) { rollbackVisionsSpawns(); return 0; }
   if (structureSpawnEntries.length > 0) {
     const structureSpawns = spawnEncounterKillableStructures(
       scene,
@@ -8190,12 +8256,7 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
     }
     aggregatedSpawns.push(...structureSpawns);
   }
-  for (const { entity } of aggregatedSpawns) {
-    const saved = existingState.issuedCombatHealth?.[entity?.dungeonSpawnEntryKey];
-    if (entity?.transient === true && saved && saved.typeID === entity.typeID) {
-      entity.conditionState = cloneValue(saved.condition);
-    }
-  }
+  luSeams.restoreIssuedHealth(existingState, aggregatedSpawns); // LU
   applyNpcSentryEncounterProgressPolicy(aggregatedSpawns, template);
   const spawnResult = aggregatedSpawns.length > 0
     ? { success: true, data: { spawned: aggregatedSpawns } }
@@ -8293,11 +8354,13 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
     // Identity of each spawn, kept so an entity_killed wave can tell WHICH of this wave's ships
     // died: once a ship is destroyed it is gone from the scene, and its entityID alone says nothing.
     spawnedIdentitiesByEntityID: { ...previousMembership.spawnedIdentitiesByEntityID, ...buildSpawnedIdentityMap(spawnResult.data.spawned) },
-    spawnedGroupByEntityID: { ...normalizeObject(previousMembership.spawnedGroupByEntityID), ...spawnedGroupByEntityID },
+    spawnedGroupByEntityID: luSeams.spawnedGroups( // LU: passive-until-close groups
+      previousMembership.spawnedGroupByEntityID, spawnResult.data.spawned, explicitSpawnEntries),
     ...(legacyRecovery ? { legacyCombatRecovery: { ...existingState.legacyCombatRecovery, status: "complete",
       recoveredAtMs: nowMs, restoredActorIDsByOriginalID: Object.fromEntries(legacyRecovery.survivors.map((row, index) =>
         [row.originalEntityID, spawnResult.data.spawned[index].entity.itemID])) } } : {}),
     ...(repairingRequiredMembership && remainingEntityIDs.length ? { completedAtMs: 0 } : {}),
+    ...(spawnVariant ? { spawnVariantKey: normalizeText(spawnVariant.key, "") || null } : {}),
     trigger: normalizeText(options.trigger, encounterPlan.trigger),
     waveIndex: encounterPlan.waveIndex,
     prerequisiteKey: encounterPlan.prerequisiteKey || null,
@@ -8329,25 +8392,26 @@ function spawnEncounterPlan(scene, instance, siteEntity, encounterPlan, options 
 function repairCareerEncounterMembership(scene, instance, siteEntity, plan, options = {}) {
   if (!isActiveLifecycleState(instance.lifecycleState || "active")) return true;
   const template = options.template || dungeonAuthority.getTemplateByIDReadOnly(instance.templateID);
-  const required = requiredActorPolicy.declarations(instance, template, options.populationHints ?? (() => resolvePopulationHints(instance, template)))
+  const declared = requiredActorPolicy.declarations(instance, template, options.populationHints ?? (() => resolvePopulationHints(instance, template)))
     .filter(row => row.recoverMembership && row.planKey === plan.key);
-  const retiredUnborn = corpUnbornRetirementKeys(instance);
-  const eligible = retiredUnborn ? required.filter(row => !retiredUnborn.has(row.key)) : required;
-  if (required.length && !eligible.length) return true;
-  if (eligible.length) {
+  // LU: ships settled off grid before their birth are not missing.
+  const retiredUnborn = luSeams.unbornRetirementKeys(instance);
+  const required = retiredUnborn ? declared.filter(row => !retiredUnborn.has(row.key)) : declared;
+  if (declared.length && !required.length) return true;
+  if (required.length) {
     // Existing plan declarations are frozen even when recovery adds a new
     // cohort. Reuse the validated scope while reading its latest HP and ledger.
     rematerializeStoredDungeonEncounterEntities(scene, instance, siteEntity, { ...options, requiredRecoveryPlanKey: plan.key,
-      requiredRecoveryDeclarations: eligible });
+      requiredRecoveryDeclarations: required });
     const latest = dungeonRuntime.getInstance(instance.instanceID) || instance;
     const current = getEncounterStateByKey(latest, plan.key);
     if (!(Number(current.spawnedAtMs) > 0)) return true;
     const identities = Object.values(normalizeObject(current.spawnedIdentitiesByEntityID));
     if (identities.length !== current.spawnCount || normalizeIDList(current.spawnedEntityIDs).length !== current.spawnCount ||
-        identities.some(row => !eligible.some(declaration => declaration.key === row.contentKey && declaration.typeID === row.typeID))) return false;
+        identities.some(row => !required.some(declaration => declaration.key === row.contentKey && declaration.typeID === row.typeID))) return false;
     const bornKeys = new Set(identities.map(row => row.contentKey));
     const missing = normalizeArray(plan.spawnEntries).filter(entry => !bornKeys.has(entry.key) && !retiredUnborn?.has(entry.key));
-    if (!missing.length) return current.spawnCount === eligible.length;
+    if (!missing.length) return current.spawnCount === required.length;
     // Reuse the original scoped keys. Newly committed births remain recoverable
     // even if the combined membership checkpoint fails; rollback excludes every
     // already-published parent identity, including durable deaths/escapes.
@@ -8355,7 +8419,7 @@ function repairCareerEncounterMembership(scene, instance, siteEntity, plan, opti
       amount: missing.length, maxSpawnEntries: missing.length },
     { ...options, membershipRepair: true, requiredMembershipRepair: true });
     const repaired = getEncounterStateByKey(dungeonRuntime.getInstanceReadOnly(instance.instanceID) || latest, plan.key);
-    return repaired.spawnCount === eligible.length;
+    return repaired.spawnCount === required.length;
   }
   if (template?._contentPack?.id !== "evejs.career-agents" && template?.populationHints?.source !== "career_agents") return true;
   const current = getEncounterStateByKey(instance, plan.key);
@@ -8553,7 +8617,7 @@ function processEncounterPlansForTrigger(scene, instance, siteEntity, population
     if (normalizedTrigger === "attacked" && !isAttackOfPlan(plan, options.attackedContentKey, options.attackedWaveKey)) {
       continue;
     }
-    if (encounterHeldByRoomCeiling(scene, instance, populationHints, plans, plan)) continue;
+    if (luSeams.heldByRoomCeiling(scene, instance, populationHints, plans, plan)) continue; // LU
     encountersSpawned += spawnEncounterPlan(scene, instance, siteEntity, plan, {
       ...options,
       nowMs,
@@ -8562,22 +8626,6 @@ function processEncounterPlansForTrigger(scene, instance, siteEntity, population
     });
   }
   return encountersSpawned;
-}
-
-// LU Beacon Race: a plan with `maxAlive` is not spawned while it would put more than that many
-// ships in its room. Its trigger stays due, so a later tick spawns it once the pilot has thinned the field.
-function encounterHeldByRoomCeiling(scene, instance, populationHints, plans, plan) {
-  if (!plan.maxAlive || Number(getEncounterStateByKey(instance, plan.key)?.spawnedAtMs) > 0) return false;
-  const roomKey = resolveEncounterRoomKey(instance, populationHints, plan);
-  // Read afresh: an earlier plan of this same pass may just have spawned.
-  const current = dungeonRuntime.getInstanceReadOnly(instance.instanceID) || instance;
-  let alive = 0;
-  for (const other of plans) {
-    const state = getEncounterStateByKey(current, other.key);
-    if (!(Number(state?.spawnedAtMs) > 0) || resolveEncounterRoomKey(instance, populationHints, other) !== roomKey) continue;
-    alive += listAliveEncounterEntityIDs(scene, state, other).length;
-  }
-  return alive > 0 && alive + plan.amount > plan.maxAlive;
 }
 
 function hasDueVisibleCountdownTrigger(instance, populationHints, options = {}) {
@@ -8670,7 +8718,8 @@ function maybeAdvanceEncounterDrivenProgression(instance, populationHints, optio
       return;
     }
     const roomState = workingInstance.roomStatesByKey && workingInstance.roomStatesByKey[roomKey];
-    const roomSettled = roomPlans.every((plan) => settledPlansByKey[plan.key] === true) &&
+    const roomSettled = roomPlans.every((plan) =>
+      settledPlansByKey[plan.key] === true || isUnspawnedOptionalPlan(workingInstance, plan)) &&
       visionsSceneRuntime.roomReady(workingInstance, dungeonAuthority.getTemplateByIDReadOnly(instance.templateID), roomKey);
     if (!roomSettled) {
       return;
@@ -9333,7 +9382,7 @@ function resolveProximityTargetPosition(siteEntity, populationHints, targetKey, 
   return siteCenter;
 }
 
-function anyPlayerShipWithinRange(scene, interactionSource, position, rangeMeters) {
+function anyPlayerShipWithinRange(scene, interactionSource, position, rangeMeters, shipGroupIDs = null) {
   if (
     !interactionSource ||
     !position ||
@@ -9351,6 +9400,9 @@ function anyPlayerShipWithinRange(scene, interactionSource, position, rangeMeter
     if (toInt(entity.charID, 0) <= 0 && toInt(entity.characterID, 0) <= 0) {
       continue;
     }
+    if (shipGroupIDs && shipGroupIDs.length > 0 && !shipGroupIDs.includes(toInt(entity.groupID, 0))) {
+      continue;
+    }
     if (!canEntitiesInteractLocally(interactionSource, entity)) {
       continue;
     }
@@ -9366,6 +9418,46 @@ function anyPlayerShipWithinRange(scene, interactionSource, position, rangeMeter
     }
   }
   return false;
+}
+
+// The roster a plan with spawnVariants spawns: the first variant whose condition holds, else
+// none (the plan's own spawnEntries). A condition can require that another plan has spawned, no
+// later than a third plan did, and that a player ship of given groups is within range of the
+// warp-in now. TQ's wormhole relay brings the Response Drifter only to a site whose capital
+// escalated before the second wave and is still in range when the relay is attacked.
+function resolveEncounterSpawnVariant(scene, instance, siteEntity, plan) {
+  const variants = normalizeArray(plan && plan.spawnVariants);
+  const state = getEncounterStateByKey(instance, plan && plan.key);
+  // A wave that returns after a restart keeps the roster that it had.
+  if (toInt(state.lastRehydratedAtMs, 0) > 0) {
+    const chosenKey = normalizeText(state.spawnVariantKey, "");
+    return chosenKey ? variants.find((variant) => normalizeText(variant.key, "") === chosenKey) || null : null;
+  }
+  for (const variant of variants) {
+    const condition = normalizeObject(variant.condition);
+    const spawnedKey = normalizeText(condition.encounterSpawnedKey, "");
+    if (spawnedKey) {
+      const spawnedAtMs = Math.max(0, toInt(getEncounterStateByKey(instance, spawnedKey).spawnedAtMs, 0));
+      const beforeKey = normalizeText(condition.spawnedBeforeKey, "");
+      const beforeAtMs = beforeKey
+        ? Math.max(0, toInt(getEncounterStateByKey(instance, beforeKey).spawnedAtMs, 0))
+        : 0;
+      if (spawnedAtMs <= 0 || (beforeAtMs > 0 && spawnedAtMs > beforeAtMs)) {
+        continue;
+      }
+    }
+    const groupIDs = normalizeIDList(condition.shipGroupIDsInRange);
+    if (groupIDs.length > 0) {
+      const position = siteEntity && siteEntity.position ? clonePosition(siteEntity.position) : null;
+      const rangeMeters = Math.max(0, toFiniteNumber(condition.rangeMeters, 0)) ||
+        SITE_CONTENT_PROXIMITY_DEFAULT_RANGE_METERS;
+      if (!anyPlayerShipWithinRange(scene, siteEntity, position, rangeMeters, groupIDs)) {
+        continue;
+      }
+    }
+    return variant;
+  }
+  return null;
 }
 
 // Spawn proximity-triggered encounters when a player ship comes within range of the encounter's
@@ -9413,7 +9505,7 @@ function processProximityEncounterTriggers(scene, instance, siteEntity, populati
     const rangeMeters =
       Math.max(0, toFiniteNumber(plan.proximityRangeMeters, 0)) ||
       SITE_CONTENT_PROXIMITY_DEFAULT_RANGE_METERS;
-    if (!anyPlayerShipWithinRange(scene, siteEntity, targetPosition, rangeMeters)) {
+    if (!anyPlayerShipWithinRange(scene, siteEntity, targetPosition, rangeMeters, plan.proximityShipGroupIDs)) {
       continue;
     }
     encountersSpawned += spawnEncounterPlan(scene, instance, siteEntity, plan, {
@@ -9795,7 +9887,7 @@ function processPaidMissionMiningObjective(scene, instance, populationHints, opt
 }
 
 function maybeCompleteMinedOutSite(scene, instance, populationHints, options = {}) {
-  if (instance?.spawnState?.gasExtraction) return false;
+  if (instance?.spawnState?.gasExtraction) return false; // LU: a gas load is still on its way to a hold
   if (
     !MINED_OUT_SITE_FAMILIES.has(normalizeLowerText(instance && instance.siteFamily, "")) ||
     normalizeLowerText(instance && instance.lifecycleState, "") !== "active"
@@ -9813,12 +9905,9 @@ function maybeCompleteMinedOutSite(scene, instance, populationHints, options = {
   const recordedRemainders = readRecordedMiningRockRemainders(instance);
   for (const rock of rocks) {
     const state = miningRuntimeState.getMineableState(scene, rock.entityID);
-    const recorded = readRecordedMiningRockRemainder(recordedRemainders, rock.entityID);
-    const remaining = require("../../_secondary/gasSiteCatalog").isAmbientGas(instance) && recorded !== null
-      ? recorded
-      : state
+    const remaining = state
       ? toFiniteNumber(state.remainingQuantity, 1)
-      : (recorded === null && Number.isFinite(rock.remainingQuantity) ? rock.remainingQuantity : recorded);
+      : readRecordedMiningRockRemainder(recordedRemainders, rock.entityID);
     if (remaining === null || remaining > 0) {
       return false;
     }
@@ -9828,7 +9917,6 @@ function maybeCompleteMinedOutSite(scene, instance, populationHints, options = {
     nowMs,
     completedAtMs: nowMs,
     expiresAtMs: nowMs + CLEARED_ANOMALY_ROTATION_DELAY_MS,
-    durable: require("../../_secondary/gasSiteCatalog").isAmbientGas(instance),
     lifecycleReason: "depleted",
   });
   dungeonTrackingRuntime.notifyDungeonCompletedForScene(scene, updated, { nowMs });
@@ -10068,6 +10156,29 @@ function notifyVisionsModuleCycle(scene, source, target, event) {
 function tickSceneSiteBehaviors(scene, options = {}) {
   return require("../incursion/incursionHooks").sitePass(() => tickSceneSiteBehaviorsInPass(scene, options));
 }
+
+function restoreOccupiedMercenaryOperationSites(scene, nowMs) {
+  for (const session of scene.sessions?.values() || []) {
+    const ship = scene.getShipEntityForSession?.(session);
+    if (!ship?.dungeonCurrentInstanceID || ship.mode === "WARP" || ship.warpDestination ||
+        isSceneSiteMaterialized(scene, ship.dungeonCurrentSiteID)) continue;
+    const instance = dungeonRuntime.getInstanceRef(ship.dungeonCurrentInstanceID);
+    if (!isMercenaryOperationSite(instance) || !isActiveLifecycleState(instance.lifecycleState) ||
+        isSceneSiteMaterialized(scene, instance.metadata?.siteID)) continue;
+    try {
+      const present = new Set(scene.getDynamicEntities().map(entity => entity.itemID));
+      const result = ensureSiteContentsMaterialized(scene, instance, { session, nowMs, broadcast: true });
+      if (!result.success) continue;
+      const restored = scene.getDynamicEntities().filter(entity =>
+        entity.nativeNpc === true && entity.dungeonSiteInstanceID === instance.instanceID &&
+        !present.has(entity.itemID));
+      if (restored.length) scene.broadcastAddBalls(restored, null, { freshAcquire: true });
+    } catch (error) {
+      log.warn(`[DungeonSites] Mercenary operation restoration deferred: ${error.message}`);
+    }
+  }
+}
+
 function tickSceneSiteBehaviorsInPass(scene, options = {}) {
   if (!scene) {
     return {
@@ -10088,6 +10199,7 @@ function tickSceneSiteBehaviorsInPass(scene, options = {}) {
   require("../seasons/eventHooks").fabricator.refreshDepartedBonuses(scene);
   // Cleared sites parked by the occupancy grace close here, once their grid has emptied.
   drainPendingSiteTeardowns(scene, { nowMs: options.nowMs });
+  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
   const materializedSiteIDs = [...ensureSceneMaterializedSiteSet(scene)];
   if (materializedSiteIDs.length <= 0) {
     return {
@@ -10098,7 +10210,6 @@ function tickSceneSiteBehaviorsInPass(scene, options = {}) {
       rewardContainersSpawned: 0,
     };
   }
-  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
   let armedCount = 0;
   let encountersSpawned = 0;
   let encounterCompletions = 0;
@@ -10156,19 +10267,15 @@ function tickSceneSiteBehaviorsInPass(scene, options = {}) {
       log.warn(`[DungeonSites] Incursion outcome recovery deferred: ${error.message}`);
       continue;
     }
-    let requiredActorPending = false;
-    const corpActors = instance.spawnState?.corpCombatRoster ? [] : null;
-    for (const entity of scene.getDynamicEntities()) {
+    const rosterSaved = luSeams.persistRoster(scene, instance, requiredActorPolicy.ACTIVE_ROLE, getNativeNpcService()); // LU
+    let requiredActorPending = rosterSaved === false;
+    for (const entity of rosterSaved === null ? scene.getDynamicEntities() : []) {
       if (entity.dungeonSiteInstanceID !== instance.instanceID ||
           entity.dungeonSiteContentRole !== requiredActorPolicy.ACTIVE_ROLE ||
           instance.spawnState?.requiredActorRetirements?.[entity.dungeonSiteContentKey]) continue;
-      if (corpActors) corpActors.push(entity);
-      else if (!getNativeNpcService().persistRequiredDungeonActor(entity).success) {
-        requiredActorPending = true;
-        break;
-      }
+      const saved = getNativeNpcService().persistRequiredDungeonActor(entity);
+      if (!saved.success) { requiredActorPending = true; break; }
     }
-    if (corpActors?.length && !getNativeNpcService().persistRequiredDungeonActors(corpActors).success) requiredActorPending = true;
     if (requiredActorPending) continue; // Gate progress cannot outrun its native health fence.
     try { careerLessonRuntime.tick(scene, instance, template, nowMs); }
     catch (error) {
@@ -10368,6 +10475,15 @@ function tickSceneSiteBehaviorsInPass(scene, options = {}) {
     if (!isSceneSiteMaterialized(scene, siteID)) {
       continue;
     }
+    if (mercenaryOperationEncounters.hasPatrols(template)) {
+      const firstWave = plans.find(plan => plan.trigger === "on_room_active" &&
+        instance.roomStatesByKey?.[plan.roomKey]?.state === "active" &&
+        !(getEncounterStateByKey(instance, plan.key).spawnedAtMs > 0));
+      if (firstWave) encountersSpawned += processEncounterPlansForTrigger(
+        scene, instance, siteEntity, populationHints, "on_room_active",
+        { nowMs, roomKey: firstWave.roomKey, retryUnspawnedOnly: true },
+      );
+    }
     const membershipInstance = () => dungeonRuntime.getInstanceRef(instance.instanceID) || instance;
     const membershipHints = instance.runtimeFlags?.incursionRuntime === true
       ? resolvePopulationHints(membershipInstance(), template) : undefined;
@@ -10381,20 +10497,13 @@ function tickSceneSiteBehaviorsInPass(scene, options = {}) {
         materializeContainerEntity(scene, current, siteEntity, template, populationHints, container, { nowMs, broadcast: true });
       }
     }
-    armedCount += armDeferredEncounterPlans(instance, populationHints, { nowMs });
+    armedCount += armDeferredEncounterPlans(instance, populationHints, { nowMs, scene, siteEntity });
     materializeDeferredGhostTimerHazards(scene, dungeonRuntime.getInstanceReadOnly(instance.instanceID) || instance,
       siteEntity, populationHints, { nowMs });
     // Proximity-triggered encounters (e.g. "investigate the drone" ambushes) have no player action
     // to hook, so evaluate the player's distance to the target object every tick.
     encountersSpawned += processProximityEncounterTriggers(scene, instance, siteEntity, populationHints, { nowMs });
-    // LU missions passive-until-close: a player ship inside 20 km of a spawned group wakes that group
-    // only (luMissions/passiveWake). Early-outs on any non-LU template; a failure never stops the pass.
-    try {
-      require("../../_secondary/luMissions/passiveWake")
-        .tickSite(scene, instance, template, populationHints, nowMs);
-    } catch (error) {
-      log.warn(`[universe-sites] LU passive wake deferred: ${error.message}`);
-    }
+    luSeams.tickPassiveWake(scene, instance, template, populationHints, nowMs); // LU
     fetchObjectiveGrants += processPendingFetchObjectiveGrant(instance, populationHints, { nowMs });
     // Same for a proximity fetch pickup: reaching the mission object is the whole objective.
     fetchObjectiveGrants += processFetchObjectiveProximity(
@@ -10515,6 +10624,14 @@ function tickSceneSiteBehaviorsInPass(scene, options = {}) {
       catch (error) { log.warn(`[DungeonSites] Visions objective presentation deferred: ${error.message}`); }
     }
     publishClientWaveValues(scene, refreshedForCompletion, { template, plans });
+    if (isMercenaryOperationSite(refreshedForCompletion) && plans.length === 4) {
+      const clearTimes = plans.map(plan => {
+        const state = getEncounterStateByKey(refreshedForCompletion, plan.key);
+        return plan.supported && state.spawnedAtMs > 0 && state.remainingEntityIDs?.length === 0
+          ? state.completedAtMs || 0 : 0;
+      });
+      if (clearTimes.every(time => time > 0)) settleClearedOperation(scene, refreshedForCompletion, Math.max(...clearTimes));
+    }
     maybeCompleteClearedEncounterSite(
       refreshedForCompletion,
       populationHints,
@@ -10948,7 +11065,7 @@ function handleEncounterEntityDestroyed(scene, entityOrID, options = {}) {
 
   const matchingInstances = dungeonRuntime.listActiveInstancesBySystem(systemID, {
     full: true,
-    encounterEntityID: entityID,
+    encounterEntityID: entityID, // LU: only the sites this ship belongs to are copied
   })
     .filter((instance) => (
       isManagedMaterializedSiteInstance(instance) &&
@@ -10975,6 +11092,20 @@ function handleEncounterEntityDestroyed(scene, entityOrID, options = {}) {
     const siteID = Math.max(0, toInt(instance && instance.metadata && instance.metadata.siteID, 0));
     if (siteID > 0) {
       markSceneSiteMaterialized(scene, siteID, instance.instanceID);
+    }
+    if (scoutOutpostTransmission(instance)) {
+      const attacker = options.attackerEntity;
+      const characterID = toInt(attacker?.pilotCharacterID ?? attacker?.characterID ??
+        (attacker?.kind === "drone" || attacker?.kind === "fighter" ? attacker.ownerID : 0), 0);
+      const pilot = [...(scene.sessions?.values() || [])]
+        .find(session => resolveSessionCharacterID(session) === characterID);
+      const finalBlowCharacterID = pilot ? characterID : null;
+      if (instance.spawnState?.expeditionFinalBlowCharacterID !== finalBlowCharacterID) {
+        dungeonRuntime.mergeSpawnState(instance.instanceID, { expeditionFinalBlowCharacterID: finalBlowCharacterID }, {
+          nowMs: options.nowMs,
+          durable: true,
+        });
+      }
     }
   }
 
@@ -11342,8 +11473,7 @@ function materializeSiteContents(scene, instance, siteEntity, template, options 
 
   let encountersSpawned = 0;
   armDeferredEncounterPlans(workingInstance, populationHints, {
-    nowMs: options.nowMs,
-    visited: options.spawnEncounters !== false,
+    scene, siteEntity, nowMs: options.nowMs,
   });
   if (options.spawnEncounters !== false) {
     const onLoadEncountersSpawned = processEncounterPlansForTrigger(
@@ -11416,62 +11546,6 @@ function materializeSiteContents(scene, instance, siteEntity, template, options 
   };
 }
 
-function canRetainCorpCombatRoster(instance, template) {
-  return instance?.lifecycleState === "active" && !instance.spawnState?.corpCombatRoster &&
-    instance.siteFamily === "combat" && instance.siteKind === "anomaly" &&
-    template?.spawnFamilyKey === "combat_anomaly" && template.hackingCombatSite !== true &&
-    isManagedUniverseSiteInstance(instance) && !isMissionLikeSiteInstance(instance, template);
-}
-
-// Use the existing durable dungeon actor lifecycle for an explicitly
-// targeted anomaly. A previously published roster stays with its owner.
-function retainCorpCombatRoster(instance, template, nowMs) {
-  if (!canRetainCorpCombatRoster(instance, template)) return instance;
-  if (Object.values(instance.spawnState?.encounterStatesByKey || {}).some(state =>
-    Number(state.spawnedAtMs) > 0 || state.spawnedEntityIDs?.length || state.completedAtMs ||
-    state.legacyCombatRecovery)) return instance;
-
-  const hints = resolvePopulationHints(instance, template);
-  const completion = normalizeCompletionHints(hints);
-  if (!completion.completeOnEncounterClear || completion.objectiveMode !== "destroy_all_encounters") return instance;
-  if (!Array.isArray(hints?.encounters)) return instance;
-  const plans = resolveEncounterPlans(hints);
-  if (!plans.length || plans.length !== hints.encounters.length ||
-      new Set(plans.map(plan => plan.key)).size !== plans.length ||
-      plans.some((plan, index) => plan.key !== hints.encounters[index]?.key) || plans.some(plan => !plan.supported || !["on_load", "wave_cleared"].includes(plan.trigger) ||
-      plan.spawnChance !== null || plan.chanceGroup || plan.spawnEntries.length !== plan.amount ||
-      (plan.maxSpawnEntries && plan.maxSpawnEntries < plan.spawnEntries.length))) return instance;
-
-  const actors = [];
-  const keys = new Set();
-  const npc = getNpcSpawnService();
-  const profiles = new Map();
-  for (const plan of plans) {
-    for (const entry of plan.spawnEntries) {
-      if (typeof entry.key !== "string" || !entry.key || keys.has(entry.key) || isKillableStructureSpawnEntry(entry))
-        return instance;
-      const query = resolveSpawnIdentityProfileQuery(entry, plan.spawnQuery);
-      if (!profiles.has(query)) profiles.set(query, npc.resolveProfileDefinition(query));
-      const definition = profiles.get(query);
-      const profile = definition?.data?.profile;
-      if (!definition?.success || !profile || profile.profileID !== query)
-        return instance;
-      const typeID = Number(profile.shipTypeID);
-      const type = resolveItemByTypeID(typeID);
-      const ownerID = Math.max(0, toInt(profile.corporationID, 0)) || Math.max(0, toInt(entry.ownerID, 0));
-      if (!type) return instance;
-      keys.add(entry.key);
-      actors.push({ key: entry.key, planKey: plan.key, profileID: profile.profileID, typeID,
-        ownerID, roomKey: plan.roomKey, blocksEncounterProgress: !isDestructibleNpcSentry(type),
-        recoverMembership: true, label: entry.label || null });
-    }
-  }
-  return dungeonRuntime.mergeSpawnState(instance.instanceID, {
-    populationHints: hints,
-    corpCombatRoster: { version: 1, templateID: instance.templateID, actors },
-  }, { durable: true, nowMs });
-}
-
 function ensureSiteContentsMaterialized(scene, instanceOrSite, options = {}) {
   if (!scene) {
     return {
@@ -11536,8 +11610,8 @@ function ensureSiteContentsMaterialized(scene, instanceOrSite, options = {}) {
   const alreadyMaterialized = isSceneSiteMaterialized(scene, siteID);
 
   const template = dungeonAuthority.getTemplateByID(instance.templateID);
-  if (options.retainCorpCombatRoster === true && options.spawnEncounters !== false) {
-    instance = retainCorpCombatRoster(instance, template, options.nowMs);
+  if (options.retainCorpCombatRoster === true && options.spawnEncounters !== false) { // LU
+    instance = luSeams.retainRoster(instance, template, options.nowMs);
   }
   const contentSummary = materializeSiteContents(scene, instance, siteEntity, template, {
     spawnEncounters: options.spawnEncounters !== false,
@@ -11597,6 +11671,62 @@ function ensureSiteContentsMaterialized(scene, instanceOrSite, options = {}) {
 // The site key of an operation's instance: the pilot's own, or one for everyone (shared).
 function buildOperationSiteKey(operationKey, characterID, shared = false) {
   return `operation:${shared ? "shared" : characterID}:${operationKey}`;
+}
+
+// A trusted content award supplies the source, destination and narrative. The
+// destination is born private and is materialized by the owner's normal warp.
+function grantExpedition(session, award) {
+  const characterID = resolveSessionCharacterID(session);
+  const { sourceTemplateID, destinationTemplateID, solarSystemID, position,
+    journalEntryTemplateID, grantKey, expiresAtMs } = award;
+  const nowMs = Date.now();
+  if (!characterID || typeof grantKey !== "string" || !/^[a-zA-Z0-9:_-]{1,160}$/.test(grantKey) ||
+      !Number.isSafeInteger(solarSystemID) || !require("../../space/worldData").getSolarSystemByID(solarSystemID) ||
+      !Number.isSafeInteger(journalEntryTemplateID) || journalEntryTemplateID <= 0 ||
+      !Number.isSafeInteger(expiresAtMs) || expiresAtMs <= nowMs ||
+      !position || !["x", "y", "z"].every(axis => Number.isFinite(position[axis]))) {
+    throw new Error("DUNGEON_EXPEDITION_AWARD_INVALID");
+  }
+
+  const source = dungeonAuthority.getTemplateByID(sourceTemplateID);
+  const destination = dungeonAuthority.getTemplateByID(destinationTemplateID);
+  if (!source?.sourceDungeonID || !destination?.sourceDungeonID || destination.siteKind !== "escalation") {
+    throw new Error("DUNGEON_EXPEDITION_TEMPLATE_INVALID");
+  }
+  const siteKey = `expedition:${characterID}:${grantKey}`;
+  const existing = dungeonRuntime.findInstanceBySiteKey(siteKey, { full: true });
+  if (existing) {
+    if (existing.siteOrigin !== "expedition_award" || existing.ownership.characterID !== characterID ||
+        existing.solarSystemID !== solarSystemID || existing.templateID !== destination.templateID ||
+        existing.metadata.sourceDungeonID !== source.sourceDungeonID ||
+        existing.metadata.journalEntryTemplateID !== journalEntryTemplateID) {
+      throw new Error("DUNGEON_EXPEDITION_AWARD_CONFLICT");
+    }
+    return existing;
+  }
+
+  const siteID = MANUAL_DUNGEON_SITE_ID_BASE + dungeonRuntime.peekNextInstanceID();
+  const label = resolveLocalizedTemplateName(destination) || destination.templateID;
+  const instance = dungeonRuntime.createInstance({
+    templateID: destination.templateID,
+    solarSystemID,
+    siteKey,
+    position,
+    lifecycleState: "active",
+    instanceScope: "private",
+    ownership: { characterID, visibilityScope: "private" },
+    siteKind: "escalation",
+    siteOrigin: "expedition_award",
+    nowMs,
+    expiresAtMs,
+    spawnState: { siteID, label, entryObjectTypeID: destination.entryObjectTypeID || null },
+    runtimeFlags: { universeSeeded: true, lazyMaterialized: true },
+    metadata: { siteID, label, sourceDungeonID: source.sourceDungeonID,
+      sourceDungeonNameID: source.dungeonNameID || null, journalEntryTemplateID },
+  });
+  session.sendNotification?.("OnEscalatingPathChange", "charid", []);
+  session.sendNotification?.("OnEscalatingPathMessage", "charid", [instance.instanceID]);
+  return instance;
 }
 
 function spawnTemplateForSession(session, templateID, options = {}) {
@@ -11681,7 +11811,7 @@ function spawnTemplateForSession(session, templateID, options = {}) {
       position,
       nowMs,
       activatedAtMs: nowMs,
-      expiresAtMs: operationKey ? 0 : nowMs + MANUAL_DUNGEON_SITE_LIFETIME_MS,
+      expiresAtMs: options.expiresAtMs ?? (operationKey ? 0 : nowMs + MANUAL_DUNGEON_SITE_LIFETIME_MS),
       spawnState: {
         siteID,
         label,
@@ -11953,15 +12083,6 @@ function getCanonicalEncounterEntityIDs(instance, options = {}) {
   return entityIDs;
 }
 
-// LU 1.0.1 B2: a corp-op hull works IN an ore site (it carries the site's scope tags) but is not site content.
-// A site cleanup must never remove it: that deleted the hull and the ore in its hold with no wreck and no hand-over.
-function isCorpOpHull(entityOrRecord) {
-  return Boolean(entityOrRecord && (
-    entityOrRecord.corpIssuedMiningHull ||
-    String(entityOrRecord.operatorKind || "").trim() === "player_corp_op"
-  ));
-}
-
 function listStoredDungeonNativeControllerEntityIDs(
   systemID,
   siteID,
@@ -12012,12 +12133,7 @@ function listStoredDungeonNativeControllerEntityIDs(
     }
     addExactIdentity(nativeControllerEntityIDs, entityRecord.entityID);
   }
-  for (const entityID of [...nativeControllerEntityIDs]) {
-    const numericEntityID = toSafeCleanupNumber(entityID);
-    if (numericEntityID > 0 && isCorpOpHull(nativeNpcStore.getNativeEntity(numericEntityID))) {
-      nativeControllerEntityIDs.delete(entityID);
-    }
-  }
+  luSeams.keepCorpOpHulls(nativeControllerEntityIDs, id => nativeNpcStore.getNativeEntity(id)); // LU
   return nativeControllerEntityIDs;
 }
 
@@ -12263,8 +12379,7 @@ function removeSceneSiteContent(scene, siteID, options = {}) {
     // Site NPC wrecks carry the site's dungeonMaterializedSiteContent tag, so they land in this list
     // by default. They must survive the site: see the note in removeStoredDungeonSiteContent.
     .filter((entity) => !(entity && (entity.observatoryFlashpointRole || entity.nativeNpcWreck === true ||
-      (entity.kind === "wreck" && entity.homefrontRole !== "artifactCacheWreck"))))
-    .filter((entity) => !isCorpOpHull(entity));
+      (entity.kind === "wreck" && entity.homefrontRole !== "artifactCacheWreck"))) && !luSeams.isCorpOpHull(entity)); // LU: hull
   const nativeControllerEntityIDs = listStoredDungeonNativeControllerEntityIDs(
     Math.max(0, toInt(scene.systemID, 0)),
     normalizedSiteID,
@@ -12294,7 +12409,7 @@ function removeSceneSiteContent(scene, siteID, options = {}) {
       const isCanonicalNativeNpc =
         entity &&
         entity.nativeNpc === true &&
-        !isCorpOpHull(entity) &&
+        !luSeams.isCorpOpHull(entity) && // LU
         !hasExplicitScopeMismatch &&
         exactIdentitySetHas(nativeControllerEntityIDs, entity.itemID);
       if (
@@ -13007,29 +13122,56 @@ function requestGlobalSiteLifecycleReconcile(systemID) {
   }
 }
 
-// X1-c1 (port 261126.2, bounded game-thread fences): the boot call (before pilots are admitted) passes { syncWaitMs, caller }: the flushes then take the shared #430
-// bounded wait and a pending one means 'not yet' = the prune is skipped this boot (optional maintenance: nothing is decided on unsaved state, the next boot retries).
-function pruneOrphanedSiteBlueprintLootReceipts(fence) {
+// The site blueprint loot receipts by instance ID. The item receipt ledger
+// holds every receipt of every kind, so finding these by a scan of it held the
+// main thread for seconds on each site removal. The first prune builds the
+// index with one scan (at startup); each loot grant then adds its own key.
+let siteBlueprintLootReceiptKeysByInstance = null;
+
+function noteSiteBlueprintLootReceipt(instanceID, receiptKey) {
+  if (!siteBlueprintLootReceiptKeysByInstance) return;
+  const keys = siteBlueprintLootReceiptKeysByInstance.get(Number(instanceID)) || new Set();
+  keys.add(receiptKey);
+  siteBlueprintLootReceiptKeysByInstance.set(Number(instanceID), keys);
+}
+
+function pruneOrphanedSiteBlueprintLootReceipts() {
   try {
     const database = require("../../gameStore");
-    // A cached deletion alone is insufficient: a restart could restore that
-    // instance and replay its loot. Flush the owning table before trusting
-    // absence from its authoritative runtime cache. Existing instances retain
-    // their receipts even in terminal states, since they can be reactivated.
-    if (database.flushTableSync("dungeonRuntimeState", fence).success !== true) return false;
+    // Existing instances retain their receipts even in terminal states, since
+    // they can be reactivated.
     const ledger = database.read("items", "/__evejsInventoryGrantReceipts");
-    if (!ledger.success) return ledger.errorMsg === "ENTRY_NOT_FOUND";
-    const orphanedReceipts = Object.values(normalizeObject(ledger.data)).filter((receipt) => {
-      if (!receipt || typeof receipt !== "object") return false;
-      const match = /^site-blueprint-loot:([1-9]\d*):/.exec(String(receipt.receiptKey || ""));
-      if (!match || !Number.isSafeInteger(Number(match[1]))) return false;
-      return !dungeonRuntime.getInstanceRef(Number(match[1]));
-    });
-    if (orphanedReceipts.length === 0) return true;
+    if (!ledger.success && ledger.errorMsg !== "ENTRY_NOT_FOUND") return false;
+    const receiptsByStorageKey = ledger.success ? normalizeObject(ledger.data) : {};
+    if (!siteBlueprintLootReceiptKeysByInstance) {
+      const index = new Map();
+      for (const receipt of Object.values(receiptsByStorageKey)) {
+        if (!receipt || typeof receipt !== "object") continue;
+        const match = /^site-blueprint-loot:([1-9]\d*):/.exec(String(receipt.receiptKey || ""));
+        if (!match || !Number.isSafeInteger(Number(match[1]))) continue;
+        const keys = index.get(Number(match[1])) || new Set();
+        keys.add(receipt.receiptKey);
+        index.set(Number(match[1]), keys);
+      }
+      siteBlueprintLootReceiptKeysByInstance = index;
+    }
+    const orphanedInstanceIDs = [...siteBlueprintLootReceiptKeysByInstance.keys()]
+      .filter((instanceID) => !dungeonRuntime.getInstanceRef(instanceID));
+    const orphanedReceipts = orphanedInstanceIDs
+      .flatMap((instanceID) => [...siteBlueprintLootReceiptKeysByInstance.get(instanceID)])
+      .map((receiptKey) => receiptsByStorageKey[encodeURIComponent(receiptKey)])
+      .filter((receipt) => receipt && typeof receipt === "object");
+    if (orphanedReceipts.length === 0) {
+      for (const instanceID of orphanedInstanceIDs) siteBlueprintLootReceiptKeysByInstance.delete(instanceID);
+      return true;
+    }
 
+    // LU: a receipt goes only once its site's removal is saved, else a restart could pay its loot again.
+    if (!luSaveFence.commit(["dungeonRuntimeState", "items"], {
+      syncWaitMs: require("../../_secondary/persistenceSyncBudget").getSyncWaitMs(), caller: "dungeon.pruneReceipts",
+    }).success) return false;
     // The source receipts retain the exact IDs across a failed cleanup;
     // copies looted to any other owner/location still exist and are preserved.
-    if (database.flushTableSync("items", fence).success !== true) return false;
     const industry = require("../industry/industryRuntimeState");
     for (const receipt of orphanedReceipts) {
       const itemIDs = normalizeArray(receipt.resultData && receipt.resultData.itemIDs);
@@ -13045,12 +13187,10 @@ function pruneOrphanedSiteBlueprintLootReceipts(fence) {
         if (!industry.removeBlueprintState(itemID)) return false;
       }
     }
-    // Flush even when the rows were already absent from cache: an earlier
-    // cleanup may have removed them before its durable write was refused.
-    if (database.flushTableSync("industryBlueprintState").success !== true) return false;
-    const retiredKeys = new Set(orphanedReceipts.map((receipt) => receipt.receiptKey));
-    const result = pruneIdempotentGrantReceipts((receipt) => retiredKeys.has(receipt.receiptKey));
-    return result.success === true;
+    const result = retireIdempotentGrantReceipts(orphanedReceipts.map((receipt) => receipt.receiptKey));
+    if (result.success !== true) return false;
+    for (const instanceID of orphanedInstanceIDs) siteBlueprintLootReceiptKeysByInstance.delete(instanceID);
+    return true;
   } catch (error) {
     // Failed housekeeping retains the receipts for a later removal/startup.
     log.debug(`[DungeonSites] Blueprint loot receipt cleanup deferred: ${error.message}`);
@@ -13273,8 +13413,10 @@ function startRuntimeSync() {
   registeredListener = handleRuntimeChange;
   dungeonRuntime.registerInstanceChangeListener(registeredListener);
   require("../faction/fwOpenRuntime").recoverVacatedSites(null, Date.now());
+  require("../../_secondary/gasSites").recoverPending(Date.now()); // LU: gas loads cut off by a stop
+  require("../../_secondary/knownSpaceGasSites").start(); // LU
   sweepStoredTerminalDungeonSiteContent();
-  pruneOrphanedSiteBlueprintLootReceipts({ syncWaitMs: require("../../_secondary/persistenceSyncBudget").getSyncWaitMs(), caller: "dungeon.pruneReceipts" });
+  pruneOrphanedSiteBlueprintLootReceipts();
   if (!siteBehaviorTicker) {
     let lastFlashpointRewardRecoveryAtMs = 0;
     siteBehaviorTicker = setInterval(() => {
@@ -13288,7 +13430,9 @@ function startRuntimeSync() {
       try { require("./siteHazardOutcomes").recoverAll(); }
       catch (error) { log.warn(`[universe-sites] hazard health recovery deferred: ${error.message}`); }
       const runtime = getSpaceRuntime();
+      const nowMs = Date.now();
       for (const scene of runtime && runtime.scenes instanceof Map ? runtime.scenes.values() : []) {
+        restoreOccupiedMercenaryOperationSites(scene, nowMs);
         if (
           ensureSceneMaterializedSiteSet(scene).size <= 0 &&
           ensureScenePendingSiteTeardownMap(scene).size <= 0 &&
@@ -13296,7 +13440,7 @@ function startRuntimeSync() {
         ) {
           continue;
         }
-        try { tickSceneSiteBehaviors(scene, { nowMs: Date.now() }); }
+        try { tickSceneSiteBehaviors(scene, { nowMs }); }
         catch (error) { log.warn(`[universe-sites] site settlement deferred: ${error.message}`); }
       }
     }, SITE_CONTENT_BEHAVIOR_TICK_INTERVAL_MS);
@@ -13442,47 +13586,15 @@ class DungeonUniverseSiteService extends BaseService {
 }
 
 DungeonUniverseSiteService.buildSiteEntity = buildSiteEntity;
-// LU b31 (R17 K1): the wave snapshot an LU combat mission site keeps from birth (dungeonRuntime.createInstance) is the
-// template path's FULL result, derived mission hints merged, because the snapshot path (resolveStoredPopulationHints)
-// skips that merge; same waves, props, completion and objective markers with or without the copy.
-DungeonUniverseSiteService.buildMissionPopulationHintsSnapshot = function(template) {
-  const templateHints = template && template.populationHints && typeof template.populationHints === "object"
-    ? template.populationHints : null;
-  if (!templateHints) return null;
-  const baseHints = ownHintsCopy(templateHints);
-  if (normalizeLowerText(template && template.siteFamily, "") !== "mission") return baseHints;
-  return mergeDerivedMissionPopulationHints(baseHints, buildDerivedMissionPopulationHints(template));
-};
-DungeonUniverseSiteService.listGasCloudDescriptors = listGasCloudDescriptors;
-DungeonUniverseSiteService.maybeCompleteMinedOutSite = maybeCompleteMinedOutSite;
-DungeonUniverseSiteService.hasActiveMiningDefenders = function(instance, hints) {
-  if (hints.safeFromNpc === true) return false;
-  const plans = resolveEncounterPlans(hints);
-  return !plans.length || plans.some(plan =>
-    !(Number(instance.spawnState?.encounterStatesByKey?.[plan.key]?.completedAtMs) > 0));
-};
-DungeonUniverseSiteService.listLowsecMiningSites = function(systemID, { includeOre = false } = {}) {
-  return dungeonRuntime.listActiveInstancesBySystem(systemID, { full: true })
-    .filter(instance => String(instance.templateID || "").startsWith("living-universe:moon-ore:") ||
-      (includeOre && instance.siteFamily === "ore" && instance.runtimeFlags?.universeSeeded === true &&
-        instance.runtimeFlags?.missionRuntime !== true))
-    .map(instance => {
-      const template = dungeonAuthority.getTemplateByID(instance.templateID);
-      const anchor = buildSiteEntity(instance);
-      if (!template || !anchor) return null;
-      const hints = resolvePopulationHints(instance, template);
-      // LU ore-anomaly wings skip a site whose rats are still there (oreAnomalyMining.js).
-      return { instanceID: instance.instanceID, anchor, rocks: buildMiningRockEntities(instance, anchor, hints),
-        defendersPresent: DungeonUniverseSiteService.oreSiteDefendersPresent(instance, hints) };
-    }).filter(Boolean);
-};
-// An ore site is defended while an authored encounter is not yet cleared. Unlike gas
-// (hasActiveMiningDefenders), an ore site with no encounter authored has no rats to wait for.
-DungeonUniverseSiteService.oreSiteDefendersPresent = function(instance, hints) {
-  if (!hints || hints.safeFromNpc === true) return false;
-  return resolveEncounterPlans(hints).some(plan =>
-    !(Number(instance?.spawnState?.encounterStatesByKey?.[plan.key]?.completedAtMs) > 0));
-};
+// Living Universe reads and extends sites through these helpers (_secondary/dungeonSiteSeams.js).
+luSeams.install(DungeonUniverseSiteService, {
+  log, dungeonAuthority, dungeonRuntime, getSpaceRuntime, getNpcSpawnService, resolveItemByTypeID, isDestructibleNpcSentry,
+  buildSiteEntity, buildMiningRockEntities, listMiningObjectiveRockDescriptors, maybeCompleteMinedOutSite,
+  isSceneSiteMaterialized, isManagedUniverseSiteInstance, isMissionLikeSiteInstance, isKillableStructureSpawnEntry,
+  resolvePopulationHints, ownHintsCopy, mergeDerivedMissionPopulationHints, buildDerivedMissionPopulationHints,
+  normalizeCompletionHints, resolveEncounterPlans, resolveEncounterPrerequisiteKeys, resolveEncounterRoomKey,
+  resolveSpawnIdentityProfileQuery, getEncounterStateByKey, listAliveEncounterEntityIDs,
+});
 // Narrow world-construction ports; Homefront owns encounter decisions and state.
 DungeonUniverseSiteService.homefrontPorts = {
   structure: spawnEncounterKillableStructures,
@@ -13499,26 +13611,13 @@ DungeonUniverseSiteService.flashpointPorts = {
   remove: destroyMaterializedContentEntity,
   roomAnchor: resolveRoomWorldPositionForTemplate,
 };
+DungeonUniverseSiteService.armMiningSleepersForWarp = armMiningSleepersForWarp;
 DungeonUniverseSiteService.ensureSiteContentsMaterialized = ensureSiteContentsMaterialized;
-// Combat fleets can hand off a site with cans after its authored waves settle.
-DungeonUniverseSiteService.combatEncountersCleared = function(instanceID) {
-  const instance = dungeonRuntime.getInstanceReadOnly(instanceID);
-  if (!instance || instance.lifecycleState !== "active") return false;
-  const template = dungeonAuthority.getTemplateByIDReadOnly(instance.templateID);
-  if (!template) return false;
-  const plans = resolveEncounterPlans(resolvePopulationHints(instance, template)).filter(plan => plan.supported);
-  return plans.length > 0 && plans.every(plan => {
-    const state = getEncounterStateByKey(instance, plan.key);
-    return Number(state.spawnedAtMs) > 0 && Number(state.completedAtMs) > 0;
-  });
-};
-// LU hired crews (#483): an ore anomaly's beacon is in every loaded scene, so
-// a crew asks whether the site's rocks are loaded before materializing it.
-DungeonUniverseSiteService.isSceneSiteMaterialized = isSceneSiteMaterialized;
 DungeonUniverseSiteService.removeSceneSiteContent = removeSceneSiteContent;
 DungeonUniverseSiteService.removeStoredDungeonSiteContent = removeStoredDungeonSiteContent;
 DungeonUniverseSiteService.activateNativeMissionObjects = activateNativeMissionObjects;
 DungeonUniverseSiteService.spawnTemplateForSession = spawnTemplateForSession;
+DungeonUniverseSiteService.grantExpedition = grantExpedition;
 DungeonUniverseSiteService.buildOperationSiteKey = buildOperationSiteKey;
 DungeonUniverseSiteService.purgePrivateOperationForCharacter = purgePrivateOperationForCharacter;
 DungeonUniverseSiteService.handleSceneCreated = handleSceneCreated;
@@ -13883,7 +13982,6 @@ DungeonUniverseSiteService._testing = {
   resolveEncounterPrerequisiteKeys,
   processGateDefenseHazards,
   armDeferredEncounterPlans,
-  applyFirstVisitEncounterDelay,
   resolveGhostTimerPhaseSpec,
   resolveGhostTimerHiddenUntilMs,
   resolveVisibleCountdownDueAtMs,
@@ -13952,97 +14050,9 @@ DungeonUniverseSiteService._testing = {
   notifyMaterializedContainerHacked,
   maybeCompleteMaterializedDataRelicSiteForContainerID,
   maybeCompleteClearedEncounterSite,
-  maybeCompleteMinedOutSite,
-  listMiningObjectiveRockDescriptors,
   buildClientWaveValues,
   publishClientWaveValues,
   applyNpcSentryEncounterProgressPolicy,
-};
-
-function corpUnbornRetirementKeys(instance) {
-  return instance?.spawnState?.corpCombatUnbornRetirements
-    ? corpCombatReceipts.unbornRetirementKeys(instance) : null;
-}
-
-DungeonUniverseSiteService.projectCorpVirtualWaveWork = function(instance, budget) {
-  const plans = resolveEncounterPlans(instance.spawnState?.populationHints);
-  return corpCombatReceipts.selectWaveWork(instance, plans, resolveEncounterPrerequisiteKeys, budget);
-};
-
-function matchesCorpVirtualSite(instance, { instanceID, siteID, systemID }) {
-  return Boolean(instance) && instance.instanceID === instanceID && instance.lifecycleState === "active" &&
-    instance.solarSystemID === systemID && Number(instance.metadata?.siteID) === siteID;
-}
-
-function readUnobservedCorpVirtualSite(identity) {
-  const instance = dungeonRuntime.getInstanceRef(identity.instanceID);
-  if (!matchesCorpVirtualSite(instance, identity)) return null;
-  const scene = getSpaceRuntime().getSceneByDescriptor(identity.systemID);
-  if (scene && (!(scene.sessions instanceof Map) || scene.sessions.size)) return null;
-  return instance;
-}
-
-// A full ordinary birth proves that this site cannot be admitted off grid.
-// A timestamp or incomplete membership is inconclusive.
-function hasOrdinaryPublishedWave(instance, template) {
-  if (!canRetainCorpCombatRoster(instance, template)) return false;
-  const state = instance.spawnState;
-  if (Object.keys(state?.corpCombatOutcomes || {}).length ||
-      Object.keys(state?.corpCombatUnbornRetirements || {}).length) return false;
-  return resolveEncounterPlans(resolvePopulationHints(instance, template)).some(plan => {
-    const wave = state?.encounterStatesByKey?.[plan.key];
-    const ids = wave?.spawnedEntityIDs;
-    if (!plan.supported || plan.trigger !== "on_load" || plan.spawnChance !== null || plan.chanceGroup ||
-        !(wave?.spawnedAtMs > 0) || !Array.isArray(ids) || !ids.length ||
-        ids.length !== plan.amount || ids.length !== plan.spawnEntries.length ||
-        new Set(ids).size !== ids.length || wave.spawnCount !== ids.length) return false;
-    const births = wave.spawnedIdentitiesByEntityID || {};
-    if (Object.keys(births).length !== ids.length) return false;
-    const keys = new Set(plan.spawnEntries.map(entry => entry.key));
-    return keys.size === ids.length && ids.every(id => {
-      const birth = births[id];
-      return Number.isSafeInteger(id) && id > 0 && birth?.contentKey === null &&
-        Number.isSafeInteger(birth.typeID) && birth.typeID > 0 && keys.delete(birth.spawnEntryKey);
-    });
-  });
-}
-
-DungeonUniverseSiteService.hasUnobservedOrdinaryPublishedWave = function(identity) {
-  const instance = readUnobservedCorpVirtualSite(identity);
-  if (!instance) return false;
-  const template = dungeonAuthority.getTemplateByIDReadOnly(instance.templateID);
-  if (!hasOrdinaryPublishedWave(instance, template)) return false;
-  try {
-    const saved = dungeonRuntime.getPersistedInstance(identity.instanceID);
-    return matchesCorpVirtualSite(saved, identity) && saved.templateID === instance.templateID &&
-      hasOrdinaryPublishedWave(saved, template);
-  } catch (error) {
-    if (error.dungeonError !== "DUNGEON_DURABLE_READ_FAILED") throw error;
-    return false;
-  }
-};
-
-DungeonUniverseSiteService.admitCorpVirtualRoster = function(identity) {
-  const instance = readUnobservedCorpVirtualSite(identity);
-  if (!instance) return null;
-  const template = dungeonAuthority.getTemplateByIDReadOnly(instance.templateID);
-  const { atMs } = identity;
-  try {
-    const admitted = retainCorpCombatRoster(instance, template, atMs);
-    return admitted?.spawnState?.corpCombatRoster ? admitted : null;
-  } catch (error) {
-    if (error.dungeonError !== "DUNGEON_RUNTIME_STATE_WRITE_FAILED") throw error;
-    return null;
-  }
-};
-
-DungeonUniverseSiteService.readCorpCombatFrontier = corpCombatReceipts.readFrontier;
-
-DungeonUniverseSiteService.acceptCorpVirtualOutcome = function(request) {
-  return corpCombatReceipts.acceptVirtualCombatOutcome(request, {
-    getSceneBySystemID: systemID => getSpaceRuntime().getSceneByDescriptor(systemID),
-    projectWork: DungeonUniverseSiteService.projectCorpVirtualWaveWork,
-  });
 };
 
 module.exports = DungeonUniverseSiteService;

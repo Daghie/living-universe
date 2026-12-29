@@ -44,7 +44,11 @@ repair or uninstall it.
 
 One whole number per LU release, kept in the world in table `_lu_world_level` (one row); the
 steps that ran are in `_lu_world_steps`. A world without them is level 0. The code's level is the
-highest step level in `tools/lu-update/migrations/` (1 today: step `0001-world-continuity-baseline`).
+highest step level in `tools/lu-update/migrations/` (2 today: step `0002-evejs-261223-store`).
+Level 2 means that the world belongs to LU on EveJS 261223.2, which changes the saved medal books
+at its first start: the server start and the update tool of LU 1.0.2 refuse such a world. Its other tools
+(`CreateDatabase`, `ResetNPCWorld`, vacuum, Config Editor) do not check the level and would write to it. So never
+put 1.0.2 back into the same folder on this save: use the old folder, or restore the backup made before the migration.
 
 - `checkWorldLevel({ dbPath })` opens the world read-only and refuses a world above the code's
   level. The server-start guard (package P3) calls it.

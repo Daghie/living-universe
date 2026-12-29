@@ -70,6 +70,8 @@ function assertSharedStore(file, target = file) {
         "GAMESTORE_INCOMPLETE_SCHEMA",
       );
     }
+    // LU hook. Not for a save found in an old folder (file is not target): it must be moved first, migrate looks at target.
+    if (file === target) require("../_secondary/luWorldLevelGate").assertWorldLevelBeforeUpgrade(db);
   } finally {
     db.close();
   }

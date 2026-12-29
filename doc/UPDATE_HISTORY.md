@@ -92,6 +92,10 @@ reads the exported build folder under `_local/client-records`.
 This one force run includes all catalogues described below. It does not repeat
 the separate, one-time conversion of a legacy SQLite save.
 
+Sleeper blue loot is now fixed per hull, and the C5/C6 escalation ships are new
+NPC profiles. Both are generated tables, so the same force run brings them to an
+existing store.
+
 Persistence shutdown now processes queued worker-close acknowledgments before
 declaring a timeout, and gives a busy SQLite worker up to ten seconds to close.
 It still reports missing acknowledgments and close errors. This requires no

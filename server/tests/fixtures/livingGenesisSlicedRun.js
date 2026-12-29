@@ -67,6 +67,9 @@ const realMining = process.env.EVEJS_TEST_GENESIS_REAL_MINING === "1";
 const miningFlushSystems = process.env.EVEJS_TEST_GENESIS_MINING_FLUSH_SYSTEMS === undefined
   ? undefined : Number(process.env.EVEJS_TEST_GENESIS_MINING_FLUSH_SYSTEMS);
 const success = () => ({ success: true, data: {} });
+// EVEJS_TEST_GENESIS_DRIVER=start-state: the first N seedings are refused, to make N start-up passes fail in a row.
+let miningFails = Number(process.env.EVEJS_TEST_GENESIS_MINING_FAILS || 0);
+const mining = () => (miningFails-- > 0 ? { success: false, errorMsg: "TEST_REFUSED" } : success());
 const lines = [];
 const gcProbe = process.env.EVEJS_TEST_GENESIS_GC_PROBE === "1" ? { calls: [], readings: 0 } : null;
 const runtime = createLivingUniverseRuntime({
@@ -79,11 +82,25 @@ const runtime = createLivingUniverseRuntime({
   log: { info: (line) => lines.push(String(line)), warn() {}, error() {}, debug() {} },
   spaceRuntime: { scenes: new Map() }, chatRuntime: { syncSyntheticLocalMembers() {} },
   miningResourceSiteService: { buildGeneratedResourceSiteDefinition: () => ({}) },
-  ...(realMining ? {} : { miningRuntimeState: { ensurePersistedGeneratedResourceBaselines: success,
-    ensurePersistedAsteroidBaselines: success, flushPersistedBaselines: success } }),
+  ...(realMining ? {} : { miningRuntimeState: { ensurePersistedGeneratedResourceBaselines: mining,
+    ensurePersistedAsteroidBaselines: mining, flushPersistedBaselines: success } }),
 });
 
 async function main() {
+  if (process.env.EVEJS_TEST_GENESIS_DRIVER === "start-state") {
+    const failed = [];
+    let built = 0, otherMaximum = 0, end = null;
+    for (let slice = 0; slice < 100_000 && !(end && end.up); slice += 1) {
+      let thrown = null;
+      try { runtime.startUpSlice(NOW); } catch (error) { thrown = error; }
+      end = runtime.getBootStartState();
+      if (thrown && /MINING_PENDING/.test(thrown.message) && thrown.waitingForWorker !== true) failed.push(end);
+      else { otherMaximum = Math.max(otherMaximum, end.failedInRow); if (thrown) built += 1; }
+      if (thrown) await new Promise((resolve) => setTimeout(resolve, thrown.waitingForWorker === true ? 25 : 0));
+    }
+    process.stdout.write(`${JSON.stringify({ failed, built, otherMaximum, end, storeRoot: isolation.storeRoot })}\n`);
+    return;
+  }
   let notReadyPasses = 0;
   let opened = null;
   let whileBuilding = null;

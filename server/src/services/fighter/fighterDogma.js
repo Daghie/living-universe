@@ -18,9 +18,17 @@ const {
   getCachedCharacterSkillMap,
 } = require(path.join(__dirname, "../skills/skillState"));
 const {
+  getLocationDogmaVersion,
+  checkLocationFingerprint,
+  isCrossCheckEnabled,
+} = require(path.join(__dirname, "../character/locationDogmaVersion"));
+const {
+  getSkillMapFingerprint,
+  getBoosterExpiryMarker,
+} = require(path.join(__dirname, "../dogma/pilotInputFingerprints"));
+const {
   findItemById,
   findShipItemById,
-  getProjectionVersion: getItemMutationVersion,
 } = require(path.join(__dirname, "../inventory/simulationInventoryProjection"));
 const {
   buildGraphOwnedItemAttributeMap,
@@ -35,10 +43,9 @@ const {
   getFighterAbilityMetaForSlot,
 } = require(path.join(__dirname, "./fighterAbilities"));
 const {
-  getActiveBoosters,
   getActiveImplantLocationModifierSources,
-  getActiveImplantSourceStates,
   getActiveImplantShipModifierEntries,
+  getActiveImplantSourceStates,
 } = require(path.join(__dirname, "../dogma/implants/activeImplantModifiers"));
 
 const ATTRIBUTE_STRUCTURE_HP = getAttributeIDByNames("hp", "structureHP") || 9;
@@ -278,37 +285,26 @@ function buildFighterSnapshotCacheKey(fighterEntity, fighterItem = null) {
       "",
   );
   if (itemID > 0) {
-    return `item:${itemID}:${toInt(getItemMutationVersion(itemID), 0)}:${fingerprintText(customInfo)}`;
+    // Per-item state that is actually read, NOT the global item counter (any
+    // item write bumps it, which would rebuild every squadron on every
+    // unrelated write): type, squadron size (a resize), flag (bay or tube) and
+    // customInfo. A refit, repackaging or charge change is caught by the
+    // controller fingerprint's Dogma invalidation version.
+    return `item:${itemID}:${typeID}:` +
+      `${Math.max(0, resolveSquadronSize(resolvedItem || fighterEntity))}:` +
+      `${toInt(resolvedItem && resolvedItem.flagID, 0)}:${fingerprintText(customInfo)}`;
   }
   return `type:${typeID}:${fingerprintText(customInfo)}`;
 }
 
-function resolveSkillLevel(skillRecord) {
-  return toInt(
-    skillRecord && (
-      skillRecord.effectiveSkillLevel ??
-      skillRecord.trainedSkillLevel ??
-      skillRecord.skillLevel
-    ),
-    0,
-  );
-}
-
-function buildSkillMapFingerprint(skillMap) {
-  if (!(skillMap instanceof Map) || skillMap.size <= 0) {
-    return "";
-  }
-  return [...skillMap.values()]
-    .map((skillRecord) => {
-      const typeID = toInt(skillRecord && skillRecord.typeID, 0);
-      return typeID > 0 ? `${typeID}:${resolveSkillLevel(skillRecord)}` : null;
-    })
-    .filter(Boolean)
-    .sort()
-    .join(",");
-}
-
-function buildControllerDogmaFingerprint(controllerEntity, fittedItems = [], skillMap = null) {
+// "v4": keyed on the two Dogma versions that already say what moved (the
+// controller ship or structure, and its pilot: implants, boosters, jump-clone
+// swaps, booster expiry), the skill map's content (a skill finishing stamps
+// neither), the running modules (module states are not a stamp) and the
+// system. The fitted list is not read here: it is read on a miss only. Never
+// the global item counter, which every item write bumps. skillMap is the
+// pilot's raw cached map (the structure filter is applied on a miss).
+function buildControllerDogmaFingerprint(controllerEntity, skillMap = null) {
   const shipID = toInt(controllerEntity && controllerEntity.itemID, 0);
   const isStructureController = isStructureControllerEntity(controllerEntity);
   const controllerOwnerID = toInt(
@@ -324,15 +320,7 @@ function buildControllerDogmaFingerprint(controllerEntity, fittedItems = [], ski
       ),
     0,
   );
-  const shipMutationVersion =
-    shipID > 0 ? toInt(getItemMutationVersion(shipID), 0) : 0;
   const systemID = toInt(controllerEntity && controllerEntity.systemID, 0);
-  const fittedMutationFingerprint = fittedItems
-    .map((item) => (
-      `${toInt(item && item.itemID, 0)}:` +
-      `${toInt(getItemMutationVersion(item && item.itemID), 0)}`
-    ))
-    .join("|");
   const activeEffectFingerprint =
     listControllerModuleEffectStates(controllerEntity)
       .map((effectState) => (
@@ -342,33 +330,52 @@ function buildControllerDogmaFingerprint(controllerEntity, fittedItems = [], ski
       ))
       .sort()
       .join("|");
-  const activeImplantFingerprint =
-    controllerOwnerID > 0 && !isStructureController
-      ? getActiveImplantSourceStates(controllerOwnerID)
-        .map((implant) => `${toInt(implant && implant.slot, 0)}:${toInt(implant && implant.typeID, 0)}`)
-        .join(",")
-      : "";
-  // Boosters feed the fighter through the pilot's location modifier sources
-  // (a Halcyon B booster raises fighter shield HP). Expiry changes no item, so
-  // the list of boosters still active has to be part of the key.
-  const activeBoosterFingerprint =
-    controllerOwnerID > 0 && !isStructureController
-      ? getActiveBoosters(controllerOwnerID)
-        .map((booster) => (
-          `${toInt(booster && booster.slot, 0)}:${toInt(booster && booster.typeID, 0)}:` +
-          `${(booster && booster.sideEffectIDs || []).join(".")}`
-        ))
-        .join(",")
-      : "";
   return [
-    shipMutationVersion,
+    "v4",
+    shipID,
+    getLocationDogmaVersion(shipID),
+    controllerOwnerID,
+    getLocationDogmaVersion(controllerOwnerID),
+    // A booster running out writes nothing; a structure takes no boosters.
+    controllerOwnerID > 0 && !isStructureController
+      ? getBoosterExpiryMarker(controllerOwnerID)
+      : "-",
+    getSkillMapFingerprint(skillMap),
     systemID,
-    buildSkillMapFingerprint(skillMap),
-    fittedMutationFingerprint,
     activeEffectFingerprint,
-    activeImplantFingerprint,
-    activeBoosterFingerprint,
   ].join("#");
+}
+
+// This memo's own cross-check slot: its rows are the fitted modules only,
+// unlike the structure memos' fitting-flag and hidden-modifier rows, so it must
+// not share their remembered fingerprint.
+const CONTROLLER_CHECK_SLOT = "fighter";
+
+// Dev cross-check (EVEJS_LOCATION_DOGMA_CROSSCHECK=1), run on every hit: the
+// same version must mean the same fitted rows, and the same pilot version the
+// same implants. Off, this is one boolean test.
+function crossCheckControllerInputs(controllerEntity, controllerOwnerID, isStructureController) {
+  if (!isCrossCheckEnabled()) return;
+  const shipID = toInt(controllerEntity && controllerEntity.itemID, 0);
+  checkLocationFingerprint(
+    shipID,
+    (controllerOwnerID > 0 ? getFittedModuleItems(controllerOwnerID, shipID) : [])
+      .map((item) => (
+        `${toInt(item && item.itemID, 0)}:${toInt(item && item.flagID, 0)}:` +
+        `${toInt(item && item.typeID, 0)}`
+      ))
+      .sort()
+      .join("|"),
+    CONTROLLER_CHECK_SLOT,
+  );
+  if (controllerOwnerID > 0 && !isStructureController) {
+    checkLocationFingerprint(
+      controllerOwnerID,
+      getActiveImplantSourceStates(controllerOwnerID)
+        .map((implant) => `${toInt(implant && implant.slot, 0)}:${toInt(implant && implant.typeID, 0)}`)
+        .join(","),
+    );
+  }
 }
 
 function isStructureControllerEntity(controllerEntity) {
@@ -431,10 +438,38 @@ function buildActiveModuleContexts(controllerEntity, fittedItems = [], character
     .filter((entry) => entry && entry.effectRecord && entry.moduleItem);
 }
 
+// Monotonic per-tick stamp + an "inside the fighter tick" flag (the same shape
+// as beginDogmaTick/endDogmaTick in droneDogma.js). During a fighterRuntime
+// tickScene the controller's fit and skills do not change, but every call used
+// to read the fitted modules, the skill map and the fingerprint again, per
+// squadron. The epoch is a fresh value each tick, so a cached context is
+// validated once per tick (catching refits and skill changes between ticks) and
+// then returned as is for the rest of that tick.
+let dogmaTickEpoch = 0;
+let dogmaTickActive = false;
+
+function beginFighterDogmaTick() {
+  dogmaTickEpoch += 1;
+  dogmaTickActive = true;
+}
+
+function endFighterDogmaTick() {
+  dogmaTickActive = false;
+}
+
 function getControllerDogmaContext(controllerEntity) {
   const controllerShipID = toInt(controllerEntity && controllerEntity.itemID, 0);
   if (controllerShipID <= 0) {
     return null;
+  }
+
+  if (
+    dogmaTickActive &&
+    controllerEntity &&
+    controllerEntity.fighterDogmaCache &&
+    controllerEntity.fighterDogmaCache.dogmaTickEpoch === dogmaTickEpoch
+  ) {
+    return controllerEntity.fighterDogmaCache;
   }
 
   const controllerOwnerID = toInt(
@@ -461,19 +496,12 @@ function getControllerDogmaContext(controllerEntity) {
     return null;
   }
 
-  const fittedItems =
-    controllerOwnerID > 0
-      ? getFittedModuleItems(controllerOwnerID, controllerShipID)
-      : [];
   const isStructureController = isStructureControllerEntity(controllerEntity);
   const rawSkillMap =
     controllerOwnerID > 0
       ? getCachedCharacterSkillMap(controllerOwnerID)
       : new Map();
-  const skillMap = isStructureController
-    ? filterStructureControllerSkillMap(rawSkillMap)
-    : rawSkillMap;
-  const fingerprint = buildControllerDogmaFingerprint(controllerEntity, fittedItems, skillMap);
+  const fingerprint = buildControllerDogmaFingerprint(controllerEntity, rawSkillMap);
   const cached =
     controllerEntity &&
     controllerEntity.fighterDogmaCache &&
@@ -481,9 +509,19 @@ function getControllerDogmaContext(controllerEntity) {
       ? controllerEntity.fighterDogmaCache
       : null;
   if (cached) {
+    crossCheckControllerInputs(controllerEntity, controllerOwnerID, isStructureController);
+    cached.dogmaTickEpoch = dogmaTickEpoch;
     return cached;
   }
 
+  // The fitted list and the structure's filtered skills are read on a miss only.
+  const fittedItems =
+    controllerOwnerID > 0
+      ? getFittedModuleItems(controllerOwnerID, controllerShipID)
+      : [];
+  const skillMap = isStructureController
+    ? filterStructureControllerSkillMap(rawSkillMap)
+    : rawSkillMap;
   const activeModuleContexts = buildActiveModuleContexts(
     controllerEntity,
     fittedItems,
@@ -512,13 +550,17 @@ function getControllerDogmaContext(controllerEntity) {
     implantShipModifierEntries,
     additionalLocationModifierSources,
     abilitySnapshotsByKey: new Map(),
+    operationalByKey: new Map(),
+    dogmaTickEpoch,
   };
   controllerEntity.fighterDogmaCache = nextCache;
   return nextCache;
 }
 
-function buildOperationalAttributes(fighterEntity, controllerEntity) {
-  const context = getControllerDogmaContext(controllerEntity);
+// knownContext: the caller already worked out the controller context (the
+// fingerprint work is not repeated).
+function buildOperationalAttributes(fighterEntity, controllerEntity, knownContext = null) {
+  const context = knownContext || getControllerDogmaContext(controllerEntity);
   if (!context || !fighterEntity) {
     return null;
   }
@@ -527,6 +569,20 @@ function buildOperationalAttributes(fighterEntity, controllerEntity) {
   if (!fighterItem) {
     return null;
   }
+
+  // Per-squadron operational-attribute memo. A tick asks for a squadron's
+  // attributes several times (the attribute read, then one ability snapshot per
+  // slot), and each call rebuilt the whole Dogma graph for it. Memoise the build
+  // in the controller context, so it lives and dies with the controller
+  // fingerprint (skills, fit, running effects, implants, boosters, system).
+  // Keyed on the squadron's snapshot key, so a refit or item change rebuilds,
+  // plus the squadron size, which the key does not carry and the graph reads.
+  // An empty build is memoised too (as null).
+  const memoKey = `${buildFighterSnapshotCacheKey(fighterEntity, fighterItem)}:${Math.max(1, resolveSquadronSize(fighterItem))}`;
+  if (context.operationalByKey.has(memoKey)) {
+    return context.operationalByKey.get(memoKey);
+  }
+
   // Same rule as a drone: a fighter is the character's entity, an owned item
   // in the Dogma graph that the owner-required rows reach. Every published
   // fighter bonus (the Omnidirectional Tracking Link/Enhancer, the Drone
@@ -543,13 +599,16 @@ function buildOperationalAttributes(fighterEntity, controllerEntity) {
     directShipModifierEntries: context.implantShipModifierEntries,
   });
   if (!attributes || Object.keys(attributes).length === 0) {
+    context.operationalByKey.set(memoKey, null);
     return null;
   }
-  return {
+  const result = {
     context,
     fighterItem,
     attributes,
   };
+  context.operationalByKey.set(memoKey, result);
+  return result;
 }
 
 function resolveFighterOperationalAttributes(fighterEntity, controllerEntity) {
@@ -559,7 +618,8 @@ function resolveFighterOperationalAttributes(fighterEntity, controllerEntity) {
     .collectModifierEntriesForTarget(fighterEntity)
     // Points are read directly from their live aggregate, not the motion cache.
     .filter((entry) => entry.modifiedAttributeID !== ATTRIBUTE_WARP_SCRAMBLE_STATUS);
-  if (!projected.length) return operational.attributes;
+  // A copy either way: the memo's own map is never handed out.
+  if (!projected.length) return { ...operational.attributes };
   const attributes = { ...operational.attributes };
   applyModifierGroups(attributes, projected);
   return attributes;
@@ -618,7 +678,20 @@ function resolveFighterAbilitySnapshot(fighterEntity, controllerEntity, slotID) 
   }
 
   const abilityMeta = getFighterAbilityMetaForSlot(typeID, numericSlotID);
-  const operational = buildOperationalAttributes(fighterItem, controllerEntity);
+  // A snapshot already stored for this squadron, slot and size is served before
+  // anything is built. A miss falls through to the memoised build below, and
+  // stores under the same key.
+  const context = getControllerDogmaContext(controllerEntity);
+  const earlySnapshotKey = context
+    ? `${buildFighterSnapshotCacheKey(fighterEntity, fighterItem)}:${numericSlotID}`
+    : null;
+  const earlyCached = context
+    ? context.abilitySnapshotsByKey.get(earlySnapshotKey) || null
+    : null;
+  if (earlyCached && earlyCached.squadronSize === Math.max(1, resolveSquadronSize(fighterItem))) {
+    return earlyCached;
+  }
+  const operational = buildOperationalAttributes(fighterItem, controllerEntity, context);
   if (!abilityMeta || !operational) {
     return null;
   }
@@ -864,6 +937,8 @@ function resolveFighterAbilitySnapshot(fighterEntity, controllerEntity, slotID) 
 }
 
 module.exports = {
+  beginFighterDogmaTick,
+  endFighterDogmaTick,
   resolveSquadronSize,
   resolveFighterOperationalAttributes,
   resolveFighterAbilitySnapshot,

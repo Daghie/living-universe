@@ -299,12 +299,30 @@ const MONTHLY_MILESTONE_BY_KEY = Object.freeze(
 );
 
 function paymentsForMilestone(milestone) {
+  const item = itemRewardForMilestone(milestone);
+  if (item) {
+    return [{
+      period: PAYMENT_PERIOD_COMPLETION,
+      unit: { item: { type: { sequential: item.typeID }, amount: item.quantity } },
+    }];
+  }
   const reward = milestone && milestone.reward;
   if (!reward) {
     return [];
   }
   const unit = reward.isk ? iskUnit(reward.isk) : spUnit(reward.sp || 0);
   return [{ period: PAYMENT_PERIOD_COMPLETION, unit }];
+}
+
+function itemRewardForMilestone(milestone) {
+  const config = require("../../config");
+  const item = config.dailyGoalMonthlyItemRewards?.[milestone?.key];
+  if (!item ||
+      !Number.isInteger(item.typeID) || item.typeID <= 0 || item.typeID > 0xffffffff ||
+      !Number.isInteger(item.quantity) || item.quantity <= 0 || item.quantity > 0xffffffff) {
+    return null;
+  }
+  return { typeID: item.typeID, quantity: item.quantity };
 }
 
 function grantableRewardForMilestone(milestone) {
@@ -365,4 +383,5 @@ module.exports = {
   MONTHLY_MILESTONE_BY_KEY,
   paymentsForMilestone,
   grantableRewardForMilestone,
+  itemRewardForMilestone,
 };

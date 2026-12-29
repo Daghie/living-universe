@@ -11,7 +11,9 @@ Matching pages have the same number in both sets, and each links to its partner.
 
 **Checked so far (6 Nov 2026):** specialists read the code for each area and claims were spot-checked; three audits re-checked the pages; selected unit tests ran headless. World-lane tests, Gridcheck scenarios and anything only the game client shows have not been run, so those claims stay marked **unverified**.
 
-**Base game:** EveJS 261130.2 since the port onto that release (LU 261205.1, installed 5 Dec 2026 in a new folder). The port record is [docs/changelog/evejs-261130.2.md](../changelog/evejs-261130.2.md). Before it: EveJS 261126.2 (installed 1 Dec 2026; [record](../changelog/evejs-261126.2.md)) and EveJS 261115.2 (PR #512, installed 16 Nov 2026; [record](../changelog/evejs-261115.2.md)); builds up to bundle 23 ran EveJS 261108.1.
+**This tree:** EveJS 261223.2 (LU 1.0.3; [record](../changelog/evejs-261223.2.md)).
+
+**Base game of the installed build:** EveJS 261130.2 since the port onto that release (LU 261205.1, installed 5 Dec 2026 in a new folder). The port record is [docs/changelog/evejs-261130.2.md](../changelog/evejs-261130.2.md). Before it: EveJS 261126.2 (installed 1 Dec 2026; [record](../changelog/evejs-261126.2.md)) and EveJS 261115.2 (PR #512, installed 16 Nov 2026; [record](../changelog/evejs-261115.2.md)); builds up to bundle 23 ran EveJS 261108.1.
 
 **Rule:** if code and docs disagree, the code wins. Anything not confirmed is marked **unverified**.
 

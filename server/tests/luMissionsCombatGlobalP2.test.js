@@ -13,7 +13,7 @@
 //   - every part's LP is the level base LP x system security x Division Connections (go1q 67d, the stock runtime
 //     authors it for the offer and the continuation alike).
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -389,7 +389,7 @@ test("L1 every rat of every mission family drops loot: the family's own profile 
           assert.ok(Array.isArray(table.selectors) && table.selectors.length > 0, "real selectors");
           assert.ok(tablesByID.has(profile.lootTableID), "the table is in the generated file");
           // The real roller, with a fixed seed: an empty wreck fails the guarantee end to end.
-          const rolled = rollNpcLootEntries(table, { source: { seed: `${groupKey}:${profileID}` } });
+          const rolled = rollNpcLootEntries(table, { seed: `${groupKey}:${profileID}` });
           assert.ok(rolled.length >= 1, `${profileID}: ${profile.lootTableID} rolled ${rolled.length} entries`);
           seenProfiles.add(profileID);
           seenTables.add(profile.lootTableID);

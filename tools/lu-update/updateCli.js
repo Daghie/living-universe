@@ -59,6 +59,7 @@ const COMMAND_OPTIONS = Object.freeze({
   "undo-repair": ["install", "backup", "yes", "json", "help"],
   "build-market": ["install", "json", "help"],
   migrate: ["install", "dry-run", "yes", "json", "help"],
+  "move-world": ["from", "dry-run", "yes", "json", "help"],
   "undo-update": ["install", "backup", "yes", "json", "help", "auto-red"],
   "undo-migration": ["install", "backup", "yes", "json", "help", "auto-red"],
   "confirm-update": ["install", "auto", "json", "help"],
@@ -72,13 +73,14 @@ const COMMAND_OPTIONS = Object.freeze({
 const COMMAND_HELP = Object.freeze({
   update: "Usage: node tools/lu-update.js update [<release folder>] [--install <install>] [--dry-run] [--yes] [--label <text>] [--expect-plan <hash>] [--require-fast] [--json]",
   "hot-apply": "Usage: node tools/lu-update.js hot-apply [<release folder>] [--install <install>] [--dry-run] [--yes] [--label <text>] [--json]",
+  "move-world": "Usage (in the NEW LU folder): node tools/lu-update.js move-world --from \"<old LU folder>\" [--dry-run] [--yes] [--json]",
   recover: "Usage: node tools/lu-update.js recover [--install <folder>] [--json]",
   status: "Usage: node tools/lu-update.js status [--install <folder>] [--json]",
   "confirm-update": "Usage: node tools/lu-update.js confirm-update [--install <folder>] [--auto] [--json]",
   "create-receipts": "Usage: node tools/lu-update.js create-receipts --install <new-folder> --package <release> --commit <40-hex> --evejs-version <version> [--files-from <list>]",
   "rewrite-linux-conf": "Usage: node tools/lu-update.js rewrite-linux-conf --install <new-folder>",
 });
-const ALL_COMMANDS = "Commands: install, update, hot-apply, repair, undo-repair, migrate, build-market, undo-update, confirm-update (and recover, status). Use node tools/lu-update.js; see docs/LU-UPDATE-UPDATE.md.";
+const ALL_COMMANDS = "Commands: install, update, hot-apply, repair, undo-repair, migrate, move-world, build-market, undo-update, confirm-update (and recover, status). Use node tools/lu-update.js; see docs/LU-UPDATE-UPDATE.md.";
 
 // Every option name the parser saw (a Symbol key: no option name can overwrite it).
 const SEEN = Symbol("seenOptions");
@@ -351,6 +353,20 @@ async function run(argv, options = {}) {
     const install = typeof args.install === "string" ? path.resolve(args.install) : OWN_TREE;
     result = await update.migrateSavedWorld(install, { ...common, dryRun: Boolean(args.dryRun) });
     if (result.ok && !args.json) for (const line of result.lines || []) io.out(line);
+  } else if (command === "move-world") {
+    // Always into the folder this tool stands in: a world is never moved into a folder nobody opened.
+    // The Windows shell hands a quoted path that ends in a backslash over with the quote still on it.
+    if (typeof args.from !== "string" || !args.from.trim() || args._.length > 1) {
+      io.err(args._.length > 1 ? "Put the old folder's path in quotes." : "Name the old LU folder with --from.");
+      io.err(COMMAND_HELP["move-world"]);
+      io.err("Nothing was changed.");
+      return 2;
+    }
+    result = await require("./moveWorld.js").moveWorld(options.ownTree || OWN_TREE, args.from.replace(/"$/, ""), { ...common, ...options.moveWorld, dryRun: Boolean(args.dryRun) });
+    if (result.ok && !args.json) {
+      for (const line of result.lines || []) io.out(line);
+      if (result.dryRun) io.out("Dry run: nothing was changed.");
+    }
   } else if (command === "undo-update" || command === "undo-migration") {
     if (args.help) {
       io.out(`Usage: node tools/lu-update.js ${command} [--install <folder>] [--backup <name>] [--yes] [--json]`);
@@ -366,7 +382,7 @@ async function run(argv, options = {}) {
     // --auto marks a confirmation the first-start watcher or its catch-up ran on its own;
     // every receipt check is the same as a hand-run confirm-update.
     result = await update.confirmUpdate(typeof args.install === "string" ? path.resolve(args.install) : OWN_TREE,
-      { deps, auto: args.auto === true });
+      { deps, auto: args.auto === true, log: common.log });
     if (result.ok && !args.json) {
       for (const line of result.lines || []) io.out(line);
       io.out(result.message);

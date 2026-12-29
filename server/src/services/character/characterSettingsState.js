@@ -146,36 +146,8 @@ function deleteCharacterSetting(characterID, settingKey) {
   );
 }
 
-/**
- * Drop a deleted character's whole settings record.
- *
- * Character deletion's purge, owned here rather than executed against the
- * `characters` table from the deletion runtime -- the settings path shape is
- * this module's, so removing it is too. Idempotent.
- */
-function purgeCharacterSettings(characterID) {
-  const numericCharacterID = toCharacterID(characterID);
-  if (!numericCharacterID) {
-    return { success: false, errorMsg: "INVALID_CHARACTER_ID", removed: false };
-  }
-
-  const removeResult = repo.remove("characters", getSettingsPath(numericCharacterID));
-  const removed = Boolean(removeResult && removeResult.success);
-  const missing = Boolean(
-    removeResult &&
-    (removeResult.errorMsg === "ENTRY_NOT_FOUND" || removeResult.errorMsg === "TABLE_NOT_FOUND"),
-  );
-  return {
-    success: removed || missing,
-    errorMsg:
-      removed || missing ? undefined : (removeResult && removeResult.errorMsg) || "REMOVE_FAILED",
-    removed,
-  };
-}
-
 module.exports = {
   getCharacterSettings,
-  purgeCharacterSettings,
   getCharacterSetting,
   setCharacterSetting,
   deleteCharacterSetting,

@@ -634,19 +634,21 @@ function runPreflight(options) {
 // lease. The next step of the wizard then reads it as "the server is running"
 // and refuses -- on a machine where the server has been stopped for an hour.
 // So settlement hands the claim back before it returns, every time.
-async function releaseGameStore(reason) {
-  let gameStore;
+// False = the closing save did not get everything onto disk.
+async function releaseGameStore(reason, gameStore = null) {
   try {
-    gameStore = require(path.join(REPO_ROOT, "server/src/gameStore"));
+    gameStore = gameStore || require(path.join(REPO_ROOT, "server/src/gameStore"));
   } catch (_error) {
-    return;
+    return true;
   }
-  if (!gameStore || typeof gameStore.shutdown !== "function") return;
+  if (!gameStore || typeof gameStore.shutdown !== "function") return true;
   try {
-    await gameStore.shutdown(`npc-world-reset:${reason}`);
+    const closed = await gameStore.shutdown(`npc-world-reset:${reason}`);
+    return !closed || closed.success !== false;
   } catch (error) {
     console.log(`\nWARNING: the game database was not closed cleanly: ${error.message}`);
     console.log("If the next step says something else is using the database, wait a minute.\n");
+    return false;
   }
 }
 
@@ -709,10 +711,15 @@ async function runSettle(options) {
 
   const workflow = createWorldReset({ catalog: createNullCatalog(), crews });
   let result;
+  let saved = true;
   try {
     result = workflow.settle({ dryRun: options.dryRun });
   } finally {
-    await releaseGameStore(options.dryRun ? "settle-preview" : "settle");
+    saved = await releaseGameStore(options.dryRun ? "settle-preview" : "settle");
+  }
+  if (!saved && !options.dryRun) {
+    console.log(`\n${pc.red(pc.bold("NOT SAVED"))}: the game database did not take the pay-off. Do not go on; run settle again.\n`);
+    return 1;
   }
   if (options.json) {
     console.log(JSON.stringify(result, null, 2));
@@ -755,6 +762,8 @@ function createNullCatalog() {
 function runExecute(options) {
   const db = openDatabase(options.database, { readonly: false });
   try {
+    // This write does not pass the game store, so it asks here whether the world still waits for LU's migrate.
+    require(path.join(REPO_ROOT, "server/src/_secondary/luWorldLevelGate")).assertWorldLevelBeforeUpgrade(db);
     const catalog = createSqliteCatalog(db, { readonly: false });
     const crews = createReadOnlyCrews(catalog);
     const workflow = createWorldReset({
@@ -917,6 +926,7 @@ if (require.main === module) {
 
 module.exports = {
   BACKUPS_KEPT,
+  releaseGameStore,
   DEFAULT_BACKUP_DIR,
   // The folder, as one seam. The five loose names below it are what the
   // existing tests and the commands here already call; new callers should take

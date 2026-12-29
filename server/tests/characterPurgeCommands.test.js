@@ -1,17 +1,13 @@
 "use strict";
 
-// Each domain purges its own rows for a deleted character.
+// A deleted character's private rows are gone, and nobody else's.
 //
-// Character deletion used to reach into eight other domains' tables on the raw
-// gameStore and delete rows out from under them -- so a domain could change its
-// row layout and the purge that clears it would not change with it, because the
-// purge did not live there. This file is the behavioural half of moving that
-// work home: one case per domain, each staging a character's rows through the
-// domain's own public API, purging, and reading back through the same API.
-//
-// The other half is static: rawStoreMutationGuard.test.js proves
-// characterDeletionRuntime.js stopped mutating the raw store at all, which is
-// what says these commands are the path deletion actually takes.
+// Port 261223.2: the purge a player's deletion runs is stock's own again
+// (characterDeletionRuntime.js purgePrivateCharacterState). LU 1.0.2 had moved it
+// into one purge command per domain; nothing calls those any more, so this file
+// now asks the same of the purge that does run: one case per domain, each staging
+// two characters' rows through the domain's own public API, purging one of them,
+// and reading back through the same API.
 //
 // Fast lane: an isolated scratch store, no world data, no scene.
 //
@@ -21,6 +17,8 @@ require("./helpers/testEnv")();
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("fs");
+const Module = require("node:module");
 const path = require("path");
 
 const repoRoot = path.join(__dirname, "..", "..");
@@ -54,6 +52,21 @@ const calendarStore = require(
 );
 const gameStore = require(path.join(repoRoot, "server/src/gameStore"));
 
+// deleteCharacter's purge step. Stock does not export it, and the steps around it
+// want an account, a corporation and a world, so the real module is loaded once
+// more with that one function added to its exports.
+const purgePrivateCharacterState = (() => {
+  const file = path.join(repoRoot, "server/src/services/character/characterDeletionRuntime.js");
+  const loaded = new Module(file, module);
+  loaded.filename = file;
+  loaded.paths = Module._nodeModulePaths(path.dirname(file));
+  loaded._compile(
+    `${fs.readFileSync(file, "utf8")}\nmodule.exports.purgePrivateCharacterState = purgePrivateCharacterState;\n`,
+    file,
+  );
+  return loaded.exports.purgePrivateCharacterState;
+})();
+
 // Saving a fitting validates the hull against the SDE, so that one case wants
 // the static reference tables. They are in the fast lane -- it is the *world*
 // the fast lane does without -- but a bare checkout has neither, and a case
@@ -81,6 +94,14 @@ function stageCharacters() {
 // the one that needs nothing else staged to be created.
 const NOTIFICATION_TYPE_CHAR_BILL = 9;
 
+test("deleting a character runs this purge", () => {
+  const source = fs.readFileSync(
+    path.join(repoRoot, "server/src/services/character/characterDeletionRuntime.js"), "utf8",
+  );
+  const body = source.slice(source.indexOf("\nfunction deleteCharacter("));
+  assert.match(body.slice(0, body.indexOf("\n}")), /purgePrivateCharacterState\(numericCharacterID\)/);
+});
+
 test("purging a character's mail empties their mailbox", () => {
   const { doomed, bystander } = stageCharacters();
   mailState.sendMail({
@@ -99,7 +120,7 @@ test("purging a character's mail empties their mailbox", () => {
   // implementation that simply empties the table.
   assert.equal(mailState.getMailboxEntries(bystander).length, 1);
 
-  mailState.purgeCharacterMail(doomed);
+  purgePrivateCharacterState(doomed);
 
   assert.deepEqual(mailState.getMailboxEntries(doomed), []);
   assert.equal(mailState.getMailboxEntries(bystander).length, 1);
@@ -114,7 +135,7 @@ test("purging a character's notifications empties their box and nobody else's", 
   assert.equal(notificationState.getAllNotifications(doomed).length, 1);
   assert.equal(notificationState.getAllNotifications(bystander).length, 1);
 
-  notificationState.purgeCharacterNotifications(doomed);
+  purgePrivateCharacterState(doomed);
 
   assert.deepEqual(notificationState.getAllNotifications(doomed), []);
   assert.equal(notificationState.getAllNotifications(bystander).length, 1);
@@ -128,7 +149,7 @@ test("purging a character's loyalty points empties their LP wallet only", () => 
 
   assert.equal(lpWalletState.getCharacterWalletLPBalance(doomed, issuerCorpID), 4200);
 
-  lpWalletState.purgeCharacterWallet(doomed);
+  purgePrivateCharacterState(doomed);
 
   assert.deepEqual(lpWalletState.getCharacterWalletLPBalances(doomed), []);
   assert.equal(lpWalletState.getCharacterWalletLPBalance(bystander, issuerCorpID), 1300);
@@ -142,7 +163,7 @@ test("purging a character's notes takes the notes they wrote", () => {
   assert.ok(doomedNoteID > 0, "staging a note should return its id");
   assert.ok(characterNoteState.getOwnerNote(doomed, doomedNoteID));
 
-  characterNoteState.purgeCharacterNotes(doomed);
+  purgePrivateCharacterState(doomed);
 
   // Asserted on the note that was written rather than on the list, because
   // listOwnerNotes seeds a default folders note for any character it is asked
@@ -158,7 +179,7 @@ test("purging a character's settings leaves other characters' settings standing"
 
   assert.equal(characterSettingsState.getCharacterSetting(doomed, "overviewPreset"), "brawl");
 
-  characterSettingsState.purgeCharacterSettings(doomed);
+  purgePrivateCharacterState(doomed);
 
   assert.deepEqual(characterSettingsState.getCharacterSettings(doomed), {});
   assert.equal(characterSettingsState.getCharacterSetting(bystander, "overviewPreset"), "snipe");
@@ -178,7 +199,7 @@ test("purging a character's expert systems clears the ones they had installed", 
 
   assert.equal(expertSystemState.getCharacterExpertSystemEntries(doomed).length, 1);
 
-  expertSystemState.purgeCharacterExpertSystems(doomed);
+  purgePrivateCharacterState(doomed);
 
   assert.deepEqual(expertSystemState.getCharacterExpertSystemState(doomed, { refresh: true }), {});
   assert.equal(expertSystemState.getCharacterExpertSystemEntries(bystander).length, 1);
@@ -198,9 +219,12 @@ test("purging a character's probe state takes every probe they had out", () => {
 
   assert.equal(probeRuntimeState.getCharacterSystemProbes(doomed, systemID).length, 1);
 
-  probeRuntimeState.purgeCharacterProbeState(doomed);
+  purgePrivateCharacterState(doomed);
 
-  assert.equal(probeRuntimeState.getCharacterStateSnapshot(doomed), null);
+  // The probe runtime keeps its own copy in memory; the saved row is what a
+  // restart reads.
+  assert.deepEqual(probeRuntimeState.getCharacterSystemProbes(doomed, systemID), []);
+  assert.equal(gameStore.read("probeRuntimeState", `/charactersByID/${doomed}`).success, false);
   assert.equal(probeRuntimeState.getCharacterSystemProbes(bystander, systemID).length, 1);
 });
 
@@ -221,16 +245,20 @@ test("purging a character's saved fittings leaves the community's alone", { skip
   assert.equal(fittingStore.saveFitting(bystander, fitting, "character").success, true);
 
   // getOwnerFittings hands back a map keyed by fitting id, not a { fittings }
-  // wrapper -- which is worth stating in a test, because the deletion runtime
-  // read it as the latter and so never had a fitting id to delete.
+  // wrapper. Stock's purge reads it as the latter, finds no fitting id to delete
+  // and drops the owner's whole saved row instead, so that row is what is read
+  // back here: the fitting store may keep its own copy until the next start.
+  const savedRow = (ownerID) => gameStore.read("savedFittings", `/owners/${ownerID}`);
   const savedFittingsOf = (ownerID) =>
     Object.keys(fittingStore.getOwnerFittings(ownerID, { ownerScope: "character" }));
 
   assert.equal(savedFittingsOf(doomed).length, 1);
+  assert.equal(savedRow(doomed).success, true);
 
-  fittingStore.purgeOwnerFittings(doomed, "character");
+  purgePrivateCharacterState(doomed);
 
-  assert.deepEqual(savedFittingsOf(doomed), []);
+  assert.equal(savedRow(doomed).success, false);
+  assert.equal(savedRow(bystander).success, true);
   assert.equal(savedFittingsOf(bystander).length, 1);
 });
 
@@ -272,7 +300,7 @@ test("purging a character's bookmarks takes their personal folders with them", (
   assert.equal(bookmarkRuntimeState.getMyActiveBookmarks(doomed).bookmarks.length, 1);
   assert.equal(bookmarkRuntimeState.getMyActiveBookmarks(bystander).bookmarks.length, 1);
 
-  bookmarkRuntimeState.purgeCharacterBookmarkData(doomed);
+  purgePrivateCharacterState(doomed);
 
   assert.deepEqual(bookmarkRuntimeState.getMyActiveBookmarks(doomed).bookmarks, []);
   assert.equal(bookmarkRuntimeState.getMyActiveBookmarks(bystander).bookmarks.length, 1);
@@ -313,7 +341,7 @@ test("purging a character's calendar takes their personal events and every respo
   calendarStore.persistEventRoot(eventRoot);
   calendarStore.persistResponseRoot(responseRoot);
 
-  calendarStore.purgeCharacterCalendar(doomed);
+  purgePrivateCharacterState(doomed);
 
   const eventsAfter = calendarStore.getMutableEventRoot().events;
   const responsesAfter = calendarStore.getMutableResponseRoot().responses;

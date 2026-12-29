@@ -31,6 +31,13 @@ const { renameWithRetry } = require("./atomicFile");
 
 const MARKET_DIR = "externalservices/market-server";
 const COMPAT_HELPERS = [".evejs-linux-tools/evejs-linux-lu-compat.py", "evejs-linux-lu-compat.py"];
+// The LU installer's record (inventory.LU_INSTALL_RECORD_REL; not required from there: the Docker
+// build stage copies only this file and the two it loads, atomicFile.js and fileHash.js).
+const LU_INSTALL_RECORD_REL = "_local/lu-install/install.json";
+// The Linux helper's one name for a full LU install (from v1.24.2).
+const FULL_INSTALL_PROFILE = "lu-full-install-market";
+// v1.24 / v1.24.1 named such a build after the release; the newer helper still accepts it.
+const RELEASE_NAMED_PROFILE = /^lu-\d{6}\.\d+-market$/;
 const NATIVE_RECEIPT = "market-server.lu-build.json";
 const NATIVE_SCHEMA = "lu.market-build.v1";
 
@@ -240,11 +247,17 @@ function verifyNativeBuild(root, platform, digest) {
   return { ...location, binarySha256: receipt.binarySha256.toLowerCase(), how: "lu-native-receipt" };
 }
 
-// The helper's own mode/profile pairs (classify): a stock install, or the direct LU install
-// the Linux launcher makes (classify_direct_lu: "integrated-lu", direct-lu-dev-v<EveJS>-market).
-// Each mode accepts only its own profile for THIS EveJS version.
-function compatibilityProfileMatches(receipt, evejs) {
-  if (receipt.mode === "integrated-lu") return receipt.marketProfile === `direct-lu-dev-v${evejs}-market`;
+// The helper's own mode/profile pairs (classify): a stock install, the direct LU install
+// the Linux launcher makes (classify_direct_lu: "integrated-lu", direct-lu-dev-v<EveJS>-market),
+// or a full LU install (classify_lu_full_install: "integrated-lu", one name or a release name),
+// only where that install's record is. Each mode accepts only its own profiles.
+function compatibilityProfileMatches(receipt, evejs, root) {
+  if (receipt.mode === "integrated-lu") {
+    if (receipt.marketProfile === FULL_INSTALL_PROFILE || RELEASE_NAMED_PROFILE.test(receipt.marketProfile)) {
+      return Boolean(fs.statSync(path.join(root, LU_INSTALL_RECORD_REL), { throwIfNoEntry: false })?.isFile());
+    }
+    return receipt.marketProfile === `direct-lu-dev-v${evejs}-market`;
+  }
   return ["stock", "stock-loader-lu-disabled"].includes(receipt.mode) && receipt.marketProfile === `stock-v${evejs}-market`;
 }
 
@@ -260,7 +273,7 @@ function verifyCompatibilityBuild(root, digest) {
   regularFile(binary);
   const evejs = installedEvejsVersion(root);
   if (receipt.schema !== "evejs-linux-market-runtime/1" || receipt.repo !== root || !evejs || receipt.evejsVersion !== evejs ||
-      !compatibilityProfileMatches(receipt, evejs) ||
+      !compatibilityProfileMatches(receipt, evejs, root) ||
       typeof receipt.sourceDigest !== "string" || receipt.sourceDigest.toUpperCase() !== digest || receipt.binary !== binary ||
       !exactHash(receipt.binarySha256) || sha256File(binary) !== receipt.binarySha256.toLowerCase()) {
     throw new Error("The compatibility Market build receipt differs from this root/version/profile/source/binary");
@@ -402,4 +415,5 @@ async function buildNativeMarket(installRoot, options = {}) {
 }
 
 module.exports = { buildInputs, sourceDigest, windowsOrderDigest, linuxRuntimeRoot, rebuildCommand, rebuildAdvice,
-  marketProgramStatus, checkWriterFenceBaseline, buildNativeMarket, probeWriter, NATIVE_RECEIPT, MARKET_DIR };
+  marketProgramStatus, checkWriterFenceBaseline, buildNativeMarket, probeWriter, NATIVE_RECEIPT, MARKET_DIR,
+  COMPAT_HELPERS, LU_INSTALL_RECORD_REL, FULL_INSTALL_PROFILE, RELEASE_NAMED_PROFILE };

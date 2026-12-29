@@ -96,11 +96,11 @@ test("LU Corp selling's rows saved as one row for every corp still read, each co
   // Half converted: one corp in its own row, the other still in the whole-group row.
   const half = { saleRuns: { [CORP_A]: legacy.saleRuns[CORP_A] }, [`saleRuns${ROW_KEY_SEP}${CORP_B}`]: legacy.saleRuns[CORP_B] };
   assert.deepEqual(assembleFromRows(TABLE, half).saleRuns, legacy.saleRuns);
-  // gameStore's load marks a table with a non-empty whole-group row for a full save (index.js,
+  // gameStore's load marks a table with a non-empty whole-group row for a full save (luSaveEngine.js,
   // "A supported legacy group blob still contains durable siblings"), so a write to one corp
   // never replaces the old row with the empty skeleton and loses the others.
   const fs = require("node:fs");
-  const source = fs.readFileSync(path.join(__dirname, "../src/gameStore/index.js"), "utf8");
+  const source = fs.readFileSync(path.join(__dirname, "../src/gameStore/luSaveEngine.js"), "utf8");
   const at = source.indexOf("A supported legacy group blob still contains durable siblings");
   assert.ok(at > 0 && source.slice(at, at + 700).includes("fullDirty.add(table)"), "the legacy row converts the table whole");
 });

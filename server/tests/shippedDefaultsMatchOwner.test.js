@@ -60,7 +60,8 @@ test("owner answers: the five master switches default ON in the schema, the gate
 
 test("owner answers 17:18 (stock custody ON since the port, owner order 29 Nov 02:35 supersedes the 24 Nov OFF list): population 10000, ore anomalies 50, solo pilots 50 in schema and config; the profiles pin only the population", () => {
   assert.equal(byKey.get("livingUniverseStockCustodyBounded").defaultValue, true);
-  const wanted = { livingUniversePopulationSize: 10000, livingUniverseOreAnomalyMiningPercent: 50, livingUniverseSoloPilotPercent: 50 };
+  const wanted = { livingUniversePopulationSize: 10000, livingUniverseOreAnomalyMiningPercent: 50, livingUniverseSoloPilotPercent: 50,
+    livingUniverseEvejsGasSystemsPercent: 25, livingUniverseEvejsWormholeGasSystemsPercent: 25 }; // gas scarce: owner 23 Dec 20:15
   const shipped = flat(JSON.parse(fs.readFileSync(path.join(ROOT, "config/xeve.json"), "utf8")));
   for (const [key, value] of Object.entries(wanted)) {
     assert.equal(byKey.get(key).defaultValue, value, `${key} schema default`);
@@ -70,7 +71,8 @@ test("owner answers 17:18 (stock custody ON since the port, owner order 29 Nov 0
   for (const file of ["evejs.config.x-eve.json", "packaging/patches/files/evejs.config.x-eve.json"]) {
     const profile = JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
     assert.equal(profile.livingUniversePopulationSize, 10000, `${file} population`);
-    for (const key of ["livingUniverseOreAnomalyMiningPercent", "livingUniverseSoloPilotPercent", "livingUniverseStockCustodyBounded"]) {
+    for (const key of ["livingUniverseOreAnomalyMiningPercent", "livingUniverseSoloPilotPercent", "livingUniverseStockCustodyBounded",
+      "livingUniverseEvejsGasSystemsPercent", "livingUniverseEvejsWormholeGasSystemsPercent"]) {
       assert.ok(!(key in profile), `${file} leaves ${key} to the schema default (unlocked in the Monitor)`);
     }
   }

@@ -92,7 +92,7 @@ test("R1-typed-2 (R37 R-1b): a planner lookup ERROR is loud, counted and falls b
   assert.equal(s.npcChunkTxns, 0, "the fallback applied the batch as one transaction");
   assert.equal(db.prepare(`SELECT count(*) AS n FROM "${NPC}" WHERE key LIKE ?`).get(`livingEconomyJobsV2${SEP}%`).n, 4, "the batch still landed");
   // the loud half is in the source: one WARN + one message per fallback
-  const worker = fs.readFileSync(path.join(__dirname, "../src/gameStore/persistenceWorker.worker.js"), "utf8").replace(/\r\n/g, "\n");
+  const worker = fs.readFileSync(path.join(__dirname, "../src/gameStore/luDirectLane.js"), "utf8").replace(/\r\n/g, "\n");
   assert.match(worker, /npc-chunk-plan FELL BACK/, "the fallback warns");
   assert.match(worker, /type: "npc-plan-fallback"/, "and reports a message the controller counts");
   assert.match(fs.readFileSync(path.join(__dirname, "../src/gameStore/persistenceWorker.js"), "utf8"), /directStats\.npcPlanFallbacks \+= 1/);

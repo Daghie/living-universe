@@ -1,5 +1,7 @@
 "use strict";
 
+const { getActiveBoosters } = require("../dogma/implants/activeImplantModifiers");
+
 // Adapted from ciefa/evejs-ciefa-fork 98d7ca1fa1484b0a2bb0f825d0d86218fc1f5fdf.
 // Keep one fitting result per live Ball. Weak keys release retired ships rather
 // than retaining every inventory revision or every ship ever seen by a process.
@@ -20,11 +22,7 @@ function getShipResourceState(entity, inputs, build) {
   const {
     characterID, shipItem, fittedItems, hiddenModifierItems, skillMap, characterRecord,
   } = inputs;
-  const boosters = characterRecord && characterRecord.boosters;
-  // Booster effects expire by the clock. Re-evaluate them on every read, and
-  // drop an old cached result so removing the last dose cannot revive it.
-  if (!entity || typeof entity !== "object" || (Array.isArray(boosters) && boosters.length > 0)) {
-    if (entity && typeof entity === "object") entries.delete(entity);
+  if (!entity || typeof entity !== "object") {
     bypasses += 1;
     return build();
   }
@@ -34,6 +32,11 @@ function getShipResourceState(entity, inputs, build) {
     fittedItems.map((item) => gameplayRow(item)),
     hiddenModifierItems.map((item) => gameplayRow(item)),
     characterRecord && characterRecord.implants || [],
+    // Booster effects expire by the clock and the record keeps the expired
+    // dose, so the key holds only the boosters that are active at this read.
+    getActiveBoosters(characterRecord).map((booster) => [
+      booster.typeID, booster.slot, booster.sideEffectIDs,
+    ]),
   ]);
   const previous = entries.get(entity);
   if (previous && previous.key === key && previous.skillMap === skillMap) {

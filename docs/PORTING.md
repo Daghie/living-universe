@@ -25,7 +25,7 @@ conflict was and how it was resolved is
 [docs/changelog/evejs-0.12.7.md](changelog/evejs-0.12.7.md), and its § Line endings is the one case
 where `EOL_GUARD=off` is the right answer rather than a shortcut.
 
-The recipe, for the release after this one. `<prev>` is the last baseline, `stock-261115.2` today:
+The recipe, for the release after this one. `<prev>` is the last baseline, `stock-261223.2` today:
 
 ```bash
 git checkout upstream
@@ -90,6 +90,39 @@ traps.
 paths from `__dirname`, so a clone of the tree works on itself. If you add one, keep it that way:
 these scripts write to a gameStore, and an absolute path in a copied tree writes to the original.
 
+## The 261223.2 port: what the tools did and what was still done by hand
+
+The record is [changelog/evejs-261223.2.md](changelog/evejs-261223.2.md). Start in this order.
+
+**Tools, in the tree:** `port-next.js make-tag` and `rehearse` (the release tag and the conflict list),
+`seam-inventory.js`, `seam-census.js`, `export-check.js`, `restore-eol.js` (its `--also <file>` takes the ending of a
+line copied from the other parent). Run them with a Node the machine does not stop for disk use.
+**Written during this port, on their own branch until merged:** `port-merge.js` (normalise, apply line-end-only
+conflicts, verify every stock path, list deleted files and their callers) and `port-callers.js` (LU callers of what
+stock changed).
+
+**Still by hand, and the trap each time:**
+
+| By hand | Trap |
+| --- | --- |
+| Unpack the release and check it | the zip's layout, links and hash are not checked by any tool |
+| Merge and resolve per file | a plain merge shows line-end-only differences as conflicts; `rehearse` counts them but writes no merged copy |
+| Lint every merged file | **a clean three-way merge is not proof**: stock dropped names LU still used, and lost LU lines without a marker |
+| Read what stock now deletes or prunes | a clean merge says nothing about a stock delete of data LU still reads |
+| Check stock's new caches | two of two conflicted caches missed an LU input in the cache key |
+| Callers of changed exports | LU-only files are in no conflict list and break silently |
+| Stock files only LU changed | `rehearse` names files both sides changed; 126 LU-only changes sat in areas with a new rule |
+| Move LU code into add-on files | census keys and tests that read a source file by path then point at the old place |
+| `seam-inventory.js --write` | it does not keep a hand-set owner or reason |
+| `eol-guard` at the merge commit | it blocked 33 files: stock's new lines carried the old endings |
+| `verify-config.js` | it rewrites the two tracked config files of the tree it checks; revert them |
+| Version pins | `paths.js`, `verify-merged.js` and the config key count; `CURRENT_STOCK` had not been moved at 261130.2 |
+| `anchors.js` | not run: it is fixed to an old pair of releases |
+
+**Outside the merge, look before the install work starts:** the setup schema number (a change makes every old game
+data set stale), new one-way steps in `shared-schema/upgrades.js` (the save format number may stay the same), the
+market program's source bytes, version pins in launchers, and documentation cites into moved lines.
+
 ## The baselines are tags, not directories
 
 Pristine upstream EveJS trees used to sit in `EveJs/` as three separate copies. They are commits
@@ -99,7 +132,8 @@ now, which cannot be edited by accident and cost nothing to keep:
 - **`stock-0.12.4.1`** — intermediate release. Useful for bisecting where an API moved.
 - **`stock-0.12.6`** — pristine EveJS with no Living Universe on it, and an ancestor of `dev`.
 - **`stock-0.12.7`, `stock-0.12.7.1`, `stock-0.12.8`, `stock-0.12.9-beta`, `stock-0.12.9`,
-  `stock-261018.1`, `stock-261028.1`, `stock-261108.1`, `stock-261115.2`** — each release since, carried across by merge. Upstream
+  `stock-261018.1`, `stock-261028.1`, `stock-261108.1`, `stock-261115.2`, `stock-261126.2`, `stock-261130.2`,
+  `stock-261223.2`** — each release since, carried across by merge. Upstream
   switched to date-stamped versions after 0.12.9. `git tag --list "stock-*"` is the current list.
 - **`playable-2026-08-21`** — the tree as played on that date, with a matching backup under
   `backups/`.
@@ -487,6 +521,19 @@ nothing, because every committed row is already in the journal file (tests/walSi
   that drops `deferSave` brings the four waiting saves per cycle back; proof: `server/tests/c50OreBatch.test.js`.
   `services/mining/miningOreCustody.js` (`ensureStoreEntry`) calls `markUnsavedMiningOre` (C50b r1): without it a
   crash after a hauler's pick-up can refuse the next start (`c50OreBatchCrash.test.js`, rows PRE b).
+
+### LU hunks around EveJS's server packages (check at every port)
+
+- `server/.npmrc` (an LU file) says `ignore-scripts=true`. EveJS's `server/package-lock.json` marks `better-sqlite3` with
+  `hasInstallScript`, so npm starts the C++ build tool for it although nothing has to be built: the package ships `prebuilds/`
+  and its `binding.gyp` then has no target. On Linux that was harmless (0 files built in 7 installs; the ready-made file has
+  always been loaded). On a Windows PC without Microsoft's C++ tools the build tool finds no Visual Studio and Setup stops at
+  "Server packages" (real Windows 11, 29 Dec 2026). One file covers Setup, `StartServer.bat`, the update
+  tool and `npm ci` by hand; the world conversion copies it beside its own package files. In `tools/Setup/Setup-EvEJS.ps1`
+  only the step's sentence changed. A lock with another package that has an install script, or a `server/package.json` with
+  install scripts of its own, needs a look first. Proof: `server/tests/serverPackagesReadyBuilt.test.js`.
+- `StartServer.bat`, `:EnsureMarketServer`: the message of a failed market start no longer says that the first launch needs
+  Rust and the C++ tools (a release brings the market program ready-built). Proof: `ensureMarketServerNoSeedBuild.test.js`.
 
 ## After a port: pay down the hook count
 

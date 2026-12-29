@@ -38,7 +38,7 @@ The halves share no code: freight runs in the economy pulse; hired crews have th
 9. Hired crews take NO ISK: prices are quotes copied into the row (V `H/Contracts.js:340-343`); no wallet call in `H/` (V
    `git grep` = 0 hits). Never add a refund or payout path without the matching charge (FR-H1).
 10. The hireling scheduler starts only at boot, and only when `industrialHirelingsEnabled` is on at that moment
-    (V `H/Scheduler.js:244-247`, started by module load `H/Command.js:39`, which `chatCommands.js:169` requires). Turning the
+    (V `H/Scheduler.js:244-247`, started by module load `H/Command.js:39`, which `server/src/_secondary/chat/luChatCommands.js:20` requires). Turning the
     switch on later needs a restart.
 
 ## 1. Module map (V `wc -l` at an earlier commit)
@@ -149,7 +149,7 @@ Hired crews. (hired crews: out of use, code kept)
   gas searches -> arrived presence -> identity presence -> mining support -> ore handover retries; max 4 jobs per kind.
 - Scene driven, not timer: while `industrialHirelings.remoteSites` is on, scene observed/unobserved hooks in stock `sessions.js`
   (:35-68) batch to `reconcileForObservedScene` / `virtualizeForUnobservedScene`; an employer session detaching calls the runtime
-  without that gate (V `sessions.js:605-613`).
+  without that gate (V `server/src/services/industrialHirelings/industrialHirelingSessionHooks.js:68`).
 
 ## 4. Main flows
 
@@ -280,7 +280,7 @@ already exists in `config/xeve.json` - I: the schema text of the belt-keep key s
 |---|---|---|
 | `industrialHirelingsEnabled` | false (`XEVE:502`; also false in both config files) | master gate; scheduler starts only if on at boot (RESTART) |
 | `industrialMiningCrewsEnabled` / `LegacyHiringEnabled` | true / true (`XEVE:515`, `:528`) | crew mode / single hires |
-| `industrialHirelingsRemoteSitesEnabled` | true (`XEVE:587`) | off = no scene hooks (`sessions.js:37`, `:65`), no gas crews |
+| `industrialHirelingsRemoteSitesEnabled` | true (`XEVE:587`) | off = no scene hooks (`industrialHirelingSessionHooks.js:14`, `:42`), no gas crews |
 | `industrialHirelingsMaxActivePerCharacter` | 2 (`XEVE:655`); 10 in `evejs.config.x-eve.json` | active + paused count |
 | `industrialHirelingsDefaultContractHours` | 24 (`XEVE:668`) | wall clock |
 | `industrialHirelingsSchedulerIntervalMs` | 5000, min 1000 (`XEVE:681`) | read in `start()` only: RESTART |
@@ -312,13 +312,15 @@ Full value tables: technical/22 and technical/40, section 3.
 - Freight `*RestartWorld.test.js` abort before the cold phase on small heaps (technical/22 section 5).
 - A new row must FAIL on the old code. None of these were run for this guide; bite not checked (I).
 
-## 9. Seams (stock files touched; V `git cat-file` / `git ls-tree` against `stock-261130.2` = `f3db40bf9`, the newest stock merged)
+## 9. Seams (stock files touched; V `git cat-file` / `git ls-tree` against `stock-261130.2` = `f3db40bf9`, the newest stock merged when this list was checked)
 
-No freight or hireling file exists in stock (hired crews: out of use, code kept). Stock files that call or mention hireling code (paths from `server/src/`): `services/chat/chatCommands.js:169`
-(requires `H/Command.js`, which starts the scheduler); `space/runtime/spaceRuntime/sessions.js:35-68` (scene hooks, only with the remoteSites gate), `:605-613`
+Since the port this tree is on `stock-261223.2`; the list below was last checked against 261130.2.
+
+No freight or hireling file exists in stock (hired crews: out of use, code kept). Stock files that call or mention hireling code (paths from `server/src/`): `_secondary/chat/luChatCommands.js:20`
+(requires `H/Command.js`, which starts the scheduler); `services/industrialHirelings/industrialHirelingSessionHooks.js:12-68` (scene hooks, only with the remoteSites gate), `:605-613`
 (employer detach); `gameStore/index.js:231`, `:417`, `gameStore/sqliteStore.js:168`, `gameStore/tableOwnership.js:188-190`
 (table, row groups, owner); `services/character/charMgrService.js:233` (require); `services/mining/miningNpcOperations.js:232-241` (ore sink hook), `:2808`
-(departure clearance key). Comment-only mentions: `droneRuntime.js:5064`, `nativeNpcService.js:1474`, `miningNpcOperations.js:6554`.
+(departure clearance key). Comment-only mentions: `luNpcDroneFlights.js:249`, `nativeNpcService.js:1474`, `miningNpcOperations.js:6554`.
 
 ## 10. Known flaws (short)
 

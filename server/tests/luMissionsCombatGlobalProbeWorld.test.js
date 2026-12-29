@@ -12,7 +12,7 @@
 // World lane: needs tests/world.env. The probe is a measurement: loot counts are diagnostics, and the
 // hard assertions are the spawn/kill/wreck path, CONCORD and superweapon checks and the ranges.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const reference = require("./helpers/referenceData");
 const world = reference.linkWorldData();
 const skip = world.available

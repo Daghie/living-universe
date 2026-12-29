@@ -673,6 +673,11 @@ ensureInitialBallpark(session, options = {}) {
     if (this.hasPendingSetState(session) && options.force !== true) {
       return true;
     }
+    // An undock into a kept park: its entry tick makes the pilot live, so an
+    // early inventory read gets no SetState (beginUndockEntry).
+    if (generation.keepsClientPark === true && generation.undockEntry && options.force !== true) {
+      return true;
+    }
     if (!this.isSessionOpenForDestinyDelivery(session)) {
       return false;
     }
@@ -762,6 +767,12 @@ ensureInitialBallpark(session, options = {}) {
 // prime goes in the bubble's batch on that tick from a station, on the next
 // from a citadel (noteUndockEntry); the SetState, alone in its batch, comes on
 // the tick after the prime's (buildInitialBallparkUpdates).
+// options.keepsClientPark: the pilot undocks from the structure's exterior
+// view. Its client keeps that view's ballpark (michelle.UpdateBallpark) and
+// binds no new one, so its ship joins it like a same-scene ship swap's: the
+// add makes it the ego (gameui wannaBeEgo), and no SetState follows. A second
+// SetState replaces every Ball of a live park, and the client's overview rows
+// keep the old ones, at 0 m (overviewWindow _ConstructScrollEntry).
 beginUndockEntry(session, options = {}) {
     const generation = session && session._space;
     const egoEntity = this.getShipEntityForSession(session);
@@ -771,6 +782,12 @@ beginUndockEntry(session, options = {}) {
     const fromStructure = options.fromStructure === true;
     generation.undockEntry = { fromStructure, entryStamp: null };
     generation.awaitedEgoAddID = egoEntity.itemID;
+    if (options.keepsClientPark === true) {
+      generation.keepsClientPark = true;
+      generation.beyonceBound = true;
+      // Until the entry: no recovery may answer an early command with a SetState.
+      generation.initialBallparkBootstrapInProgress = true;
+    }
     // The prime leaves in the bubble's batch, not behind the SetState.
     generation.undockBootstrapMovementPrimeSent = true;
     if (!fromStructure) {
@@ -787,14 +804,66 @@ noteUndockEntry(session, stamp) {
       return;
     }
     entry.entryStamp = stamp;
+    const generation = session._space;
+    if (generation.keepsClientPark === true) {
+      // This update gives the kept park the ship: the pilot is live from here.
+      generation.initialBallparkBootstrapInProgress = false;
+      generation.initialBallparkClockSynced = true;
+      generation.initialBallparkVisualsSent = true;
+      generation.initialStateSent = true;
+    }
     if (entry.fromStructure) {
       this.afterDestinyBatch(session, () => {
         const egoEntity = this.getShipEntityForSession(session);
         if (egoEntity) {
           this.queueUndockPrime(egoEntity, true);
         }
+        if (egoEntity && session._space === generation && generation.keepsClientPark === true) {
+          this.presentUndockIntoKeptPark(session, generation, egoEntity);
+        }
       });
     }
+  },
+
+// What an undock's SetState would have carried or been followed by, for a
+// pilot whose client kept its ballpark (beginUndockEntry keepsClientPark).
+presentUndockIntoKeptPark(session, generation, egoEntity) {
+    generation.undockEntry = null;
+    const nowMs = this.getCurrentSimTimeMs();
+    // A docked viewer is told of no Time Dilation change.
+    sendTimeDilationNotificationToSession(session, this.getTimeDilation());
+    this.presentSameSceneShipSwap(session);
+    autoMaterializeNearbyUniverseSiteForAttach(this, egoEntity, {
+      broadcast: false,
+      session,
+      nowMs,
+    });
+    const structureEntity = this.getEntityByID(
+      toInt(generation.pendingUndockStructureSlimItemChangeID, 0),
+    );
+    generation.pendingUndockStructureSlimItemChangeID = 0;
+    if (structureEntity) {
+      this.sendSlimItemChangesToSession(session, [structureEntity]);
+    }
+    this.syncSessionStructureTetherState(session, { nowMs, forceReplayFx: true });
+  },
+
+// The client bound a new ballpark after all (it had left the exterior view
+// without a word): its undock is an ordinary one, and it needs its SetState.
+forgetKeptClientPark(session) {
+    const generation = session && session._space;
+    if (!generation || generation.keepsClientPark !== true) {
+      return false;
+    }
+    generation.keepsClientPark = false;
+    generation.initialBallparkBootstrapInProgress = false;
+    if (generation.initialStateSent === true) {
+      generation.undockEntry = null;
+      generation.initialStateSent = false;
+      generation.initialBallparkVisualsSent = false;
+      generation.initialBallparkClockSynced = false;
+    }
+    return true;
   },
 
 queueUndockPrime(egoEntity, fromStructure) {
@@ -916,6 +985,7 @@ buildInitialBallparkUpdates(session, generation, stamp) {
     // The SetState is the session's Grid bubble baseline: its next bubble
     // update continues from what SetState carried (scene/visibility.js).
     this.markGridBubbleStateSent(session);
+    generation.keepsClientPark = false;
     generation.initialBallparkVisualsSent = true;
     generation.initialStateSent = true;
     generation.pendingUndockMovement = false;

@@ -25,6 +25,10 @@ docker compose --profile tools run --rm --no-deps lu-maintenance status --json
 docker compose --profile tools run --rm --no-deps lu-maintenance confirm --json
 ```
 
+Run `migrate` before `maintenance upgrade-save` and `maintenance refresh-static-data`; both refuse a
+world that still waits for it. If the start then says that the static game data is out of date, run
+`docker compose run --rm --no-deps maintenance refresh-static-data --force` and start again.
+
 Confirmation needs the real new server's completed LU boot, durable post-boot witness
 and listener readiness. It refuses early/manual confirmation. The rollback backup
 stays pinned until these checks pass. Unsupported population/gameplay contracts still

@@ -27,7 +27,6 @@ function loadCatalogs() {
     combat: readJson(path.join(secondary, "luMissions", "generated", "combat.json")),
     mining: readJson(path.join(secondary, "luMissions", "generated", "mining.json")),
     miningSites: readJson(path.join(secondary, "luMissions", "generated", "mining-sites.json")),
-    loot: readJson(path.join(secondary, "missionLoot", "generated.json")),
     sample: readJson(path.join(secondary, "luMissionSample", "data.json")),
   };
 }
@@ -94,9 +93,6 @@ function checkCatalogs(catalogs, stock) {
   for (const dungeonID of Object.keys(catalogs.miningSites.templates)) {
     if (!stock.dungeons.has(Number(dungeonID))) problems.push(`mining-sites: dungeon ${dungeonID}`);
   }
-  for (const profileID of Object.keys(catalogs.loot.profiles)) {
-    if (!stock.profiles.has(profileID)) problems.push(`mission loot: npc profile ${profileID}`);
-  }
   return problems;
 }
 
@@ -126,9 +122,6 @@ test("the reference check reports a missing item type, NPC profile or dungeon in
   catalogs = fresh();
   catalogs.mining.rows[0].dungeonID = 999999999;
   assert.ok(checkCatalogs(catalogs, stock).some((line) => /dungeon 999999999/.test(line)), "mining dungeon");
-  catalogs = fresh();
-  catalogs.loot.profiles.no_such_profile = "x";
-  assert.ok(checkCatalogs(catalogs, stock).some((line) => /mission loot: npc profile no_such_profile/.test(line)), "loot profile");
   catalogs = fresh();
   catalogs.sample.templates[Object.keys(catalogs.sample.templates)[0]].typeID = 999999999;
   assert.ok(checkCatalogs(catalogs, stock).some((line) => /sample: typeID 999999999/.test(line)), "sample typeID");

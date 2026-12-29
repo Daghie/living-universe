@@ -6,6 +6,7 @@ const {
 
 const path = require("path");
 
+const database = require(path.join(__dirname, "../../gameStore"));
 const log = require(path.join(__dirname, "../../utils/logger"));
 const {
   adjustCharacterBalanceAsync,
@@ -30,10 +31,6 @@ const {
   advanceSettlementSequenceWatermark,
   registerSettlementSequenceDomain,
 } = require(path.join(__dirname, "../_shared/settlementSequenceWatermark"));
-
-const {
-  createDurableRootStore,
-} = require(path.join(__dirname, "../../gameStore/durableRootStore"));
 
 const TABLE_NAME = "planetaryCustomsSettlements";
 const ROOT_VERSION = 1;
@@ -87,12 +84,40 @@ function buildImportManifest(importInputs) {
   return normalizeCommodities(manifest);
 }
 
-const { readRoot, writeRoot } = createDurableRootStore({
-  table: TABLE_NAME,
-  version: ROOT_VERSION,
-  counters: { nextOperationID: 1 },
-  collections: ["byCharacter"],
-});
+function readRoot() {
+  database.ensureTable(TABLE_NAME);
+  const result = database.read(TABLE_NAME, "/");
+  const root = result && result.success && result.data &&
+    typeof result.data === "object"
+    ? result.data
+    : {};
+  return {
+    version: ROOT_VERSION,
+    nextOperationID: toPositiveInt(root.nextOperationID, 1),
+    // Detached: gameStore.read returns the live cache object, and writeRoot's
+    // change detection compares against that same object. Mutating it in place
+    // makes every write look unchanged, so the table stays right in memory and
+    // never reaches disk.
+    byCharacter:
+      root.byCharacter && typeof root.byCharacter === "object"
+        ? cloneValue(root.byCharacter)
+        : {},
+  };
+}
+
+function writeRoot(root) {
+  database.ensureTable(TABLE_NAME);
+  const result = database.write(TABLE_NAME, "/", {
+    version: ROOT_VERSION,
+    nextOperationID: toPositiveInt(root.nextOperationID, 1),
+    byCharacter: cloneValue(root.byCharacter || {}),
+  });
+  if (!result || result.success !== true) {
+    return result || { success: false, errorMsg: "WRITE_ERROR" };
+  }
+  // LU: on disk before the next step.
+  return require("../../_secondary/tableSaveFence").saved(TABLE_NAME, result);
+}
 
 function getPendingPlanetaryCustomsSettlement(characterID) {
   const key = String(toPositiveInt(characterID, 0));
@@ -1091,9 +1116,85 @@ function advanceOperationSequenceWatermark(receiptScan) {
   });
 }
 
+// A customs transfer's item receipts are keyed
+// planet-customs:<characterID>:<operationSequence>:..., and only that
+// character's pending settlement with that sequence reads them. The sequence
+// comes from nextOperationID and never repeats (the watermark above reads the
+// wallet ledger, not item receipts), and a finished settlement is removed. So
+// once the character's pending settlement, if any, has another sequence,
+// nothing reads the receipt again.
+const CUSTOMS_RECEIPT_KEY = /^planet-customs:([1-9][0-9]*):([1-9][0-9]*):/;
+const CUSTOMS_RECEIPT_SWEEP_SLICE = 2000;
+
+function sweepFinishedPlanetaryCustomsReceipts() {
+  if (
+    typeof itemStore.listIdempotentGrantReceiptStorageKeys !== "function" ||
+    typeof itemStore.pruneIdempotentGrantReceiptsInSlice !== "function"
+  ) {
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const pending = new Set();
+  let storageKeys = null;
+  try {
+    database.ensureTable(TABLE_NAME);
+    const result = database.read(TABLE_NAME, "/");
+    const usable = result && result.success === true
+      ? Boolean(result.data) && typeof result.data === "object"
+      : Boolean(result) && result.errorMsg === "ENTRY_NOT_FOUND";
+    if (!usable) {
+      throw new Error("the customs settlement table could not be read");
+    }
+    const byCharacter = (result.success && result.data.byCharacter) || {};
+    for (const [characterID, settlement] of Object.entries(byCharacter)) {
+      pending.add(`${characterID}:${toPositiveInt(settlement && settlement.operationSequence, 0)}`);
+    }
+    storageKeys = itemStore.listIdempotentGrantReceiptStorageKeys();
+  } catch (error) {
+    log.warn(`[PlanetaryCustomsSettlement] finished customs receipt sweep skipped: ${error.message}`);
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const isFinishedCustomsReceipt = (receipt) => {
+    const custody = receipt && receipt.metadata && receipt.metadata.itemCustody;
+    const key = custody && typeof custody === "object"
+      ? custody.idempotencyKey
+      : receipt && receipt.receiptKey;
+    const match = CUSTOMS_RECEIPT_KEY.exec(String(key || ""));
+    return Boolean(match) && !pending.has(`${match[1]}:${match[2]}`);
+  };
+  let cursor = 0;
+  let removed = 0;
+  return new Promise((resolve) => {
+    const step = () => {
+      try {
+        const slice = storageKeys.slice(cursor, cursor + CUSTOMS_RECEIPT_SWEEP_SLICE);
+        cursor += slice.length;
+        const result = itemStore.pruneIdempotentGrantReceiptsInSlice(
+          slice,
+          isFinishedCustomsReceipt,
+        );
+        removed += (result && result.removed) || 0;
+      } catch (error) {
+        log.warn(`[PlanetaryCustomsSettlement] finished customs receipt sweep stopped: ${error.message}`);
+        resolve({ removed, complete: false });
+        return;
+      }
+      if (cursor < storageKeys.length) {
+        setImmediate(step);
+        return;
+      }
+      if (removed > 0) {
+        log.info(`[PlanetaryCustomsSettlement] retired ${removed} item receipts of finished customs transfers`);
+      }
+      resolve({ removed, complete: true });
+    };
+    setImmediate(step);
+  });
+}
+
 async function reconcileDurablePlanetaryCustomsSettlements(options = {}) {
   advanceOperationSequenceWatermark(options.receiptScan);
   const pending = listPendingPlanetaryCustomsSettlements();
+  void sweepFinishedPlanetaryCustomsReceipts();
   if (!durableScheduler) {
     return { scheduled: 0, pending: pending.length };
   }
@@ -1114,5 +1215,6 @@ module.exports = {
   preparePlanetaryCustomsSettlement,
   reconcileDurablePlanetaryCustomsSettlements,
   settlePlanetaryCustomsSettlement,
+  sweepFinishedPlanetaryCustomsReceipts,
   unbindDurableScheduler,
 };

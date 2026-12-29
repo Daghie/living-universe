@@ -45,12 +45,13 @@
  * will not boot, so nothing thrown here escapes. The mission reward startup
  * heal takes the same stance for the same reason.
  *
- * ON COST: reading the ledger means reading and copying all of
- * walletAuthorityState, journals included, which grows with every character on
- * the server. Each settlement therefore registers its commandID domain once, at
- * load, and startup reconciliation shares one createAuthorityReceiptScan() across
- * every settlement it reconciles, so the ledger is read once per boot rather than
- * once per settlement.
+ * ON COST: reading the ledger means walking every receipt of every owner record in
+ * walletAuthorityState, which grows with every character on the server. The walk
+ * reads the records in place (peekOwnedRecords) and copies none of them. Each
+ * settlement registers its commandID domain once, at load, and startup
+ * reconciliation shares one createAuthorityReceiptScan() across every settlement
+ * it reconciles, so the ledger is walked once per boot rather than once per
+ * settlement.
  */
 
 const path = require("node:path");
@@ -102,9 +103,12 @@ function requireSequencePattern(domain) {
   return pattern;
 }
 
-/** Every authority receipt commandID on file, character and corporation alike. */
+/**
+ * Every authority receipt commandID on file, character and corporation alike.
+ * The records are read-only and not copied: this only reads their receipt lists.
+ */
 function* iterateAuthorityCommandIDs() {
-  for (const record of walletAuthorityOwnerState.listOwnedRecords()) {
+  for (const record of walletAuthorityOwnerState.peekOwnedRecords()) {
     const characterReceipts = Array.isArray(record && record.walletAuthorityReceipts)
       ? record.walletAuthorityReceipts
       : [];

@@ -2,7 +2,6 @@
 
 const CAPABILITY = "career-agent-missions-v1";
 const SCHEMA = "evejs.career-agent-missions.v1";
-const PACK_ID = "evejs.career-agents";
 function validate(content) {
   if (content?.schema !== SCHEMA || !Array.isArray(content.chains) || !content.missionsByID || !content.agentsByID) {
     throw new Error("Invalid career-agent mission contribution");
@@ -36,18 +35,12 @@ function validate(content) {
   if ([...identities].some(key => counts.get(key) !== 5)) throw new Error("Incomplete career agent bindings");
   return { missions: seen.size, chains: identities.size, agents: Object.keys(content.agentsByID).length };
 }
-// The runtime snapshot holds registry descriptors, not parsed packs (a38ad97f1
-// bounds startup memory), so the contribution comes from the one pack the
-// validator pins career content to -- read on demand and not retained.
-function installedCareerContent() {
-  const manager = require("./contentPackManager");
-  if (!manager.isContentPackInstalled(PACK_ID)) return null;
-  return manager.readInstalledContentPack(PACK_ID)?.pack?.payload?.careerAgents || null;
-}
 function apply(payload, agentsByID) {
-  const content = installedCareerContent();
-  if (!content) return payload; // Compatibility with earlier site-only packs.
-  validate(content);
+  const contributions = require("./contentPackManager").initializeContentPacks()
+    .map(loaded => loaded.pack?.payload?.careerAgents).filter(Boolean);
+  if (!contributions.length) return payload; // Compatibility with earlier site-only packs.
+  if (contributions.length !== 1) throw new Error("Conflicting career-agent mission packs");
+  const content = contributions[0]; validate(content);
   payload.missionsByID ||= {};
   payload.indexes ||= {};
   payload.indexes.agentIDToMissionIDs ||= {};

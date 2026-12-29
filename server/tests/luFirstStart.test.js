@@ -18,6 +18,7 @@ const update = require("../../tools/lu-update/update.js");
 const firstStart = require("../../tools/lu-update/firstStart.js");
 const worldReadiness = require("../../tools/lu-update/worldReadiness.js");
 const luUpdateGuard = require("../src/_secondary/luUpdateGuard");
+const worldLevel = require("../../tools/lu-update/worldLevel.js");
 
 const STORE_ROOT = "_local/gameStore";
 
@@ -460,9 +461,9 @@ async function freePorts(count) {
   return ports;
 }
 
-test("end to end: the real guard spawns the real watcher CLI and a red first start rolls back", async (t) => {
-  const { root, done } = await fastUpdatedInstall(t);
-  t.after(() => killProcessesOf([root])); // the detached first-start-watch never outlives this row
+// The installed server for a command-line row: free ports (the CLI checks them), the real start
+// guard, then a red exit before ready.
+async function writeFailingServer(root) {
   const [game, gateway, images, marketHttp, marketRpc] = await freePorts(5);
   for (const port of [game, gateway, images, marketHttp, marketRpc]) assert.ok(![26000, 26001, 26002, 40110, 40111].includes(port));
   writeFile(root, "config/server.json", JSON.stringify({ network: { serverPort: game }, gateway: { microservicesPort: gateway },
@@ -476,6 +477,12 @@ test("end to end: the real guard spawns the real watcher CLI and a red first sta
     "  { installRoot: path.join(__dirname, \"..\") });\n" +
     "console.log(\"BOOT RAN\");\n" +
     "process.exit(3);\n");
+}
+
+test("end to end: the real guard spawns the real watcher CLI and a red first start rolls back", async (t) => {
+  const { root, done } = await fastUpdatedInstall(t);
+  t.after(() => killProcessesOf([root])); // the detached first-start-watch never outlives this row
+  await writeFailingServer(root);
   const boot = spawnSync(process.execPath, [abs(root, "server/index.js")], { cwd: abs(root, "server"), encoding: "utf8", timeout: 60000 });
   assert.equal(boot.status, 3, boot.stdout + boot.stderr);
   assert.match(boot.stdout, /BOOT RAN/);
@@ -496,6 +503,41 @@ test("end to end: the real guard spawns the real watcher CLI and a red first sta
   assert.equal(rollback.backup, done.backup.name);
   assert.equal(firstStart.readPendingLineage(root), null, "the undo cleared the pending receipt");
   assert.match(fs.readFileSync(abs(root, "_backup/lu-data/update.log"), "utf8"), /rolled back automatically after a failed first start/);
+});
+
+// An update with a world step (1.0.2 -> 261223.2 carries 0002) is a full one: nothing watches its
+// first start, and the way back after a failed one is undo-update on the updated install.
+test("end to end: after a full update with step 0002 a red first start is undone by the installed CLI", async (t) => {
+  const root = makeInstall(t);
+  installRoots.push(root);
+  const db = new DatabaseSync(abs(root, WORLD));
+  try {
+    db.exec(`CREATE TABLE _lu_world_level (id INTEGER PRIMARY KEY CHECK (id = 1), level INTEGER NOT NULL, updated_at TEXT NOT NULL);
+      CREATE TABLE _lu_world_steps (id TEXT PRIMARY KEY, level INTEGER NOT NULL, applied_at TEXT NOT NULL, content_hash TEXT);
+      INSERT INTO _lu_world_level VALUES (1, 1, '2026-12-23T00:00:00.000Z');
+      INSERT INTO _lu_world_steps VALUES ('0001-first', 1, '2026-12-23T00:00:00.000Z', NULL);`);
+  } finally { db.close(); }
+  const step2 = "0002-evejs-261223-store.js";
+  const pkg = makePackage(t, { guard: true, worldDataLevel: 2, steps: {
+    "0001-first.js": 'module.exports = { level: 1, description: "first level", check() { return true; }, apply() {} };\n',
+    [step2]: fs.readFileSync(path.join(worldLevel.MIGRATIONS_DIR, step2), "utf8") } });
+  const before = comparableSnapshot(root);
+  const done = await update.updateInstall(root, pkg, { yes: true, deps: fakeDeps(), now: nextNow() });
+  assert.equal(done.ok, true, JSON.stringify(done.refusals));
+  assert.notEqual(done.fast, true, "a world step is never a fast update");
+  assert.equal(worldLevel.readWorldLevel(abs(root, WORLD)).level, 2);
+  await writeFailingServer(root);
+  const boot = spawnSync(process.execPath, [abs(root, "server/index.js")], { cwd: abs(root, "server"), encoding: "utf8", timeout: 60000 });
+  assert.equal(boot.status, 3, boot.stdout + boot.stderr);
+  assert.match(boot.stdout, /BOOT RAN/);
+  assert.equal(firstStart.readAttempt(root), null, "no first-start watch for a full update");
+  assert.equal(fs.existsSync(abs(root, firstStart.AUTO_ROLLBACK_REL)), false);
+  const undo = spawnSync(process.execPath, [abs(root, "tools/lu-update.js"), "undo-update", "--install", root,
+    "--backup", done.backup.name, "--yes"], { cwd: root, encoding: "utf8", timeout: 90000 });
+  assert.equal(undo.status, 0, undo.stdout + undo.stderr);
+  assert.equal(worldLevel.readWorldLevel(abs(root, WORLD)).level, 1, "the world is back below step 0002");
+  assert.equal(fs.existsSync(abs(root, worldReadiness.PENDING_REL)), false, "the undo cleared the pending receipt");
+  assert.deepEqual(comparableSnapshot(root), before, "data and program files are back to before the update");
 });
 
 test("the CLIs expose first-start-watch and the status fields", async (t) => {
@@ -665,6 +707,156 @@ test("F3b the refusal also survives a clean stop through the real exit hook", as
   assert.equal(record.readyRefusedCode, "LU_WORLD_WITNESS_REFUSED");
   const outcome = await watch(root, attempt, { deps });
   assert.equal(outcome.done, "rolled-back-red-start", JSON.stringify(outcome));
+});
+
+// The real check of a started fast-class update, whose world cannot be read `faults` times. No real waiting.
+// hurt(file): what happened to the saved world before the check reads it. stop: the player stops the game "in the pause" before
+// the world is read again, or "in the save" of the witness. again: the same install, started once more.
+async function checkedStart(t, faults, { hurt, stop, again } = {}) {
+  const { root, deps } = again || await fastUpdatedInstall(t);
+  const handlers = {};
+  const processRef = { pid: process.pid, exitCode: null, on(event, fn) { handlers[event] = fn; } };
+  guardStart(root, { processRef });
+  // This test process is older than the update it made; a real server starts after it.
+  const attempt = processRef[Symbol.for("evejs.luFirstStartRecorder")].attempt;
+  attempt.bootStartedAt = new Date().toISOString();
+  firstStart.writeAttemptRecord(root, attempt);
+  const Better = require("better-sqlite3");
+  let left = faults, at = 0, staged, bound = true, opened = 0;
+  if (hurt) hurt(abs(root, WORLD));
+  const published = await luUpdateGuard.publishAfterBind({ installRoot: root, processRef, worldPath: abs(root, WORLD), listenerBound: true, isListenerBound: () => bound,
+    bootOutcome: { ran: true, done: true, persistenceSettled: true }, bootStartedAt: attempt.bootStartedAt,
+    readAgain: { nowMs: () => at, sleep: async (ms) => { at += ms; if (stop === "in the pause") bound = false; }, write: () => {} },
+    openWorld: (file) => {
+      opened += 1;
+      if (left > 0) { left -= 1; throw Object.assign(new Error("disk I/O error"), { code: "SQLITE_IOERR_SHORT_READ" }); }
+      return new Better(file, { readonly: true, fileMustExist: true });
+    },
+    repository: {
+      write(_table, _path, witness) { staged = witness; return { success: true }; },
+      flushTableAsync: () => ({ success: true }),
+      waitForTableFlush: async () => {
+        if (stop === "in the save") { bound = false; throw new Error("the save is closed"); }
+        const db = new Better(abs(root, WORLD));
+        try {
+          db.prepare("INSERT INTO npcRuntimeState VALUES (?,?) ON CONFLICT(key) DO UPDATE SET json=excluded.json")
+            .run(worldReadiness.BOOT_WITNESS_ROOT.slice(1), JSON.stringify({ [staged.nonce]: staged }));
+        } finally { db.close(); }
+      },
+    } });
+  return { root, deps, handlers, processRef, attempt, published, waitedMs: at, opened };
+}
+
+test("F3c one read fault during the first start undoes nothing: the update is confirmed", async (t) => {
+  const { root, deps, handlers, processRef, attempt, published } = await checkedStart(t, 1);
+  assert.equal(published.ready, true, published.message);
+  assert.equal(firstStart.readExitRecord(root), null, "no refusal was noted");
+  handlers.SIGTERM();
+  processRef.exitCode = 0;
+  handlers.exit(0);
+  const record = firstStart.readExitRecord(root);
+  assert.equal(record.ready, true);
+  assert.equal(record.readyRefusedCode, null);
+  const outcome = await watch(root, attempt, { deps });
+  assert.equal(outcome.done, "confirmed-auto", JSON.stringify(outcome));
+  assert.equal(fs.existsSync(abs(root, firstStart.AUTO_ROLLBACK_REL)), false);
+});
+
+test("F3d a read fault that stays undoes the update once, and the record and the log name SQLite's error", async (t) => {
+  const { root, deps, handlers, processRef, attempt, published } = await checkedStart(t, Infinity);
+  assert.equal(published.ok, false);
+  const text = "disk I/O error [SQLITE_IOERR_SHORT_READ]; read 8 times in 60 s";
+  const refused = { code: "LU_WORLD_WITNESS_REFUSED", message: text, fault: { code: "SQLITE_IOERR_SHORT_READ", asked: 8, seconds: 60 } };
+  assert.deepEqual(firstStart.readExitRecord(root).readyRefused, refused, "noted at once, while the server runs");
+  processRef.exitCode = 0;
+  handlers.exit(0);
+  assert.deepEqual(firstStart.readExitRecord(root).readyRefused, refused, "and in the last record");
+  const outcome = await watch(root, attempt, { deps });
+  assert.equal(outcome.done, "rolled-back-red-start", JSON.stringify(outcome));
+  assert.equal(outcome.trigger, "ready-refused");
+  const record = JSON.parse(readText(root, firstStart.AUTO_ROLLBACK_REL));
+  assert.deepEqual(record.refused, refused);
+  const lines = () => fs.readFileSync(abs(root, "_backup/lu-data/update.log"), "utf8").split("\n").filter((line) => line.includes("rolled back automatically"));
+  assert.equal(lines().length, 1);
+  assert.ok(lines()[0].includes(`the new code's readiness check refused this world (${text})`), lines()[0]);
+  const again = await watch(root, attempt, { deps });
+  assert.notEqual(again.done, "rolled-back-red-start", "undone once");
+  assert.equal(lines().length, 1);
+});
+
+// A world that IS broken is an answer, not a failed read: refused at once, undone once, and the undo brings a whole world back.
+const pilotRows = (file) => {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
+    return db.prepare("SELECT count(*) AS n FROM npcRuntimeState").get().n;
+  } finally { db.close(); }
+};
+for (const [row, what, reason, hurt] of [
+  ["F3e", "a damaged world file", /malformed/, (file) => {
+    const db = new DatabaseSync(file);
+    let page, size;
+    try {
+      db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+      page = db.prepare("SELECT rootpage FROM sqlite_master WHERE type='table' AND name='npcRuntimeState'").get().rootpage;
+      size = db.prepare("PRAGMA page_size").get().page_size;
+    } finally { db.close(); }
+    const fd = fs.openSync(file, "r+");
+    try { fs.writeSync(fd, Buffer.alloc(size, 0xa5), 0, size, (page - 1) * size); } finally { fs.closeSync(fd); }
+  }],
+  ["F3f", "a world whose pilots are gone", /population/i, (file) => {
+    const db = new DatabaseSync(file);
+    try { db.exec("DELETE FROM npcRuntimeState"); } finally { db.close(); }
+  }],
+]) test(`${row} ${what} is refused at once, never read again, and the update is undone`, async (t) => {
+  let before;
+  const { root, deps, handlers, processRef, attempt, published, waitedMs } = await checkedStart(t, 0, { hurt: (file) => { before = pilotRows(file); hurt(file); } });
+  assert.ok(before > 0, "the world had pilots");
+  assert.equal(published.ok, false);
+  assert.match(published.message, reason);
+  assert.equal(published.fault, undefined, "an answer, not a failed read");
+  assert.equal(waitedMs, 0, "not asked again");
+  processRef.exitCode = 0;
+  handlers.exit(0);
+  const outcome = await watch(root, attempt, { deps });
+  assert.equal(outcome.done, "rolled-back-red-start", JSON.stringify(outcome));
+  assert.equal(outcome.trigger, "ready-refused");
+  assert.match(JSON.parse(readText(root, firstStart.AUTO_ROLLBACK_REL)).refused.message, reason);
+  assert.equal(pilotRows(abs(root, WORLD)), before, "every pilot row is back in a whole file");
+});
+
+for (const [row, stop, faults] of [["F3g", "in the pause", Infinity], ["F3h", "in the save", 0]])
+  test(`${row} a player who stops the game ${stop} refused nothing: no undo, and the next start checks and confirms`, async (t) => {
+    const first = await checkedStart(t, faults, { stop });
+    const { root, deps } = first;
+    assert.deepEqual([first.published.ok, first.published.stopped], [false, true], first.published.message);
+    if (faults) assert.equal(first.opened, 1, "a save that is closing is not read again");
+    assert.equal(firstStart.readExitRecord(root), null, "no refusal was noted");
+    first.handlers.SIGTERM();
+    first.processRef.exitCode = 0;
+    first.handlers.exit(0);
+    assert.equal(firstStart.readExitRecord(root).readyRefusedCode, null);
+    const outcome = await watch(root, first.attempt, { deps });
+    assert.equal(outcome.done, "stopped-before-ready", JSON.stringify(outcome));
+    assert.equal(fs.existsSync(abs(root, firstStart.AUTO_ROLLBACK_REL)), false);
+    assert.notEqual(firstStart.readPendingLineage(root), null, "the update still waits for its check");
+    const next = await checkedStart(t, 0, { again: { root, deps } });
+    assert.equal(next.published.ready, true, next.published.message);
+    next.handlers.SIGTERM();
+    next.processRef.exitCode = 0;
+    next.handlers.exit(0);
+    const done = await watch(root, next.attempt, { deps });
+    assert.equal(done.done, "confirmed-auto", JSON.stringify(done));
+  });
+
+test("F3i a server that closes its listener and ends badly is no player's stop: still undone", async (t) => {
+  const { root, deps, handlers, processRef, attempt, published } = await checkedStart(t, Infinity, { stop: "in the pause" });
+  assert.equal(published.stopped, true);
+  processRef.exitCode = 1; // no stop signal
+  handlers.exit(1);
+  const outcome = await watch(root, attempt, { deps });
+  assert.equal(outcome.done, "rolled-back-red-start", JSON.stringify(outcome));
+  assert.equal(outcome.trigger, "exit-before-ready");
 });
 
 test("F6 ERR: an ERROR line of this boot before GREEN rolls the update back, whatever else looks good", async (t) => {
@@ -937,4 +1129,130 @@ test("H3 guard (last row): no child or detached process of this file's installs 
   }
   killProcessesOf(installRoots);
   assert.deepEqual(left, [], "a leftover watcher or child of this test file is still running");
+});
+
+// A start that is only slow (27 Dec 2026): the guard waits, so the watcher sees a running server and nothing to undo.
+async function slowChecked(t, again) {
+  const { root, deps } = again || await fastUpdatedInstall(t);
+  const handlers = {};
+  const processRef = { pid: process.pid, exitCode: null, on(event, fn) { handlers[event] = fn; } };
+  guardStart(root, { processRef });
+  const attempt = processRef[Symbol.for("evejs.luFirstStartRecorder")].attempt;
+  attempt.bootStartedAt = new Date().toISOString();
+  firstStart.writeAttemptRecord(root, attempt);
+  const Better = require("better-sqlite3");
+  let release, staged, bound = true;
+  const up = new Promise((resolve) => { release = resolve; });
+  const result = await luUpdateGuard.publishAfterBind({ installRoot: root, processRef, worldPath: abs(root, WORLD), listenerBound: true,
+    isListenerBound: () => bound, bootStartedAt: attempt.bootStartedAt, write: () => {}, blockedTables: () => [],
+    sleep: () => new Promise(setImmediate),
+    bootOutcome: { ran: true, done: false, slow: true, error: "not up after 120000 ms", whenUp: () => up },
+    repository: {
+      write(_table, _path, witness) { staged = witness; return { success: true }; },
+      flushTableAsync: () => ({ success: true }),
+      waitForTableFlush: () => new Promise(() => {}),
+      flushTableDurable: async () => {
+        const db = new Better(abs(root, WORLD));
+        try {
+          db.prepare("INSERT INTO npcRuntimeState VALUES (?,?) ON CONFLICT(key) DO UPDATE SET json=excluded.json")
+            .run(worldReadiness.BOOT_WITNESS_ROOT.slice(1), JSON.stringify({ [staged.nonce]: staged }));
+        } finally { db.close(); }
+        return { success: true };
+      },
+    } });
+  const stopGame = () => { bound = false; handlers.SIGTERM(); processRef.exitCode = 0; handlers.exit(0); };
+  const crashGame = () => { bound = false; processRef.exitCode = 1; handlers.exit(1); };
+  return { root, deps, attempt, result, release, stopGame, crashGame };
+}
+
+test("F3j a slow first start is not undone while it runs; when the pilots are up it is checked and confirmed", async (t) => {
+  const { root, deps, attempt, result, release, stopGame } = await slowChecked(t);
+  assert.equal(result.waiting, true, result.message);
+  assert.equal(firstStart.readExitRecord(root), null, "no refusal was noted");
+  let polls = 0, alive = true;
+  const sleep = bounded(async () => {
+    polls += 1;
+    assert.equal(fs.existsSync(abs(root, firstStart.AUTO_ROLLBACK_REL)), false, "nothing is undone");
+    if (polls === 3) { release({ ran: true, done: true, persistenceSettled: true }); const later = await result.later; assert.equal(later.ready, true, later.message); }
+    if (polls === 5) { alive = false; stopGame(); }
+  });
+  const outcome = await watch(root, attempt, { deps, isAlive: () => alive, sleep });
+  assert.ok(polls >= 3, `the watcher saw the waiting server (${polls} polls)`);
+  assert.equal(outcome.done, "confirmed-auto", JSON.stringify(outcome));
+});
+
+test("F3k a player who stops a slow first start loses nothing: the update stays pending and the next start confirms it", async (t) => {
+  const first = await slowChecked(t);
+  const { root, deps } = first;
+  assert.equal(first.result.waiting, true, first.result.message);
+  playMarker(root);
+  first.stopGame();
+  first.release(null);
+  assert.equal((await first.result.later).stopped, true);
+  const outcome = await watch(root, first.attempt, { deps });
+  assert.equal(outcome.done, "stopped-before-ready", JSON.stringify(outcome));
+  assert.equal(fs.existsSync(abs(root, firstStart.AUTO_ROLLBACK_REL)), false);
+  assert.notEqual(firstStart.readPendingLineage(root), null);
+  const next = await slowChecked(t, { root, deps });
+  next.release({ ran: true, done: true, persistenceSettled: true });
+  assert.equal((await next.result.later).ready, true);
+  next.stopGame();
+  assert.equal((await watch(root, next.attempt, { deps })).done, "confirmed-auto");
+});
+
+test("F3l a start that fails after the wait is still undone once; one that never gets up is undone at the watcher's not-ready time", async (t) => {
+  const failed = await slowChecked(t);
+  failed.release({ ran: true, done: false, error: "PILOT_GENESIS_GRANT_COLLISION" });
+  assert.equal((await failed.result.later).ok, false);
+  assert.match(firstStart.readExitRecord(failed.root).readyRefused.message, /PILOT_GENESIS_GRANT_COLLISION/);
+  const server = runningUntilWaited();
+  const outcome = await watch(failed.root, failed.attempt, { deps: failed.deps, isAlive: server.isAlive, sleep: server.sleep });
+  assert.equal(outcome.done, "rolled-back-red-start", JSON.stringify(outcome));
+  assert.equal(outcome.trigger, "ready-refused");
+
+  const hung = await slowChecked(t);
+  assert.equal(hung.result.waiting, true);
+  const waiting = runningUntilWaited();
+  const late = await watch(hung.root, hung.attempt, { deps: hung.deps, isAlive: waiting.isAlive, sleep: waiting.sleep, notReadyTimeoutMs: 0 });
+  assert.equal(late.done, "rolled-back-red-start", JSON.stringify(late));
+  assert.equal(late.trigger, "not-ready");
+});
+
+// The watcher's not-ready time has passed (0 here) while the server still runs: its undo waits for the server to stop.
+test("F3m ready that comes after the not-ready time undoes nothing: a clean stop confirms, a crash or an ERROR line still undoes", async (t) => {
+  for (const [name, last, expected] of [
+    ["clean stop", (boot) => boot.stopGame(), { done: "confirmed-auto", trigger: undefined }],
+    ["crash", (boot) => boot.crashGame(), { done: "rolled-back-red-start", trigger: "crash-after-ready" }],
+    ["ERROR line", (boot) => boot.stopGame(), { done: "rolled-back-red-start", trigger: "error-line" }],
+  ]) {
+    const boot = await slowChecked(t);
+    const { root, deps, attempt, result, release } = boot;
+    let polls = 0, alive = true;
+    const sleep = bounded(async () => {
+      polls += 1;
+      if (polls < 6) assert.equal(fs.existsSync(abs(root, firstStart.AUTO_ROLLBACK_REL)), false, `${name}: nothing is undone while it runs`);
+      if (polls === 1) { release({ ran: true, done: true, persistenceSettled: true }); assert.equal((await result.later).ready, true, name); }
+      if (polls === 3 && name === "ERROR line") appendServerLog(root, serverErrLine(attempt.pid, Date.now()));
+      if (polls === 6) { alive = false; last(boot); }
+    });
+    const outcome = await watch(root, attempt, { deps, isAlive: () => alive, sleep, notReadyTimeoutMs: 0 });
+    assert.deepEqual([outcome.done, outcome.trigger], [expected.done, expected.trigger], `${name}: ${JSON.stringify(outcome)}`);
+  }
+});
+
+test("F3n a ready receipt from before this boot does not stop the undo of a start that stayed not ready", async (t) => {
+  const boot = await slowChecked(t);
+  const { root, deps, attempt, release } = boot;
+  let polls = 0, alive = true;
+  const sleep = bounded(async () => {
+    polls += 1;
+    if (polls !== 1) return;
+    writeFile(root, worldReadiness.READY_REL, JSON.stringify({ phase: "ready", nonce: attempt.nonce,
+      readyAt: new Date(Date.parse(attempt.bootStartedAt) - 1000).toISOString() }));
+    alive = false;
+    boot.stopGame();
+    release(null);
+  });
+  const outcome = await watch(root, attempt, { deps, isAlive: () => alive, sleep, notReadyTimeoutMs: 0 });
+  assert.deepEqual([outcome.done, outcome.trigger], ["rolled-back-red-start", "not-ready"], JSON.stringify(outcome));
 });

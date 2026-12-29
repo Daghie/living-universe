@@ -1,7 +1,7 @@
 'use strict';
 
 // Rows for seam-inventory.js: the checked-in census of stock files LU modifies.
-// Head must pass against its own baseline (stock-261130.2); a missing or stale
+// Head must pass against its own baseline (stock-261223.2); a missing or stale
 // inventory entry must fail and name the file; an older baseline must expose the
 // entries that are not modified relative to it.
 //
@@ -30,7 +30,7 @@ function run(args) {
 }
 
 test('the inventory covers every stock file the tree modifies', () => {
-  const r = run(['--check', 'stock-261130.2']);
+  const r = run(['--check', 'stock-261223.2']);
   assert.equal(r.status, 0, r.stderr || r.stdout);
   // 499 (worklist-3, 9 Dec 2026): union of 77b (+ playerMiningCargo.js) and the pull request 696 rebuild (+ 17 files), 498 -> 499.
   // 500 (N1 r2, 15 Dec 2026): + server/src/_secondary/healthMonitor/server.js, 499 -> 500.
@@ -42,7 +42,17 @@ test('the inventory covers every stock file the tree modifies', () => {
   // 510 (1.0.1 combine-d, 20 Dec 2026): union of the 508 line above and the 1.0.1 skill plan limit (+ skillPlanGatewayService.js, corpSkillPlanGatewayService.js), 508 -> 510.
   // 509 (101 retry loops, 21 Dec 2026): + killmailPostCommitPipeline.js (C-S1 give-up rule), 508 -> 509.
   // 511 (1.0.1 combine-e, 21 Dec 2026): union of the 510 and 509 lines above, 510 -> 511.
-  assert.match(r.stdout, /modified {2}511 stock files/);
+  // 490 (port 261223.2): counted against stock-261223.2. Stock moved, so many former LU edits are stock's
+  // again or live in _secondary add-ons; last added: nodeGraphRuntime.js (dungeon save fence). Then 488:
+  // importPlayers.js and migrateJsonToSqlite.js are stock again (A2a round 3).
+  // 489 (ore part): + oreAnomalySecurityAuthority.js and dungeonSiteSpawnPolicy.js (LU's ore mix); empireSecurityNpcCatalog.js
+  // is stock again (B2a round 5).
+  // 486 (A2b r4): bookmarkRuntimeState.js, calendarStore.js, characterSettingsState.js are stock again (dead purge commands out).
+  // 487 (gas share): + tools/ConfigEditor/core/settingsGuide.js (the two EveJS gas settings).
+  // 488 (docs): + doc/SETUP.md (one line: LU worlds are moved with move-world, never copied by hand).
+  // 489 (server packages): + tools/Setup/Setup-EvEJS.ps1 (the sentence of the step "Server packages").
+  // 490 (docs, PR 824): + doc/TROUBLESHOOTING.md (one entry: Windows blocks a file, or the market does not start).
+  assert.match(r.stdout, /modified {2}490 stock files/);
   assert.match(r.stdout, /result\s+PASS/);
 });
 
@@ -54,7 +64,7 @@ test('a modified stock file missing from the inventory is a failure that names i
     inv.count = inv.entries.length;
     const file = path.join(out, 'inventory.json');
     fs.writeFileSync(file, JSON.stringify(inv, null, 2));
-    const r = run(['--check', 'stock-261130.2', '--inventory', file]);
+    const r = run(['--check', 'stock-261223.2', '--inventory', file]);
     assert.equal(r.status, 1);
     assert.match(r.stdout, /MISSING/);
     assert.ok(r.stdout.includes(removed.path), r.stdout);
@@ -71,7 +81,7 @@ test('a stale inventory entry is a failure that names it', () => {
     inv.count = inv.entries.length;
     const file = path.join(out, 'inventory.json');
     fs.writeFileSync(file, JSON.stringify(inv, null, 2));
-    const r = run(['--check', 'stock-261130.2', '--inventory', file]);
+    const r = run(['--check', 'stock-261223.2', '--inventory', file]);
     assert.equal(r.status, 1);
     assert.match(r.stdout, /STALE/);
     assert.match(r.stdout, /server\/src\/never-modified-by-lu\.js/);

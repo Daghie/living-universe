@@ -7,6 +7,10 @@ const {
 
 const path = require("path");
 
+const { hasItemOverrides: hasGmItemOverrides } = require("../../services/dogma/gmDogmaOverrides");
+// LU add-on: hull map without a scene entity (off-grid drone miners).
+const luWeaponDogma = require("../../_secondary/combatDogma/weaponDogmaAddOns");
+
 const {
   getAttributeIDByNames,
   getDogmaAttributeDefaultValue,
@@ -206,33 +210,14 @@ function clamp(value, min, max) {
   return Math.min(Math.max(toFiniteNumber(value, min), min), max);
 }
 
-const CHARGE_GROUP_ATTRIBUTE_NAMES = Object.freeze([
-  "chargeGroup1",
-  "chargeGroup2",
-  "chargeGroup3",
-  "chargeGroup4",
-  "chargeGroup5",
-]);
-
-let cachedChargeGroupAttributeIDs = null;
-
-function getChargeGroupAttributeIDs() {
-  if (!cachedChargeGroupAttributeIDs) {
-    cachedChargeGroupAttributeIDs = CHARGE_GROUP_ATTRIBUTE_NAMES
-      .map((name) => getAttributeIDByNames(name));
-  }
-  return cachedChargeGroupAttributeIDs;
-}
-
-// Which charge groups a launcher accepts is five attributes off the module
-// (LU: building the whole map here was 7.8 s of a live 65v65 profile). Stock
-// reads the five directly; LU also resolves the five attribute IDs only once.
 function getModuleChargeGroupIDs(itemOrTypeID) {
   const chargeGroupIDs = new Set();
   // The five values the full effective map would hold, read without copying
-  // the module's whole attribute map per turret cycle. LU keeps the five
-  // attribute IDs resolved once (getChargeGroupAttributeIDs).
-  const values = readEffectiveItemAttributes(itemOrTypeID, getChargeGroupAttributeIDs());
+  // the module's whole attribute map per turret cycle.
+  const values = readEffectiveItemAttributes(
+    itemOrTypeID,
+    [1, 2, 3, 4, 5].map((index) => getAttributeIDByNames(`chargeGroup${index}`)),
+  );
   for (let index = 1; index <= 5; index += 1) {
     const chargeGroupID = toInt(values[index - 1], 0);
     if (chargeGroupID > 0) {
@@ -570,23 +555,112 @@ function resolveWeaponFamily(moduleItem, chargeItem = null) {
   return WEAPON_FAMILY_BY_MODULE_GROUP_ID[moduleGroupID] || null;
 }
 
-// Living Universe: heat reaches a running module's attributes at its next cycle
-// boundary (moduleCycleBoundarySnapshot sets effectState.overloadAppliedToAttrs).
-// Until then another overloaded module acts on the weapon, drone or fighter with
-// its cold values, as LU's pre-graph collectShipModifierAttributes did. The
-// weapon's own overload (exceptModuleID) starts at once, as in stock.
-function holdOverloadUntilCycleBoundary(moduleStates, activeModuleContexts, exceptModuleID = 0) {
-  for (const activeContext of Array.isArray(activeModuleContexts) ? activeModuleContexts : []) {
-    const activeModule = activeContext && activeContext.moduleItem;
-    const effectState = activeContext && activeContext.effectState;
-    if (!activeModule || !effectState || effectState.isOverload === true ||
-      toInt(activeModule.itemID, 0) === toInt(exceptModuleID, 0) ||
-      moduleStates.get(activeModule.itemID) !== "overload" ||
-      effectState.overloadAppliedToAttrs === true) {
-      continue;
-    }
-    moduleStates.set(activeModule.itemID, "active");
+// Weapon attribute maps kept by the content of everything the graph reads, so a
+// mining laser's next cycle or an unchanged gun is not worked out again. Item,
+// ship and pilot IDs are not in the key. About 9 KB each: an attribute map
+// with its sparse number keys takes ~30 KB as an object, so the cache keeps
+// plain number arrays. The limit must stay above the modules in use, or an LRU
+// walked in a circle never hits.
+const WEAPON_MAP_CACHE_MAX = 16384;
+const weaponMapCache = new Map();
+
+// Null when the maps must be built in full. The item list is the one the graph
+// gets (getModuleGraphFittedItems).
+function buildWeaponMapKey(fitting, input, items, hiddenModifierItems) {
+  const { shipItem, effectiveModuleItem, chargeItem, skillMap, activeModuleContexts } = input;
+  const shipID = toInt(shipItem && shipItem.itemID, 0);
+  if (input.syntheticHullWeapon || shipID <= 0 || hasGmItemOverrides(shipID)) {
+    return null;
   }
+  // Items are named by order, so which of them share an ID still counts.
+  const names = new Map([[shipItem.itemID, 0]]);
+  let keyable = true;
+  const nameOf = (item) => {
+    if (!item || item.itemID === undefined || item.itemID === null) {
+      keyable = false;
+      return "";
+    }
+    if (!names.has(item.itemID)) names.set(item.itemID, names.size);
+    return names.get(item.itemID);
+  };
+  const itemKey = (item) => item && `${nameOf(item)}:${item.typeID}:${item.flagID}:${item.categoryID}:${
+    fitting.isEffectivelyOnlineModule(item) ? 1 : 0}:${item.customInfo || ""}`;
+  const entryKeys = (entries) => (Array.isArray(entries) ? entries : []).map((entry) =>
+    entry && `${entry.modifiedAttributeID}:${entry.operation}:${entry.value}:${entry.stackingPenalized === true ? 1 : 0}`);
+  const key = JSON.stringify([
+    `${shipItem.typeID}:${shipItem.categoryID}:${shipItem.customInfo || ""}`,
+    skillMap instanceof Map ? fitting.getSkillLevelDigest(skillMap) : 0,
+    items.map(itemKey),
+    hiddenModifierItems.map(itemKey),
+    itemKey(effectiveModuleItem),
+    chargeItem ? itemKey(chargeItem) : 0,
+    (Array.isArray(activeModuleContexts) ? activeModuleContexts : []).map((activeContext) => {
+      const activeModule = activeContext && activeContext.moduleItem;
+      if (!activeModule) return 0;
+      if (activeModule.npcSyntheticHullModule === true) keyable = false;
+      const effect = activeContext.effectRecord || getEffectTypeRecord(activeContext.effectID);
+      return effect && [nameOf(activeModule), effect.effectID,
+        toInt(effect.effectCategoryID ?? effect.effectCategory, 0),
+        activeContext.effectState && activeContext.effectState.isOverload ? 1 : 0];
+    }),
+    input.additionalLocationModifierSources || 0,
+    entryKeys(input.directModuleModifierEntries),
+    entryKeys(input.directChargeModifierEntries),
+    entryKeys(input.directShipModifierEntries),
+    entryKeys(input.directCharacterModifierEntries),
+  ]);
+  return keyable ? key : null;
+}
+
+const WEAPON_MAP_NAMES = ["shipAttributes", "moduleAttributes", "chargeAttributes", "characterAttributes"];
+
+// Null when a value is not a number, which the arrays cannot hold.
+function packWeaponMaps(maps) {
+  const packed = WEAPON_MAP_NAMES.map((name) => Object.entries(maps[name]).flat());
+  return packed.every((list) => list.every((value, index) => index % 2 === 0 || typeof value === "number"))
+    ? packed.map((list) => list.map(Number))
+    : null;
+}
+
+// Callers keep and may write on the maps, so each gets its own.
+function unpackWeaponMaps(packed) {
+  const maps = {};
+  WEAPON_MAP_NAMES.forEach((name, index) => {
+    const map = {};
+    const list = packed[index];
+    for (let at = 0; at < list.length; at += 2) map[list[at]] = list[at + 1];
+    maps[name] = map;
+  });
+  return maps;
+}
+
+function buildGraphWeaponAttributeMaps(input) {
+  const fitting = require(path.join(__dirname, "../../services/fitting/liveFittingState"));
+  const { shipItem, effectiveModuleItem, chargeItem } = input;
+  const hiddenModifierItems = Array.isArray(input.hiddenModifierItems)
+    ? input.hiddenModifierItems
+    : fitting.listHiddenModifierItems(
+      toInt(shipItem && shipItem.ownerID, 0), toInt(shipItem && shipItem.itemID, 0), shipItem,
+    );
+  const items = getModuleGraphFittedItems(
+    effectiveModuleItem, chargeItem, input.fittedItems, input.activeModuleContexts,
+  );
+  const key = buildWeaponMapKey(fitting, input, items, hiddenModifierItems);
+  const cached = key && weaponMapCache.get(key);
+  if (cached) {
+    weaponMapCache.delete(key);
+    weaponMapCache.set(key, cached);
+    return unpackWeaponMaps(cached);
+  }
+  const maps = evaluateGraphWeaponAttributeMaps({ ...input, items, hiddenModifierItems });
+  const packed = key && packWeaponMaps(maps);
+  if (packed) {
+    weaponMapCache.set(key, packed);
+    if (weaponMapCache.size > WEAPON_MAP_CACHE_MAX) {
+      weaponMapCache.delete(weaponMapCache.keys().next().value);
+    }
+  }
+  return maps;
 }
 
 // A weapon's module, charge and character attributes read from the Dogma graph
@@ -595,12 +669,11 @@ function holdOverloadUntilCycleBoundary(moduleStates, activeModuleContexts, exce
 // started on every item they reach, the implant ship and character entries
 // and the direct module and charge entries as literal modifiers. An empty
 // skill map keeps the hull's raw bonus values (an NPC or synthetic hull).
-function buildGraphWeaponAttributeMaps({
+function evaluateGraphWeaponAttributeMaps({
   shipItem,
-  moduleItem,
   effectiveModuleItem,
   chargeItem,
-  fittedItems,
+  items,
   skillMap,
   activeModuleContexts,
   additionalLocationModifierSources,
@@ -619,9 +692,6 @@ function buildGraphWeaponAttributeMaps({
   ));
   const { normalizeDogmaFloat } = require(path.join(__dirname, "../../services/_shared/floatPrecision"));
   const moduleID = effectiveModuleItem.itemID;
-  const items = getModuleGraphFittedItems(
-    effectiveModuleItem, chargeItem, fittedItems, activeModuleContexts,
-  );
   // A running NPC hull self-effect (a Strategos's siege) is a synthetic module
   // of the hull's type; it runs only its own effect.
   const syntheticHullWeapons = new Map();
@@ -660,7 +730,6 @@ function buildGraphWeaponAttributeMaps({
     const current = moduleStates.get(activeModule.itemID);
     moduleStates.set(activeModule.itemID, overloaded || current === "overload" ? "overload" : "active");
   }
-  holdOverloadUntilCycleBoundary(moduleStates, activeModuleContexts, moduleID);
   const itemModifierEntries = new Map([
     [moduleID, Array.isArray(directModuleModifierEntries) ? directModuleModifierEntries : []],
     ["character", Array.isArray(directCharacterModifierEntries) ? directCharacterModifierEntries : []],
@@ -805,7 +874,6 @@ function buildGraphOwnedItemAttributeMap({
     const current = moduleStates.get(activeModule.itemID);
     moduleStates.set(activeModule.itemID, overloaded || current === "overload" ? "overload" : "active");
   }
-  holdOverloadUntilCycleBoundary(moduleStates, activeModuleContexts);
   const { graph } = buildFitGraphFromContext(fitting.resolveFitEvaluationContext(0, shipItem, {
     fittedItems: items,
     skillMap: skillMap instanceof Map ? skillMap : new Map(),
@@ -822,30 +890,6 @@ function buildGraphOwnedItemAttributeMap({
       : [],
   });
   return readModuleAttributeMap(graph, ownedItem.itemID, buildEffectiveItemAttributeMap(ownedItem));
-}
-
-// Living Universe: a hull's attributes from the Dogma graph for the pilot's
-// skills and the given fitted items (none by default: the hull and skills
-// alone), for callers with no scene entity. The off-grid drone miner
-// (droneDogma.buildOffGridDroneMiningSnapshots) reads maxActiveDrones and
-// droneBandwidth from it; before 261115.2 that was collectShipModifierAttributes.
-function buildGraphShipAttributeMap({ shipItem, fittedItems = [], skillMap }) {
-  const fitting = require(path.join(__dirname, "../../services/fitting/liveFittingState"));
-  const { buildFitGraphFromContext, readModuleAttributeMap } = require(path.join(
-    __dirname,
-    "../../services/dogma/evaluator/fitGraph",
-  ));
-  const items = (Array.isArray(fittedItems) ? fittedItems : [])
-    .filter(Boolean)
-    .map((item) => buildNpcEffectiveModuleItem(item));
-  const { graph } = buildFitGraphFromContext(fitting.resolveFitEvaluationContext(0, shipItem, {
-    fittedItems: items,
-    skillMap: skillMap instanceof Map ? skillMap : new Map(),
-    includeActiveImplantModifiers: false,
-  }), {
-    rawHullBonusesWithoutSkills: true,
-  });
-  return readModuleAttributeMap(graph, shipItem.itemID, buildEffectiveItemAttributeMap(shipItem));
 }
 
 function buildMissileModuleSnapshot({
@@ -1307,7 +1351,10 @@ function buildWeaponDogmaAttributeOverrides(options = {}) {
 module.exports = {
   DEFAULT_TURRET_OPTIMAL_SIG_RADIUS,
   buildGraphOwnedItemAttributeMap,
-  buildGraphShipAttributeMap,
+  buildGraphShipAttributeMap: luWeaponDogma.createGraphShipAttributeMap({
+    buildNpcEffectiveModuleItem,
+    buildEffectiveItemAttributeMap,
+  }),
   buildGraphWeaponAttributeMaps,
   getModuleChargeGroupIDs,
   ENERGY_TURRET_GROUP_ID,

@@ -41,7 +41,7 @@ test("gas search: wake cost of every system in the biggest 5-jump highsec area",
 }, (t) => {
   process.env.EVEJS_CONTENT_PACKS_DIR = path.join(isolation.storeRoot, "gas-packs");
   require("../../src/contentPacks/contentPackManager").installContentPack(
-    path.join(__dirname, "../../../content-packs/evejs-gas-sites-1.2.1.json"), { engineVersion: "0.12.9" });
+    path.join(__dirname, "../../../content-packs/evejs-gas-sites-1.2.2.json"), { engineVersion: "0.12.9" });
   const worldData = require("../../src/space/worldData");
   const bands = require("../../src/space/securityBands");
   const dungeon = require("../../src/services/dungeon/dungeonRuntime");

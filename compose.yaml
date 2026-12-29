@@ -106,7 +106,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
-      start_period: 30s
+      # A passing check ends this early. It is long so that the wait for a market
+      # lease left by an unclean stop (at most 10 minutes) is not "unhealthy".
+      start_period: 11m
     stop_grace_period: 30s
 
   server:

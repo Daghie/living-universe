@@ -322,7 +322,7 @@ function buildExtractionNodeCustomInfo(ports, pocketState, options = {}) {
 function resolveTraceItemContext(ports, item) {
   const {
     GROUP_FILAMENT_TRACE,
-    rehydratePersistedAbyssalContentProfile,
+    recoverPersistedAbyssalContentProfile,
     getContentProfile,
     resolveAbyssalTraceProfile,
     ABYSSAL_TRACE_LIFECYCLE_PHASE,
@@ -341,8 +341,10 @@ function resolveTraceItemContext(ports, item) {
   const activeTraceState = ports.getTraceState(
     toInt(rawState.traceItemID, toInt(item.itemID, 0)),
   ) || null;
+  // Cleanup, exit and entry checks read every Trace in a system, so one old
+  // reference must not stop them. Entry refuses it in resolveTraceContentProfile.
   const contentProfile = rawState.contentProfile && typeof rawState.contentProfile === "object"
-    ? rehydratePersistedAbyssalContentProfile(
+    ? recoverPersistedAbyssalContentProfile(
         rawState.contentProfile,
         getContentProfile(activeTraceState),
       )

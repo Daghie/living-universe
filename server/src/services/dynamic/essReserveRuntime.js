@@ -60,7 +60,7 @@ function bondPlan(amountCents) {
   return { grants, amount: amountCents - remaining };
 }
 function settleUnlock(id) {
-  const op = repository.read().unlocks[id];
+  const op = repository.readPath("unlocks", id);
   if (!op || op.state !== "prepared") return op;
   const result = custody.transfer({ items: { itemID: op.itemID, quantity: 1 },
     from: custody.custodyRef.ownerLocation(op.characterID, op.shipID, inventory.ITEM_FLAGS.CARGO_HOLD),
@@ -69,7 +69,7 @@ function settleUnlock(id) {
   if (!result.success) {
     if (result.ambiguous) throw new Error(result.errorMsg || "ESS_KEY_CUSTODY_PENDING");
     repository.mutate(root => { Object.assign(root.unlocks[id], { state: "refused", errorMsg: result.errorMsg }); });
-    return repository.read().unlocks[id];
+    return repository.readPath("unlocks", id);
   }
   repository.mutate(root => {
     const bank = root.systems[op.systemID];
@@ -82,7 +82,7 @@ function settleUnlock(id) {
   notifyItems(op.characterID, result);
   coordinator().changed(op.systemID);
   notifyReserveBankUnlocked(op.systemID);
-  return repository.read().unlocks[id];
+  return repository.readPath("unlocks", id);
 }
 function requestUnlock(session, keyTypeID) {
   const systemID = banks.getSystemIDFromSession(session), characterID = resolveSessionCharacterID(session);
@@ -164,7 +164,7 @@ function deliver(op) {
 async function maintain(systemID) {
   let bank = banks.getSystemState(systemID);
   if (!bank) return;
-  const op = repository.read().unlocks[bank.reserveWindowID];
+  const op = repository.readPath("unlocks", bank.reserveWindowID);
   if (op?.state === "prepared") settleUnlock(op.id);
   bank = banks.getSystemState(systemID);
   for (const characterID of bank.reserveLinkedCharacterIDs) {
@@ -174,7 +174,7 @@ async function maintain(systemID) {
   bank = banks.getSystemState(systemID);
   while (bank.reserveBankPulsesRemaining > 0 && bank.nextPulseAtMs <= banks.now()) {
     const id = preparePulse(systemID);
-    deliver(repository.read().settlements[id]);
+    deliver(repository.readPath("settlements", id));
     bank = banks.getSystemState(systemID);
   }
   if (bank.reserveBankPulsesRemaining === 0 && bank.reserveLinkedCharacterIDs.size) {
@@ -187,7 +187,7 @@ async function scheduleSystem(bank) {
     await owner.schedule(bank.solarSystemID, "pulse", bank.nextPulseAtMs, bank.reserveWindowID);
     if (bank.reserveLinkedCharacterIDs.size) await owner.schedule(bank.solarSystemID, "reserve-links", Math.min(banks.now() + 1000, bank.nextPulseAtMs), bank.reserveWindowID);
   }
-  const op = repository.read().unlocks[bank.reserveWindowID];
+  const op = repository.readPath("unlocks", bank.reserveWindowID);
   if (op?.state === "prepared") await owner.schedule(bank.solarSystemID, "unlock", banks.now(), op.id);
 }
 module.exports = { requestUnlock, link, settleUnlock, deliver, maintain, scheduleSystem, pulsePayout, bondPlan, notifyReserveBankUnlocked };

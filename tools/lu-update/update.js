@@ -38,6 +38,9 @@ const moonPack = require("./moonPack.js");
 const worldUpgrade = require("./worldUpgrade.js");
 const worldContract = require("./worldContract.js");
 const { runStep } = require("./migrationTransaction");
+const { keepFences } = require("./storeFence");
+const storeJob = require("./storeJob.js");
+const { createTeller, timeLine } = require("./progress.js");
 const worldReadiness = require("./worldReadiness.js");
 const startupReadiness = require("./startupReadiness.js");
 const hotGate = require("./hotGate.js");
@@ -45,7 +48,7 @@ const hotBackup = require("./hotBackup.js");
 const fastUpdate = require("./fastUpdate.js");
 const prebuiltMarketModule = require("./prebuiltMarket.js");
 const MARKET_REBUILD_NOTICE = "The market program must be rebuilt after this update";
-const { neededConversion, prepareSharedWorld } = require("./sharedWorldConversion.js");
+const { neededConversion, prepareSharedWorld, copyStore } = require("./sharedWorldConversion.js");
 const { recoverHint, listInstallStaging } = require("./state.js");
 
 const { toAbs, key } = fullTree;
@@ -261,6 +264,11 @@ function placeFile(target, { source, text, mode, flush = false }) {
   const tmp = `${target}.lu-update-new`;
   if (text !== undefined) fs.writeFileSync(tmp, text, { flush });
   else fs.copyFileSync(source, tmp);
+  placeCopied(target, source, mode);
+}
+
+function placeCopied(target, source, mode) {
+  const tmp = `${target}.lu-update-new`;
   const m = mode !== undefined ? mode : source ? fs.statSync(source).mode & 0o777 : undefined;
   if (m !== undefined) {
     try {
@@ -301,17 +309,6 @@ function hasTable(file, table) {
   }
 }
 
-function quickCheck(file) {
-  const { DatabaseSync } = require("node:sqlite");
-  const db = new DatabaseSync(file, { readOnly: true });
-  try {
-    const row = db.prepare("PRAGMA quick_check").get();
-    return row && Object.values(row)[0] === "ok";
-  } finally {
-    db.close();
-  }
-}
-
 function dirSize(dir) {
   let total = 0;
   const stack = [dir];
@@ -337,39 +334,17 @@ function backupRootOf(deps, root) {
   return typeof deps.backup.defaultBackupRoot === "function" ? deps.backup.defaultBackupRoot(root) : path.join(root, "_backup", "lu-data");
 }
 
-function acquireFence(file) {
-  const fence = require("./storeFence").acquireStoreFence(file, { ownerRole: "maintenance", exclusive: true });
+// `times` ({ leaseMs, everyMs }) is for tests: a lock that lasts a second instead of ten minutes.
+function acquireFence(file, times) {
+  const fence = require("./storeFence").acquireStoreFence(file, { ownerRole: "maintenance", exclusive: true, leaseMs: times?.leaseMs });
   if (!fence.ok) throw new Refused(fence.refusals[0]);
   return fence;
-}
-
-// Backup snapshots, rehearsal and final evidence share one continuously fenced
-// source. A slow awaited npm process must not suspend the lease heartbeat.
-function fenceHeartbeat(fences) {
-  let error = null;
-  let reservedMarketFence = null;
-  const renewExcept = (workingFence = null) => {
-    if (error) throw error;
-    for (const fence of fences) if (fence !== workingFence && fence !== reservedMarketFence) fence.renew();
-  };
-  const timer = setInterval(() => {
-    // The backup checks Market's lease inside its write transaction. A second
-    // connection cannot renew that lease until SQLite releases the reservation.
-    try { renewExcept(); } catch (caught) { error = caught; }
-  }, 15000);
-  timer.unref();
-  return {
-    assert() { if (error) throw error; for (const fence of fences) fence.assertHeld(); },
-    renewExcept,
-    setMarketSnapshotReservation(fence) { reservedMarketFence = fence; },
-    stop() { clearInterval(timer); },
-  };
 }
 
 // pre.read maps a database to the file to open (a private copy in a dry run); absent = the file itself.
 const readOf = (pre) => pre.read || ((file) => file);
 
-async function prepareGameStore(pre, deps, dataRoot = null) {
+async function prepareGameStore(pre, deps, dataRoot = null, keeper = null) {
   const target = pre.sharedConversion || pre.freshShared;
   if (!target) return null;
   try {
@@ -377,7 +352,7 @@ async function prepareGameStore(pre, deps, dataRoot = null) {
       packageRoot: pre.plan.packageRoot, scratchDir: pre.scratchDir || path.join(pre.backupRoot, ".work"), target, deps,
       worldFile: pre.sharedConversion ? (dataRoot ? toAbs(dataRoot, pre.inventory.worldDatabase) : readOf(pre)(pre.worldFile)) : null,
       marketFile: pre.sharedConversion && pre.marketFile ? (dataRoot ? toAbs(dataRoot, pre.inventory.marketDatabase) : readOf(pre)(pre.marketFile)) : null,
-      backupReady: Boolean(dataRoot),
+      backupReady: Boolean(dataRoot), keeper,
     });
   } catch (error) {
     throw new Refused(refusal("SHARED_SCHEMA_CONVERSION_FAILED",
@@ -392,35 +367,79 @@ function savePreparationTarget(packageRoot, worldFile, worldExists) {
   return { sharedConversion: null, freshShared: fresh.schemaVersion ? fresh : null };
 }
 
-function publishPreparedGame(worldFile, prepared, oldLease, fences) {
+async function publishPreparedGame(worldFile, prepared, oldLease, fences, times) {
   if (oldLease) {
     oldLease.release();
     fences.splice(fences.indexOf(oldLease), 1);
   }
   fs.mkdirSync(path.dirname(worldFile), { recursive: true });
   for (const suffix of SIDECARS) fs.rmSync(worldFile + suffix, { force: true });
-  placeFile(worldFile, { source: prepared.file, flush: true });
-  if (sha256File(worldFile) !== sha256File(prepared.file)) {
+  // Awaited: the other stores' locks are renewed meanwhile.
+  const { sha256File: hashOf } = require("./backup.js");
+  await fs.promises.copyFile(prepared.file, `${worldFile}.lu-update-new`);
+  placeCopied(worldFile, prepared.file);
+  if (await hashOf(worldFile) !== await hashOf(prepared.file)) {
     throw new Error("The published Game differs from the verified shared-schema copy.");
   }
-  const replacement = acquireFence(worldFile);
+  const replacement = acquireFence(worldFile, times);
   fences.push(replacement);
   return replacement;
 }
 
-function rehearseCopies({ world, market, codeRoot, contract, steps, target, pendingMarket }) {
-  worldUpgrade.migrate({ dbPath: world, codeRoot, target: contract, steps, targetLevel: target, createIdentity: true });
-  if (fs.existsSync(market)) applyMarketSteps(market, pendingMarket, () => {});
+// proof = { source, leaseOf }: the read of the live world the copy was made from. One read of the raised copy, held
+// against it, proves the copy, every step and the identity together. A copy has no lock to keep: only `teller` ticks.
+function rehearseCopies({ world, market, codeRoot, contract, steps, target, pendingMarket, proof = null, teller = null }) {
+  worldUpgrade.migrate({ dbPath: world, codeRoot, target: contract, steps, targetLevel: target, createIdentity: true, proveLater: Boolean(proof), keeper: teller });
+  if (proof) {
+    const raised = worldUpgrade.capture(world, { leaseOf: proof.leaseOf, exactRows: true });
+    try { worldUpgrade.prove(proof.source, raised); }
+    catch (error) {
+      throw Object.assign(new Error(`The migration failed on the trial copy: ${error.message}`), { code: "LU_MIGRATION_APPLY", details: error.details, cause: error });
+    }
+  }
+  if (fs.existsSync(market)) applyMarketSteps(market, pendingMarket, () => {}, undefined, teller);
   return { ok: true };
 }
 
+// How this run proves that no saved row was lost, doubled or changed (docs/LU-WORLD-MIGRATIONS.md). Backup snapshots,
+// rehearsal and final evidence share one continuously fenced source.
+// exact (no pending step may rewrite protected rows): the world is read three times. `before` is held against the
+// raised trial copy, before the live world is touched, and against the live world after the last write, inside the
+// transaction of that write. Otherwise every step also reads the world before and after itself, as it always did.
+function readBefore({ worldFile, lease, marketFile, marketLease, otherStores, raised, pendingMarket, keeper, teller }) {
+  const exact = worldUpgrade.exactFor(raised);
+  const world = fs.existsSync(worldFile) ? worldUpgrade.capture(worldFile, { lease, exactRows: exact, populationProjection: !exact, keeper, teller }) : null;
+  const market = marketFile && fs.existsSync(marketFile) ? worldUpgrade.capture(marketFile, { lease: marketLease, exactRows: !pendingMarket.length, keeper, teller }) : null;
+  for (const store of otherStores) store.before = worldUpgrade.capture(store.file, { lease: store.lease, exactRows: true, keeper, teller });
+  return { exact, world, market };
+}
+function proveOthers({ before, marketFile, marketLease, otherStores, pendingMarket, keeper }) {
+  if (before.market) worldUpgrade.prove(before.market, worldUpgrade.capture(marketFile, { lease: marketLease, exactRows: !pendingMarket.length, keeper }));
+  for (const store of otherStores) worldUpgrade.prove(store.before, worldUpgrade.capture(store.file, { lease: store.lease, exactRows: true, keeper }));
+}
+// Said before the question, and in a run that asks none: how long this takes here.
+// besides: the work of this run that the size of the saved data says nothing about.
+function raiseTime(root, inventory, raised, besides = []) {
+  const stores = inventory.entries.filter((entry) => entry.type === "file" && entry.sqlite === "main");
+  const line = timeLine({ bytes: stores.reduce((sum, entry) => sum + entry.size, 0), files: stores.map((entry) => toAbs(root, entry.path)),
+    job: "raise", exact: worldUpgrade.exactFor(raised) });
+  const more = besides.filter(Boolean);
+  return more.length ? `${line} More time on top for: ${more.join(", ")}.` : line;
+}
+const updateTime = (root, pre) => raiseTime(root, pre.inventory, pre.pendingSteps, [pre.plan.dependencyChanged && "installing the server packages",
+  pre.sharedConversion && "converting the saved world"]).replace(/^Takes/, "The saved world takes");
+const trialProof = (before, prepared, lease) => (before.exact && before.world && !prepared ? { source: before.world, leaseOf: { instanceId: lease.instanceId } } : null);
+const finalProof = (before, raised) => (before.world ? { proveFrom: { source: before.world, exactRows: before.exact,
+  projections: [...new Set(raised.flatMap((step) => step.preservation || []))] } } : {});
+
 function stepPins(steps) { return steps.map(({ id, contentHash }) => [id, contentHash]); }
 
-function rehearseInWorker(input) {
-  return new Promise((resolve, reject) => {
+async function rehearseInWorker(input, keeper) {
+  let worker;
+  const work = new Promise((resolve, reject) => {
     let response;
     let failure;
-    const worker = new Worker(__filename, { workerData: { luUpdaterRehearsal: input } });
+    worker = new Worker(__filename, { workerData: { luUpdaterRehearsal: input } });
     worker.once("message", (value) => { response = value; });
     worker.once("error", (error) => { failure = error; });
     worker.once("exit", (code) => {
@@ -434,9 +453,12 @@ function rehearseInWorker(input) {
       else reject(new Error("The update rehearsal worker did not report success."));
     });
   });
+  work.catch(() => {});
+  try { return await (keeper ? Promise.race([work, keeper.lost]) : work); }
+  catch (error) { await worker.terminate(); throw error; }
 }
 
-async function rehearse(pre, backupPath, deps, preparedWorld = null) {
+async function rehearse(pre, backupPath, deps, preparedWorld = null, { keeper = null, proof = null, teller = null } = {}) {
   // A dry run of update works outside the target folder (pre.scratchDir).
   const work = pre.scratchDir || path.join(pre.backupRoot, ".work");
   // The path is fixed below this install's backup root; never use data paths
@@ -451,17 +473,17 @@ async function rehearse(pre, backupPath, deps, preparedWorld = null) {
       const target = path.join(dir, name);
       if (name === "world.sqlite" && preparedWorld) await fs.promises.copyFile(preparedWorld.file, target);
       else if (rel && backupPath) await fs.promises.copyFile(toAbs(path.join(backupPath, "data"), rel), target);
-      else if (rel) (deps.backup.copySqlite || require("./backup.js").copySqlite)(readOf(pre)(toAbs(pre.plan.installRoot, rel)), target);
+      else if (rel) await copyStore(deps, readOf(pre)(toAbs(pre.plan.installRoot, rel)), target, keeper);
     }
     const input = { world: path.join(dir, "world.sqlite"), market: path.join(dir, "market.sqlite"),
-      codeRoot: pre.plan.packageRoot, contract: pre.contract, target: pre.target };
+      codeRoot: pre.plan.packageRoot, contract: pre.contract, target: pre.target, proof };
     if (!backupPath || deps.worldLevel.loadSteps !== require("./worldLevel.js").loadSteps) {
-      return rehearseCopies({ ...input, steps: pre.steps, pendingMarket: pre.pendingMarket });
+      return rehearseCopies({ ...input, steps: pre.steps, pendingMarket: pre.pendingMarket, teller });
     }
     // Auditing the copied world can outlast the live store leases. The main
     // thread retains the exact fences and renews them until the worker joins.
     return await rehearseInWorker({ ...input, worldPins: stepPins(pre.steps),
-      marketPins: stepPins(pre.marketSteps), pendingMarketIds: pre.pendingMarket.map(step => step.id) });
+      marketPins: stepPins(pre.marketSteps), pendingMarketIds: pre.pendingMarket.map(step => step.id) }, keeper);
   } finally {
     for (const name of ["world.sqlite", "market.sqlite"]) removeWithSidecars(path.join(dir, name));
     fs.rmdirSync(dir);
@@ -472,7 +494,7 @@ async function rehearse(pre, backupPath, deps, preparedWorld = null) {
   }
 }
 
-function verifyKeptFiles(root, backupPath, pre, written, skipStores = false) {
+function verifyKeptFiles(root, backupPath, pre, written, skipStores = false, keeper = null) {
   const manifest = readJson(path.join(backupPath, "manifest.json"));
   if (!manifest || !Array.isArray(manifest.entries)) throw new Error("The verified backup manifest disappeared.");
   const managed = new Set([...written.keys(), ...pre.plan.removed].map(key));
@@ -486,6 +508,7 @@ function verifyKeptFiles(root, backupPath, pre, written, skipStores = false) {
         ["config/lu-version.json", ".evejs-installed-files.json"].includes(key(entry.path)) ||
         key(entry.path).startsWith("_local/living-universe-direct-deploy/") ||
         (stores && stores.has(key(entry.path)))) continue;
+    keeper?.tick();
     const current = toAbs(root, entry.path);
     if (!fs.existsSync(current) || sha256File(current) !== entry.sha256) throw new Error(`Protected persistent file ${entry.path} changed during the update.`);
   }
@@ -496,14 +519,14 @@ function persistentPaths(inventory) {
     .map(entry => entry.path);
 }
 
-function fenceOtherStores(root, inventory, knownFiles, fences) {
+function fenceOtherStores(root, inventory, knownFiles, fences, times) {
   const stores = [];
   for (const entry of inventory.entries) {
     if (entry.type !== "file" || entry.sqlite !== "main") continue;
     const file = toAbs(root, entry.path);
     if (knownFiles.includes(file)) continue;
-    const lease = acquireFence(file); fences.push(lease);
-    stores.push({ file, lease, before: worldUpgrade.capture(file, { lease }) });
+    const lease = acquireFence(file, times); fences.push(lease);
+    stores.push({ file, lease });
   }
   return stores;
 }
@@ -556,7 +579,7 @@ function pendingMarketSteps(marketFile, steps) {
   }
 }
 
-function applyMarketSteps(file, steps, log, lease) {
+function applyMarketSteps(file, steps, log, lease, keeper = null) {
   const { DatabaseSync } = require("node:sqlite");
   const db = new DatabaseSync(file);
   try {
@@ -565,7 +588,7 @@ function applyMarketSteps(file, steps, log, lease) {
       db.exec("BEGIN IMMEDIATE");
       try {
         if (lease) lease.renewInTransaction(db);
-        const before = worldUpgrade.capture(db, { lease });
+        const before = worldUpgrade.capture(db, { lease, keeper });
         if (typeof step.check === "function") {
           const verdict = runStep(db, () => step.check(db));
           if (verdict === false || (verdict && verdict.ok === false)) throw new Error(`Market step ${step.id} cannot run: ${(verdict && verdict.reason) || "its check failed"}.`);
@@ -575,7 +598,8 @@ function applyMarketSteps(file, steps, log, lease) {
         runStep(db, () => step.apply(db));
         db.prepare(`INSERT INTO ${MARKET_STEPS_TABLE} (id, description, applied_at,content_hash) VALUES (?, ?, ?, ?)`).run(step.id, step.description, new Date().toISOString(), step.contentHash);
         if (lease) lease.renewInTransaction(db, { allowExpiredWhileLocked: true });
-        worldUpgrade.prove(before, worldUpgrade.capture(db, { lease }));
+        worldUpgrade.prove(before, worldUpgrade.capture(db, { lease, keeper }));
+        if (lease) lease.renewInTransaction(db, { allowExpiredWhileLocked: true });
         db.exec("COMMIT");
       } catch (error) {
         try { db.exec("ROLLBACK"); } catch { /* already ended */ }
@@ -701,6 +725,13 @@ function rehearsalBytes(pre) {
 
 const spaceShort = (space) => `needs about ${sizeText(space.needed)}, the drive holding ${space.at} has ${sizeText(space.free)} free`;
 
+// The world is played from another folder (_local/gameStore.root or the data variables): this tool would back up and
+// raise the copy left in _local/gameStore, or make an empty world there, and say ok.
+function refuseWorldElsewhere(root, inventory, again) {
+  const found = require("../../server/src/_secondary/luWorldLevelGate").worldElsewhere(root, inventory.dataRootOverride, again);
+  if (found) throw new Refused(refusal(found.code, found.message, found.next, { variables: inventory.dataRootOverride || null }));
+}
+
 // audit: "full" = whole-store damage+outbox audit of every main store; "outbox" = the cheap queued-operations probe only.
 async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}) {
   if (!pkg || !fs.existsSync(pkg) || !fs.statSync(pkg).isDirectory()) {
@@ -728,12 +759,7 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
   // skips P1's server check must refuse the data-root override itself; createBackup below runs
   // with skipChecks, so P5 refuses here whatever P1 said.
   const inventory = deps.inventory.buildInventory(root, {});
-  if (inventory.dataRootOverride && Object.keys(inventory.dataRootOverride).length) {
-    const names = Object.keys(inventory.dataRootOverride);
-    throw new Refused(refusal("DATA_ROOT_OVERRIDE",
-      `${names.join(" and ")} ${names.length > 1 ? "are" : "is"} set, so the server keeps its world outside this install's _local folder. The update only backs up and migrates the install's own data.`,
-      `Run the command again without ${names.join(" or ")} set.`, { variables: inventory.dataRootOverride }));
-  }
+  refuseWorldElsewhere(root, inventory, "Run the update again.");
   if (inventory.preservationIssues && inventory.preservationIssues.length) {
     throw new Refused(refusal("PRESERVATION_INVENTORY_INCOMPLETE", "LU cannot preserve the complete save because some persistent data is linked, external or unreadable.",
       "Keep the existing world. Put every persistent store under a supported, fully backed-up install layout before updating.", inventory.preservationIssues));
@@ -867,7 +893,11 @@ async function precheck(root, pkg, deps, options, notes, { audit = "full" } = {}
   if (!blockers.length && !unchecked) {
     for (const entry of inventory.entries) {
       if (entry.type !== "file" || entry.sqlite !== "main") continue;
-      if (audit === "full") worldUpgrade.capture(read(toAbs(root, entry.path)));
+      if (audit === "full") {
+        const teller = createTeller({ log: options.log, everyMs: options.tellEveryMs });
+        teller.step(`Checking ${path.basename(entry.path)}`);
+        try { worldUpgrade.capture(read(toAbs(root, entry.path)), { exactRows: true, teller }); } finally { teller.stop(); }
+      }
       else if (fs.existsSync(toAbs(root, entry.path))) worldUpgrade.probeOutbox(read(toAbs(root, entry.path)));
     }
   }
@@ -1156,17 +1186,20 @@ function releaseLeftoverLease(deps, st, warnings) {
 
 // The plan's market notes follow from the class: nothing to rebuild when the release's program goes in,
 // and the build path when the folder has no verified program and the release's cannot be used.
-function marketNotices(pre, classified, root, platform, dryRun = false) {
+// launcherWarning: prebuiltMarket.launcherNameWarning's words, or null.
+function marketNotices(pre, classified, root, platform, launcherWarning, dryRun = false) {
   if (classified.prebuilt.market) {
     pre.notices = pre.notices.filter((n) => !n.startsWith(MARKET_REBUILD_NOTICE));
-    pre.notices.push(dryRun
-      ? "The update will install the ready-built market program from the release for this folder; you do not need to build it."
-      : "The ready-built market program from the release is installed for this folder; you do not need to build it.");
+    pre.notices.push((dryRun
+      ? "The update will install the ready-built market program from the release for this folder"
+      : "The ready-built market program from the release is installed for this folder") +
+      (launcherWarning ? "." : "; you do not need to build it."));
   } else if (pre.marketUnverified && !pre.notices.some((n) => n.startsWith(MARKET_REBUILD_NOTICE))) {
     const why = classified.prebuilt.marketProblem;
     pre.notices.push(`The market program in this folder is not built and verified for it${why ? `, and the release's ready-built one cannot be used (${why})` : ""}. ` +
       marketProgram.rebuildAdvice(root, platform));
   }
+  if (launcherWarning) pre.notices.push(launcherWarning);
 }
 
 /**
@@ -1290,6 +1323,8 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
   let marketLease = null;
   const fences = [];
   let heartbeat = null;
+  let teller = null;
+  const times = options.lockTimes;
   let st = null; // the state file's content once written
   let backupPath = null;
   let crashed = false;
@@ -1336,7 +1371,10 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     // class never writes the world or the market; anything else runs today's full path below.
     const classified = fastUpdate.fastClass(pre, { deps, installRoot: root });
     if (classified.refusal) throw new Refused(classified.refusal);
-    marketNotices(pre, classified, root, options.platform, options.dryRun);
+    // Asked once, before any write: the market step writes the record this looks at.
+    const launcherWarning = prebuiltMarketModule.launcherNameWarning({ installRoot: root, packageRoot: pkg, platform: options.platform });
+    if (launcherWarning) warnings.push(launcherWarning);
+    marketNotices(pre, classified, root, options.platform, launcherWarning, options.dryRun);
     const lines = planLines(summary, pre.blockers, pre.notices, Boolean(pre.unchecked));
     lines.push(...sweptNotes);
     // Owner rule: the plan shows the backup folder's size and the free space before the question.
@@ -1401,9 +1439,11 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
         const space = view.room(rehearsalBytes(pre));
         if (!space.ok) noRoom = `not enough free space: ${spaceShort(space)}`;
         else {
+          teller = createTeller({ log, everyMs: options.tellEveryMs });
+          teller.step("Trying the change on a copy");
           try {
             preparedWorld = await prepareGameStore(pre, deps);
-            try { await rehearse(pre, null, deps, preparedWorld); }
+            try { await rehearse(pre, null, deps, preparedWorld, { teller }); }
             catch (error) { throw trialFailed(error); }
           } catch (error) {
             if (!isNoRoom(error)) throw error;
@@ -1419,6 +1459,7 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
       if (noRoom) lines.push(`  The trial run of the data steps: not checked in a dry run (${noRoom}).`);
       return done(preparedWorld?.receipt ? { sharedSchemaConversion: preparedWorld.receipt } : {});
     }
+    if (!classified.fast) lines.push(updateTime(root, pre));
     if (!options.yes) {
       const yes = typeof options.confirm === "function" ? await options.confirm(lines, summary) : false;
       if (!yes) throw new Refused(refusal("CANCELLED", "The update was cancelled.", "Run it again and answer y to go ahead."));
@@ -1447,7 +1488,7 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
       throw new Refused(refusal("PACKAGE_CHANGED", "The target release changed after confirmation.", "Review the intact release and run update again."));
     }
     pre = rechecked;
-    marketNotices(pre, classified, root, options.platform);
+    marketNotices(pre, classified, root, options.platform, launcherWarning);
     if (pre.blockers.length) {
       throw new Refused(refusal("MIGRATION_BLOCKED", pre.blockers.join(" "),
         "Keep using the installed version until a supported world-preserving migration is available."));
@@ -1467,26 +1508,30 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
 
     // 3. Backup (P2), verified, pinned.
     if (pre.worldFile && fs.existsSync(pre.worldFile)) {
-      lease = deps.backup.acquireMaintenanceLease(pre.worldFile);
+      lease = deps.backup.acquireMaintenanceLease(pre.worldFile, times?.leaseMs ? { leaseMs: times.leaseMs } : {});
       if (lease && lease.ok === false) throw new Refused(lease.refusals[0]);
       if (lease) fences.push(lease);
     }
-    if (pre.marketFile && fs.existsSync(pre.marketFile)) { marketLease = acquireFence(pre.marketFile); fences.push(marketLease); }
-    const otherStores = fenceOtherStores(root, pre.inventory, [pre.worldFile, pre.marketFile], fences);
+    if (pre.marketFile && fs.existsSync(pre.marketFile)) { marketLease = acquireFence(pre.marketFile, times); fences.push(marketLease); }
+    const otherStores = fenceOtherStores(root, pre.inventory, [pre.worldFile, pre.marketFile], fences, times);
     writeState({ leaseInstanceId: lease?.instanceId || null, storeFences: fences.map(f => ({ path: f.path || f.worldFile, instanceId: f.instanceId })) });
-    heartbeat = fenceHeartbeat(fences);
+    heartbeat = keepFences(fences, times);
     heartbeat.assert();
-    let sourceWorld = fs.existsSync(pre.worldFile) ? worldUpgrade.capture(pre.worldFile, { lease, populationProjection: true }) : null;
-    const sourceMarket = pre.marketFile && fs.existsSync(pre.marketFile) ? worldUpgrade.capture(pre.marketFile, { lease: marketLease }) : null;
+    teller = createTeller({ log, steps: 7, everyMs: options.tellEveryMs });
+    teller.step("Reading the saved world as it is now");
+    const stores = { marketFile: pre.marketFile, marketLease, otherStores, pendingMarket: pre.pendingMarket, keeper: heartbeat };
+    const before = readBefore({ ...stores, worldFile: pre.worldFile, lease, raised: pre.pendingSteps, teller });
+    teller.step("Making the backup");
     const made = await deps.backup.createBackup(root, {
       kind: "pre-update", pinned: true, label: options.label || `before LU ${pre.pkgStamp.luRelease}`,
       runLock: lock, lease, leases: fences, ignoreState: true, skipChecks: true, prune: false, now: options.now, deps: inventoryDeps(deps),
-      onMarketSnapshotReservation: heartbeat.setMarketSnapshotReservation,
+      keeper: heartbeat, teller,
     });
     if (!made.ok) throw new Refused(made.refusals[0]);
     backupPath = made.backup.path;
     writeState({ backupPath, backup: made.backup.name });
-    const verified = await deps.backup.verifyBackup(backupPath);
+    teller.step("Checking the backup");
+    const verified = await deps.backup.verifyBackup(backupPath, { checkedBefore: true });
     if (!verified.ok) {
       throw new Refused(refusal("BACKUP_UNVERIFIED", `The pre-update backup ${made.backup.name} did not verify, so nothing was updated.`,
         "Check the disk, then run the update again.", { backup: backupPath, problems: verified.problems }));
@@ -1496,19 +1541,21 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     // Re-plan against the fenced save and rehearse both stores from this SAME
     // verified backup. Facts gathered before a confirmation are not evidence.
     worldUpgrade.plan({ dbPath: pre.worldFile, codeRoot: pkg, target: pre.contract, steps: pre.steps, targetLevel: pre.target });
-    preparedWorld = await prepareGameStore(pre, deps, path.join(backupPath, "data"));
+    teller.step("Trying the change on a copy");
+    preparedWorld = await prepareGameStore(pre, deps, path.join(backupPath, "data"), heartbeat);
     if (preparedWorld) {
       const space = deps.inventory.checkDiskSpace({ installRoot: root, backupRoot: pre.backupRoot, neededBytes: 0,
         installNeededBytes: pre.installNeededBytes + fs.statSync(preparedWorld.file).size });
       if (!space.ok) throw new Refused(space.refusals[0]);
     }
-    await rehearse(pre, backupPath, deps, preparedWorld);
+    await rehearse(pre, backupPath, deps, preparedWorld, { keeper: heartbeat, proof: trialProof(before, preparedWorld, lease) });
     heartbeat.assert();
     at("backed-up", { backup: backupPath });
 
     // Program part of the backup, then the state file: from here the guard refuses to start.
     saveProgram(root, backupPath, pre.plan, { from: pre.installed.stamp, to: pre.pkgStamp, packageRoot: pkg });
     const created = [...pre.plan.added];
+    teller.step("Installing the new program files");
     writeState({
       op: "update", phase: "applying", startedAt: new Date().toISOString(), installRoot: root, packageRoot: pkg,
       backup: made.backup.name, backupPath, created, modulesAside: [], dataTouched: persistentPaths(pre.inventory),
@@ -1603,24 +1650,25 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
 
     // 6. World steps (P4) and market steps (spec 5), after the backup, on the live files.
     writeState({ phase: "migrating" });
+    teller.step("Raising the world data");
     const touch = [...new Set([...st.dataTouched, pre.inventory.worldDatabase || "_local/gameStore/gamestore.sqlite"])];
     if (pre.pendingMarket.length) touch.push(pre.inventory.marketDatabase);
     if (touch.length) writeState({ dataTouched: touch });
     if (preparedWorld) {
       heartbeat.assert();
       at("publishing-converted-world", {});
-      lease = publishPreparedGame(pre.worldFile, preparedWorld, lease, fences);
+      lease = await publishPreparedGame(pre.worldFile, preparedWorld, lease, fences, times);
       writeState({ leaseInstanceId: lease.instanceId, storeFences: fences.map(f => ({ path: f.path || f.worldFile, instanceId: f.instanceId })) });
       // The converter proved the legacy rows. Audit subsequent world steps
       // under this replacement owner's exact maintenance token.
-      sourceWorld = worldUpgrade.capture(pre.worldFile, { lease, populationProjection: true });
+      before.world = worldUpgrade.capture(pre.worldFile, { lease, exactRows: before.exact, populationProjection: !before.exact, keeper: heartbeat, teller });
       at("published-converted-world", {});
     }
     if (!fs.existsSync(pre.worldFile)) {
       track(pre.inventory.worldDatabase || "_local/gameStore/gamestore.sqlite");
       fs.mkdirSync(path.dirname(pre.worldFile), { recursive: true });
       new (require("node:sqlite").DatabaseSync)(pre.worldFile).close();
-      lease = acquireFence(pre.worldFile); fences.push(lease);
+      lease = acquireFence(pre.worldFile, times); fences.push(lease);
       writeState({ leaseInstanceId: lease.instanceId, storeFences: fences.map(f => ({ path: f.path || f.worldFile, instanceId: f.instanceId })) });
     }
     heartbeat.assert();
@@ -1628,15 +1676,16 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     // Market and additional stores still need their separate maintenance leases.
     const renewPeerStores = () => heartbeat.renewExcept(lease);
     const ran = worldUpgrade.migrate({ dbPath: pre.worldFile, codeRoot: pkg, target: pre.contract, steps: pre.steps,
-      targetLevel: pre.target, lease, log, onProgress: renewPeerStores });
+      targetLevel: pre.target, lease, log, onProgress: renewPeerStores, keeper: heartbeat, proveLater: before.exact && Boolean(before.world) });
     log(`World steps run: ${ran.ran.length} (level ${ran.fromLevel} -> ${ran.toLevel}).`);
     at("migrated-world", {});
-    if (pre.pendingMarket.length) applyMarketSteps(pre.marketFile, pre.pendingMarket, log, marketLease);
+    if (pre.pendingMarket.length) applyMarketSteps(pre.marketFile, pre.pendingMarket, log, marketLease, heartbeat);
     at("migrated-market", {});
     at("migrated", {});
 
     // 7. Stamp, receipts, new-world level, then verify.
     writeState({ phase: "verifying" });
+    teller.step("Comparing every saved row with the world as it was before");
     const evejsNow = (readJson(toAbs(root, fullTree.VERSION_REL)) || {}).evejsVersion || pre.pkgStamp.evejsVersion;
     const newStamp = { ...pre.pkgStamp, evejsVersion: evejsNow };
     track(fullTree.STAMP_REL);
@@ -1660,8 +1709,10 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     const readBack = deps.stamp.readStamp(root);
     if (!readBack.present || !startupReadiness.sameStamp(readBack.stamp, newStamp) ||
         readBack.liveEvejsVersion !== newStamp.evejsVersion) problems.push("the LU and EveJS versions did not read back");
-    for (const file of [pre.worldFile, pre.marketFile]) {
-      if (file && fs.existsSync(file) && !quickCheck(file)) problems.push(`${path.basename(file)} failed its check`);
+    for (const [file, held] of [[pre.worldFile, lease], [pre.marketFile, marketLease]]) {
+      if (!file || !fs.existsSync(file)) continue;
+      const check = await heartbeat.whileReading(held, file, () => storeJob.runStoreJob("quickCheck", [file], { keeper: heartbeat }));
+      if (!check.ok) problems.push(`${path.basename(file)} failed its check`);
     }
     if (pre.worldFile && fs.existsSync(pre.worldFile)) {
       const level = deps.worldLevel.checkWorldLevel({ dbPath: pre.worldFile, codeLevel: pre.target });
@@ -1669,10 +1720,9 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     }
     if (problems.length) throw new Error(`The check after the update failed: ${problems.join("; ")}.`);
     heartbeat.renewExcept();
-    // The world's final proof against sourceWorld runs inside the challenge transaction below (F5').
-    if (sourceMarket) worldUpgrade.prove(sourceMarket, worldUpgrade.capture(pre.marketFile, { lease: marketLease }));
-    for (const store of otherStores) worldUpgrade.prove(store.before, worldUpgrade.capture(store.file, { lease: store.lease }));
-    verifyKeptFiles(root, backupPath, pre, written);
+    // The world's own comparison is the last one, inside the challenge transaction below (F5').
+    proveOthers({ ...stores, before });
+    verifyKeptFiles(root, backupPath, pre, written, false, heartbeat);
     const readinessBackup = { name: made.backup.name, manifestHash: sha256File(path.join(backupPath, "manifest.json")) };
     for (const rel of [worldReadiness.PENDING_REL, worldReadiness.READY_REL]) {
       track(rel);
@@ -1680,8 +1730,9 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     }
     const pending = worldReadiness.createPending(root, { worldPath: pre.worldFile, backup: readinessBackup, stamp: newStamp });
     if (!pending.ok) throw new Error(pending.message || "The first-start readiness challenge could not be saved.");
-    worldUpgrade.recordUpgradeChallenge({ dbPath: pre.worldFile, lease, pending: pending.pending, onProgress: renewPeerStores,
-      ...(sourceWorld ? { proveFrom: { source: sourceWorld, projections: [...new Set(pre.pendingSteps.flatMap(step => step.preservation || []))] } } : {}) });
+    const proven = worldUpgrade.recordUpgradeChallenge({ dbPath: pre.worldFile, lease, pending: pending.pending, onProgress: renewPeerStores,
+      keeper: heartbeat, teller, ...finalProof(before, pre.pendingSteps) });
+    if (!ran.evidence.length) ran.evidence = pre.pendingSteps.map((step) => ({ id: step.id, contentHash: step.contentHash, proof: proven.proof }));
     at("verified", {});
 
     // Keep the verified rollback and its old node_modules until this world boots.
@@ -1697,6 +1748,7 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     deps.state.clearState(root);
     st = null;
     heartbeat.stop();
+    teller.stop();
     if (lease) {
       lease.release();
       lease = null;
@@ -1740,6 +1792,7 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     return { ok: true, applied: true, ready: false, phase: "applied_pending_startup", plan: summary, planSha256, lines: done, blockers: pre.blockers, notices: pre.notices, notes, backup: made.backup, stamp: newStamp, pruned, warnings, refusals: [], ...timings };
   } catch (error) {
     if (heartbeat) heartbeat.stop();
+    if (teller) teller.stop();
     if (error instanceof SimulatedCrash) {
       crashed = true;
       return { ok: false, crashed: true, step: error.message, warnings, refusals: [refusal("CRASHED", `Simulated stop at ${error.message}.`, `${recoverHint(root, st)}.`)], ...finishTimings() };
@@ -1807,6 +1860,7 @@ async function updateInstall(installRoot, packageRoot, options = {}) {
     }
   } finally {
     if (heartbeat) heartbeat.stop();
+    if (teller) teller.stop();
     if (preparedWorld) {
       try { preparedWorld.cleanup(); }
       catch (error) { warnings.push(`Could not remove the private conversion scratch area: ${error.message}`); }
@@ -1962,6 +2016,12 @@ async function hotApply(installRoot, packageRoot, options = {}) {
       ...planLines(summary, pre.blockers, pre.notices).slice(1, 3),
       "  The world and market are not opened for writing. A byte copy of them is kept first, so undo-update rewinds everything.",
       "  The first start after a hot-apply is not witnessed by a readiness check: you confirm it yourself with confirm-update."];
+    // A new release stamp alone can change the market record name the folder's helper wants.
+    const launcherWarning = prebuiltMarketModule.launcherNameWarning({ installRoot: root, packageRoot: pkg, platform: options.platform });
+    if (launcherWarning) {
+      lines.push(`  Note: ${launcherWarning}`);
+      warnings.push(launcherWarning);
+    }
     at("checked", {});
     if (options.dryRun) {
       return { ok: true, dryRun: true, hot: true, plan: summary, lines, blockers: [], notices: pre.notices, notes, warnings, refusals: [] };
@@ -2079,7 +2139,8 @@ async function hotApply(installRoot, packageRoot, options = {}) {
     }
     const done = [`LU ${newStamp.luRelease} (bundle ${newStamp.bundle}) program files applied; the world and market were not touched.`,
       `Hot-apply pending confirm: the byte copy ${made.backup.name} stays pinned. Start LU; when the start is good run '${CLI} confirm-update'.`,
-      `To go back (files, world and market): '${CLI} undo-update'.`, ...pre.notices];
+      `To go back (files, world and market): '${CLI} undo-update'.`, ...pre.notices,
+      ...(launcherWarning ? [launcherWarning] : [])];
     done.forEach(log);
     return { ok: true, applied: true, hot: true, ready: true, phase: "hot-applied", plan: summary, lines: done, blockers: [], notices: pre.notices,
       notes, backup: made.backup, stamp: newStamp, warnings, refusals: [] };
@@ -2297,9 +2358,8 @@ async function undoUpdate(installRoot, options = {}) {
     const servers = await deps.inventory.checkServersStopped(root, { env: options.env });
     if (!servers.ok) return refused(servers.refusals[0]);
     const inventory = deps.inventory.buildInventory(root, {});
-    if (inventory.dataRootOverride && Object.keys(inventory.dataRootOverride).length) {
-      return refused(refusal("DATA_ROOT_OVERRIDE", "EVEJS_DATA_ROOT or EVEJS_GAMESTORE_DATA_DIR is set, so the world is outside this install.", "Run the command again without them set.", { variables: inventory.dataRootOverride }));
-    }
+    const elsewhere = require("./backup").dataRootOverrideRefusal(inventory, root);
+    if (elsewhere) return refused(elsewhere);
     const to = chosen.program.from || {};
     const change = options.dataOnly ? `Restore the saved data from before migration (${chosen.name}).`
       : `Undo the update to LU ${(chosen.program.to || {}).luRelease}: back to LU ${to.luRelease || "bundle 0 (no LU stamp)"} with the data of ${chosen.name}.`;
@@ -2675,24 +2735,30 @@ async function migrateSavedWorld(installRoot, options = {}) {
   const codeRoot = options.codeRoot || root;
   const { deps, missing } = resolveDeps(options.deps);
   if (missing.length) return refused(refusal("MODULES_MISSING", "The LU migration tool is incomplete.", "Use an intact LU release."));
-  const lock = deps.backup.acquireRunLock(root, { command: "migrate" });
+  // moveWorld.js runs this as its last step, under its own run lock and over its own finished ("placed") journal.
+  const lock = options.runLock || deps.backup.acquireRunLock(root, { command: "migrate" });
   if (!lock.ok) return lock;
+  const carried = options.moveWorld ? { moveWorld: { from: options.moveWorld.from } } : {};
   const fences = [];
   let heartbeat = null, st = null, backupPath = null, crashed = false;
   let preparedWorld = null;
   const log = options.log || (() => {});
+  const times = options.lockTimes;
+  const teller = createTeller({ log, steps: options.dryRun ? 0 : 6, everyMs: options.tellEveryMs });
   const at = (step) => {
     if (options.simulateCrashAt?.(step)) throw new SimulatedCrash(step);
     if (options.onStep) options.onStep(step);
   };
   try {
-    if (deps.state.readState(root)) throw new Refused(refusal("RUN_UNFINISHED", "An LU operation did not finish.", "Run LU recover first."));
+    const open = deps.state.readState(root);
+    if (open && !(options.moveWorld && open.op === "move-world" && open.phase === "placed")) throw new Refused(refusal("RUN_UNFINISHED", "An LU operation did not finish.", "Run LU recover first."));
     if (updateBackups(deps, root, p => !p.undone && !p.confirmed).length) throw new Refused(refusal("PREVIOUS_UPDATE_UNCONFIRMED", "An earlier update still needs a healthy first start.", "Confirm or undo it before migrating again."));
     if (updateBackups(deps, root, p => !p.undone && p.confirmationCleanupPending).length) throw new Refused(refusal("CONFIRM_CLEANUP_PENDING", "The previous confirmation cleanup did not finish.", "Run confirm-update again before migrating."));
     let inventory = deps.inventory.buildInventory(root, { env: options.env });
     const shape = deps.inventory.detectInstallShape(root);
     if (!shape.backupAllowed) throw new Refused(shape.refusal || refusal("UNKNOWN_SHAPE", "This is not a supported LU save layout.", "Use the supported LU install layout."));
-    if (Object.keys(inventory.dataRootOverride || {}).length || inventory.preservationIssues?.length) throw new Refused(refusal("PRESERVATION_INVENTORY_INCOMPLETE", "The complete persistent save is not available in this install layout.", "Keep the world and resolve external, linked or unreadable data first.", inventory.preservationIssues));
+    refuseWorldElsewhere(root, inventory, `Run '${CLI} migrate' again.`);
+    if (inventory.preservationIssues?.length) throw new Refused(refusal("PRESERVATION_INVENTORY_INCOMPLETE", "The complete persistent save is not available in this install layout.", "Keep the world and resolve external, linked or unreadable data first.", inventory.preservationIssues));
     const stopped = await deps.inventory.checkServersStopped(root, { env: options.env });
     if (!stopped.ok) throw new Refused(stopped.refusals[0]);
     let worldFile = toAbs(root, inventory.worldDatabase || "_local/gameStore/gamestore.sqlite");
@@ -2709,7 +2775,12 @@ async function migrateSavedWorld(installRoot, options = {}) {
     if (formatRefusal) throw new Refused(refusal(formatRefusal.code, formatRefusal.message, "Keep the saved world on a release with a compatible schema."));
     const contract = worldContract.readCodeContract(codeRoot);
     let planned = worldUpgrade.plan({ dbPath: worldFile, codeRoot, target: contract, steps, targetLevel: target });
-    for (const entry of inventory.entries) if (entry.type === "file" && entry.sqlite === "main") worldUpgrade.capture(toAbs(root, entry.path));
+    // A real run reads every store in full before it writes (below, under the locks); a dry run has only this read.
+    if (options.dryRun) teller.step("Reading the saved world as it is now");
+    for (const entry of inventory.entries) if (entry.type === "file" && entry.sqlite === "main") {
+      if (options.dryRun) worldUpgrade.capture(toAbs(root, entry.path), { exactRows: true, teller });
+      else worldUpgrade.probeOutbox(toAbs(root, entry.path));
+    }
     const disk = deps.inventory.checkDiskSpace({ installRoot: root, backupRoot: backupRootOf(deps, root), neededBytes: inventory.totals.neededBytes * 2 });
     if (!disk.ok) throw new Refused(disk.refusals[0]);
     const marketSteps = loadMarketSteps(toAbs(codeRoot, fullTree.MARKET_STEPS_REL));
@@ -2722,12 +2793,16 @@ async function migrateSavedWorld(installRoot, options = {}) {
     at("checked");
     if (options.dryRun) {
       const pre = rehearsal();
+      teller.step("Trying the change on a copy");
       preparedWorld = await prepareGameStore(pre, deps);
-      await rehearse(pre, null, deps, preparedWorld);
+      await rehearse(pre, null, deps, preparedWorld, { teller });
       return { ok: true, dryRun: true, plan: planned, lines, warnings: [], refusals: [] };
     }
+    if (!options.moveWorld) lines.push(raiseTime(root, inventory, steps.filter(step => planned.pending.some(p => p.id === step.id)),
+      [neededConversion(codeRoot, worldFile) && "converting the saved world"])); // a move has said it for the whole
+    if (options.yes && !options.moveWorld) log(lines.at(-1));
     if (!options.yes && !(typeof options.confirm === "function" && await options.confirm(lines, planned))) throw new Refused(refusal("CANCELLED", "Migration cancelled.", "Run migrate again when ready."));
-    st = deps.state.writeState(root, { op: "update", phase: "preparing", startedAt: new Date().toISOString(), installRoot: root,
+    st = deps.state.writeState(root, { ...carried, op: "update", phase: "preparing", startedAt: new Date().toISOString(), installRoot: root,
       packageRoot: codeRoot, worldFile, backupPath: null, storeFences: [], dataTouched: [], created: [], modulesAside: [] });
     at("preparing");
     inventory = deps.inventory.buildInventory(root, { env: options.env });
@@ -2743,68 +2818,74 @@ async function migrateSavedWorld(installRoot, options = {}) {
       if (!baseline.ok) throw new Refused(refusal(baseline.code, baseline.message, baseline.next));
     }
     let lease = null, marketLease = null;
-    if (fs.existsSync(worldFile)) { lease = acquireFence(worldFile); fences.push(lease); }
-    if (marketFile) { marketLease = acquireFence(marketFile); fences.push(marketLease); }
-    const otherStores = fenceOtherStores(root, inventory, [worldFile, marketFile], fences);
+    if (fs.existsSync(worldFile)) { lease = acquireFence(worldFile, times); fences.push(lease); }
+    if (marketFile) { marketLease = acquireFence(marketFile, times); fences.push(marketLease); }
+    const otherStores = fenceOtherStores(root, inventory, [worldFile, marketFile], fences, times);
+    heartbeat = keepFences(fences, times);
     st = deps.state.writeState(root, { ...st, leaseInstanceId: lease?.instanceId || null, storeFences: fences.map(f => ({ path: f.path || f.worldFile, instanceId: f.instanceId })) });
-    heartbeat = fenceHeartbeat(fences);
-    let beforeWorld = fs.existsSync(worldFile) ? worldUpgrade.capture(worldFile, { lease, populationProjection: true }) : null;
-    const beforeMarket = marketFile ? worldUpgrade.capture(marketFile, { lease: marketLease }) : null;
+    teller.step("Reading the saved world as it is now");
+    const raised = steps.filter(step => planned.pending.some(p => p.id === step.id));
+    const stores = { marketFile, marketLease, otherStores, pendingMarket, keeper: heartbeat };
+    const before = readBefore({ ...stores, worldFile, lease, raised, teller });
+    at("read-before");
+    teller.step("Making the backup");
     const made = await deps.backup.createBackup(root, { kind: "pre-update", label: "before LU world migration", pinned: true,
       runLock: lock, lease, leases: fences, ignoreState: true, skipChecks: true, prune: false, deps: inventoryDeps(deps), now: options.now,
-      onMarketSnapshotReservation: heartbeat.setMarketSnapshotReservation });
+      keeper: heartbeat, teller });
     if (!made.ok) throw new Refused(made.refusals[0]);
     backupPath = made.backup.path;
     st = deps.state.writeState(root, { ...st, backupPath, backup: made.backup.name });
-    const verified = await deps.backup.verifyBackup(backupPath);
+    teller.step("Checking the backup");
+    const verified = await deps.backup.verifyBackup(backupPath, { checkedBefore: true });
     if (!verified.ok) throw new Error("The pre-migration backup did not verify.");
     heartbeat.assert();
     const pre = rehearsal();
-    preparedWorld = await prepareGameStore(pre, deps, path.join(backupPath, "data"));
-    await rehearse(pre, backupPath, deps, preparedWorld);
+    teller.step("Trying the change on a copy");
+    preparedWorld = await prepareGameStore(pre, deps, path.join(backupPath, "data"), heartbeat);
+    await rehearse(pre, backupPath, deps, preparedWorld, { keeper: heartbeat, proof: trialProof(before, preparedWorld, lease) });
     heartbeat.assert();
     at("backed-up");
     const stamp = deps.stamp.readStamp(root).stamp;
     saveProgram(root, backupPath, { save: [] }, { from: stamp, to: stamp, packageRoot: codeRoot, dataMigration: true });
     const readiness = require("./worldReadiness");
     const touched = [...new Set([...persistentPaths(inventory), inventory.worldDatabase || "_local/gameStore/gamestore.sqlite", readiness.PENDING_REL, readiness.READY_REL])];
-    st = deps.state.writeState(root, { op: "update", phase: "migrating", startedAt: new Date().toISOString(), installRoot: root,
+    st = deps.state.writeState(root, { ...carried, op: "update", phase: "migrating", startedAt: new Date().toISOString(), installRoot: root,
       backup: made.backup.name, backupPath, dataTouched: touched, created: [], modulesAside: [], worldFile,
       leaseInstanceId: lease?.instanceId || null,
       storeFences: fences.map(f => ({ path: f.path || f.worldFile, instanceId: f.instanceId })) });
     at("program-saved");
+    teller.step("Raising the world data");
     if (preparedWorld) {
       at("publishing-converted-world");
-      lease = publishPreparedGame(worldFile, preparedWorld, lease, fences);
+      lease = await publishPreparedGame(worldFile, preparedWorld, lease, fences, times);
       st = deps.state.writeState(root, { ...st, leaseInstanceId: lease.instanceId,
         storeFences: fences.map(f => ({ path: f.path || f.worldFile, instanceId: f.instanceId })) });
-      beforeWorld = worldUpgrade.capture(worldFile, { lease, populationProjection: true });
+      before.world = worldUpgrade.capture(worldFile, { lease, exactRows: before.exact, populationProjection: !before.exact, keeper: heartbeat, teller });
       at("published-converted-world");
     }
     if (!fs.existsSync(worldFile)) {
       fs.mkdirSync(path.dirname(worldFile), { recursive: true });
       fs.closeSync(fs.openSync(worldFile, "wx"));
-      lease = acquireFence(worldFile); fences.push(lease);
+      lease = acquireFence(worldFile, times); fences.push(lease);
       st = deps.state.writeState(root, { ...st, leaseInstanceId: lease.instanceId, storeFences: fences.map(f => ({ path: f.path || f.worldFile, instanceId: f.instanceId })) });
     }
     const renewPeerStores = () => heartbeat.renewExcept(lease);
     const result = worldUpgrade.migrate({ dbPath: worldFile, codeRoot, target: contract, steps,
-      targetLevel: target, lease, log, onProgress: renewPeerStores });
+      targetLevel: target, lease, log, onProgress: renewPeerStores, keeper: heartbeat, proveLater: before.exact && Boolean(before.world) });
     at("migrated-world");
-    if (pendingMarket.length) applyMarketSteps(marketFile, pendingMarket, log, marketLease);
+    if (pendingMarket.length) applyMarketSteps(marketFile, pendingMarket, log, marketLease, heartbeat);
     at("migrated-market");
-    heartbeat.renewExcept();
-    if (beforeWorld) worldUpgrade.prove(beforeWorld, worldUpgrade.capture(worldFile, { lease, populationProjection: true }),
-      { projections: [...new Set(steps.filter(step => planned.pending.some(p => p.id === step.id)).flatMap(step => step.preservation || []))] });
-    heartbeat.renewExcept();
-    if (beforeMarket) worldUpgrade.prove(beforeMarket, worldUpgrade.capture(marketFile, { lease: marketLease }));
-    for (const store of otherStores) worldUpgrade.prove(store.before, worldUpgrade.capture(store.file, { lease: store.lease }));
-    verifyKeptFiles(root, backupPath, { plan: { removed: [] } }, new Map());
+    teller.step("Comparing every saved row with the world as it was before");
+    // The world's own comparison is the last one, inside the transaction of the last write (recordUpgradeChallenge).
+    proveOthers({ ...stores, before });
+    verifyKeptFiles(root, backupPath, { plan: { removed: [] } }, new Map(), false, heartbeat);
     heartbeat.assert();
     const readinessBackup = { name: made.backup.name, manifestHash: sha256File(path.join(backupPath, "manifest.json")) };
     const pending = readiness.createPending(root, { worldPath: worldFile, backup: readinessBackup });
     if (!pending.ok) throw new Error(pending.message);
-    worldUpgrade.recordUpgradeChallenge({ dbPath: worldFile, lease, pending: pending.pending, onProgress: renewPeerStores });
+    const proven = worldUpgrade.recordUpgradeChallenge({ dbPath: worldFile, lease, pending: pending.pending, onProgress: renewPeerStores,
+      keeper: heartbeat, teller, ...finalProof(before, raised) });
+    if (!result.evidence.length) result.evidence = raised.map(step => ({ id: step.id, contentHash: step.contentHash, proof: proven.proof }));
     at("verified");
     updateProgram(backupPath, { committed: true, committedAt: new Date().toISOString(), readinessNonce: pending.pending.nonce,
       readinessBackup, worldPath: worldFile, migration: result,
@@ -2832,13 +2913,14 @@ async function migrateSavedWorld(installRoot, options = {}) {
     if (backupPath && !st) deps.backup.setPinned(backupPath, false, { installRoot: root });
     return refused(error instanceof Refused ? error.refusal : refusal(error.code || "UPDATE_FAILED", error.message, "Keep the world. Resolve the reported compatibility issue or restore the matching LU release."));
   } finally {
+    teller.stop();
     if (heartbeat) heartbeat.stop();
     if (preparedWorld) {
       try { preparedWorld.cleanup(); }
       catch (error) { log(`Could not remove the private conversion scratch area: ${error.message}`); }
     }
     if (!st && !crashed) for (const fence of fences.reverse()) { try { fence.release(); } catch { /* expiry/recover retains safety */ } }
-    lock.release();
+    if (!options.runLock) lock.release();
   }
 }
 
@@ -2878,6 +2960,8 @@ async function confirmUpdate(installRoot, options = {}) {
     const unfinished = deps.state.readState(root);
     if (unfinished) return refused(refusal("RUN_UNFINISHED", "A restore or update did not finish.", `${recoverHint(root, unfinished)} first.`));
     const chosen = updateBackups(deps, root, (p) => !p.undone && (!p.confirmed || p.confirmationCleanupPending))[0];
+    // Reading the whole backup again takes minutes on a slow PC: said first, so that the silence is not taken for a hang.
+    if (chosen && !chosen.program.confirmed) (options.log || (() => {}))("Checking the backup before confirming: this can take a few minutes. Please wait.");
     if (chosen) {
       const gate = await secondCopyGate(root, chosen);
       if (gate) return gate;
@@ -2982,9 +3066,23 @@ async function recover(installRoot, options = {}) {
   };
   const first = deps.state.readState(root);
   if (!first) return withLeftovers({ ok: true, action: "none", warnings, refusals: [] });
+  if (first.op === "move-world") {
+    const lock = deps.backup.acquireRunLock(root, { command: "recover" });
+    if (!lock.ok) return { ...lock, warnings };
+    try {
+      return { ok: true, op: "move-world", ...require("./moveWorld.js").recoverMove(root, first), warnings, refusals: [] };
+    } catch (error) {
+      return { ok: false, warnings, refusals: [{ code: "RECOVER_FAILED", nothingChanged: false, message: `Finishing the cut-off world move failed: ${error.message}`,
+        next: "Do not start the server. Check free space and file permissions, then run the command again." }] };
+    } finally { lock.release(); }
+  }
   if (first.unreadable || !["update", "undo-update"].includes(first.op)) {
     const restored = await deps.restore.recoverInterruptedRun(root, { deps: options.restoreDeps });
-    if (restored.ok && deps.state.readState(root)?.op === "undo-update") return recover(root, options);
+    if (restored.ok && ["undo-update", "move-world"].includes(deps.state.readState(root)?.op)) return recover(root, options);
+    // A world move whose files were put back starts again from the old folder; its copy is of no use.
+    if (restored.ok && first.afterRestore?.op === "move-world") {
+      fs.rmSync(toAbs(root, require("./moveWorld.js").COPY_REL), { recursive: true, force: true, maxRetries: 3 });
+    }
     return withLeftovers(restored);
   }
 
@@ -3183,5 +3281,4 @@ module.exports = {
   sha256File,
   sha256Text,
   pruneEmptyParents,
-  quickCheck,
 };

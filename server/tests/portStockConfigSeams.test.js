@@ -8,6 +8,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -23,7 +24,38 @@ test("bootstrap: stock's stages are present, the removed sovereignty reset is go
   }
   assert.doesNotMatch(bootstrap, /resetSovereignty|sovResetMarker|sovereigntyOneTimeParityReset|applySovereigntyResetAtStartup/);
   assert.doesNotMatch(bootstrap, /syncStaticTables/, "stock replaced the sync stage with validation");
-  assert.match(bootstrap, /loadCoreServices\(servicesDir, serviceManager\)/, "stock's core service loader");
+  // Port 261223.2: stock's own loader runs as it is; LU only checks after it what did not register.
+  const register = /\nfunction registerServices\(serviceManager\) \{([\s\S]*?)\r?\n\}/.exec(bootstrap);
+  assert.ok(register, "registerServices found");
+  const stockLoad = register[1].search(/^ {2}loadServices\(servicesDir\);/m);
+  const luCheck = register[1].search(/^ {2}require\("\.\/src\/coreServiceLoader"\)\.reportUnregistered\(servicesDir, serviceManager\);/m);
+  assert.ok(stockLoad > 0, "stock's core service loader");
+  assert.ok(luCheck > stockLoad, "LU's missing-service alert runs after stock's loader");
+});
+
+test("a game service that is on disk but did not register raises one alert that names it", (t) => {
+  const BaseService = require("../src/services/baseService");
+  const { reportUnregistered } = require("../src/coreServiceLoader");
+  const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), "unregistered-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, "deep"));
+  const files = ["goodService.js", path.join("deep", "brokenService.js"), "silentService.js", "helperService.js", "baseService.js", "other.js"]
+    .map((name) => path.join(dir, name));
+  for (const file of files) fs.writeFileSync(file, "");
+  class Good extends BaseService {}
+  class Silent extends BaseService {}
+  const manager = { _services: new Map([["good", new Good("good")]]) };
+  // brokenService is not in the cache (its require threw); silentService loaded but no instance is registered.
+  const cache = { [files[0]]: { exports: Good }, [files[2]]: { exports: { Silent } }, [files[3]]: { exports: { help() {} } } };
+  const alerts = [];
+  const log = { criticalAlert: (title, rows) => alerts.push(rows.map((row) => row.split(":")[0]).sort()) };
+  assert.deepEqual(reportUnregistered(dir, manager, { cache, log }).map((row) => row.serviceName).sort(), ["brokenService", "silentService"]);
+  assert.deepEqual(alerts, [["brokenService (load)", "silentService (start)"]], "one alert, both named");
+
+  cache[files[1]] = { exports: {} };
+  manager._services.set("silent", new Silent("silent"));
+  assert.deepEqual(reportUnregistered(dir, manager, { cache, log }), []);
+  assert.equal(alerts.length, 1, "a complete start raises nothing");
 });
 
 test("gameplay.json: LU's keys kept, stock's new section taken, stock-removed sections gone", () => {

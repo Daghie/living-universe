@@ -28,7 +28,7 @@ const {
   getAttributeIDByNames,
   getRequiredSkillRequirements,
   getTypeAttributeMap,
-  readEffectiveItemAttribute,
+  readEffectiveItemAttributes,
 } = require(path.join(
   repoRoot,
   "server/src/services/fitting/liveFittingState.js",
@@ -52,7 +52,7 @@ const SAMPLE_TYPE_IDS = Object.freeze([
   206,    // Cruise Missile: Paradise
 ]);
 
-test("readEffectiveItemAttribute agrees with the map it replaces", { skip }, () => {
+test("readEffectiveItemAttributes agrees with the map it replaces", { skip }, () => {
   let compared = 0;
   for (const typeID of SAMPLE_TYPE_IDS) {
     const map = buildEffectiveItemAttributeMap(typeID);
@@ -63,7 +63,7 @@ test("readEffectiveItemAttribute agrees with the map it replaces", { skip }, () 
     );
     for (const attributeID of attributeIDs) {
       assert.equal(
-        readEffectiveItemAttribute(typeID, attributeID),
+        readEffectiveItemAttributes(typeID, [attributeID])[0],
         map[attributeID],
         `type ${typeID} attribute ${attributeID}`,
       );
@@ -74,7 +74,7 @@ test("readEffectiveItemAttribute agrees with the map it replaces", { skip }, () 
     const itemMap = buildEffectiveItemAttributeMap(item);
     for (const attributeID of Object.keys(itemMap).map(Number)) {
       assert.equal(
-        readEffectiveItemAttribute(item, attributeID),
+        readEffectiveItemAttributes(item, [attributeID])[0],
         itemMap[attributeID],
         `item of type ${typeID} attribute ${attributeID}`,
       );
@@ -83,18 +83,18 @@ test("readEffectiveItemAttribute agrees with the map it replaces", { skip }, () 
   assert.ok(compared > 100, `only compared ${compared} attributes`);
 });
 
-test("readEffectiveItemAttribute reports absent attributes as the map does", { skip }, () => {
+test("readEffectiveItemAttributes reports absent attributes as the map does", { skip }, () => {
   const map = buildEffectiveItemAttributeMap(638);
   // An attribute ID no type carries.
   const absentID = 999999;
   assert.equal(map[absentID], undefined);
-  assert.equal(readEffectiveItemAttribute(638, absentID), undefined);
+  assert.equal(readEffectiveItemAttributes(638, [absentID])[0], undefined);
   // Non-identifiers resolve to nothing rather than throwing.
   for (const attributeID of [0, -1, null, undefined, "not-an-id"]) {
-    assert.equal(readEffectiveItemAttribute(638, attributeID), undefined);
+    assert.equal(readEffectiveItemAttributes(638, [attributeID])[0], undefined);
   }
   for (const item of [null, undefined, 0, ""]) {
-    assert.equal(readEffectiveItemAttribute(item, 4), undefined);
+    assert.equal(readEffectiveItemAttributes(item, [4])[0], undefined);
   }
 });
 
@@ -104,7 +104,7 @@ test("dynamic item overrides win, as they did through the map", { skip }, () => 
   const attributeID = getAttributeIDByNames("maxVelocity");
   assert.ok(attributeID > 0, "maxVelocity must resolve");
 
-  const baseline = readEffectiveItemAttribute(638, attributeID);
+  const baseline = readEffectiveItemAttributes(638, [attributeID])[0];
   const rolled = {
     typeID: 638,
     itemID: 4242,
@@ -114,12 +114,12 @@ test("dynamic item overrides win, as they did through the map", { skip }, () => 
   };
   const map = buildEffectiveItemAttributeMap(rolled);
   assert.equal(
-    readEffectiveItemAttribute(rolled, attributeID),
+    readEffectiveItemAttributes(rolled, [attributeID])[0],
     map[attributeID],
     "the override must read the same either way",
   );
   if (map[attributeID] !== baseline) {
-    assert.equal(readEffectiveItemAttribute(rolled, attributeID), 12345);
+    assert.equal(readEffectiveItemAttributes(rolled, [attributeID])[0], 12345);
   }
 });
 

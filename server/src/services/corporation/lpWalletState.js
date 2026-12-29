@@ -368,30 +368,6 @@ function getCharacterWalletLPBalances(characterID) {
   return normalizeWalletRows(readLpWalletRow("characterWallets", String(normalizedCharacterID)));
 }
 
-/**
- * Drop a deleted character's LP wallet.
- *
- * Character deletion's purge, owned here rather than executed against the
- * `lpWallets` table from the character service. Corporation wallets and every
- * other character's are untouched. Idempotent.
- */
-function purgeCharacterWallet(characterID) {
-  const normalizedCharacterID = normalizePositiveInteger(characterID, 0);
-  if (!normalizedCharacterID) {
-    return { success: false, errorMsg: "INVALID_CHARACTER_ID", removed: false };
-  }
-
-  const table = readLpWalletTable();
-  const key = String(normalizedCharacterID);
-  if (!Object.prototype.hasOwnProperty.call(table.characterWallets || {}, key)) {
-    return { success: true, removed: false };
-  }
-
-  delete table.characterWallets[key];
-  writeLpWalletTable(table);
-  return { success: true, removed: true };
-}
-
 function getCorporationWalletLPBalances(corporationID) {
   const normalizedCorporationID = normalizePositiveInteger(corporationID, 0);
   if (!normalizedCorporationID) {
@@ -958,7 +934,6 @@ module.exports = {
   getPersonalEvermarkDonationEligibility,
   exchangeConcordLp,
   getCorporationWalletLPBalance,
-  purgeCharacterWallet,
   setCharacterWalletLPBalance,
   adjustCharacterWalletLPBalance,
   adjustCharacterWalletLPBalanceDurable,

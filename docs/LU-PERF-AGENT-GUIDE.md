@@ -32,7 +32,7 @@ Not here (link only): install/update (`LU-UPDATE-AGENT-GUIDE.md`); economy pulse
    (V test `server/tests/livingSubsystemGates.test.js`). Read gates through `CFG/subsystemGates.js` `isEnabled(id)`, which
    applies the `requires` chain; `isKeyEnabled` and the module host read one key only (V :559-577; host :374-376).
 7. Know whether your setting is live or restart before you document it: code that reads `config.<key>` when it decides is
-   live; code that copies the value at start or construct is restart (V `CFG/manager.js:1144-1147` re-assigns the one
+   live; code that copies the value at start or construct is restart (V `CFG/manager.js:1146-1149` re-assigns the one
    config object after each save). All xEve scheduler and governor numbers are restart (section 6).
 8. A production-paused error (`error.xEveProductionPaused === true`) must never be caught and isolated; let it stop the pulse
    (V `SEC/economyFailureIsolation.js:63-70`).
@@ -72,7 +72,7 @@ Not here (link only): install/update (`LU-UPDATE-AGENT-GUIDE.md`); economy pulse
 | `CFG/manager.js` | 1169 | Load, coerce, validate, save. Layers in `loadState` :891-953; `validateValues` :987; `saveConfig` :1110-1132; `applyState` :1144-1147. |
 | `CFG/index.js` | 10 | The config singleton. |
 | `CFG/subsystemGates.js` | 642 | `GATES` table (:122-524, 59 gates) and `isEnabled`, `isKeyEnabled`, `keyOf`, `disabledResult` (:540-642). |
-| `server/src/coreServiceLoader.js` | 235 | Scans every `*Service.js`; failures are collected, never thrown (V `summary.failures`, :56-72). Called once at `server/bootstrap.js:221`. |
+| `server/src/coreServiceLoader.js` | 235 | Scans every `*Service.js`; failures are collected, never thrown (V `summary.failures`, :56-72). Since the 261223.2 port stock's own loop loads the services at boot and LU reports the missing ones after it (`server/bootstrap.js:251`). |
 | `AT/livingModuleHost.js` | 1238 | Registry and pass runner (admit, phases, stages, slots, slicing, status). Default host :1203-1212. |
 | `AT/livingModuleClamps.js` | 583 | Frozen clamp specs `{key, fallback, min, max, integer}` used by host and runtimes. |
 | `AT/livingModules/*.js` | 12 modules + index | ambientTraffic, gank, gasHarvesting, livingConflict, livingEconomy, livingProtection, livingRoaming, livingUniverse, pirateHunts, pirateMining, pirateMiningSlices, soloSplit. |
@@ -118,7 +118,7 @@ cold rows; mirror rows.
    and only if every row landed (V `rollBackJournal` :1148-1170, :1802-1815). Only non-delta writes have a journal (:1572); a
    lapsed lease or a delta write is not rolled back, and the load refusal of 2.4 covers it.
 4. On disk, the worker commits row chunks first and the manifest and meta rows LAST in one final transaction, so a crash
-   between chunks still reads the previous complete manifest (V `GS/persistenceWorker.worker.js:845-869`).
+   between chunks still reads the previous complete manifest (V `GS/luDirectLane.js:661-663`).
 
 ### 2.4 Read and torn handling (V `GS/splitStorage.js:1878-1970`, `AT/livingUniverseState.js:47-58`)
 - Valid -> rows assembled (`source: "v2"`).
@@ -172,8 +172,8 @@ plus `/meta`. Auto-flush is off, so the only durable path is `flushDurably` / `r
 | gameStore flush to disk | 2 s debounce, 10 s max | `GS/index.js:212`, :222 |
 | xEve scheduler | own `setTimeout`, default 1000 ms, outside the space tick; single-flight | `XV/xEveRuntime.js:1403-1429` |
 | xEve durable handoff | after a scheduler pass, every 2000 ms | `XV/xEveRuntime.js:1431-1477` |
-| Boot GC | `preload` (bootstrap.js:301), `living-universe` (R:16110), `boot-complete` 30 s after the listener (bootstrap.js:640) | `SEC/bootGc.js` (the delayed one waits for no player in space, 15 min at most) |
-| Start-up settled flag | 30 s after the listener (corp market sales wait for it) | `server/bootstrap.js:638-641`, `SEC/bootGc.js:119-133` |
+| Boot GC | `preload` (bootstrap.js:335), `living-universe` (R:16110), `boot-complete` 30 s after the listener (bootstrap.js:595) | `SEC/bootGc.js` (the delayed one waits for no player in space, 15 min at most) |
+| Start-up settled flag | 30 s after the listener (corp market sales wait for it) | `server/bootstrap.js:593-596`, `SEC/bootGc.js:119-133` |
 | Capsuleer recovery pruning (1.0.2) | hourly, at most 64 hold and 64 group rows a pass: completed rows older than 7 days are deleted | `SEC/capsuleerRecovery/index.js:287`, `groups.js:153` (1.0.2) |
 
 The economy pulse runs outside the tick with its own wake gate (economy docs; I: not re-read here).
@@ -217,14 +217,14 @@ checkpoint failure, runtime not ready, handoff failure, or journal back-pressure
 handoff is blocked: `MAX_UNCONFIRMED_EVENTS` = 4096 - 1024, :11-13). While open, the economy's `addEvent` throws an error
 marked `xEveProductionPaused`; the isolation helpers rethrow it, the pulse stops, and the economy module publishes the
 `eventProductionPaused` slot that the conflict and population modules consume (V `SEC/economyFailureIsolation.js:63-70`;
-`AT/livingModules/livingEconomy.js:49-57`). Boot reconciles the source journal after xEve starts (`server/bootstrap.js:512-523`).
+`AT/livingModules/livingEconomy.js:49-57`). Boot reconciles the source journal after xEve starts (`server/src/_secondary/luBoot.js:71-80`).
 
 ### 4.6 xEve durable handoff (V `XV/xEveRuntime.js:1431-1507`, :2026-2057)
 Every 2 s the runtime asks the store for a durable handoff with `syncWaitMs` from the shared budget. `pending` -> retry soon;
 blocked for 2x the interval -> `X_EVE_DURABLE_HANDOFF_STALLED`; a hard failure marks persistence unhealthy, and the next
 scheduler passes do only `recoverPersistence` (backoff 5 s doubling to 60 s) until it succeeds.
 
-### 4.7 Boot and xEve (V `server/bootstrap.js:482-536`)
+### 4.7 Boot and xEve (V `server/src/_secondary/luBoot.js:63-90`)
 `xEveRuntime.start` is always called and always gets the space runtime (:491-494), and
 a failed start or a failed journal reconcile abort boot (:495-523, :529-534).
 (The xEve kernel is always on since 1.0.2; there is no xEve-off branch.)
@@ -254,7 +254,7 @@ Corp wallets: see the corp guide section 5.
 
 ## 6. Switches (default at an earlier commit)
 
-Config layers, low to high (V `CFG/manager.js:891-953`): schema default -> `config/<domain>.json` -> profile
+Config layers, low to high (V `CFG/manager.js:893-955`): schema default -> `config/<domain>.json` -> profile
 `evejs.config.x-eve.json`, then `evejs.config.x-eve.local.json` -> `EVEJS_*` environment. Any invalid value or unknown key
 throws at the first `require` and the server does not boot (:942, :1148). Cross-key checks are only three mining and fleet
 rules (`validateRelations` :779-791); xEve threshold order is not checked there (flaw PF5). The only runtime writer is the
@@ -339,7 +339,7 @@ point, and every module ticks inside its own try/catch so one bad module cannot 
 
 ## 10. Known flaws (short; full list in the internal flaw file)
 
-- **PF2 (display)** A Monitor save writes every profile value into `config/xeve.json` (V `CFG/manager.js:936`, `validateValues`,
+- **PF2 (display)** A Monitor save writes every profile value into `config/xeve.json` (V `CFG/manager.js:938`, `validateValues`,
   :1110-1127), against the comment "never written back" (:855). Removing a profile line later no longer reverts the key.
 - **PF4 (display)** fixed in 1.0.2: the switch and its "disabled by default" description are removed.
 - **PF5 (display)** Out-of-order xEve thresholds pass validation; the runtime silently lifts them (V `XV/xEveRuntime.js:166-184`).

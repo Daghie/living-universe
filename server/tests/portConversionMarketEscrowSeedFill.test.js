@@ -122,10 +122,26 @@ test("an OBJECT initialOrderBrokerFee (real shape: payer{...}, securityTaxAmount
 });
 
 // F2 (R29): key census. Every key the real saga builders / 'saga.X =' / item-leg writers produce must be a column; a NEW uncovered key
-// in marketProxyService.js fails this row until its column exists. Pinned counts catch a census that silently found nothing.
-test("census: every saga / item-leg / hold key written by marketProxyService.js is a column (pinned)", () => {
+// in either writer file fails this row until its column exists. Pinned counts catch a census that silently found nothing.
+// Port 261223.2: LU's own saga steps (faction sale to a player's bid, refusal, orphan) live in _secondary/marketProxyAddOns.js, inside
+// one factory function: that text is moved one level (two spaces) left, so the same patterns read both files.
+const SAGA_WRITERS = ["services/market/marketProxyService.js", "_secondary/marketProxyAddOns.js"];
+const SRC = path.join(__dirname, "../src");
+const lf = (file) => fs.readFileSync(path.join(SRC, file), "utf8").replace(/\r/g, "");
+const sagaWriterText = () => SAGA_WRITERS
+  .map((file) => (file.startsWith("_secondary/") ? lf(file).replace(/^ {2}/gm, "") : lf(file)))
+  .join("\n");
+
+test("census: no other market or add-on file writes a saga status (the two census files are all of them)", () => {
+  const found = ["services/market", "_secondary", "_secondary/phantomBids"].flatMap((dir) => fs.readdirSync(path.join(SRC, dir))
+    .filter((name) => name.endsWith(".js")).map((name) => `${dir}/${name}`))
+    .filter((file) => /\bsaga\.status\s*=[^=]/.test(lf(file)));
+  assert.deepStrictEqual(found.sort(), [...SAGA_WRITERS].sort());
+});
+
+test("census: every saga / item-leg / hold key written by the market proxy and its LU add-on is a column (pinned)", () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, file), "utf8").replace(/\r/g, "");
-  const src = read("../src/services/market/marketProxyService.js");
+  const src = sagaWriterText();
   const schema = read("../src/gameStore/shared-schema/marketEscrowSchema.js");
   const section = (from, to) => schema.slice(schema.indexOf(from), schema.indexOf(to));
   const names = (text) => new Set([...text.matchAll(/\["(\w+)", *"\w+", *"\w+"\]/g)].map(m => m[1]));
@@ -154,8 +170,8 @@ test("census: every saga / item-leg / hold key written by marketProxyService.js 
 });
 
 // F4 (R29): value domains. Every literal saga status the proxy writes must be in the schema's status CHECK, and each persists.
-test("census: every literal saga.status value in marketProxyService.js is in the fill-operation status CHECK", () => {
-  const src = fs.readFileSync(path.join(__dirname, "../src/services/market/marketProxyService.js"), "utf8").replace(/\r/g, "");
+test("census: every literal saga.status value of the market proxy and its LU add-on is in the fill-operation status CHECK", () => {
+  const src = sagaWriterText();
   const schema = fs.readFileSync(path.join(__dirname, "../src/gameStore/shared-schema/marketEscrowSchema.js"), "utf8").replace(/\r/g, "");
   const literals = new Set([...src.matchAll(/\bsaga\.status = "([\w-]+)"/g)].map(m => m[1]));
   for (const m of src.matchAll(/^ {4}status: "([\w-]+)"/gm)) literals.add(m[1]);

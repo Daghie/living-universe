@@ -1121,12 +1121,7 @@ function buildInstanceRecordFromOptions(instanceID, template, options = {}, nowM
         template.populationHints?.visionsCaldariPolicy?.version === 1 &&
         !Object.hasOwn(options.spawnState || {}, "populationHints")
         ? { populationHints: cloneValue(template.populationHints) } : {}),
-      // LU b31 (R17 C1 / S4): an LU combat mission site keeps its own copy of its waves from birth, so a later
-      // catalog refresh never reshapes a live site (the site resolver prefers spawnState.populationHints).
-      ...(options.runtimeFlags?.missionRuntime === true &&
-        String(template.templateID || options.templateID || "").startsWith("lu-missions:gen:combat:") &&
-        template.populationHints && !Object.hasOwn(options.spawnState || {}, "populationHints")
-        ? { populationHints: require("./dungeonUniverseSiteService").buildMissionPopulationHintsSnapshot(template) } : {}),
+      ...require("../../_secondary/dungeonRuntimeSeams").missionSpawnState(template, options), // LU
       // Persist the rock layout with every new instance before materialization.
       // Unversioned saved instances retain their old ordinal resource identities.
       miningRockAllocationVersion: 1,
@@ -1168,6 +1163,21 @@ function createAbyssalInstance(options) {
     instanceScope: "private",
     ownership: { characterID: options.metadata.characterID, visibilityScope: "private" },
     runtimeFlags: { abyssalPlaceholder: true },
+  }, true);
+}
+
+function createVoidReplayInstance(options) {
+  const characterID = options.ownership?.characterID;
+  if (!Number.isSafeInteger(characterID) || characterID <= 0 || options.siteKey !== `historical_void:${characterID}`) {
+    throw dungeonError("DUNGEON_VOID_REPLAY_OWNER_REQUIRED");
+  }
+  // Void Replay places its own wrecks and has no NPCs. The client catalogue row
+  // supplies identity for the private room.
+  return writeInstance(requireTemplate(options.templateID), {
+    ...options,
+    siteOrigin: "historical_void",
+    instanceScope: "private",
+    ownership: { characterID, visibilityScope: "private" },
   }, true);
 }
 
@@ -1492,7 +1502,7 @@ function tryUniverseReconcileNoOpFastPath({
   for (const systemID of targetedSystemIDs) {
     const summaries = runtimeState.listInstanceSummariesBySystem(systemID);
     for (const instance of summaries) {
-      if (instance.runtimeFlags?.pirateHomeDeposit === true || instance.runtimeFlags?.luOwnedSite === true) continue;
+      if (require("../../_secondary/dungeonRuntimeSeams").isOwnSite(instance)) continue; // LU
       if (!(instance.runtimeFlags && instance.runtimeFlags.universeSeeded === true)) {
         continue;
       }
@@ -1578,41 +1588,8 @@ function tryUniverseReconcileNoOpFastPath({
   };
 }
 
-function migrateGasSites(systemIDs, nowMs = Date.now()) {
-  const catalog = require("../../_secondary/gasSiteCatalog");
-  const changed = [];
-  for (const systemID of systemIDs) {
-    for (const row of runtimeState.listInstanceSummariesBySystem(systemID)) {
-      if (!catalog.isAmbientGas(row)) continue;
-      // Finish any frozen extraction before a lifecycle operation can retire it.
-      if (runtimeState.getInstanceRef(row.instanceID)?.spawnState?.gasExtraction) {
-        try {
-          const recovery = require("../../_secondary/gasSites").recover(row.instanceID, nowMs);
-          if (!recovery.success) throw new Error(recovery.errorMsg);
-        } catch (error) {
-          log.warn(`[GasSites] recovery ${row.instanceID}: ${error.message}`);
-          continue; // Preserve the intent and original site for a later retry.
-        }
-      }
-      if (row.metadata?.gasPolicyVersion === catalog.POLICY_VERSION) continue;
-      const original = runtimeState.getInstanceSnapshot(row.instanceID);
-      const template = dungeonAuthority.getTemplateByID(original.templateID);
-      const members = original.siteKind === "signature"
-        ? require("../mining/miningResourceSiteService").snapshotLegacyGasMembers(original) : [];
-      const before = cloneValue(original);
-      if (!require("../../_secondary/gasSiteMigration").migrate(original, template, members)) continue;
-      commitRuntimeStateMutation(table => {
-        table.instancesByID[String(original.instanceID)] = original;
-        return table;
-      }, { durable: true, forceInstanceID: original.instanceID });
-      emitInstanceChange("updated", before, original, { source: "migrateGasSites" });
-      changed.push(original.instanceID);
-    }
-  }
-  return changed;
-}
-
 function settleEventSiteBeforeRemoval(instance) {
+  if (!require("../../_secondary/gasSites").settleBeforeRemoval(instance)) return false; // LU: a gas load is on its way
   if (require("../observatoryFlashpoint/flashpointHooks").isSite(instance)) {
     try { require("../observatoryFlashpoint/flashpointHooks").beforePurge(instance); }
     catch (error) {
@@ -1673,12 +1650,8 @@ function reconcileUniverseSeededInstances(definitions = [], options = {}) {
   const siteFamilyFilter = normalizeTextFilterSet(options.siteFamilyFilter || []);
   const spawnFamilyFilter = normalizeTextFilterSet(options.spawnFamilyFilter || []);
   const siteOriginFilter = normalizeTextFilterSet(options.siteOriginFilter || []);
-  migrateGasSites([...targetedSystemIDs], Math.max(0, toInt(options.nowMs, Date.now())));
-  const gasSiteKeys = [...targetedSystemIDs].flatMap(systemID =>
-    runtimeState.listInstanceSummariesBySystem(systemID)
-      .filter(require("../../_secondary/gasSiteCatalog").isAmbientGas).map(row => row.siteKey));
   const preserveSiteKeys = new Set(
-    [...gasSiteKeys, ...(Array.isArray(options.preserveSiteKeys) ? options.preserveSiteKeys : [])]
+    (Array.isArray(options.preserveSiteKeys) ? options.preserveSiteKeys : [])
       .map((entry) => normalizeText(entry, ""))
       .filter(Boolean),
   );
@@ -1728,6 +1701,8 @@ function reconcileUniverseSeededInstances(definitions = [], options = {}) {
     }
   }
 
+  require("../../_secondary/dungeonRuntimeSeams").keepOpenGasLoads(targetedSystemIDs, preserveSiteKeys, runtimeState); // LU
+
   const removedBefore = [];
   const createdAfter = [];
   const retainedInstanceIDs = [];
@@ -1757,7 +1732,7 @@ function reconcileUniverseSeededInstances(definitions = [], options = {}) {
         ...rawInstance,
         instanceID: toInt(rawInstance && rawInstance.instanceID, toInt(instanceID, 0)),
       });
-      if (instance.runtimeFlags?.pirateHomeDeposit === true || instance.runtimeFlags?.luOwnedSite === true) continue;
+      if (require("../../_secondary/dungeonRuntimeSeams").isOwnSite(instance)) continue; // LU
       if (!(instance.runtimeFlags && instance.runtimeFlags.universeSeeded === true)) {
         continue;
       }
@@ -1833,8 +1808,7 @@ function reconcileUniverseSeededInstances(definitions = [], options = {}) {
     }
     table.nextInstanceSequence = nextInstanceSequence;
     return table;
-  }, { durable: normalizedDefinitions.some(definition =>
-    require("../../_secondary/gasSiteCatalog").isAmbientGas(definition)) });
+  });
 
   for (const removed of removedBefore) {
     emitInstanceChange("removed", removed, null, {
@@ -1856,31 +1830,6 @@ function reconcileUniverseSeededInstances(definitions = [], options = {}) {
     replacedCount: replacedInstances,
     removedCount: Math.max(0, removedBefore.length - replacedInstances),
   };
-}
-
-function applyGasSiteTransitions(actions, nowMs) {
-  let result;
-  // LU seam (W44/R39 Item 1, design 1 Dec): the ambient-gas transition is NOT durable here.
-  // Stock's `{ durable: true }` made this path call repo.flushTableSync on the game thread inside
-  // the gas phase; in the c2f3cf17f run the sync fence waited 2,481 ms behind the boot WAL burst
-  // (00:41:11Z, TickGap 3,287 ms). The row write still lands: it stays dirty in the store and the
-  // scheduler pass queues its async flush (globalSiteSchedulerRuntime.flushOwnerState) in the same
-  // pass. A transition lost by a crash comes back on the next lifecycle pass (the old row is still
-  // the persisted one; replaying an old instance ID does nothing). Every other durable caller,
-  // including migrateGasSites below, keeps stock's durable:true.
-  commitRuntimeStateMutation(table => {
-    result = require("../../_secondary/gasSiteTransitions").applyTransitions(table, actions, nowMs, {
-      clone: cloneValue,
-      siteKeyInUse: siteKey => runtimeState.findInstanceSummaryBySiteKey(siteKey) !== null,
-      build: (id, definition, atMs) => buildInstanceRecordFromOptions(id,
-        requireTemplate(definition.templateID), definition, atMs),
-    });
-    return table;
-  });
-  for (const change of result.changes)
-    emitInstanceChange(change.kind, change.before, change.after, { source: "gasSiteLifecycle" });
-  const { changes, ...summary } = result;
-  return summary;
 }
 
 function rotateUniversePersistentInstances(rotations = [], options = {}) {
@@ -2748,8 +2697,7 @@ function tickRuntime(options = {}) {
     excludeUniversePersistent,
     systemIDs: hasSystemFilter ? targetedSystemIDs : undefined,
     universePersistentOnly,
-  }).filter(instance => !(options.excludeAmbientGas === true &&
-    require("../../_secondary/gasSiteCatalog").isAmbientGas(instance)));
+  });
 
   if (expiredSummaries.length <= 0) {
     return {
@@ -2870,6 +2818,7 @@ module.exports = {
   clearRuntimeCache,
   createInstance,
   createAbyssalInstance,
+  createVoidReplayInstance,
   activateRoom,
   advanceObjective,
   completeRoom,
@@ -2899,10 +2848,8 @@ module.exports = {
   registerInstanceChangeListener,
   reconcileUniverseSeededInstances,
   rotateUniversePersistentInstances,
-  applyGasSiteTransitions,
   recordGateUse,
   resetRuntimeForTests,
-  migrateGasSites,
   startTicker,
   setLifecycleState,
   markInstanceObjectiveSatisfied,

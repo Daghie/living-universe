@@ -52,7 +52,9 @@ function listEscrowRecords() {
 // this run's namespace to agree with it.
 let runIdempotencyNamespace = null;
 
-function allocateMarketSagaIDDurable() {
+// `buildRecord(sagaID, namespace)` names a record that reaches disk in the same save as the counter.
+// `deferSave`: the caller's next save carries both.
+function allocateMarketSagaIDDurable(buildRecord = null, { deferSave = false } = {}) {
   const table = ensureTable();
   const currentMeta = table && table[META_KEY] && typeof table[META_KEY] === "object"
     ? table[META_KEY]
@@ -76,9 +78,18 @@ function allocateMarketSagaIDDurable() {
   if (!writeResult.success) {
     return { success: false, errorMsg: writeResult.errorMsg || "WRITE_ERROR" };
   }
-  const flushResult = flushEscrowTableSync();
+  const record = buildRecord ? buildRecord(sagaID, idempotencyNamespace) : null;
+  if (record) {
+    const recordResult = putEscrowRecord(record);
+    if (!recordResult.success) {
+      return { success: false, errorMsg: recordResult.errorMsg || "WRITE_ERROR" };
+    }
+  }
+  const flushResult = deferSave ? { success: true } : flushEscrowTableSync();
+  // A record that did not reach disk must not reach it later: nothing is paid under it.
+  if (!flushResult.success && record) removeEscrowRecord(record.orderId);
   return flushResult.success
-    ? { success: true, sagaID, idempotencyNamespace }
+    ? { success: true, sagaID, idempotencyNamespace, record }
     : { success: false, errorMsg: flushResult.errorMsg || "FLUSH_ERROR" };
 }
 

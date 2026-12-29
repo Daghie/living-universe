@@ -62,8 +62,7 @@ function normalizeHullClass(value) {
   return normalizeKey(value).replace(/[\s_-]+/g, "");
 }
 
-// Hull-class membership by profile text, the same rule the belt-rat runtime
-// applies so both spawn paths agree on what "a cruiser" is.
+// Hull-class membership by profile text.
 function profileMatchesHullClass(profile, hullClass) {
   const normalizedHullClass = normalizeHullClass(hullClass);
   if (!normalizedHullClass) {

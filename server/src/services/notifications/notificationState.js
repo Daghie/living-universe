@@ -277,29 +277,6 @@ function persistState(state, characterID = 0) {
   });
 }
 
-/**
- * Drop a deleted character's notification box.
- *
- * Character deletion's purge, owned here rather than executed against the
- * `notifications` table from the character service. Idempotent.
- */
-function purgeCharacterNotifications(characterID) {
-  const numericCharacterID = toPositiveInteger(characterID, 0);
-  if (numericCharacterID <= 0) {
-    return { success: false, errorMsg: "INVALID_CHARACTER_ID", removed: false };
-  }
-
-  const state = getMutableState();
-  const key = String(numericCharacterID);
-  if (!Object.prototype.hasOwnProperty.call(state.boxes || {}, key)) {
-    return { success: true, removed: false };
-  }
-
-  delete state.boxes[key];
-  persistState(state);
-  return { success: true, removed: true };
-}
-
 function allocateNotificationID(state) {
   const nextNotificationID = toPositiveInteger(state._meta.nextNotificationID, 1);
   state._meta.nextNotificationID = nextNotificationID + 1;
@@ -875,5 +852,4 @@ module.exports = {
   markAllAsProcessed,
   markAsProcessed,
   markGroupAsProcessed,
-  purgeCharacterNotifications,
 };

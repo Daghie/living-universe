@@ -27,66 +27,12 @@ const {
 const {
   buildStructureObserverSpaceState,
 } = require("../structureSessionHost");
-const { lazyRequire } = require("../runtimeModuleBoundary");
-const extensions = require(path.join(runtimeEntryDirname, "../extensions"));
-const config = require(path.join(runtimeEntryDirname, "../config"));
-const gates = require(path.join(runtimeEntryDirname, "../config/subsystemGates"));
-
-function handleIndustrialHirelingSceneObserved(scene, session) {
-  extensions.host.notify(extensions.POINTS.SPACE_SCENE_OBSERVED, scene, session);
-  if (!gates.isEnabled("industrialHirelings.remoteSites", config)) return;
-  try {
-    const lifecycle = lazyRequire(
-      "../services/industrialHirelings/industrialHirelingSceneLifecycle",
-    );
-    if (!lifecycle || typeof lifecycle.handleSceneObserved !== "function") {
-      return;
-    }
-    const result = lifecycle.handleSceneObserved(scene, session, {
-      nowMs: Date.now(),
-    });
-    if (result && result.success === false) {
-      log.warn(
-        `[SpaceRuntime] Industrial hireling scene-observed hook failed for ` +
-        `system=${Number(scene && scene.systemID) || 0}: ` +
-        `${result.errorMsg || "UNKNOWN_ERROR"}`,
-      );
-    }
-  } catch (error) {
-    log.warn(
-      `[SpaceRuntime] Industrial hireling scene-observed hook failed for ` +
-      `system=${Number(scene && scene.systemID) || 0}: ${error.message}`,
-    );
-  }
-}
-
-function handleIndustrialHirelingSceneUnobserved(scene) {
-  extensions.host.notify(extensions.POINTS.SPACE_SCENE_UNOBSERVED, scene);
-  if (!gates.isEnabled("industrialHirelings.remoteSites", config)) return;
-  try {
-    const lifecycle = lazyRequire(
-      "../services/industrialHirelings/industrialHirelingSceneLifecycle",
-    );
-    if (!lifecycle || typeof lifecycle.handleSceneUnobserved !== "function") {
-      return;
-    }
-    const result = lifecycle.handleSceneUnobserved(scene, {
-      nowMs: Date.now(),
-    });
-    if (result && result.success === false) {
-      log.warn(
-        `[SpaceRuntime] Industrial hireling scene-unobserved hook failed for ` +
-        `system=${Number(scene && scene.systemID) || 0}: ` +
-        `${result.errorMsg || "UNKNOWN_ERROR"}`,
-      );
-    }
-  } catch (error) {
-    log.warn(
-      `[SpaceRuntime] Industrial hireling scene-unobserved hook failed for ` +
-      `system=${Number(scene && scene.systemID) || 0}: ${error.message}`,
-    );
-  }
-}
+// LU add-on: industrial hirelings and extensions hear of scenes and detaches.
+const {
+  handleIndustrialHirelingSceneObserved,
+  handleIndustrialHirelingSceneUnobserved,
+  handleEmployerSessionDetaching,
+} = require("../../../services/industrialHirelings/industrialHirelingSessionHooks");
 
 // How long an arrival prewarm's content prepare stands in for the arrival's
 // own. A stargate hold is about 4 s; the margin covers Time Dilation.
@@ -598,36 +544,7 @@ detachSession(session, options = {}) {
     if (!session || !session._space) {
       return;
     }
-    extensions.host.notify(extensions.POINTS.SPACE_SESSION_DETACHING, session, options);
-
-    try {
-      const hirelingRuntime = lazyRequire(
-        "../services/industrialHirelings/industrialHirelingRuntime",
-      );
-      if (
-        hirelingRuntime &&
-        typeof hirelingRuntime.getDefaultIndustrialHirelingRuntime === "function"
-      ) {
-        const result = hirelingRuntime
-          .getDefaultIndustrialHirelingRuntime()
-          .handleEmployerSessionDetaching(session, {
-            nowMs: Date.now(),
-            reason: String(options.lifecycleReason || "space_detach"),
-          });
-        if (result && result.success === false) {
-          log.warn(
-            `[SpaceRuntime] Industrial hireling stand-down was incomplete for ` +
-            `characterID=${Number(session.characterID) || 0}: ` +
-            `${result.errorMsg || "UNKNOWN_ERROR"}`,
-          );
-        }
-      }
-    } catch (error) {
-      log.warn(
-        `[SpaceRuntime] Industrial hireling detach hook failed for ` +
-        `characterID=${Number(session.characterID) || 0}: ${error.message}`,
-      );
-    }
+    handleEmployerSessionDetaching(session, options);
 
     const scene = this.getSceneForSession(session);
     if (scene) {
@@ -875,6 +792,22 @@ prepareDockedStructureView(session) {
     );
     session._structureViewSpace.pendingBallparkBind = true;
     return true;
+  },
+
+// The scene whose exterior view the docked session's client is watching, or
+// null. That client keeps its ballpark through the undock
+// (transitions.js undockSession).
+getWatchedStructureViewScene(session) {
+    for (const scene of this.scenes instanceof Map ? this.scenes.values() : []) {
+      if (
+        scene &&
+        typeof scene.listStructureViewObservers === "function" &&
+        scene.listStructureViewObservers().some((observer) => observer.session === session)
+      ) {
+        return scene;
+      }
+    }
+    return null;
   },
 
 clearDockedStructureView(session) {

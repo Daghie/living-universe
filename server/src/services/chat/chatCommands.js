@@ -163,19 +163,6 @@ const {
   handleMiningStateResetCommand: executeMiningStateResetCommand,
 } = require(path.join(__dirname, "../mining/miningCommandService"));
 const {
-  executeIndustrialHirelingCommand,
-} = require(path.join(
-  __dirname,
-  "../industrialHirelings/industrialHirelingCommand",
-));
-const {
-  handleAmbientTrafficCommand,
-  handleLivingUniverseCommand,
-  handleLivingEconomyCommand,
-  handleTradeWarsCommand,
-  handleLiveEventCommand,
-} = require(path.join(__dirname, "./commands/livingUniverse"));
-const {
   handleOrcaCommand: executeOrcaCommand,
   handleProbeCommand: executeProbeCommand,
   handleProbe2Command: executeProbe2Command,
@@ -219,9 +206,9 @@ const DEER_HUNTER_MESSAGE =
   "Thank you, Deer_Hunter on Discord, for helping make EveJS Elysian possible with your contribution to rising AI development costs.";
 const DEER_HUNTER_EFFECT_NAME = "microjump";
 const {
-  handledResult,
-  rejectedResult,
+  answeredResult: handledResult, // LU: this file does not say whether it refused, so its answers carry no success flag
 } = require(path.join(__dirname, "./commands/commandReplies"));
+const luChat = require("../../_secondary/chat/luChatCommands"); // LU
 const {
   normalizeCommandName,
   parseAmount,
@@ -302,7 +289,6 @@ const {
   handleConcordCommand,
   handleNpcClearCommand,
   handleGateOperatorCommand,
-  handleGateJumpInCommand,
 } = require(path.join(__dirname, "./commands/npcCommands"));
 const {
   handleCrimewatchCommand,
@@ -369,6 +355,7 @@ const {
 } = require(path.join(__dirname, "./commands/specialEffects"));
 
 const AVAILABLE_SLASH_COMMANDS = [
+  ...luChat.NAMES,
   "copyship",
   "orbitals",
   "events",
@@ -398,10 +385,7 @@ const AVAILABLE_SLASH_COMMANDS = [
   "dmg",
   "dogma",
   "heal",
-  "hireling",
-  "hirelings",
-  "lucommand",
-  "corpmember",
+  "nuke",
   "ceq",
   "interference",
   "help",
@@ -449,7 +433,6 @@ const AVAILABLE_SLASH_COMMANDS = [
   "sigs",
   "sigscan",
   "missioncomplete",
-  "lumission",
   "overlayrefresh",
   "cburst",
   "guardian",
@@ -504,12 +487,6 @@ const AVAILABLE_SLASH_COMMANDS = [
   "npcminerhaul",
   "npcminerclear",
   "npcminerstatus",
-  "traffic",
-  "population",
-  "economy",
-  "tradewars",
-  "event",
-  "events",
   "miningreset",
   "miningstatus",
   "npcclear",
@@ -566,7 +543,6 @@ const AVAILABLE_SLASH_COMMANDS = [
   "naughty",
   "gateconcord",
   "gaterats",
-  "gatejumpin",
   "invu",
   "secstatus",
   "yellow",
@@ -574,6 +550,7 @@ const AVAILABLE_SLASH_COMMANDS = [
 ];
 const COMMANDS_HELP_TEXT = [
   "Commands:",
+  ...luChat.HELP_LINES,
   "/help",
   "/motd",
   "/mailme",
@@ -595,15 +572,6 @@ const COMMANDS_HELP_TEXT = [
   "/npcminerhaul",
   "/npcminerclear",
   "/npcminerstatus",
-  "/traffic [status|depart|reset]",
-  "/population [status|depart|reset|conflicts|battle|rescue]",
-  "/economy [status|jobs|stations|orders|industry|losses|salvage]",
-  "/tradewars [status|stats] (trade wars between factions, and the combat-effect counters)",
-  "/hireling [status|hire|order|destination|pause|resume|dismiss]",
-  "/lucommand [corp] (opens the LU Command zoom view over the star map, or the Corp window)",
-  "/corpmember add <miner|hauler|combat|logistics|explorer|industrialist> [rookie|veteran] | /corpmember role <characterID> <career> | /corpmember list | /corpmember pay|buy|lose|issue|return ... | /corpmember recruit [accept|reject|campaign|bonus|starter|division|pulse] ... | /corpmember treasury | /corpmember tax <percent> | /corpmember sim [money on|off|default|risk <x>|risk default] | /corpmember programs|buyback|srp|claim|fund ...",
-  "/x [open|status|reset]",
-  "/event [status|list|telemetry|definitions|spawn|advance|despawn] (GM/content/programmer)",
   "/miningreset",
   "/miningstatus",
   "/npcw [amount] [profile|pool]",
@@ -613,6 +581,7 @@ const COMMANDS_HELP_TEXT = [
   "/dmg [light|medium|heavy]",
   "/killmarks <count> [shipID]",
   "/heal",
+  "/nuke (GM only; destroys every NPC on your grid; each leaves its normal wreck)",
   "/ceq <0-100> (GM only; /ceq 100 refills your CEQ)",
   "/interference reset (GM only; resets signal interference in your current system)",
   "/chowner <containerID> <characterID>",
@@ -681,7 +650,6 @@ const COMMANDS_HELP_TEXT = [
   "/sigs",
   "/sigscan",
   "/missioncomplete [agentID|all]",
-  "/lumission offer|accept|deliver|complete|status <agentID> (LU missions test lever only)",
   "/overlayrefresh",
   "/cburst",
   "/guardian",
@@ -701,7 +669,6 @@ const COMMANDS_HELP_TEXT = [
   "/secstatus [status]",
   "/gateconcord [on|off]",
   "/gaterats [on|off]",
-  "/gatejumpin [amount] [profile]",
   "/invu [on|off]",
   "/wallet",
   "/lp [npc corp name|corpID]",
@@ -718,7 +685,7 @@ const COMMANDS_HELP_TEXT = [
   "/loadsys",
   "/tidi [0.1-1.0]",
   "/prop",
-  "/solar <system name> [anchor=<itemID>]",
+  "/solar <system name>",
   "/tele <character name|characterID>",
   "/tr <me|characterID|entityID> <destination|bookmark=bookmarkID|pos=x,y,z|offset=x,y,z>",
   "/suicide",
@@ -977,7 +944,7 @@ function handleMailMeCommand(session, argumentText, chatHub, options) {
     0,
   );
   if (!characterID) {
-    return rejectedResult(
+    return handledResult(
       chatHub,
       session,
       options,
@@ -1009,7 +976,7 @@ function handleMailMeCommand(session, argumentText, chatHub, options) {
     excludeSession: null,
   });
   if (!sendResult.success) {
-    return rejectedResult(
+    return handledResult(
       chatHub,
       session,
       options,
@@ -1227,26 +1194,14 @@ function sendAnnouncement(chatHub, session, message) {
   }
 }
 
-// The EVE client renders chat bodies as rich text: raw "<" and ">" are parsed
-// as tags, and "\n" is not a line break. Escape angle brackets, swap the
-// em dash for ASCII, and join lines with <br> the way the MOTD does.
-function formatHelpForClient(text) {
-  return String(text)
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/—/g, "-")
-    .split("\n")
-    .join("<br>");
-}
-
 function getCommandsHelpText(session) {
   const voidReplayHelp = require("../../config").voidReplayEnabled === true
     ? "\n/voidreplay — replay Ruined Electrical from an expired filament in cargo"
     : "";
   if (!hasStaffDebugRole(session)) {
-    return formatHelpForClient(`${PLAYER_COMMANDS_HELP_TEXT}\n\n${ABYSSAL_PLAYER_HELP_TEXT}${voidReplayHelp}`);
+    return `${PLAYER_COMMANDS_HELP_TEXT}\n\n${ABYSSAL_PLAYER_HELP_TEXT}${voidReplayHelp}`;
   }
-  return formatHelpForClient(`${COMMANDS_HELP_TEXT}\n\n${ABYSSAL_PLAYER_HELP_TEXT}${voidReplayHelp}\n\n${STAFF_ABYSSAL_HELP_TEXT}\n/fireshow [count|stop] — temporary native festival formation\n/gate <type> <destination> | /gate stop\n/gateshowcase [destination|stop]`);
+  return `${COMMANDS_HELP_TEXT}\n\n${ABYSSAL_PLAYER_HELP_TEXT}${voidReplayHelp}\n\n${STAFF_ABYSSAL_HELP_TEXT}\n/fireshow [count|stop] — temporary native festival formation\n/gate <type> <destination> | /gate stop\n/gateshowcase [destination|stop]`;
 }
 
 // The client sends a line starting with "/emote" (it rewrites "/me" to
@@ -1296,12 +1251,12 @@ function executeClientChatCommand(session, rawMessage, chatHub, options = {}) {
 function executeChatCommand(session, rawMessage, chatHub, options = {}) {
   const trimmed = String(rawMessage || "").trim();
   if (!isChatCommandText(trimmed)) {
-    return { handled: false, success: false };
+    return { handled: false };
   }
 
   const commandLine = trimmed.slice(1).trim();
   if (!commandLine) {
-    return rejectedResult(
+    return handledResult(
       chatHub,
       session,
       options,
@@ -1313,12 +1268,15 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
   const command = normalizeCommandName(commandName);
   const argumentText = rest.join(" ").trim();
 
+  const luAnswer = luChat.run(command, session, argumentText, chatHub, options);
+  if (luAnswer) return luAnswer;
+
   if (
     command === "help" ||
     command === "commands" ||
     command === "commandlist"
   ) {
-    return handledResult(chatHub, session, options, getCommandsHelpText(session));
+    return handledResult(chatHub, session, options, luChat.clientText(getCommandsHelpText(session)));
   }
 
   if (command === "copyship") {
@@ -1347,7 +1305,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
   }
 
   if (command === "where") {
-    return handledResult(chatHub, session, options, getLocationSummary(session), Boolean(session && session.characterID));
+    return handledResult(chatHub, session, options, getLocationSummary(session));
   }
   if (command === "voidreplay") {
     return require("./commands/voidReplay").handleVoidReplayCommand(session, argumentText, chatHub, options);
@@ -1373,33 +1331,16 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
     return handleAbyssalRescueCommand(session, argumentText, chatHub, options);
   }
 
-  if (command === "hireling" || command === "hirelings") {
-    const result = executeIndustrialHirelingCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
-  }
-
-  if (command === "corpmember") {
-    const result = require(path.join(__dirname, "../../_secondary/playerCorporations/corpSlash"))
-      .executeCorpMemberSlash(session, argumentText);
-    if (result && typeof result.then === "function") {
-      return result.then((settled) =>
-        handledResult(chatHub, session, options, settled.message, settled.success === true));
-    }
-    return handledResult(chatHub, session, options, result.message, result.success === true);
-  }
-
-  if (command === "lucommand") {
-    const result = require(path.join(__dirname, "../../_secondary/luCommand/luCommandService"))
-      .openForSession(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
-  }
-
   if (command === "dock") {
     return handleHomeDock(session, chatHub, options);
   }
 
   if (command === "dmg") {
     return handleDamageCommand(session, argumentText, chatHub, options);
+  }
+
+  if (command === "nuke") {
+    return require("./commands/nativeDestroy").handleNativeNukeCommand(session, argumentText, chatHub, options);
   }
 
   if (command === "heal") {
@@ -1479,7 +1420,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
   if (command === "upwell") {
     const result = executeUpwellCommand(session, argumentText);
     structureLog.logCommand(session, `/upwell ${argumentText}`.trim(), result);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   // The client's own GM structure menu (eve/client/script/ui/structure/
@@ -1511,44 +1452,44 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
   if (command === "upwellauto") {
     const result = executeUpwellAutoCommand(session, argumentText);
     structureLog.logCommand(session, `/upwellauto ${argumentText}`.trim(), result);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "bpauto") {
     return executeBlueprintAutoCommand(session, argumentText).then((result) =>
-      handledResult(chatHub, session, options, result.message, result.success === true));
+      handledResult(chatHub, session, options, result.message));
   }
 
   if (command === "bp") {
     const result = executeBlueprintCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "bookmarkauto") {
     const result = executeBookmarkAutoCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "calauto") {
     const result = executeCalendarAutoCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "reprocesssmoke") {
     return executeReprocessingSmokeCommand(session, argumentText).then((result) =>
-      handledResult(chatHub, session, options, result.message, result.success === true));
+      handledResult(chatHub, session, options, result.message));
   }
 
   if (command === "sov") {
     const result = executeSovCommand(session, argumentText);
     sovLog.logCommand(session, `/sov ${argumentText}`.trim(), result);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "sovauto" || command === "autosov") {
     const result = executeSovAutoCommand(session, argumentText, chatHub, options);
     sovLog.logCommand(session, `/${command} ${argumentText}`.trim(), result);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "jetcan") {
@@ -1677,26 +1618,6 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
     return handleNpcCommand(session, argumentText, chatHub, options);
   }
 
-  if (command === "traffic") {
-    return handleAmbientTrafficCommand(session, argumentText, chatHub, options);
-  }
-
-  if (command === "population") {
-    return handleLivingUniverseCommand(session, argumentText, chatHub, options);
-  }
-
-  if (command === "economy") {
-    return handleLivingEconomyCommand(session, argumentText, chatHub, options);
-  }
-
-  if (command === "tradewars") {
-    return handleTradeWarsCommand(session, argumentText, chatHub, options);
-  }
-
-  if (command === "event" || command === "events") {
-    return handleLiveEventCommand(session, argumentText, chatHub, options);
-  }
-
   if (command === "mnpc") {
     return handleMissileNpcCommand(session, argumentText, chatHub, options);
   }
@@ -1707,27 +1628,27 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (WORMHOLE_CHAT_COMMANDS.includes(command)) {
     const result = executeWormholeCommand(session, command, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (TRIG_DRIFTER_CHAT_COMMANDS.includes(command)) {
     const result = executeTrigDrifterCommand(session, command, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (GATE_SKIN_CHAT_COMMANDS.includes(command)) {
     const result = executeGateSkinCommand(session, argumentText, options);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "dirt") {
     const result = handleShipDirtCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "killmarks" || command === "killmark") {
     const result = handleShipKillmarksCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npctest") {
@@ -1740,52 +1661,52 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "npcminer") {
     const result = executeMiningFleetCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npcmineraggro") {
     const result = executeMiningFleetAggroCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npcminerpanic") {
     const result = executeMiningFleetAggroCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npcminerretreat") {
     const result = executeMiningFleetRetreatCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npcminerresume") {
     const result = executeMiningFleetResumeCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npcminerhaul") {
     const result = executeMiningFleetHaulCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npcminerclear") {
     const result = executeMiningFleetClearCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npcminerstatus") {
     const result = executeMiningFleetStatusCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "miningreset") {
     const result = executeMiningStateResetCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "miningstatus") {
     const result = executeMiningStateStatusCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "npcw" || command === "wnpc") {
@@ -1832,10 +1753,6 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
     );
   }
 
-  if (command === "gatejumpin") {
-    return handleGateJumpInCommand(session, argumentText, chatHub, options);
-  }
-
   if (command === "invu") {
     return handleInvuCommand(session, argumentText, chatHub, options);
   }
@@ -1854,7 +1771,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "supertitan") {
     const result = executeSuperTitanCommand(session, argumentText, options);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "supertitanshow" || command === "titansupershow") {
@@ -1863,7 +1780,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       argumentText,
       options,
     );
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "rr") {
@@ -1872,7 +1789,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       argumentText,
       options,
     );
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "testclear") {
@@ -1899,7 +1816,6 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       session,
       options,
       summary || "Select a character before checking wallet balance.",
-      Boolean(summary),
     );
   }
 
@@ -1909,13 +1825,12 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       session,
       options,
       getLoyaltyPointSummary(session, argumentText),
-      Boolean(session && session.characterID && (!argumentText || resolveLoyaltyPointIssuerCorporation(argumentText).success)),
     );
   }
 
   if (command === "evermarks") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -1937,7 +1852,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "corpevermarks") {
     if (!session || !(session.corporationID || session.corpid)) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -1974,7 +1889,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "corpcreate") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -1983,7 +1898,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
     }
 
     if (!argumentText) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2005,7 +1920,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
         result.errorMsg === "CORPORATION_NAME_TAKEN"
           ? `Corporation already exists: ${argumentText}.`
           : "Corporation creation failed.";
-      return rejectedResult(chatHub, session, options, message);
+      return handledResult(chatHub, session, options, message);
     }
 
     // Announce the new corporation as the client's own create does
@@ -2022,7 +1937,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "setalliance") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2031,7 +1946,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
     }
 
     if (!argumentText) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2041,7 +1956,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const corporationRecord = getCorporationRecord(session.corporationID);
     if (!corporationRecord) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2075,7 +1990,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       } else if (result.errorMsg === "ALLIANCE_NAME_TAKEN") {
         message = `Alliance already exists: ${argumentText}.`;
       }
-      return rejectedResult(chatHub, session, options, message);
+      return handledResult(chatHub, session, options, message);
     }
 
     refreshAffiliationSessions(result.data.affectedCharacterIDs);
@@ -2090,7 +2005,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "joinalliance") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2099,7 +2014,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
     }
 
     if (!argumentText) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2109,7 +2024,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const corporationRecord = getCorporationRecord(session.corporationID);
     if (!corporationRecord) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2143,7 +2058,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       } else if (result.errorMsg === "ALREADY_IN_ALLIANCE") {
         message = `Your corporation is already in ${argumentText}.`;
       }
-      return rejectedResult(chatHub, session, options, message);
+      return handledResult(chatHub, session, options, message);
     }
 
     refreshAffiliationSessions(result.data.affectedCharacterIDs);
@@ -2197,13 +2112,6 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
     );
   }
 
-  // LU missions TEST lever (only while EVEJS_TEST_LU_MISSION_SHORTAGE is set): drive one LU mission
-  // headless so a scripted login can prove an offer, hand-in and payment. Refuses otherwise.
-  if (command === "lumission") {
-    return require("../../_secondary/luMissions/testCommand").run(session, argumentText)
-      .then((message) => handledResult(chatHub, session, options, message));
-  }
-
   if (command === "overlayrefresh") {
     return handleOverlayRefreshCommand(session, chatHub, options);
   }
@@ -2231,7 +2139,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "addisk") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2241,7 +2149,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const amount = parseAmount(argumentText);
     if (amount === null) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2256,7 +2164,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       referenceID: session.characterID,
     }, { source: "chat.admin.addisk" }).then((result) => {
       if (!result.success) {
-        return rejectedResult(
+        return handledResult(
           chatHub,
           session,
           options,
@@ -2279,7 +2187,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "addlp") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2289,7 +2197,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const parsed = parseLoyaltyPointMutationArgs(argumentText);
     if (parsed.amount === null || !parsed.issuerText) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2299,7 +2207,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const issuerResult = resolveLoyaltyPointIssuerCorporation(parsed.issuerText);
     if (!issuerResult.success) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2314,7 +2222,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       { changeType: "admin_adjust" },
     );
     if (!result.success) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2332,7 +2240,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "addevermarks") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2342,7 +2250,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const amount = parseAmount(argumentText);
     if (amount === null) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2357,7 +2265,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       { changeType: "admin_adjust" },
     );
     if (!result.success) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2375,7 +2283,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "addcorpevermarks") {
     if (!session || !(session.corporationID || session.corpid)) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2385,7 +2293,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const amount = parseAmount(argumentText);
     if (amount === null) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2401,7 +2309,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       { reason: "admin_adjust" },
     );
     if (!result.success) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2419,7 +2327,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "addplex") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2429,7 +2337,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const amount = parseAmount(argumentText);
     if (amount === null) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2442,7 +2350,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       reason: `Admin /addplex by ${session.characterName || session.userName || "unknown"}`,
     }, { source: "chat.admin.addplex" }).then((result) => {
       if (!result.success) {
-        return rejectedResult(
+        return handledResult(
           chatHub,
           session,
           options,
@@ -2461,7 +2369,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "setisk") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2471,7 +2379,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const amount = parseAmount(argumentText);
     if (amount === null) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2486,7 +2394,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       referenceID: session.characterID,
     }, { source: "chat.admin.setisk" }).then((result) => {
       if (!result.success) {
-        return rejectedResult(
+        return handledResult(
           chatHub,
           session,
           options,
@@ -2509,7 +2417,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "setlp") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2519,7 +2427,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const parsed = parseLoyaltyPointMutationArgs(argumentText);
     if (parsed.amount === null || !parsed.issuerText) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2529,7 +2437,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const issuerResult = resolveLoyaltyPointIssuerCorporation(parsed.issuerText);
     if (!issuerResult.success) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2544,7 +2452,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       { changeType: "admin_set" },
     );
     if (!result.success) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2562,7 +2470,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "setevermarks") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2572,7 +2480,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const amount = parseAmount(argumentText);
     if (amount === null) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2587,7 +2495,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       { changeType: "admin_set" },
     );
     if (!result.success) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2605,7 +2513,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "setcorpevermarks") {
     if (!session || !(session.corporationID || session.corpid)) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2615,7 +2523,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const amount = parseAmount(argumentText);
     if (amount === null) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2631,7 +2539,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       { reason: "admin_set" },
     );
     if (!result.success) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2649,7 +2557,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "setplex") {
     if (!session || !session.characterID) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2659,7 +2567,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
     const amount = parseAmount(argumentText);
     if (amount === null) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2672,7 +2580,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
       reason: `Admin /setplex by ${session.characterName || session.userName || "unknown"}`,
     }, { source: "chat.admin.setplex" }).then((result) => {
       if (!result.success) {
-        return rejectedResult(
+        return handledResult(
           chatHub,
           session,
           options,
@@ -2710,47 +2618,47 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "miner") {
     const result = executeMinerCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "orca") {
     const result = executeOrcaCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "probe") {
     const result = executeProbeCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "probe2") {
     const result = executeProbe2Command(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "trig") {
     const result = executeTrigCommand(session, argumentText);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "cburst") {
     const result = executeCburstCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "guardian") {
     const result = executeGuardianCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "basilisk") {
     const result = executeBasiliskCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "ewar") {
     const result = executeEwarCommand(session);
-    return handledResult(chatHub, session, options, result.message, result.success === true);
+    return handledResult(chatHub, session, options, result.message);
   }
 
   if (command === "container1") {
@@ -2818,20 +2726,20 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
   }
 
   if (command === "hangar") {
-    return handledResult(chatHub, session, options, getHangarSummary(session), Boolean(session && session.characterID && getDockedLocationID(session)));
+    return handledResult(chatHub, session, options, getHangarSummary(session));
   }
 
   if (command === "session") {
-    return handledResult(chatHub, session, options, getSessionSummary(session), Boolean(session && session.characterID));
+    return handledResult(chatHub, session, options, getSessionSummary(session));
   }
 
   if (command === "iteminfo") {
-    return handledResult(chatHub, session, options, getItemSummary(argumentText), Boolean(Number.isInteger(Number(argumentText)) && Number(argumentText) > 0 && getAllItems()[String(Number(argumentText))]));
+    return handledResult(chatHub, session, options, getItemSummary(argumentText));
   }
 
   if (command === "typeinfo") {
     if (!argumentText) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2845,7 +2753,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
         lookup.errorMsg === "SHIP_NOT_FOUND"
           ? `Ship type not found: ${argumentText}.${formatSuggestions(lookup.suggestions)}`
           : `Ship type name is ambiguous: ${argumentText}.${formatSuggestions(lookup.suggestions)}`;
-      return rejectedResult(chatHub, session, options, message.trim());
+      return handledResult(chatHub, session, options, message.trim());
     }
 
     return handledResult(
@@ -2858,7 +2766,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
 
   if (command === "announce") {
     if (!argumentText) {
-      return rejectedResult(
+      return handledResult(
         chatHub,
         session,
         options,
@@ -2875,7 +2783,7 @@ function executeChatCommand(session, rawMessage, chatHub, options = {}) {
     );
   }
 
-  return rejectedResult(
+  return handledResult(
     chatHub,
     session,
     options,

@@ -408,7 +408,7 @@ function evacuateShipFromPurgedPlaceholderPocket({
   // startup snapshot from before reconciliation updated the active run.
   let pocketState =
     getActivePocketStateByInstanceID(instanceID) ||
-    buildPocketStateFromInstance(instance, null);
+    buildPocketStateFromInstance(instance, null, { allowUnresolvedContent: true });
   let shipID = toInt(pocketState && pocketState.shipID, 0);
   const characterID = toInt(pocketState && pocketState.characterID, 0);
   const context = { instance, session, deps, reason, instanceID, pocketState, shipID, characterID };

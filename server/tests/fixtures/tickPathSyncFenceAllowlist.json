@@ -90,37 +90,48 @@
     "tag": "tick-capable-stock"
   },
   {
-    "site": "server/src/gameStore/importPlayers.js|main|flushTablesSync|1",
-    "tag": "admin"
-  },
-  {
-    "site": "server/src/gameStore/index.js|flushAllSync|flushTableSync|1",
-    "tag": "stop"
-  },
-  {
-    "site": "server/src/gameStore/index.js|flushAllSync > attempt|flushTableSync|1",
-    "tag": "stop"
+    "site": "server/src/gameStore/index.js|flushAllSync|flushAllSync|1",
+    "tag": "stop",
+    "note": "stock function, one line: LU takes over (luSaveEngine.js)"
   },
   {
     "site": "server/src/gameStore/index.js|flushDirtyTablesForShutdown|flushAllSync|1",
     "tag": "stop"
   },
   {
-    "site": "server/src/gameStore/index.js|flushTableAsync|flushTableSync|1",
+    "site": "server/src/gameStore/index.js|flushTableSync|flushTableSync|1",
+    "tag": "tick-capable-stock",
+    "note": "stock function, one line: LU takes over (luSaveEngine.js)"
+  },
+  {
+    "site": "server/src/gameStore/index.js|flushTablesSync|flushTablesSync|1",
+    "tag": "tick-capable-stock",
+    "note": "stock function, one line: LU takes over (luSaveEngine.js)"
+  },
+  {
+    "site": "server/src/gameStore/luSaveEngine.js|installLuSaveEngine > flushAllSync|flushTableSync|1",
+    "tag": "stop"
+  },
+  {
+    "site": "server/src/gameStore/luSaveEngine.js|installLuSaveEngine > flushAllSync > attempt|flushTableSync|1",
+    "tag": "stop"
+  },
+  {
+    "site": "server/src/gameStore/luSaveEngine.js|installLuSaveEngine > flushDirtyTablesForShutdown|flushAllSync|1",
+    "tag": "stop"
+  },
+  {
+    "site": "server/src/gameStore/luSaveEngine.js|installLuSaveEngine > flushTableAsync|flushTableSync|1",
     "tag": "tick-capable-stock"
   },
   {
-    "site": "server/src/gameStore/index.js|flushTableDurable|flushTableSync|1",
+    "site": "server/src/gameStore/luSaveEngine.js|installLuSaveEngine > flushTableDurable|flushTableSync|1",
     "tag": "tick-capable-stock",
     "note": "fallback when no worker/non-SQLite table; flushTableDurable is awaited by crimewatch combat refresh (combat path), career and industry install"
   },
   {
-    "site": "server/src/gameStore/index.js|flushTablesSync|flushTableSync|1",
+    "site": "server/src/gameStore/luSaveEngine.js|installLuSaveEngine > flushTablesSync|flushTableSync|1",
     "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/gameStore/migrateJsonToSqlite.js|migrateTable|flushTableSync|1",
-    "tag": "migration"
   },
   {
     "site": "server/src/gameStore/tableRepository.js|createTableRepository > flushAllSync|flushAllSync|1",
@@ -196,10 +207,6 @@
     "note": "only caller wallet authority process onStart; G3b WATCH: boot ms on a converted 10k world"
   },
   {
-    "site": "server/src/services/account/walletState.js|adjustCharacterBalanceAsync|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
     "site": "server/src/services/achievement/achievementState.js|flushCheckpoint|flushTableSync|1",
     "tag": "stock-event"
   },
@@ -229,27 +236,6 @@
   },
   {
     "site": "server/src/services/activity/voidSystems.js|sweep|flushTablesSync|2",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/agent/agentMissionRuntime.js|commitMissionStandingEvent|flushTableSync|1",
-    "tag": "stock-event",
-    "note": "player mission decline/quit/fail, one characters flush per action"
-  },
-  {
-    "site": "server/src/services/agent/agentMissionRuntime.js|finalizeMissionCompletion|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/agent/agentMissionRuntime.js|finalizeMissionCompletion|flushTableSync|2",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/agent/agentMissionRuntime.js|flushMissionLifecycleTransition|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/agent/missionRewardSettlementState.js|payRecipientLegs|flushTableSync|1",
     "tag": "stock-event"
   },
   {
@@ -298,18 +284,6 @@
   },
   {
     "site": "server/src/services/character/accessGroupStore.js|flushAccessGroups|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/character/characterDeletionRuntime.js|cancelCharacterDeletePrepare|flushTablesSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/character/characterDeletionRuntime.js|deleteCharacter|flushTablesSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/character/characterDeletionRuntime.js|prepareCharacterForDelete|flushTablesSync|1",
     "tag": "stock-event"
   },
   {
@@ -374,14 +348,6 @@
   },
   {
     "site": "server/src/services/chat/commands/chatColors.js|persistSessionChatRole|flushAllSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/contracts/contractRuntimeState.js|prepareContractCreationSettlement|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/contracts/contractRuntimeState.js|putContractRecordDurably|flushTableSync|1",
     "tag": "stock-event"
   },
   {
@@ -508,69 +474,6 @@
   {
     "site": "server/src/services/corporation/warRuntimeState.js|emitWarDeclarationNotifications|flushTableSync|1",
     "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/dailyGoals/dailyGoalsState.js|grantEvermarks|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/dailyGoals/dailyGoalsState.js|grantSkillPoints|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/dailyGoals/dailyGoalsState.js|writeRoot|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/dungeon/careerLessonRuntime.js|moduleCycle|flushTableSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonRuntimeState.js|applyPersistedDiff|flushTableSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonRuntimeState.js|rollbackPersistedDiff|flushTableSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|materializeContainerEntity|flushTableSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|pruneOrphanedSiteBlueprintLootReceipts|flushTableSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|pruneOrphanedSiteBlueprintLootReceipts|flushTableSync|2",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|pruneOrphanedSiteBlueprintLootReceipts|flushTableSync|3",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|rematerializeStoredDungeonEncounterEntities|flushTablesSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|spawnEncounterPlan > rollbackVisionsSpawns|flushTablesSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|spawnEncounterPlan|flushTablesSync|1",
-    "tag": "tick-capable-stock",
-    "note": "behind legacyRecovery only (rare recovery of pre-existing NPC rows); not the normal spawn path"
-  },
-  {
-    "site": "server/src/services/dynamic/essRepository.js|write|flushTableSync|1",
-    "tag": "tick-opted-in",
-    "note": "X1-c2 (r93): the bounded #430 fence of write(next, { bounded: true }), used only by the dynamic-bounty maintain; pending keeps memory, no restore"
-  },
-  {
-    "site": "server/src/services/dynamic/essRepository.js|write|flushTableSync|2",
-    "tag": "stock-event",
-    "note": "the full fence every other writer (settlement intents included) keeps"
   },
   {
     "site": "server/src/services/estate/familyEstateProjectState.js|createStateStore > writeState|flushTableSync|1",
@@ -777,14 +680,6 @@
     "tag": "stock-event"
   },
   {
-    "site": "server/src/services/map/solarSystemInterferenceState.js|flushSolarSystemInterferenceState|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/map/solarSystemInterferenceState.js|restoreSolarSystemInterferenceState|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
     "site": "server/src/services/market/marketEscrowState.js|flushEscrowTableSync|flushTableSync|1",
     "tag": "stock-event"
   },
@@ -859,10 +754,6 @@
   },
   {
     "site": "server/src/services/newEdenStore/storeState.js|saveEditorAuthority|flushTablesSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/nodegraph/nodeGraphRuntime.js|createNodeGraphRuntime > flush|flushTableSync|1",
     "tag": "stock-event"
   },
   {
@@ -1035,14 +926,6 @@
     "tag": "stock-event"
   },
   {
-    "site": "server/src/services/seasons/warpathMissionRuntime.js|claim|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/seasons/warpathMissionRuntime.js|saveClaim|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
     "site": "server/src/services/security/contrabandPenaltyState.js|settleContrabandPenaltyInternal|flushTableSync|1",
     "tag": "tick-capable-stock"
   },
@@ -1180,38 +1063,6 @@
   },
   {
     "site": "server/src/services/ship/shipSkinState.js|write|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|flushTableSync|2",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|flushTableSync|3",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/skills/expertSystems/expertSystemState.js|upsertCharacterExpertSystemOnce|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/skills/skillState.js|grantCharacterSkillLevelsOnce|flushTableSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/skills/skillState.js|grantCharacterSkillLevelsOnce|flushTableSync|2",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/skills/skillState.js|grantFreeSkillPointsOnce|flushTablesSync|1",
-    "tag": "stock-event"
-  },
-  {
-    "site": "server/src/services/skills/skillState.js|grantFreeSkillPointsOnce|flushTablesSync|2",
     "tag": "stock-event"
   },
   {
@@ -1419,10 +1270,6 @@
   {
     "site": "server/src/services/structure/structureState.js|persistStructures|flushTableSync|1",
     "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/services/trade/tradeMgrService.js|_persistCharacterWalletBoundary|flushTableSync|1",
-    "tag": "stock-event"
   },
   {
     "site": "server/src/services/trade/tradeRuntimeState.js|allocateTradeContainerIDDurable|flushTableSync|1",
@@ -2065,27 +1912,11 @@
     "tag": "tick-capable-stock"
   },
   {
-    "site": "server/src/space/npc/nativeNpcWreckService.js|flush|flushTablesSync|1",
+    "site": "server/src/_secondary/siteHazard/siteHazardDurability.js|flushRetired > <callback>|flushTableSync|1",
     "tag": "tick-capable-stock"
   },
   {
-    "site": "server/src/space/npc/npcLoot.js|seedNpcShipLoot > compensate|flushTableSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/space/runtime/inventoryLootRights.js|persistInventoryLootAbandoned|flushTableSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/space/runtime/inventoryLootRights.js|persistInventoryLootAbandoned|flushTableSync|2",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/space/runtime/siteHazardDamage.js|retireEvents|flushTableSync|1",
-    "tag": "tick-capable-stock"
-  },
-  {
-    "site": "server/src/space/runtime/siteHazardDamage.js|settleDeath|flushTablesSync|1",
+    "site": "server/src/_secondary/siteHazard/siteHazardDurability.js|flushDeath|flushTablesSync|1",
     "tag": "tick-capable-stock"
   },
   {
@@ -2152,5 +1983,211 @@
   {
     "site": "server/src/space/runtime/targetDamageApplication.js|applyWeaponDamageToTarget|flushTableSync|2",
     "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/_secondary/characterDeletionFence.js|deletionSaved|flushTablesSync|1",
+    "tag": "stock-event",
+    "note": "the wait inside the helper; its callers are sites of their own"
+  },
+  {
+    "site": "server/src/_secondary/dungeonSaveFence.js|commit|flushTableSync|1",
+    "tag": "tick-capable-stock",
+    "note": "the wait inside the helper; its callers are sites of their own"
+  },
+  {
+    "site": "server/src/_secondary/essSaveFence.js|saveOrRestore|flushTableSync|1",
+    "tag": "tick-opted-in",
+    "note": "X1-c2 (r93): the bounded #430 fence of write(next, { bounded: true }), used only by the dynamic-bounty maintain; pending keeps memory, no restore"
+  },
+  {
+    "site": "server/src/_secondary/essSaveFence.js|saveOrRestore|flushTableSync|2",
+    "tag": "tick-capable-stock",
+    "note": "the full fence every writer but the maintain keeps, each recorded loss included"
+  },
+  {
+    "site": "server/src/_secondary/luMissions/missionSaveFences.js|flush|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "the wait inside the helper; its callers are sites of their own"
+  },
+  {
+    "site": "server/src/_secondary/luMissions/stockSeam.js|rebuildAcceptedMissionSite|missionSaveFences.fenced|1",
+    "tag": "boot",
+    "note": "combatReseed.runAtBoot only (b31 one-time reset of old mission sites)"
+  },
+  {
+    "site": "server/src/_secondary/npcWrecks/luNpcWrecks.js|create > flush|flushTablesSync|1",
+    "tag": "tick-capable-stock",
+    "note": "hull and wreck on disk together for a capsuleer death; was nativeNpcWreckService.js flush; its other caller is livingUniverseRuntime.js (create)"
+  },
+  {
+    "site": "server/src/_secondary/tableSaveFence.js|saved|flushTableSync|1",
+    "tag": "tick-capable-stock",
+    "note": "the wait inside the helper, tagged for its widest caller; its callers are sites of their own"
+  },
+  {
+    "site": "server/src/_secondary/walletCommitFence.js|localJournalLegFailure|flushTableSync|1",
+    "tag": "stock-event",
+    "note": "the wait inside the helper; its callers are sites of their own"
+  },
+  {
+    "site": "server/src/services/account/walletAuthorityReceiptState.js|executeIdempotently|walletCommitFence.assertCommandCommitted|1",
+    "tag": "stock-event",
+    "note": "the wallet worker's own command barrier (ownerState.flushSync); in the game process only when the wallet process is off"
+  },
+  {
+    "site": "server/src/services/account/walletState.js|adjustCharacterBalanceAsync|walletCommitFence.localJournalLegFailure|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|commitMissionStandingEvent|missionSaveFences.fenced|1",
+    "tag": "stock-event",
+    "note": "player mission decline/quit/fail, one characters flush per action"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|declineMissionOffer|missionSaveFences.fenced|1",
+    "tag": "stock-event",
+    "note": "player declines; was flushMissionLifecycleTransition"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|doAgentAction|missionSaveFences.accept|1",
+    "tag": "stock-event",
+    "note": "player accepts; both waits use the shared #430a budget and may answer pending"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|finalizeMissionCompletion|missionSaveFences.fenced|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|finalizeMissionCompletion|missionSaveFences.fenced|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/agentMissionRuntime.js|quitMission|missionSaveFences.fenced|1",
+    "tag": "stock-event",
+    "note": "player quits; was flushMissionLifecycleTransition"
+  },
+  {
+    "site": "server/src/services/agent/missionRewardSettlementState.js|payRecipientLegs|missionSaveFences.fenced|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/agent/missionRewardSettlementState.js|writeRoot|tableSaveFence.saved|1",
+    "tag": "stock-event",
+    "note": "a mission settlement row, on disk before the next step"
+  },
+  {
+    "site": "server/src/services/character/characterDeletionRuntime.js|deleteCharacter|characterDeletionFence.deletionSaved|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/contracts/contractRuntimeState.js|prepareContractCreationSettlement|tableSaveFence.saved|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/contracts/contractRuntimeState.js|putContractRecordDurably|tableSaveFence.saved|1",
+    "tag": "tick-capable-stock",
+    "note": "player call, and LU corporation couriers accept, complete or fail a contract"
+  },
+  {
+    "site": "server/src/services/contracts/contractSettlementState.js|writeRoot|tableSaveFence.saved|1",
+    "tag": "tick-capable-stock",
+    "note": "player call, and LU corporation couriers, several saves per contract; was durableRootStore"
+  },
+  {
+    "site": "server/src/services/dailyGoals/dailyGoalsState.js|grantEvermarks|tableSaveFence.saved|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/dailyGoals/dailyGoalsState.js|grantSkillPoints|tableSaveFence.saved|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/dailyGoals/dailyGoalsState.js|writeRoot|tableSaveFence.saved|1",
+    "tag": "tick-capable-stock",
+    "note": "recordActivity from mining, salvage and loyalty points; waits only while a claimed reward is not settled yet"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonRuntimeState.js|applyPersistedDiff|dungeonSaveFence.settleDiff|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|materializeContainerEntity|dungeonSaveFence.commit|1",
+    "tag": "tick-capable-stock"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|pruneOrphanedSiteBlueprintLootReceipts|dungeonSaveFence.commit|1",
+    "tag": "tick-opted-in",
+    "note": "passes the shared short wait (syncWaitMs); a site's end and boot"
+  },
+  {
+    "site": "server/src/services/dungeon/dungeonUniverseSiteService.js|spawnEncounterPlan|dungeonSaveFence.commit|1",
+    "tag": "tick-opted-in",
+    "note": "passes the shared short wait (syncWaitMs); legacyRecovery only, not the normal spawn path"
+  },
+  {
+    "site": "server/src/services/dynamic/essRepository.js|write|essSaveFence.saveOrRestore|1",
+    "tag": "tick-capable-stock",
+    "note": "full wait from each recorded loss (killmailState recordLoss) when dynamic bounty runs there; only the maintain passes bounded: true"
+  },
+  {
+    "site": "server/src/services/industry/industryInstallSettlementState.js|writeRoot|tableSaveFence.saved|1",
+    "tag": "tick-capable-stock",
+    "note": "player call, and LU corporation industry (industryWorker installs a job); was durableRootStore"
+  },
+  {
+    "site": "server/src/services/map/solarSystemInterferenceState.js|flushSolarSystemInterferenceState|dungeonSaveFence.commit|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/nodegraph/nodeGraphRuntime.js|createNodeGraphRuntime > activate|dungeonSaveFence.beforeGraphReward|1",
+    "tag": "tick-opted-in",
+    "note": "before a reward only; each try waits the shared #430 budget at most, the pauses between do not block"
+  },
+  {
+    "site": "server/src/services/planet/planetaryCustomsSettlementState.js|writeRoot|tableSaveFence.saved|1",
+    "tag": "stock-event",
+    "note": "player customs transfer; was durableRootStore"
+  },
+  {
+    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|tableSaveFence.saved|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|tableSaveFence.saved|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/boosters/boosterRuntime.js|applyRedeemedBoosterOnce|tableSaveFence.saved|3",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/expertSystems/expertSystemState.js|upsertCharacterExpertSystemOnce|tableSaveFence.saved|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/skillState.js|grantCharacterSkillLevelsOnce|tableSaveFence.saved|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/skillState.js|grantCharacterSkillLevelsOnce|tableSaveFence.saved|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/skillState.js|grantFreeSkillPointsOnce|tableSaveFence.saved|1",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/services/skills/skillState.js|grantFreeSkillPointsOnce|tableSaveFence.saved|2",
+    "tag": "stock-event"
+  },
+  {
+    "site": "server/src/space/runtime/siteHazardDamage.js|settleDeath|siteHazardDurability.flushDeath|1",
+    "tag": "tick-capable-stock",
+    "note": "a site hazard kills a ship"
+  },
+  {
+    "site": "server/src/space/runtime/siteHazardDamage.js||siteHazardDurability.flushRetired|1",
+    "tag": "tick-capable-stock",
+    "note": "wraps retireEvents: the receipts of settled hazard deaths"
   }
 ]

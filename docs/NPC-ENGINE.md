@@ -633,7 +633,9 @@ that supply. A load assigned or delivered after the pilot leaves may become spar
 The capsule travels through normal gates and warp, materializes when observed and remains
 subject to tackle and player attacks. NPC pilots never target capsules, including an old
 pod-kill setting or manual NPC attack order. The one exception is the probe gank (off by default,
-`livingUniverseGankEnabled`): in null sec its wing may lock the capsule 5 s after the ship dies. A destroyed fetching Capsule releases the fit
+`livingUniverseGankEnabled`): in null sec its wing may lock the capsule 5 s after the ship dies. Enemies in
+Abyssal sites and Drifters are not NPC pilots of LU: they may target a capsule where stock
+EveJS lets them (`mayTargetCapsule`, `npcCombatTargetAdmission.js`). A destroyed fetching Capsule releases the fit
 still reserved at its source and restarts the pilot's stock check and wait at home. The
 source fit never enters that capsule's wreck. Boarding at the source spends the same
 reservation once; the pilot then flies the issued ship home. A wing takes no new work until

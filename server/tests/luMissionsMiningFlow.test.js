@@ -6,7 +6,7 @@
 // fails; ore in the ore hold counts) and the stock table pays. Reference lane (agents, missions, items); no
 // scene is booted: the site objective is the dungeon runtime's own satisfied signal, as in the sample hand-in test.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const reference = require("./helpers/referenceData").linkReferenceData();

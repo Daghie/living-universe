@@ -217,7 +217,7 @@ test("the installed shared schema preserves the saved population and opaque rows
     const upgrade = require("../../tools/lu-update/worldUpgrade");
     const codeRoot = path.resolve(__dirname, "../..");
     const firstMigration = upgrade.migrate({ dbPath: file, codeRoot });
-    assert.deepEqual(firstMigration.ran.map(step => step.id), ["0001-world-continuity-baseline"]);
+    assert.deepEqual(firstMigration.ran.map(step => step.id), ["0001-world-continuity-baseline", "0002-evejs-261223-store"]);
     assert.equal(firstMigration.evidence[0].proof.allowedChanges.some(change => change.table.startsWith("npc_")), false);
     assert.deepEqual(upgrade.migrate({ dbPath: file, codeRoot }).ran, []);
 

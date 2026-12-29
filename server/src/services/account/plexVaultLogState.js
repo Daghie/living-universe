@@ -182,7 +182,8 @@ function appendCharacterPlexTransaction(charId, entry) {
           normalizePlexTransactionEntry(cloneValue(candidate)),
         )
       : [];
-    nextEntries.unshift(normalizedEntry);
+    // The stored entry is a copy: the one returned as `entry` stays apart from the record.
+    nextEntries.unshift(cloneValue(normalizedEntry));
     record.plexVaultTransactions = sortTransactionsNewestFirst(
       nextEntries,
     ).slice(0, MAX_PLEX_TRANSACTION_ENTRIES);

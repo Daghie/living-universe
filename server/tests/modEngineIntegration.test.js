@@ -39,15 +39,25 @@ test("commands report refusals, successful queries and unknown commands explicit
   // EVE.js 0.12.9 widened the contract: a handler may be async, and /npcclear
   // is the first one that is. Settling here is the assertion that a promise
   // still resolves to the same {handled, success} shape a sync handler returns.
-  for (const command of ["/npc nonsense", "/npc 999999", "/solar", "/npcclear radius 20", "/does-not-exist", "/iteminfo 0", "/session", "/hangar"]) {
+  for (const command of ["/npc nonsense", "/npc 999999", "/solar", "/npcclear radius 20"]) {
     const result = await chat.executeChatCommand({}, command, null, {});
     assert.equal(result.handled, true, command);
     assert.equal(result.success, false, command);
   }
-  const help = await chat.executeChatCommand({}, "/help", null, {});
-  assert.equal(help.success, true);
-  assert.equal(typeof help.message, "string");
-  assert.deepEqual(chat.executeChatCommand({}, "ordinary chat", null, {}), { handled: false, success: false });
+  // Port 261223.2: these answers are stock's own. They do not say whether they did it or refused (no success flag).
+  for (const [command, message] of [
+    ["/does-not-exist", /^Unknown command: \/does-not-exist\. Use \/help\./],
+    ["/iteminfo 0", /^Usage: \/item <itemID>$/],
+    ["/session", /^No active character session\.$/],
+    ["/hangar", /^No active character session\.$/],
+    ["/help", /^Commands:.*\/help/],
+  ]) {
+    const result = await chat.executeChatCommand({}, command, null, {});
+    assert.equal(result.handled, true, command);
+    assert.equal("success" in result, false, command);
+    assert.match(result.message, message, command);
+  }
+  assert.deepEqual(chat.executeChatCommand({}, "ordinary chat", null, {}), { handled: false });
 });
 
 test("all six owner events fire with gates off and isolate a throwing listener", { skip }, () => {

@@ -1,18 +1,10 @@
 "use strict";
 
-// Wreck type resolution, and the memo in front of it.
+// Wreck type resolution. Since EveJS 261223.2 stock looks names up exactly and remembers them itself
+// (wreckUtils.js wreckLookupByCandidate); LU's own memo and its warm-up at spawn are gone.
 //
-// `resolveEntityWreckType` runs on the destruction path, once per ship that
-// dies. It tries up to a dozen candidate names through `resolveItemByName`,
-// which is the chat resolver: on a miss that scans every type in the registry
-// for a substring and then runs a Levenshtein pass over the whole registry to
-// build a suggestion string this caller discards. In a fleet fight it measured
-// 18.7 s, 4.1% of the tick profile, and it is now memoized.
-//
-// The memo is only safe because the answer is a pure function of the context
-// fields and the static item registry. These tests pin both halves: that the
-// answer is still right, and that the key is fine-grained enough that two
-// different ships cannot be served each other's wreck.
+// These tests pin that the answer is right, and that two different ships are never served each
+// other's wreck.
 
 // Must precede every product import: gameStore refuses to load in a node:test
 // process that has not attested an isolated scratch store.
@@ -71,7 +63,7 @@ test("an unknown hull still leaves a generic wreck", { skip }, () => {
 });
 
 // ---------------------------------------------------------------------------
-// The cache key: two ships must not be served each other's wreck
+// Two ships must not be served each other's wreck
 // ---------------------------------------------------------------------------
 
 test("an NPC faction context outranks the plain hull answer", { skip }, () => {
@@ -134,114 +126,10 @@ test("adjacent name fields cannot collide into one key", { skip }, () => {
 });
 
 // ---------------------------------------------------------------------------
-// The memo itself
-// ---------------------------------------------------------------------------
-
-test("a repeated lookup is served from the memo, misses included", { skip }, () => {
-  // A miss is the answer that tries every candidate name, so it is the one worth
-  // timing. Since EveJS 261028 the lookup is exact-name only (no Levenshtein
-  // pass), so even a cold miss is cheap: the memo is measured per lookup.
-  const missContext = {
-    shipTypeID: ROKH,
-    nativeNpc: true,
-    profileID: "no-such-profile-9c3f",
-    factionName: "Nonexistent Faction 9c3f",
-    groupName: "Nonexistent Group 9c3f",
-    itemName: "Nonexistent Item 9c3f",
-  };
-
-  const coldStart = process.hrtime.bigint();
-  const cold = resolveEntityWreckType(missContext);
-  const coldMs = Number(process.hrtime.bigint() - coldStart) / 1e6;
-
-  const REPEATS = 500;
-  const warmStart = process.hrtime.bigint();
-  for (let index = 0; index < REPEATS; index += 1) {
-    assert.equal(resolveEntityWreckType(missContext), cold);
-  }
-  const warmMs = Number(process.hrtime.bigint() - warmStart) / 1e6;
-
-  assert.ok(
-    warmMs / REPEATS < coldMs,
-    `a memoized lookup (${(warmMs / REPEATS * 1000).toFixed(2)} µs, over ${REPEATS}) must cost ` +
-    `less than the uncached one (${coldMs.toFixed(3)} ms)`,
-  );
-});
-
-// ---------------------------------------------------------------------------
-// The spawn-time warm
-// ---------------------------------------------------------------------------
-
-// warmNativeNpcWreckType() exists to move the cold resolve off the tick, and it
-// only works if it lands on the same memo key the death path later reads. The
-// two share buildNativeNpcWreckContext(), so this pins the thing that would
-// actually break: the context that function builds drifting away from the nine
-// fields the cache key is made of. If it drifts, the warm stops landing and the
-// timing assertion below fails.
-test("warming at spawn lands on the key the death path reads", { skip }, () => {
-  const {
-    warmNativeNpcWreckType,
-  } = require(path.join(repoRoot, "server/src/space/npc/nativeNpcWreckService"));
-
-  // A faction with no wreck of its own, so resolution falls all the way through
-  // to plain-hull naming -- the slow path the warm exists to relocate.
-  const entityRecord = {
-    profileID: "warm-probe-4a71",
-    slimGroupName: "Mining Barge",
-    factionName: "Nonexistent Faction 4a71",
-    npcEntityType: "npc",
-    capitalNpc: false,
-    capitalClassID: "",
-  };
-  const shipEntity = {
-    typeID: RETRIEVER,
-    itemName: "Retriever",
-    capitalNpc: false,
-    capitalClassID: "",
-  };
-
-  const warmStart = process.hrtime.bigint();
-  warmNativeNpcWreckType(entityRecord, shipEntity);
-  const warmMs = Number(process.hrtime.bigint() - warmStart) / 1e6;
-
-  // Exactly what destroyNativeNpcEntityWithWreck asks for, built independently.
-  const deathContext = {
-    nativeNpc: true,
-    profileID: entityRecord.profileID,
-    shipTypeID: shipEntity.typeID,
-    itemName: shipEntity.itemName,
-    groupName: entityRecord.slimGroupName,
-    classID: entityRecord.capitalClassID || shipEntity.capitalClassID,
-    factionName: entityRecord.factionName,
-    npcEntityType: entityRecord.npcEntityType,
-    capitalNpc: entityRecord.capitalNpc === true || shipEntity.capitalNpc === true,
-  };
-
-  const deathStart = process.hrtime.bigint();
-  const resolved = resolveEntityWreckType(deathContext);
-  const deathMs = Number(process.hrtime.bigint() - deathStart) / 1e6;
-
-  assert.ok(resolved, "the death path must still get a wreck type");
-  // An absolute ceiling, not "faster than the warm". A mismatched key leaves
-  // both calls paying the full cold resolve, and the warm one is the slower of
-  // the two anyway -- so a relative comparison passes while the warm buys
-  // nothing. A memo hit is ~0.0002 ms and a cold resolve is hundreds of ms, so
-  // anything in between is a comfortable place to draw the line.
-  const MEMO_HIT_CEILING_MS = 5;
-  assert.ok(
-    deathMs < MEMO_HIT_CEILING_MS,
-    `the death-path lookup took ${deathMs.toFixed(3)} ms, over the ` +
-    `${MEMO_HIT_CEILING_MS} ms that says it came from the memo (the warm took ` +
-    `${warmMs.toFixed(3)} ms) -- the warm is building a different cache key ` +
-    "and buys nothing",
-  );
-});
-
-// ---------------------------------------------------------------------------
 // The work the cold resolve must not do
 // ---------------------------------------------------------------------------
 
-// The memo makes the cold resolve rare; this makes it cheap. A miss used to run
+// A miss used to run
 // a Levenshtein pass over every entry in the item registry to build a "did you
 // mean" string that resolveWreckLookupByCandidate discards on ITEM_NOT_FOUND.
 // Counting entries scored is the honest unit: each one runs up to three
@@ -251,7 +139,7 @@ test("a cold wreck miss scores no registry entries for suggestions", { skip }, (
     path.join(repoRoot, "server/src/services/inventory/itemTypeRegistry"),
   );
 
-  // Unique to this test: the memo is process-wide and a shared context would be
+  // Unique to this test: stock remembers names process-wide, so a shared one would be
   // served from an earlier test's entry, hiding the cold path entirely.
   const missContext = {
     shipTypeID: ROKH,
@@ -304,13 +192,4 @@ test("the chat resolver still gets fuzzy suggestions", { skip }, () => {
   assert.equal(quiet.success, lookup.success);
   assert.equal(quiet.errorMsg, lookup.errorMsg);
   assert.deepEqual(quiet.suggestions, []);
-});
-
-test("warming never stops a ship spawning", { skip }, () => {
-  const {
-    warmNativeNpcWreckType,
-  } = require(path.join(repoRoot, "server/src/space/npc/nativeNpcWreckService"));
-  assert.doesNotThrow(() => warmNativeNpcWreckType(null, null));
-  assert.doesNotThrow(() => warmNativeNpcWreckType(undefined, { typeID: "junk" }));
-  assert.doesNotThrow(() => warmNativeNpcWreckType({}, {}));
 });

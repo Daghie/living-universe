@@ -102,6 +102,8 @@ ensure_gamestore() {
 
 initialize() {
   if ! node /app/server/src/gameStore/startupSharedStore.js --check "${GAMESTORE_ROOT}/gamestore.sqlite"; then
+    # LU hook: a world that waits for LU's migrate was told so above; upgrade-save cannot help it.
+    node /app/server/src/_secondary/luWorldLevelGate.js "${GAMESTORE_ROOT}/gamestore.sqlite" || return 1
     log "To upgrade a saved game from an older release, run SetupEveJS.bat, or stop the server and run:"
     log "  docker compose run --rm --no-deps maintenance upgrade-save"
     return 1
@@ -197,7 +199,9 @@ run_all() {
   local market_pid=$!
   local market_ready=0
 
-  for _ in $(seq 1 300); do
+  # 780 s: a market lease left by an unclean stop ends after at most 600 s; the
+  # market server counts down and starts by itself.
+  for _ in $(seq 1 780); do
     if curl --fail --silent http://127.0.0.1:40110/health >/dev/null; then
       market_ready=1
       break
@@ -210,7 +214,7 @@ run_all() {
   done
 
   if [[ "${market_ready}" -ne 1 ]]; then
-    log "Market server did not become healthy within 300 seconds."
+    log "Market server did not become healthy within 780 seconds."
     kill -TERM "${market_pid}" 2>/dev/null || true
     wait "${market_pid}" 2>/dev/null || true
     return 1

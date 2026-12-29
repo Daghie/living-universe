@@ -17233,6 +17233,18 @@
       "behaviorProfileID": "retail_advanced_pve_entities_34561_drifter_battleship"
     },
     {
+      "sourceTypeID": 37472,
+      "behaviorProfileID": "retail_wormhole_escalation_37472_upgraded_avenger"
+    },
+    {
+      "sourceTypeID": 37473,
+      "behaviorProfileID": "retail_wormhole_escalation_37473_drifter_response_battleship"
+    },
+    {
+      "sourceTypeID": 86498,
+      "behaviorProfileID": "retail_wormhole_escalation_86498_drifter_recon_battleship"
+    },
+    {
       "sourceTypeID": 50093,
       "behaviorProfileID": "retail_advanced_pve_entities_50093_drifter_battleship"
     },

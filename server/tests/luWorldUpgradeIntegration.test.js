@@ -182,10 +182,10 @@ for (const storageVersion of [1, 2, 3, 4, 5, 6]) test(`registered storage${stora
   assert.equal(before.contract.storageSchemaVersion, storageVersion);
   withFence(f.world, lease => {
     const first = upgrade.migrate({ dbPath: f.world, codeRoot: backend, lease });
-    assert.equal(first.toLevel, 1);
-    assert.equal(first.ran.length, 1);
-    assert.equal(first.evidence.length, 1);
-    assert.equal(first.evidence[0].proof.ok, true);
+    assert.equal(first.toLevel, 2);
+    assert.equal(first.ran.length, 2);
+    assert.equal(first.evidence.length, 2);
+    for (const { id, proof } of first.evidence) assert.equal(proof.ok, true, id);
     const after = population.readPopulationSnapshot({ dbPath: f.world });
     assert.equal(after.contract.storageSchemaVersion, 6);
     assert.equal(after.contract.rowSplitRevision, 2);
@@ -198,28 +198,28 @@ for (const storageVersion of [1, 2, 3, 4, 5, 6]) test(`registered storage${stora
     assert.equal(second.ran.length, 0);
     assert.equal(second.worldId, id);
     assert.deepEqual(rawState(f.world), once);
-    const receipts = sql(f.world, db => db.prepare("SELECT id,content_hash FROM _lu_world_steps").all(), true);
-    assert.equal(receipts.length, 1);
-    assert.equal(receipts[0].content_hash, registered()[0].contentHash);
+    const receipts = sql(f.world, db => db.prepare("SELECT id,content_hash FROM _lu_world_steps ORDER BY id").all(), true);
+    assert.equal(receipts.length, 2);
+    assert.deepEqual(receipts.map(row => row.content_hash), registered().map(step => step.contentHash));
   });
 });
 
 test("a multi-step upgrade runs its ordered chain once and refuses a skipped incompatible predecessor", t => {
-  const noop = { id: "0002-explicit-preserving-chain", order: 2, level: 2, description: "Next preserving contract",
-    contentHash: crypto.createHash("sha256").update("explicit step2").digest("hex"),
+  const noop = { id: "0003-explicit-preserving-chain", order: 3, level: 3, description: "Next preserving contract",
+    contentHash: crypto.createHash("sha256").update("explicit step3").digest("hex"),
     contract: { source: { populationRevision: 21, territoryVersion: 1, storageSchemaVersion: 6, rowSplitRevision: 2 }, target: {} },
     preservation: [], check() { return true; }, apply() {} };
   const f = fixture(t), steps = [...registered(), noop];
   withFence(f.world, lease => {
-    const first = upgrade.migrate({ dbPath: f.world, codeRoot: backend, lease, steps, targetLevel: 2 });
+    const first = upgrade.migrate({ dbPath: f.world, codeRoot: backend, lease, steps, targetLevel: 3 });
     assert.deepEqual(first.ran.map(step => step.id), steps.map(step => step.id));
-    assert.equal(first.toLevel, 2);
-    assert.deepEqual(upgrade.migrate({ dbPath: f.world, codeRoot: backend, lease, steps, targetLevel: 2 }).ran, []);
+    assert.equal(first.toLevel, 3);
+    assert.deepEqual(upgrade.migrate({ dbPath: f.world, codeRoot: backend, lease, steps, targetLevel: 3 }).ran, []);
   });
   const skipped = fixture(t);
   sql(skipped.world, db => db.exec("CREATE TABLE _lu_world_level(id INTEGER PRIMARY KEY CHECK(id=1),level INTEGER NOT NULL,updated_at TEXT NOT NULL); INSERT INTO _lu_world_level VALUES(1,1,'skipped');"));
   const bytes = fs.readFileSync(skipped.world);
-  assert.throws(() => upgrade.migrate({ dbPath: skipped.world, codeRoot: backend, steps, targetLevel: 2 }), { code: "LU_MIGRATION_PATH_UNSUPPORTED" });
+  assert.throws(() => upgrade.migrate({ dbPath: skipped.world, codeRoot: backend, steps, targetLevel: 3 }), { code: "LU_MIGRATION_PATH_UNSUPPORTED" });
   assert.deepEqual(fs.readFileSync(skipped.world), bytes);
 });
 
@@ -302,7 +302,7 @@ test("fresh initialization accepts an empty database and rejects an existing bus
   const f = fixture(t, { populate: false });
   const fresh = upgrade.initializeFreshWorld({ dbPath: f.world, codeRoot: backend });
   assert.equal(fresh.ok, true);
-  assert.equal(fresh.toLevel, 1);
+  assert.equal(fresh.toLevel, 2);
   assert.equal(fresh.validated.fresh, true);
   const played = fixture(t), before = rawState(played.world);
   assert.throws(() => upgrade.initializeFreshWorld({ dbPath: played.world, codeRoot: backend }), { code: "LU_WORLD_NOT_FRESH" });

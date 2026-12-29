@@ -131,7 +131,7 @@ function prepareMain(systemID, kind) {
   });
 }
 async function deliver(id) {
-  const op = repository.read().settlements[id];
+  const op = repository.readPath("settlements", id);
   if (!op || op.state === "completed") return;
   if (op.kind === "reserve") return require("./essReserveRuntime").deliver(op);
   const wallet = require("../account/walletState");
@@ -159,7 +159,7 @@ async function deliver(id) {
   changed(op.systemID);
 }
 async function maintain(systemID) {
-  for (const op of Object.values(repository.read().settlements)) if (op.systemID === systemID && op.state !== "completed") await deliver(op.id);
+  for (const op of Object.values(repository.readPath("settlements"))) if (op.systemID === systemID && op.state !== "completed") await deliver(op.id);
   require("./dynamicBountyRuntime").maintain(systemID);
   await require("./essReserveRuntime").maintain(systemID);
   let bank = state.getSystemState(systemID);

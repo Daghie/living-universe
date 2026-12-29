@@ -2,8 +2,8 @@
 // #261/#262 owner decisions of 4 Oct 2026 that were already true as built,
 // proved through the production code: pirate hull copies come from datacore
 // faction research (2), invention happens where the datacores are (7),
-// decryptors are spent automatically only when they help (8), the rig
-// salvage drop weights stay as built (10), and every invention and T1
+// decryptors are spent automatically only when they help (8), and every
+// invention and T1
 // copying job stays with its Manufacturer. No reference data needed.
 require("./helpers/testEnv")({ livingEconomy: true });
 const test = require("node:test");
@@ -16,7 +16,6 @@ const industry = require("../src/space/npc/ambientTraffic/livingEconomyIndustry"
 const workforce = require("../src/space/npc/ambientTraffic/livingEconomyIndustrialWorkforce");
 const stateStore = require("../src/space/npc/ambientTraffic/livingEconomyState");
 const employers = require("../src/space/npc/ambientTraffic/factionProductionOwners");
-const salvager = require("../src/space/modules/salvagerRuntime");
 
 const ids = new Map();
 exoticCatalog.DATACORES.forEach((name, index) => ids.set(name, 9000 + index));
@@ -125,15 +124,6 @@ test("decision 8: a decryptor is spent automatically only when it improves the a
   const recipe = index.get(T2_PRODUCT);
   const worse = [{ typeID: 1, name: "Worse", probabilityMultiplier: 0.5, runs: 0, materialEfficiency: 0, timeEfficiency: 0 }];
   assert.equal(invention.chooseDecryptor(recipe, { skills: {} }, worse, () => 9), null);
-});
-
-test("decision 10: the two rig salvage drop weights stay as built", () => {
-  const pools = salvager._testing.SALVAGE_POOLS_BY_FACTION;
-  const weight = (faction, typeID) => pools[faction].find(entry => entry.typeID === typeID && !entry.minSize)?.weight;
-  assert.deepEqual([weight("blood", 25592), weight("sansha", 25592), weight("guristas", 25594), weight("serpentis", 25594)],
-    [6, 6, 6, 6]);
-  assert.equal(weight("guristas", 25592), undefined);
-  assert.equal(weight("blood", 25594), undefined);
 });
 
 test("invention and its T1 copying step stay with the Manufacturer who runs them", async t => {

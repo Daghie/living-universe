@@ -8,7 +8,7 @@
 // encounter" (stock seam, docs/PORTING.md) and survives the restart reconcile while content is registered.
 // Pattern: luMissionsMiningFlow.test.js (builder B).
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -58,7 +58,8 @@ let jobFilter = null; // null = every job; else only that job's rows are offered
 
 function realAgent(level) {
   return agentAuthority.listAgentsAsBuilt().find((agent) => agent.missionKind === "encounter" && agent.level === level &&
-    !agent.isInSpace && agent.stationID > 0 && missionAuthority.isOrdinarySecurityAgent(agent));
+    !agent.isInSpace && agent.stationID > 0 && missionAuthority.isOrdinarySecurityAgent(agent) &&
+    agent.agentTypeID === 2); // a type 8 (COSMOS) agent gives no LU mission
 }
 
 function install() {

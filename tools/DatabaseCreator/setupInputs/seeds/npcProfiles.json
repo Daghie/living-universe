@@ -2222,7 +2222,7 @@
       ],
       "corporationID": 1000127,
       "behaviorProfileID": "retail_guristas_destroyer",
-      "lootTableID": "loot_belt_normal_small"
+      "lootTableID": "loot_belt_normal_large"
     },
     {
       "sourceTypeID": 11934,
@@ -54744,6 +54744,47 @@
       "lootTableID": "parity_advanced_pve_entities_pending_loot"
     },
     {
+      "sourceTypeID": 37472,
+      "profileID": "parity_wormhole_escalation_37472_upgraded_avenger",
+      "aliases": [
+        "upgraded avenger"
+      ],
+      "corporationID": 0,
+      "factionID": 500021,
+      "behaviorProfileID": "retail_wormhole_escalation_37472_upgraded_avenger",
+      "hardwareFamily": "sdeEntityNpc",
+      "lootTableID": "loot_wormhole_escalation_upgraded_avenger",
+      "securityStatus": 0
+    },
+    {
+      "sourceTypeID": 37473,
+      "profileID": "parity_wormhole_escalation_37473_drifter_response_battleship",
+      "name": "Wormhole Escalation Drifter Response Battleship",
+      "aliases": [
+        "wormhole escalation drifter response battleship"
+      ],
+      "corporationID": 0,
+      "factionID": 500024,
+      "behaviorProfileID": "retail_wormhole_escalation_37473_drifter_response_battleship",
+      "hardwareFamily": "sdeEntityNpc",
+      "lootTableID": "loot_wormhole_escalation_drifter_response",
+      "securityStatus": 0
+    },
+    {
+      "sourceTypeID": 86498,
+      "profileID": "parity_wormhole_escalation_86498_drifter_recon_battleship",
+      "name": "Wormhole Escalation Drifter Recon Battleship",
+      "aliases": [
+        "wormhole escalation drifter recon battleship"
+      ],
+      "corporationID": 0,
+      "factionID": 500024,
+      "behaviorProfileID": "retail_wormhole_escalation_86498_drifter_recon_battleship",
+      "hardwareFamily": "sdeEntityNpc",
+      "lootTableID": "loot_wormhole_escalation_drifter_recon",
+      "securityStatus": 0
+    },
+    {
       "sourceTypeID": 50093,
       "profileID": "parity_advanced_pve_entities_50093_drifter_battleship",
       "aliases": [
@@ -84294,7 +84335,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30203_awakened_defender",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_intermediate",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84315,7 +84356,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30205_awakened_preserver",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_intermediate",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84336,7 +84377,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30204_awakened_upholder",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_intermediate",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84357,7 +84398,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30202_awakened_escort",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_basic",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84378,7 +84419,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30200_awakened_patroller",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_basic",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84399,7 +84440,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30201_awakened_watchman",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_basic",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84420,7 +84461,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30207_awakened_keeper",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_advanced",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84441,7 +84482,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30206_awakened_sentinel",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_advanced",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84462,7 +84503,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30208_awakened_warden",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_medium",
+      "lootTableID": "loot_sleeper_blue_awakened_advanced",
       "securityStatus": 0,
       "sleeperTier": "awakened",
       "hullClass": "cruiser"
@@ -84483,7 +84524,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30212_emergent_defender",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_intermediate",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84504,7 +84545,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30214_emergent_preserver",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_intermediate",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84525,7 +84566,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30213_emergent_upholder",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_intermediate",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84546,7 +84587,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30211_emergent_escort",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_basic",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84567,7 +84608,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30209_emergent_patroller",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_basic",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84588,7 +84629,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30210_emergent_watchman",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_basic",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84609,7 +84650,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30216_emergent_keeper",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_advanced",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84651,7 +84692,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30215_emergent_sentinel",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_advanced",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84672,7 +84713,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30217_emergent_warden",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_small",
+      "lootTableID": "loot_sleeper_blue_emergent_advanced",
       "securityStatus": 0,
       "sleeperTier": "emergent",
       "hullClass": "frigate"
@@ -84693,7 +84734,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30192_sleepless_defender",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_intermediate",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84714,7 +84755,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30194_sleepless_preserver",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_intermediate",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84735,7 +84776,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30195_sleepless_safeguard",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_safeguard",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84756,7 +84797,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30193_sleepless_upholder",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_intermediate",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84777,7 +84818,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30190_sleepless_escort",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_basic",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84798,7 +84839,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30191_sleepless_outguard",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_outguard",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84819,7 +84860,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30188_sleepless_patroller",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_basic",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84840,7 +84881,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30189_sleepless_watchman",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_basic",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84861,7 +84902,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30199_sleepless_guardian",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_guardian",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84882,7 +84923,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30197_sleepless_keeper",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_advanced",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84903,7 +84944,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30196_sleepless_sentinel",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_advanced",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"
@@ -84924,7 +84965,7 @@
       "factionID": 500021,
       "behaviorProfileID": "retail_sleeper_30198_sleepless_warden",
       "hardwareFamily": "sdeEntityNpc",
-      "lootTableID": "loot_sleeper_blue_large",
+      "lootTableID": "loot_sleeper_blue_sleepless_advanced",
       "securityStatus": 0,
       "sleeperTier": "sleepless",
       "hullClass": "battleship"

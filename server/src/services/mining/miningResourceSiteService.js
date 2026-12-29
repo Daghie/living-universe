@@ -13,7 +13,6 @@ const path = require("path");
 const config = require(path.join(__dirname, "../../config"));
 const BaseService = require(path.join(__dirname, "../baseService"));
 const worldData = require(path.join(__dirname, "../../space/worldData"));
-const securityBands = require(path.join(__dirname, "../../space/securityBands"));
 const { mulberry32 } = require(path.join(__dirname, "../../common/random"));
 const dungeonAuthority = require(path.join(__dirname, "../dungeon/dungeonAuthority"));
 const iceSystemAuthority = require(path.join(__dirname, "./iceSystemAuthority"));
@@ -202,10 +201,22 @@ function createRng(seed) {
   return mulberry32(hashValue(seed) || 1);
 }
 
-// The bands and the 0.45 line are space/securityBands'. An unresolvable system keeps this
-// service's own long-standing lowsec default rather than spawning nothing at all.
 function getSecurityBand(systemID) {
-  return securityBands.getSecurityBand(systemID) || "lowsec";
+  const systemRecord = worldData.getSolarSystemByID(systemID) || null;
+  const securityStatus = toFiniteNumber(
+    systemRecord && (systemRecord.securityStatus ?? systemRecord.security),
+    0,
+  );
+  if (toInt(systemID, 0) >= 31_000_000 && toInt(systemID, 0) <= 31_999_999) {
+    return "wormhole";
+  }
+  if (securityStatus >= 0.45) {
+    return "highsec";
+  }
+  if (securityStatus >= 0) {
+    return "lowsec";
+  }
+  return "nullsec";
 }
 
 function getAnchorCandidates(scene) {
@@ -449,8 +460,13 @@ function resolveGeneratedMiningEntityDescriptor(itemID) {
 
     const systemID = Math.floor(offset / SITE_ID_SYSTEM_STRIDE);
     const withinSystem = offset % SITE_ID_SYSTEM_STRIDE;
-    const rawSiteIndex = Math.floor(withinSystem / SITE_ID_SITE_STRIDE);
-    const siteOffset = withinSystem % SITE_ID_SITE_STRIDE;
+    // Dungeon 5633 has 206 rocks and owns the only ice slot in its system.
+    // Offsets 100 and 200 are rocks too, not anchors for additional belts.
+    const singleField = family.kind === "ice" && systemID >= 31_000_000 && systemID < 32_000_000 &&
+      withinSystem >= SITE_ID_SITE_STRIDE &&
+      iceSystemAuthority.getSourceDungeonIDForSystem(systemID) === 5633;
+    const rawSiteIndex = singleField ? 0 : Math.floor(withinSystem / SITE_ID_SITE_STRIDE);
+    const siteOffset = singleField ? withinSystem : withinSystem % SITE_ID_SITE_STRIDE;
     if (systemID <= 0 || rawSiteIndex < 0 || siteOffset <= 0) {
       continue;
     }
@@ -865,6 +881,7 @@ function buildGeneratedResourceSiteDefinition(systemID, kind, localSiteIndex, op
     siteID: buildAnchorItemID(normalizedKind, numericSystemID, rawSiteIndex),
     label: String(
       (options && options.label) ||
+      (authorityRow && authorityRow.label) ||
       (authorityRow && authorityRow.iceTypeNames && authorityRow.iceTypeNames[0]
         ? `${authorityRow.iceTypeNames[0]} Belt`
         : resolveGeneratedSiteLabel(normalizedKind, normalizedLocalSiteIndex)),
@@ -1080,18 +1097,6 @@ function buildDungeonGasSiteMemberDefinition(siteID, childIndex, typeRecord) {
   };
 }
 
-let legacyGasOwner = null;
-function getLegacyGasOwner() {
-  return legacyGasOwner ||= require("../../_secondary/gasSiteLegacy").createLegacy({
-    template: id => dungeonAuthority.getTemplateByID(id), type: id => resolveItemByTypeID(id),
-    count: () => getChildCountForKind("gas"), member: buildDungeonGasSiteMemberDefinition,
-    persisted: id => require("./miningRuntimeState").readPersistedSystemEntities(id),
-    entity: buildMineableEntityFromDefinitionMember,
-  });
-}
-function snapshotLegacyGasMembers(instance) { return getLegacyGasOwner().snapshot(instance); }
-function buildLegacyGasEntities(instance, anchor) { return getLegacyGasOwner().build(instance, anchor); }
-
 function listActiveDungeonGasSiteDefinitions(systemID) {
   const numericSystemID = toInt(systemID, 0);
   if (numericSystemID <= 0) {
@@ -1104,7 +1109,6 @@ function listActiveDungeonGasSiteDefinitions(systemID) {
       full: true,
     })
     .filter((instance) => (
-      !require("../../_secondary/gasSiteCatalog").isAmbientGas(instance) &&
       instance &&
       String(instance.siteOrigin || "").trim().toLowerCase() !== "generatedmining" &&
       String(instance.siteFamily || "").trim().toLowerCase() === "gas" &&
@@ -1697,9 +1701,7 @@ module.exports.handleSceneCreated = handleSceneCreated;
 module.exports.resetSceneGeneratedResourceSites = resetSceneGeneratedResourceSites;
 module.exports.buildGeneratedResourceSiteDefinitionsForSystem = buildGeneratedResourceSiteDefinitionsForSystem;
 module.exports.buildGeneratedResourceSiteDefinition = buildGeneratedResourceSiteDefinition;
-module.exports.listSeededDungeonMiningSiteDefinitions = listSeededDungeonMiningSiteDefinitions;
-module.exports.snapshotLegacyGasMembers = snapshotLegacyGasMembers;
-module.exports.buildLegacyGasEntities = buildLegacyGasEntities;
+module.exports.listSeededDungeonMiningSiteDefinitions = listSeededDungeonMiningSiteDefinitions; // LU: ice for its miners
 module.exports.resolveGeneratedMiningEntityDescriptor = resolveGeneratedMiningEntityDescriptor;
 module.exports.resolveGeneratedSiteLocalIndex = resolveGeneratedSiteLocalIndex;
 module.exports.resolveGeneratedSiteRawIndex = resolveGeneratedSiteRawIndex;

@@ -387,10 +387,12 @@ function createDailyGoalsGatewayService(context) {
           ? dailyGoalsState.redeemGoal(activeCharacterID, uuid)
           : { success: false };
         if (!result.success && uuid) {
-          result = dailyGoalsState.claimMonthlyMilestone(activeCharacterID, uuid);
+          result = dailyGoalsState.claimMonthlyMilestone(
+            activeCharacterID, uuid, undefined, decoded.redeem_current_location === true,
+          );
         }
         return {
-          statusCode: result.success ? 200 : 404,
+          statusCode: result.success ? 200 : result.errorMsg === "DAILY_ITEM_DESTINATION_UNAVAILABLE" ? 403 : 404,
           statusMessage: "",
           responseTypeName: `${REQUEST_PREFIX}RedeemResponse`,
           responsePayloadBuffer: Buffer.alloc(0),

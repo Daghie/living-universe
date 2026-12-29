@@ -47,6 +47,7 @@ For files and code, see the [technical page](../technical/30-combat-and-losses.m
 **Different**
 - AI pilots skip the escaping pod and start recovery at home.
 - AI pilots never shoot pods, except a hostile-wing hunt in null sec: the wing can kill your capsule 5 seconds after your ship dies.
+- Enemies in Abyssal sites and Drifters can shoot your pod, as in EveJS itself. Belt rats, mission rats, CONCORD and Triglavians outside the Abyss never do.
 - Quiet returns and retirement can remove a ship without destroying it.
 
 **Missing**

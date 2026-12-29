@@ -32,6 +32,7 @@ const NPC_TABLE = Object.freeze({
 });
 
 const PASSIVE_SECURITY_BEHAVIOR_ID = "npc_passive_idle";
+const GENERIC_LOOT_TABLE_ID = "generic_random_any";
 
 function buildSpawnGroup(spawnGroupID, name, description, entityType, entries, aliases = []) {
   return {
@@ -55,7 +56,7 @@ function buildEverMoreGatePresenceRows() {
     factionID: EVERMORE_FACTION_ID,
     behaviorProfileID: PASSIVE_SECURITY_BEHAVIOR_ID,
     loadoutID: EVERMORE_CUSTOMS_LOADOUT_ID,
-    lootTableID: null,
+    lootTableID: GENERIC_LOOT_TABLE_ID,
     securityStatus: 5,
     bounty: 0,
     spawnDistanceMeters: 16_000,
@@ -92,17 +93,6 @@ function buildEverMoreGatePresenceRows() {
         name: "EverMore Gate Customs Observed Empty Loadout",
         modules: [],
         charges: [],
-        governance: {
-          enabled: true,
-          doctrineID: "evermore_gate_customs_service_v1",
-          doctrineRevision: 1,
-          role: "police",
-          equipmentBand: "standard",
-          procurementPolicy: "corporation_issued",
-          recoverabilityPolicyID: "phase3_state_service_nonrecoverable",
-          fittedModuleDropChance: 0,
-          cargoSurvivalChance: 0.5,
-        },
       },
     ],
     spawnGroups: [
@@ -141,8 +131,7 @@ function buildCustomsProfiles(entries, corporationID, factionID, description) {
     factionID,
     behaviorProfileID: PASSIVE_SECURITY_BEHAVIOR_ID,
     loadoutID: CPF_CUSTOMS_LOADOUT_ID,
-    // Gate customs police drop no loot in Living Universe, like EverMore's above.
-    lootTableID: null,
+    lootTableID: GENERIC_LOOT_TABLE_ID,
     shipNameTemplate: entry.name,
     hardwareFamily: "sdeEntityNpc",
     securityStatus: 5,

@@ -75,6 +75,8 @@ const PROTECTED_PREFIXES = Object.freeze([
   "pco:",
   "assigned-repair:",
   "pcr-accept:",
+  // Stock 261223.2 retries a pending medal award (corpService.js settleMedalAward) with the same key.
+  "medal-award:",
 ]);
 const FILETIME_UNIX_EPOCH = 116444736000000000n;
 const FILETIME_TICKS_PER_MS = 10000n;

@@ -9,8 +9,7 @@ function getPayload() {
   if (!payload) {
     const result = readStaticJsonTable("dungeonAuthority");
     if (!result.success) throw graphError("NODEGRAPH_AUTHORITY_UNAVAILABLE");
-    // The file parses to ~200 MB of heap and only this table is ever read from it, so keep the
-    // table and let the rest of the parsed file go (the dungeon authority holds its own copy).
+    // Keep the graphs only, not the rest of the dungeon table they are stored in.
     payload = { clientData: { tables: { nodeGraphsByID: result.data?.clientData?.tables?.nodeGraphsByID } } };
   }
   return payload;

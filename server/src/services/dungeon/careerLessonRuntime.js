@@ -40,9 +40,7 @@ function moduleCycle(instance, template, source, target, event) {
   }
   try {
     if (state(instance).completedAtMs) {
-      const fence = require("../../gameStore").flushTableSync("dungeonRuntimeState");
-      return fence?.success ? { success: true, handled: true, duplicate: true }
-        : { success: false, handled: true, errorMsg: fence?.errorMsg || "CAREER_LESSON_RECEIPT_PENDING" };
+      return { success: true, handled: true, duplicate: true };
     }
     save(instance, { completedAtMs: state(instance).completedAtMs || Math.max(1, event.cycleAtMs),
       effect: state(instance).effect || { ...event, characterID: owner(instance), targetID: target.itemID },

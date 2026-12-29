@@ -140,7 +140,7 @@ test("on write fewer than 256 wait for a full batch; at boot they go at once", (
 test("protected prefixes, integer-like keys and odd values are never removed nor counted", () => {
   assert.deepEqual([...trim.PROTECTED_PREFIXES],
     ["contract:", "incursion:", "freelance:", "flashpoint-v1:", "campaign:", "discovery:", "nodegraph:",
-      "pco:", "assigned-repair:", "pcr-accept:"]);
+      "pco:", "assigned-repair:", "pcr-accept:", "medal-award:"]);
   const old = NOW_MS - 20 * DAY_MS;
   const keepers = {};
   for (const prefix of trim.PROTECTED_PREFIXES) keepers[`${prefix}test:1`] = receipt(old);
@@ -273,6 +273,15 @@ function fakeOwnerState(rows, faults = {}) {
     peekOwnedTableUnsafe() {
       calls.rawReads = (calls.rawReads || 0) + 1;
       return store;
+    },
+    // Stock 261223.2's worker reads its table without copying it (peek...).
+    peekOwnedRecords() {
+      calls.list += 1;
+      if (faults.list && calls.list === 1) throw new Error("list failed");
+      return Object.values(store);
+    },
+    peekOwnedEntries() {
+      return Object.entries(store).map(([key, record]) => ({ key, record }));
     },
     getCharacterRecord: (id) => clone(store[`character:${id}`]) || null,
     getCorporationRuntime: (id) => clone(store[`corporation:${id}`]) || null,
@@ -641,6 +650,8 @@ function loadWorker(owner, trimModule) {
     walletCommandAuthority: { executeWalletCommand() {} },
     walletAuthorityReceiptState: { executeIdempotently() {} },
     walletAuthorityOwnerState: owner,
+    // Stock 261223.2: what a published record leaves out. Pure, so the real module.
+    walletAuthorityMirror: require(path.join(SRC, "services/account/walletAuthorityMirror")),
     walletState: {},
     corpWalletState: {},
     corpWalletReceiptTrim: trimModule,
@@ -701,11 +712,15 @@ test("worker onStart trims before the startup projection, from the raw table; th
   }
   const publishedRecords = (run) => Object.fromEntries(
     run.published[1][1].records.map((entry) => [entry.key, entry.record]));
-  const offMap = publishedRecords(off)[`corporation:${CORP}`].wallet.divisions[1000].adjustmentReceipts;
-  const luMap = publishedRecords(lu)[`corporation:${CORP}`].wallet.divisions[1000].adjustmentReceipts;
-  assert.equal(Object.keys(offMap).length, 6000, "the untrimmed table is published whole");
-  assert.equal(Object.keys(luMap).length, KEEP_NEWEST + recentBeyondKeep(offMap), "the published table is the trimmed one");
-  assert.ok(Object.keys(lu.owner.store[`corporation:${CORP}`].wallet.divisions[1000].adjustmentReceipts).length < 6000);
+  // Stock 261223.2 leaves the adjustment receipts out of the published copy, so the trim shows in the owned table only.
+  for (const run of [off, lu]) {
+    const division = publishedRecords(run)[`corporation:${CORP}`].wallet.divisions[1000];
+    assert.equal(Object.hasOwn(division, "adjustmentReceipts"), false, "published without adjustment receipts");
+  }
+  assert.deepEqual(lu.published[1], off.published[1], "the trim changes nothing the game sees");
+  const ownedMap = (run) => run.owner.store[`corporation:${CORP}`].wallet.divisions[1000].adjustmentReceipts;
+  assert.equal(Object.keys(ownedMap(off)).length, 6000, "switched off: the owned table keeps every receipt");
+  assert.equal(Object.keys(ownedMap(lu)).length, KEEP_NEWEST + recentBeyondKeep(ownedMap(off)), "the owned table is the trimmed one");
 });
 
 test("worker onStart is never stopped by the boot pass", () => {

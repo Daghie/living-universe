@@ -213,7 +213,7 @@ function writeExitRecord(root, record) {
  * hook always writes whatever the current recorder says.
  */
 function installFirstStartRecorder(processRef, { installRoot, attempt }) {
-  const state = { userStop: false, ready: false, readyAt: null, readyRefusedCode: null };
+  const state = { userStop: false, ready: false, readyAt: null, readyRefusedCode: null, readyRefused: null };
   if (!processRef[RECORDER]) {
     for (const signal of SHUTDOWN_SIGNALS) {
       try { processRef.on(signal, () => { if (processRef[RECORDER]) processRef[RECORDER].state.userStop = true; }); }
@@ -227,7 +227,7 @@ function installFirstStartRecorder(processRef, { installRoot, attempt }) {
           format: 1, ...recorder.attempt, at: ISO(), ready: recorder.state.ready, readyAt: recorder.state.readyAt,
           userStop: recorder.state.userStop,
           exitCode: typeof processRef.exitCode === "number" ? processRef.exitCode : (code ?? 0),
-          readyRefusedCode: recorder.state.readyRefusedCode,
+          readyRefusedCode: recorder.state.readyRefusedCode, readyRefused: recorder.state.readyRefused,
         });
       } catch { /* no record means "unknown", which never rolls back */ }
     });
@@ -236,12 +236,14 @@ function installFirstStartRecorder(processRef, { installRoot, attempt }) {
     noteReady(readyAt) { state.ready = true; state.readyAt = readyAt || ISO(); },
     // A refused readiness publish is red evidence at once, while the process still runs: a live
     // note (live: true) next to the attempt record, replaced by the final record at exit.
-    noteReadyRefused(code) {
+    // detail = the check's own answer: its text and, for a read that kept failing, the SQLite code.
+    noteReadyRefused(code, detail) {
       if (state.ready) return;
       state.readyRefusedCode = code || "LU_WORLD_READY_BRIDGE_FAILED";
+      state.readyRefused = detail && detail.message ? { code: state.readyRefusedCode, message: detail.message, ...(detail.fault ? { fault: detail.fault } : {}) } : null;
       try {
         writeExitRecord(installRoot, { format: 1, ...attempt, at: ISO(), ready: false, readyAt: null, userStop: false,
-          exitCode: null, readyRefusedCode: state.readyRefusedCode, live: true });
+          exitCode: null, readyRefusedCode: state.readyRefusedCode, readyRefused: state.readyRefused, live: true });
       } catch { /* the exit hook still records it */ }
     },
   };
@@ -480,6 +482,12 @@ function rollbackStillWanted(root, { nonce, attempt }) {
   return null;
 }
 
+// This boot's ready receipt: the check answered after all. It undoes nothing for the watcher's own not-ready clock.
+function readyOfThisBoot(root, attempt) {
+  const ready = attempt && readyReceipt(root, attempt.nonce);
+  return Boolean(ready && Date.parse(ready.readyAt) >= Date.parse(attempt.bootStartedAt));
+}
+
 async function autoRollbackAfterRedStart(root, options = {}) {
   const { nonce, backupName } = options;
   const update = require("./update.js");
@@ -496,7 +504,9 @@ async function autoRollbackAfterRedStart(root, options = {}) {
     isPidAlive(options.attempt.pid, options);
   let deadline = null;
   for (;;) {
-    const skip = rollbackStillWanted(root, { nonce, attempt: options.attempt });
+    // Asked again before every try, the wait for the server's exit included.
+    const skip = rollbackStillWanted(root, { nonce, attempt: options.attempt }) ||
+      (options.trigger === "not-ready" && readyOfThisBoot(root, options.attempt) ? "ready-after-all" : null);
     if (skip) return { ok: false, skipped: skip };
     if (bootRunning()) { await sleep(options.pollMs ?? POLL_MS); continue; }
     if (deadline === null) deadline = nowMs() + (options.rollbackWaitMs ?? ROLLBACK_WAIT_MS);
@@ -509,7 +519,7 @@ async function autoRollbackAfterRedStart(root, options = {}) {
       writeJsonSync(root, AUTO_ROLLBACK_REL, {
         format: 1, nonce, backup: backupName,
         safetyBackup: undone.safetyBackup ? undone.safetyBackup.name : null, rolledBackAt: at, reason: "red-start",
-        trigger: options.trigger || "exit-before-ready",
+        trigger: options.trigger || "exit-before-ready", ...(options.refused ? { refused: options.refused } : {}),
       });
       const line = `Update ${wasRelease} rolled back automatically after a failed first start at ${at}: ` +
         `${reasonText}. Program and data are back to the state of backup ` +
@@ -599,15 +609,17 @@ async function watchFirstStart(options = {}) {
   // A previous boot's good first start + clean stop confirms here when an earlier watcher died.
   await maybeCatchUpConfirm(root, { deps, log, serverLogPath: options.serverLogPath, marketProbe: options.marketProbe, env: options.env });
 
-  const rollBack = async (pending, attempt, trigger) => {
+  const rollBack = async (pending, attempt, trigger, refused = null) => {
     if (autoRolledBackFor(nonce, root)) return done("already-rolled-back");
     const rolled = await autoRollbackAfterRedStart(root, {
-      nonce, backupName: pending.backup.name, deps, log, sleep, attempt, trigger, reasonText: RED_TEXT[trigger],
+      nonce, backupName: pending.backup.name, deps, log, sleep, attempt, trigger, refused,
+      reasonText: refused ? `${RED_TEXT[trigger]} (${refused.message})` : RED_TEXT[trigger],
       now: options.now, env: options.env, pollMs: options.pollMs, rollbackWaitMs: options.rollbackWaitMs,
       isAlive: options.isAlive, nowMs: options.nowMs,
     });
     if (rolled.ok) return done(rolled.alreadyRolledBack ? "already-rolled-back" : "rolled-back-red-start",
       { backup: rolled.backup, safetyBackup: rolled.safetyBackup || null, trigger });
+    if (rolled.skipped === "ready-after-all") return null; // back to watching, as if it had come in time
     if (rolled.skipped) return done(rolled.skipped === "superseded" ? "superseded" : "no-pending", { skipped: rolled.skipped });
     return done("rollback-refused", { refusals: rolled.refusals, trigger });
   };
@@ -628,7 +640,7 @@ async function watchFirstStart(options = {}) {
     // RED evidence is final until GREEN: an ERR line of this boot, or the market's bad exit.
     if (gate.red) return rollBack(pending, attempt, gate.red);
     const any = readExitRecord(root);
-    if (!ready && exitMatchesAttempt(any, attempt) && any.readyRefusedCode) return rollBack(pending, attempt, "ready-refused");
+    if (!ready && exitMatchesAttempt(any, attempt) && any.readyRefusedCode) return rollBack(pending, attempt, "ready-refused", any.readyRefused);
     if (ready) {
       if (alive) {
         const readyAt = Date.parse(ready.readyAt);
@@ -652,7 +664,10 @@ async function watchFirstStart(options = {}) {
     } else {
       // Alive and not ready: a start that hangs or crawls past the timeout is RED too.
       const started = Date.parse(attempt.bootStartedAt);
-      if (Number.isFinite(started) && nowMs() - started >= notReadyTimeoutMs(root, options)) return rollBack(pending, attempt, "not-ready");
+      if (Number.isFinite(started) && nowMs() - started >= notReadyTimeoutMs(root, options)) {
+        const ended = await rollBack(pending, attempt, "not-ready");
+        if (ended) return ended;
+      }
     }
     await sleep(pollMs);
   }

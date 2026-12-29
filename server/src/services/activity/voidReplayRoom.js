@@ -52,7 +52,7 @@ function createReplayRoom(systemID, characterID, state, nowMs) {
     throw new Error("Invalid Void replay room identity");
   }
   const dungeon = require("../dungeon/dungeonRuntime");
-  return dungeon.createInstance({
+  return dungeon.createVoidReplayInstance({
     templateID: RUINED_ELECTRICAL.templateID,
     solarSystemID: systemID,
     siteKey: `${VOID_REPLAY_ORIGIN}:${characterID}`,

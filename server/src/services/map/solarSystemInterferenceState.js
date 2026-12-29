@@ -296,7 +296,7 @@ function addSolarSystemInterference(solarSystemID, amount, options = {}) {
 
 // Undo an interrupted CRAB payment using its exact preimage, including absence
 // and the old decay timestamp. The caller retains its durable intent until
-// both resource owners have restored and fenced their records.
+// both resource owners have restored their records.
 function restoreSolarSystemInterferenceState(solarSystemID, previous) {
   const id = normalizeSolarSystemID(solarSystemID);
   if (!id) return { success: false, errorMsg: "SOLAR_SYSTEM_NOT_FOUND" };
@@ -304,11 +304,13 @@ function restoreSolarSystemInterferenceState(solarSystemID, previous) {
     ? repo.remove(SOLAR_SYSTEM_INTERFERENCE_STATE_TABLE, systemPath(id))
     : repo.write(SOLAR_SYSTEM_INTERFERENCE_STATE_TABLE, systemPath(id), cloneValue(previous), { force: true });
   if (!restored.success && restored.errorMsg !== "ENTRY_NOT_FOUND") return restored;
-  return repo.flushTableSync(SOLAR_SYSTEM_INTERFERENCE_STATE_TABLE);
+  return flushSolarSystemInterferenceState();
 }
 
+// LU: tables save separately; a payment is settled only once this record is saved too.
 function flushSolarSystemInterferenceState() {
-  return repo.flushTableSync(SOLAR_SYSTEM_INTERFERENCE_STATE_TABLE);
+  const saved = require("../../_secondary/dungeonSaveFence").commit(SOLAR_SYSTEM_INTERFERENCE_STATE_TABLE, undefined, repo);
+  return { ...saved, errorMsg: saved.errorMsg || null };
 }
 
 module.exports = {

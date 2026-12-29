@@ -2,28 +2,16 @@
   "schemaVersion": 1,
   "generatedFrom": {
     "ref": "HEAD",
-    "commit": "126b470fefa07b902fddd3c0e7561499f4032bee",
-    "baselineTag": "stock-261130.2",
-    "baselineCommit": "f3db40bf93ff5c99a68b11dbbd8684a47bde707e",
+    "commit": "88695ecbe065c00af400080c035ecdd69850a3db",
+    "baselineTag": "stock-261223.2",
+    "baselineCommit": "6176c2454c5cb9a9712120ebdf22ca91792803d8",
     "command": "node tools/xeve-port/seam-inventory.js --write"
   },
-  "count": 511,
+  "count": 490,
   "entries": [
     {
       "path": ".dockerignore",
       "area": ".dockerignore",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": ".gitattributes",
-      "area": ".gitattributes",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": ".gitignore",
-      "area": ".gitignore",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
@@ -88,14 +76,26 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "config/world.json",
-      "area": "config/world.json",
-      "owner": "lu-config-gates",
+      "path": "doc/CommandGuide.txt",
+      "area": "doc/CommandGuide.txt",
+      "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "doc/CommandGuide.txt",
-      "area": "doc/CommandGuide.txt",
+      "path": "doc/SETUP.md",
+      "area": "doc/SETUP.md",
+      "owner": "lu-stock-seams",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
+      "path": "doc/TROUBLESHOOTING.md",
+      "area": "doc/TROUBLESHOOTING.md",
+      "owner": "lu-stock-seams",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
+      "path": "doc/UPDATING.md",
+      "area": "doc/UPDATING.md",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
@@ -168,12 +168,6 @@
     {
       "path": "server/bootstrap.js",
       "area": "server/bootstrap.js",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/contracts/evejs-web-bridge-contract.json",
-      "area": "server/contracts",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
@@ -334,18 +328,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/config/schema/world.js",
-      "area": "server/src/config",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/contentPacks/careerMissionContent.js",
-      "area": "server/src/contentPacks",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/contentPacks/contentPackManager.js",
       "area": "server/src/contentPacks",
       "owner": "lu-stock-seams",
@@ -382,19 +364,7 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/gameStore/importPlayers.js",
-      "area": "server/src/gameStore",
-      "owner": "lu-perf-saves",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/gameStore/index.js",
-      "area": "server/src/gameStore",
-      "owner": "lu-perf-saves",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/gameStore/migrateJsonToSqlite.js",
       "area": "server/src/gameStore",
       "owner": "lu-perf-saves",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -802,12 +772,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/services/agent/bloodStainedStars.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/services/agent/missionAuthority.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
@@ -827,12 +791,6 @@
     },
     {
       "path": "server/src/services/agent/visionsCrates.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/services/bookmark/bookmarkRuntimeState.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -863,12 +821,6 @@
     },
     {
       "path": "server/src/services/bounty/playerBountyState.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/services/calendar/calendarStore.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -941,12 +893,6 @@
     },
     {
       "path": "server/src/services/character/characterResculpt.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/services/character/characterSettingsState.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -1408,12 +1354,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/services/dungeon/careerLessonRuntime.js",
-      "area": "server/src/services",
-      "owner": "lu-missions",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/services/dungeon/dungeonAuthority.js",
       "area": "server/src/services",
       "owner": "lu-missions",
@@ -1558,18 +1498,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/services/fighter/fighterRuntime.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/services/fitting/liveFittingState.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/services/freelance/freelanceFunding.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
@@ -1708,12 +1636,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/services/inventory/invBrokerService.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/services/inventory/itemCustody.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
@@ -1756,13 +1678,13 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/services/killmail/killmailPreparationTasks.js",
+      "path": "server/src/services/killmail/killmailPostCommitPipeline.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/services/killmail/killmailPostCommitPipeline.js",
+      "path": "server/src/services/killmail/killmailPreparationTasks.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -1858,12 +1780,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/services/mining/iceSystemAuthority.js",
-      "area": "server/src/services",
-      "owner": "lu-mining",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/services/mining/miningCargoCommits.js",
       "area": "server/src/services",
       "owner": "lu-mining",
@@ -1937,12 +1853,6 @@
     },
     {
       "path": "server/src/services/newEdenStore/storeState.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/services/nodegraph/nodeGraphAuthority.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -2099,12 +2009,6 @@
     },
     {
       "path": "server/src/services/seasons/gallenteOutreachCatalog.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/services/seasons/warpathMissionRuntime.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -2434,12 +2338,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/services/trade/tradeMgrService.js",
-      "area": "server/src/services",
-      "owner": "lu-stock-seams",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/services/trade/tradeRuntimeState.js",
       "area": "server/src/services",
       "owner": "lu-stock-seams",
@@ -2548,12 +2446,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/space/modules/superweapons/superweaponRuntime.js",
-      "area": "server/src/space",
-      "owner": "lu-combat",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/space/npc/beltRatRuntime.js",
       "area": "server/src/space",
       "owner": "lu-pilot-logic",
@@ -2567,12 +2459,6 @@
     },
     {
       "path": "server/src/space/npc/capitals/capitalNpcTargeting.js",
-      "area": "server/src/space",
-      "owner": "lu-pilot-logic",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/space/npc/empireSecurity/empireSecurityNpcCatalog.js",
       "area": "server/src/space",
       "owner": "lu-pilot-logic",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -2668,12 +2554,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/space/npc/npcLoot.js",
-      "area": "server/src/space",
-      "owner": "lu-pilot-logic",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/space/npc/npcPresentation.js",
       "area": "server/src/space",
       "owner": "lu-pilot-logic",
@@ -2735,12 +2615,6 @@
     },
     {
       "path": "server/src/space/runtime/groupedWeaponBank.js",
-      "area": "server/src/space",
-      "owner": "lu-combat",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
-      "path": "server/src/space/runtime/inventoryLootRights.js",
       "area": "server/src/space",
       "owner": "lu-combat",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
@@ -2938,12 +2812,6 @@
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
-      "path": "server/src/space/wreckUtils.js",
-      "area": "server/src/space",
-      "owner": "lu-combat",
-      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
-    },
-    {
       "path": "server/src/utils/logger/index.js",
       "area": "server/src/utils",
       "owner": "lu-stock-seams",
@@ -2963,14 +2831,20 @@
     },
     {
       "path": "tools/ConfigEditor/core/settingsGuide.js",
-      "area": "tools/ConfigEditor/core",
-      "owner": "lu-config-gates",
+      "area": "tools/ConfigEditor",
+      "owner": "lu-dev-tools",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {
       "path": "tools/Maintenance/upgrade-legacy-save.js",
       "area": "tools/Maintenance",
       "owner": "lu-dev-tools",
+      "reason": "LU edits inside a stock file; this is a merge decision at the next release"
+    },
+    {
+      "path": "tools/Setup/Setup-EvEJS.ps1",
+      "area": "tools/Setup",
+      "owner": "lu-install-update",
       "reason": "LU edits inside a stock file; this is a merge decision at the next release"
     },
     {

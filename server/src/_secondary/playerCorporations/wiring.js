@@ -97,6 +97,7 @@ const { createWorkRange } = require("./jobs/workRange");
 const { createWorkQueue, setActiveWorkQueue } = require("./jobs/workQueue");
 const { createDivisions, flagOf, ROLES: DIVISION_ROLES } = require("./jobs/divisions");
 const { createIndustryWorker, errorText } = require("./jobs/industryWorker");
+const { sellToNpcBidsOnly } = require("../marketProxyAddOns");
 const { createRealMarket } = require("./market/realMarket");
 const { createPressureBook } = require("./market/pressureBook");
 const { createTrader } = require("./market/trader");
@@ -149,6 +150,7 @@ const { createSalvageWork } = require("./salvage/salvageWork");
 const { createExploreSites } = require("./explore/exploreSites");
 const { createExploreSettings } = require("./explore/exploreSettings");
 const { createCombatMissionSettings } = require("./missions/combatMissionSettings");
+const { createHaulRoutes } = require("./playerCorpHaulRoutes");
 const { createCombatMissionFlight } = require("./missions/combatMissionFlight"); // 87 lane C
 const { buildCombatMissionDeps } = require("./missions/combatMissionWiring");
 const { sharedAgentIndex } = require("../luMissions/sharedIndex");
@@ -1124,7 +1126,7 @@ function buildPi({ store, centers, basePlacement, repo, table, home = null, real
   }
 }
 
-function buildPlanning({ payGate = null, engine, store, service, training, ladders, holdProfile = null, getCorporationRecord, settings, standIn = null, corpWallet = null, wallets = null, realMarket = null, ammoUse = null, exploreSettings = null, walletLayout: walletLayoutArg = null, combatMissionSettings = null, centers = null, basePlacement = null, proposals = null, home = null, piFlight = null, ledger: ledgerArg = null, divisions: sharedDivisions = null, kitTakerOf = null, schedule = null, warmPlans = null, pressure = null, costLedger = null, saleGoals = null }) {
+function buildPlanning({ payGate = null, engine, store, service, training, ladders, holdProfile = null, getCorporationRecord, settings, standIn = null, corpWallet = null, wallets = null, realMarket = null, ammoUse = null, exploreSettings = null, walletLayout: walletLayoutArg = null, combatMissionSettings = null, haulRoutes = null, centers = null, basePlacement = null, proposals = null, home = null, piFlight = null, ledger: ledgerArg = null, divisions: sharedDivisions = null, kitTakerOf = null, schedule = null, warmPlans = null, pressure = null, costLedger = null, saleGoals = null }) {
   const industry = game("industryStaticData");
   const staticData = createStaticDataAdapter({
     getBlueprintDefinitionByProductTypeID: (typeID) => industry.getBlueprintDefinitionByProductTypeID(typeID),
@@ -1507,6 +1509,7 @@ function buildPlanning({ payGate = null, engine, store, service, training, ladde
     wages,
     exploreSettings,
     combatMissionSettings,
+    haulRoutes,
     centers,
     // Bases by survival (operation centers, step 4a).
     placements: basePlacement,
@@ -2125,6 +2128,9 @@ function buildCorpWork({ home = null, pi = null, piFlight = null, ladders = null
     startSolarSystemID: Number(record.startSolarSystemID) || systemOf(record.startStationID),
     endSolarSystemID: Number(record.endSolarSystemID) || systemOf(record.endStationID),
     dateExpiredMs: fileTimeToMs(record.dateExpired),
+    // An accepted courier must be done this many days after it was accepted (raw's own deadline).
+    deadlineMs: fileTimeToMs(record.dateAccepted) > 0 && Number(record.numDays) > 0
+      ? fileTimeToMs(record.dateAccepted) + Number(record.numDays) * 24 * 60 * 60 * 1000 : 0,
   } : null);
   const memberWallet = (memberID) => Number(wallets.getBalance(memberID)) || 0;
   // Couriers, center deliveries and PI pickups claim their pilots here.
@@ -2304,7 +2310,11 @@ function buildCorpWork({ home = null, pi = null, piFlight = null, ladders = null
     },
     volumeOf: (typeID) => typeOf(typeID).volume,
     balanceOf: memberWallet,
-    jumps,
+    // C97: a trip's clock counts the jumps of the corp's own way; the plain count answers "can it be reached".
+    jumps: (fromSystemID, toSystemID, corporationID = 0) => {
+      const planned = corporationID && planTrip ? planTrip(corporationID, fromSystemID, toSystemID) : null;
+      return planned ? planned.jumps : jumps(fromSystemID, toSystemID);
+    },
     systemOf,
     playerPresent: (systemID) => {
       const scene = engine.space.getSceneByDescriptor(systemID);
@@ -2879,9 +2889,8 @@ let activeHullAffiliationWatch = null;
 let activePlayerCorpDanger = null;
 let dangerTripPlanner = null;
 
-// A detour route that avoids every red and blocked system of the corp's own
-// danger id and of the faction it is aligned to; null when the normal route is
-// clear or no clean detour exists (the caller then flies the normal route).
+// The way of the corp's haulers for a trip that has only its clock (C97,
+// playerCorpHaulRoutes tripPlan); null when it is as long as the shortest one.
 function dangerTripPlan(corporationID, fromSystemID, toSystemID) {
   if (!dangerTripPlanner) return null;
   try {
@@ -3896,6 +3905,18 @@ async function buildRuntime(options = {}, hold = { held: null }) {
     table: PLANNING_TABLE,
     log,
   });
+  // C97: the one way of the corp's haulers (route book, journey, trip clock, hauls in view) and the CEO's choice of it.
+  const haulRoutes = createHaulRoutes({
+    getCorporationRecord,
+    repo: createTableRepo(engine.gameStore, { table: PLANNING_TABLE }),
+    table: PLANNING_TABLE,
+    topology: () => game("marketTopology"),
+    isHighSec: (systemID) => engineApi.securityBands.getSecurityBand(systemID) === "highsec",
+    isNullSec: (systemID) => engineApi.securityBands.getSecurityBand(systemID) === "nullsec",
+    dangerMap: () => dangerMapLib.shared(),
+    dangerIDsOf: (corporationID) => (activePlayerCorpDanger ? activePlayerCorpDanger.dangerFactionIDsOf(corporationID) : []),
+    log,
+  });
   const combatMissions = buildCombatMissionDeps({
     enabled: () => settings.combatMissions !== false,
     settings: combatMissionSettings,
@@ -4025,39 +4046,7 @@ async function buildRuntime(options = {}, hold = { held: null }) {
   activePlayerCorpDanger.attach();
   // The trip planner couriers and center hauls read (never waits; the caller
   // decides whether the detour fits its own time).
-  dangerTripPlanner = (corporationID, fromSystemID, toSystemID) => {
-    const danger = activePlayerCorpDanger;
-    const from = Math.trunc(Number(fromSystemID) || 0), to = Math.trunc(Number(toSystemID) || 0);
-    if (!danger || !from || !to || from === to) return null;
-    const topology = game("marketTopology");
-    const normal = topology && typeof topology.getShortestPath === "function"
-      ? topology.getShortestPath(from, to) || [] : [];
-    if (!Array.isArray(normal) || normal.length < 3) return null;
-    const worldData = engine.worldData;
-    const neighbors = (systemID) => {
-      try {
-        return (worldData.getStargatesForSystem(systemID) || [])
-          .map((gate) => Math.trunc(Number(gate && gate.destinationSolarSystemID) || 0)).filter(Boolean);
-      } catch (_) { return []; }
-    };
-    const map = dangerMapLib.shared();
-    const factions = danger.dangerFactionIDsOf(corporationID);
-    const nowMs = Date.now();
-    let best = null;
-    for (const factionID of factions) {
-      let planned = null;
-      try { planned = map.planRoute({ factionID, systemIDs: normal, neighbors, nowMs }); } catch (_) { planned = null; }
-      if (!planned || planned.detoured !== true || planned.blocked === true || !Array.isArray(planned.systemIDs)) continue;
-      const route = planned.systemIDs;
-      // The detour must be clean for the corp's every id (own + aligned).
-      const clean = route.slice(1, -1).every((systemID) => factions.every((other) =>
-        !map.isRed(other, systemID, nowMs) && !map.isBlocked(systemID)));
-      if (!clean) continue;
-      if (!best || route.length < best.length) best = route;
-    }
-    if (!best) return null;
-    return { jumps: best.length - 1, detoured: true, systemIDs: best };
-  };
+  dangerTripPlanner = (corporationID, fromSystemID, toSystemID) => haulRoutes.tripPlan(corporationID, fromSystemID, toSystemID);
   // b33 corp mining in view: the members' everyday mining, flown on grid for an
   // observer (setting playerCorpIdleOnGrid); the squads below read it.
   idlePresence = createIdlePresence({
@@ -5558,6 +5547,7 @@ async function buildRuntime(options = {}, hold = { held: null }) {
       exploreSettings,
       walletLayout,
       combatMissionSettings,
+      haulRoutes,
       centers,
       basePlacement,
       proposals,
@@ -5646,7 +5636,6 @@ async function buildRuntime(options = {}, hold = { held: null }) {
         engine, core, npc: require("../../modApi").npcService, getScene, getCorporationRecord, typeName, log,
       });
       if (haulEngine) {
-        const topology = () => game("marketTopology");
         const TRIPS_CACHE_MS = 15 * 1000;
         let tripsAt = 0;
         let tripsCache = [];
@@ -5668,7 +5657,7 @@ async function buildRuntime(options = {}, hold = { held: null }) {
           listTrips,
           drawnElsewhere: (characterID) => Boolean((activeCombatPresence && activeCombatPresence.isLive(characterID)) ||
             (squads && squads.hasIdleHull(characterID))),
-          routeOf: (fromSystemID, toSystemID) => topology().getShortestPath(Number(fromSystemID), Number(toSystemID)) || [],
+          routeOf: (_fromSystemID, _toSystemID, trip) => haulRoutes.drawnWay(trip),
           getScene,
           anchorsFor: haulEngine.anchorsFor,
           hulls: haulEngine.hulls,
@@ -5813,6 +5802,7 @@ async function buildRuntime(options = {}, hold = { held: null }) {
         // G1: a member an op squad holds on grid is not drawn a second time as a flown hull.
         heldOnGrid: (characterID) => Boolean(squads && typeof squads.holds === "function" && squads.holds(characterID)),
         externalPorts: (owner) => luRuntime.createExternalTravelPorts(owner),
+        haulWay: haulRoutes.journeyWay,
         // v4: the mover's routeID (a string) resolves through A2's route book.
         getRoute: (routeID) => (activeCorpFlightComposition ? activeCorpFlightComposition.routeBook.getRoute(routeID) : null),
         // fixR6 (FINAL-87 X4): the fitted shape names the member's hull-profile
@@ -5861,6 +5851,7 @@ async function buildRuntime(options = {}, hold = { held: null }) {
       // ops.emergencyDocked there); the composition reads ops at call time.
       activeCorpFlightComposition = createCorpFlightComposition({
         store, flights: activeCorpFlights.flights, log, ops: () => ops,
+        waysOf: haulRoutes.ways,
         // Item 87 fixC2 (RV-87 60(b)): the wing's center is the corporation's
         // operation CENTER (basePlacement's baseOf), the same source lane C
         // reads, never a member's home station.
@@ -6097,7 +6088,7 @@ function buildSaleRunGoods({ engine, standIn, home = null }) {
         const session = sessionAt(memberID, stationID, 0n);
         const answered = await market.Handle_PlaceMultiSellOrder([[{
           typeID: Number(typeID), itemID: Number(itemID), stationID: Number(stationID), price: Number(price), quantity: Number(quantity),
-        }], false, 0], session);
+        }], false, 0], sellToNpcBidsOnly(session));
         return { success: true, data: { answered: answered === true } };
       } catch (error) {
         return { success: false, errorMsg: errorText(error) };

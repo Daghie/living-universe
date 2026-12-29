@@ -11,6 +11,9 @@ const SOURCES = Object.freeze({
   rigs: "https://www.eveonline.com/news/view/pinch-yourself-more-bosses-more-modules-more-loot-less-lurking-less-scraps-less-pop-up-bother",
   odyssey: "https://www.eveonline.com/news/view/patch-notes-for",
   phoebe: "https://www.eveonline.com/es/news/view/all-that-is-gold-does-not-glitter-data-sites-expeditions-and-more",
+  december2015: "https://www.eveonline.com/en/news/view/patch-notes-for-december-release",
+  dataSiteStats: "https://riley-entertainment.com/gaming/eve-online/hacking-sites/data-site-loot-stats.html",
+  siteContents: "https://wiki.eveuniversity.org/Relic_and_data_sites",
 });
 
 const STARBASE_BLUEPRINT_GROUPS = new Set([841, 853, 854, 855, 856, 857, 858, 859, 860, 871, 1048]);
@@ -29,15 +32,40 @@ const DRONES = Object.freeze({
   M: ["Warrior", "Valkyrie", "Berserker"],
 });
 
-const PROTOTYPES = Object.freeze([
-  "Reactive Armor Hardener Blueprint",
-  "Small Ancillary Shield Booster Blueprint",
-  "Medium Ancillary Shield Booster Blueprint",
-  "Large Ancillary Shield Booster Blueprint",
-  "X-Large Ancillary Shield Booster Blueprint",
+// CCP recorded 3-50 runs for the Inferno prototypes only. The other modules
+// have no run record and use the unknown-source fallback.
+const PROTOTYPE_RUNS = Object.freeze({
+  licensedRunsMin: 3, licensedRunsMax: 50, materialEfficiency: 0, timeEfficiency: 0,
+});
+
+// Module copies in pirate data cans. A weight is the number of copies in
+// SOURCES.dataSiteStats: 500 highsec sites, about 1,400 cans. A weight of n is
+// thus a chance of n in DATA_MODULE_ROLL_SLOTS for each can.
+const DATA_MODULE_ROLL_SLOTS = 1400;
+const DATA_MODULES = Object.freeze([
+  { name: "Ligature Integrated Analyzer Blueprint", weight: 20 },
+  { name: "Small Ancillary Armor Repairer Blueprint", weight: 15 },
+  { name: "Medium Micro Jump Drive Blueprint", weight: 4 },
+  { name: "Reactive Armor Hardener Blueprint", weight: 4, ...PROTOTYPE_RUNS },
+  { name: "Large Micro Jump Drive Blueprint", weight: 2 },
+  { name: "Medium Ancillary Remote Shield Booster Blueprint", weight: 2 },
+  { name: "Small Ancillary Remote Shield Booster Blueprint", weight: 1 },
+  { name: "Small Ancillary Remote Armor Repairer Blueprint", weight: 1 },
+  { name: "Large Ancillary Armor Repairer Blueprint", weight: 1 },
+  { name: "Small Ancillary Shield Booster Blueprint", weight: 1, ...PROTOTYPE_RUNS },
+  { name: "Medium Ancillary Shield Booster Blueprint", weight: 1, ...PROTOTYPE_RUNS },
+  { name: "Large Ancillary Shield Booster Blueprint", weight: 1, ...PROTOTYPE_RUNS },
+  { name: "X-Large Ancillary Shield Booster Blueprint", weight: 1, ...PROTOTYPE_RUNS },
+  // Known data site loot that the sample did not contain: estimated weight.
   // Same blueprint type 4410 as the original Target Spectrum Breaker.
-  "Signature Radius Suppressor I Blueprint",
+  { name: "Signature Radius Suppressor I Blueprint", weight: 1, ...PROTOTYPE_RUNS },
+  { name: "Medium Ancillary Armor Repairer Blueprint", weight: 1, weightOutsideHighsec: 15 },
+  { name: "Zeugma Integrated Analyzer Blueprint", weight: 0, weightOutsideHighsec: 5 },
 ]);
+// No counted sample exists outside highsec, so the highsec weights apply there
+// too. The two weightOutsideHighsec values are estimates: a 2018 report from
+// wormhole pirate sites names both blueprints and calls the repairer common.
+// https://forums.eveonline.com/t/obsolete-blueprints-in-data-relic-sites-other-questions/68337
 
 const POLARIZED = Object.freeze([
   "Small Focused Pulse Laser", "Heavy Pulse Laser", "Mega Pulse Laser",
@@ -46,22 +74,29 @@ const POLARIZED = Object.freeze([
   "Rocket Launcher", "Heavy Assault Missile Launcher", "Torpedo Launcher",
 ].map((name) => `Polarized ${name} Blueprint`));
 
-const ANCILLARY_ARMOR = Object.freeze([
-  "Small Ancillary Armor Repairer Blueprint",
-  "Medium Ancillary Armor Repairer Blueprint",
-  "Large Ancillary Armor Repairer Blueprint",
-]);
-
 function namesToCandidates(names, spec = {}) {
   return names.map((name) => ({ name, ...spec }));
 }
 
+function isHighsecSite(context) {
+  const band = String(context.instance?.metadata?.securityBand ||
+    context.instance?.spawnState?.spawnPolicy?.securityBand || "").toLowerCase();
+  // Pirate site names state their band: Local data and Crumbling relic sites
+  // are highsec only.
+  return band ? band === "highsec"
+    : /^(Local|Crumbling) /i.test(String(context.template?.resolvedName || ""));
+}
+
 function resolvePirateProfessionSource(context, profile) {
+  const highsec = isHighsecSite(context);
+  // 500 highsec relic sites gave no blueprint copies of any type.
+  if (highsec && profile === "pirate_relic_loot") return null;
   const faction = String(context.pirateFaction || "").toLowerCase();
   const piratePrefixes = PIRATE_PREFIXES[faction] ? [PIRATE_PREFIXES[faction]] : Object.values(PIRATE_PREFIXES);
   const catalog = typeof context.getBlueprintTypes === "function"
     ? context.getBlueprintTypes() : context.blueprintTypes || [];
-  const extraCandidates = catalog.filter((itemType) => {
+  // Starbase copies and T2 rigs. The highsec data site sample has none of them.
+  const extraCandidates = highsec ? [] : catalog.filter((itemType) => {
     if (Number(itemType.categoryID) !== 9 || itemType.published === false) return false;
     const name = String(itemType.name || "");
     // Ship rigs only: structure rigs use a different blueprint group, even
@@ -71,16 +106,33 @@ function resolvePirateProfessionSource(context, profile) {
     return STARBASE_BLUEPRINT_GROUPS.has(Number(itemType.groupID)) &&
       piratePrefixes.some((prefix) => prefix.test(name)) && / Blueprint$/.test(name);
   }).map((itemType) => ({ name: itemType.name, typeID: itemType.typeID }));
-  // One shared drop roll covers the combined profession pool. Recorded runs
-  // stay specific to the launch-era prototypes; rigs/POS/AARs use fallback.
-  return { id: `pirate-profession-blueprints:${profile}:${faction || "any"}`,
-    evidence: [SOURCES.prototype, SOURCES.ancillaryArmor, SOURCES.rigs, SOURCES.odyssey, SOURCES.phoebe],
-    candidates: [
-      ...namesToCandidates(PROTOTYPES, { licensedRunsMin: 3, licensedRunsMax: 50,
-        materialEfficiency: 0, timeEfficiency: 0 }),
-      ...namesToCandidates(ANCILLARY_ARMOR),
-      ...extraCandidates,
-    ], chanceOneIn: 10 };
+  const id = `pirate-profession-blueprints:${profile}:${faction || "any"}`;
+  // CCP removed the module copies from relic sites in December 2015.
+  if (profile === "pirate_relic_loot") {
+    return { id, evidence: [SOURCES.rigs, SOURCES.odyssey, SOURCES.phoebe],
+      candidates: extraCandidates, chanceOneIn: 10 };
+  }
+  const modules = DATA_MODULES.map(({ weight, weightOutsideHighsec, ...candidate }) => ({
+    candidate, weight: highsec ? weight : weightOutsideHighsec ?? weight,
+  })).filter((entry) => entry.weight > 0);
+  // No source gives a starbase rate. This keeps the share that starbase copies
+  // had in the former pool: a 1-in-10 roll, uniform with nine module copies.
+  const starbaseSlots = Math.round(DATA_MODULE_ROLL_SLOTS / 10 *
+    extraCandidates.length / (extraCandidates.length + 9));
+  return { id,
+    evidence: [SOURCES.prototype, SOURCES.ancillaryArmor, SOURCES.phoebe,
+      SOURCES.december2015, SOURCES.dataSiteStats, SOURCES.siteContents],
+    candidates: [...modules.map((entry) => entry.candidate), ...extraCandidates],
+    // One roll decides both the drop and its type, so a can gives one copy at most.
+    rollCandidate(hash) {
+      let slot = hash % DATA_MODULE_ROLL_SLOTS;
+      for (const { candidate, weight } of modules) {
+        if (slot < weight) return candidate;
+        slot -= weight;
+      }
+      if (slot >= starbaseSlots) return null;
+      return extraCandidates[Math.floor(hash / DATA_MODULE_ROLL_SLOTS) % extraCandidates.length];
+    } };
 }
 
 function droneCanKind(container, typeName) {

@@ -221,7 +221,7 @@ function setSystemState(solarSystemID, source = {}) {
   return normalized;
 }
 
-function saveSystemState(state, options = {}) {
+function saveSystemState(state, options = {}) { // LU: options = its save wait
   const serial = JSON.parse(JSON.stringify({ ...state, reserveLinkedCharacterIDs: [...state.reserveLinkedCharacterIDs] }, (_key, value) => typeof value === "bigint" ? value.toString() : value));
   repository.mutate(root => { root.systems[String(state.solarSystemID)] = serial; }, options);
 }
@@ -231,7 +231,7 @@ function clearSystemState(solarSystemID) {
 }
 
 function getSystemState(solarSystemID) {
-  const source = repository.read().systems[String(toPositiveInt(solarSystemID, 0))];
+  const source = repository.readPath("systems", String(toPositiveInt(solarSystemID, 0)));
   return source ? normalizeState(solarSystemID, source) : null;
 }
 
@@ -257,7 +257,7 @@ function ensureAuthoredEss(scene) {
 }
 
 function listSystemStates() {
-  return Object.entries(repository.read().systems).map(([id, source]) => normalizeState(id, source))
+  return Object.entries(repository.readPath("systems")).map(([id, source]) => normalizeState(id, source))
     .filter((state) => state && toPositiveInt(state.solarSystemID, 0) > 0)
     .sort((left, right) => left.solarSystemID - right.solarSystemID);
 }

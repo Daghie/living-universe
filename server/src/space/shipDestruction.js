@@ -961,30 +961,6 @@ function destroyShipEntityWithWreck(systemID, shipEntity, options = {}) {
   };
 }
 
-// #56: the item tree a suppressed native wreck would have carried, all of it destroyed (a
-// suppressed wreck drops nothing). Built from the same native store accessors the wreck path
-// uses, before the controller destroy removes the rows. A store failure is a named miss in the
-// log rather than a silent empty array (the kill report then says it could not read the fit).
-function collectNativeDestroyedItems(entityID) {
-  const normalizedEntityID = toPositiveInt(entityID, 0);
-  try {
-    const nativeNpcStore = require(path.join(__dirname, "./npc/nativeNpcStore"));
-    const modules = nativeNpcStore.buildNativeFittedItems(normalizedEntityID)
-      .filter((module) => toPositiveInt(module && module.typeID, 0) > 0)
-      .map((module) => ({ typeID: toPositiveInt(module.typeID, 0), flag: toPositiveInt(module.flagID, 0),
-        singleton: 1, qtyDropped: 0, qtyDestroyed: 1, contents: [] }));
-    const cargo = nativeNpcStore.buildNativeCargoItems(normalizedEntityID)
-      .filter((row) => toPositiveInt(row && row.typeID, 0) > 0)
-      .map((row) => ({ typeID: toPositiveInt(row.typeID, 0), flag: toPositiveInt(row.flagID, ITEM_FLAGS.CARGO_HOLD),
-        singleton: row.singleton === true ? 1 : 0, qtyDropped: 0,
-        qtyDestroyed: Math.max(1, toPositiveInt(row.quantity, 1)), contents: [] }));
-    return [...modules, ...cargo];
-  } catch (error) {
-    log.warn(`[ShipDestruction] native suppressed wreck ${normalizedEntityID}: destroyed items unreadable (${error.message})`);
-    return [];
-  }
-}
-
 function destroyShipEntityWithoutWreck(systemID, shipEntity, options = {}) {
   const numericSystemID = toPositiveInt(systemID, 0);
   if (!numericSystemID || !shipEntity || shipEntity.kind !== "ship") {
@@ -1019,10 +995,8 @@ function destroyShipEntityWithoutWreck(systemID, shipEntity, options = {}) {
 
   if (shipEntity.nativeNpc === true) {
     if (shipEntity.livingUniverseActorID) return { success: false, errorMsg: "CAPSULEER_COMBAT_OUTCOME_REQUIRED" };
-    // #56: a suppressed wreck drops nothing, but the fit still burned. Capture the destroyed
-    // item tree before the controller destroy removes the native store rows, so the kill
-    // report does not read as "this ship had no modules on it".
-    const destroyedItems = collectNativeDestroyedItems(shipEntity.itemID);
+    // LU ships only, and before their rows are removed below.
+    const luDestroyedItems = require("../_secondary/npcWrecks/luSuppressedWreck").destroyedItems(shipEntity);
     const {
       destroyNativeNpcController,
     } = require(path.join(__dirname, "./npc/nativeNpcService"));
@@ -1059,7 +1033,7 @@ function destroyShipEntityWithoutWreck(systemID, shipEntity, options = {}) {
           destroyResult.data && destroyResult.data.objectiveNotificationResult,
         destructionContext: destroyResult.data && destroyResult.data.destructionContext,
         lootOutcome: {
-          items: destroyedItems,
+          items: luDestroyedItems,
         },
         changes: [],
       },

@@ -31,6 +31,7 @@ const receiptState = require(path.join(
   "./walletAuthorityReceiptState",
 ));
 const ownerState = require(path.join(__dirname, "./walletAuthorityOwnerState"));
+const { gameCopyRecord } = require(path.join(__dirname, "./walletAuthorityMirror"));
 const { touchedOwnerIDs } = require(path.join(__dirname, "./walletCommandOwners"));
 const { pruneOwnedMarketTransactions } = require("./walletMarketTransactionRetention");
 const log = require("../../utils/logger");
@@ -38,30 +39,6 @@ const log = require("../../utils/logger");
 // Requiring both facades registers every command handler with the local owner.
 require(path.join(__dirname, "./walletState"));
 require(path.join(__dirname, "../corporation/corpWalletState"));
-const corpWalletReceiptTrim = require(path.join(
-  __dirname,
-  "../corporation/corpWalletReceiptTrim",
-));
-
-// LU: trims oversized corporation adjustment receipts once at start, before the
-// startup projection and so before READY. Trimming on write only reaches a
-// division at its next keyed payment; a corporation whose receipts piled up
-// before that, or that seldom pays, would keep cloning its whole map on every
-// command. The pass reads the owned table's live root, read only
-// (ownerState.peekOwnedTableUnsafe), writes only rows with a division over the
-// limit, flushes once, stops starting rows after 1 s and is skipped past 15 s
-// of uptime (the parent allows 45 s to READY). onStart must not throw, or the
-// wallet authority fails to start: the pass never throws, and the try/catch is
-// for anything around it.
-function trimCorporationReceiptsAtBoot() {
-  try {
-    corpWalletReceiptTrim.trimOwnedCorporations(ownerState, {
-      readTable: () => ownerState.peekOwnedTableUnsafe(),
-    });
-  } catch (_) {
-    // Nothing trimmed: the receipts stay as they were.
-  }
-}
 
 function cloneValue(value) {
   return typeof structuredClone === "function"
@@ -192,7 +169,7 @@ function buildProjection(commandType, payload) {
   )]
     .map((characterID) => ({
       characterID,
-      record: ownerState.getCharacterRecord(characterID),
+      record: ownerState.peekCharacterRecord(characterID),
     }))
     .filter((entry) => entry.record)
     .map(({ characterID, record }) =>
@@ -202,7 +179,7 @@ function buildProjection(commandType, payload) {
   )]
     .map((corporationID) => ({
       corporationID,
-      runtime: ownerState.getCorporationRuntime(corporationID),
+      runtime: ownerState.peekCorporationRuntime(corporationID),
     }))
     .filter((entry) => entry.runtime)
     .map((entry) => buildCorporationProjectionEntry(entry.corporationID, entry.runtime));
@@ -216,7 +193,7 @@ function buildProjection(commandType, payload) {
 function buildStartupProjection() {
   const pendingHistory = [];
   const corporations = [];
-  for (const record of ownerState.listOwnedRecords()) {
+  for (const record of ownerState.peekOwnedRecords()) {
     const characterID = Math.trunc(Number(record && record.characterID) || 0);
     if (characterID > 0) {
       pendingHistory.push(buildCharacterProjectionEntry(characterID, record));
@@ -284,6 +261,14 @@ function tagReplayVerdict(outcome) {
 
 // The game keeps a copy of these records in memory (walletAuthorityMirror.js). It gets the whole
 // table at start and every owner record a command changed, before that command's reply.
+//
+// The projections and the records published here are built from owner state's read-only peek
+// readers: the store's cached records, not copies. Nothing here changes them. The projection
+// builders copy only what they put in a projection (history lists, a corporation's wallet without
+// its receipts), and a publish serialises the records on its way to the game, so a published
+// record needs no copy of its own. A corporation record goes without its divisions' adjustment
+// receipts, which no game reader uses (walletAuthorityMirror.js gameCopyRecord): a new record
+// sharing everything else with the cached one, which stays as it is.
 function touchedRecordEntries(commandType, payload) {
   const touched = touchedOwnerIDs(commandType, payload);
   const keys = [
@@ -298,8 +283,8 @@ function recordEntries(keys) {
     .filter((key) => !key.endsWith(":0"))
     .map((key) => {
       const [kind, id] = key.split(":");
-      const record = kind === "character" ? ownerState.getCharacterRecord(id) : ownerState.getCorporationRuntime(id);
-      return record ? { key, record } : null;
+      const record = kind === "character" ? ownerState.peekCharacterRecord(id) : ownerState.peekCorporationRuntime(id);
+      return record ? { key, record: gameCopyRecord(key, record) } : null;
     })
     .filter(Boolean);
 }
@@ -307,7 +292,12 @@ function recordEntries(keys) {
 createOrderedProcessHost({
   authorityName: "wallet",
   onStart({ publish }) {
-    trimCorporationReceiptsAtBoot();
+    // LU: trims oversized corporation adjustment receipts once, before READY. The pass never throws
+    // (onStart must not, or the wallet does not start); the catch is for anything around it.
+    try {
+      require("../corporation/corpWalletReceiptTrim")
+        .trimOwnedCorporations(ownerState, { readTable: ownerState.peekOwnedTableUnsafe });
+    } catch (_) { /* nothing trimmed: the receipts stay as they were */ }
     const removed = pruneOwnedMarketTransactions();
     if (removed > 0) {
       log.info(`[WalletAuthority] Removed ${removed} expired wallet market transaction(s).`);
@@ -320,7 +310,10 @@ createOrderedProcessHost({
     if (published) {
       commitPublishedHistory(startup.pendingHistory);
     }
-    publish("wallet.records", { complete: true, records: ownerState.listOwnedEntries() });
+    publish("wallet.records", {
+      complete: true,
+      records: ownerState.peekOwnedEntries().map(({ key, record }) => ({ key, record: gameCopyRecord(key, record) })),
+    });
   },
   handleCommand(commandType, payload, context) {
     // The game sends a character or corporation this process has not seen, from its own memory,

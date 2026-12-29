@@ -442,6 +442,6 @@ test("R1-pin (D6): the DEFAULT allowlist is exactly the 4 named economy classes;
     if (savedClosures === undefined) delete process.env.EVEJS_DIRECT_CHUNK_NPC_CLOSURES; else process.env.EVEJS_DIRECT_CHUNK_NPC_CLOSURES = savedClosures;
   }
   // and npcRuntimeState is never chunked by the X2 whole-row path, whatever EVEJS_DIRECT_CHUNK_TABLES says
-  const worker = fs.readFileSync(path.join(__dirname, "../src/gameStore/persistenceWorker.worker.js"), "utf8").replace(/\r\n/g, "\n");
+  const worker = fs.readFileSync(path.join(__dirname, "../src/gameStore/luDirectLane.js"), "utf8").replace(/\r\n/g, "\n");
   assert.match(worker, /if \(CHUNK_TABLES\.size === 0 \|\| !CHUNK_TABLES\.has\(msg\.table\)\) return null;\n(\s*\/\/[^\n]*\n)*\s*if \(msg\.table === NPC_TABLE\) return null;/);
 });

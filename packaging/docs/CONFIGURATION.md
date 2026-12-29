@@ -182,6 +182,8 @@ The installed profile uses these principal values:
 | `livingUniversePopulationSize` | `10000` | `10000` |
 | `livingUniverseOreAnomalyMiningPercent` | `50` | `50` |
 | `livingUniverseSoloPilotPercent` | `50` | `50` |
+| `livingUniverseEvejsGasSystemsPercent` | `25` | `25` |
+| `livingUniverseEvejsWormholeGasSystemsPercent` | `25` | `25` |
 | `livingUniverseStockCustodyBounded` | `true` | `true` |
 | `livingUniverseMaxMaterializedPerSystem` | `128` | `128` |
 | `livingUniverseMaxMaterializedGlobal` | `360` | `360` |

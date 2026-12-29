@@ -8,8 +8,7 @@ const {
 } = require("../../common/numbers");
 
 const path = require("path");
-const npcThreatMemory = require(path.join(__dirname, "../npc/npcThreatMemory"));
-const { getControllerByEntityID } = require(path.join(__dirname, "../npc/npcRegistry"));
+const luKillmails = require("../../_secondary/killmails/luKillmails"); // Living Universe pilots
 
 const log = require(path.join(__dirname, "../../utils/logger"));
 const {
@@ -90,12 +89,7 @@ function getKillmailNotificationFanout() {
 }
 
 function recoverPendingKillmailWork() {
-  // LU: this runs on the tick after space/runtime loads. A short-lived tool can
-  // have shut the store down by then, and reading would re-acquire the world
-  // owner the process then exits holding (as skillQueueRuntime guards).
-  if (require(path.join(__dirname, "../../gameStore")).isShutdownInProgress()) {
-    return null;
-  }
+  if (luKillmails.storeIsClosing()) return null;
   return getKillmailPostCommitPipeline();
 }
 
@@ -265,11 +259,7 @@ function resolveAttackerIdentity(attackerEntity, options = {}) {
             0,
           )
         : null,
-    // LU #532: which living-universe pilot flew this hull, server-side only (the client's
-    // killmail and killBlob are whitelists). characterID stays empty for a living hull, so
-    // bounties, kill rights and standings are unchanged; the LU Monitor reads this to tell an
-    // LU pilot's kill from a rat's. Same rule as the victim (living flights only).
-    livingPilotCharacterID: resolveLivingUniverseVictimCharacterID(attackerEntity),
+    livingPilotCharacterID: luKillmails.livingPilotID(attackerEntity),
   };
 }
 
@@ -301,29 +291,6 @@ function isNpcVictimEntity(entity) {
     npcEntityType === ENTITY_TYPE.NPC ||
     npcEntityType === ENTITY_TYPE.CONCORD
   );
-}
-
-// A living-universe pilot is a simulated capsuleer, not a rat.
-//
-// Every other NPC victim is deliberately filed with victimCharacterID: null — a Serpentis
-// cruiser has no pilot and must never be mistaken for one. Living-universe traffic is the
-// exception the rule was not written for: those hulls carry a named pilot with a real character
-// ID, registered in livingUniversePilotDirectory, whose name the client already shows on the
-// ship. Filing their losses under nobody had two visible consequences, both reported on
-// 2026-09-03: applyKillmailProjection only indexes a record into recordsByCharacter — the
-// combat log — when the victim has a character ID, and isOwnerKillLogVictim refuses the
-// final-blow notification on the same test. So killing one produced a killmail nobody could
-// read and no notification at all.
-//
-// Keyed on livingUniverseFlightID, which is exclusive to living flights: industrial and mining
-// crew hulls reuse livingUniverseActorID, and their losses are not the player's kills to claim.
-// Killmarks are unaffected — isCapsuleerPilotedShipVictim rejects `nativeNpc === true` before
-// it ever looks at the victim identity.
-function resolveLivingUniverseVictimCharacterID(targetEntity) {
-  if (!targetEntity || !targetEntity.livingUniverseFlightID) {
-    return null;
-  }
-  return toPositiveInt(targetEntity.npcPilotCharacterID, null);
 }
 
 // Last-resort victim identity, and in practice the ONLY one that survives.
@@ -501,7 +468,7 @@ function resolveVictimIdentity(targetEntity, options = {}) {
     : null;
   const sessionCharacterID = resolveSessionCharacterID(victimSession);
   const characterID = isNpcVictimEntity(targetEntity)
-    ? resolveLivingUniverseVictimCharacterID(targetEntity)
+    ? luKillmails.livingPilotID(targetEntity)
     : toPositiveInt(
         targetEntity.pilotCharacterID ?? targetEntity.characterID,
         sessionCharacterID,
@@ -574,9 +541,7 @@ function noteDamage(attackerEntity, targetEntity, appliedDamage, options = {}) {
   }
 
   const whenMs = Number.isFinite(Number(options.whenMs)) ? Number(options.whenMs) : Date.now();
-  npcThreatMemory.note(getControllerByEntityID(targetEntity.itemID), attackerEntity?.itemID,
-    whenMs, { damageDone: damageAmount, attackerOwnerID: npcThreatMemory.ownerID(attackerEntity),
-      sourceShipID: npcThreatMemory.sourceShipID(attackerEntity) });
+  luKillmails.noteDamage(attackerEntity, targetEntity, damageAmount, whenMs);
   const ledger = getOrCreateLedger(targetEntity, whenMs);
   if (targetEntity.airEncounterSlot && attackerEntity?.session) require("../../services/nodegraph/nodeGraphEvents").publish(attackerEntity.session, "air.weapon-damage", { target: targetEntity, damage: damageAmount });
   return addDamageToLedger(ledger, attackerEntity, targetEntity, damageAmount, { ...options, whenMs });
@@ -756,25 +721,15 @@ function resolveKillmailItems(destroyResult = {}, lootLocationIDs = []) {
   if (lootOutcomeItems) {
     return lootOutcomeItems;
   }
-  // #56: only here -- no lootOutcome and no item-store location -- does a ship wreck without an
-  // itemID mean the kill report has really lost the fit. A native wreck record carries wreckID,
-  // never itemID, and its contents live in the native store, so the item-store scan below can
-  // never find them. The eager resolveLootLocationIDs call must not warn: a normal native kill
-  // has its items in lootOutcome and never reaches this branch.
-  const wreck = destroyResult && destroyResult.data && destroyResult.data.wreck;
-  if (wreck && !toPositiveInt(wreck.itemID, null) && lootLocationIDs.length === 0) {
-    log.warn(`[Killmail] native wreck ${toPositiveInt(wreck.wreckID, 0)} carries no itemID; ` +
-      "items must come from lootOutcome");
-  }
   return lootLocationIDs.flatMap((locationID) => buildKillmailItemTreeForLocation(locationID));
 }
 
 function sumItemLossValue(items = []) {
   return items.reduce((sum, item) => {
-    const priceRecord = resolveItemByTypeID(item && item.typeID) || {};
-    // basePrice is for one portion (ore, ammunition: 100 or more), so a unit is a share of it.
-    const basePrice = Math.max(0, toFiniteNumber(priceRecord.basePrice, 0)) /
-      Math.max(1, Math.trunc(toFiniteNumber(priceRecord.portionSize, 1)) || 1);
+    const basePrice = Math.max(
+      0,
+      toFiniteNumber(luKillmails.unitPrice(resolveItemByTypeID(item && item.typeID)), 0),
+    );
     const quantity =
       Math.max(0, toInteger(item && item.qtyDropped, 0)) +
       Math.max(0, toInteger(item && item.qtyDestroyed, 0));
@@ -965,15 +920,8 @@ function notifyVictimKillmailAvailable(record, targetEntity, victimIdentity, opt
   if (victimCharacterID <= 0 || killID <= 0) {
     return null;
   }
-  // A living-universe pilot now carries a real victim character ID so the kill reaches the
-  // killer's combat log, but nobody is logged in as one. Mailing them a loss notification would
-  // accrete a persistent row per simulated death forever, read by no one.
-  //
-  // The flag rather than a test on targetEntity, because the deferred post-commit path calls
-  // this back with a `{ session }` stand-in long after the real entity is gone.
-  if (options.victimIsSimulatedPilot === true || isNpcVictimEntity(targetEntity)) {
-    return null;
-  }
+  // LU: nobody is logged in as a simulated pilot, so no loss mail is stored for one.
+  if (options.victimIsSimulatedPilot === true || isNpcVictimEntity(targetEntity)) return null;
 
   const extraSessions = [
     targetEntity && targetEntity.session,
@@ -1090,6 +1038,11 @@ function recordKillmailFromDestruction(targetEntity, destroyResult, options = {}
     ledgersByVictim.delete(ledgerKey);
     return null;
   }
+  if (targetEntity.nativeNpcWreck === true) {
+    // An NPC wreck is not a loss: its owner, a pilot, would be the victim.
+    ledgersByVictim.delete(ledgerKey);
+    return null;
+  }
   const abyssalNpcContext = resolveExactAbyssalNpcOutcomeContext(targetEntity);
   if (shouldSuppressResolvedAbyssalNpcOutcome(abyssalNpcContext)) {
     // NPC-victim killmails expose the reused host location, encounter hull mix,
@@ -1131,63 +1084,17 @@ function recordKillmailFromDestruction(targetEntity, destroyResult, options = {}
   // the golden mission logs). Best-effort; never blocks the kill.
   if (isNpcVictimEntity(targetEntity)) {
     try {
-      // Both standing paths key on the session-resolved acting player — the single
-      // player-identity test (factionHostilityRuntime). finalAttacker.characterID is NOT that
-      // test: NPC drone/fighter final blows carry simulated-pilot characterIDs, which must
-      // receive neither the TQ-parity loss nor the R1 gain (standing writes for fake pilots
-      // would silently accrete rows as the living universe fights itself). For genuine player
-      // kills (turret/missile/smartbomb ships, player drones/fighters) both IDs agree.
-      const factionHostility = require(path.join(__dirname, "../../services/character/factionHostilityRuntime"));
-      const actingPlayerCharacterID = factionHostility.resolveAttackerPlayerCharacterID(
-        options.attackerEntity || null,
+      const factionKillStanding = require(path.join(__dirname, "../../services/character/factionKillStandingRuntime"));
+      factionKillStanding.recordNpcFactionStandingLoss(
+        targetEntity,
+        luKillmails.actingPlayerID(options.attackerEntity), // LU: never a simulated pilot
+        { nowMs: whenMs, systemID: toPositiveInt(targetEntity && targetEntity.systemID, 0) },
       );
-      if (actingPlayerCharacterID > 0) {
-        const factionKillStanding = require(path.join(__dirname, "../../services/character/factionKillStandingRuntime"));
-        factionKillStanding.recordNpcFactionStandingLoss(
-          targetEntity,
-          actingPlayerCharacterID,
-          { nowMs: whenMs, systemID: toPositiveInt(targetEntity && targetEntity.systemID, 0) },
-        );
-        // Resident track R1: the same kill grants a small standing gain with the victim
-        // faction's designated enemies (config-gated, non-TQ). Best-effort like the loss path.
-        factionKillStanding.recordNpcFactionStandingGains(
-          targetEntity,
-          actingPlayerCharacterID,
-          { nowMs: whenMs, systemID: toPositiveInt(targetEntity && targetEntity.systemID, 0) },
-        );
-      }
     } catch (error) {
-      /* faction-standing loss is best-effort; the kill must still record */
+      /* ignored: faction-standing loss is best-effort (it logs its own failures); the kill must still record */
     }
   }
-  // Resident track R1: when a living-universe pilot dies to a player's final blow, stage the
-  // actorID -> killer credit for the living runtime's absence-based loss accounting. Gated on
-  // livingUniverseFlightID (exclusive to living flights — industrial/mining crew hulls reuse
-  // livingUniverseActorID and their losses are never booked by the living runtime), and the
-  // killer must resolve through the session-backed player test — flag sniffing misses NPC wing
-  // drones, which carry bare simulated-pilot characterIDs. Best-effort; never blocks the kill.
-  if (targetEntity.livingUniverseActorID && targetEntity.livingUniverseFlightID) {
-    try {
-      const factionHostility = require(path.join(__dirname, "../../services/character/factionHostilityRuntime"));
-      const killerCharacterID = factionHostility.resolveAttackerPlayerCharacterID(
-        options.attackerEntity || null,
-      );
-      if (killerCharacterID > 0) {
-        const livingKillCreditLedger = require(path.join(
-          __dirname,
-          "../npc/ambientTraffic/livingKillCreditLedger",
-        ));
-        // No time given: the ledger stamps the credit in Living Universe world time
-        // (livingSimClock), the time its consumers read it in. whenMs is the scene's.
-        livingKillCreditLedger.recordPlayerKillCredit(
-          String(targetEntity.livingUniverseActorID),
-          killerCharacterID,
-        );
-      }
-    } catch (error) {
-      /* kill credit is best-effort; the kill must still record */
-    }
-  }
+  luKillmails.noteNpcKill(targetEntity, options.attackerEntity, isNpcVictimEntity(targetEntity), whenMs);
   const killRightActivation = selectKillRightActivationForKill(
     victimIdentity.victimCharacterID,
     finalAttacker,
@@ -1234,11 +1141,8 @@ function recordKillmailFromDestruction(targetEntity, destroyResult, options = {}
     killRecordInput.careerFwFinalBlowFactionID = careerFwFinalBlow.factionID;
     killRecordInput.careerFwVictimFactionID = careerFwFinalBlow.victimFactionID;
   }
-  // LU #532: server-only, see resolveAttackerIdentity. Read off the killer itself: two LU pilots of
-  // one corporation, hull and weapon share a ledger row, which keeps the first pilot ID.
-  if (toPositiveInt(finalIdentity.livingPilotCharacterID, 0)) {
-    killRecordInput.finalLivingPilotCharacterID = toPositiveInt(finalIdentity.livingPilotCharacterID, 0);
-  }
+  Object.assign(killRecordInput, luKillmails.finalBlowFields(finalIdentity));
+
 
   if (options.deferPostCommit === true) {
     const targetSession = targetEntity.session || null;
@@ -1347,12 +1251,11 @@ module.exports = {
   recordKillmailFromDestruction,
 };
 module.exports._testing = {
+  resolveVictimIdentity,
   cleanupExpiredLedgers,
   ledgerKeys: () => [...ledgersByVictim.keys()],
   notifyVictimKillmailAvailable,
   notifyFinalBlowKillmailAvailable,
   resolveKillmailItems,
-  resolveLootLocationIDs,
-  resolveVictimIdentity,
   sumItemLossValue,
 };

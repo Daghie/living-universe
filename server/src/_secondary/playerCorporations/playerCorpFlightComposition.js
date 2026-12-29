@@ -11,7 +11,7 @@
 // after them, and only when the switch is on.
 //
 //   createCorpFlightComposition({ flights, store, routes?, getShortestPath?,
-//                                 gateBetween?, haul?, miner?, getMember?, log, now })
+//                                 gateBetween?, waysOf?, haul?, miner?, getMember?, log, now })
 //     planTrip(request)        -> the courier/center-haul flightTrip: it makes
 //                                 sure the member has a mover (flights.ensure)
 //                                 and asks the haul mover for the leg
@@ -97,7 +97,7 @@ function createCorpFlightComposition(deps = {}) {
       return false;
     }
   }
-  const haul = deps.haul || createCorpHaulMover({ flights, routes: routeBook, log, now, releaseStaleClaim });
+  const haul = deps.haul || createCorpHaulMover({ flights, routes: routeBook, waysOf: deps.waysOf, log, now, releaseStaleClaim });
   const minerFlight = deps.miner || createCorpMinerFlights({ flights, routes: routeBook, crew: deps.crew || null, log, now, releaseStaleClaim });
 
   // Item 87 fixC (RV-87 finding 7; design section 8a, owner A3 IN): lane D2's

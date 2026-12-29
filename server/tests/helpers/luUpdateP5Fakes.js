@@ -307,7 +307,9 @@ function makePackage(t, opts = {}) {
     for (const rel of ["tools/lu-update.js", "server/src/_secondary/luUpdateGuard.js", "server/src/config/dataRoot.js",
       "server/src/gameStore/storeRoot.js", "server/src/gameStore/splitStorage.js",
       "server/src/gameStore/sharedSaveSwap.js",
-      "server/src/space/npc/ambientTraffic/livingUniverseStorage.js"]) {
+      "server/src/space/npc/ambientTraffic/livingUniverseStorage.js",
+      // The installed tool loads this one for backup, restore and undo (a world kept elsewhere).
+      "server/src/_secondary/luWorldLevelGate.js"]) {
       writeFile(root, rel, fs.readFileSync(abs(repoRoot, rel)));
     }
     writeFile(root, "server/index.js", "\"use strict\";\nconst path = require(\"path\");\n" +

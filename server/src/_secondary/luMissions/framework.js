@@ -49,7 +49,10 @@ function createLuMissionFramework({ missionRuntime, missionAuthority, log = null
     return generator;
   }
 
+  // `past.offeredLately(missionID)` (stockSeam.offer): a mission this agent gave the pilot lately comes back only when
+  // no generator has another one.
   function offerProvider(agentRecord, characterID, past) {
+    let repeated = null;
     for (const generator of generators) {
       let claimed = false;
       try {
@@ -62,6 +65,10 @@ function createLuMissionFramework({ missionRuntime, missionAuthority, log = null
           return "unavailable";
         }
         if (offer && typeof offer === "object") {
+          if (past?.offeredLately?.(offer.missionID)) {
+            repeated ||= offer;
+            continue;
+          }
           counters.offers += 1;
           return offer;
         }
@@ -71,7 +78,7 @@ function createLuMissionFramework({ missionRuntime, missionAuthority, log = null
         if (log) log.warn(`[LuMissions] offer failed kind=${generator.kind} agent=${agentRecord && agentRecord.agentID}: ${error.message}`);
       }
     }
-    return null;
+    return repeated;
   }
 
   function listener(characterID, eventName, agentID) {

@@ -8,7 +8,6 @@ const {
 } = require(path.join(__dirname, "../_shared/referenceData"));
 const {
   getCachedCharacterSkillMap,
-  getSkillMutationVersion,
 } = require(path.join(__dirname, "../skills/skillState"));
 const {
   resolveCharacterIndustryAttributes,
@@ -62,7 +61,9 @@ const CHARACTER_TIME_ATTRIBUTE_BY_ACTIVITY = Object.freeze({
 });
 
 let typeDogmaAttributesByTypeID = null;
-const characterSkillLevelsCache = new Map();
+// Keyed by the shared map getCachedCharacterSkillMap returns, which is replaced when
+// that character's skills or expert systems change: old levels go with the old map.
+let characterSkillLevelsCache = new WeakMap();
 const requiredSkillTimePercentCache = new Map();
 
 function toInt(value, fallback = 0) {
@@ -134,12 +135,11 @@ function getCachedCharacterSkillLevels(characterID) {
     return {};
   }
 
-  const cacheKey = `${numericCharacterID}:${getSkillMutationVersion()}`;
-  if (characterSkillLevelsCache.has(cacheKey)) {
-    return characterSkillLevelsCache.get(cacheKey);
+  const skillMap = getCachedCharacterSkillMap(numericCharacterID);
+  if (characterSkillLevelsCache.has(skillMap)) {
+    return characterSkillLevelsCache.get(skillMap);
   }
 
-  const skillMap = getCachedCharacterSkillMap(numericCharacterID);
   const levels = {};
   for (const [typeID, skillRecord] of skillMap.entries()) {
     levels[String(toInt(typeID, 0))] = Math.max(
@@ -154,7 +154,7 @@ function getCachedCharacterSkillLevels(characterID) {
     );
   }
 
-  characterSkillLevelsCache.set(cacheKey, levels);
+  characterSkillLevelsCache.set(skillMap, levels);
   return levels;
 }
 
@@ -528,7 +528,7 @@ function resolveIndustryJobTimeSeconds(
 }
 
 function clearIndustryParityCaches() {
-  characterSkillLevelsCache.clear();
+  characterSkillLevelsCache = new WeakMap();
   requiredSkillTimePercentCache.clear();
 }
 

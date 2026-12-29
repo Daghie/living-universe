@@ -38,6 +38,7 @@ const WEB_CALL_POLICIES = Object.freeze([
   declare({ service: "charUnboundMgr", method: "GetCharacterSelectionData", kind: "read", scope: "account", paths: ["call"] }),
   declare({ service: "charUnboundMgr", method: "SelectCharacterID", kind: "selection", scope: "account", paths: ["select"] }),
   declare({ service: "map", method: "GetStationInfo", kind: "read", scope: "character", paths: ["call"] }),
+  declare({ service: "config", method: "GetOldStationData", kind: "read", scope: "character", paths: ["call"] }),
   declare({ service: "station", method: "GetGuests", kind: "read", scope: "character", paths: ["call"] }),
   declare({ service: "stationSvc", method: "GetStationItemBits", kind: "read", scope: "character", paths: ["call"] }),
   // R3 station inventory + ship operations (bound-object two-step). Binds mint a
@@ -2004,10 +2005,12 @@ const WEB_CALL_POLICIES = Object.freeze([
   // reads are PUBLIC starmap/region data (sov, incursion, fac-war, beacon counts,
   // station counts) — no owner/location arg points them at another player. The
   // four flagged reads were each checked against the handler AND live:
-  //   • GetMyExtraMapInfo / GetMyExtraMapInfoAgents — DESPITE the "My" prefix,
-  //     both handlers return a HARDCODED buildEmptyRowset and read NOTHING from
-  //     the session or any store, so there is no data to leak by construction;
-  //     live they return an empty rowset. Safe.
+  //   • GetMyExtraMapInfo — since stock 261223.2 the online, undocked members of
+  //     the session's OWN corporation and their systems (the client's corp map
+  //     filter). The corporation comes from the saved record of the session's
+  //     character, with NO arg that can name another one.
+  //   • GetMyExtraMapInfoAgents — since stock 261223.2 the standings toward the
+  //     SESSION's character (getSessionCharacterID, no argument can name another). Safe.
   //   • GetSolarSystemVisits — session-scoped via getSessionCharacterID(session)
   //     with NO arg that can override the character, so it returns ONLY the
   //     session's own visit rows; a caller cannot point it at another character.
@@ -2055,10 +2058,9 @@ const WEB_CALL_POLICIES = Object.freeze([
   //   "no overlay" answer, not a failure; args[0]=languageID.
   declare({ service: "map", method: "GetDeadspaceAgentsMap", kind: "read", scope: "character", paths: ["call"] }),
   declare({ service: "map", method: "GetDeadspaceComplexMap", kind: "read", scope: "character", paths: ["call"] }),
-  // GetMyExtraMapInfo() -> EMPTY Rowset[characterID, locationID];
-  // GetMyExtraMapInfoAgents() -> EMPTY Rowset[fromID, rank]. ⚠ Both return a
-  //   HARDCODED empty rowset and read NOTHING off the session (see ownership note
-  //   above) — no cross-character leak is possible. Argless.
+  // GetMyExtraMapInfo() -> Rowset[characterID, locationID]: online, undocked members of
+  //   the session's own corporation (see ownership note above).
+  // GetMyExtraMapInfoAgents() -> Rowset[fromID, rank] for the session's character. Both argless.
   declare({ service: "map", method: "GetMyExtraMapInfo", kind: "read", scope: "character", paths: ["call"] }),
   declare({ service: "map", method: "GetMyExtraMapInfoAgents", kind: "read", scope: "character", paths: ["call"] }),
   // GetConstellationLPData(constellationID) -> EMPTY Rowset[solarSystemID,
@@ -2081,6 +2083,7 @@ const WEB_CALL_POLICIES = Object.freeze([
   //   systems currently under incursion (public/global; argless). Empty is real.
   declare({ service: "map", method: "GetSystemsInIncursions", kind: "read", scope: "character", paths: ["call"] }),
   declare({ service: "RWManager", method: "get_closest_rw_stations", kind: "read", scope: "character", paths: ["call"] }),
+  declare({ service: "RWManager", method: "solarsystem_contains_rw_instances", kind: "read", scope: "character", paths: ["call"] }),
   declare({ service: "insurgencySolarsystem", method: "GetAllVisibleCampaigns", kind: "read", scope: "character", paths: ["call"] }),
   declare({ service: "rewardMgr", method: "GetRewardLPLogs", kind: "read", scope: "character", paths: ["call"] }),
   // --- R69 plumbing sweep: in-space info-service READS (sov / ESS / pvp-filament / fleet ads) --

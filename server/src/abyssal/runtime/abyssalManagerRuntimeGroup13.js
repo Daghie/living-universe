@@ -192,6 +192,7 @@ function initializeManagerGroup13Binding4(scope) {
   isPersistedAbyssalContentProfileReference,
   readPersistedAbyssalPocketStateFromInstance,
   rehydratePersistedAbyssalContentProfile,
+  recoverPersistedAbyssalContentProfile,
   verifyPersistedAbyssalPocketState,
 } = (0, scope.createAbyssalRuntimeStateCodec)({
   cloneValue: scope.cloneValue,
@@ -205,6 +206,7 @@ function initializeManagerGroup13Binding4(scope) {
   scope.isPersistedAbyssalContentProfileReference = isPersistedAbyssalContentProfileReference;
   scope.readPersistedAbyssalPocketStateFromInstance = readPersistedAbyssalPocketStateFromInstance;
   scope.rehydratePersistedAbyssalContentProfile = rehydratePersistedAbyssalContentProfile;
+  scope.recoverPersistedAbyssalContentProfile = recoverPersistedAbyssalContentProfile;
   scope.verifyPersistedAbyssalPocketState = verifyPersistedAbyssalPocketState;
 }
 

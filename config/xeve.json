@@ -82,7 +82,9 @@
     "livingUniverseEmpireBaseBudget": 12,
     "livingUniversePirateMiningEnabled": true,
     "livingUniversePirateMiningSliceMs": 10,
-    "livingUniverseOreAnomalyMiningPercent": 50
+    "livingUniverseOreAnomalyMiningPercent": 50,
+    "livingUniverseEvejsGasSystemsPercent": 25,
+    "livingUniverseEvejsWormholeGasSystemsPercent": 25
   },
   "industrialHirelings": {
     "industrialHirelingsEnabled": false,

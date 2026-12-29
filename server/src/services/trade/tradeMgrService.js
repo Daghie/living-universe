@@ -2,7 +2,6 @@
 
 const { cloneValue: walkCloneValue } = require("../../common/clone");
 const path = require("path");
-const database = require(path.join(__dirname, "../../gameStore"));
 
 const BaseService = require(path.join(__dirname, "../baseService"));
 const config = require(path.join(__dirname, "../../config"));
@@ -61,9 +60,6 @@ const {
   getCharacterWallet,
   JOURNAL_ENTRY_TYPE,
 } = require(path.join(__dirname, "../account/walletState"));
-const {
-  isWalletAuthorityProcessEnabled,
-} = require(path.join(__dirname, "../account/walletCommandAuthority"));
 const sessionRegistry = require(path.join(__dirname, "../chat/sessionRegistry"));
 const {
   getDockedLocationID,
@@ -444,6 +440,80 @@ function getItemIDFromManifestEntry(entry) {
   return 0;
 }
 
+// Every trade receipt key starts with trade:<tradeContainerID>:, and only that
+// trade reads it: its stage, completion, compensation and abort legs, and the
+// startup recovery of a trade record still in the table. Trade container IDs
+// come from a durable counter and never repeat, and a finished trade's record
+// is removed. So once no trade record and no trade in memory has the ID,
+// nothing reads the receipt again.
+const TRADE_RECEIPT_KEY = /^trade:([1-9][0-9]*):/;
+const TRADE_RECEIPT_SWEEP_SLICE = 2000;
+
+function sweepFinishedTradeReceipts(tradesInMemory) {
+  const itemStore = require(path.join(__dirname, "../inventory/itemStore"));
+  if (
+    typeof itemStore.listIdempotentGrantReceiptStorageKeys !== "function" ||
+    typeof itemStore.pruneIdempotentGrantReceiptsInSlice !== "function"
+  ) {
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const live = new Set();
+  let storageKeys = null;
+  try {
+    const database = require(path.join(__dirname, "../../gameStore"));
+    const table = database.read(tradeRuntimeState.TABLE_NAME, "/");
+    if (!table || table.success !== true || !table.data || typeof table.data !== "object") {
+      throw new Error("the trade table could not be read");
+    }
+    for (const [key, record] of Object.entries(table.data)) {
+      live.add(String(Number(record && record.tradeContainerID) || key));
+    }
+    for (const trade of tradesInMemory ? tradesInMemory.values() : []) {
+      live.add(String(Number(trade && trade.tradeContainerID) || 0));
+    }
+    storageKeys = itemStore.listIdempotentGrantReceiptStorageKeys();
+  } catch (error) {
+    log.warn(`[TradeMgr] finished trade receipt sweep skipped: ${error.message}`);
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const isFinishedTradeReceipt = (receipt) => {
+    const custody = receipt && receipt.metadata && receipt.metadata.itemCustody;
+    const key = custody && typeof custody === "object"
+      ? custody.idempotencyKey
+      : receipt && receipt.receiptKey;
+    const match = TRADE_RECEIPT_KEY.exec(String(key || ""));
+    return Boolean(match) && !live.has(match[1]);
+  };
+  let cursor = 0;
+  let removed = 0;
+  return new Promise((resolve) => {
+    const step = () => {
+      try {
+        const slice = storageKeys.slice(cursor, cursor + TRADE_RECEIPT_SWEEP_SLICE);
+        cursor += slice.length;
+        const result = itemStore.pruneIdempotentGrantReceiptsInSlice(
+          slice,
+          isFinishedTradeReceipt,
+        );
+        removed += (result && result.removed) || 0;
+      } catch (error) {
+        log.warn(`[TradeMgr] finished trade receipt sweep stopped: ${error.message}`);
+        resolve({ removed, complete: false });
+        return;
+      }
+      if (cursor < storageKeys.length) {
+        setImmediate(step);
+        return;
+      }
+      if (removed > 0) {
+        log.info(`[TradeMgr] retired ${removed} item receipts of finished trades`);
+      }
+      resolve({ removed, complete: true });
+    };
+    setImmediate(step);
+  });
+}
+
 class TradeMgrService extends BaseService {
   constructor() {
     super("trademgr");
@@ -459,6 +529,7 @@ class TradeMgrService extends BaseService {
         this._recoverySettled = true;
       });
     }
+    void this._recoveryPromise.then(() => sweepFinishedTradeReceipts(this._trades));
   }
 
   ready() {
@@ -1657,20 +1728,6 @@ class TradeMgrService extends BaseService {
       : persistResult || { success: false, errorMsg: "TRADE_RUNTIME_WRITE_FAILED" };
   }
 
-  _persistCharacterWalletBoundary() {
-    if (isWalletAuthorityProcessEnabled()) {
-      return { success: true, durable: true };
-    }
-    const result = database.flushTableSync("characters");
-    return result && result.success
-      ? { success: true, durable: true }
-      : {
-          success: false,
-          ambiguous: true,
-          errorMsg: result && result.errorMsg || "CHARACTER_WALLET_FLUSH_FAILED",
-        };
-  }
-
   async _compensateCompletionSaga(trade, cause) {
     const saga = trade.completionSaga;
     if (!saga) {
@@ -2472,6 +2529,7 @@ function abortTradesForSession(session) {
 
 module.exports = TradeMgrService;
 module.exports.abortTradesForSession = abortTradesForSession;
+module.exports.sweepFinishedTradeReceipts = sweepFinishedTradeReceipts;
 module.exports._testing = {
   setFaultInjector(handler) {
     tradeFaultInjector = typeof handler === "function" ? handler : null;

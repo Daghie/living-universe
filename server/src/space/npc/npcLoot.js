@@ -14,7 +14,6 @@ const {
 const {
   getTypeAttributeValue,
 } = require(path.join(__dirname, "../../services/fitting/liveFittingState"));
-const { createRng, random } = require(path.join(__dirname, "../../common/random"));
 const {
   isBlueprintCopyRewardType,
   resolveBlueprintLootCopyState,
@@ -24,7 +23,32 @@ const {
   getNpcBlueprintLootSources,
   resolveNpcBlueprintLootMetadata,
 } = require("./npcBlueprintLootSources");
-const { scaleChance } = require("./ratLootChance");
+const { NPC_GROUP_CLASS } = require("./npcClassification");
+const { resolveNpcDropIdentity } = require("./npcDropIdentity");
+const { sizeBandOfDedRating } = require("../../services/dungeon/dedSiteFacts");
+const {
+  SIZE_BANDS,
+  clearItemSizeBandCache,
+  itemMatchesSizeBand,
+} = require("./npcItemSizeBand");
+const {
+  clearItemGradeCaches,
+  isSpecialGradeItem,
+  npcMayDropItem,
+  npcLootGradeKey,
+} = require("./npcLootGrade");
+const {
+  listCodeLootTables,
+  resolveLootTableForNpc,
+} = require("./npcLootTableChoice");
+const { getNpcTagLootSources } = require("./npcTagLootSources");
+const { getNpcOfficerModuleSource } = require("./npcOfficerModules");
+const {
+  MINING_MODULE_GROUP_NAMES,
+  itemWeaponFamily,
+  npcMayDropForTank,
+  npcMayDropForWeapons,
+} = require("./npcWeaponFit");
 
 const EXCLUDED_GROUP_NAMES = new Set([
   "wreck",
@@ -40,6 +64,9 @@ const RULE_AMMO_GROUP_NAMES = new Set([
   "rocket",
   "torpedo",
   "heavy assault missile",
+  // Drop only from miners (npcWeaponFit.js).
+  "mining crystal",
+  "mercoxit mining crystal",
 ]);
 
 const RULE_MODULE_GROUP_NAMES = new Set([
@@ -53,6 +80,8 @@ const RULE_MODULE_GROUP_NAMES = new Set([
   "missile launcher cruise",
   "missile launcher rocket",
   "missile launcher torpedo",
+  // Drop only from miners (npcWeaponFit.js).
+  ...MINING_MODULE_GROUP_NAMES,
   "armor repair unit",
   "armor plate",
   "armor hardener",
@@ -96,56 +125,19 @@ const RULE_TRASH_GROUP_NAMES = new Set([
   "salvaged materials",
 ]);
 
-const SPECIAL_GRADE_NAME_PATTERNS = [
-  /\bdread guristas\b/i,
-  /\bdomination\b/i,
-  /\bdark blood\b/i,
-  /\btrue sansha/i,
-  /\bshadow serpentis\b/i,
-  /\bofficer\b/i,
-  /\boverseer\b/i,
-  /\bdeadspace\b/i,
-  /\bcommander\b/i,
-  /\bblueprint\b/i,
-  /\bmutaplasmid\b/i,
-  /\babyssal\b/i,
-  /\barch angel\b/i,
-  /\bguardian\b/i,
-  /\bimperial navy\b/i,
-  /\bcaldari navy\b/i,
-  /\bfederation navy\b/i,
-  /\brepublic fleet\b/i,
-  /\bnavy\b/i,
-  /\bguristas\b/i,
-  /\bserpentis\b/i,
-  /\bblood\b/i,
-  /\bsansha/i,
-  /\bfleet\b/i,
-  /\bshadow\b/i,
-  /\bpolarized\b/i,
-  /\bconcord\b/i,
-  /\bthukker\b/i,
-  /\bsisters\b/i,
-  /\bmordu/i,
-  /\bammatar\b/i,
-  /\bkhanid\b/i,
-  /\baugmented\b/i,
-  /\bintegrated\b/i,
-  /\bmodified\b/i,
-  /\b[abcx]-type\b/i,
-  /\bcivilian\b/i,
-  /\bsyndicate\b/i,
-  /\bsmuggler/i,
-  /\bcosmos\b/i,
-  /\bfestival\b/i,
-  /\bevent\b/i,
-];
+// Salvage: what a Salvager takes from a wreck. A killed NPC's loot holds none
+// (as in retail), whatever its table names.
+function isSalvageItem(itemType) {
+  return (
+    RULE_TRASH_GROUP_NAMES.has(normalizeLowerText(itemType && itemType.groupName)) ||
+    /^metal scraps$/i.test(String((itemType && itemType.name) || ""))
+  );
+}
 
 let cachedGenericLootPool = null;
 let cachedGenericLootPoolByTypeID = null;
 let cachedRuleCandidatePools = null;
 let cachedNpcDataModule = null;
-let cachedNpcSourceTypes = null;
 
 function toPositiveInt(value, fallback = 0) {
   const numeric = Math.trunc(Number(value) || 0);
@@ -172,15 +164,24 @@ function getNpcDataModule() {
   return cachedNpcDataModule;
 }
 
-function chooseRandomEntry(entries) {
+function chooseRandomEntry(entries, rng) {
   if (!Array.isArray(entries) || entries.length === 0) {
     return null;
   }
 
-  return entries[Math.floor(random() * entries.length)] || null;
+  return entries[Math.floor(rng() * entries.length)] || null;
 }
 
-function chooseWeightedEntry(entries) {
+// One of entries, uniformly, by the roll's own random source. A single entry is
+// taken without a draw.
+function pickUniform(entries, rng) {
+  if (entries.length === 1) {
+    return entries[0];
+  }
+  return entries[Math.min(entries.length - 1, Math.floor(rng() * entries.length))];
+}
+
+function chooseWeightedEntry(entries, rng) {
   if (!Array.isArray(entries) || entries.length === 0) {
     return null;
   }
@@ -190,10 +191,10 @@ function chooseWeightedEntry(entries) {
     totalWeight += Math.max(1, toPositiveInt(entry && entry.weight, 1));
   }
   if (totalWeight <= 0) {
-    return chooseRandomEntry(entries);
+    return chooseRandomEntry(entries, rng);
   }
 
-  let roll = random() * totalWeight;
+  let roll = rng() * totalWeight;
   for (const entry of entries) {
     roll -= Math.max(1, toPositiveInt(entry && entry.weight, 1));
     if (roll < 0) {
@@ -235,7 +236,11 @@ function getGenericLootPoolByTypeID() {
 
 function clearRuleCandidateCache() {
   cachedRuleCandidatePools = null;
-  specialGradeByTypeID.clear();
+  gradedPoolsByPool = new WeakMap();
+  fittedPoolsByPool = new WeakMap();
+  minerPoolsByBandedPool = new WeakMap();
+  clearItemGradeCaches();
+  clearItemSizeBandCache();
 }
 
 // Builds the generic pool and every loot-table selector pool once, at startup, so the
@@ -249,7 +254,7 @@ function warmNpcLootCaches() {
   const tables = npcData && typeof npcData.listNpcLootTables === "function"
     ? npcData.listNpcLootTables()
     : [];
-  for (const table of Array.isArray(tables) ? tables : []) {
+  for (const table of [...(Array.isArray(tables) ? tables : []), ...listCodeLootTables()]) {
     if (!table || typeof table !== "object") {
       continue;
     }
@@ -257,6 +262,13 @@ function warmNpcLootCaches() {
     for (const selector of Array.isArray(table.selectors) ? table.selectors : []) {
       if (selector && typeof selector === "object") {
         getRuleCandidatePool(selector);
+        // Kills roll the selector at the dropping hull's band; warm each one.
+        for (const hullSizeBand of [...SIZE_BANDS, UNSIZED_BAND]) {
+          const bandedSelector = selectorForHullSizeBand(selector, hullSizeBand);
+          if (bandedSelector !== selector) {
+            getRuleCandidatePool(bandedSelector);
+          }
+        }
         selectorCount += 1;
       }
     }
@@ -295,7 +307,7 @@ function isDamageableChargeType(itemType) {
 const REUSABLE_CHARGE_GROUP_NAME_PATTERN = /(?:crystal|script)$/;
 
 // A drop is meant to be a handful of spares, not a resupply.
-const REUSABLE_CHARGE_MAX_QUANTITY = 4;
+const REUSABLE_CHARGE_MAX_QUANTITY = 8;
 
 function isReusableChargeType(itemType) {
   if (toPositiveInt(itemType && itemType.categoryID, 0) !== 8) {
@@ -307,6 +319,38 @@ function isReusableChargeType(itemType) {
   return REUSABLE_CHARGE_GROUP_NAME_PATTERN.test(
     normalizeLowerText(itemType && itemType.groupName),
   );
+}
+
+// A fixed-size stack of itemType, cut to the reusable charge cap for a crystal
+// or script (a sentry's ammo stack).
+function capReusableChargeQuantity(itemType, quantity) {
+  return isReusableChargeType(itemType) ? Math.min(quantity, REUSABLE_CHARGE_MAX_QUANTITY) : quantity;
+}
+
+// Ammo: any charge (category 8), as rounds, missiles, crystals and scripts are.
+// A wreck holds at most one stack of it (a design decision): rule tables weight
+// ammo at half or more of each draw, so a wreck of three draws was mostly ammo.
+// Once a stack is in, the wreck's later draws skip ammo and take what else their
+// pools hold. Authored guaranteed and required entries always drop.
+const CHARGE_CATEGORY_ID = 8;
+
+function isAmmoItem(itemType) {
+  return toPositiveInt(itemType && itemType.categoryID, 0) === CHARGE_CATEGORY_ID;
+}
+
+// What one wreck's roll has placed so far, shared by its base and own tables.
+function createWreckDrops() {
+  return { hasAmmo: false };
+}
+
+function noteWreckDrops(wreckDrops, lootEntries) {
+  if (lootEntries.some((entry) => isAmmoItem(entry.itemType))) {
+    wreckDrops.hasAmmo = true;
+  }
+}
+
+function withoutCappedAmmo(pool, wreckDrops) {
+  return wreckDrops.hasAmmo ? pool.filter((itemType) => !isAmmoItem(itemType)) : pool;
 }
 
 function resolveLootSingleton(itemType, authoredSingleton = null) {
@@ -330,30 +374,6 @@ function resolveExplicitLootItemType(typeID) {
   }
 
   return getGenericLootPoolByTypeID().get(normalizedTypeID) || null;
-}
-
-const specialGradeByTypeID = new Map();
-
-function isSpecialGradeItem(itemType) {
-  const typeID = toPositiveInt(itemType && itemType.typeID, 0);
-  if (typeID > 0 && specialGradeByTypeID.has(typeID)) {
-    return specialGradeByTypeID.get(typeID);
-  }
-  const result = computeIsSpecialGradeItem(itemType);
-  if (typeID > 0) {
-    specialGradeByTypeID.set(typeID, result);
-  }
-  return result;
-}
-
-function computeIsSpecialGradeItem(itemType) {
-  const text = `${itemType && itemType.name || ""} ${itemType && itemType.groupName || ""}`;
-  if (SPECIAL_GRADE_NAME_PATTERNS.some((pattern) => pattern.test(text))) {
-    return true;
-  }
-  // Names miss some grades, e.g. storyline modules ("Small 'Settler' Shield Booster"); the
-  // type's meta group names them all (2 Tech II, 3 storyline, 4 faction, 5 officer, 6 deadspace).
-  return Number(getTypeAttributeValue(toPositiveInt(itemType && itemType.typeID, 0), "metaGroupID")) > 1;
 }
 
 function isTechTwoItem(itemType) {
@@ -447,88 +467,72 @@ function isRuleEligibleBaseItem(itemType, selector = {}) {
   );
 }
 
-function hasAnyPattern(value, patterns) {
-  const text = normalizeLowerText(value);
-  return patterns.some((pattern) => pattern.test(text));
+// --- Item size -----------------------------------------------------------------
+//
+// Item size bands are in npcItemSizeBand.js.
+
+// The band of a hull that cannot be classified: only unsized items fit it.
+const UNSIZED_BAND = "unsized";
+const SIZED_SELECTOR_KINDS = new Set(["ammo", "charge", "module", "utility", "tank"]);
+
+function getSelectorKind(selector = {}) {
+  return normalizeLowerText(selector.kind || selector.type || "any");
 }
 
-function ammoMatchesSizeBand(itemType, sizeBand) {
-  const normalizedSizeBand = normalizeLowerText(sizeBand);
-  if (!normalizedSizeBand) {
-    return true;
+// The size band of the dropping hull (its drop identity's). An overseer's
+// structure or sentry has no ship hull: in a DED complex it takes the band of the
+// site's rating (dedSiteFacts.sizeBandOfDedRating), as the site's deadspace modules
+// do. UNSIZED_BAND for any other hull that cannot be classified; null when the
+// roll names no NPC at all (a table rolled outside a kill, e.g. a report), which
+// leaves selectors as authored.
+function resolveHullSizeBand(identity) {
+  if (!(identity.hullTypeID > 0)) {
+    return null;
   }
-
-  const name = normalizeLowerText(itemType && itemType.name);
-  const groupName = normalizeLowerText(itemType && itemType.groupName);
-  if (normalizedSizeBand === "small") {
-    return (
-      /\b(s|small)\b$/.test(name) ||
-      groupName.includes("light missile") ||
-      groupName.includes("rocket")
-    );
+  if (identity.sizeBand) {
+    return identity.sizeBand;
   }
-  if (normalizedSizeBand === "medium") {
-    return (
-      /\b(m|medium)\b$/.test(name) ||
-      groupName.includes("heavy missile") ||
-      groupName.includes("heavy assault missile")
-    );
+  if (identity.groupClass === NPC_GROUP_CLASS.OVERSEER && identity.dedSite) {
+    return sizeBandOfDedRating(identity.dedSite.rating);
   }
-  if (normalizedSizeBand === "large") {
-    return (
-      /\b(l|large)\b$/.test(name) ||
-      groupName.includes("cruise missile") ||
-      groupName.includes("torpedo")
-    );
-  }
-  return true;
+  return UNSIZED_BAND;
 }
 
-function moduleMatchesSizeBand(itemType, sizeBand) {
-  const normalizedSizeBand = normalizeLowerText(sizeBand);
-  if (!normalizedSizeBand) {
-    return true;
+// A sized selector that names no sizeBand takes the hull's; an authored
+// sizeBand always wins.
+function selectorForHullSizeBand(selector = {}, hullSizeBand = null) {
+  if (
+    !hullSizeBand ||
+    normalizeLowerText(selector.sizeBand) ||
+    !SIZED_SELECTOR_KINDS.has(getSelectorKind(selector))
+  ) {
+    return selector;
   }
+  return { ...selector, sizeBand: hullSizeBand };
+}
 
-  const text = `${itemType && itemType.name || ""} ${itemType && itemType.groupName || ""}`;
-  if (normalizedSizeBand === "small") {
-    return hasAnyPattern(text, [
-      /\bsmall\b/i,
-      /\blight\b/i,
-      /\brocket\b/i,
-      /\b125mm\b/i,
-      /\b150mm\b/i,
-      /\b200mm\b/i,
-      /\b1mn\b/i,
-      /\bmicro\b/i,
-    ]);
+// Miners' gear is unsized (a design decision): mining lasers, strip miners and
+// mining crystals drop whatever the hull's band, a barge's or exhumer's too.
+function isUnsizedForNpc(itemType, identity) {
+  return itemWeaponFamily(itemType) === "mining" && identity.weaponFamilies.includes("mining");
+}
+
+// The selector's pool at the dropping hull's band. A miner's pool keeps the
+// mining gear the band cut out. Cached per banded pool.
+let minerPoolsByBandedPool = new WeakMap();
+
+function ruleCandidatePoolForNpc(selector, identity) {
+  const bandedSelector = selectorForHullSizeBand(selector, resolveHullSizeBand(identity));
+  const bandedPool = getRuleCandidatePool(bandedSelector);
+  if (bandedSelector === selector || !identity.weaponFamilies.includes("mining")) {
+    return bandedPool;
   }
-  if (normalizedSizeBand === "medium") {
-    return hasAnyPattern(text, [
-      /\bmedium\b/i,
-      /\bheavy\b/i,
-      /\bassault\b/i,
-      /\b250mm\b/i,
-      /\b350mm\b/i,
-      /\b425mm\b/i,
-      /\b10mn\b/i,
-    ]);
+  if (!minerPoolsByBandedPool.has(bandedPool)) {
+    const banded = new Set(bandedPool);
+    minerPoolsByBandedPool.set(bandedPool, getRuleCandidatePool(selector)
+      .filter((itemType) => banded.has(itemType) || isUnsizedForNpc(itemType, identity)));
   }
-  if (normalizedSizeBand === "large") {
-    return hasAnyPattern(text, [
-      /\blarge\b/i,
-      /\bcruise\b/i,
-      /\btorpedo\b/i,
-      /\b650mm\b/i,
-      /\b720mm\b/i,
-      /\b800mm\b/i,
-      /\b1200mm\b/i,
-      /\b1400mm\b/i,
-      /\bmega\b/i,
-      /\b100mn\b/i,
-    ]);
-  }
-  return true;
+  return minerPoolsByBandedPool.get(bandedPool);
 }
 
 function itemMatchesLootSelector(itemType, selector = {}) {
@@ -547,7 +551,7 @@ function itemMatchesLootSelector(itemType, selector = {}) {
     return (
       categoryID === 8 &&
       RULE_AMMO_GROUP_NAMES.has(groupName) &&
-      ammoMatchesSizeBand(itemType, selector.sizeBand)
+      itemMatchesSizeBand(itemType, selector.sizeBand)
     );
   }
 
@@ -555,7 +559,7 @@ function itemMatchesLootSelector(itemType, selector = {}) {
     return (
       categoryID === 7 &&
       RULE_MODULE_GROUP_NAMES.has(groupName) &&
-      moduleMatchesSizeBand(itemType, selector.sizeBand)
+      itemMatchesSizeBand(itemType, selector.sizeBand)
     );
   }
 
@@ -563,7 +567,7 @@ function itemMatchesLootSelector(itemType, selector = {}) {
     return (
       categoryID === 7 &&
       RULE_UTILITY_GROUP_NAMES.has(groupName) &&
-      moduleMatchesSizeBand(itemType, selector.sizeBand)
+      itemMatchesSizeBand(itemType, selector.sizeBand)
     );
   }
 
@@ -610,41 +614,132 @@ function getRuleCandidatePool(selector = {}) {
     return cachedRuleCandidatePools.get(cacheKey);
   }
 
-  const pool = getGenericLootPool()
-    .filter((itemType) => itemMatchesLootSelector(itemType, selector));
+  // A sized pool is its unsized pool cut to the band, so a selector's pools for
+  // every hull band cost one scan of the item catalog, not one each.
+  const sizeBand = normalizeLowerText(selector.sizeBand);
+  const pool = sizeBand && SIZED_SELECTOR_KINDS.has(getSelectorKind(selector))
+    ? getRuleCandidatePool({ ...selector, sizeBand: "" })
+      .filter((itemType) => itemMatchesSizeBand(itemType, sizeBand))
+    : getGenericLootPool()
+      .filter((itemType) => itemMatchesLootSelector(itemType, selector));
   cachedRuleCandidatePools.set(cacheKey, pool);
   return pool;
 }
 
-function rollQuantity(minimum, maximum) {
+// A pool cut to what the dropping NPC's grade allows (see npcLootGrade.js),
+// cached per pool and grade.
+let gradedPoolsByPool = new WeakMap();
+
+function poolForNpcGrade(pool, npcGrade) {
+  const gradeKey = npcLootGradeKey(npcGrade);
+  if (!gradeKey) {
+    return pool;
+  }
+  let byGrade = gradedPoolsByPool.get(pool);
+  if (!byGrade) {
+    byGrade = new Map();
+    gradedPoolsByPool.set(pool, byGrade);
+  }
+  if (!byGrade.has(gradeKey)) {
+    byGrade.set(gradeKey, pool.filter((itemType) => npcMayDropItem(npcGrade, itemType)));
+  }
+  return byGrade.get(gradeKey);
+}
+
+// A pool cut to what the dropping NPC fits (npcWeaponFit.js): weapons and ammo
+// of its own weapon families only, and no tank modules of the layer it does not
+// tank on. sizedBySelector says the pool's selector already sized it to the
+// hull's band (a sized kind: module, ammo, ...). Any other pool (kind "any", a
+// component, the generic pool) also keeps its weapons and ammo to the hull's
+// band here; a miner's mining gear is unsized. A kill's pools hold no salvage,
+// so a selector of salvage alone rolls nothing and is skipped.
+// A roll that names no NPC (a table rolled outside a kill) keeps its pools as
+// they were before the weapon match: a sized selector's pool holds no mining
+// gear, and the rest is uncut. Cached per pool and NPC fit.
+let fittedPoolsByPool = new WeakMap();
+
+function poolForNpcFit(pool, identity, { sizedBySelector = false } = {}) {
+  const hasNpc = identity.hullTypeID > 0;
+  if (!hasNpc && !sizedBySelector) {
+    return pool;
+  }
+  const hullSizeBand = sizedBySelector ? null : resolveHullSizeBand(identity);
+  const fitKey = [
+    hasNpc ? identity.weaponFamilies.join(",") : "no-npc",
+    identity.tank || "",
+    hullSizeBand || "",
+  ].join("|");
+  let byFit = fittedPoolsByPool.get(pool);
+  if (!byFit) {
+    byFit = new Map();
+    fittedPoolsByPool.set(pool, byFit);
+  }
+  if (!byFit.has(fitKey)) {
+    byFit.set(fitKey, pool.filter((itemType) => (hasNpc
+      ? !isSalvageItem(itemType) &&
+        npcMayDropForWeapons(identity, itemType) &&
+        npcMayDropForTank(identity, itemType) &&
+        (!hullSizeBand || !itemWeaponFamily(itemType) || isUnsizedForNpc(itemType, identity) ||
+          itemMatchesSizeBand(itemType, hullSizeBand))
+      : itemWeaponFamily(itemType) !== "mining")));
+  }
+  return byFit.get(fitKey);
+}
+
+// One item of the pool for this NPC. An NPC of two weapon families drops either
+// at equal odds (a design decision), however many items each has in the pool:
+// when the draw lands on a weapon or charge, its family is drawn again, evenly,
+// among the NPC's families the pool holds.
+function chooseItemForNpc(pool, identity) {
+  const itemType = chooseRandomEntry(pool, identity.random);
+  const family = itemWeaponFamily(itemType);
+  if (!family || !(identity.weaponFamilies.length > 1)) {
+    return itemType;
+  }
+  const byFamily = new Map();
+  for (const candidate of pool) {
+    const candidateFamily = itemWeaponFamily(candidate);
+    if (candidateFamily) {
+      if (!byFamily.has(candidateFamily)) byFamily.set(candidateFamily, []);
+      byFamily.get(candidateFamily).push(candidate);
+    }
+  }
+  if (byFamily.size < 2) {
+    return itemType;
+  }
+  const families = [...byFamily.keys()].sort();
+  return chooseRandomEntry(byFamily.get(pickUniform(families, identity.random)), identity.random);
+}
+
+function rollQuantity(minimum, maximum, rng) {
   const minQuantity = Math.max(1, toPositiveInt(minimum, 1));
   const maxQuantity = Math.max(minQuantity, toPositiveInt(maximum, minQuantity));
-  return minQuantity + Math.floor(random() * ((maxQuantity - minQuantity) + 1));
+  return minQuantity + Math.floor(rng() * ((maxQuantity - minQuantity) + 1));
 }
 
 // The authored ranges are written for ammo and are right for it. Rather than
 // splitting every ammo selector in the data into ammo and crystal variants --
 // an edit that would have to be redone on every content drop -- clamp the one
 // item kind the range does not suit, at the point the quantity is rolled.
-function rollLootQuantity(itemType, minimum, maximum) {
+function rollLootQuantity(itemType, minimum, maximum, rng) {
   if (!isReusableChargeType(itemType)) {
-    return rollQuantity(minimum, maximum);
+    return rollQuantity(minimum, maximum, rng);
   }
   const authoredMax = Math.max(1, toPositiveInt(maximum, toPositiveInt(minimum, 1)));
-  return rollQuantity(1, Math.min(authoredMax, REUSABLE_CHARGE_MAX_QUANTITY));
+  return rollQuantity(1, Math.min(authoredMax, REUSABLE_CHARGE_MAX_QUANTITY), rng);
 }
 
-function buildLootBlueprintStates(itemType, entrySpec, quantity, source) {
+function buildLootBlueprintStates(itemType, entrySpec, quantity, identity) {
   const hasRunMetadata = ["runsRemaining", "licensedRuns", "blueprintRuns", "licensedRunsMin", "licensedRunsMax"]
     .some((field) => entrySpec[field] !== undefined && entrySpec[field] !== null);
   const spec = hasRunMetadata ? entrySpec : {
-    ...(resolveNpcBlueprintLootMetadata(itemType.typeID, source) || {}),
+    ...(resolveNpcBlueprintLootMetadata(itemType.typeID, identity) || {}),
     ...entrySpec,
   };
-  return Array.from({ length: quantity }, () => resolveBlueprintLootCopyState(itemType, spec, source));
+  return Array.from({ length: quantity }, () => resolveBlueprintLootCopyState(itemType, spec, identity));
 }
 
-function buildExplicitLootEntry(entrySpec = {}, source = {}) {
+function buildExplicitLootEntry(entrySpec = {}, identity) {
   const itemType = resolveExplicitLootItemType(entrySpec.typeID);
   if (!itemType) {
     return null;
@@ -668,9 +763,9 @@ function buildExplicitLootEntry(entrySpec = {}, source = {}) {
 
   const quantity = singleton && singleton !== 2
     ? 1
-    : rollLootQuantity(itemType, minQuantity, maxQuantity);
+    : rollLootQuantity(itemType, minQuantity, maxQuantity, identity.random);
   const blueprintStates = singleton === 2
-    ? buildLootBlueprintStates(itemType, entrySpec, quantity, source)
+    ? buildLootBlueprintStates(itemType, entrySpec, quantity, identity)
     : null;
   return {
     itemType,
@@ -682,7 +777,7 @@ function buildExplicitLootEntry(entrySpec = {}, source = {}) {
   };
 }
 
-function buildRuleLootEntry(itemType, selector = {}, lootTable = {}) {
+function buildRuleLootEntry(itemType, selector, lootTable, rng) {
   if (!itemType) {
     return null;
   }
@@ -699,6 +794,7 @@ function buildRuleLootEntry(itemType, selector = {}, lootTable = {}) {
       itemType,
       selector.minQuantity ?? selector.quantityMin ?? (bulkQuantity ? lootTable.stackableMinQuantity : 1),
       selector.maxQuantity ?? selector.quantityMax ?? (bulkQuantity ? lootTable.stackableMaxQuantity : 1),
+      rng,
     );
 
   return {
@@ -710,23 +806,41 @@ function buildRuleLootEntry(itemType, selector = {}, lootTable = {}) {
   };
 }
 
-function rollExplicitLootEntries(lootTable = null, source = {}) {
+// Authored entries name their item, so the grade and salvage checks read it
+// here, before any is chosen: a weighted roll then picks among what the NPC may
+// drop. A roll that names no NPC keeps every entry.
+function filterEntrySpecsForNpc(entrySpecs, identity) {
+  const npcGrade = identity.grade;
+  const specs = Array.isArray(entrySpecs) ? entrySpecs : [];
+  const graded = Boolean(npcLootGradeKey(npcGrade));
+  if (!graded && !(identity.hullTypeID > 0)) {
+    return specs;
+  }
+  return specs.filter((entrySpec) => {
+    const itemType = resolveExplicitLootItemType(entrySpec && entrySpec.typeID);
+    return !itemType || (
+      !(identity.hullTypeID > 0 && isSalvageItem(itemType)) &&
+      (!graded || npcMayDropItem(npcGrade, itemType))
+    );
+  });
+}
+
+function rollExplicitLootEntries(lootTable = null, identity, wreckDrops) {
   if (!lootTable || typeof lootTable !== "object") {
     return [];
   }
 
   const lootEntries = [];
-  const guaranteedEntries = Array.isArray(lootTable.guaranteedEntries)
-    ? lootTable.guaranteedEntries
-    : [];
+  const guaranteedEntries = filterEntrySpecsForNpc(lootTable.guaranteedEntries, identity);
   for (const entrySpec of guaranteedEntries) {
-    const lootEntry = buildExplicitLootEntry(entrySpec, source);
+    const lootEntry = buildExplicitLootEntry(entrySpec, identity);
     if (lootEntry) {
       lootEntries.push(lootEntry);
     }
   }
+  noteWreckDrops(wreckDrops, lootEntries);
 
-  const weightedEntries = (Array.isArray(lootTable.entries) ? lootTable.entries : [])
+  const weightedEntries = filterEntrySpecsForNpc(lootTable.entries, identity)
     .filter((entry) => toPositiveInt(entry && entry.typeID, 0) > 0);
   if (weightedEntries.length === 0) {
     return lootEntries;
@@ -734,23 +848,29 @@ function rollExplicitLootEntries(lootTable = null, source = {}) {
 
   const minEntries = toNonNegativeInt(lootTable.minEntries, 1);
   const maxEntries = Math.max(minEntries, toNonNegativeInt(lootTable.maxEntries, minEntries));
-  const entryCount = minEntries + Math.floor(random() * ((maxEntries - minEntries) + 1));
+  const entryCount = minEntries + Math.floor(identity.random() * ((maxEntries - minEntries) + 1));
   const allowDuplicates = lootTable.allowDuplicates === true;
-  const candidateEntries = [...weightedEntries];
+  let candidateEntries = [...weightedEntries];
 
   for (let index = 0; index < entryCount; index += 1) {
+    if (wreckDrops.hasAmmo) {
+      candidateEntries = candidateEntries.filter((entrySpec) => (
+        !isAmmoItem(resolveExplicitLootItemType(entrySpec.typeID))
+      ));
+    }
     if (candidateEntries.length === 0) {
       break;
     }
 
-    const chosenSpec = chooseWeightedEntry(candidateEntries);
+    const chosenSpec = chooseWeightedEntry(candidateEntries, identity.random);
     if (!chosenSpec) {
       continue;
     }
 
-    const lootEntry = buildExplicitLootEntry(chosenSpec, source);
+    const lootEntry = buildExplicitLootEntry(chosenSpec, identity);
     if (lootEntry) {
       lootEntries.push(lootEntry);
+      noteWreckDrops(wreckDrops, [lootEntry]);
     }
 
     if (!allowDuplicates) {
@@ -764,16 +884,14 @@ function rollExplicitLootEntries(lootTable = null, source = {}) {
   return lootEntries;
 }
 
-function rollRequiredLootEntries(lootTable = null, source = {}) {
+function rollRequiredLootEntries(lootTable = null, identity) {
   if (!lootTable || typeof lootTable !== "object") {
     return [];
   }
-  const requiredDrops = Array.isArray(lootTable.requiredDrops)
-    ? lootTable.requiredDrops
-    : [];
+  const requiredDrops = filterEntrySpecsForNpc(lootTable.requiredDrops, identity);
   const entries = [];
   for (const entrySpec of requiredDrops) {
-    const lootEntry = buildExplicitLootEntry(entrySpec, source);
+    const lootEntry = buildExplicitLootEntry(entrySpec, identity);
     if (lootEntry) {
       entries.push(lootEntry);
     }
@@ -799,17 +917,13 @@ function resolveBaseLootTable(baseRuleID) {
     : null;
 }
 
-function rollRuleLootEntries(lootTable = null, chanceMultiplier = 1) {
+function rollRuleLootEntries(lootTable = null, identity, wreckDrops) {
   if (!lootTable || typeof lootTable !== "object") {
     return [];
   }
 
-  // The drop chance is 1 - emptyChance; the rat loot multiplier scales it (cap 100%).
-  const baseEmptyChance = Math.max(0, Math.min(1, Number(lootTable.emptyChance) || 0));
-  const emptyChance = chanceMultiplier === 1
-    ? baseEmptyChance
-    : 1 - scaleChance(1 - baseEmptyChance, chanceMultiplier);
-  if (emptyChance > 0 && random() < emptyChance) {
+  const emptyChance = Math.max(0, Math.min(1, Number(lootTable.emptyChance) || 0));
+  if (emptyChance > 0 && identity.random() < emptyChance) {
     return [];
   }
 
@@ -821,7 +935,7 @@ function rollRuleLootEntries(lootTable = null, chanceMultiplier = 1) {
 
   const minEntries = toNonNegativeInt(lootTable.minEntries, 0);
   const maxEntries = Math.max(minEntries, toNonNegativeInt(lootTable.maxEntries, minEntries));
-  const entryCount = minEntries + Math.floor(random() * ((maxEntries - minEntries) + 1));
+  const entryCount = minEntries + Math.floor(identity.random() * ((maxEntries - minEntries) + 1));
   if (entryCount <= 0) {
     return [];
   }
@@ -829,11 +943,16 @@ function rollRuleLootEntries(lootTable = null, chanceMultiplier = 1) {
   const allowDuplicates = lootTable.allowDuplicates === true;
   const lootEntries = [];
   const usedTypeIDs = new Set();
+  const npcGrade = identity.grade;
   let candidateSelectors = selectors
     .map((selector) => ({
       selector,
       weight: Math.max(1, toPositiveInt(selector.weight, 1)),
-      pool: getRuleCandidatePool(selector),
+      pool: poolForNpcFit(
+        poolForNpcGrade(ruleCandidatePoolForNpc(selector, identity), npcGrade),
+        identity,
+        { sizedBySelector: SIZED_SELECTOR_KINDS.has(getSelectorKind(selector)) },
+      ),
     }))
     .filter((entry) => entry.pool.length > 0);
 
@@ -842,33 +961,37 @@ function rollRuleLootEntries(lootTable = null, chanceMultiplier = 1) {
       break;
     }
 
-    const selected = chooseWeightedEntry(candidateSelectors);
+    const selected = chooseWeightedEntry(candidateSelectors, identity.random);
     if (!selected) {
       break;
     }
 
-    const availablePool = allowDuplicates
+    // A selector whose pool the used types and the ammo cap empty is dropped,
+    // and the slot is drawn again from the rest.
+    const availablePool = withoutCappedAmmo(allowDuplicates
       ? selected.pool
-      : selected.pool.filter((itemType) => !usedTypeIDs.has(toPositiveInt(itemType && itemType.typeID, 0)));
+      : selected.pool.filter((itemType) => !usedTypeIDs.has(toPositiveInt(itemType && itemType.typeID, 0))),
+    wreckDrops);
     if (availablePool.length <= 0) {
       candidateSelectors = candidateSelectors.filter((entry) => entry !== selected);
       index -= 1;
       continue;
     }
 
-    const itemType = chooseRandomEntry(availablePool);
-    const lootEntry = buildRuleLootEntry(itemType, selected.selector, lootTable);
+    const itemType = chooseItemForNpc(availablePool, identity);
+    const lootEntry = buildRuleLootEntry(itemType, selected.selector, lootTable, identity.random);
     if (!lootEntry) {
       continue;
     }
     usedTypeIDs.add(toPositiveInt(lootEntry.typeID, 0));
     lootEntries.push(lootEntry);
+    noteWreckDrops(wreckDrops, [lootEntry]);
   }
 
   return lootEntries;
 }
 
-function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new Set(), source = {}) {
+function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new Set(), identity, wreckDrops) {
   const pool = getGenericLootPool();
   if (!lootTable || pool.length === 0) {
     return [];
@@ -881,18 +1004,13 @@ function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new S
     baseEntries.push(...rollNpcLootEntriesInternal(
       resolveBaseLootTable(baseRuleID),
       visitedBaseRuleIDs,
-      source,
+      identity,
+      wreckDrops,
     ));
   }
 
-  const requiredEntries = rollRequiredLootEntries(lootTable, source);
-  const chanceMultiplier = Number(source.lootChanceMultiplier) > 0 ? Number(source.lootChanceMultiplier) : 1;
-  const isRuleTable = normalizeLowerText(lootTable.mode) === "rule" || Array.isArray(lootTable.selectors);
-  // Below 1, tables that always drop need an explicit gate; rule tables scale their own emptyChance.
-  if (chanceMultiplier < 1 && !baseRuleID && !isRuleTable &&
-      (source.random || random)() >= chanceMultiplier) {
-    return requiredEntries;
-  }
+  const requiredEntries = rollRequiredLootEntries(lootTable, identity);
+  noteWreckDrops(wreckDrops, requiredEntries);
   if (baseRuleID) {
     return [
       ...baseEntries,
@@ -905,7 +1023,7 @@ function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new S
     Array.isArray(lootTable.selectors)
   ) {
     return [
-      ...rollRuleLootEntries(lootTable, chanceMultiplier),
+      ...rollRuleLootEntries(lootTable, identity, wreckDrops),
       ...requiredEntries,
     ];
   }
@@ -918,7 +1036,7 @@ function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new S
     lootTable.guaranteedEntries.length > 0;
   if (hasExplicitLootEntries || hasGuaranteedLootEntries) {
     return [
-      ...rollExplicitLootEntries(lootTable, source),
+      ...rollExplicitLootEntries(lootTable, identity, wreckDrops),
       ...requiredEntries,
     ];
   }
@@ -934,21 +1052,23 @@ function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new S
 
   const minEntries = toPositiveInt(lootTable.minEntries, 1);
   const maxEntries = Math.max(minEntries, toPositiveInt(lootTable.maxEntries, minEntries));
-  const entryCount = minEntries + Math.floor(random() * ((maxEntries - minEntries) + 1));
+  const entryCount = minEntries + Math.floor(identity.random() * ((maxEntries - minEntries) + 1));
+  const gradedPool = poolForNpcFit(poolForNpcGrade(pool, identity.grade), identity);
   const lootEntries = [];
   // Malformed authored metadata is a content error even if this roll happens
   // to pick a non-blueprint. Missing metadata uses the owner's fallback policy.
   if (["runsRemaining", "licensedRuns", "blueprintRuns", "licensedRunsMin", "licensedRunsMax"]
     .some((field) => lootTable[field] !== undefined && lootTable[field] !== null)) {
     const blueprintType = pool.find(isBlueprintCopyRewardType);
-    if (blueprintType) resolveBlueprintLootCopyState(blueprintType, lootTable, source);
+    if (blueprintType) resolveBlueprintLootCopyState(blueprintType, lootTable, identity);
   }
 
   for (let index = 0; index < entryCount; index += 1) {
-    const itemType = chooseRandomEntry(pool);
+    const itemType = chooseItemForNpc(withoutCappedAmmo(gradedPool, wreckDrops), identity);
     if (!itemType) {
       continue;
     }
+    wreckDrops.hasAmmo = wreckDrops.hasAmmo || isAmmoItem(itemType);
 
     const stackableMinQuantity = toPositiveInt(lootTable.stackableMinQuantity, 1);
     const stackableMaxQuantity = Math.max(
@@ -957,7 +1077,7 @@ function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new S
     );
     const singleton = resolveLootSingleton(itemType);
     const quantity = !singleton && isLikelyStackable(itemType)
-      ? rollLootQuantity(itemType, stackableMinQuantity, stackableMaxQuantity)
+      ? rollLootQuantity(itemType, stackableMinQuantity, stackableMaxQuantity, identity.random)
       : 1;
 
     lootEntries.push({
@@ -967,7 +1087,7 @@ function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new S
       quantity,
       singleton,
       ...(singleton === 2 ? {
-        blueprintState: buildLootBlueprintStates(itemType, lootTable, 1, source)[0],
+        blueprintState: buildLootBlueprintStates(itemType, lootTable, 1, identity)[0],
       } : {}),
     });
   }
@@ -978,43 +1098,44 @@ function rollNpcLootEntriesInternal(lootTable = null, visitedBaseRuleIDs = new S
   ];
 }
 
-function rollNpcLootEntries(lootTable = null, options = {}) {
-  const source = { ...(options.source || {}) };
-  source.random = options.random || source.random ||
-    (source.seed !== undefined && source.seed !== null ? createRng(source.seed) : random);
-  source.lootTableID = source.lootTableID || lootTable && lootTable.lootTableID;
-  if (Number(source.npcTypeID) > 0 && (!source.npcTypeName || !source.npcGroupName)) {
-    if (!cachedNpcSourceTypes) {
-      cachedNpcSourceTypes = new Map(readStaticRows(TABLE.ITEM_TYPES)
-        .map((entry) => [Number(entry.typeID), entry]));
-    }
-    const npcType = cachedNpcSourceTypes.get(Number(source.npcTypeID));
-    if (npcType) {
-      source.npcTypeName = source.npcTypeName || npcType.name;
-      source.npcGroupName = source.npcGroupName || npcType.groupName;
-    }
-  }
-  // LU b23 M-2: mission and storyline mission rats point at empty placeholder tables; they roll
-  // the belt table for their hull size instead (missionLootFallback.js, Market ruling: belt only).
-  // source.lootTableID keeps the profile's own table for blueprint sources and logs.
-  const missionFallbackTableID = require("./missionLootFallback")
-    .missionLootFallbackTableID(source, source.npcGroupName);
-  if (missionFallbackTableID) {
-    lootTable = getNpcDataModule().getNpcLootTable(missionFallbackTableID) || lootTable;
-  }
-  const entries = rollNpcLootEntriesInternal(lootTable, new Set(), source);
+// Rolls the loot of one dying NPC. options are the NPC and the roll's random
+// source, as npcDropIdentity.resolveNpcDropIdentity takes them ({ npc, entity,
+// systemID, random, seed }); its drop identity is resolved once, here, and every
+// sub-roll reads it. With no NPC the table is rolled as authored.
+function rollNpcLootEntries(authoredLootTable = null, options = {}) {
+  const identity = resolveNpcDropIdentity(options);
+  const lootTable = resolveLootTableForNpc(authoredLootTable, identity, (lootTableID) => {
+    const npcData = getNpcDataModule();
+    return npcData && typeof npcData.getNpcLootTable === "function"
+      ? npcData.getNpcLootTable(lootTableID)
+      : null;
+  });
+  const entries = rollNpcLootEntriesInternal(lootTable, new Set(), identity, createWreckDrops());
   const authoredTypeIDs = new Set([...entries.map((entry) => Number(entry.typeID)),
     ...["entries", "guaranteedEntries", "requiredDrops"]
     .flatMap((field) => Array.isArray(lootTable && lootTable[field]) ? lootTable[field] : [])
     .map((entry) => Number(entry.typeID))]);
-  for (const record of getNpcBlueprintLootSources(source)) {
+  for (const record of getNpcBlueprintLootSources(identity)) {
     const candidates = record.rewards.filter((entry) => !authoredTypeIDs.has(Number(entry.typeID)));
-    const sourceChance = scaleChance(record.chance, Number(source.lootChanceMultiplier) > 0 ? Number(source.lootChanceMultiplier) : 1);
-    if (candidates.length === 0 || (sourceChance < 1 && source.random() >= sourceChance)) continue;
-    const selected = candidates.length === 1 ? candidates[0]
-      : candidates[Math.min(candidates.length - 1, Math.floor(source.random() * candidates.length))];
-    const entry = buildExplicitLootEntry(selected, source);
+    if (candidates.length === 0 || (record.chance < 1 && identity.random() >= record.chance)) continue;
+    const selected = pickUniform(candidates, identity.random);
+    const entry = buildExplicitLootEntry(selected, identity);
     if (entry) entries.push({ ...entry, blueprintSourceID: record.sourceID });
+  }
+  // Officer modules and tags come after the table roll, so an empty or pending
+  // table still yields them.
+  if (lootTable) {
+    const officerModules = getNpcOfficerModuleSource(identity);
+    if (officerModules && identity.random() < officerModules.chance) {
+      const typeID = pickUniform(officerModules.typeIDs, identity.random);
+      const entry = buildExplicitLootEntry({ typeID, quantity: 1 }, identity);
+      if (entry) entries.push({ ...entry, officerModuleSourceID: officerModules.sourceID });
+    }
+    for (const record of getNpcTagLootSources(identity)) {
+      const typeID = pickUniform(record.typeIDs, identity.random);
+      const entry = buildExplicitLootEntry({ typeID, quantity: 1 }, identity);
+      if (entry) entries.push({ ...entry, tagSourceID: record.sourceID });
+    }
   }
   return entries;
 }
@@ -1031,13 +1152,11 @@ function seedNpcShipLoot(characterID, shipID, lootTable = null, options = {}) {
       compensationError: restored.errorMsg || "NPC_LOOT_COMPENSATION_FAILED" };
     if (copyItemIDs.length > 0) {
       const industry = require("../../services/industry/industryRuntimeState");
-      const database = require("../../gameStore");
       let removed = true;
       for (const itemID of copyItemIDs) {
         if (!industry.removeBlueprintState(itemID)) removed = false;
       }
-      const flushed = database.flushTableSync("industryBlueprintState");
-      if (!removed || !flushed || !flushed.success) return { ...failure, ambiguous: true,
+      if (!removed) return { ...failure, ambiguous: true,
         compensationError: "NPC_LOOT_BLUEPRINT_COMPENSATION_FAILED" };
     }
     return failure;
@@ -1088,6 +1207,7 @@ function seedNpcShipLoot(characterID, shipID, lootTable = null, options = {}) {
 }
 
 module.exports = {
+  capReusableChargeQuantity,
   rollNpcLootEntries,
   seedNpcShipLoot,
   warmNpcLootCaches,

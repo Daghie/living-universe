@@ -168,7 +168,7 @@ unmodified. Values from those layers apply to resolved config only and are never
 `config/*.json`.
 
 Legacy root `evejs.config.json` / `evejs.config.local.json` are still honoured
-(`server/src/config/manager.js:700`).
+(`server/src/config/manager.js:702`).
 
 Two stock 0.12.6 settings deliberately no longer resolve as they do in `stock-0.12.6`:
 `miningNpcStartupFleetProfileOrPool` → `industrial_crew_venture` and

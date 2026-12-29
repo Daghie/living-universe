@@ -6,7 +6,7 @@
 // to the drop-off completes and the stock courier table pays. Reference lane; the same-faction and jump-band
 // check of the destination needs the static universe: world lane (EVEJS_TEST_WORLD=1), no scene is booted.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const referenceData = require("./helpers/referenceData");
@@ -98,7 +98,22 @@ function held(characterID, locationID, typeID) {
     .reduce((sum, item) => sum + Number(item.stacksize ?? item.quantity ?? 1), 0);
 }
 
-for (const level of [1, 2, 3, 4, 5]) {
+// Level 5: the static data has only type 8 courier agents there, which the client never lists (tqAgentRoster.json) and
+// which give EveJS's own missions only (owner 23 Dec, point 3).
+test("L5: no regular Distribution agent exists, and the type 8 ones give no LU mission", needsReference, () => {
+  const { isListedByTranquility } = require("../src/services/agent/tqAgentRoster");
+  const agents = agentAuthority.listAgentsAsBuilt().filter((agent) => agent.missionKind === "courier" && agent.level === 5);
+  assert.ok(agents.length > 0);
+  assert.deepEqual([...new Set(agents.map((agent) => agent.agentTypeID))], [8]);
+  assert.deepEqual(agents.filter((agent) => isListedByTranquility(agent.agentID)), []);
+  const agent = realAgent(5);
+  const characterID = newPilot(agent);
+  runtime.doAgentAction(characterID, agent.agentID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_REQUEST);
+  const record = runtime.getMissionRecord(characterID, agent.agentID);
+  assert.equal(Boolean(record && missionAuthority.isLuExternalMissionID(record.contentID)), false);
+});
+
+for (const level of [1, 2, 3, 4]) {
   test(`L${level}: station courier offer -> accept -> stock drop-off -> delivery completes -> stock courier table pays`, needsReference, async () => {
     const agent = realAgent(level);
     assert.ok(agent, `a real level ${level} Distribution agent`);

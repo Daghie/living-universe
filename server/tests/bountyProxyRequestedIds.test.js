@@ -214,3 +214,13 @@ test("an undecodable request still warns", () => {
   });
   assert.equal(warnings.length, 1, "undecodable request must warn once");
 });
+
+test("an undecodable request that holds a BigInt is answered and warned about, not refused", () => {
+  let reply = null;
+  const warnings = captureWarnings(() => {
+    reply = service().Handle_GetBounties([{ type: "cpicked", data: 5n }], SESSION);
+  });
+  assert.ok(reply, "the client gets its answer");
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /"data":"5n"/);
+});

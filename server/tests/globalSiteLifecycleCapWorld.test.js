@@ -2,7 +2,7 @@
 // b35 global-site.lifecycle cap (owner log 24 Nov 14:46 UTC: one lifecycle job held the game thread 1.24 s): one job
 // settles the sites of ONE system synchronously, all that expired at the same boundary at once. These rows pin the cap
 // (at most N candidates rotated per run, the rest re-queued for the next job, no throw, nothing lost, nothing rotated
-// twice) and the per-run timer line. World lane: real dungeon runtime + world data (skips without reference data).
+// twice) and the per-run timer line. Since stock 261223.2 N and the line live in _secondary/dungeonRuntimeSeams.js. World lane: real dungeon runtime + world data (skips without reference data).
 // NOT RUN when written (24 Nov): the fixture is copied from gasSitesWorld.test.js and unverified.
 const isolation = require("./helpers/testEnv")({
   universeSiteCountDefault: 0,
@@ -16,8 +16,9 @@ reference.linkReferenceData();
 const world = reference.linkWorldData();
 const skip = !world.available && world.reason;
 let runtime, universe, worldData, hostSystemID;
-const SITES = 6;
-const CAP = 2;
+// The shipped number (pinned by the last row): the rows use it, the server has no other.
+const { MAX_SITES_PER_RUN: CAP } = require("../src/_secondary/dungeonRuntimeSeams");
+const SITES = 2 * CAP + 2;
 const START = 1000;
 const EXPIRES = 5000;
 
@@ -25,7 +26,7 @@ function setup() {
   if (runtime) return;
   process.env.EVEJS_CONTENT_PACKS_DIR = path.join(isolation.storeRoot, "gas-packs");
   require("../src/contentPacks/contentPackManager")
-    .installContentPack(path.join(__dirname, "../../content-packs/evejs-gas-sites-1.2.1.json"), { engineVersion: "0.12.9" });
+    .installContentPack(path.join(__dirname, "../../content-packs/evejs-gas-sites-1.2.2.json"), { engineVersion: "0.12.9" });
   runtime = require("../src/services/dungeon/dungeonRuntime");
   universe = require("../src/services/dungeon/dungeonUniverseRuntime");
   worldData = require("../src/space/worldData");
@@ -59,12 +60,16 @@ function owner(extra = {}) {
   return { runner, scheduled, lines, scheduler };
 }
 
-const processed = (result) => (result.rotated || 0) + (result.retiredWithoutReplacement || 0);
+// What a run did, from its line; what is still to do, from the sites themselves.
+const count = (line, field) => Number(new RegExp(` ${field}=(\\d+)`).exec(line)?.[1] ?? NaN);
+const timerLines = (lines) => lines.filter((line) => line.includes("[GlobalSiteScheduler] lifecycle run"));
+const stillEnded = (ids) => ids.filter((id) =>
+  ["despawned", "completed", "failed"].includes(runtime.getInstance(id)?.lifecycleState)).length;
 
 test("more sites due than the cap: the first run settles the cap, re-queues, the next runs finish; total once each, no throw", { skip }, async () => {
   setup();
   const ids = makeSites();
-  const o = owner({ maxCandidatesPerRun: CAP });
+  const o = owner();
   const nowMs = EXPIRES + 2000;
   try {
     let job = o.runner.buildDurableGlobalSiteLifecycleJob(nowMs);
@@ -72,19 +77,23 @@ test("more sites due than the cap: the first run settles the cap, re-queues, the
     let total = 0;
     let runs = 0;
     const perRun = [];
+    const left = [];
     while (job && job.payload.boundaryAtMs <= nowMs && runs < 10) {
-      const result = await o.runner.handleDurableGlobalSiteLifecycle(job, { nowMs });
+      await o.runner.handleDurableGlobalSiteLifecycle(job, { nowMs });
       runs += 1;
-      const count = processed(result);
-      perRun.push(count);
-      assert.ok(count <= CAP, `run ${runs} settled at most the cap (${count})`);
-      total += count;
+      const line = timerLines(o.lines)[runs - 1];
+      const settled = count(line, "rotated") + count(line, "retired");
+      perRun.push(settled);
+      left.push(stillEnded(ids));
+      assert.ok(settled <= CAP, `run ${runs} settled at most the cap (${settled})`);
+      total += settled;
       job = o.runner.buildDurableGlobalSiteLifecycleJob(nowMs);
       if (job && job.payload.boundaryAtMs <= nowMs) {
         assert.ok(o.scheduled.some((entry) => entry.jobID === job.jobID), "the rest is re-queued as the next job");
       }
     }
-    assert.deepEqual(perRun, [2, 2, 2]);
+    assert.deepEqual(perRun, [CAP, CAP, 2]);
+    assert.deepEqual(left, [SITES - CAP, 2, 0], "the sites themselves: the rest stays ended until its run");
     assert.equal(total, SITES, "every site settled exactly once");
     assert.ok(ids.every((id) => {
       const left = runtime.getInstance(id);
@@ -99,26 +108,26 @@ test("more sites due than the cap: the first run settles the cap, re-queues, the
 test("a run logs one timer line: system, candidates, expired, rotated, gas, deferred and ms per phase", { skip }, async () => {
   setup();
   makeSites();
-  const o = owner({ maxCandidatesPerRun: CAP });
+  const o = owner();
   const nowMs = EXPIRES + 2000;
   try {
     await o.runner.handleDurableGlobalSiteLifecycle(o.runner.buildDurableGlobalSiteLifecycleJob(nowMs), { nowMs });
-    const timing = o.lines.filter((line) => line.includes("[GlobalSiteScheduler] lifecycle run"));
+    const timing = timerLines(o.lines);
     assert.equal(timing.length, 1);
     for (const field of ["system=", "candidates=", "expired=", "rotated=", "gas=", "deferred=", "gasMs=", "tickMs=", "terminalMs=", "rotateMs=", "totalMs="]) {
       assert.ok(timing[0].includes(field), `timer line has ${field}: ${timing[0]}`);
     }
-    assert.ok(timing[0].includes("deferred=4"), timing[0]);
+    assert.ok(timing[0].includes(`deferred=${SITES - CAP} `), timing[0]);
+    assert.equal(count(timing[0], "candidates"), SITES, timing[0]);
   } finally {
     o.runner.unbindDurableScheduler(o.scheduler);
     runtime.purgeInstances(runtime.listInstancesByFamily("combat").map((row) => row.instanceID));
   }
 });
 
-test("the default cap is 4 and a plain advance (no cap option) still settles every site in one call", { skip }, () => {
+test("the cap is 4 and a plain advance (no cap option) still settles every site in one call", { skip }, () => {
   setup();
-  const { MAX_LIFECYCLE_CANDIDATES_PER_RUN } = require("../src/services/dungeon/globalSiteSchedulerRuntime");
-  assert.equal(MAX_LIFECYCLE_CANDIDATES_PER_RUN, 4);
+  assert.equal(CAP, 4);
   makeSites();
   try {
     const result = universe.advanceUniversePersistentSites({ nowMs: EXPIRES + 2000, systemIDs: [hostSystemID] });

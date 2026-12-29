@@ -96,13 +96,13 @@ test("a container's flag 0 and flag 4 rows are one compartment, other flags are 
   assert.deepEqual(merges, [flag4.itemID]);
 });
 
-test("asking for flag 0 in a container reads the same compartment", () => {
-  const flag0 = row(CONTAINER_ID, 0);
-  const flag4 = row(CONTAINER_ID, HANGAR);
+// Stock 261223.2: an explicit flag 0 stays limited to flag 0. The client asks for flag 4 (rows above).
+test("asking for flag 0 in a container stacks its flag 0 rows only", () => {
+  const rows = [row(CONTAINER_ID, 0), row(CONTAINER_ID, 0), row(CONTAINER_ID, HANGAR), row(CONTAINER_ID, HANGAR)];
   const merges = runStackAll({
-    kind: "container", inventoryID: CONTAINER_ID, rows: [flag0, flag4], requestedFlag: 0,
+    kind: "container", inventoryID: CONTAINER_ID, rows, requestedFlag: 0,
   });
-  assert.deepEqual(merges, [flag4.itemID]);
+  assert.deepEqual(merges, [rows[1].itemID]);
 });
 
 test("blueprint copies in a container are still never merged", () => {

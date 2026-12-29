@@ -704,6 +704,7 @@ function commitDurableRunAdoption(ports, work) {
   const persistedPocketState = buildPocketStateFromInstance(
     persistedInstance,
     null,
+    { allowUnresolvedContent: options.allowUnresolvedContent === true },
   );
   const compatibility = evaluateAbyssalPocketIdentityCompatibility(ports,
     persistedPocketState,

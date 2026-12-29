@@ -564,6 +564,9 @@ function suppressAbyssalRoomRewards({
   resolveRewardContainerType,
   listAuthoritativeAbyssalRoomRewardArtifacts,
   readRewardCacheStateFromItem,
+  getContentProfile,
+  isPersistedAbyssalContentProfileReference,
+  hasTerminalFailureOutcome,
   resolveRoomExtractionNodeProfile,
   TYPE_ABYSSAL_EXTRACTION_SUBNODE_WRECK,
   TYPE_ABYSSAL_EXTRACTION_NODE_WRECK,
@@ -609,11 +612,16 @@ function suppressAbyssalRoomRewards({
         },
       )
     : { authoritative: [] };
-  const extractionNodeProfile = resolveRoomExtractionNodeProfile(
-    currentPocketState,
-    resolvedRoomIndex,
-    { logResolution: false },
-  );
+  // The profile only narrows the container scan here. A failed run whose saved
+  // content does not resolve must still end; an active run still needs its profile.
+  const extractionNodeProfile = hasTerminalFailureOutcome(currentPocketState) &&
+    isPersistedAbyssalContentProfileReference(getContentProfile(currentPocketState))
+    ? null
+    : resolveRoomExtractionNodeProfile(
+        currentPocketState,
+        resolvedRoomIndex,
+        { logResolution: false },
+      );
   const extractionContainerScan = listAuthoritativeAbyssalRoomRewardArtifacts(
     currentPocketState,
     resolvedRoomIndex,
@@ -1046,6 +1054,9 @@ function createAbyssalRewardLifecycle({
   updatePocketState,
   buildPocketStateForCurrentRoom,
   ensureAbyssalPocketPersistenceReady,
+  getContentProfile,
+  isPersistedAbyssalContentProfileReference,
+  hasTerminalFailureOutcome,
   resolveRoomExtractionNodeProfile,
   resolveExtractionNodeContainerType,
   buildExtractionNodeCustomInfo,
@@ -1084,6 +1095,9 @@ function createAbyssalRewardLifecycle({
     updatePocketState,
     buildPocketStateForCurrentRoom,
     ensureAbyssalPocketPersistenceReady,
+    getContentProfile,
+    isPersistedAbyssalContentProfileReference,
+    hasTerminalFailureOutcome,
     resolveRoomExtractionNodeProfile,
     resolveExtractionNodeContainerType,
     buildExtractionNodeCustomInfo,

@@ -73,6 +73,21 @@ const SPECIAL_WRECK_TYPE_ID_BY_SHIP_TYPE_ID = Object.freeze({
   // cannot reach it; it was only ever found by substring match.
   37472: 37596, // Upgraded Avenger -> Sleeper Upgraded Avenger Wreck
 });
+// Sleeper NPC groups carry no hull word, so the race/hull candidates fall
+// through to the bare "Wreck". Each Emergent/Awakened/Sleepless x
+// Patroller/Defender/Sentinel group is one Sleeper wreck: size from the hull,
+// basic/intermediate/advanced from the role.
+const SPECIAL_WRECK_TYPE_ID_BY_SHIP_GROUP_ID = Object.freeze({
+  987: 30484, // Emergent Patroller -> Sleeper Small Basic Wreck
+  986: 30485, // Emergent Defender -> Sleeper Small Intermediate Wreck
+  961: 30457, // Emergent Sentinel -> Sleeper Small Advanced Wreck
+  985: 30492, // Awakened Patroller -> Sleeper Medium Basic Wreck
+  984: 30493, // Awakened Defender -> Sleeper Medium Intermediate Wreck
+  960: 30458, // Awakened Sentinel -> Sleeper Medium Advanced Wreck
+  983: 30494, // Sleepless Patroller -> Sleeper Large Basic Wreck
+  982: 30495, // Sleepless Defender -> Sleeper Large Intermediate Wreck
+  959: 30496, // Sleepless Sentinel -> Sleeper Large Advanced Wreck
+});
 const SPECIAL_WRECK_TYPE_ID_BY_SHIP_NAME = Object.freeze({
   "drifter battleship": 34768,
   "drifter cruiser": 47560,
@@ -392,9 +407,13 @@ function resolveSpecialShipWreckType(shipMeta = {}, itemMeta = {}) {
     shipMeta.typeID !== undefined ? shipMeta.typeID : itemMeta.typeID,
     0,
   );
-  const directWreckTypeID = explicitShipTypeID
+  const explicitShipGroupID = toPositiveInt(
+    shipMeta.groupID !== undefined ? shipMeta.groupID : itemMeta.groupID,
+    0,
+  );
+  const directWreckTypeID = (explicitShipTypeID
     ? toPositiveInt(SPECIAL_WRECK_TYPE_ID_BY_SHIP_TYPE_ID[explicitShipTypeID], 0)
-    : 0;
+    : 0) || toPositiveInt(SPECIAL_WRECK_TYPE_ID_BY_SHIP_GROUP_ID[explicitShipGroupID], 0);
   if (directWreckTypeID) {
     const directMatch = resolveItemByTypeID(directWreckTypeID);
     if (
@@ -536,57 +555,10 @@ function resolveShipWreckType(shipTypeID) {
   return null;
 }
 
-// Which wreck a ship leaves is a pure function of the nine context fields the
-// resolution chain reads and the static item registry, and neither changes
-// while the server runs -- so resolve it once per distinct ship-and-faction
-// combination rather than once per death.
-//
-// The saving is not the happy path, it is the misses. resolveWreckLookupByCandidate
-// goes through resolveItemByName(), which is the *chat* resolver: when a
-// candidate name does not match it scans every type in the registry for a
-// substring. One NPC death tries up to a dozen candidate names and most of them
-// miss. Misses are cached too, deliberately: an unresolvable wreck is the
-// expensive answer, so it is the one most worth remembering.
-//
-// This memo alone was the 2026-08 fix, and it was half of one. It cut how often
-// the cold resolve ran without making it cheaper, and the cold resolve also ran
-// a whole-registry Levenshtein pass to build suggestions this caller discards.
-// Moving the remaining cold misses to spawn time via warmNativeNpcWreckType did
-// not help either -- spawn is on the same tick death is. A 2026-09-19 profile
-// caught it there: 45.6 s of a two-hour run, arriving as 1.3-4.3 s freezes that
-// were 95-98% of the tick they landed in. The lookup now asks for exact names only
-// (resolveWreckLookupByCandidateUncached), which is what makes the cold path cheap
-// rather than merely rare.
-const wreckTypeByContextKey = new Map();
-
-function buildWreckTypeCacheKey(context) {
-  return [
-    toPositiveInt(context.shipTypeID, 0),
-    context.nativeNpc === true ? 1 : 0,
-    context.capitalNpc === true ? 1 : 0,
-    String(context.npcEntityType || ""),
-    String(context.profileID || ""),
-    String(context.classID || ""),
-    String(context.factionName || ""),
-    String(context.groupName || ""),
-    String(context.itemName || ""),
-  ].join("\u0000");
-}
-
 function resolveEntityWreckType(input = {}) {
   const context = typeof input === "object" && input !== null
     ? input
     : { shipTypeID: input };
-  const cacheKey = buildWreckTypeCacheKey(context);
-  if (wreckTypeByContextKey.has(cacheKey)) {
-    return wreckTypeByContextKey.get(cacheKey);
-  }
-  const resolved = resolveEntityWreckTypeUncached(context);
-  wreckTypeByContextKey.set(cacheKey, resolved);
-  return resolved;
-}
-
-function resolveEntityWreckTypeUncached(context) {
   const shipTypeID = toPositiveInt(context.shipTypeID, 0);
   const shipMeta = shipTypeID > 0 ? (resolveShipByTypeID(shipTypeID) || {}) : {};
   const itemMeta = shipTypeID > 0 ? (resolveItemByTypeID(shipTypeID) || {}) : {};

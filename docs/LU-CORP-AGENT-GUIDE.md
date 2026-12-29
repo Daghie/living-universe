@@ -18,7 +18,7 @@ search by function name first, use the number only as a hint. Sections changed f
 5. The corp runtime has no `stop()`. Timers are armed with `setInterval(...).unref()` and never cleared (V `PC/wiring.js` :2319, :3845, :3933, :5957 and `startSupplySweep` :682). Do not call `start()` twice in one process.
 6. Settings are frozen at start (`settingsFromConfig`, `PC/config.js:61-86`); a Monitor change needs a restart. Exceptions: `luCorpOpsEnabled` is re-read on each call (V `PC/wiring.js:5250`), `playerCorpRecruitmentRate` is read live (V `PC/wiring.js:3665`), and the money-flow override row (section 6).
 7. The ops service (`PC/playerCorpOps.js`, 7443 lines) is the only writer of op status changes; nothing runs per tick, everything is a deadline queue (V :3880 `processDue`, :3944 `advanceOp`).
-8. Engine-side removal of an op hull (native entity cascade) deletes its hold rows. Site cleanup skips corp op hulls (V `server/src/services/dungeon/dungeonUniverseSiteService.js:11958` `isCorpOpHull`), and any other removal writes the issued-hull custody off in the same step (V `server/src/space/npc/nativeNpcStore.js:987` `settleRemovedCorpHold`). A new removal path must go through that cascade or write custody off FIRST.
+8. Engine-side removal of an op hull (native entity cascade) deletes its hold rows. Site cleanup skips corp op hulls (V `server/src/_secondary/dungeonSiteSeams.js:15` `isCorpOpHull`, used at `server/src/services/dungeon/dungeonUniverseSiteService.js:12411`), and any other removal writes the issued-hull custody off in the same step (V `server/src/space/npc/nativeNpcStore.js:987` `settleRemovedCorpHold`). A new removal path must go through that cascade or write custody off FIRST.
 9. Python client files are delivered at login; a client change needs a re-login, never an EVE client restart by an agent (V: login module `LC/server.js:125-131`; the Corp page code is a separate chunk, `:152-186`, fetched on the first Corp open after login).
 10. Check every flaw in section 10 that touches your area before you change it, and add a test that FAILS on the old code.
 
@@ -188,10 +188,10 @@ change" and the retry does not pay (V `server/src/services/corporation/lpWalletS
 | `playerCorpScheduleMix*`, `playerCorpScheduleSpread` | :4207-:4244 | 20/65/15, clusters | `number()` | No sum check. |
 | `playerCorpHoldLimitMinutes` | :4257 | 60 | `number()` | Range only checked by the schema. |
 
-How settings arrive (V `server/src/config/index.js:7-10`, `server/src/config/manager.js:894`): the config object is the config
+How settings arrive (V `server/src/config/index.js:7-10`, `server/src/config/manager.js:896`): the config object is the config
 manager, which starts from ALL schema defaults, so at runtime every key is present. `!== false` vs `=== true` therefore only matters
 for tests or callers that pass a bare object to `settingsFromConfig` (pinned by `server/tests/playerCorpFlightsDefaultOn.test.js`).
-On an existing install the manager writes missing keys with their schema default on first start (I: boot-fill, manager.js:1056ff),
+On an existing install the manager writes missing keys with their schema default on first start (I: boot-fill, manager.js:1058ff),
 so a world that should keep Operations ON must have `luCorpOpsEnabled: true` written BEFORE that first start (I from the install tooling).
 
 Skill plans (personal and corp) hold `skillPlanMaxEntries` entries (XEVE :4634, default 1000, 150-5000, read live in `server/src/services/skills/plans/skillPlanState.js:110`).
@@ -265,7 +265,7 @@ Before fixing one: write a test that FAILS on today's code, then fix.
 - `/corpmember tax` is documented dev-only but is not in the dev gate.
 
 Checked and NOT flaws (do not "fix"): missing playerCorp tables do not log DB warnings (they are SQLite tables); duplicate wallet keys answer
-success (`server/src/services/account/walletState.js:629-650`); a missing named office falls back to the closest/HQ office
+success (`server/src/services/account/walletState.js:625-646`); a missing named office falls back to the closest/HQ office
 (`PC/playerCorpHome.js:100-121`); market daemon calls time out; the Corp window disables CEO buttons while busy (`LC/client/corpWindow.py:2969`).
 
 ## 11. Other docs for this area (link, do not repeat)

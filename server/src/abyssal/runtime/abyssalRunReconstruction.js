@@ -67,14 +67,20 @@ function resolveReconstructionPlacement(ports, work) {
 function resolveReconstructionContent(ports, work) {
   const {
     cloneValue, getContentProfile, rehydratePersistedAbyssalContentProfile,
+    recoverPersistedAbyssalContentProfile,
     isPersistedAbyssalContentProfileReference, buildAbyssalWeatherState,
   } = ports;
   const {
-    traceState, metadata, persistedPocketState,
+    traceState, options, metadata, persistedPocketState,
   } = work;
+  // Recovery that only closes a run needs its identity, not its content. Every
+  // other caller builds a run for play and must have the exact saved content.
+  const restoreContentProfile = options.allowUnresolvedContent === true
+    ? recoverPersistedAbyssalContentProfile
+    : rehydratePersistedAbyssalContentProfile;
   const traceContentProfile = getContentProfile(traceState);
   const contentProfile = metadata.contentProfile && typeof metadata.contentProfile === "object"
-    ? rehydratePersistedAbyssalContentProfile(
+    ? restoreContentProfile(
         metadata.contentProfile,
         traceContentProfile,
       )
@@ -83,7 +89,7 @@ function resolveReconstructionContent(ports, work) {
     persistedPocketState &&
     isPersistedAbyssalContentProfileReference(persistedPocketState.contentProfile)
   ) {
-    persistedPocketState.contentProfile = rehydratePersistedAbyssalContentProfile(
+    persistedPocketState.contentProfile = restoreContentProfile(
       persistedPocketState.contentProfile,
       contentProfile,
     );

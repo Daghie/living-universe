@@ -40,7 +40,7 @@ for (const e of mods) {
   const pOld = path.join(B31, e.path), pNew = srcOf(e);
   if (!fs.existsSync(pOld) || !fs.existsSync(pNew)) continue;
   let d = '';
-  try { d = cp.execFileSync('diff', ['-U6', pOld, pNew], { encoding: 'utf8', maxBuffer: 1 << 29 }); }
+  try { d = cp.execFileSync('diff', ['-U6', '--strip-trailing-cr', pOld, pNew], { encoding: 'utf8', maxBuffer: 1 << 29 }); }
   catch (err) { d = err.stdout || ''; }
 
   const lines = d.split(/\r?\n/);

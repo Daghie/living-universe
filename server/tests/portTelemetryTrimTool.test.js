@@ -1083,8 +1083,9 @@ test("R6 (R38 via TO 00e876b0) the exact installer NEW path forms compute the NE
 // RefusedError = exit 2 in main(), before any write). Order 33: path forms only; a name refusal never
 // stats, and an accepted form may only meet the absence refusal (one stat of a path that is not there).
 // RED on 671fd9443: (a)/(b) refused by name ('261126.2' pins) and (c) the OLD folder passed the name check.
-test("R8 (TRIM) generic NEW names: the 261130.2 installer forms pass; OLD, random and outside paths refuse by name", () => {
-  assert.equal(STOCK_VERSION, "261130.2", "this tree is the 261130.2 port");
+test("R8 (TRIM) generic NEW names: this stock's installer forms pass; OLD, random and outside paths refuse by name", () => {
+  const { CURRENT_STOCK } = require(path.join(TREE, "tools", "xeve-port", "paths"));
+  assert.equal(STOCK_VERSION, CURRENT_STOCK, "config/version.json is the version the port tools pin");
   const nameOnly = root => {
     try {
       return { line: trimTool.acceptNewRoot(root) };
@@ -1110,27 +1111,30 @@ test("R8 (TRIM) generic NEW names: the 261130.2 installer forms pass; OLD, rando
   };
 
   // (a) the real owner NEW folder tonight; (b) the rehearsal NEW of install sha 671fd9443.
-  const ownerNew = "/srv/drive3/EveJS 261130.2 with LU 261205.1";
+  const ownerNew = `/srv/drive3/EveJS ${CURRENT_STOCK} with LU 261205.1`;
   assert.equal(trimTool.newRootOf(`${ownerNew}/_local/gameStore/gamestore.sqlite`), ownerNew);
   accepts(ownerNew, "owner");
-  const rehearsalNew = "/srv/drive1/lu/port-261130.2/rehearsal-261205.1/EveJS 261130.2 rehearsal 671fd9443";
+  const rehearsalNew = `/srv/drive1/lu/port-${CURRENT_STOCK}/rehearsal-261205.1/EveJS ${CURRENT_STOCK} rehearsal 671fd9443`;
   assert.equal(trimTool.newRootOf(`${rehearsalNew}/_local/gameStore/gamestore.sqlite`), rehearsalNew);
   accepts(rehearsalNew, "rehearsal");
 
   // (c) the OLD play folder (the install's OLD, install-port-261130.sh :20) is never a target.
   refuses("/srv/drive3/EveJS 261126.2 with LU 261201.1", /not the accepted owner NEW folder name/);
+  refuses("/srv/drive3/EveJS 261130.2 with LU 261205.1", /not the accepted owner NEW folder name/);
   // (d) random names: under the owner parent, and a NEW-looking name with no LU release.
   refuses("/srv/drive3/Random Folder", /not the accepted owner NEW folder name/);
-  refuses("/srv/drive3/EveJS 261130.2 with LU", /not the accepted owner NEW folder name/);
+  refuses(`/srv/drive3/EveJS ${CURRENT_STOCK} with LU`, /not the accepted owner NEW folder name/);
   // (e) rehearsal forms of another version (folder or parent) refuse.
-  refuses("/srv/drive1/lu/port-261130.2/rehearsal-261205.1/EveJS 261126 rehearsal 671fd9443",
+  refuses(`/srv/drive1/lu/port-${CURRENT_STOCK}/rehearsal-261205.1/EveJS 261126 rehearsal 671fd9443`,
     /not the accepted rehearsal NEW folder name/);
   refuses("/srv/drive1/lu/port-261126.2/rehearsal-261205.1/EveJS 261126.2 rehearsal 671fd9443",
     /not the accepted rehearsal NEW folder name/);
+  refuses("/srv/drive1/lu/port-261130.2/rehearsal-261205.1/EveJS 261130.2 rehearsal 671fd9443",
+    /not the accepted rehearsal NEW folder name/);
   // (f) the right names outside the two allowed parents.
-  refuses("/srv/drive3/evejs-other/EveJS 261130.2 with LU 261205.1", /drive3 path that is not/);
-  refuses("/srv/drive1/lu/elsewhere/EveJS 261130.2 rehearsal 671fd9443", /not an accepted NEW install folder/);
-  refuses("/srv/drive1/lu/trees/EveJS 261130.2 with LU 261205.1", /not an accepted NEW install folder/);
+  refuses(`/srv/drive3/evejs-other/EveJS ${CURRENT_STOCK} with LU 261205.1`, /drive3 path that is not/);
+  refuses(`/srv/drive1/lu/elsewhere/EveJS ${CURRENT_STOCK} rehearsal 671fd9443`, /not an accepted NEW install folder/);
+  refuses(`/srv/drive1/lu/trees/EveJS ${CURRENT_STOCK} with LU 261205.1`, /not an accepted NEW install folder/);
 });
 
 // R38 07:03 + TO 30 Nov: the store the gameStore MODULE resolves (its own data-dir/../gamestore.sqlite,

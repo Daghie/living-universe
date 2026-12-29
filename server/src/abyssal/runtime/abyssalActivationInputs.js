@@ -55,8 +55,17 @@ function resolveFilamentContentDefinition(ports,
 function resolveTraceContentProfile(ports, traceState, shipProfile, deps = ports.getDependencies()) {
   const {
     getContentProfile,
+    isPersistedAbyssalContentProfileReference,
   } = ports;
   const existingProfile = getContentProfile(traceState);
+  // The Trace reader keeps a reference that the installed data cannot resolve.
+  // Such content must never start or join a run.
+  if (isPersistedAbyssalContentProfileReference(existingProfile)) {
+    return {
+      success: false,
+      errorMsg: "ABYSSAL_PERSISTED_CONTENT_PROFILE_REFERENCE_UNRESOLVED",
+    };
+  }
   if (existingProfile) {
     return {
       success: true,

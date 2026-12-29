@@ -16,8 +16,10 @@
 // The owner object below is what createExternalTravelPorts asks for:
 //   getState() -> corpFlightRuntime.getState() (BC6: the ETA reads the member's
 //     own hull, not the 120 m/s / 20 s / 3 AU fallback);
-//   getJourneyPath(source, target) -> plain topology (a corp route needs no faction
-//     permissions; the engine's checkedPath still proves each gate both ways);
+//   getJourneyPath(source, target, flight, kind) -> a haul flies the corp's way (C97,
+//     d.haulWay: playerCorpHaulRoutes journeyWay), everything else the plain topology
+//     (a corp route needs no faction permissions; the engine's checkedPath still
+//     proves each gate both ways);
 //   validateJourneyPath() -> true, with the gate proof in checkedPath;
 //   mark/schedule/sync are no-ops here and again in corpPorts (C1: no LU dirty set,
 //     no LU deadline queue, no LU ledger).
@@ -45,7 +47,8 @@ function createCorpFlightRuntime(d) {
   let flights = null;
   const owner = {
     getState: () => (flights ? flights.getState() : { actors: {} }),
-    getJourneyPath: (source, target) => pathOf(source, target) || [],
+    getJourneyPath: (source, target, flight, kind) => (typeof d.haulWay === "function" && d.haulWay(source, target, flight, kind)) ||
+      pathOf(source, target) || [],
     validateJourneyPath: () => true,
     mark() {},
     schedule() {},

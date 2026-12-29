@@ -52,10 +52,6 @@ function createNodeGraphRuntime(options = {}) {
   let scheduler = null;
   let now = options.now || Date.now;
   const charOwner = () => options.characterOwner || require("../character/characterState");
-  const flush = () => {
-    const result = options.flush ? options.flush() : require("../../gameStore").flushTableSync("characters");
-    if (!result || result.success !== true) throw graphError("NODEGRAPH_CHECKPOINT_FLUSH_FAILED", result?.errorMsg);
-  };
   const save = (root) => {
     if (Buffer.byteLength(JSON.stringify(root)) > LIMITS.bytes * 4) throw graphError("NODEGRAPH_STATE_LIMIT");
     const snapshot = clone(root);
@@ -65,7 +61,6 @@ function createNodeGraphRuntime(options = {}) {
       serverNodeGraphCheckpoints: { ...(record.serverNodeGraphCheckpoints || {}), ...(root.pendingCheckpointUpdates || {}) },
     }));
     if (!result.success) throw graphError("NODEGRAPH_CHECKPOINT_WRITE_FAILED", result.errorMsg);
-    flush();
     // Client 24.02 (storylines/client/airnpe.py) learns the AIR NPE checkpoint from this push.
     const airCheckpoint = root.pendingCheckpointUpdates && root.pendingCheckpointUpdates[AIR_NPE_NODE_GRAPH_ID];
     if (airCheckpoint !== undefined) {
@@ -353,6 +348,7 @@ function createNodeGraphRuntime(options = {}) {
         const parameters = resolveParameters(root, instance, node.atomParameters);
         effects.checkCharacter(instance, parameters);
         const extension = extensions.get(`4:${node.atomID}`);
+        if (!extension && !options.characterOwner) await require("../../_secondary/dungeonSaveFence").beforeGraphReward(node.atomID); // LU
         const result = await (extension ? extension({ root, instance, node, parameters, session: live.get(root.instanceID)?.session }) : effects.executeAction(instance, node, parameters, root, rewardRecovery));
         if (result === false || result?.success === false) throw graphError("NODEGRAPH_EFFECT_FAILED", result?.errorMsg);
         await options.afterEffect?.({ root, instance, node, result });
@@ -544,7 +540,6 @@ function createNodeGraphRuntime(options = {}) {
       const removed = new Set(stopped.slice(0, Object.keys(roots).length - 15).map(([id]) => id));
       const result = charOwner().updateCharacterRecord(characterID, record => ({ ...record, serverNodeGraphs: Object.fromEntries(Object.entries(record.serverNodeGraphs || {}).filter(([id]) => !removed.has(id))) }));
       if (!result.success) throw graphError("NODEGRAPH_CHECKPOINT_WRITE_FAILED");
-      flush();
     }
     const id = crypto.randomUUID();
     const root = { version: 1, characterID, instanceID: id, graphID: Number(graphID), ownerKey: String(settings.ownerKey || "qa"), sceneKey: settings.sceneKey || session._space?.sceneKey || null, shipID: Number(session.shipid || session._space?.shipID || 0), sequence: 0, instances: {}, queue: [], blackboard: safeValue({ ...(settings.blackboard || {}), character_id: characterID }), publicBlackboardKeys: settings.publicBlackboardKeys || [], checkpoints: safeValue({ ...(charOwner().getCharacterRecord(characterID).serverNodeGraphCheckpoints || {}), ...(settings.checkpoints || {}) }), graphDigests: Object.fromEntries([...graphs].map((id) => [id, graphDigest(getGraph(id))])), clientInstanceIDs: [], clientGraphIDs: settings.clientGraphIDs || [], stopped: false };

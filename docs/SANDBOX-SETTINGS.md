@@ -22,6 +22,13 @@ value cannot go outside the range. Restart the server after editing a file.
 New characters start with 2,000,000 ISK (the wallet and its first journal line). Existing
 characters are untouched. Reader: `getNewCharacterStartingIsk` in `charService.js`.
 
+## EveJS gas sites
+
+`livingUniverseEvejsGasSystemsPercent` and `livingUniverseEvejsWormholeGasSystemsPercent` (25 each, in `config/xeve.json` or the LU Monitor's Sandbox view): the percent of
+known-space and of wormhole systems that have one of EveJS's own gas sites; 100 is plain EveJS. No restart needed: a
+system follows when a ship next enters it, and an open site stays until it is empty or its time is up. Living
+Universe's own gas sites do not change (`evejsGasShare.js`).
+
 ## Rat loot chance
 
 Multiplies the chance that a **rat wreck** drops loot, capped at 100% per chance. 1 is today's
@@ -34,7 +41,8 @@ excluded (`ratLootChance.js`, `isRatWreckSource`). What scales:
 - the fitted-module drop chance (50% by default);
 - NPC blueprint-source drop chances.
 
-At 2 or more every rat's fitted modules drop (50% x 2 = 100%), and at 5 NPC blueprint copies
+At 2 or more every fitted module of a Living Universe pilot's ship drops (50% x 2 = 100%; EveJS rats carry no
+fitted drops), and at 5 NPC blueprint copies
 almost always drop, so high values add noticeably to player income.
 
 Required drops stay certain. Only wrecks created after the change are affected.

@@ -33,12 +33,25 @@ function populationProjection() {
   };
 }
 
-function capture(fileOrDb, { lease, populationProjection: project = false } = {}) {
-  return audit.captureDatabase(fileOrDb, {
-    ...(lease ? { maintenanceLease: { ownerRole: "maintenance", instanceId: lease.instanceId } } : {}),
-    logicalProjections: project ? [populationProjection()] : [],
+// keeper (storeFence.keepFences) keeps every lock of the run alive from inside the read, which no timer can do; it
+// throws when one was really lost, and that ends the read. teller (progress.createTeller) says how far the read is.
+// leaseOf: the owner row was written under this instance (a copy of a leased store carries its source's row).
+function capture(fileOrDb, { lease, leaseOf = lease, populationProjection: project = false, exactRows = false, keeper = null, teller = null, like = null } = {}) {
+  const owned = typeof fileOrDb === "string";
+  const read = () => audit.captureDatabase(fileOrDb, {
+    ...(leaseOf ? { maintenanceLease: { ownerRole: "maintenance", instanceId: leaseOf.instanceId } } : {}),
+    logicalProjections: project ? [populationProjection()] : [], exactRows,
+    onRead(rows) {
+      // An open transaction of ours holds the store's write lock: its own lease is renewed there, before COMMIT.
+      if (keeper) keeper.tick(owned ? null : lease);
+      if (teller) { teller.rows(rows, like?.stats.rows); teller.tick(); }
+    },
   });
+  return owned && keeper && lease ? keeper.whileReading(lease, fileOrDb, read) : read();
 }
+
+// The whole proof in its fast form is right as long as no step may write a protected row in another form.
+function exactFor(steps) { return !steps.some(step => (step.preservation || []).length); }
 
 function prove(before, after, { projections = [] } = {}) {
   const result = audit.compareDatabaseSnapshots(before, after, {
@@ -57,7 +70,7 @@ function identity(db) {
   return rows[0].world_id;
 }
 
-function ensureIdentity(dbPath, lease, onProgress = () => {}) {
+function ensureIdentity(dbPath, lease, onProgress = () => {}, { proveLater = false, keeper = null } = {}) {
   const db = new DatabaseSync(dbPath);
   try {
     db.exec("PRAGMA busy_timeout=5000; PRAGMA temp_store=FILE; BEGIN IMMEDIATE");
@@ -68,13 +81,14 @@ function ensureIdentity(dbPath, lease, onProgress = () => {}) {
     // normalizes away, so the before/after audit pair would compare the transaction with itself. The real
     // continuity proofs (source capture vs. final capture under the same lease) still cover this world.
     if (value) { db.exec("COMMIT"); return value; }
-    const before = capture(db, { lease });
+    const before = proveLater ? null : capture(db, { lease, keeper, exactRows: true });
     value = crypto.randomUUID();
     db.exec(IDENTITY_DDL);
     db.prepare(`INSERT INTO ${IDENTITY_TABLE} (id,world_id,created_at) VALUES (1,?,?)`).run(value, new Date().toISOString());
     if (lease) lease.renewInTransaction(db, { allowExpiredWhileLocked: true });
     onProgress();
-    prove(before, capture(db, { lease }));
+    if (before) prove(before, capture(db, { lease, keeper, exactRows: true }));
+    if (lease) lease.renewInTransaction(db, { allowExpiredWhileLocked: true });
     db.exec("COMMIT");
     return value;
   } catch (error) {
@@ -106,7 +120,10 @@ function checkWriterBaseline(root) {
   return { ok: true, protocol: 1 };
 }
 
-function migrate({ dbPath, codeRoot, target, steps, targetLevel, lease, log = () => {}, createIdentity = true, onProgress = () => {} }) {
+// proveLater: true when the caller itself proves the world of before the first step against the world after the last
+// write, with this same strictness (update.js: finalProof), and can put the whole file back. A step's own two reads and the
+// identity's two would then only prove the same rows again.
+function migrate({ dbPath, codeRoot, target, steps, targetLevel, lease, log = () => {}, createIdentity = true, onProgress = () => {}, proveLater = false, keeper = null }) {
   onProgress();
   const required = target || contracts.readCodeContract(codeRoot);
   const named = steps || levels.loadSteps(path.join(codeRoot, "tools/lu-update/migrations"));
@@ -122,20 +139,22 @@ function migrate({ dbPath, codeRoot, target, steps, targetLevel, lease, log = ()
       onProgress();
       const approved = step.preservation || [];
       if (approved.some(id => id !== "livingUniverseV6")) throw fail("LU_PRESERVATION_ADAPTER_UNKNOWN", `Unknown preservation adapter in ${step.id}`);
-      return capture(db, { lease, populationProjection: approved.includes("livingUniverseV6") });
+      if (proveLater) return null;
+      return capture(db, { lease, keeper, exactRows: !approved.length, populationProjection: approved.includes("livingUniverseV6") });
     },
     afterStep({ db, step, before }) {
       onProgress();
       const projections = step.preservation || [];
+      if (proveLater) return;
       evidence.push({ id: step.id, contentHash: step.contentHash,
-        proof: prove(before, capture(db, { lease, populationProjection: projections.includes("livingUniverseV6") }),
+        proof: prove(before, capture(db, { lease, keeper, exactRows: !projections.length, populationProjection: projections.includes("livingUniverseV6") }),
           { projections }) });
     },
   });
   onProgress();
   const validated = contracts.validateTarget({ dbPath, target: required });
   if (!validated.ok) throw fail(validated.code, validated.message, validated.details);
-  const worldId = createIdentity ? ensureIdentity(dbPath, lease, onProgress) : null;
+  const worldId = createIdentity ? ensureIdentity(dbPath, lease, onProgress, { proveLater, keeper }) : null;
   onProgress();
   return { ...result, planned, validated, worldId, evidence };
 }
@@ -178,7 +197,7 @@ function initializeFreshWorld({ dbPath, codeRoot }) {
       if (tables.some(row => !controls.has(row.name)) && !levels.isPristineSharedStore(db, codeRoot)) {
         throw fail("LU_WORLD_NOT_FRESH", "An existing played world requires LU's backed-up migrate command.");
       }
-      capture(db, { lease: fence }); // Includes queued-outbox refusal.
+      capture(db, { lease: fence, exactRows: true }); // Includes queued-outbox refusal.
     } finally { db.close(); }
     return { ok: true, ...migrate({ dbPath, codeRoot, lease: fence }) };
   } finally { fence.release(); }
@@ -187,7 +206,7 @@ function initializeFreshWorld({ dbPath, codeRoot }) {
 // proveFrom = { source, projections }: the caller's earlier capture of this world. The challenge write and the final
 // continuity proof then share ONE transaction (the proof is atomic with the COMMIT and a failed proof rolls back),
 // replacing the separate before/after pair here plus the caller's own final capture.
-function recordUpgradeChallenge({ dbPath, lease, pending, onProgress = () => {}, proveFrom = null }) {
+function recordUpgradeChallenge({ dbPath, lease, pending, onProgress = () => {}, proveFrom = null, keeper = null, teller = null }) {
   if (!lease) throw fail("LU_WORLD_FENCE_REQUIRED", "Recording an upgrade lineage requires the held maintenance fence.");
   if (!pending || !/^[a-f0-9-]{36}$/i.test(pending.nonce) || !/^[a-f0-9]{64}$/i.test(pending.packageHash) ||
       !/^[a-f0-9]{64}$/i.test(pending.backupHash)) throw fail("LU_WORLD_CHALLENGE_INVALID", "The offline upgrade challenge is invalid.");
@@ -196,7 +215,7 @@ function recordUpgradeChallenge({ dbPath, lease, pending, onProgress = () => {},
     db.exec(`PRAGMA busy_timeout=5000;${proveFrom ? " PRAGMA temp_store=FILE;" : ""} BEGIN IMMEDIATE`);
     lease.renewInTransaction(db);
     onProgress();
-    const before = proveFrom ? null : capture(db, { lease });
+    const before = proveFrom ? null : capture(db, { lease, keeper, exactRows: true });
     db.exec(UPGRADE_DDL);
     const old = db.prepare(`SELECT * FROM ${UPGRADE_TABLE} WHERE nonce=?`).get(pending.nonce);
     if (old) {
@@ -207,15 +226,21 @@ function recordUpgradeChallenge({ dbPath, lease, pending, onProgress = () => {},
       .run(pending.nonce, pending.packageHash, pending.backupHash, pending.createdAt);
     lease.renewInTransaction(db, { allowExpiredWhileLocked: true });
     onProgress();
-    if (proveFrom) prove(proveFrom.source, capture(db, { lease, populationProjection: proveFrom.populationProjection !== false }), { projections: proveFrom.projections || [] });
-    else prove(before, capture(db, { lease }));
+    // The read below may last longer than the lease; the renewal after it is stored with this same COMMIT.
+    let proof = null;
+    if (proveFrom) {
+      const after = capture(db, { lease, keeper, teller, like: proveFrom.source, exactRows: proveFrom.exactRows === true,
+        populationProjection: proveFrom.exactRows !== true && proveFrom.populationProjection !== false });
+      proof = prove(proveFrom.source, after, { projections: proveFrom.projections || [] });
+    } else proof = prove(before, capture(db, { lease, keeper, exactRows: true }));
+    lease.renewInTransaction(db, { allowExpiredWhileLocked: true });
     db.exec("COMMIT");
-    return { ok: true, nonce: pending.nonce };
+    return { ok: true, nonce: pending.nonce, proof };
   } catch (error) {
     try { db.exec("ROLLBACK"); } catch { /* original error wins */ }
     throw error;
   } finally { db.close(); }
 }
 
-module.exports = { IDENTITY_TABLE, IDENTITY_DDL, BOOKKEEPING, populationProjection, capture, prove,
+module.exports = { IDENTITY_TABLE, IDENTITY_DDL, BOOKKEEPING, populationProjection, capture, prove, exactFor,
   identity, ensureIdentity, filesOnlyTrial, probeOutbox, plan, migrate, initializeFreshWorld, recordUpgradeChallenge, checkWriterBaseline };

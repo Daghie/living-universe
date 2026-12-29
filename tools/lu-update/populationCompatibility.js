@@ -117,7 +117,7 @@ function preservationHash(state, opaque) {
     .update(canonicalPopulationState(opaque)).digest("hex");
 }
 
-function createPopulationSqliteAdapter(db, { writable = false } = {}) {
+function createPopulationSqliteAdapter(db, { writable = false, onReadError = null } = {}) {
   const exists = populationRelation(db);
   const cache = new Map();
   const get = exists ? db.prepare('SELECT json FROM "npcRuntimeState" WHERE key=?') : null;
@@ -162,7 +162,7 @@ function createPopulationSqliteAdapter(db, { writable = false } = {}) {
         }
         return value === undefined ? { success: false, errorMsg: "ENTRY_NOT_FOUND" }
           : { success: true, data: copy(value) };
-      } catch (error) { return { success: false, errorMsg: "POPULATION_ROW_UNREADABLE", error }; }
+      } catch (error) { onReadError?.(error); return { success: false, errorMsg: "POPULATION_ROW_UNREADABLE", error }; }
     },
     write(table, pth, value) {
       if (!writable || table !== codec.TABLE_NAME || !upsert) throw new Error("Population adapter is read-only");
@@ -277,8 +277,12 @@ function readPopulationSnapshot({ dbPath, db: suppliedDb } = {}) {
     // decoder or a hash can silently round a large identifier through Number.
     for (const row of rows) if (owns(row.key, MUTABLE_ROOT_SET)) parsePopulationJson(row.json, row.key);
     const history = stockHistory(db);
-    const storage = codec.createStorage(createPopulationSqliteAdapter(db), null, normalizeForPreservation);
+    // The codec takes a row it could not read for a missing one: SQLite's own error is told as what it is.
+    let sqliteError = null;
+    const onReadError = error => { if (Number.isInteger(error?.errcode) || String(error?.code).startsWith("SQLITE_")) sqliteError ??= error; };
+    const storage = codec.createStorage(createPopulationSqliteAdapter(db, { onReadError }), null, normalizeForPreservation);
     const snapshot = storage.readSnapshot(codec.ROOT_PATH);
+    if (sqliteError) throw sqliteError;
     const status = storage.getPersistenceStatus();
     if (snapshot.source === "refused") throw Object.assign(new Error(snapshot.reason), { code: "LU_POPULATION_STORAGE_REFUSED" });
     if (snapshot.source === "default" && rows.length) throw new Error(`No authoritative population snapshot: ${snapshot.reason || "invalid population rows"}`);
@@ -313,7 +317,8 @@ function readPopulationSnapshot({ dbPath, db: suppliedDb } = {}) {
     };
   } catch (error) {
     return { ok: false, source: "refused", present: true, empty: false, state: null, contract: null,
-      code: error.code || "LU_POPULATION_UNREADABLE", reason: error.message, message: error.message,
+      code: error.code || "LU_POPULATION_UNREADABLE", ...(Number.isInteger(error.errcode) ? { errcode: error.errcode } : {}),
+      reason: error.message, message: error.message,
       mutableRowRoots: MUTABLE_ROW_ROOTS };
   } finally { if (db && !suppliedDb) db.close(); }
 }

@@ -128,6 +128,12 @@ function commitCargo(command = {}) {
   return removeFromEscrow(command, itemCustody.CUSTODY_REASON.MISSION_CARGO_COMMIT);
 }
 
+// A returned leg whose ship is gone, for an agent with no station to return it
+// to, leaves escrow: the pilot gets it from the redeeming queue instead.
+function redeemCargo(command = {}) {
+  return removeFromEscrow(command, itemCustody.CUSTODY_REASON.MISSION_CARGO_REDEEM);
+}
+
 function grantReward(rawCommand = {}) {
   const command = normalizeCommand(rawCommand);
   if (
@@ -186,6 +192,7 @@ module.exports = {
   commitCargo,
   deliverReward,
   grantReward,
+  redeemCargo,
   returnCargo,
   revokeReward,
   stageCargo,

@@ -40,6 +40,8 @@ const TAGS = {
   '261108.1': 'stock-261108.1',
   '261115.2': 'stock-261115.2',
   '261126.2': 'stock-261126.2',
+  '261130.2': 'stock-261130.2',
+  '261223.2': 'stock-261223.2',
 };
 
 /**
@@ -53,7 +55,7 @@ const TAGS = {
  * verify-added stops noticing an added file that upstream has since shipped itself, and
  * verify-merged and verify-rust compare against the wrong stock bytes.
  */
-const CURRENT_STOCK = '261126.2';
+const CURRENT_STOCK = '261223.2';
 
 /**
  * Check a stock tag out as files and return the directory, reusing an existing checkout.

@@ -1665,6 +1665,18 @@ function noteAchievementRemoteRepair(scene, source, target, effectState, nowMs, 
   }
 }
 
+// Sends both pilots the combat log line of a landed cycle. Called here and not
+// through the callbacks, because maintenance bots pass their own callback list.
+// The cycle is already committed, so a failure here must not stop the module.
+function noteCombatLogRemoteAssistance(source, target, effectState, restoredAmount) {
+  try {
+    require("../runtime/combatDamageMessages").notifyRemoteAssistanceMessages(
+      effectState.assistanceFamily, source, target, effectState.typeID, restoredAmount);
+  } catch (error) {
+    require("../../utils/logger").warn(`[Assistance] Combat log line failed: ${error.message}`);
+  }
+}
+
 function executeAssistanceModuleCycle({
   scene,
   session,
@@ -1765,6 +1777,11 @@ function executeAssistanceModuleCycle({
     }
   };
 
+  const notifyCombatLog = (appliedAmount, delivery = {}) => {
+    if (delivery.duplicate || delivery.pending) return;
+    noteCombatLogRemoteAssistance(entity, targetEntity, effectState, appliedAmount);
+  };
+
   const resistanceMultiplier = resolveAssistanceResistanceMultiplier(
     effectState,
     targetEntity,
@@ -1849,6 +1866,8 @@ function executeAssistanceModuleCycle({
     });
     if (!committed.success) return { ...committed, stopReason: "target" };
     recordDeliveredAssistance(committed);
+    notifyCombatLog((Number(targetEntity.conditionState.shieldCharge) -
+      Number(previousConditionState.shieldCharge)) * shieldCapacity, committed);
     noteAchievementRemoteRepair(scene, entity, targetEntity, effectState, nowMs,
       Math.max(0, Number(targetEntity.conditionState.shieldCharge) - Number(previousConditionState.shieldCharge)) * shieldCapacity);
 
@@ -1928,6 +1947,7 @@ function executeAssistanceModuleCycle({
       nowMs,
     );
     recordDeliveredAssistance();
+    notifyCombatLog(appliedAmount);
     return {
       success: true,
       data: {
@@ -1988,6 +2008,8 @@ function executeAssistanceModuleCycle({
     });
     if (!committed.success) return { ...committed, stopReason: "target" };
     recordDeliveredAssistance(committed);
+    notifyCombatLog((Number(previousConditionState.armorDamage) -
+      Number(targetEntity.conditionState.armorDamage)) * armorHP, committed);
     noteAchievementRemoteRepair(scene, entity, targetEntity, effectState, nowMs,
       Math.max(0, Number(previousConditionState.armorDamage) - Number(targetEntity.conditionState.armorDamage)) * armorHP);
     require("../../services/homefront/homefrontHooks").runtime.noteContribution(
@@ -2056,6 +2078,8 @@ function executeAssistanceModuleCycle({
     });
     if (!committed.success) return { ...committed, stopReason: "target" };
     recordDeliveredAssistance(committed);
+    notifyCombatLog((Number(previousConditionState.damage) -
+      Number(targetEntity.conditionState.damage)) * structureHP, committed);
     require("../../services/observatoryFlashpoint/flashpointHooks").noteRepair(scene, entity, targetEntity,
       Math.max(0, Number(previousConditionState.damage) - Number(targetEntity.conditionState.damage)) * structureHP, nowMs);
 

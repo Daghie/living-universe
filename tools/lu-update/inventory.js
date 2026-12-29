@@ -138,15 +138,9 @@ function dataRootOverride(env = process.env) {
   return Object.keys(set).length ? set : null;
 }
 
-function dataRootOverrideRefusal(override) {
-  const names = Object.keys(override);
-  return refusal(
-    "DATA_ROOT_OVERRIDE",
-    `${names.join(" and ")} ${names.length > 1 ? "are" : "is"} set, so the server keeps its world outside ` +
-      "this install's _local folder. The tool only checks and backs up the install's own world.",
-    `Run the command again without ${names.join(" or ")} set.`,
-    { variables: override },
-  );
+function dataRootOverrideRefusal(installRoot, override) {
+  const found = require("../../server/src/_secondary/luWorldLevelGate").worldElsewhere(path.resolve(installRoot), override, "Run the command again.");
+  return refusal(found.code, found.message, found.next, { variables: override });
 }
 
 function refusalError(ref) {
@@ -829,7 +823,7 @@ async function checkServersStopped(installRoot, options = {}) {
 
   const refusals = [];
   const override = dataRootOverride(options.env);
-  if (override) refusals.push(dataRootOverrideRefusal(override));
+  if (override) refusals.push(dataRootOverrideRefusal(installRoot, override));
   const openGame = ports.filter((p) => p.open && !p.name.startsWith("market"));
   const openMarket = ports.filter((p) => p.open && p.name.startsWith("market"));
   if (openGame.length) {
@@ -997,6 +991,7 @@ module.exports = {
   LU_SETTINGS_FILES,
   DEFAULT_PORTS,
   DATA_ROOT_VARIABLES,
+  dataRootOverride,
   STOCK_INSTALL_MARKERS,
   WORLD_REL,
 };

@@ -1,5 +1,7 @@
 "use strict";
 
+const { random: sharedRandom } = require("../../common/random");
+
 const DESTRUCTIBLE_SENTRY_GUN_GROUP_ID = 383;
 const EMPIRE_SENTRY_TYPE_IDS = new Set([1194, 3739, 3740, 3741, 3742, 3743]);
 const NPC_SENTRY_AMMO_DROP_CHANCE = 0.5;
@@ -24,6 +26,8 @@ const MISSILE_NAMES_BY_BATTERY_SIZE = Object.freeze({
     "Inferno Cruise Missile",
   ]),
 });
+
+const MISSILE_BATTERY_SIZE_BY_TURRET_SIZE = Object.freeze({ S: "light", M: "heavy", L: "cruise" });
 
 const TURRET_AMMO_BASE_NAMES = Object.freeze({
   hybrid: Object.freeze([
@@ -144,7 +148,31 @@ function resolveNpcSentryMissileNames(value) {
   return [];
 }
 
-function resolveNpcSentryTurretFamily(value) {
+// The NPC drop identity's weapon family (npcWeaponFit.js) -> its ammo family here.
+const TURRET_AMMO_FAMILY_BY_WEAPON_FAMILY = Object.freeze({
+  energy: "laser",
+  hybrid: "hybrid",
+  projectile: "projectile",
+});
+
+// Weapon families with no sentry ammo: Triglavian (precursor) and vorton
+// weapons. Their sentries drop no ammo, as their ships drop no weapons or ammo.
+const NO_AMMO_WEAPON_FAMILIES = new Set(["precursor", "vorton"]);
+
+// The drop identity's weapon families the caller passed in options, or none.
+function weaponFamiliesOf(options) {
+  return Array.isArray(options.weaponFamilies) ? options.weaponFamilies : [];
+}
+
+// A sentry's turret family: its hull's weapon family (options.weaponFamilies,
+// from the drop identity), else the family its name gives.
+function resolveNpcSentryTurretFamily(value, options = {}) {
+  const fromHull = weaponFamiliesOf(options)
+    .map((family) => TURRET_AMMO_FAMILY_BY_WEAPON_FAMILY[family])
+    .find(Boolean);
+  if (fromHull) {
+    return fromHull;
+  }
   const name = String(
     value && (value.itemName || value.slimName || value.typeName) || "",
   ).trim().toLowerCase();
@@ -181,13 +209,22 @@ function resolveNpcSentryAmmoNames(value, options = {}) {
   if (missileNames.length > 0) {
     return missileNames;
   }
-  const family = resolveNpcSentryTurretFamily(value);
+  const family = resolveNpcSentryTurretFamily(value, options);
   const baseNames = family ? TURRET_AMMO_BASE_NAMES[family] : null;
-  if (!baseNames) {
+  const size = resolveNpcSentryTurretSizeSuffix(options.optimalSigRadius);
+  if (baseNames) {
+    return baseNames.map((baseName) => `${baseName} ${size}`);
+  }
+  if (weaponFamiliesOf(options).some((weaponFamily) => NO_AMMO_WEAPON_FAMILIES.has(weaponFamily))) {
     return [];
   }
-  const size = resolveNpcSentryTurretSizeSuffix(options.optimalSigRadius);
-  return baseNames.map((baseName) => `${baseName} ${size}`);
+  // A sentry whose weapon names no family, armed or unarmed, drops missiles
+  // sized to it (a design decision: "a stack of missile ammunition appropriate
+  // to their size"), by the same signature-radius sizes as turret ammo.
+  if (isDestructibleNpcSentry(value)) {
+    return [...MISSILE_NAMES_BY_BATTERY_SIZE[MISSILE_BATTERY_SIZE_BY_TURRET_SIZE[size]]];
+  }
+  return [];
 }
 
 function rollNpcSentryAmmoDrop(value, options = {}) {
@@ -197,7 +234,7 @@ function rollNpcSentryAmmoDrop(value, options = {}) {
   if (ammoNames.length <= 0) {
     return null;
   }
-  const random = typeof options.random === "function" ? options.random : Math.random;
+  const random = typeof options.random === "function" ? options.random : sharedRandom;
   const chance = Number.isFinite(Number(options.chance))
     ? Math.max(0, Math.min(1, Number(options.chance)))
     : NPC_SENTRY_AMMO_DROP_CHANCE;

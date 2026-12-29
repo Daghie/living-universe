@@ -86,7 +86,7 @@ function recordLoss(record) {
   const bank = banks.getSystemState(record.solarSystemID);
   if (!bank?.dbs?.active || Number(record.killID) <= bank.dbs.activationKillID) return false;
   const id = String(record.killID);
-  if (repository.read().losses[id]) return false;
+  if (repository.readPath("losses", id)) return false;
   repository.mutate(root => {
     if (root.losses[id]) return;
     const value = require("./essSettlementRuntime").cents(record.iskLost);
@@ -112,8 +112,7 @@ function maintain(systemID) {
   if (!bank?.dbs?.active || bank.dbs.nextAtMs > banks.now()) return;
   recoverLosses(systemID);
   bank = banks.getSystemState(systemID);
-  // X1-c2: the projection is derived (recoverLosses + project, recomputed by the next maintain): a bounded fence, pending keeps memory and the next full fence lands it.
-  banks.saveSystemState(project(bank), { bounded: true, caller: "dynamic.ess.maintain" });
+  banks.saveSystemState(project(bank), { bounded: true, caller: "dynamic.ess.maintain" }); // LU: short save wait
   require("./essSettlementRuntime").changed(systemID);
   for (const session of require("../chat/sessionRegistry").getSessions()) if (banks.getSystemIDFromSession(session) === Number(systemID)) {
     try { session.sendNotification?.("OnSystemDynamicBountyStateChanged", "clientID", [Number(systemID), require("../_shared/serviceHelpers").buildMarshalReal(banks.getSystemState(systemID).currentOutput)]); } catch (_error) { /* Reconnect reads the committed multiplier. */ }

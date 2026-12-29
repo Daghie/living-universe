@@ -103,6 +103,9 @@ function createCouriers(deps = {}) {
   // member; such a Hauler is never given a haul (the planner takes another).
   const heldByOp = typeof deps.heldByOp === "function" ? deps.heldByOp : () => false;
 
+  // The moment the contract must be done (C97): the accepted contract's own deadline, else its expiry; 0 = none known.
+  const deadlineOf = (contract) => toPositiveInt(contract && contract.deadlineMs, 0) || toPositiveInt(contract && contract.dateExpiredMs, 0);
+
   // The trip's departure: the flight's plan when one was made, else null.
   function departureOf(haul, contract) {
     if (!flightTrip) return null;
@@ -117,6 +120,7 @@ function createCouriers(deps = {}) {
         toSystemID: toPositiveInt(contract && contract.endSolarSystemID, 0),
         toStationID: toPositiveInt(contract && contract.endStationID, 0),
         ownerID: refOf(haul.contractID),
+        deadlineMs: deadlineOf(contract),
       });
     } catch (error) {
       warn(`corp=${haul && haul.contractID} flight trip failed, using the trip clock: ${errorText(error)}`);
@@ -235,7 +239,7 @@ function createCouriers(deps = {}) {
   }
 
   // A red system on the contract's way is avoided only when the detour still
-  // fits the contract's own time (dateExpiredMs); a contract never waits: with
+  // fits the contract's own time (deadlineOf); a contract never waits: with
   // no fitting detour it goes anyway (the collateral is the risk). `tripJumps`
   // is recorded when the trip starts, so a restart and the presence replay
   // measure the same trip.
@@ -251,7 +255,7 @@ function createCouriers(deps = {}) {
         const detourJumps = planned && Number.isFinite(Number(planned.jumps)) ? Number(planned.jumps) : NaN;
         if (planned && planned.detoured && detourJumps >= 0) {
           const detourMs = TRIP_BASE_MS + TRIP_PER_JUMP_MS * detourJumps;
-          const deadlineMs = toPositiveInt(contract.dateExpiredMs, 0);
+          const deadlineMs = deadlineOf(contract);
           if (!deadlineMs || now() + detourMs <= deadlineMs) chosen = detourJumps;
         }
       } catch (error) {

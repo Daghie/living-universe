@@ -9,6 +9,7 @@ const log = require(path.join(__dirname, "../../utils/logger"));
 
 const dungeonAuthority = require(path.join(__dirname, "./dungeonAuthority"));
 const dungeonRuntime = require(path.join(__dirname, "./dungeonRuntime"));
+const { isMercenaryOperationSite, trackingIdentifier } = require("./mercenaryOperationSites");
 const dungeonVisibilityPolicy = require(path.join(
   __dirname,
   "./dungeonVisibilityPolicy",
@@ -146,6 +147,10 @@ function openComplexSourceDungeonID(template) {
 const OPEN_COMPLEX_ENTRY_ROOM_IDS = { 9665: 28466, 9667: 28468 };
 
 function resolveDungeonID(instance, template = null) {
+  if (instance?.siteOrigin === "expedition_award") {
+    // The award's metadata names the source site. The occupied instance is the destination.
+    return Math.max(0, toInt(instance.sourceDungeonID, toInt(template?.sourceDungeonID, 0)));
+  }
   return Math.max(
     0,
     toInt(instance && instance.sourceDungeonID, 0),
@@ -226,7 +231,12 @@ function buildDungeonValues(instance, roomKey, options = {}) {
       : null;
   // The build-3396210 client immediately calls iteritems() on dungeon_values.
   // Keep this a real Python dict shape, empty when the site has no values to send.
-  return buildDict(waveValues ? Object.entries(waveValues) : []);
+  const entries = waveValues ? Object.entries(waveValues) : [];
+  if (isMercenaryOperationSite(instance) && template?.entryRoomKey) {
+    const lobbyRoomID = resolveRoomID(template.entryRoomKey, resolveRoomState(instance, template.entryRoomKey), template);
+    if (lobbyRoomID > 0) entries.push(["lobby_room_id", lobbyRoomID]);
+  }
+  return buildDict(entries);
 }
 
 function buildCurrentDungeonInfo(instance, roomKey, options = {}) {
@@ -237,10 +247,11 @@ function buildCurrentDungeonInfo(instance, roomKey, options = {}) {
   }
   const normalizedRoomKey = normalizeText(roomKey, "room:entry");
   const roomState = resolveRoomState(instance, normalizedRoomKey);
+  const clientRoomID = template?.clientRoomIDsByRoomKey?.[normalizedRoomKey];
   return [
     dungeonID,
-    resolveRoomID(normalizedRoomKey, roomState, template),
-    Math.max(0, toInt(instance.instanceID, 0)),
+    clientRoomID ?? resolveRoomID(normalizedRoomKey, roomState, template),
+    trackingIdentifier(instance) ?? Math.max(0, toInt(instance.instanceID, 0)),
     buildDungeonValues(instance, normalizedRoomKey, { ...options, template }),
   ];
 }

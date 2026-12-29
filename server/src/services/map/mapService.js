@@ -20,6 +20,10 @@ const {
   throwWrappedUserError,
 } = require(path.join(__dirname, "../../common/machoErrors"));
 const worldData = require(path.join(__dirname, "../../space/worldData"));
+const { getPersistedCorporationAuthority } = require("../corporation/corporationAuthority");
+const { findSessionByCharacterID, getSessions } = require("../chat/sessionRegistry");
+const { isDockedSession } = require("../structure/structureLocation");
+const livingMapRows = require("../../_secondary/livingMapRows");
 const { isVoidSystemID } = require("../../space/voidSystemRange");
 const {
   TABLE,
@@ -37,7 +41,6 @@ const {
 const {
   resolveSystemCostIndex,
 } = require(path.join(__dirname, "../industry/industrySystemCostIndex"));
-const livingMapActivity = require(path.join(__dirname, "./livingMapActivity"));
 const structureState = require(path.join(
   __dirname,
   "../structure/structureState",
@@ -290,16 +293,6 @@ function assertAbyssalMapAccessAllowed(session) {
   });
 }
 
-// Off-grid LU losses have no killmail; they count as ship kills (LU pilots are capsuleer-like).
-function addLivingKillRows(countsBySystemID, hours, nowMs) {
-  for (const [systemID, count] of livingMapActivity.listKillCounts(hours, nowMs)) {
-    if (!isPublicMapSolarSystemID(systemID)) continue;
-    const current = countsBySystemID.get(systemID) || { totalShipKills: 0, factionKills: 0, podKills: 0 };
-    current.totalShipKills += count;
-    countsBySystemID.set(systemID, current);
-  }
-}
-
 function listKillHistoryRows(hours, nowMs = Date.now()) {
   const windowHours = Math.max(1, Math.min(24, toPositiveInteger(hours, 1)));
   const cutoffMs = nowMs - windowHours * 60 * 60 * 1000;
@@ -335,8 +328,8 @@ function listKillHistoryRows(hours, nowMs = Date.now()) {
     }
     countsBySystemID.set(solarSystemID, current);
   });
-  addLivingKillRows(countsBySystemID, hours, nowMs);
 
+  livingMapRows.addKills(countsBySystemID, hours, nowMs, isPublicMapSolarSystemID); // LU pilots' losses
   return [...countsBySystemID.entries()]
     .sort((left, right) => left[0] - right[0])
     .map(([solarSystemID, counts]) => [
@@ -390,28 +383,14 @@ function listFactionWarfareKillHistoryRows(hours, nowMs = Date.now()) {
     ]);
 }
 
-// Player jumps (persisted path) plus the LU jumps (24 hourly memory buckets).
-function listJumpHistoryRows(hours, nowMs = Date.now()) {
-  const rowsBySystemID = new Map();
-  for (const row of mapTelemetryState.listJumpHistoryRows(hours, nowMs)) {
-    if (!isPublicMapSolarSystemID(row && row[0])) continue;
-    rowsBySystemID.set(row[0], [...row]);
-  }
-  for (const [systemID, count] of livingMapActivity.listJumpCounts(hours, nowMs)) {
-    if (!isPublicMapSolarSystemID(systemID)) continue;
-    const row = rowsBySystemID.get(systemID) || [systemID, 0, 0, 0];
-    row[1] += count;
-    rowsBySystemID.set(systemID, row);
-  }
-  return [...rowsBySystemID.values()].sort((left, right) => left[0] - right[0]);
-}
-
-function buildHistoryRows(statID, hours, nowMs = Date.now()) {
+function buildHistoryRows(statID, hours) {
   switch (statID) {
     case MAP_HISTORY_STAT_JUMPS:
-      return listJumpHistoryRows(hours, nowMs);
+      return livingMapRows.addJumps(mapTelemetryState // LU pilots' jumps
+        .listJumpHistoryRows(hours)
+        .filter((row) => isPublicMapSolarSystemID(row && row[0])), hours, Date.now(), isPublicMapSolarSystemID);
     case MAP_HISTORY_STAT_KILLS:
-      return listKillHistoryRows(hours, nowMs);
+      return listKillHistoryRows(hours);
     case MAP_HISTORY_STAT_FACWAR_KILLS:
       return listFactionWarfareKillHistoryRows(hours);
     default:
@@ -663,9 +642,23 @@ class MapService extends BaseService {
     return buildIndustryCostIndexDict(activityID);
   }
 
-  Handle_GetMyExtraMapInfo() {
-    log.debug("[MapService] GetMyExtraMapInfo called");
-    return buildEmptyRowset(CORP_MEMBER_COLUMNS);
+  Handle_GetMyExtraMapInfo(_args, session) {
+    const authority = getPersistedCorporationAuthority(session);
+    if (!authority) return buildEmptyRowset(CORP_MEMBER_COLUMNS);
+    const rows = [];
+    for (const memberSession of getSessions()) {
+      if (Number(memberSession.corporationID ?? memberSession.corpid) !== authority.corporationID ||
+          !memberSession._space || isDockedSession(memberSession)) continue;
+      const locationID = Number(memberSession._space.systemID);
+      if (!worldData.getSolarSystemByID(locationID)) continue;
+      const member = getPersistedCorporationAuthority(memberSession);
+      if (member?.corporationID === authority.corporationID &&
+          findSessionByCharacterID(member.characterID) === memberSession) {
+        rows.push([member.characterID, locationID]);
+      }
+    }
+    rows.sort((left, right) => left[0] - right[0]);
+    return buildRowset(CORP_MEMBER_COLUMNS, rows, MAP_ROWSET);
   }
 
   // The standings toward the session's character, for the star map's My Available Agents filter

@@ -92,6 +92,7 @@ const {
 const {
   bumpDogmaInvalidationVersion,
 } = require(path.join(__dirname, "./dogmaInvalidationVersion"));
+const { noteLocationDogmaChanged } = require(path.join(__dirname, "./locationDogmaVersion"));
 const {
   resolveModuleParityFamily,
 } = require(path.join(
@@ -120,18 +121,10 @@ const {
   resolveCharacterCreationSchoolIDForRace,
   resolveCharacterCreationSchoolProfile,
 } = require(path.join(__dirname, "./characterCreationData"));
-// The seam, not the mod module. This require is eager -- it runs at module
-// load -- which is exactly why it has to name a stock one: requiring the pilot
-// directory from here made Living Universe load whenever anything read a
-// character, and made this file unloadable without the mod present. The
-// authority is empty until the directory registers itself at its own load, and
-// every read below happens inside a function, long after that. What an empty
-// one answers, and why that is the safe answer here, is written up in
-// services/_shared/syntheticPilotAuthority.
-const syntheticPilotAuthority = require(path.join(
-  __dirname,
-  "../_shared/syntheticPilotAuthority",
-));
+// LU: a synthetic pilot (AI member) lives outside the characters table: every reader below answers
+// for it, every writer refuses it. This names the seam, not the LU module: it is empty until the
+// pilot directory registers itself (services/_shared/syntheticPilotAuthority).
+const syntheticPilotAuthority = require("../_shared/syntheticPilotAuthority");
 
 function getStructureState() {
   return require(path.join(__dirname, "../structure/structureState"));
@@ -463,16 +456,19 @@ function implantAndBoosterSignature(record) {
   return JSON.stringify([record && record.implants, record && record.boosters]);
 }
 
+// The pilot's security status (ship attribute 2610 in the fitting snapshot).
+function securitySignature(record) {
+  return JSON.stringify([
+    record && record.securityStatus,
+    record && record.securityRating,
+  ]);
+}
+
 function writeCharacterRecord(charId, record, options) {
-  if (syntheticPilotAuthority.getPilotRecord(charId)) {
-    return {
-      success: false,
-      errorMsg: "SYNTHETIC_PILOT_READ_ONLY",
-    };
-  }
-  const previousSignature = implantAndBoosterSignature(
-    readCharacters()[String(charId)],
-  );
+  if (syntheticPilotAuthority.getPilotRecord(charId)) return { success: false, errorMsg: "SYNTHETIC_PILOT_READ_ONLY" };
+  const previousRecord = readCharacters()[String(charId)];
+  const previousSignature = implantAndBoosterSignature(previousRecord);
+  const previousSecurity = securitySignature(previousRecord);
   const clonedRecord = cloneValue(record);
   const writeResult = options
     ? repo.write(CHARACTERS_TABLE, `/${String(charId)}`, clonedRecord, options)
@@ -487,6 +483,10 @@ function writeCharacterRecord(charId, record, options) {
   forgetCharacterRecord(charId);
   if (implantAndBoosterSignature(clonedRecord) !== previousSignature) {
     bumpDogmaInvalidationVersion();
+    noteLocationDogmaChanged(charId);
+  } else if (securitySignature(clonedRecord) !== previousSecurity) {
+    // Not an input of the global Dogma version: the character's stamp only.
+    noteLocationDogmaChanged(charId);
   }
 
   return {
@@ -498,12 +498,7 @@ function writeCharacterRecord(charId, record, options) {
 // Owner removal API: lets other domains delete a character record without
 // writing the characters table directly. Keeps characterRecordCache consistent.
 function removeCharacterRecord(charId) {
-  if (syntheticPilotAuthority.getPilotRecord(charId)) {
-    return {
-      success: false,
-      errorMsg: "SYNTHETIC_PILOT_READ_ONLY",
-    };
-  }
+  if (syntheticPilotAuthority.getPilotRecord(charId)) return { success: false, errorMsg: "SYNTHETIC_PILOT_READ_ONLY" };
   const removeResult = repo.remove(CHARACTERS_TABLE, `/${String(charId)}`);
   if (removeResult && removeResult.success) forgetCharacterRecord(charId);
   return {
@@ -1193,9 +1188,7 @@ function normalizeCharacterRecord(charId, record, options = {}) {
 
 function getCharacterRecord(charId, options = {}) {
   const syntheticPilot = syntheticPilotAuthority.getPilotRecord(charId);
-  if (syntheticPilot) {
-    return syntheticPilot;
-  }
+  if (syntheticPilot) return syntheticPilot;
   const record = readSharedCharacterRecord(charId, options);
   return record ? cloneValue(record) : null;
 }
@@ -1203,12 +1196,8 @@ function getCharacterRecord(charId, options = {}) {
 // The shared normalized record is deeply frozen. Use only for read-only
 // presentation; ordinary callers retain getCharacterRecord's private copy.
 function readSharedCharacterRecord(charId, options = {}) {
-  // Living Universe: synthetic pilots live outside the characters table, so the
-  // shared reader answers for them too, or callers of it would see no pilot.
   const syntheticPilot = syntheticPilotAuthority.getPilotRecord(charId);
-  if (syntheticPilot) {
-    return syntheticPilot;
-  }
+  if (syntheticPilot) return syntheticPilot;
   ensureMigrated();
 
   const characters = readCharacters();
@@ -1254,15 +1243,13 @@ function readSharedCharacterRecord(charId, options = {}) {
 // record exposes, so the derived identity is unchanged.
 function peekCharacterRecord(charId) {
   const syntheticPilot = syntheticPilotAuthority.getPilotRecord(charId);
-  if (syntheticPilot) {
-    return syntheticPilot;
-  }
+  if (syntheticPilot) return syntheticPilot;
   ensureMigrated();
   return readCharacters()[String(charId)] || null;
 }
 
-// Security recovery changes only these two aliases. Keep the owner write and
-// detached-copy boundary without normalizing the pilot's entire skill inventory.
+// LU: security recovery changes only these two aliases. Keeps the owner write and the detached copy
+// without normalizing the pilot's entire skill inventory.
 function updateCharacterSecurityStatus(charId, securityStatus) {
   const current = peekCharacterRecord(charId);
   if (!current || typeof current !== "object") return { success: false, errorMsg: "CHARACTER_NOT_FOUND" };
@@ -1270,12 +1257,7 @@ function updateCharacterSecurityStatus(charId, securityStatus) {
 }
 
 function updateCharacterRecord(charId, updater, options = {}) {
-  if (syntheticPilotAuthority.getPilotRecord(charId)) {
-    return {
-      success: false,
-      errorMsg: "SYNTHETIC_PILOT_READ_ONLY",
-    };
-  }
+  if (syntheticPilotAuthority.getPilotRecord(charId)) return { success: false, errorMsg: "SYNTHETIC_PILOT_READ_ONLY" };
   const currentRecord = getCharacterRecord(charId, {
     expectedLocationTransitionReason:
       options.expectedLocationTransitionReason,

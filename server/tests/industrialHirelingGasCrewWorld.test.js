@@ -23,7 +23,7 @@ test("a gas crew's Venture harvests a gas site's cloud into its own hold, durabl
 }, () => {
   process.env.EVEJS_CONTENT_PACKS_DIR = path.join(isolation.storeRoot, "gas-packs");
   require("../src/contentPacks/contentPackManager").installContentPack(
-    path.join(__dirname, "../../content-packs/evejs-gas-sites-1.2.1.json"), { engineVersion: "0.12.9" });
+    path.join(__dirname, "../../content-packs/evejs-gas-sites-1.2.2.json"), { engineVersion: "0.12.9" });
   const dungeon = require("../src/services/dungeon/dungeonRuntime");
   const authority = require("../src/services/dungeon/dungeonAuthority");
   const siteService = require("../src/services/dungeon/dungeonUniverseSiteService");

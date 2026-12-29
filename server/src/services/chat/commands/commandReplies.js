@@ -41,6 +41,12 @@ function handledResult(chatHub, session, options, message, success = true) {
   };
 }
 
+// Stock's own answer, for stock commands that do not say whether they did it or refused.
+function answeredResult(chatHub, session, options, message) {
+  emitChatFeedback(chatHub, session, options, message);
+  return { handled: true, message };
+}
+
 // A command that answered but refused. Same reply path, `success: false` on the
 // result, so a caller can tell "I handled this and did it" from "I handled this
 // and said no" without parsing the message text.
@@ -51,6 +57,7 @@ function rejectedResult(chatHub, session, options, message) {
 module.exports = {
   getFeedbackChannel,
   emitChatFeedback,
+  answeredResult,
   handledResult,
   rejectedResult,
 };

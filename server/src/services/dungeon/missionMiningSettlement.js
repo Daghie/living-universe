@@ -184,6 +184,14 @@ function reconcile(instanceOrID, options = {}) {
 }
 
 function extract(scene, source, rock, state, cycle) {
+  // A cycle is named by its boundary to the nearest millisecond. Time dilation
+  // moves the sim clock by fractions of one, so a laser's or a drone's boundary
+  // can fall between two. Each full cycle lasts at least a millisecond, so
+  // rounding keeps the names of a module's full cycles distinct and in order.
+  // A partial cycle cut off within a millisecond of the last boundary can
+  // round to that cycle's name, and then settles as its duplicate: it mines
+  // nothing more.
+  const cycleAtMs = Math.round(Number(cycle.cycleBoundaryMs));
   const instance = runtime().getInstance(Number(rock?.dungeonSiteInstanceID));
   const characterID = Number(source?.session?.characterID || source?.characterID || source?.pilotCharacterID);
   const ownerID = Number(instance?.ownership?.missionOwnerCharacterID || instance?.ownership?.characterID);
@@ -207,18 +215,18 @@ function extract(scene, source, rock, state, cycle) {
       (policy && Number(state.yieldTypeID) !== Number(policy.oreTypeID)) ||
       !Number.isSafeInteger(quantity) || quantity <= 0 || !Number.isSafeInteger(depleted) || depleted <= 0 ||
       depleted > Number(state.remainingQuantity) || !Number.isSafeInteger(Number(cycle.moduleID)) || Number(cycle.moduleID) <= 0 ||
-      !Number.isSafeInteger(Number(cycle.cycleBoundaryMs)) || Number(cycle.cycleBoundaryMs) <= 0) {
+      !Number.isSafeInteger(cycleAtMs) || cycleAtMs <= 0) {
     return { success: false, errorMsg: "MISSION_MINING_CYCLE_INVALID" };
   }
-  const key = `mission-mine:${instance.instanceID}:${rock.itemID}:${source.itemID}:${cycle.moduleID}:${cycle.cycleBoundaryMs}`;
+  const key = `mission-mine:${instance.instanceID}:${rock.itemID}:${source.itemID}:${cycle.moduleID}:${cycleAtMs}`;
   const intent = { version: 1, status: "prepared", grantKey: key, characterID, shipID: Number(source.itemID),
     rockID: Number(rock.itemID), dunObjectID: Number(rock.dunObjectID || rock.dungeonSourceObjectID) || null,
     typeID: Number(state.yieldTypeID), moduleID: Number(cycle.moduleID),
     flagID: Number(cycle.flagID), quantity, normalQuantity: Number(cycle.normalQuantity),
     wastedQuantity: Number(cycle.wastedQuantity), criticalHitQuantity: Number(cycle.criticalHitQuantity),
-    cycleAtMs: Number(cycle.cycleBoundaryMs), ...(sharedIncursion ? { incursionAtMs: require("../incursion/incursionClock").now() } : {}),
+    cycleAtMs, ...(sharedIncursion ? { incursionAtMs: require("../incursion/incursionClock").now() } : {}),
     beforeState: clone(state),
-    afterState: { ...clone(state), remainingQuantity: state.remainingQuantity - depleted, updatedAtMs: Number(cycle.cycleBoundaryMs) } };
+    afterState: { ...clone(state), remainingQuantity: state.remainingQuantity - depleted, updatedAtMs: cycleAtMs } };
   // The drone carries this intent in memory. The existing paid extraction
   // journal starts only once the load reaches the ship.
   if (cycle.carry === true) {
@@ -231,12 +239,30 @@ function extract(scene, source, rock, state, cycle) {
 }
 
 function deliverDroneOre(load, flagID, nowMs) {
+  return settleDroneLoad(load, { flagID }, nowMs);
+}
+
+// A drone whose load does not fit in the ship leaves it in a container in
+// space. The extraction settles into that container, so the mission pays for
+// the ore and the rock stays depleted.
+function jettisonDroneOre(load, containerID, nowMs) {
+  const { ITEM_FLAGS } = require("../inventory/itemStore");
+  return settleDroneLoad(load, { flagID: ITEM_FLAGS.HANGAR, containerID: Number(containerID) }, nowMs);
+}
+
+// A drone's load settles only while its mission site is active. Once the site
+// has ended, the load can never be granted.
+function canSettleDroneOre(load) {
+  return runtime().getInstanceReadOnly(load?.instanceID)?.lifecycleState === "active";
+}
+
+function settleDroneLoad(load, destination, nowMs) {
   const { instanceID, ...intent } = load;
-  const instance = runtime().getInstance(instanceID);
-  if (instance?.lifecycleState !== "active") {
+  if (!canSettleDroneOre(load)) {
     return { success: false, errorMsg: "MISSION_MINING_CANCELLED" };
   }
-  return settleExtraction(instance, { ...intent, flagID, deliveredAtMs: nowMs }, nowMs);
+  const instance = runtime().getInstance(instanceID);
+  return settleExtraction(instance, { ...intent, ...destination, deliveredAtMs: nowMs }, nowMs);
 }
 
 function settleExtraction(instance, intent, nowMs = intent.cycleAtMs) {
@@ -260,4 +286,6 @@ function beforePurge(instance) {
   if (!result.success) throw new Error(result.errorMsg);
 }
 
-module.exports = { isMissionRock, extract, deliverDroneOre, reconcile, beforePurge, policyFor };
+module.exports = {
+  isMissionRock, extract, canSettleDroneOre, deliverDroneOre, jettisonDroneOre, reconcile, beforePurge, policyFor,
+};

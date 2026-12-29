@@ -9,7 +9,6 @@ const { isDeepStrictEqual } = require("util");
 const {
   createTableRepository,
 } = require(path.join(__dirname, "../../gameStore/tableRepository"));
-const gameStore = require(path.join(__dirname, "../../gameStore"));
 const {
   isRetiredMissionTemplateIdentifier,
 } = require(path.join(__dirname, "../../config/productionMissionPolicy"));
@@ -87,66 +86,14 @@ let coldPendingSiteHazardEntries = null;
 // Only reuse the cache as a persistence mirror after a fully successful write.
 let persistedMirrorTrusted = false;
 
-// Cache records are replaced, never mutated in place. Reuse their derived
-// membership while rebuilding the ordinary indexes, without retaining old sites.
-const encounterEntityIDsByInstance = new WeakMap();
-
-function getEncounterEntityIDs(instance) {
-  let ids = encounterEntityIDsByInstance.get(instance);
-  if (!ids) {
-    ids = new Set();
-    for (const encounter of Object.values(instance.spawnState?.encounterStatesByKey || {})) {
-      for (const value of [encounter?.spawnedEntityIDs, encounter?.remainingEntityIDs]) {
-        for (const id of normalizeIDList(value)) ids.add(id);
-      }
-    }
-    encounterEntityIDsByInstance.set(instance, ids);
-  }
-  return ids;
-}
-
-// LU port 261108.1: stock's mutateState now updates its indexes incrementally
-// (dungeonRuntimeIndexes) instead of rebuilding the cache, so the LU encounter
-// membership index must follow the same changed-row delta.
-function updateEncounterEntityIndex(cacheState, changes) {
-  const index = cacheState.instanceIDsByEncounterEntityID;
-  if (!index) return;
-  for (const [key, { before, after }] of changes) {
-    const instanceID = Number(key);
-    const beforeIDs = before ? getEncounterEntityIDs(before) : new Set();
-    const afterIDs = after ? getEncounterEntityIDs(after) : new Set();
-    for (const entityID of beforeIDs) {
-      if (afterIDs.has(entityID)) continue;
-      const members = index.get(String(entityID));
-      if (!members) continue;
-      const position = members.indexOf(instanceID);
-      if (position >= 0) members.splice(position, 1);
-      if (members.length === 0) index.delete(String(entityID));
-    }
-    for (const entityID of afterIDs) {
-      if (beforeIDs.has(entityID)) continue;
-      appendIndex(index, entityID, instanceID);
-    }
-  }
-}
-
-// The durable copy comes from gameStore memory (see gameStore.readDurable), not a
-// SQLite read back through the instance view.
+// A private copy of the stored table value. This process owns the table, so the
+// store's memory holds every write, including those the next save slot will write.
 function readPersistedTable(table, pathArg) {
-  if (repo && typeof repo.readPersisted === "function") {
-    return repo.readPersisted(table, pathArg);
-  }
-  if (gameStore && typeof gameStore.readDurable === "function") {
-    return gameStore.readDurable(table, pathArg);
-  }
-  if (gameStore && typeof gameStore.readPersisted === "function") {
-    return gameStore.readPersisted(table, pathArg);
-  }
-  return {
-    success: false,
-    errorMsg: "DUNGEON_DURABLE_READ_UNAVAILABLE",
-    data: null,
-  };
+  const saved = require("../../_secondary/dungeonSaveFence").readSaved(table, pathArg); // LU: tables save separately
+  if (saved) return saved;
+  const result = repo.read(table, pathArg);
+  if (!result || result.success !== true) return result;
+  return { ...result, data: cloneValue(result.data) };
 }
 
 function toInt(value, fallback = 0) {
@@ -654,7 +601,6 @@ function buildCache(sourceState = null) {
   const instanceIDsByFamily = new Map();
   const instanceIDsByLifecycle = new Map();
   const instanceIDBySiteKey = new Map();
-  const instanceIDsByEncounterEntityID = new Map();
   const activeExpiringEntries = [];
   const activeUniversePersistentExpiringEntries = [];
   const universePersistentTerminalInstanceIDs = [];
@@ -665,10 +611,6 @@ function buildCache(sourceState = null) {
     const summary = buildInstanceSummary(instance);
     instancesByID.set(instance.instanceID, instance);
     summariesByID.set(instance.instanceID, summary);
-
-    for (const entityID of getEncounterEntityIDs(instance)) {
-      appendIndex(instanceIDsByEncounterEntityID, entityID, instance.instanceID);
-    }
 
     appendIndex(instanceIDsBySystem, instance.solarSystemID, instance.instanceID);
     appendIndex(instanceIDsByTemplate, instance.templateID, instance.instanceID);
@@ -742,7 +684,6 @@ function buildCache(sourceState = null) {
     instanceIDsByFamily,
     instanceIDsByLifecycle,
     instanceIDBySiteKey,
-    instanceIDsByEncounterEntityID,
     activeExpiringEntries,
     activeUniversePersistentExpiringEntries,
     nextActiveExpiryAtMs,
@@ -816,11 +757,9 @@ function peekPendingSiteHazardEntry(instanceID) {
   return peekPendingSiteHazardIndex().get(Math.max(0, toInt(instanceID, 0))) || null;
 }
 
-// Preserve per-row persistence for shared dungeon users. A normal
-// mutation only updates the changed instance/scalar rows and lets gameStore's
-// worker flush them asynchronously. Callers that explicitly request durability
-// add one synchronous table flush, but never replace the table root or read the
-// full table back on the event loop.
+// Preserve per-row persistence for shared dungeon users. A mutation only
+// updates the changed instance/scalar rows and lets gameStore's save slot write
+// them. It never replaces the table root or reads the full table back.
 function readPersistedDiffPath(state, pathSuffix) {
   const segments = String(pathSuffix || "").split("/").filter(Boolean);
   let current = state;
@@ -837,7 +776,7 @@ function readPersistedDiffPath(state, pathSuffix) {
   return { exists: true, value: cloneValue(current) };
 }
 
-function rollbackPersistedDiff(currentState, pathSuffixes, options = {}) {
+function rollbackPersistedDiff(currentState, pathSuffixes) {
   const errors = [];
   const uniquePaths = [...new Set(pathSuffixes)].reverse();
   for (const pathSuffix of uniquePaths) {
@@ -864,29 +803,8 @@ function rollbackPersistedDiff(currentState, pathSuffixes, options = {}) {
     }
   }
 
-  let flushResult = null;
-  if (
-    errors.length === 0 &&
-    options.durable === true &&
-    repo &&
-    typeof repo.flushTableSync === "function"
-  ) {
-    try {
-      flushResult = repo.flushTableSync(DUNGEON_RUNTIME_TABLE);
-    } catch (error) {
-      flushResult = {
-        success: false,
-        errorMsg: error && error.message || "ROLLBACK_FLUSH_THROWN",
-      };
-    }
-    if (!flushResult || flushResult.success !== true) {
-      errors.push(`flush:${flushResult && flushResult.errorMsg || "ROLLBACK_FLUSH_FAILED"}`);
-    }
-  }
-
   return {
     success: errors.length === 0,
-    durable: Boolean(flushResult && flushResult.success === true),
     errors,
   };
 }
@@ -896,31 +814,8 @@ function buildPersistedDiffFailure(
   cause,
   currentState,
   pathSuffixes,
-  options = {},
-  fenceTimedOut = false,
 ) {
-  // A fence that timed out is pending, not failed: the batch stays queued in the
-  // persistence worker and commits later (gameStore/index.js:3606-3618), so it is
-  // not permission to roll back. Rewriting the previous rows behind it would post
-  // a second batch; a crash between the two leaves the value the caller was told
-  // was rolled back on disk, and the stale cache would rewrite it again on the
-  // next save. Keep the attempted value: the store's copy already holds it, and
-  // dropping the service cache makes the next read rebuild from that copy (a
-  // restarted process sees whatever the queued batch has landed). Never fence twice.
-  if (fenceTimedOut === true) {
-    clearRuntimeCache();
-    return {
-      changed: 0,
-      success: false,
-      durable: false,
-      errorMsg: String(errorMsg || "DUNGEON_RUNTIME_STATE_WRITE_FAILED"),
-      cause: cause ? String(cause) : null,
-      rollback: { success: true, durable: false, skipped: true, reason: "timedOut" },
-    };
-  }
-  const rollback = rollbackPersistedDiff(currentState, pathSuffixes, {
-    durable: options.durable === true,
-  });
+  const rollback = rollbackPersistedDiff(currentState, pathSuffixes);
   return {
     changed: 0,
     success: false,
@@ -1037,7 +932,6 @@ function applyPersistedDiff(nextState, options = {}, knownCurrentState = null, c
         error && error.message,
         current,
         affectedPaths,
-        options,
       );
     }
     if (!writeResult || writeResult.success !== true) {
@@ -1046,7 +940,6 @@ function applyPersistedDiff(nextState, options = {}, knownCurrentState = null, c
         writeResult && writeResult.cause,
         current,
         affectedPaths,
-        options,
       );
     }
   }
@@ -1060,7 +953,6 @@ function applyPersistedDiff(nextState, options = {}, knownCurrentState = null, c
         error && error.message,
         current,
         affectedPaths,
-        options,
       );
     }
     if (!(
@@ -1072,58 +964,22 @@ function applyPersistedDiff(nextState, options = {}, knownCurrentState = null, c
         null,
         current,
         affectedPaths,
-        options,
       );
     }
   }
 
   const changed = writes.length + removes.length;
-  if (options.durable !== true) {
-    persistedMirrorTrusted = true;
-    return {
-      changed,
-      success: true,
-      durable: false,
-      unchanged: changed === 0,
-    };
-  }
-  if (!repo || typeof repo.flushTableSync !== "function") {
-    return buildPersistedDiffFailure(
-      "DUNGEON_DURABLE_COMMIT_UNAVAILABLE",
-      null,
-      current,
-      affectedPaths,
-      options,
-    );
-  }
-  let flushResult;
-  try {
-    flushResult = repo.flushTableSync(DUNGEON_RUNTIME_TABLE);
-  } catch (error) {
-    return buildPersistedDiffFailure(
-      "DUNGEON_RUNTIME_STATE_FLUSH_FAILED",
-      error && error.message,
-      current,
-      affectedPaths,
-      options,
-      Boolean(error && (error.timedOut === true || error.code === "PERSISTENCE_SYNC_WAIT_TIMEOUT")),
-    );
-  }
-  if (!flushResult || flushResult.success !== true) {
-    return buildPersistedDiffFailure(
-      flushResult && flushResult.errorMsg || "DUNGEON_RUNTIME_STATE_FLUSH_FAILED",
-      null,
-      current,
-      affectedPaths,
-      options,
-      Boolean(flushResult && flushResult.timedOut === true),
-    );
-  }
+  // LU: tables save separately, so a durable change waits for its rows.
+  const unsaved = options.durable === true && require("../../_secondary/dungeonSaveFence").settleDiff(repo, DUNGEON_RUNTIME_TABLE, {
+    fail: (errorMsg, cause) => buildPersistedDiffFailure(errorMsg, cause, current, affectedPaths),
+    dropCache: clearRuntimeCache,
+  });
+  if (unsaved) return unsaved;
   persistedMirrorTrusted = true;
   return {
     changed,
     success: true,
-    durable: true,
+    durable: options.durable === true,
     unchanged: changed === 0,
   };
 }
@@ -1352,7 +1208,6 @@ function mutateState(mutator, options = {}) {
       });
     }
     updateIncrementalIndexes(cache, changes, normalizedNext);
-    updateEncounterEntityIndex(cache, changes);
   } else {
     cache = buildCache(normalizedNext);
   }
@@ -1518,6 +1373,17 @@ function filterSummaryList(instanceIDs, options = {}) {
       ) {
         return false;
       }
+      if (options.encounterEntityID !== undefined && // LU: the sites one killed ship belongs to
+        !require("../../_secondary/dungeonRuntimeSeams").holdsEncounterEntity(
+          ensureCache().state.instancesByID[String(summary.instanceID)], options.encounterEntityID)) {
+        return false;
+      }
+      if (options.siteOrigin && summary.siteOrigin !== options.siteOrigin) {
+        return false;
+      }
+      if (options.ownerCharacterID && summary.ownership.characterID !== options.ownerCharacterID) {
+        return false;
+      }
       return true;
     })
     .map((summary) => cloneValue(summary));
@@ -1527,15 +1393,6 @@ function listInstanceSummariesBySystem(solarSystemID, options = {}) {
   const normalizedSystemID = Math.max(0, toInt(solarSystemID, 0));
   if (normalizedSystemID <= 0) {
     return [];
-  }
-  if (options.encounterEntityID !== undefined) {
-    const cacheState = ensureCache();
-    const instanceIDs = cacheState.instanceIDsByEncounterEntityID.get(
-      String(Math.max(0, toInt(options.encounterEntityID, 0))),
-    ) || [];
-    return filterSummaryList(instanceIDs.filter(id =>
-      cacheState.summariesByID.get(id)?.solarSystemID === normalizedSystemID,
-    ).sort((left, right) => left - right), options);
   }
   const indexMap = options.activeOnly === true
     ? ensureCache().activeInstanceIDsBySystem
@@ -1640,35 +1497,14 @@ function listUniversePersistentLifecycleEntries(options = {}) {
   const entries = [];
   const append = instance => {
     if (!isUniversePersistentInstance(instance)) return;
-    const flags = instance.runtimeFlags || {};
-    const entry = {
+    entries.push({
       instanceID: instance.instanceID,
       solarSystemID: instance.solarSystemID,
       lifecycleState: instance.lifecycleState,
       lifecycleReason: instance.lifecycleReason,
       siteOrigin: instance.siteOrigin,
-      // LU: gasSiteCatalog.isAmbientGas/respawnAt classify these rows. Without
-      // them an expired gas site reads as "rotate now" while the gas lifecycle
-      // waits 24h, and the one global site timer stays unsettled.
-      siteFamily: instance.siteFamily,
-      runtimeFlags: {
-        universeSeeded: flags.universeSeeded,
-        universePersistent: flags.universePersistent,
-        generatedMining: flags.generatedMining,
-        missionRuntime: flags.missionRuntime,
-      },
       timers: { ...instance.timers },
-    };
-    if (instance.siteFamily === "gas") {
-      entry.metadata = {
-        spawnFamilyKey: instance.metadata && instance.metadata.spawnFamilyKey,
-        gasDepletedAtMs: instance.metadata && instance.metadata.gasDepletedAtMs,
-      };
-      entry.spawnState = {
-        spawnFamilyKey: instance.spawnState && instance.spawnState.spawnFamilyKey,
-      };
-    }
-    entries.push(entry);
+    });
   };
   if (Array.isArray(options.systemIDs)) {
     for (const systemID of normalizeIDList(options.systemIDs)) {

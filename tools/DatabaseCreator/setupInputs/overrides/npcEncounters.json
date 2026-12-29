@@ -4436,6 +4436,87 @@
       ]
     },
     {
+      "lootTableID": "loot_wormhole_escalation_upgraded_avenger",
+      "name": "Wormhole Escalation Loot - Upgraded Avenger",
+      "description": "Fixed TQ blue loot, 50M ISK at NPC buy prices, the same on every wreck. The value is from the community wormhole PvE guide's Avenger tab (50M since 2025-09-29); PN22.02 2024-11-28.1 confirms only that the value was raised; TQ publishes no item breakdown, so the mix is chosen to match it exactly.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30747,
+          "name": "Sleeper Drone AI Nexus",
+          "quantity": 6
+        },
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 8
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 12
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 10
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_wormhole_escalation_drifter_response",
+      "name": "Wormhole Escalation Loot - Drifter Response Battleship",
+      "description": "Fixed TQ blue loot, 300M ISK at NPC buy prices, the same on every wreck. The value is from EVE University's Sleepers page (300M of Sleeper blue loot) and the wormhole PvE guide's Drifter tab; TQ publishes no item breakdown, so the mix is chosen to match it exactly.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30747,
+          "name": "Sleeper Drone AI Nexus",
+          "quantity": 40
+        },
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 40
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 60
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 50
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_wormhole_escalation_drifter_recon",
+      "name": "Wormhole Escalation Loot - Drifter Recon Battleship",
+      "description": "Fixed TQ blue loot, 100M ISK at NPC buy prices, the same on every wreck. The value is from the wormhole PvE guide's Drifter tab; TQ publishes no item breakdown, so the mix is chosen to match it exactly.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30747,
+          "name": "Sleeper Drone AI Nexus",
+          "quantity": 12
+        },
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 16
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 24
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 20
+        }
+      ]
+    },
+    {
       "lootTableID": "loot_sleeper_blue_small",
       "name": "Sleeper Blue Loot - Frigates",
       "description": "Rule-backed Sleeper component loot for Emergent (frigate) Sleeper wrecks. No modules or ammunition; never empty.",
@@ -4540,6 +4621,255 @@
           "weight": 3,
           "quantityMin": 1,
           "quantityMax": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_emergent_basic",
+      "name": "Sleeper Blue Loot - Emergent Patroller, Watchman, Escort",
+      "description": "Fixed TQ blue loot, 400k ISK at NPC buy prices, the same on every wreck. Item counts from the 2010 forum breakdown, repriced at SDE base prices; reproduces the sheet's site totals.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_emergent_intermediate",
+      "name": "Sleeper Blue Loot - Emergent Defender, Upholder, Preserver",
+      "description": "Fixed TQ blue loot, 1,400k ISK at NPC buy prices, the same on every wreck. Item counts from the 2010 forum breakdown, repriced at SDE base prices; reproduces the sheet's site totals.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 2
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_emergent_advanced",
+      "name": "Sleeper Blue Loot - Emergent Sentinel, Keeper, Warden",
+      "description": "Fixed TQ blue loot, 2,800k ISK at NPC buy prices, the same on every wreck. TQ publishes only the ISK total for this hull; the item mix is chosen to match it exactly.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 4
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_awakened_basic",
+      "name": "Sleeper Blue Loot - Awakened Patroller, Watchman, Escort",
+      "description": "Fixed TQ blue loot, 1,000k ISK at NPC buy prices, the same on every wreck. Item counts from the 2010 forum breakdown, repriced at SDE base prices; reproduces the sheet's site totals.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_awakened_intermediate",
+      "name": "Sleeper Blue Loot - Awakened Defender, Upholder, Preserver",
+      "description": "Fixed TQ blue loot, 2,900k ISK at NPC buy prices, the same on every wreck. Item counts from the 2010 forum breakdown, repriced at SDE base prices; reproduces the sheet's site totals.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 1
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 2
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_awakened_advanced",
+      "name": "Sleeper Blue Loot - Awakened Sentinel, Keeper, Warden",
+      "description": "Fixed TQ blue loot, 5,800k ISK at NPC buy prices, the same on every wreck. TQ publishes only the ISK total for this hull; the item mix is chosen to match it exactly.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 2
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 4
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_sleepless_basic",
+      "name": "Sleeper Blue Loot - Sleepless Patroller, Watchman, Escort",
+      "description": "Fixed TQ blue loot, 3,900k ISK at NPC buy prices, the same on every wreck. Item counts from the 2010 forum breakdown, repriced at SDE base prices; reproduces the sheet's site totals.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 7
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_sleepless_outguard",
+      "name": "Sleeper Blue Loot - Sleepless Outguard",
+      "description": "Fixed TQ blue loot, 2,900k ISK at NPC buy prices, the same on every wreck. Item counts from the 2010 forum breakdown, repriced at SDE base prices; reproduces the sheet's site totals.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 1
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 2
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_sleepless_intermediate",
+      "name": "Sleeper Blue Loot - Sleepless Defender, Upholder, Preserver",
+      "description": "Fixed TQ blue loot, 9,300k ISK at NPC buy prices, the same on every wreck. Item counts from the 2010 forum breakdown, repriced at SDE base prices; reproduces the sheet's site totals.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30747,
+          "name": "Sleeper Drone AI Nexus",
+          "quantity": 1
+        },
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 1
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 4
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_sleepless_safeguard",
+      "name": "Sleeper Blue Loot - Sleepless Safeguard",
+      "description": "Fixed TQ blue loot, 12,400k ISK at NPC buy prices, the same on every wreck. TQ publishes only the ISK total for this hull; the item mix is chosen to match it exactly.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30747,
+          "name": "Sleeper Drone AI Nexus",
+          "quantity": 2
+        },
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 1
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 1
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_sleepless_advanced",
+      "name": "Sleeper Blue Loot - Sleepless Sentinel, Keeper, Warden",
+      "description": "Fixed TQ blue loot, 15,900k ISK at NPC buy prices, the same on every wreck. TQ publishes only the ISK total for this hull; the item mix is chosen to match it exactly.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30747,
+          "name": "Sleeper Drone AI Nexus",
+          "quantity": 2
+        },
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 2
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 5
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "lootTableID": "loot_sleeper_blue_sleepless_guardian",
+      "name": "Sleeper Blue Loot - Sleepless Guardian",
+      "description": "Fixed TQ blue loot, 20,900k ISK at NPC buy prices, the same on every wreck. TQ publishes only the ISK total for this hull; the item mix is chosen to match it exactly.",
+      "guaranteedEntries": [
+        {
+          "typeID": 30747,
+          "name": "Sleeper Drone AI Nexus",
+          "quantity": 3
+        },
+        {
+          "typeID": 30746,
+          "name": "Ancient Coordinates Database",
+          "quantity": 2
+        },
+        {
+          "typeID": 30745,
+          "name": "Sleeper Data Library",
+          "quantity": 5
+        },
+        {
+          "typeID": 30744,
+          "name": "Neural Network Analyzer",
+          "quantity": 2
         }
       ]
     }

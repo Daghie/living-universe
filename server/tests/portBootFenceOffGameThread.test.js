@@ -69,9 +69,9 @@ test("BT-1c only the boot preflight waits: the shutdown path and a store without
   assert.equal((text.match(/waitForDirtyTableFlushes/g) || []).length >= 2, true);
   const shutdown = /function shutdown\(\) \{[\s\S]*?\n  \}\n/.exec(text)[0];
   assert.doesNotMatch(shutdown, /waitForDirtyTableFlushes|waitForBootSaves/);
-  const store = fs.readFileSync(path.join(SRC, "gameStore/index.js"), "utf8");
+  const store = fs.readFileSync(path.join(SRC, "gameStore/luSaveEngine.js"), "utf8");
   assert.match(store, /function waitForDirtyTableFlushes\(\)/);
-  assert.match(store, /\.filter\(table => !tableFlushHolds\.has\(table\) && !suspendedTableFlushes\.has\(table\)\)/, "held / suspended tables are not waited for");
+  assert.match(store, /\.filter\(table => !host\.tableFlushHolds\.has\(table\) && !suspendedTableFlushes\.has\(table\)\)/, "held / suspended tables are not waited for");
   assert.match(store, /^\s+waitForDirtyTableFlushes,$/m, "exported");
 });
 

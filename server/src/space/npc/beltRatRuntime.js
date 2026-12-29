@@ -20,6 +20,9 @@ const {
   npcProfileHasDamageableHull,
 } = require(path.join(__dirname, "./npcHullDamageability"));
 const {
+  classifyNpcHull,
+} = require(path.join(__dirname, "./npcClassification"));
+const {
   PIRATE_FACTION_BY_REGION_ID,
   resolvePirateFactionKeyForSystem,
 } = require(path.join(__dirname, "./pirateFactionPolicy"));
@@ -27,10 +30,10 @@ const {
   ENTITY_TYPE,
 } = require(path.join(__dirname, "../entityConstants"));
 
+const beltQuietWindow = require("../../_secondary/beltQuietWindow"); // LU: quiet first visit
 const OPERATOR_KIND = "asteroidBeltRat";
 const DEFAULT_LANDING_RADIUS_METERS = 250_000;
 const OCCUPIED_SITE_CHECK_INTERVAL_MS = 30_000;
-const MIN_FIRST_VISIT_DELAY_MS = 900_000;
 
 const STANDARD_POOL_QUERY_BY_FACTION = Object.freeze({
   blood: "blood",
@@ -407,14 +410,6 @@ function resolveBeltRatConfig(options = {}) {
       0,
       toInt(resolveConfigValue("asteroidBeltNpcRatRespawnCooldownMs", options), 1_200_000),
     ),
-    firstVisitDelayMinMs: Math.max(
-      MIN_FIRST_VISIT_DELAY_MS,
-      toInt(resolveConfigValue("asteroidBeltNpcRatFirstVisitDelayMinMs", options), 900_000),
-    ),
-    firstVisitDelayMaxMs: Math.max(
-      MIN_FIRST_VISIT_DELAY_MS,
-      toInt(resolveConfigValue("asteroidBeltNpcRatFirstVisitDelayMaxMs", options), 1_200_000),
-    ),
     maxActiveGroupsPerBelt: Math.max(
       1,
       toInt(resolveConfigValue("asteroidBeltNpcRatMaxActiveGroupsPerBelt", options), 1),
@@ -429,6 +424,15 @@ function resolveBeltRatConfig(options = {}) {
     spawnDistanceMeters: Math.max(
       1_000,
       toFiniteNumber(resolveConfigValue("asteroidBeltNpcRatSpawnDistanceMeters", options), 30_000),
+    ),
+    eliteChance: clamp(
+      resolveConfigValue("asteroidBeltNpcRatEliteRatio", options),
+      0,
+      1,
+    ),
+    eliteBountyFactor: Math.max(
+      0,
+      toFiniteNumber(resolveConfigValue("asteroidBeltNpcRatEliteBountyFactor", options), 0),
     ),
     specialsEnabled:
       resolveConfigValue("asteroidBeltNpcRatSpecialsEnabled", options) !== false,
@@ -503,10 +507,6 @@ function getOrCreateBeltState(systemID, beltID) {
       beltID: toPositiveInt(beltID, 0),
       lastRollAtMs: Number.NEGATIVE_INFINITY,
       lastSpawnAtMs: Number.NEGATIVE_INFINITY,
-      firstVisitedAtMs: null,
-      firstSpawnEligibleAtMs: Number.NEGATIVE_INFINITY,
-      lastSeenActiveAtMs: Number.NEGATIVE_INFINITY,
-      lastClearedAtMs: Number.NEGATIVE_INFINITY,
       spawnSequence: 0,
       spawnedEntityIDs: new Set(),
     };
@@ -515,28 +515,8 @@ function getOrCreateBeltState(systemID, beltID) {
   return state;
 }
 
-function resolveFirstVisitDelayMs(resolvedConfig, options = {}) {
-  const minMs = resolvedConfig.firstVisitDelayMinMs;
-  const maxMs = Math.max(minMs, resolvedConfig.firstVisitDelayMaxMs);
-  return minMs === maxMs
-    ? minMs
-    : minMs + Math.floor(random(options) * ((maxMs - minMs) + 1));
-}
-
-function noteBeltVisit(state, nowMs, resolvedConfig, options = {}) {
-  if (state.firstVisitedAtMs === null) {
-    state.firstVisitedAtMs = nowMs;
-    state.firstSpawnEligibleAtMs = nowMs + resolveFirstVisitDelayMs(resolvedConfig, options);
-  }
-  return state;
-}
-
-function isLivingPilotVisitor(ship) {
-  return Boolean(
-    ship && ship.kind === "ship" && ship.nativeNpc === true &&
-    ship.livingUniverseFlightID && ship.livingUniversePirate !== true &&
-    ship.position && ship.mode !== "WARP" && !ship.removed && !ship.destroyed
-  );
+function quietWindowTools(options) {
+  return { read: (key) => resolveConfigValue(key, options), random: () => random(options) };
 }
 
 function isAsteroidBeltEntity(entity) {
@@ -696,37 +676,27 @@ function resolveSpawnCount(securityProfile, options = {}) {
   return minCount + Math.floor(random(options) * ((maxCount - minCount) + 1));
 }
 
-function buildProfileIDForFactionHull(factionKey, hullClass, options = {}) {
-  return chooseStandardPoolProfileIDForFactionHull(factionKey, hullClass, options);
-}
-
-function normalizeHullClass(value) {
-  return String(value || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
-}
-
-function profileMatchesHullClass(profile, hullClass) {
-  const normalizedHullClass = normalizeHullClass(hullClass);
-  if (!normalizedHullClass) {
-    return false;
+// A pool holds plain and elite rats of a hull class at one weight: 10 of the 30
+// Guristas frigates are Dire ones. So the tier is picked first, and how often an
+// elite comes up does not depend on how many of them the pool lists. The two
+// tiers are told apart by bounty within the class: plain frigates end at 13,000
+// ISK and elite ones start at 24,000, plain cruisers end at 117,500 and elite
+// ones start at 240,000. The other classes have no elite rats.
+function pickBeltRatTier(candidates, resolvedConfig, options) {
+  const bounties = candidates.map((entry) => entry.bounty).filter((bounty) => bounty > 0);
+  if (resolvedConfig.eliteBountyFactor <= 0 || bounties.length <= 0) {
+    return candidates;
   }
-  const haystack = [
-    profile && profile.profileID,
-    profile && profile.name,
-    profile && profile.description,
-    profile && profile.shipNameTemplate,
-    ...(Array.isArray(profile && profile.aliases) ? profile.aliases : []),
-  ]
-    .join(" ")
-    .toLowerCase()
-    .replace(/[_-]+/g, " ");
-  if (normalizedHullClass === "battlecruiser") {
-    return /(^|[^a-z])battle\s*cruiser([^a-z]|$)/.test(haystack);
+  const eliteBounty = Math.min(...bounties) * resolvedConfig.eliteBountyFactor;
+  const elite = candidates.filter((entry) => entry.bounty >= eliteBounty);
+  const plain = candidates.filter((entry) => entry.bounty < eliteBounty);
+  if (elite.length <= 0 || plain.length <= 0) {
+    return candidates;
   }
-  const pattern = new RegExp(`(^|[^a-z])${normalizedHullClass}([^a-z]|$)`);
-  return pattern.test(haystack.replace(/\s+/g, " "));
+  return random(options) > 1 - resolvedConfig.eliteChance ? elite : plain;
 }
 
-function chooseStandardPoolProfileIDForFactionHull(factionKey, hullClass, options = {}) {
+function chooseStandardPoolProfileIDForFactionHull(factionKey, hullClass, resolvedConfig, options = {}) {
   const poolQuery = STANDARD_POOL_QUERY_BY_FACTION[factionKey] || "";
   if (!poolQuery) {
     return null;
@@ -737,35 +707,40 @@ function chooseStandardPoolProfileIDForFactionHull(factionKey, hullClass, option
   const candidates = [];
   for (const entry of entries) {
     const profileID = String(entry && entry.profileID || "").trim();
-    if (!profileID) {
+    const weight = Math.max(0, toFiniteNumber(entry && entry.weight, 0));
+    if (!profileID || weight <= 0) {
       continue;
     }
     const definition = buildNpcDefinition(profileID);
-    if (!definition || !profileMatchesHullClass(definition.profile, hullClass)) {
+    // The class comes from the hull's SDE group, not from the NPC's name: the
+    // "Guristas Destroyer" is a battleship.
+    if (
+      !definition ||
+      classifyNpcHull(definition.profile.shipTypeID).hullClass !== hullClass ||
+      !npcProfileHasDamageableHull(definition.profile)
+    ) {
       continue;
     }
-    if (!npcProfileHasDamageableHull(definition.profile)) {
-      continue;
-    }
-    const weight = Math.max(0, toFiniteNumber(entry && entry.weight, 0));
-    if (weight <= 0) {
-      continue;
-    }
-    candidates.push({ profileID, weight });
+    candidates.push({
+      profileID,
+      weight,
+      bounty: toFiniteNumber(definition.profile.bounty, 0),
+    });
   }
   if (candidates.length <= 0) {
     return null;
   }
 
-  const totalWeight = candidates.reduce((sum, entry) => sum + entry.weight, 0);
+  const tier = pickBeltRatTier(candidates, resolvedConfig, options);
+  const totalWeight = tier.reduce((sum, entry) => sum + entry.weight, 0);
   let roll = random(options) * totalWeight;
-  for (const entry of candidates) {
+  for (const entry of tier) {
     roll -= entry.weight;
     if (roll < 0) {
       return entry.profileID;
     }
   }
-  return candidates[candidates.length - 1].profileID;
+  return tier[tier.length - 1].profileID;
 }
 
 function applyAsteroidBeltPresentation(definition) {
@@ -1129,7 +1104,12 @@ function buildBeltRatSpawnPlan(systemID, options = {}) {
   const profileIDs = [];
   for (let index = 0; index < count; index += 1) {
     const hullClass = chooseWeightedKey(securityProfile.hullWeights, options) || "frigate";
-    const profileID = buildProfileIDForFactionHull(factionKey, hullClass, options);
+    const profileID = chooseStandardPoolProfileIDForFactionHull(
+      factionKey,
+      hullClass,
+      resolvedConfig,
+      options,
+    );
     const definition = profileID
       ? applyAsteroidBeltPresentation(buildNpcDefinition(profileID))
       : null;
@@ -1273,23 +1253,10 @@ function maybeSpawnForBeltArrival(scene, session, beltEntity, options = {}) {
   const systemID = toPositiveInt(scene.systemID, toPositiveInt(beltEntity.solarSystemID, 0));
   const state = getOrCreateBeltState(systemID, beltEntity.itemID);
   const nowMs = Number.isFinite(Number(options.nowMs)) ? Number(options.nowMs) : nowProvider();
-  if (options.forceSpawn !== true) {
-    noteBeltVisit(state, nowMs, resolvedConfig, options);
-    if (nowMs < state.firstSpawnEligibleAtMs) {
-      return {
-        success: true,
-        spawned: false,
-        reason: "FIRST_VISIT_DELAY",
-        eligibleAtMs: state.firstSpawnEligibleAtMs,
-      };
-    }
-  }
+  const quiet = options.forceSpawn === true ? null : beltQuietWindow.gate(state, nowMs, quietWindowTools(options));
+  if (quiet) return quiet;
   const activeGroups = countActiveBeltRatGroups(scene, beltEntity, state);
-  if (activeGroups > 0) {
-    state.lastSeenActiveAtMs = nowMs;
-  } else if (state.lastSeenActiveAtMs > state.lastClearedAtMs) {
-    state.lastClearedAtMs = state.lastSeenActiveAtMs;
-  }
+  const cooldownStartMs = beltQuietWindow.cooldownStartMs(state, activeGroups, nowMs);
   if (activeGroups >= resolvedConfig.maxActiveGroupsPerBelt && options.forceSpawn !== true) {
     return {
       success: true,
@@ -1300,7 +1267,7 @@ function maybeSpawnForBeltArrival(scene, session, beltEntity, options = {}) {
   }
   if (
     resolvedConfig.respawnCooldownMs > 0 &&
-    nowMs - Math.max(state.lastSpawnAtMs, state.lastClearedAtMs) < resolvedConfig.respawnCooldownMs &&
+    nowMs - cooldownStartMs < resolvedConfig.respawnCooldownMs &&
     options.forceSpawn !== true
   ) {
     return {
@@ -1391,7 +1358,6 @@ function maybeSpawnForBeltArrival(scene, session, beltEntity, options = {}) {
   }
 
   state.lastSpawnAtMs = nowMs;
-  state.lastSeenActiveAtMs = nowMs;
   log.debug(
     `[BeltRats] spawned system=${systemID} belt=${beltEntity.itemID} ` +
     `faction=${planResult.data.factionKey} band=${planResult.data.securityBand} ` +
@@ -1454,28 +1420,11 @@ function tickScene(scene, nowMs, options = {}) {
   lastSceneCheckAtMs.set(scene, now);
   const anchors = getBeltEntitiesForScene(scene);
   const occupied = new Map();
-  let playerInSystem = false;
+  beltQuietWindow.noteLivingPilots(scene, anchors, (ship, anchor) => canEntitiesInteractLocally(ship, anchor) &&
+    squareDistance(ship.position, anchor.position) <=
+      (resolvedConfig.landingRadiusMeters + Math.max(0, toFiniteNumber(anchor.radius, 0))) ** 2,
+  (anchor) => getOrCreateBeltState(scene.systemID, anchor.itemID), now, quietWindowTools(options));
   for (const ship of scene.dynamicEntities.values()) {
-    if (ship?.kind === "ship" && ship.nativeNpc !== true && ship.session &&
-        !ship.removed && !ship.destroyed) {
-      playerInSystem = true;
-      break;
-    }
-  }
-  for (const ship of scene.dynamicEntities.values()) {
-    if (isLivingPilotVisitor(ship)) {
-      if (!playerInSystem) continue;
-      for (const anchor of anchors) {
-        if (!canEntitiesInteractLocally(ship, anchor)) continue;
-        const radius = resolvedConfig.landingRadiusMeters + Math.max(0, toFiniteNumber(anchor.radius, 0));
-        if (squareDistance(ship.position, anchor.position) <= radius * radius) {
-          noteBeltVisit(
-            getOrCreateBeltState(scene.systemID, anchor.itemID), now, resolvedConfig, options,
-          );
-        }
-      }
-      continue;
-    }
     const session = ship && ship.session;
     if (ship?.kind !== "ship" || ship.nativeNpc === true || !session ||
         !ship.position || ship.mode === "WARP" || ship.removed || ship.destroyed ||
@@ -1518,7 +1467,6 @@ function configureForTests(options = {}) {
 
 module.exports = {
   OPERATOR_KIND,
-  MIN_FIRST_VISIT_DELAY_MS,
   resolveSecurityProfile,
   resolvePirateFactionKeyForSystem,
   buildBeltRatSpawnPlan,
@@ -1534,9 +1482,6 @@ module.exports = {
     countActiveBeltRatCapitalGroupsInSystem,
     buildBeltStateKey,
     getOrCreateBeltState,
-    noteBeltVisit,
-    resolveFirstVisitDelayMs,
-    isLivingPilotVisitor,
     isOfficerEligible,
     isCapitalSpawnEligible,
     buildSpecialBeltRatSpawnPlan,

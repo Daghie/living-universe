@@ -1,4 +1,7 @@
 {
+  "characterDeletionFence.js": [
+    "../gameStore"
+  ],
   "chat/chatRuntime.js": [
     "../../abyssal",
     "../../services/account/accountRoleProfiles",
@@ -13,10 +16,44 @@
     "../../gameStore/tableRepository",
     "../../services/chat/xmppConfig"
   ],
+  "chat/luChatCommands.js": [
+    "../../services/chat/commands",
+    "../../services/industrialHirelings/industrialHirelingCommand"
+  ],
   "chat/server.js": [
     "../../gameStore",
     "../../services/chat/xmppConfig",
     "../../services/chat/xmppStubServer"
+  ],
+  "combatDeaths/index.js": [
+    "../../services/estate/familyEstatePrologueRuntime",
+    "../../services/inventory/itemTypeRegistry",
+    "../../space/combat/fightLossRecord",
+    "../../space/npc",
+    "../../space/runtime/squadronRuntimeBridge"
+  ],
+  "combatDogma/weaponDogmaAddOns.js": [
+    "../../services/dogma/evaluator/fitGraph",
+    "../../services/fitting/liveFittingState"
+  ],
+  "droneMining/offGridDroneSnapshots.js": [
+    "../../services/fitting/liveFittingState",
+    "../../services/inventory/itemTypeRegistry",
+    "../../services/mining/miningDogma",
+    "../../space/combat/weaponDogma"
+  ],
+  "dungeonRuntimeSeams.js": [
+    "../services/dungeon/dungeonUniverseSiteService"
+  ],
+  "dungeonSaveFence.js": [
+    "../gameStore"
+  ],
+  "dungeonSiteSeams.js": [
+    "../services/dungeon/corpCombatReceipts",
+    "../space/npc/nativeNpcDeathWrecks"
+  ],
+  "evejsGasShare.js": [
+    "../services/dungeon/dungeonTemplateContentHash"
   ],
   "express/evejsWebGatewayRuntime.js": [
     "../../gameStore",
@@ -211,11 +248,10 @@
     "../../services/skills/skillState"
   ],
   "fitting/fittingRuntime.js": [
-    "../../services/character/dogmaInvalidationVersion",
+    "../../services/character/characterRecordInputs",
+    "../../services/character/locationDogmaVersion",
     "../../services/fitting/liveFittingState",
-    "../../services/inventory/itemStore",
-    "../../services/skills/expertSystems/expertSystemState",
-    "../../services/skills/skillState"
+    "../../services/inventory/itemStore"
   ],
   "fitting/fittingSnapshotBuilder.js": [
     "../../services/dogma/implants/activeImplantModifiers",
@@ -246,11 +282,102 @@
   "image/server.js": [
     "../../gameStore"
   ],
+  "industryInstallFence.js": [
+    "../gameStore"
+  ],
+  "killmails/luKillmails.js": [
+    "../../gameStore",
+    "../../services/character/factionHostilityRuntime",
+    "../../services/character/factionKillStandingRuntime",
+    "../../space/npc/ambientTraffic/livingKillCreditLedger",
+    "../../space/npc/npcRegistry",
+    "../../space/npc/npcThreatMemory"
+  ],
+  "knownSpaceGasSites.js": [
+    "../gameStore",
+    "../services/dungeon/dungeonRuntimeState"
+  ],
+  "livingMapRows.js": [
+    "../services/map/livingMapActivity"
+  ],
+  "luBoot.js": [
+    "../config/subsystemGates"
+  ],
+  "luMissions/missionSaveFences.js": [
+    "../../gameStore"
+  ],
+  "luMissions/objectiveWreckItem.js": [
+    "../../services/agent/agentMissionRuntime",
+    "../../services/agent/missionAuthority",
+    "../../services/agent/missionRuntimeState",
+    "../../services/inventory/itemStore",
+    "../../space/npc/nativeNpcStore",
+    "../../space/npc/nativeNpcWreckService"
+  ],
+  "luMissions/stockSeam.js": [
+    "../../gameStore",
+    "../../services/agent/agentAuthority",
+    "../../services/agent/agentMissionRuntime",
+    "../../services/agent/missionAuthority",
+    "../../services/agent/missionRewardSettlementState",
+    "../../services/agent/missionRuntimeState",
+    "../../space/worldData"
+  ],
+  "marketProxyAddOns.js": [
+    "../config/subsystemGates",
+    "../services/corporation/empireEmployers"
+  ],
+  "npcWrecks/luNpcLoot.js": [
+    "../../space/npc/npcBlueprintLootSources",
+    "../../space/npc/npcData",
+    "../../space/npc/npcData",
+    "../../space/npc/npcDropIdentity",
+    "../../space/npc/npcDropIdentity",
+    "../../space/npc/npcLootTableChoice",
+    "../../space/npc/ratLootChance"
+  ],
+  "npcWrecks/luNpcWrecks.js": [
+    "../../gameStore/tableRepository",
+    "../../services/agent/agentMissionRuntime",
+    "../../services/dungeon/corpCombatReceipts",
+    "../../services/inventory/itemStore",
+    "../../space/npc/ambientTraffic/livingUniverseRuntime",
+    "../../space/npc/nativeNpcDeathWrecks"
+  ],
+  "npcWrecks/luSuppressedWreck.js": [
+    "../../space/npc/nativeNpcStore"
+  ],
+  "npcWrecks/luWreckRemoval.js": [
+    "../../space/npc/nativeNpcStore"
+  ],
+  "oreAnomalyMix.js": [
+    "../services/dungeon/dungeonAuthority",
+    "../services/mining/lowsecResourcePolicy",
+    "../space/npc/ambientTraffic/livingLowsecCorridors",
+    "../space/npc/pirateFactionPolicy",
+    "../space/securityBands",
+    "../space/worldData"
+  ],
   "redshift/server.js": [
     "../../abyssal",
     "../../gameStore",
     "../../services/chat/sessionRegistry",
     "../../space/runtimeObservation",
     "../../space/worldData"
+  ],
+  "siteHazard/siteHazardDurability.js": [
+    "../../gameStore"
+  ],
+  "skillTrainingSpeed/implantOldValues.js": [
+    "../../services/skills/training/skillTrainingSpeed"
+  ],
+  "tableSaveFence.js": [
+    "../gameStore"
+  ],
+  "transitionAddOns/anchorSpawn.js": [
+    "../../space/worldData"
+  ],
+  "walletCommitFence.js": [
+    "../gameStore"
   ]
 }

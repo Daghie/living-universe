@@ -68,6 +68,7 @@ function main() {
   if (!file) { console.error("usage: fill-subtree-digests.js <converted gamestore.sqlite> [--check]"); process.exit(2); }
   if (refuseProtected(file)) { console.error("refused: target is inside a protected owner folder"); process.exit(2); }
   const db = new Database(file, { fileMustExist: true, readonly: flag === "--check" });
+  if (flag !== "--check") require(path.join(treeRoot, "server/src/_secondary/luWorldLevelGate.js")).assertWorldLevelBeforeUpgrade(db);
   db.pragma("foreign_keys = ON");
   try { console.log(JSON.stringify({ mode: flag === "--check" ? "check" : "write", tables: fill(db, { write: flag !== "--check" }) })); } finally { db.close(); }
 }

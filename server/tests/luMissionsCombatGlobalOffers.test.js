@@ -18,7 +18,7 @@
 //   R10 LP at a 1.0-sec and a 0.1-sec agent: part 1 and part 2 pay baseLP x (1.6288 - security) x
 //       Connections, the stock/LU-combat rule, and the ISK legs do not move (go1q 67d).
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");

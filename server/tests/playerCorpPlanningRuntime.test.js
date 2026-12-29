@@ -1759,3 +1759,20 @@ test("THU#1 S2: the first planSteps step names step:goals/orders/rungs/funding i
   }
   assert.deepEqual(named, plain, "naming the slices changes nothing in the plan");
 });
+
+test("the plans carry the hauler routes, and the CEO's choice drops the cached plans (C97)", () => {
+  const { createHaulRoutes } = require("../src/_secondary/playerCorporations/playerCorpHaulRoutes");
+  const repo = memoryRepo();
+  const getCorporationRecord = (id) => (id === CORP ? { corporationID: CORP, ceoID: CEO } : null);
+  const none = () => assert.fail("a setting asks no map");
+  const haulRoutes = createHaulRoutes({ getCorporationRecord, repo, topology: none, isHighSec: none, isNullSec: none, dangerMap: none });
+  const { planning } = setup({ repo, haulRoutes });
+  assert.deepEqual(planning.describe(CORP).haulRoutes, { style: "safer" });
+  assert.equal(planning.setHaulRoutes({ corporationID: CORP, characterID: CEO + 1, style: "shorter" }).errorMsg, "PLAYER_CORP_NOT_CEO");
+  assert.deepEqual(planning.describe(CORP).haulRoutes, { style: "safer" });
+  assert.equal(planning.setHaulRoutes({ corporationID: CORP, characterID: CEO, style: "shorter" }).success, true);
+  assert.deepEqual(planning.describe(CORP).haulRoutes, { style: "shorter" });
+  const off = setup();
+  assert.equal("haulRoutes" in off.planning.describe(CORP), false, "without the setting nothing is sent");
+  assert.equal(off.planning.setHaulRoutes({ corporationID: CORP, characterID: CEO, style: "shorter" }).errorMsg, "PLAYER_CORP_HAUL_ROUTES_OFF");
+});

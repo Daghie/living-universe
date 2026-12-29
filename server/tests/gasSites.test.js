@@ -2,130 +2,142 @@
 require("./helpers/testEnv")();
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const catalog = require("../src/_secondary/gasSiteCatalog");
 const real = require("./helpers/realDungeonBase");
-const { createPlacement } = require("../src/_secondary/gasSitePlacement");
 const { createExtraction } = require("../src/_secondary/gasSiteExtraction");
-const { createLifecycle, BATCH_LIMIT } = require("../src/_secondary/gasSiteLifecycle");
-const { applyTransitions } = require("../src/_secondary/gasSiteTransitions");
-const { migrate } = require("../src/_secondary/gasSiteMigration");
 const { createGasSites } = require("../src/_secondary/gasSites");
+const known = require("../src/_secondary/knownSpaceGasSites");
+
+// 1.0.2 changed stock's own gas sites. Since stock 261223.2 those stay stock's, and LU's sites stand beside them
+// under their own ids (_secondary/knownSpaceGasSites.js). The rows below ask of LU's sites what 1.0.2 asked.
+// Old sites of a 1.0.2 world: knownSpaceGasConverted.test.js.
+const { PREFIX } = known;
+const DAY = 86_400_000;
 const clone = value => structuredClone(value);
 const gas = (id = 1, systemID = 1, state = "active") => ({ instanceID: id,
-  solarSystemID: systemID, siteFamily: "gas", siteKind: "anomaly", templateID: "t",
-  siteKey: `sceneanomalysite:${systemID}:${id}`, lifecycleState: state,
-  runtimeFlags: { universeSeeded: true, universePersistent: true },
-  metadata: { siteID: id }, spawnState: {}, position: { x: 1, y: 2, z: 3 },
+  solarSystemID: systemID, siteFamily: "gas", siteKind: "anomaly", templateID: PREFIX + catalog.SITE_ROWS[0].dungeonID,
+  siteKey: `lu:known-gas:${systemID}:${id}`, lifecycleState: state,
+  runtimeFlags: { universeSeeded: true, universePersistent: false, luOwnedSite: true },
+  metadata: { siteID: id, spawnFamilyKey: "lu_known_gas", gasGroup: 1, rotationIndex: id }, spawnState: {}, position: { x: 1, y: 2, z: 3 },
   timers: { createdAtMs: 100, expiresAtMs: 200, completedAtMs: state === "completed" ? 200 : null } });
-const now = 200 + catalog.DAY_MS;
+const now = 200 + DAY;
 
-// Stock 261126.2 gas rows are bindings: rocks and layout come from the generated resources at merge
-// time, which is the shape applyGasSitePolicy sees in the runtime.
-function payload() {
-  const { pack, templates } = real.mergedPack("evejs-gas-sites-1.2.1.json");
-  return { templatesByID: structuredClone(templates),
-    spawnProfiles: { families: { gas: { enabled: true }, ...structuredClone(pack.payload.dungeon.spawnProfilesByFamily) } } };
+// Rows in memory, the real service on top.
+function world({ systems = 8, band = () => "highsec", rows: saved = [], template } = {}) {
+  const rows = new Map(saved.map(row => [row.instanceID, row]));
+  const w = { rows, nextID: 1 + Math.max(0, ...rows.keys()), systemReads: 0, warned: [], held: new Set(), paid: [], full: new Set(), opened: [] };
+  w.deps = { enabled: true, warn: line => w.warned.push(line), position: () => ({ x: 0, y: 0, z: 0 }),
+    systems: () => { w.systemReads += 1; return Array.from({ length: systems }, (_, i) => ({ systemID: i + 1, band: band(i + 1) })); },
+    template: template || (id => ({ templateID: id, resolvedName: "Nebula", populationHints: {} })),
+    list: () => [...rows.values()], inSystem: id => [...rows.values()].filter(row => row.solarSystemID === id),
+    read: id => rows.get(id) || null,
+    create: options => {
+      const row = { ...gas(w.nextID, options.solarSystemID), ...options, instanceID: w.nextID++,
+        timers: { createdAtMs: options.nowMs, expiresAtMs: options.expiresAtMs } };
+      rows.set(row.instanceID, row); w.opened.push(row); return row;
+    },
+    expire: (id, nowMs) => { const row = rows.get(id);
+      rows.set(id, { ...row, lifecycleState: "despawned", timers: { ...row.timers, despawnAtMs: nowMs } }); },
+    settle: id => {
+      if (!rows.get(id)?.spawnState.gasExtraction) return { success: true };
+      if (w.full.has(id)) return { success: false, errorMsg: "GAS_CARGO_NOT_DURABLE" };
+      w.paid.push(id); rows.set(id, { ...rows.get(id), spawnState: {} }); return { success: true };
+    },
+    remove: id => rows.delete(id) ? 1 : 0, gridHeld: row => w.held.has(row.instanceID), offStockClock() {} };
+  w.restart = () => { w.service = known.createKnownSpaceGas(w.deps); return w; };
+  return w.restart();
 }
-function resolver(name) {
-  return name === catalog.ANOMALY.name ? catalog.ANOMALY : catalog.GAS_ITEMS.find(gas => gas.name === name);
-}
+// The gas pack merged into the real base, once for the file: { client-dungeon:<id> -> template }.
+let merged = null;
+const packed = () => (merged ||= real.mergedPack("evejs-gas-sites-1.2.2.json").templates);
+const bandOf = row => catalog.siteRow(row.templateID).valueBand;
 
-test("G1/G6: all 74 finite templates follow total value; event gases never enter the catalog", { skip: real.skipReason() }, () => {
-  const source = payload();
-  const defenders = Object.fromEntries(Object.entries(source.templatesByID).map(([id, row]) =>
-    [id, clone({ encounters: row.populationHints.encounters, encounter: row.populationHints.encounter })]));
-  const reads = new Map();
-  catalog.applyGasSitePolicy(source, name => { reads.set(name, (reads.get(name) || 0) + 1); return resolver(name); });
-  assert.deepEqual(source.gasPolicy.errors, []);
-  assert.equal(source.gasPolicy.templateCount, 74);
+test("real reference identities produce the exact owner bands and gas amounts, on LU's copies only", { skip: real.skipReason() }, () => {
+  const templates = packed();
+  assert.equal(Object.keys(templates).length, 74); assert.equal(catalog.SITE_ROWS.length, 74);
+  const before = clone(templates);
+  const engine = { dungeonAuthority: { getTemplateByID: id => clone(templates[id]), getTemplateByIDReadOnly: id => templates[id] || null } };
   const counts = { highsec: 0, nullsec: 0, lowsec: 0 };
-  for (const row of Object.values(source.templatesByID)) {
-    assert.equal(row.siteKind, "anomaly");
-    assert.equal(row.entryObjectTypeID, 28356);
-    assert.equal(row.populationHints.siteKind, "anomaly");
-    const value = row.populationHints.miningRocks.reduce((sum, cloud) =>
-      sum + cloud.quantity * (cloud.count || 1) * resolver(catalog.BY_TYPE.get(cloud.typeID).name).averagePrice, 0);
-    assert.ok(Math.abs(row.gasFiniteValue - value) < 0.01);
-    const expected = value <= 150e6 ? "highsec" : value <= 650e6 ? "nullsec" : "lowsec";
-    assert.equal(row.gasValueBand, expected);
-    counts[expected] += 1;
-    assert.deepEqual({ encounters: row.populationHints.encounters, encounter: row.populationHints.encounter }, defenders[row.templateID]);
-    if (row.gasValueBand === "nullsec") assert.ok(row.securityBands.includes("lowsec"));
+  for (const row of catalog.SITE_ROWS) {
+    const stock = templates[`client-dungeon:${row.dungeonID}`];
+    for (const readOnly of [false, true]) {
+      const site = known.getTemplate(PREFIX + row.dungeonID, readOnly, engine);
+      assert.ok(site, `${row.dungeonID} is usable`);
+      assert.equal(site.templateID, PREFIX + row.dungeonID); assert.equal(site.siteKind, "anomaly");
+      assert.equal(site.entryObjectTypeID, 28356); assert.equal(site.populationHints.siteKind, "anomaly");
+      assert.deepEqual(site.populationHints.miningRocks, stock.populationHints.miningRocks);
+      const value = site.populationHints.miningRocks.reduce((sum, cloud) =>
+        sum + cloud.quantity * (cloud.count || 1) * catalog.BY_TYPE.get(cloud.typeID).averagePrice, 0);
+      assert.ok(Math.abs(catalog.finiteValue(site.templateID) - value) < 0.01);
+      const expected = value <= 150e6 ? "highsec" : value <= 650e6 ? "nullsec" : "lowsec";
+      assert.equal(row.valueBand, expected);
+      // The nine fullerite reservoirs keep 1.0.2's pirates (pack 1.2.1); everybody else keeps the pack's defenders.
+      if (row.dungeonID >= 3555 && row.dungeonID <= 3563) {
+        assert.ok(site.populationHints.encounters.length > 0);
+        assert.ok(site.populationHints.encounters.every(plan => plan.spawnQuery === "npc_deadspace_hostiles" && plan.amount > 0));
+      } else assert.deepEqual({ encounters: site.populationHints.encounters, encounter: site.populationHints.encounter },
+        { encounters: stock.populationHints.encounters, encounter: stock.populationHints.encounter });
+    }
+    counts[row.valueBand] += 1;
   }
   assert.deepEqual(counts, { highsec: 28, nullsec: 37, lowsec: 9 });
-  assert.ok([...reads.values()].every(count => count === 1), "name resolution is once per reference item");
-  assert.equal(source.spawnProfiles.families.gas.enabled, false);
-  assert.equal(catalog.isAmbientGas({ ...gas(), metadata: { spawnFamilyKey: "event_gas" } }), false);
-  assert.equal(source.spawnProfiles.families.gas_nebula.templateIDs.length, 74);
-  assert.equal(source.spawnProfiles.families.wormhole_gas.templateIDs.length, 9);
+  assert.deepEqual(templates, before, "stock's own templates are not touched");
+  assert.equal(known.getTemplate(`client-dungeon:${catalog.SITE_ROWS[0].dungeonID}`, true, engine), null, "stock's id is stock's");
+  assert.equal(catalog.isAmbientGas({ ...gas(), runtimeFlags: { universeSeeded: true, universePersistent: true },
+    metadata: { spawnFamilyKey: "event_gas" } }), false);
   for (const name of ["Chartreuse Cytoserocin", "Gamboge Cytoserocin", "Hiemal Vapor"])
     assert.equal(catalog.GAS_ITEMS.some(row => row.name === name), false);
 });
 
-test("wrong reference identity or changed finite quantity quarantines the affected templates", { skip: real.skipReason() }, () => {
-  const p = payload();
-  const [firstID] = Object.keys(p.templatesByID);
-  p.templatesByID[firstID].populationHints.miningRocks[0].quantity += 1;
-  catalog.applyGasSitePolicy(p, resolver);
-  assert.equal(p.templatesByID[firstID].randomSpawnEligible, false);
-  assert.ok(!p.spawnProfiles.families.gas_nebula.templateIDs.includes(firstID));
-  assert.equal(p.gasPolicy.errors.length, 1);
-  const all = payload();
-  catalog.applyGasSitePolicy(all, () => null);
-  assert.equal(all.spawnProfiles.families.gas_nebula.enabled, false);
-  assert.equal(all.gasPolicy.templateCount, 0);
-  assert.doesNotThrow(() => catalog.applyGasSitePolicy({}, () => { throw new Error("unnecessary resolution"); }));
+test("a changed finite quantity or a missing pack takes only the affected sites out", { skip: real.skipReason() }, () => {
+  const all = clone(packed());
+  const engine = { dungeonAuthority: { getTemplateByID: id => clone(all[id]), getTemplateByIDReadOnly: id => all[id] || null } };
+  const highsec = catalog.SITE_ROWS.filter(row => row.valueBand === "highsec"), bad = highsec[0];
+  all[`client-dungeon:${bad.dungeonID}`].populationHints.miningRocks[0].quantity += 1;
+  assert.equal(known.getTemplate(PREFIX + bad.dungeonID, true, engine), null);
+  assert.ok(known.getTemplate(PREFIX + highsec[1].dungeonID, true, engine));
+  const w = world({ systems: 800, template: id => known.getTemplate(id, true, engine) });
+  for (let system = 1; system <= 800; system += 4) assert.ok(w.service.onSystemWake(system, now), "another site takes its place");
+  assert.ok(w.opened.every(row => row.templateID !== PREFIX + bad.dungeonID && bandOf(row) === "highsec"));
+  const none = world({ template: () => null });
+  assert.doesNotThrow(() => assert.equal(none.service.onSystemWake(1, now), null)); assert.equal(none.rows.size, 0);
 });
 
-test("lowsec mixture keeps the full best and middle pools and uses exactly the 30% boundary", () => {
-  assert.equal(catalog.poolBand("lowsec", 0.299999), "nullsec");
-  assert.equal(catalog.poolBand("lowsec", 0.3), "lowsec");
-  assert.equal(catalog.poolBand("highsec", 0), "highsec");
-  assert.equal(Array.from({ length: 1000 }, (_, i) => catalog.poolBand("lowsec", i / 1000))
-    .filter(band => band === "nullsec").length, 300);
+test("lowsec mixture keeps the best pool and 30% of the middle pool; other bands keep their own", () => {
+  const w = world({ systems: 12_000, band: id => id <= 8_000 ? "lowsec" : id <= 10_000 ? "highsec" : "nullsec" });
+  for (let system = 1; system <= 12_000; system += 4) assert.ok(w.service.onSystemWake(system, now));
+  const got = (from, to, band) => w.opened.filter(row => row.solarSystemID > from && row.solarSystemID <= to && bandOf(row) === band);
+  assert.equal(got(0, 8_000, "nullsec").length + got(0, 8_000, "lowsec").length, 2_000);
+  const middle = got(0, 8_000, "nullsec").length;
+  assert.ok(middle >= 480 && middle <= 720, `middle-value pool ${middle}/2000`);
+  assert.equal(got(8_000, 10_000, "highsec").length, 500); assert.equal(got(10_000, 12_000, "nullsec").length, 500);
+  assert.equal(new Set(got(0, 8_000, "lowsec").map(row => row.templateID)).size, 9, "every best site is in the pool");
+  assert.equal(new Set(got(0, 8_000, "nullsec").map(row => row.templateID)).size, 37, "every middle site is in the pool");
 });
 
 test("G2/G3/G5: one slot per four systems, excluded systems empty, restart restores rotating host", () => {
-  const rows = Array.from({ length: 8490 }, (_, i) => ({ solarSystemID: i + 1,
-    band: i < 3000 ? "highsec" : i < 4500 ? "lowsec" : i < 5886 ? "nullsec" : "wormhole" }));
-  const instances = new Map();
-  let reads = 0;
-  const deps = { systems: () => { reads += 1; return rows; }, band: row => row.band,
-    excluded: row => row.solarSystemID === 1, instances: id => instances.get(id) || [] };
-  const placement = createPlacement(deps);
-  const initial = rows.map(row => placement.initial(row.solarSystemID)).filter(Boolean);
-  assert.equal(reads, 1);
-  assert.ok(initial.length < 8490 / 4 + 4);
-  assert.ok(initial.length > 2000);
-  assert.equal(placement.initial(1), null);
-  const site = gas(2, 2, "completed");
-  instances.set(2, [site]);
-  assert.equal(placement.initial(2), null);
-  assert.deepEqual(placement.replacement(site), { systemID: 3, band: "highsec" });
-  assert.deepEqual(createPlacement(deps).replacement(site), placement.replacement(site));
-  instances.set(4, [gas(3, 4)]);
-  assert.equal(placement.replacement(site), null, "legacy surplus cannot multiply canonical slots");
-  assert.equal(catalog.respawnAt(site), now);
-  assert.equal(catalog.respawnAt(clone(site)), now);
-});
+  const w = world({ systems: 8_490, band: id => id === 1 ? null : id <= 3_000 ? "highsec" : id <= 4_500 ? "lowsec" : id <= 5_886 ? "nullsec" : null });
+  const site = gas(2, 2, "completed"); site.metadata.gasGroup = 2; w.rows.set(2, site); w.nextID = 3;
+  for (let system = 1; system <= 8_490; system++) w.service.onSystemWake(system, now - 1);
+  assert.equal(w.systemReads, 1);
+  assert.ok(w.rows.size < 5_885 / 4 + 4 && w.rows.size > 1_400);
+  assert.ok(w.opened.every(row => row.solarSystemID !== 1 && row.solarSystemID <= 5_886), "excluded systems and wormholes stay stock's");
+  assert.ok(w.opened.every(row => row.metadata.gasGroup !== 2), "the group of the saved site opens no second one");
+  const group = w.service.listGroups().find(row => row.members.includes(2));
+  assert.deepEqual(group.members, [2, 3, 4, 5]);
+  const size = w.rows.size;
+  for (let system = 1; system <= 5_886; system++) assert.equal(w.service.onSystemWake(system, now), null, "a second visit opens nothing");
+  assert.equal(w.rows.size, size);
 
-test("G5: in-place migration is idempotent and keeps identity, clouds, encounter progress and deadlines", () => {
-  const site = gas(); site.siteKind = "signature"; site.siteKey = "scenesignaturesite:1:1";
-  site.spawnState = { miningRockRemainingByID: { "77": 12 },
-    populationHints: { encounters: [{ key: "defenders" }] }, encounterStatesByKey: { defenders: { completedAtMs: 40 } } };
-  const before = clone(site);
-  const members = [{ entityID: 88, remainingQuantity: 20, originalQuantity: 500 }];
-  assert.equal(migrate(site, { resolvedName: "Danger", populationHints: {} }, members), true);
-  assert.equal(site.instanceID, before.instanceID);
-  assert.deepEqual(site.timers, before.timers);
-  assert.deepEqual(site.spawnState.miningRockRemainingByID, before.spawnState.miningRockRemainingByID);
-  assert.deepEqual(site.spawnState.encounterStatesByKey, before.spawnState.encounterStatesByKey);
-  assert.deepEqual(site.spawnState.gasLegacyMembers, members);
-  assert.match(site.metadata.label, /Defended/);
-  assert.equal(site.siteKey, "sceneanomalysite:1:1");
-  assert.equal(migrate(site, {}, []), false);
+  const two = world({ rows: [gas(2, 3, "completed")] });
+  assert.equal(catalog.respawnAt(two.rows.get(2)), now); assert.equal(catalog.respawnAt(clone(two.rows.get(2))), now);
+  two.restart(); // only the saved row knows the host
+  assert.equal(two.service.pass(now - 1), 0);
+  two.service.pass(now);
+  assert.deepEqual([...two.rows.values()].map(row => row.solarSystemID), [4], "the next system of the group");
+  const surplus = world({ rows: [gas(2, 2, "completed"), gas(3, 4)] }); // a stop left two: the open one counts
+  surplus.service.pass(150); assert.deepEqual([...surplus.rows.keys()], [3], "legacy surplus cannot multiply canonical slots");
+  assert.equal(surplus.opened.length, 0);
 });
 
 function extractionFixture(fault) {
@@ -202,55 +214,69 @@ test("the authoritative cloud rejects invented identities, gas types and quantit
   }
 });
 
-const transitionsDeps = { clone, build: (id, definition, atMs) => ({ ...gas(id, definition.solarSystemID),
-  ...definition, instanceID: id, timers: { createdAtMs: atMs, expiresAtMs: atMs + catalog.DAY_MS } }) };
-test("G3: atomic replacement, replay, conflicting identity, early deadline and pending custody", () => {
-  const old = gas(1, 1, "completed");
-  const table = { instancesByID: { "1": old }, nextInstanceSequence: 2 };
-  const action = { instanceID: 1, nextDefinition: { ...gas(2, 2), siteKey: "sceneanomalysite:2:2" } };
-  assert.equal(applyTransitions(table, [action], now - 1, transitionsDeps).rotatedCount, 0);
-  assert.equal(applyTransitions(table, [action], now, transitionsDeps).rotatedCount, 1);
-  const persisted = clone(table);
-  assert.equal(applyTransitions(persisted, [action], now + 99 * catalog.DAY_MS, transitionsDeps).rotatedCount, 0);
-  assert.equal(Object.keys(persisted.instancesByID).length, 1);
-  assert.equal(persisted.instancesByID["2"].solarSystemID, 2);
-  const blocked = { instancesByID: { "1": gas(1, 1, "completed"), "2": gas(2, 2) }, nextInstanceSequence: 3 };
-  assert.equal(applyTransitions(blocked, [action], now, transitionsDeps).failedCount, 1);
-  blocked.instancesByID["1"].spawnState.gasExtraction = { receiptKey: "pending" };
-  assert.equal(applyTransitions(blocked, [action], now, transitionsDeps).rotatedCount, 0);
+test("G3: one successor, replay, own identity, early deadline and pending custody", () => {
+  const w = world({ rows: [gas(1, 1, "completed")] });
+  assert.equal(w.service.pass(now - 1), 0); assert.equal(w.opened.length, 0);
+  w.service.pass(now);
+  assert.equal(w.opened.length, 1); assert.deepEqual([...w.rows.keys()], [2]); assert.equal(w.rows.get(2).solarSystemID, 2);
+  assert.equal(w.service.pass(now), 0); w.restart(); assert.equal(w.service.pass(now), 0);
+  assert.equal(w.rows.size, 1, "replay creates no second successor");
+  // 99 days off: one site is open, not one per missed day, and no site ever reuses an identity.
+  const keys = new Set([w.rows.get(2).siteKey]), ids = new Set([w.rows.get(2).metadata.siteID]);
+  for (let at = now + 99 * DAY, turn = 0; turn < 40; turn++, at += DAY + 10_000) {
+    const before = w.opened.length;
+    w.service.pass(at); w.service.pass(at + 10_000);
+    assert.ok(w.opened.length - before <= 1); assert.equal(w.rows.size, 1);
+    if (w.opened.length === before) continue;
+    const row = w.opened.at(-1);
+    assert.ok(!keys.has(row.siteKey) && !ids.has(row.metadata.siteID)); keys.add(row.siteKey); ids.add(row.metadata.siteID);
+  }
+  assert.ok(keys.size > 15);
+  const blocked = world({ rows: [{ ...gas(1, 1, "completed"), spawnState: { gasExtraction: { receiptKey: "pending" } } }] });
+  blocked.full.add(1);
+  blocked.service.pass(now); assert.deepEqual([...blocked.rows.keys()], [1]); assert.equal(blocked.opened.length, 0);
+  blocked.full.clear();
+  blocked.service.pass(now + 60_000); assert.deepEqual(blocked.paid, [1]); assert.equal(blocked.rows.size, 1); assert.equal(blocked.opened.length, 1);
 });
 
-test("normal expiry keeps the 24h journal; a corrupt successor rolls back at the owner mutation", () => {
-  const table = { instancesByID: { "1": gas() }, nextInstanceSequence: 2 };
-  assert.equal(applyTransitions(table, [{ instanceID: 1, expire: true }], 200, transitionsDeps).expiredCount, 1);
-  assert.equal(catalog.respawnAt(table.instancesByID["1"]), now);
-  const before = clone(table);
-  assert.throws(() => applyTransitions(table, [{ instanceID: 1, nextDefinition: gas(2, 2) }], now,
-    { ...transitionsDeps, build() { throw new Error("bad template"); } }));
-  assert.deepEqual(table, before);
+test("normal expiry keeps the 24h journal; a corrupt successor never deletes its predecessor", () => {
+  const w = world({ rows: [gas()] });
+  assert.equal(w.service.pass(199), 0);
+  w.service.pass(200);
+  assert.equal(w.rows.get(1).lifecycleState, "despawned"); assert.equal(catalog.respawnAt(w.rows.get(1)), now);
+  const before = clone([...w.rows]), create = w.deps.create;
+  w.deps.create = () => { throw new Error("bad template"); };
+  w.service.pass(now);
+  assert.deepEqual([...w.rows], before); assert.equal(w.warned.length, 1);
+  w.deps.create = create;
+  w.service.pass(now + 60_000); assert.deepEqual([...w.rows.keys()], [2]);
+});
+
+test("R1-c: a site with an open load is neither ended nor replaced before the load is paid", () => {
+  const w = world({ rows: [{ ...gas(), spawnState: { gasExtraction: { receiptKey: "pending-extraction", cloudID: 77 } } }] });
+  w.full.add(1); const before = clone(w.rows.get(1));
+  w.service.pass(now);
+  assert.deepEqual(w.rows.get(1), before, "the gasExtraction row is untouched"); assert.match(w.warned[0], /GAS_CARGO_NOT_DURABLE/);
+  w.full.clear();
+  w.service.pass(now + 60_000);
+  assert.deepEqual(w.paid, [1]); assert.equal(w.rows.get(1).lifecycleState, "despawned");
 });
 
 test("bounded gas lifecycle skips occupied grids, isolates bad sites and moves only its retry boundary", () => {
-  const sites = [gas(1, 1, "completed"), gas(2, 2, "completed"), gas(3, 3, "completed")];
-  const applied = [];
-  const lane = createLifecycle({ gridHeld: row => row.instanceID === 3,
-    recover: () => ({ success: true }), replacement: row => {
-      if (row.instanceID === 1) throw new Error("damaged catalog");
-      return { solarSystemID: 4 };
-    }, apply: actions => { applied.push(...actions); return { rotatedCount: actions.length }; }, report() {} });
-  assert.equal(lane.advance(sites, now).failedCount, 1);
-  assert.equal(applied.length, 1);
-  assert.equal(applied[0].instanceID, 2);
-  assert.ok(lane.boundary(sites[0], now) > now);
-  assert.equal(lane.boundary({ ...sites[0], siteFamily: "combat" }, now), now);
-  assert.equal(lane.advance(sites, now + 1).rotatedCount, 0);
-  let count = 0;
-  const bounded = createLifecycle({ gridHeld: () => false, recover: () => ({ success: true }),
-    replacement: () => null, apply: actions => { count += actions.length; return {}; }, report() {} });
-  const summary = bounded.advance(Array.from({ length: 200 }, (_, i) => gas(i + 1, i + 1, "completed")), now);
-  assert.equal(count, BATCH_LIMIT);
-  assert.equal(summary.deferredCount, 200 - BATCH_LIMIT);
-  assert.ok(summary.retryAtMs > now);
+  const row = (id, system) => ({ ...gas(id, system, "completed"), metadata: { ...gas(id).metadata, gasGroup: system } });
+  const w = world({ systems: 12, rows: [row(1, 1), row(2, 5), row(3, 9)] }); w.held.add(3);
+  const create = w.deps.create;
+  w.deps.create = options => { if (options.solarSystemID === 2) throw new Error("damaged catalog"); return create(options); };
+  w.service.pass(now);
+  assert.deepEqual(w.opened.map(site => site.solarSystemID), [6]); assert.equal(w.warned.length, 1);
+  assert.ok(w.rows.has(1)); assert.ok(w.rows.has(3), "a ship is still on its grid");
+  w.service.pass(now + 1); w.service.pass(now + 59_999); assert.equal(w.warned.length, 1, "asked again after a minute only");
+  w.held.clear(); w.deps.create = create; w.service.pass(now + 60_000);
+  assert.deepEqual(w.opened.map(site => site.solarSystemID).sort((a, b) => a - b), [2, 6, 10]); assert.equal(w.rows.size, 3);
+  const many = world({ systems: 800, rows: Array.from({ length: 200 }, (_, i) => row(i + 1, i * 4 + 1)) });
+  assert.equal(many.service.pass(now), 6, "one pass changes six sites, whatever is due"); assert.equal(many.opened.length, 6);
+  let last = 6; for (let i = 1; i < 80 && last; i++) { last = many.service.pass(now + i * 10_000); assert.ok(last <= 6); }
+  assert.equal(many.opened.length, 200); assert.equal(many.rows.size, 200, "the rest follows in the next passes");
 });
 
 test("#252 discovery and Monitor inspect existing finite gas without seeding, claims or writes", () => {
@@ -258,14 +284,16 @@ test("#252 discovery and Monitor inspect existing finite gas without seeding, cl
   let reads = 0;
   const service = createGasSites({ dungeonRuntime: {
     listActiveInstancesBySystem(id) { reads += 1; assert.equal(id, 1); return [clone(active)]; },
-    listInstancesBySystem() { return [clone(active), clone(terminal)]; },
-  }, dungeonAuthority: { getTemplateByID: () => ({ resolvedName: "Reservoir", gasValueBand: "highsec", populationHints: {} }) },
+    listInstancesBySystem() { return [clone(active), clone(terminal), { ...clone(terminal), instanceID: 3,
+      runtimeFlags: { universeSeeded: true, universePersistent: true }, metadata: { siteID: 3, spawnFamilyKey: "gas_nebula" } }]; },
+  }, dungeonAuthority: { getTemplateByID: () => ({ resolvedName: "Reservoir", populationHints: {} }) },
   dungeonUniverseSiteService: { listGasCloudDescriptors: () => [{ cloudID: 77, typeID: 30370,
     originalQuantity: 100, remainingQuantity: 12 }] } });
   const found = service.findGasSites(1);
   assert.equal(found.length, 1); assert.equal(found[0].clouds[0].name, "Fullerite-C50");
-  assert.equal(found[0].totalRemainingQuantity, 12);
+  assert.equal(found[0].totalRemainingQuantity, 12); assert.equal(found[0].valueBand, catalog.SITE_ROWS[0].valueBand);
   assert.equal(service.inspectGasSites(1)[1].respawnAtMs, now);
+  assert.equal(service.inspectGasSites(1)[2].respawnAtMs, null, "stock decides for stock's own site");
   found[0].position.x = 999; assert.equal(active.position.x, 1);
   assert.deepEqual(service.findGasSites("invalid"), []); assert.equal(reads, 1);
 });
@@ -275,123 +303,66 @@ test("Monitor Atlas: world-wide gas list and rotation groups are reads, never se
   const asked = [];
   const service = createGasSites({ dungeonRuntime: {
     listInstancesByFamily(family, options) { asked.push([family, options]); return [clone(active), clone(terminal), clone(other)]; },
-  }, dungeonAuthority: { getTemplateByID: () => ({ resolvedName: "Reservoir", gasValueBand: "highsec", populationHints: {} }) },
+  }, dungeonAuthority: { getTemplateByID: () => ({ resolvedName: "Reservoir", populationHints: {} }) },
   dungeonUniverseSiteService: { listGasCloudDescriptors: () => [{ cloudID: 77, typeID: 30370,
     originalQuantity: 100, remainingQuantity: 12 }] } });
   const listed = service.listGasSites();
   assert.deepEqual(asked, [["gas", { full: true }]]);
   assert.deepEqual(listed.map(row => [row.systemID, row.lifecycleState]), [[5, "active"], [9, "completed"]]);
-  const rows = Array.from({ length: 10 }, (_, i) => ({ solarSystemID: i + 1, band: i < 8 ? "highsec" : "lowsec" }));
-  const instances = new Map([[3, [gas(4, 3)]]]);
-  const placement = createPlacement({ systems: () => rows, band: row => row.band, excluded: () => false,
-    instances: id => instances.get(id) || [] });
-  assert.deepEqual(placement.list(), [
+  const w = world({ systems: 10, band: id => id <= 8 ? "highsec" : "lowsec", rows: [gas(4, 3)] });
+  assert.deepEqual(w.service.listGroups(), [
     { band: "highsec", members: [1, 2, 3, 4], hostSystemIDs: [3] },
     { band: "highsec", members: [5, 6, 7, 8], hostSystemIDs: [] },
     { band: "lowsec", members: [9, 10], hostSystemIDs: [] }]);
-  assert.equal(instances.size, 1, "listing creates nothing");
+  assert.equal(w.rows.size, 1, "listing creates nothing");
 });
 
-// W44/R39 Item 1 rows: the ambient-gas transition no longer pays a synchronous dungeon flush
-// (dungeonRuntime.js applyGasSiteTransitions). The scheduler pass queues the async flush
-// (globalSiteSchedulerRuntime.flushOwnerState); the no-throw and replay rows below are the
-// fast-lane half, the same pass's async flush is row R1-a2 in gasSitesWorld.test.js.
-// RED on a63e325bf: applyGasSiteTransitions committed with { durable: true }, so a held/failed
-// flush threw DUNGEON_RUNTIME_STATE_WRITE_FAILED before returning any summary.
-function seedDungeonState(instancesByID) {
+// W44/R39 Item 1 rows, on the real dungeon runtime: a change of an LU site never waits for the disk on the game
+// thread. The write leaves the table dirty; the store's own async flush saves it.
+function seeded(rows) {
   const state = require("../src/services/dungeon/dungeonRuntimeState");
   const runtime = require("../src/services/dungeon/dungeonRuntime");
   runtime.resetRuntimeForTests();
-  assert.equal(state.writeState({ instancesByID, nextInstanceSequence: 2 }), true);
-  return { state, runtime };
+  assert.equal(state.writeState({ instancesByID: Object.fromEntries(rows.map(row => [row.instanceID, row])), nextInstanceSequence: 9 },
+    { durable: true }), true, "the rows are saved before the change");
+  const systems = Array.from({ length: 8 }, (_, i) => ({ systemID: i + 1, band: "highsec" }));
+  const service = known.createKnownSpaceGas({ ...known.defaults(), systems: () => systems, position: () => ({ x: 0, y: 0, z: 0 }),
+    template: id => ({ templateID: id, resolvedName: "Nebula", populationHints: {} }), settle: () => ({ success: true }), gridHeld: () => false });
+  return { state, runtime, service };
+}
+function heldFlush(work) {
+  const store = require("../src/gameStore"), original = store.flushTableSync;
+  let asked = 0;
+  store.flushTableSync = (table, ...rest) => {
+    if (table !== "dungeonRuntimeState") return original(table, ...rest);
+    asked += 1; return { success: false, errorMsg: "TABLE_FLUSH_HELD" };
+  };
+  try { work(); } finally { store.flushTableSync = original; }
+  assert.equal(asked, 0, "no synchronous flush on the gas transition path");
+  return store;
 }
 
-test("R1-a: a held dungeon flush neither throws nor blocks the gas transition", () => {
-  const store = require("../src/gameStore");
-  const { runtime } = seedDungeonState({ "1": gas(1, 1, "active") });
-  const original = store.flushTableSync;
-  let syncFlushes = 0;
-  store.flushTableSync = (table, ...rest) => {
-    if (table !== "dungeonRuntimeState") return original(table, ...rest);
-    syncFlushes += 1;
-    return { success: false, errorMsg: "TABLE_FLUSH_HELD" };
-  };
-  try {
-    const summary = runtime.applyGasSiteTransitions([{ instanceID: 1, expire: true }], now);
-    assert.equal(summary.expiredCount, 1, "the transition is returned, not thrown");
-    assert.equal(syncFlushes, 0, "no synchronous flush on the gas transition path");
-  } finally {
-    store.flushTableSync = original;
-  }
-  assert.equal(runtime.getInstance(1).lifecycleState, "despawned", "the row still lands in the runtime state");
-  assert.equal(store.read("dungeonRuntimeState", "/instancesByID/1/lifecycleState").data, "despawned",
-    "the row write still lands in the store, where the async flush picks it up");
-});
-
-// R1-a reads the cache, so on its own it cannot tell a queued async flush from a mutation that
-// only lives in memory. R1-a1 pins the durable half: after a held sync flush the durable row is
-// still the predecessor, and the async flush persists the dirty transition.
-test("R1-a1: a failed sync flush leaves the gas mutation dirty for the async flush", async () => {
-  const store = require("../src/gameStore");
-  const state = require("../src/services/dungeon/dungeonRuntimeState");
-  const runtime = require("../src/services/dungeon/dungeonRuntime");
-  runtime.resetRuntimeForTests();
-  assert.equal(state.writeState({ instancesByID: { "1": gas(1, 1, "active") }, nextInstanceSequence: 2 },
-    { durable: true }), true, "the predecessor row is durable before the transition");
-  const original = store.flushTableSync;
-  let syncFlushes = 0;
-  store.flushTableSync = (table, ...rest) => {
-    if (table !== "dungeonRuntimeState") return original(table, ...rest);
-    syncFlushes += 1;
-    return { success: false, errorMsg: "TABLE_FLUSH_HELD" };
-  };
-  let summary;
-  try {
-    summary = runtime.applyGasSiteTransitions([{ instanceID: 1, expire: true }], now);
-  } finally {
-    store.flushTableSync = original;
-  }
-  assert.equal(summary.expiredCount, 1, "the transition is returned, not thrown");
-  assert.equal(syncFlushes, 0, "no synchronous flush on the gas transition path");
-  // Predecessor pin: the durable row is still the old one until a flush lands.
-  assert.equal(runtime.getPersistedInstance(1).lifecycleState, "active",
-    "the held sync flush did not commit the mutation");
-  // The row write stayed dirty in the store: the async flush is what persists it.
+test("R1-a, R1-a1: a held dungeon flush neither throws nor blocks an ending site; the async flush saves it", async () => {
+  const { runtime, service } = seeded([gas(1, 1, "active")]);
+  let changes = 0;
+  const store = heldFlush(() => { changes = service.pass(now); });
+  assert.equal(changes, 1, "the transition is returned, not thrown");
+  assert.equal(runtime.getInstance(1).lifecycleState, "despawned", "the row lands in the runtime state");
+  assert.equal(store.read("dungeonRuntimeState", "/instancesByID/1/lifecycleState").data, "despawned");
+  assert.equal(runtime.getPersistedInstance(1).lifecycleState, "active", "nothing was saved on the game thread");
   store.flushTableAsync("dungeonRuntimeState");
   await store.waitForTableFlush("dungeonRuntimeState");
-  assert.equal(runtime.getPersistedInstance(1).lifecycleState, "despawned",
-    "the async flush picks up the dirty gas mutation");
+  assert.equal(runtime.getPersistedInstance(1).lifecycleState, "despawned", "the async flush picks up the dirty gas change");
 });
 
-test("R1-b: a transition lost before its flush lands replays on the old row with one site set", () => {
-  const seeded = { instancesByID: { "1": gas(1, 1, "active") }, nextInstanceSequence: 2 };
-  // seedDungeonState takes the instancesByID map, not a whole table: passing the table
-  // wrapped the seed one level deep, normalizeState dropped the un-keyed row, and the
-  // first expire found nothing to transition.
-  const { state, runtime } = seedDungeonState(structuredClone(seeded.instancesByID));
-  const first = runtime.applyGasSiteTransitions([{ instanceID: 1, expire: true }], now);
-  assert.equal(first.expiredCount, 1);
+test("R1-b: a change lost before its flush is made again on the old row, with one site set", () => {
+  const { state, runtime, service } = seeded([gas(1, 1, "active")]);
+  assert.equal(service.pass(now), 1);
   // The process died before the async batch landed: the durable state is still the old row.
-  assert.equal(state.writeState(structuredClone(seeded)), true);
+  assert.equal(state.writeState({ instancesByID: { 1: gas(1, 1, "active") }, nextInstanceSequence: 9 }), true);
   state.clearRuntimeCache();
-  const replay = runtime.applyGasSiteTransitions([{ instanceID: 1, expire: true }], now);
-  assert.equal(replay.expiredCount, 1, "the old row expires again on the next pass");
+  assert.equal(service.pass(now), 1, "the old row expires again on the next pass");
   const rows = runtime.listInstancesByFamily("gas");
-  assert.equal(rows.length, 1, "same site set: one row, no duplicate");
-  assert.equal(rows[0].instanceID, 1, "the same instance ID comes back");
-  const siteKeys = rows.map(row => row.siteKey);
-  assert.equal(new Set(siteKeys).size, siteKeys.length, `no duplicate siteKey (${JSON.stringify(siteKeys)})`);
-  assert.equal(runtime.applyGasSiteTransitions([{ instanceID: 1, expire: true }], now).expiredCount, 0,
-    "replaying an already-settled instance ID does nothing");
-});
-
-test("R1-c: a gasExtraction row is never transitioned (pin)", () => {
-  const pending = gas(1, 1, "active");
-  pending.spawnState = { gasExtraction: { receiptKey: "pending-extraction", cloudID: 77 } };
-  const { runtime } = seedDungeonState({ "1": pending });
-  const before = structuredClone(runtime.getInstance(1));
-  const summary = runtime.applyGasSiteTransitions([{ instanceID: 1, expire: true }], now);
-  assert.equal(summary.expiredCount, 0, "a row with a frozen extraction is not expired");
-  assert.equal(summary.failedCount, 1, "the action is refused for that row");
-  assert.deepEqual(runtime.getInstance(1), before, "the gasExtraction row is untouched");
+  assert.deepEqual(rows.map(row => row.instanceID), [1], "same site set: one row, the same instance ID");
+  assert.equal(service.pass(now), 0, "a settled row is not changed again");
 });

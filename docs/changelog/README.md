@@ -90,6 +90,7 @@ A deep dive answers four questions and stops:
 | [evejs-261115.2.md](evejs-261115.2.md) | Carrying the mod to 261115.2 and its event-driven NPC thinks: upstream's flush retry routed through LU's flush gate, weapon maths on the Dogma graph, and two upstream features that saved synchronously on every scene tick |
 | [evejs-261126.2.md](evejs-261126.2.md) | Carrying the mod to 261126.2 and its shared-schema v35 save: the one-time conversion, stock's typed-table view layer against LU's save fences, Node 26, and what the install left open. |
 | [evejs-261130.2.md](evejs-261130.2.md) | Carrying the mod to 261130.2 and its schema 36 save: the one-time save rebuild, the retired career system, stock's wallet mirror against LU's save lane, the update tool's new target rule and what the install left open. |
+| [evejs-261223.2.md](evejs-261223.2.md) | Carrying the mod to 261223.2 (LU 1.0.3): stock taken as it is in loot, sites, missions, wrecks and saving, LU as add-ons beside it, a rebuild of the game data and what is still open. |
 
 ## One change, or one campaign
 

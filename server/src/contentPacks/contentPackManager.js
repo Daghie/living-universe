@@ -77,10 +77,7 @@ const SUPPORTED_CAPABILITIES = Object.freeze([
   "security-mission-native-npc-behavior-v1",
   "dungeon.templates.ore-anomaly",
   "dungeon.spawn-profile.ore",
-  // Living Universe moon ore fields: ore-family anomalies under their own spawn family,
-  // placed by the strict security ore authority in the lowsec corridors only.
-  "dungeon.templates.moon-ore-anomaly",
-  "dungeon.spawn-profile.moon_ore",
+  "dungeon.templates.moon-ore-anomaly", "dungeon.spawn-profile.moon_ore", // LU moon ore pack
   "dungeon.templates.combat-anomaly",
   "dungeon.spawn-profile.combat_anomaly",
   "dungeon.templates.ded-rated-site",
@@ -111,6 +108,7 @@ const SUPPORTED_CAPABILITIES = Object.freeze([
   "dungeon.spawn-profile.wormhole-classes",
   "dungeon.spawn-profile.cross-pack-template-ids",
   "dungeon.encounter-trigger.container-hacked",
+  "dungeon.encounter-trigger.capital-escalation",
   "dungeon.templates.pirate-exploration",
   "dungeon.spawn-profile.pirate_relic",
   "dungeon.spawn-profile.pirate_data",
@@ -247,49 +245,7 @@ function canonicalJson(value) {
 }
 
 function sha256Canonical(value) {
-  assertSafeJsonValue(value);
-  const hash = crypto.createHash("sha256");
-  const isArrayIndex = (key) => {
-    const numeric = Number(key);
-    return Number.isInteger(numeric) && numeric >= 0 && numeric < 0xFFFFFFFF &&
-      String(numeric) === key;
-  };
-  const append = (current) => {
-    if (Array.isArray(current)) {
-      hash.update("[");
-      for (let index = 0; index < current.length; index += 1) {
-        if (index > 0) hash.update(",");
-        append(current[index]);
-      }
-      hash.update("]");
-      return;
-    }
-    if (isPlainObject(current)) {
-      hash.update("{");
-      // JSON.stringify always emits array-index object keys numerically before
-      // ordinary insertion-ordered keys. canonicalize() cannot override that
-      // language rule merely by inserting numeric-looking keys lexically.
-      const keys = Object.keys(current).sort((left, right) => {
-        const leftIndex = isArrayIndex(left);
-        const rightIndex = isArrayIndex(right);
-        if (leftIndex && rightIndex) return Number(left) - Number(right);
-        if (leftIndex !== rightIndex) return leftIndex ? -1 : 1;
-        return left < right ? -1 : left > right ? 1 : 0;
-      });
-      for (let index = 0; index < keys.length; index += 1) {
-        if (index > 0) hash.update(",");
-        const key = keys[index];
-        hash.update(JSON.stringify(key));
-        hash.update(":");
-        append(current[key]);
-      }
-      hash.update("}");
-      return;
-    }
-    hash.update(JSON.stringify(current));
-  };
-  append(value);
-  return hash.digest("hex");
+  return crypto.createHash("sha256").update(canonicalJson(value)).digest("hex");
 }
 
 // Releases up to 0.12.9 were numbered x.y.z. Since then a release is numbered
@@ -599,36 +555,6 @@ function validateContentPack(pack, options = {}) {
 const VALIDATION_RECEIPTS_SCHEMA = "evejs.content-pack-validation-receipts.v1";
 const validationReceiptsByKey = new Map();
 
-// LU (port 261108.1, Perf N2): stock re-validates every pack on every dungeon merge because a
-// stored receipt could come from an older validator and skip newer rules (security missions).
-// That costs ~19 s at boot for the shipped packs. A receipt is trusted only when it was written
-// by this exact validator: the version is the hash of the content-pack sources, computed once.
-let validatorVersion = null;
-function getValidatorVersion() {
-  if (!validatorVersion) {
-    const hash = crypto.createHash("sha256");
-    for (const name of fs.readdirSync(__dirname).filter((file) => file.endsWith(".js")).sort()) {
-      hash.update(name).update("\0").update(fs.readFileSync(path.join(__dirname, name))).update("\0");
-    }
-    // Stock 261126.2 validation also depends on the generated-binding compilers and
-    // config files; contentPackCompatibility() already hashes those sources.
-    hash.update(contentPackCompatibility().validatorSha256).update("\0");
-    validatorVersion = hash.digest("hex");
-  }
-  return validatorVersion;
-}
-const validationStats = { calls: 0, reused: 0, ms: 0 };
-function validateAndStamp(pack, options) {
-  const started = process.hrtime.bigint();
-  const validation = { ...validateContentPack(pack, options), validatorVersion: getValidatorVersion() };
-  validationStats.calls += 1;
-  validationStats.ms += Number(process.hrtime.bigint() - started) / 1e6;
-  return validation;
-}
-function receiptIsCurrent(receipt) {
-  return isPlainObject(receipt) && receipt.validatorVersion === getValidatorVersion();
-}
-
 function validationReceiptsPath(options = {}) {
   return path.join(resolveContentPacksRoot(options), "validated.json");
 }
@@ -707,13 +633,11 @@ function readContentPackFile(filePath, options = {}, run = null) {
   }
   const receipts = readValidationReceipts(options);
   const receipt = receipts.byDigest[digest];
-  const current = receiptIsCurrent(receipt);
-  if (current) validationStats.reused += 1;
-  const validation = current ? { ...receipt } : validateAndStamp(pack, options);
-  if (!current && options.readOnly !== true) {
+  const validation = isPlainObject(receipt) ? { ...receipt } : validateContentPack(pack, options);
+  if (!isPlainObject(receipt) && options.readOnly !== true) {
     recordValidationReceipt(receipts, digest, validation);
   }
-  const loaded = { pack, validation, filePath: resolvedPath, bytes: raw.length, rawSha256: digest };
+  const loaded = { pack, validation, filePath: resolvedPath, bytes: raw.length };
   if (run) {
     run.stats.packsParsed += 1;
     run.loadedByDigest.set(digest, loaded);
@@ -1381,54 +1305,6 @@ function loadInstalledContentPacks(options = {}) {
   return loadContentPacksForRegistry(readRegistry(options), options);
 }
 
-function assertRegistryEntryMatchesLoaded(entry, loaded) {
-  if (
-    loaded.validation.id !== entry.id ||
-    loaded.validation.version !== entry.version ||
-    loaded.validation.packSha256 !== entry.packSha256
-  ) {
-    throw contentPackError(
-      "CONTENT_PACK_REGISTRY_MISMATCH",
-      `${entry.id}@${entry.version} does not match installed.json`,
-    );
-  }
-  return loaded;
-}
-
-function loadInstalledContentPackDescriptors(options = {}) {
-  const registry = readRegistry(options);
-  validateRegistry(registry);
-  return [...registry.installed]
-    .sort((left, right) => left.id.localeCompare(right.id))
-    .map((entry) => {
-      const filePath = packFilePath(entry.id, entry.version, options);
-      const stats = fs.statSync(filePath);
-      if (!stats.isFile()) {
-        throw contentPackError("CONTENT_PACK_NOT_FILE", `${filePath} is not a file`);
-      }
-      if (stats.size > MAX_PACK_BYTES) {
-        throw contentPackError("CONTENT_PACK_TOO_LARGE", `${filePath} exceeds ${MAX_PACK_BYTES} bytes`);
-      }
-      return Object.freeze({
-        validation: Object.freeze({ id: entry.id, version: entry.version,
-          packSha256: entry.packSha256 }),
-        filePath,
-        bytes: stats.size,
-      });
-    });
-}
-
-function* iterateInstalledContentPacks(options = {}) {
-  const registry = readRegistry(options);
-  validateRegistry(registry);
-  for (const entry of [...registry.installed].sort((left, right) => left.id.localeCompare(right.id))) {
-    yield assertRegistryEntryMatchesLoaded(
-      entry,
-      readContentPackFile(packFilePath(entry.id, entry.version, options), options),
-    );
-  }
-}
-
 function preflightContentPackRegistry(registry, options = {}, overridesByID = new Map(), run = null) {
   // Read and registry-match current stored bytes before consulting the merge
   // cache. A different command may have changed the store between install locks.
@@ -1445,6 +1321,11 @@ function preflightContentPackRegistry(registry, options = {}, overridesByID = ne
   for (const entry of loaded) {
     const profiles = normalizeDungeonContribution(entry.pack || entry).spawnProfilesByFamily || {};
     for (const [family, profile] of Object.entries(profiles)) {
+      // A profile may list templates that another pack owns: the wormhole pack's
+      // ore profile names the ore pack. Packs are independent, so such a
+      // profile schedules nothing until that other pack is installed.
+      const ownerPackID = String(profile.crossPackTemplateSource || "").split("@")[0];
+      if (ownerPackID && !loaded.some((other) => other.validation.id === ownerPackID)) continue;
       for (const templateID of Array.isArray(profile.templateIDs) ? profile.templateIDs : []) {
         if (!Object.hasOwn(effective.templatesByID || {}, templateID)) {
           throw contentPackError("CONTENT_PACK_INVALID", `spawn profile ${family} references missing template ${templateID}`);
@@ -1477,46 +1358,9 @@ function doctorContentPacks(options = {}) {
 
 function initializeContentPacks(options = {}) {
   if (runtimeContentPackSnapshot === null) {
-    // Runtime status and startup logging need only immutable registry metadata.
-    // The dungeon authority immediately streams, fully validates, and merges
-    // each pack. Retaining every parsed pack kept hundreds of megabytes of JSON
-    // alive while that authority cloned the same content again.
-    runtimeContentPackSnapshot = Object.freeze(loadInstalledContentPackDescriptors(options));
+    runtimeContentPackSnapshot = Object.freeze(loadInstalledContentPacks(options));
   }
   return runtimeContentPackSnapshot;
-}
-
-// The snapshot keeps registry descriptors, never parsed packs (a38ad97f1 bounds
-// startup memory), so availability is a descriptor lookup by validation.id. The
-// envelope fallback keeps callers that pass loaded packs working unchanged.
-function contentPackSnapshotID(entry) {
-  const validationID = entry && entry.validation && entry.validation.id;
-  if (typeof validationID === "string" && validationID.length > 0) {
-    return validationID;
-  }
-  const pack = entry && entry.pack ? entry.pack : entry;
-  const manifestID = pack && pack.manifest && pack.manifest.id;
-  return typeof manifestID === "string" && manifestID.length > 0 ? manifestID : null;
-}
-
-function isContentPackInstalled(id, options = {}) {
-  const packID = String(id || "");
-  return initializeContentPacks(options).some((entry) => contentPackSnapshotID(entry) === packID);
-}
-
-// A caller that needs one pack's payload reads just that pack. The descriptor
-// names the file and registry hash, so no other installed pack is parsed.
-function readInstalledContentPack(id, options = {}) {
-  const packID = String(id || "");
-  const entry = initializeContentPacks(options)
-    .find((candidate) => contentPackSnapshotID(candidate) === packID);
-  if (!entry) {
-    return null;
-  }
-  return assertRegistryEntryMatchesLoaded(
-    { id: packID, version: entry.validation.version, packSha256: entry.validation.packSha256 },
-    readContentPackFile(entry.filePath, options),
-  );
 }
 
 function clearContentPackSnapshotForTests() {
@@ -1581,23 +1425,14 @@ function listExtractedContentOwnership(payload) {
   return ownership;
 }
 
-function stripExtractedBundledDungeonContent(payload, options = {}) {
+function stripExtractedBundledDungeonContent(payload, { takeOwnership = false } = {}) {
   const source = payload && typeof payload === "object" ? payload : {};
-  const normalized = options.cloneInput === false ? source : clone(source);
+  const normalized = takeOwnership ? source : clone(source); // LU: a base read for this one call needs no second copy
   const ownership = listExtractedContentOwnership(normalized);
-  // Pre-extraction reference tables still contain the 74 raw client gas
-  // templates. Their exact authored identities belong to the shipped pack,
-  // as ore anomalies already do above; custom gas content keeps its owner.
-  const bundledGas = require("../_secondary/gasSiteCatalog").BY_TEMPLATE;
-  const legacyGas = (templateID, template) =>
-    template?.source === "client" && template.siteFamily === "gas" &&
-    bundledGas.get(templateID)?.dungeonID === Number(template.sourceDungeonID);
-  const hasLegacyGas = Object.entries(normalized.templatesByID || {})
-    .some(([templateID, template]) => legacyGas(templateID, template));
   normalized.templatesByID = Object.fromEntries(
     Object.entries(normalized.templatesByID || {})
       .filter(([templateID, template]) => {
-        if (isOreAnomalyTemplate(template) || legacyGas(templateID, template)) {
+        if (isOreAnomalyTemplate(template)) {
           // Legacy rule for base copies that predate recorded ownership.
           return false;
         }
@@ -1617,10 +1452,6 @@ function stripExtractedBundledDungeonContent(payload, options = {}) {
     typeof normalized.spawnProfiles.families === "object"
   ) {
     delete normalized.spawnProfiles.families.ore;
-    if (hasLegacyGas) {
-      delete normalized.spawnProfiles.families.gas_nebula;
-      delete normalized.spawnProfiles.families.wormhole_gas;
-    }
     for (const family of Object.keys(normalized.spawnProfiles.families)) {
       if (ownership.spawnFamilies.has(String(family).trim().toLowerCase())) {
         delete normalized.spawnProfiles.families[family];
@@ -1697,99 +1528,104 @@ function rebuildDungeonDerivedFieldsInPlace(normalized) {
   return normalized;
 }
 
-const LEVEL4_PACK_ID = "evejs.security-missions.level-4";
-
 function isClientMetadataOnly(template) {
   return template?.source === "client" && template.metadataOnly === true && !template._contentPack &&
     !template.clientDungeonContent && !template.populationHints && !template.siteSceneProfile;
 }
 
-// EveJS 261018.1 retires these legacy rows in two passes over the loaded packs
-// before applying them. Living Universe streams packs through a one-shot
-// iterator, which the first pass would consume, so the same retirement runs as
-// each pack arrives, and releases the retired row's source dungeon with it.
-function retireLegacyTemplatesForPack(payload, pack, sourceDungeonOwners) {
-  const retire = (legacyID) => {
-    const sourceDungeonID = Math.trunc(Number(payload.templatesByID[legacyID]?.sourceDungeonID));
-    delete payload.templatesByID[legacyID];
-    if (sourceDungeonOwners.get(sourceDungeonID) === legacyID) sourceDungeonOwners.delete(sourceDungeonID);
-  };
+function applyDungeonContentPacks(basePayload, loadedPacks, options) {
+  const payload = stripExtractedBundledDungeonContent(basePayload, options);
+  payload.templatesByID = payload.templatesByID || {};
   // Retire the metadata-only Homefront rows when their playable pack is
   // installed. Other pack/template collisions retain the normal hard error.
-  if (pack?.manifest?.id === "evejs.homefront") {
+  const homefront = (loadedPacks || [])
+    .map((entry) => entry.pack || entry)
+    .find((pack) => pack.manifest?.id === "evejs.homefront");
+  if (homefront) {
     for (const template of Object.values(
-      pack.payload?.dungeon?.templatesByID || {},
+      homefront.payload?.dungeon?.templatesByID || {},
     )) {
       const legacyID = `client-dungeon:${template.sourceDungeonID}`;
       if (Number(payload.templatesByID[legacyID]?.archetypeID) === 70)
-        retire(legacyID);
+        delete payload.templatesByID[legacyID];
     }
   }
-  if (pack?.manifest?.id === "evejs.air-tutorial") {
+  const air = (loadedPacks || []).map(entry => entry.pack || entry)
+    .find(pack => pack.manifest?.id === "evejs.air-tutorial");
+  if (air) {
     for (const dungeonID of [9103, 9105, 10461, 9245]) {
-      const replacement = pack.payload?.dungeon?.templatesByID?.[`evejs.air-tutorial:${dungeonID}`];
+      const replacement = air.payload?.dungeon?.templatesByID?.[`evejs.air-tutorial:${dungeonID}`];
       const legacyID = `client-dungeon:${dungeonID}`, legacy = payload.templatesByID[legacyID];
       // Retire only the derived placeholders. An installed exact asset overlay
       // or another pack remains a hard collision rather than being overwritten.
-      if (replacement?.sourceDungeonID === dungeonID && replacement.siteFamily === "air_tutorial" && legacy?.source === "client" && legacy.populationHints?.source === "family_derived" && !legacy.clientDungeonContent) retire(legacyID);
+      if (replacement?.sourceDungeonID === dungeonID && replacement.siteFamily === "air_tutorial" && legacy?.source === "client" && legacy.populationHints?.source === "family_derived" && !legacy.clientDungeonContent) delete payload.templatesByID[legacyID];
     }
   }
-  // 261108.1 retires more placeholders before applying packs (career agents, Fractured Legacy,
-  // incursions). Same rules, per pack as it arrives (see the note above this function).
-  if (pack?.manifest?.id === "evejs.career-agents") {
-    for (const replacement of Object.values(pack.payload?.dungeon?.templatesByID || {})) {
+  const career = (loadedPacks || []).map(entry => entry.pack || entry)
+    .find(pack => pack.manifest?.id === "evejs.career-agents");
+  if (career) {
+    for (const replacement of Object.values(career.payload?.dungeon?.templatesByID || {})) {
       const legacyID = `client-dungeon:${replacement.sourceDungeonID}`, legacy = payload.templatesByID[legacyID];
       // As for the AIR tutorial: retire only the derived placeholders.
-      if (legacy?.source === "client" && legacy.populationHints?.source === "family_derived" && !legacy.clientDungeonContent) retire(legacyID);
+      if (legacy?.source === "client" && legacy.populationHints?.source === "family_derived" && !legacy.clientDungeonContent) delete payload.templatesByID[legacyID];
     }
   }
-  if (pack?.manifest?.id === "evejs.fractured-legacy") {
+  const fractured = (loadedPacks || []).map(entry => entry.pack || entry)
+    .find(pack => pack.manifest?.id === "evejs.fractured-legacy");
+  if (fractured) {
     for (const dungeonID of [13338, 13339, 13340]) {
       const legacyID = `client-dungeon:${dungeonID}`, legacy = payload.templatesByID[legacyID];
-      const replacement = pack.payload?.dungeon?.templatesByID?.[legacyID];
+      const replacement = fractured.payload?.dungeon?.templatesByID?.[legacyID];
       // Replace only the old inferred combat populations. A separately authored
       // exact layout or a different pack still owns its normal collision error.
       if (require("../services/dungeon/fracturedLegacyRuntime").contract(replacement) &&
           legacy?.source === "client" && ["combat_wave_derived", "family_derived"].includes(legacy.populationHints?.source) &&
-          !legacy.clientDungeonContent && !legacy._contentPack) retire(legacyID);
+          !legacy.clientDungeonContent && !legacy._contentPack) delete payload.templatesByID[legacyID];
     }
   }
-  // 261115.2: capture-backed Blood Stained Stars scenes retire only the unowned
-  // inferred base populations. An exact asset overlay or another pack keeps
-  // ownership. Per pack as it arrives, as above.
-  if (pack?.manifest?.id === "evejs.blood-stained-stars") {
-    for (const replacement of Object.values(pack.payload?.dungeon?.templatesByID || {})) {
+  const blood = (loadedPacks || []).map(entry => entry.pack || entry)
+    .find(pack => pack.manifest?.id === "evejs.blood-stained-stars");
+  if (blood) {
+    for (const replacement of Object.values(blood.payload?.dungeon?.templatesByID || {})) {
       const legacyID = `client-dungeon:${replacement.sourceDungeonID}`, legacy = payload.templatesByID[legacyID];
+      // Capture-backed Blood scenes retire only the unowned inferred base
+      // populations. An exact asset overlay or another pack keeps ownership.
       if (require("../services/agent/bloodStainedStars").isTemplate(replacement) &&
           legacy?.source === "client" && ["combat_wave_derived", "family_derived"].includes(legacy.populationHints?.source) &&
-          !legacy.clientDungeonContent && !legacy._contentPack) retire(legacyID);
+          !legacy.clientDungeonContent && !legacy._contentPack) delete payload.templatesByID[legacyID];
     }
   }
-  if (pack?.manifest?.id === "evejs.incursions") {
+  const incursionPack = (loadedPacks || []).map(loaded => loaded.pack || loaded)
+    .find(pack => pack.manifest?.id === "evejs.incursions");
+  if (incursionPack) {
     const admission = require("../services/incursion/incursionAdmission");
-    const replacement = pack.payload?.dungeon?.templatesByID?.[admission.TEMPLATE_ID];
+    const replacement = incursionPack.payload?.dungeon?.templatesByID?.[admission.TEMPLATE_ID];
     const legacy = payload.templatesByID["client-dungeon:5166"];
     // Supersede only the inferred placeholder. Exact native content or a
     // different pack retains the normal ownership conflict below.
     if (admission.isTemplate(replacement) && legacy?.source === "client" &&
         ["combat_wave_derived", "family_derived"].includes(legacy.populationHints?.source) &&
-        !legacy.clientDungeonContent && !legacy._contentPack) retire("client-dungeon:5166");
-    const siteAdmission = require("../services/incursion/incursionSiteAdmission");
-    for (const siteReplacement of Object.values(pack.payload?.dungeon?.templatesByID || {})) {
-      const legacyID = `client-dungeon:${siteReplacement.sourceDungeonID}`, siteLegacy = payload.templatesByID[legacyID];
+        !legacy.clientDungeonContent && !legacy._contentPack) delete payload.templatesByID["client-dungeon:5166"];
+  }
+  if (incursionPack) {
+    const admission = require("../services/incursion/incursionSiteAdmission");
+    for (const replacement of Object.values(incursionPack.payload?.dungeon?.templatesByID || {})) {
+      const legacyID = `client-dungeon:${replacement.sourceDungeonID}`, legacy = payload.templatesByID[legacyID];
       // Only the exact reviewed Sansha bindings can supersede an unowned
       // inferred placeholder. Authored geometry and other packs keep ownership.
-      if (siteAdmission.isTemplate(siteReplacement) && siteLegacy?.source === "client" &&
-          ["combat_wave_derived", "family_derived"].includes(siteLegacy.populationHints?.source) &&
-          !siteLegacy.clientDungeonContent && !siteLegacy._contentPack) retire(legacyID);
+      if (admission.isTemplate(replacement) && legacy?.source === "client" &&
+          ["combat_wave_derived", "family_derived"].includes(legacy.populationHints?.source) &&
+          !legacy.clientDungeonContent && !legacy._contentPack) delete payload.templatesByID[legacyID];
     }
   }
-  // 261115.2: the playable Fabricator binds the native objective graph. Transfer
-  // only this inferred base placeholder; exact layouts and other owners keep
-  // their normal source-dungeon collision. Per pack as it arrives, as above.
-  if (pack?.manifest?.id === "evejs.gallente-fabricators") {
-    const replacement = pack.payload?.dungeon?.templatesByID?.["evejs-election:fabricator:replay"];
+  const fabricatorPack = (loadedPacks || []).map(loaded => loaded.pack || loaded)
+    .find(pack => pack.manifest?.id === "evejs.gallente-fabricators");
+  if (fabricatorPack) {
+    const replacement = fabricatorPack.payload?.dungeon?.templatesByID?.["evejs-election:fabricator:replay"];
     const legacy = payload.templatesByID["client-dungeon:13890"];
+    // The playable Fabricator now binds the native objective graph. Transfer
+    // only this inferred base placeholder; exact layouts and other owners keep
+    // their normal source-dungeon collision below.
     if (replacement?.templateID === "evejs-election:fabricator:replay" && replacement.source === "authored" &&
         replacement.sourceDungeonID === 13890 && replacement.siteFamily === "combat" && replacement.siteKind === "signature" &&
         replacement.spawnFamilyKey === "gallente_fabricator" && replacement.objectivesID === 81 &&
@@ -1797,39 +1633,19 @@ function retireLegacyTemplatesForPack(payload, pack, sourceDungeonOwners) {
         replacement.objectiveMetadata?.nodeGraphID === 1000 && replacement.objectiveMetadata?.objectiveChainID === 129 &&
         legacy?.sourceDungeonID === 13890 && legacy.source === "client" &&
         ["combat_wave_derived", "family_derived"].includes(legacy.populationHints?.source) &&
-        !legacy.clientDungeonContent && !legacy._contentPack) retire("client-dungeon:13890");
+        !legacy.clientDungeonContent && !legacy._contentPack) delete payload.templatesByID["client-dungeon:13890"];
   }
-}
-
-function applyDungeonContentPacks(basePayload, loadedPacks, options = {}) {
-  // Runtime authority passes a fresh core payload and a one-shot pack iterator.
-  // Taking ownership there avoids cloning the complete merged authority twice;
-  // the public/default path remains non-mutating for callers that retain input.
-  const takeOwnership = options.takeOwnership === true;
-  const payload = stripExtractedBundledDungeonContent(basePayload, {
-    cloneInput: !takeOwnership,
-  });
-  payload.templatesByID = payload.templatesByID || {};
   payload.spawnProfiles = payload.spawnProfiles || {};
   payload.spawnProfiles.families = payload.spawnProfiles.families || {};
   const applied = [];
-  let mergeReused = 0, mergeValidated = 0;
-  const mergeValidateMsBefore = validationStats.ms;
   const securityMissionIDs = new Set();
   const sourceDungeonOwners = new Map();
-  let level4Pack = null, level4Validation = null, level4Resolved = null, level4Templates = null;
-  const adoptLevel4Pack = (pack) => {
-    level4Pack = pack;
-    level4Validation = validateAndStamp(pack);
-    level4Resolved = pack.manifest.capabilities?.includes(generatedSecurity.CAPABILITY)
-      ? generatedSecurity.resolveSecurityPack(pack, payload) : null;
-    level4Templates = level4Resolved?.templatesByID || pack.payload?.dungeon?.templatesByID;
-  };
-  if (Array.isArray(loadedPacks)) {
-    const found = loadedPacks.map((entry) => entry?.pack || entry)
-      .find((pack) => pack?.manifest?.id === LEVEL4_PACK_ID);
-    if (found) adoptLevel4Pack(found);
-  }
+  const level4Pack = (loadedPacks || []).map((entry) => entry?.pack || entry)
+    .find((pack) => pack?.manifest?.id === "evejs.security-missions.level-4");
+  const level4Validation = level4Pack ? validateContentPack(level4Pack) : null;
+  const level4Resolved = level4Pack?.manifest.capabilities?.includes(generatedSecurity.CAPABILITY)
+    ? generatedSecurity.resolveSecurityPack(level4Pack, payload) : null;
+  const level4Templates = level4Resolved?.templatesByID || level4Pack?.payload?.dungeon?.templatesByID;
   for (const [templateID, template] of Object.entries(payload.templatesByID)) {
     const numericSourceDungeonID = Number(template && template.sourceDungeonID);
     const sourceDungeonID = Number.isFinite(numericSourceDungeonID)
@@ -1843,26 +1659,11 @@ function applyDungeonContentPacks(basePayload, loadedPacks, options = {}) {
     }
   }
 
-  const iterablePacks = loadedPacks && typeof loadedPacks[Symbol.iterator] === "function"
-    ? loadedPacks
-    : [];
-  for (const loaded of iterablePacks) {
+  for (const loaded of Array.isArray(loadedPacks) ? loadedPacks : []) {
     const pack = loaded && loaded.pack ? loaded.pack : loaded;
-    retireLegacyTemplatesForPack(payload, pack, sourceDungeonOwners);
-    // Stock 261126.2 finds the level 4 Security pack by scanning all packs first.
-    // LU's iterator is one-shot, so an array is scanned up front (as stock does) and
-    // a stream adopts the level 4 pack as it arrives; packs stream in id order,
-    // so level-4 comes before level-5, the only pack that reads it.
-    if (pack?.manifest?.id === LEVEL4_PACK_ID && pack !== level4Pack) adoptLevel4Pack(pack);
-    // Loaded envelopes are an I/O optimization, not a validation authority (261108.1: a
-    // validation receipt from an older validator must not skip its new rules). LU trusts one
-    // only when readContentPackFile produced it for these raw bytes with this exact validator.
-    const trusted = pack !== level4Pack && loaded && loaded.pack === pack &&
-      typeof loaded.rawSha256 === "string" && receiptIsCurrent(loaded.validation);
-    if (trusted) mergeReused += 1;
-    else mergeValidated += 1;
+    // Loaded envelopes are an I/O optimization, not a validation authority.
     const validation = pack === level4Pack ? level4Validation
-      : trusted ? loaded.validation : validateAndStamp(pack);
+      : require("../_secondary/contentPackBoot").receiptOf(loaded) || validateContentPack(pack); // LU: checked at load
     const dungeon = normalizeDungeonContribution(pack);
     const homefront = pack.manifest.capabilities?.includes(generatedHomefront.CAPABILITY)
       ? generatedHomefront.resolveHomefrontPack(pack, payload) : null;
@@ -1908,7 +1709,6 @@ function applyDungeonContentPacks(basePayload, loadedPacks, options = {}) {
       if (!isSecurityAlias && sourceDungeonID > 0) {
         sourceDungeonOwners.set(sourceDungeonID, templateID);
       }
-      const ownedTemplate = takeOwnership ? template : clone(template);
       payload.templatesByID[templateID] = {
         ...(homefront ? homefront.templatesByID[templateID]
           : security ? security.templatesByID[templateID]
@@ -1920,11 +1720,7 @@ function applyDungeonContentPacks(basePayload, loadedPacks, options = {}) {
           : template.nativeWormholeBinding ? generatedWormholeSites.resolveWormholeBinding(template, payload)
           : template.nativePirateBinding ? generatedPirateExploration.resolvePirateBinding(template, payload)
           : template.nativeMiningMissionBinding ? generatedMiningMissions.resolveMiningBinding(template, payload)
-          // LU: stock's fallback resolveResourceBinding structuredClone()s an unbound
-          // template; ownedTemplate is that same copy (or the template itself when the
-          // caller handed over ownership), so keep LU's no-extra-copy path.
-          : template.nativeResourceBinding ? generatedResources.resolveResourceBinding(template, payload)
-          : ownedTemplate),
+          : generatedResources.resolveResourceBinding(template, payload)),
         _contentPack: {
           id: validation.id,
           version: validation.version,
@@ -1949,9 +1745,7 @@ function applyDungeonContentPacks(basePayload, loadedPacks, options = {}) {
           `${validation.id}@${validation.version} collides with spawn profile ${normalizedFamily}`,
         );
       }
-      payload.spawnProfiles.families[normalizedFamily] = takeOwnership
-        ? profile
-        : clone(profile);
+      payload.spawnProfiles.families[normalizedFamily] = clone(profile);
     }
     applied.push({
       id: validation.id,
@@ -1965,14 +1759,6 @@ function applyDungeonContentPacks(basePayload, loadedPacks, options = {}) {
     ...(payload.meta || {}),
     installedContentPacks: applied,
   };
-  if (takeOwnership) {
-    // Boot cost of the runtime merge (Perf N2): validated packs and their time, reused receipts.
-    require(path.join(__dirname, "../utils/logger")).info(
-      `[ContentPacks] dungeon merge: ${mergeValidated} pack(s) validated in ` +
-      `${Math.round(validationStats.ms - mergeValidateMsBefore)} ms, ${mergeReused} current receipt(s) reused`);
-  }
-  // payload is always private here: either it was cloned above or ownership
-  // was explicitly transferred by the runtime caller.
   return rebuildDungeonDerivedFieldsInPlace(payload);
 }
 
@@ -1993,9 +1779,6 @@ module.exports = {
   importContentPackDirectory,
   installContentPack,
   initializeContentPacks,
-  isContentPackInstalled,
-  iterateInstalledContentPacks,
-  readInstalledContentPack,
   isOreAnomalyTemplate,
   listExtractedContentOwnership,
   listStoredVersions,
@@ -2009,9 +1792,4 @@ module.exports = {
   sha256Canonical,
   stripExtractedBundledDungeonContent,
   validateContentPack,
-  // Perf N2 rows: validation counters and the validator version the receipts are keyed by.
-  _validationStatsForTests: () => ({ ...validationStats }),
-  _resetValidationStatsForTests: () => { validationStats.calls = 0; validationStats.reused = 0; validationStats.ms = 0; },
-  _setValidatorVersionForTests: (value) => { validatorVersion = value || null; },
-  getValidatorVersion,
 };

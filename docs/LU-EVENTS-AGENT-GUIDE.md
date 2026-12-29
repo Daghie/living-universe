@@ -11,8 +11,10 @@ search by function name first, use the number only as a hint. Short names:
 `LE/` = `server/src/space/liveEvents/`, `AA/` = `server/src/_secondary/allianceAi/`, `IP` = `server/src/_secondary/imperialProcession.js`,
 `GOV/` = `server/src/space/npc/governance/`, `WH/` = `server/src/services/exploration/wormholes/`,
 `EST/` = `server/src/services/estate/`, `XEVE` = `server/src/config/schema/xeve.js`, `WORLD` = `server/src/config/schema/world.js`,
+Since the port this tree is on `stock-261223.2`; the list below was last checked against 261130.2.
+
 `BUDGET` = `server/src/space/npc/npcPhysicalBudget.js`. "Stock" = pristine EveJS 261130.2, commit `f3db40bf9` (V `git log -1 f3db40bf9`:
-"baseline: pristine EveJS 261130.2"). Diff LU changes against that commit, not an older stock tag: an older base over-states the LU delta.
+"baseline: pristine EveJS 261130.2"), as checked then; diff new changes against `stock-261223.2`.
 
 
 ## 0. Rules before you edit
@@ -126,7 +128,7 @@ respawn 600 s after all hulls die (:57), empty-system grace 60 s (:61), standoff
 2,000,000 EM (:119), cooldown 60 s (:126).
 
 ### 3.4 Live events (`LE/`)
-- Boot: `server/bootstrap.js:452-481` starts the runtime and logs `[LiveEvents] Scheduler ready: queued=N`; a thrown start error is
+- Boot: `server/src/_secondary/luBoot.js:44-52` (called at `server/bootstrap.js:462`) starts the runtime and logs `[LiveEvents] Scheduler ready: queued=N`; a thrown start error is
   logged and swallowed, a returned failure is silent (V). `start()` does nothing when `liveEventsEnabled` is off; else it rebuilds the queue and runs its own
   interval timer, not the 100 ms space tick (V `LE/liveEventRuntime.js:150-178`).
 - Scheduler pass `runDueWork` (V :469-533): producers first, then due events up to the job cap (8) or time budget (2 ms).

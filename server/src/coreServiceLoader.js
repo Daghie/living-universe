@@ -230,6 +230,44 @@ function loadCoreServices(dir, serviceManager, options = {}) {
   return summary;
 }
 
+// The *Service.js files below `dir`, by the loader's own rule.
+function serviceFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((file) => {
+    const fullPath = path.join(dir, file.name);
+    if (file.isDirectory()) return serviceFiles(fullPath);
+    return file.isFile() && file.name.endsWith(SERVICE_FILE_SUFFIX) && !NOT_A_SERVICE.has(file.name)
+      ? [fullPath] : [];
+  });
+}
+
+/**
+ * After stock's own loader (server/bootstrap.js loadServices) ran: compare what is on disk with
+ * what the manager holds, and raise one alert naming what is missing. Loads and constructs
+ * nothing: a file that is not in the require cache failed to load, a service class with no
+ * instance in the manager failed to start (stock's log line above holds the message).
+ */
+function reportUnregistered(dir, serviceManager, options = {}) {
+  const cache = options.cache || require.cache;
+  const log = options.log || defaultLog;
+  const instances = new Set(
+    [...serviceManager._services.values()].map((service) => service.constructor));
+  const failures = [];
+  for (const file of serviceFiles(dir)) {
+    const loaded = cache[file];
+    const serviceName = path.basename(file, ".js");
+    if (!loaded) {
+      failures.push({ serviceName, stage: "load", message: file });
+      continue;
+    }
+    for (const Constructor of constructorsIn(loaded.exports, isBaseServiceClass)) {
+      if (!instances.has(Constructor)) failures.push({ serviceName, stage: "start", message: file });
+    }
+  }
+  reportFailures(log, failures);
+  return failures;
+}
+
 module.exports = {
   loadCoreServices,
+  reportUnregistered,
 };

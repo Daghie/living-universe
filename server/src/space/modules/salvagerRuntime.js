@@ -38,7 +38,9 @@ const {
   buildLiveModuleAttributeMap,
 } = require(path.join(__dirname, "./liveModuleAttributes"));
 const nativeNpcStore = require(path.join(__dirname, "../npc/nativeNpcStore"));
+const luWreckRemoval = require("../../_secondary/npcWrecks/luWreckRemoval"); // LU: corp receipt first
 const {
+  removeSalvagedBlueprintCopyStates,
   transferNativeWreckLootToContainer,
 } = require(path.join(__dirname, "../../services/inventory/salvageItemCustody"));
 const {
@@ -84,119 +86,210 @@ const DEFAULT_ADVANCED_WRECK_ACCESS_CHANCE = 0;
 const DEFAULT_SLEEPER_WRECK_ACCESS_CHANCE = -20;
 const CARGO_CAPACITY_CACHE = new Map();
 
+// Salvage follows the retail faction matrix: each wreck family can only yield the
+// salvage TQ gives for that family (Chruker / EVE University salvage tables). The
+// matrix says which items a family drops, not how often. T1 weights come from one
+// public tally (2007, ~4,600 pieces from mixed level 4 missions) divided by the number
+// of the four empire-region families that drop the item, because the tally mixed
+// factions. Contaminated Nanite Compound was missing from the tally and takes the
+// median of the mid-rarity items.
 const SALVAGE_MATERIALS = Object.freeze({
-  trippedPowerCircuit: 25598,
-  burnedLogicCircuit: 25600,
-  charredMicroCircuit: 25599,
-  friedInterfaceCircuit: 25601,
-  contaminatedNaniteCompound: 25590,
-  damagedArtificialNeuralNetwork: 25597,
-  alloyedTritaniumBar: 25595,
-  armorPlates: 25605,
-  meltedCapacitorConsole: 25603,
-  malfunctioningShieldEmitter: 25589,
-  brokenDroneTransceiver: 25596,
-  intactArmorPlates: 25624,
-  currentPump: 25611,
-  powerCircuit: 25617,
-  capacitorConsole: 25622,
-  enhancedWardConsole: 25625,
   scorchedTelemetryProcessor: 25588,
+  malfunctioningShieldEmitter: 25589,
+  contaminatedNaniteCompound: 25590,
+  contaminatedLorentzFluid: 25591,
+  defectiveCurrentPump: 25592,
   smashedTriggerUnit: 25593,
+  tangledPowerConduit: 25594,
+  alloyedTritaniumBar: 25595,
+  brokenDroneTransceiver: 25596,
+  damagedArtificialNeuralNetwork: 25597,
+  trippedPowerCircuit: 25598,
+  charredMicroCircuit: 25599,
+  burnedLogicCircuit: 25600,
+  friedInterfaceCircuit: 25601,
   thrusterConsole: 25602,
-  singleCrystalSuperalloyIBeam: 25614,
+  meltedCapacitorConsole: 25603,
   conductivePolymer: 25604,
-  droneTransceiver: 25615,
+  armorPlates: 25605,
   wardConsole: 25606,
   telemetryProcessor: 25607,
   intactShieldEmitter: 25608,
   naniteCompound: 25609,
+  lorentzFluid: 25610,
+  currentPump: 25611,
   triggerUnit: 25612,
   powerConduit: 25613,
+  singleCrystalSuperalloyIBeam: 25614,
+  droneTransceiver: 25615,
   artificialNeuralNetwork: 25616,
-  // #261 X9: consumed by registered rigs with no other recovery path.
-  tangledPowerConduit: 25594,
-  defectiveCurrentPump: 25592,
+  powerCircuit: 25617,
+  microCircuit: 25618,
+  logicCircuit: 25619,
+  interfaceCircuit: 25620,
+  impetusConsole: 25621,
+  capacitorConsole: 25622,
+  conductiveThermoplastic: 25623,
+  intactArmorPlates: 25624,
+  enhancedWardConsole: 25625,
 });
 
-const COMMON_T1_POOL = Object.freeze([
-  { typeID: SALVAGE_MATERIALS.trippedPowerCircuit, weight: 16 },
-  { typeID: SALVAGE_MATERIALS.burnedLogicCircuit, weight: 16 },
-  { typeID: SALVAGE_MATERIALS.charredMicroCircuit, weight: 13 },
-  { typeID: SALVAGE_MATERIALS.friedInterfaceCircuit, weight: 13 },
-  { typeID: SALVAGE_MATERIALS.contaminatedNaniteCompound, weight: 10 },
-  { typeID: SALVAGE_MATERIALS.damagedArtificialNeuralNetwork, weight: 8 },
-  { typeID: SALVAGE_MATERIALS.malfunctioningShieldEmitter, weight: 8 },
+const T1_SALVAGE_WEIGHTS = Object.freeze({
+  [SALVAGE_MATERIALS.alloyedTritaniumBar]: 71,
+  [SALVAGE_MATERIALS.armorPlates]: 42,
+  [SALVAGE_MATERIALS.brokenDroneTransceiver]: 172,
+  [SALVAGE_MATERIALS.burnedLogicCircuit]: 169,
+  [SALVAGE_MATERIALS.charredMicroCircuit]: 161,
+  [SALVAGE_MATERIALS.conductivePolymer]: 97,
+  [SALVAGE_MATERIALS.contaminatedLorentzFluid]: 263,
+  [SALVAGE_MATERIALS.contaminatedNaniteCompound]: 57,
+  [SALVAGE_MATERIALS.damagedArtificialNeuralNetwork]: 96,
+  [SALVAGE_MATERIALS.defectiveCurrentPump]: 22,
+  [SALVAGE_MATERIALS.friedInterfaceCircuit]: 179,
+  [SALVAGE_MATERIALS.malfunctioningShieldEmitter]: 85,
+  [SALVAGE_MATERIALS.meltedCapacitorConsole]: 18,
+  [SALVAGE_MATERIALS.scorchedTelemetryProcessor]: 171,
+  [SALVAGE_MATERIALS.smashedTriggerUnit]: 164,
+  [SALVAGE_MATERIALS.tangledPowerConduit]: 14,
+  [SALVAGE_MATERIALS.thrusterConsole]: 65,
+  [SALVAGE_MATERIALS.trippedPowerCircuit]: 154,
+  [SALVAGE_MATERIALS.wardConsole]: 111,
+});
+
+// No public source gives T2 rates. The four circuits every pirate family shares
+// weigh double the family's own T2 parts.
+const T2_SHARED_CIRCUITS = Object.freeze([
+  SALVAGE_MATERIALS.interfaceCircuit,
+  SALVAGE_MATERIALS.logicCircuit,
+  SALVAGE_MATERIALS.microCircuit,
+  SALVAGE_MATERIALS.powerCircuit,
 ]);
 
-const SALVAGE_POOLS_BY_FACTION = Object.freeze({
-  angel: [
-    { typeID: SALVAGE_MATERIALS.alloyedTritaniumBar, weight: 18 },
-    { typeID: SALVAGE_MATERIALS.armorPlates, weight: 12 },
-    { typeID: SALVAGE_MATERIALS.smashedTriggerUnit, weight: 12 },
-    { typeID: SALVAGE_MATERIALS.thrusterConsole, weight: 10 },
-    { typeID: SALVAGE_MATERIALS.malfunctioningShieldEmitter, weight: 8 },
-    { typeID: SALVAGE_MATERIALS.singleCrystalSuperalloyIBeam, weight: 2, minSize: "large" },
-  ],
-  blood: [
-    { typeID: SALVAGE_MATERIALS.armorPlates, weight: 18 },
-    { typeID: SALVAGE_MATERIALS.meltedCapacitorConsole, weight: 16 },
-    { typeID: SALVAGE_MATERIALS.currentPump, weight: 10 },
-    { typeID: SALVAGE_MATERIALS.powerCircuit, weight: 8 },
-    { typeID: SALVAGE_MATERIALS.capacitorConsole, weight: 3, minSize: "large" },
-    { typeID: SALVAGE_MATERIALS.intactArmorPlates, weight: 2, minSize: "large" },
-    { typeID: SALVAGE_MATERIALS.defectiveCurrentPump, weight: 6 },
-  ],
-  sansha: [
-    { typeID: SALVAGE_MATERIALS.armorPlates, weight: 17 },
-    { typeID: SALVAGE_MATERIALS.meltedCapacitorConsole, weight: 16 },
-    { typeID: SALVAGE_MATERIALS.currentPump, weight: 10 },
-    { typeID: SALVAGE_MATERIALS.powerCircuit, weight: 8 },
-    { typeID: SALVAGE_MATERIALS.capacitorConsole, weight: 3, minSize: "large" },
-    { typeID: SALVAGE_MATERIALS.intactArmorPlates, weight: 2, minSize: "large" },
-    { typeID: SALVAGE_MATERIALS.defectiveCurrentPump, weight: 6 },
-  ],
-  guristas: [
-    { typeID: SALVAGE_MATERIALS.malfunctioningShieldEmitter, weight: 18 },
-    { typeID: SALVAGE_MATERIALS.scorchedTelemetryProcessor, weight: 14 },
-    { typeID: SALVAGE_MATERIALS.wardConsole, weight: 8 },
-    { typeID: SALVAGE_MATERIALS.trippedPowerCircuit, weight: 8 },
-    { typeID: SALVAGE_MATERIALS.enhancedWardConsole, weight: 2, minSize: "large" },
-    { typeID: SALVAGE_MATERIALS.intactShieldEmitter, weight: 2, minSize: "large" },
-    { typeID: SALVAGE_MATERIALS.tangledPowerConduit, weight: 6 },
-  ],
-  serpentis: [
-    { typeID: SALVAGE_MATERIALS.burnedLogicCircuit, weight: 16 },
-    { typeID: SALVAGE_MATERIALS.friedInterfaceCircuit, weight: 16 },
-    { typeID: SALVAGE_MATERIALS.trippedPowerCircuit, weight: 12 },
-    { typeID: SALVAGE_MATERIALS.brokenDroneTransceiver, weight: 10 },
-    { typeID: SALVAGE_MATERIALS.damagedArtificialNeuralNetwork, weight: 8 },
-    { typeID: SALVAGE_MATERIALS.armorPlates, weight: 4, minSize: "large" },
-    { typeID: SALVAGE_MATERIALS.tangledPowerConduit, weight: 6 },
-  ],
-  drone: [
-    { typeID: SALVAGE_MATERIALS.brokenDroneTransceiver, weight: 18 },
-    { typeID: SALVAGE_MATERIALS.damagedArtificialNeuralNetwork, weight: 15 },
-    { typeID: SALVAGE_MATERIALS.contaminatedNaniteCompound, weight: 14 },
-    { typeID: SALVAGE_MATERIALS.conductivePolymer, weight: 10 },
-    { typeID: SALVAGE_MATERIALS.droneTransceiver, weight: 3, minSize: "large" },
-    { typeID: SALVAGE_MATERIALS.artificialNeuralNetwork, weight: 2, minSize: "large" },
-  ],
-  mercenary: [
-    { typeID: SALVAGE_MATERIALS.trippedPowerCircuit, weight: 14 },
-    { typeID: SALVAGE_MATERIALS.burnedLogicCircuit, weight: 14 },
-    { typeID: SALVAGE_MATERIALS.armorPlates, weight: 10 },
-    { typeID: SALVAGE_MATERIALS.malfunctioningShieldEmitter, weight: 10 },
-    { typeID: SALVAGE_MATERIALS.meltedCapacitorConsole, weight: 8 },
-  ],
+// Per-roll chance that an elite-tier wreck yields T2 instead of T1. Basic wrecks never do.
+const T2_CHANCE_BY_TIER = Object.freeze({
+  basic: 0,
+  elite: 0.15,
+  capital: 0.15,
+  officer: 0.35,
 });
 
-const SIZE_ORDER = Object.freeze({
-  small: 1,
-  medium: 2,
-  large: 3,
-  capital: 4,
+function buildT1Pool(typeIDs) {
+  return Object.freeze(typeIDs.map((typeID) => Object.freeze({
+    typeID,
+    weight: T1_SALVAGE_WEIGHTS[typeID] || 1,
+  })));
+}
+
+function buildT2Pool(familyTypeIDs) {
+  return Object.freeze([
+    ...T2_SHARED_CIRCUITS.map((typeID) => Object.freeze({ typeID, weight: 2 })),
+    ...familyTypeIDs.map((typeID) => Object.freeze({ typeID, weight: 1 })),
+  ]);
+}
+
+function buildUniformPool(typeIDs) {
+  return Object.freeze(typeIDs.map((typeID) => Object.freeze({ typeID, weight: 1 })));
+}
+
+const M = SALVAGE_MATERIALS;
+const UNIVERSAL_T1 = [
+  M.burnedLogicCircuit, M.charredMicroCircuit, M.friedInterfaceCircuit, M.trippedPowerCircuit,
+];
+const AMARR_T1 = [
+  ...UNIVERSAL_T1, M.armorPlates, M.contaminatedNaniteCompound, M.defectiveCurrentPump,
+  M.meltedCapacitorConsole, M.tangledPowerConduit,
+];
+// Alloyed Tritanium Bar first: the reward roll test picks the first entry.
+const MINMATAR_T1 = [
+  M.alloyedTritaniumBar, ...UNIVERSAL_T1, M.armorPlates, M.contaminatedNaniteCompound,
+  M.malfunctioningShieldEmitter, M.smashedTriggerUnit, M.thrusterConsole,
+];
+const CALDARI_T1 = [
+  ...UNIVERSAL_T1, M.conductivePolymer, M.damagedArtificialNeuralNetwork,
+  M.malfunctioningShieldEmitter, M.scorchedTelemetryProcessor, M.wardConsole,
+];
+const GALLENTE_T1 = [
+  ...UNIVERSAL_T1, M.armorPlates, M.brokenDroneTransceiver, M.conductivePolymer,
+  M.contaminatedLorentzFluid, M.contaminatedNaniteCompound, M.damagedArtificialNeuralNetwork,
+];
+const ROGUE_DRONE_T1 = Object.keys(T1_SALVAGE_WEIGHTS)
+  .map(Number)
+  .filter((typeID) => typeID !== M.damagedArtificialNeuralNetwork);
+
+const ANGEL_T2 = [M.artificialNeuralNetwork, M.impetusConsole, M.singleCrystalSuperalloyIBeam, M.triggerUnit];
+const BLOOD_T2 = [M.artificialNeuralNetwork, M.capacitorConsole, M.powerConduit];
+const SANSHA_T2 = [M.artificialNeuralNetwork, M.currentPump, M.intactArmorPlates, M.naniteCompound];
+const GURISTAS_T2 = [
+  M.artificialNeuralNetwork, M.enhancedWardConsole, M.intactShieldEmitter, M.telemetryProcessor,
+];
+const SERPENTIS_T2 = [M.conductiveThermoplastic, M.droneTransceiver, M.lorentzFluid];
+
+const ANCIENT_SALVAGE = [
+  30018, 30019, 30021, 30022, 30024, 30248, 30251, 30252, 30254, 30258,
+  30259, 30268, 30269, 30270, 30271, 45660, 45661, 45662, 45663,
+];
+const EDENCOM_SALVAGE = [54970, 54971, 54972];
+// Thermoelectric Catalysts: "Only the most advanced Sleeper drones are known to have
+// had their power cores enhanced in this way" (its own description). No source gives
+// any other per-class split, so basic and intermediate Sleeper wrecks lose only it.
+const THERMOELECTRIC_CATALYSTS = 30252;
+
+// Empire wrecks take the T1 column of their region's pirates. An empire "Elite" wreck
+// (a T2 hull) takes that region's pirate T2; Amarr space has two pirate factions.
+const SALVAGE_FAMILIES = Object.freeze({
+  angel: { t1: buildT1Pool(MINMATAR_T1), t2: buildT2Pool(ANGEL_T2) },
+  blood: { t1: buildT1Pool(AMARR_T1), t2: buildT2Pool(BLOOD_T2) },
+  sansha: { t1: buildT1Pool(AMARR_T1), t2: buildT2Pool(SANSHA_T2) },
+  guristas: { t1: buildT1Pool(CALDARI_T1), t2: buildT2Pool(GURISTAS_T2) },
+  serpentis: { t1: buildT1Pool(GALLENTE_T1), t2: buildT2Pool(SERPENTIS_T2) },
+  drone: { t1: buildT1Pool(ROGUE_DRONE_T1), t2: null },
+  amarr: { t1: buildT1Pool(AMARR_T1), t2: buildT2Pool([...new Set([...BLOOD_T2, ...SANSHA_T2])]) },
+  minmatar: { t1: buildT1Pool(MINMATAR_T1), t2: buildT2Pool(ANGEL_T2) },
+  caldari: { t1: buildT1Pool(CALDARI_T1), t2: buildT2Pool(GURISTAS_T2) },
+  gallente: { t1: buildT1Pool(GALLENTE_T1), t2: buildT2Pool(SERPENTIS_T2) },
+  sleeper: { t1: buildUniformPool(ANCIENT_SALVAGE), t2: null },
+  edencom: { t1: buildUniformPool(EDENCOM_SALVAGE), t2: null },
+  // Unsourced families (Mordu, CONCORD, Triglavian, Drifter, mission-generic hulls):
+  // only the four circuits every retail column shares.
+  generic: { t1: buildT1Pool(UNIVERSAL_T1), t2: null },
 });
+const SLEEPER_LESSER_POOLS = Object.freeze({
+  t1: buildUniformPool(ANCIENT_SALVAGE.filter((typeID) => typeID !== THERMOELECTRIC_CATALYSTS)),
+  t2: null,
+});
+
+// Wreck type names, matched from the start of the name.
+const WRECK_FAMILY_PATTERNS = Object.freeze([
+  ["angel", /^angel\b/],
+  ["blood", /^(blood|bloodraider)\b/],
+  ["sansha", /^sanshas?\b/],
+  ["guristas", /^guristas\b/],
+  ["serpentis", /^serpentis\b/],
+  ["drone", /^(rogue|faction drone|pirate drone)\b/],
+  ["sleeper", /^sleeper\b/],
+  ["edencom", /^edencom\b/],
+  ["amarr", /^(mission )?(amarr|khanid|imperial navy)\b/],
+  ["caldari", /^(mission )?(caldari|state navy)\b/],
+  ["gallente", /^(mission )?(gallente|federal navy)\b/],
+  ["minmatar", /^(mission )?(minmatar|thukker|republic fleet)\b/],
+]);
+
+// The destroyed NPC's type name and group name, for wrecks whose own name says
+// nothing (mission-generic hulls, the bare "Wreck").
+const SOURCE_FAMILY_PATTERNS = Object.freeze([
+  ["blood", /\b(blood raiders?|dark blood|elder blood|corp(ii|um|us|ior|atis))\b/],
+  ["sansha", /\b(sansha|sansha's|centii|centum|centus|centior|centatis)\b/],
+  ["angel", /\b(angel cartel|angel|domination|gist(ii|um|ior|atis)?)\b/],
+  ["guristas", /\b(guristas|pith(i|um|or|atis))\b/],
+  ["serpentis", /\b(serpentis|corel(i|um|ior|atis))\b/],
+  ["drone", /\b(rogue drones?|infested|alv(i|um|us|ior|atis))\b/],
+  ["sleeper", /\bsleepers?\b/],
+  ["edencom", /\bedencom\b/],
+  ["amarr", /\b(amarr|khanid|ammatar|imperial navy)\b/],
+  ["caldari", /\b(caldari|state navy)\b/],
+  ["gallente", /\b(gallente|federation navy|federal navy)\b/],
+  ["minmatar", /\b(minmatar|thukker|republic fleet)\b/],
+]);
 
 function toInt(value, fallback = 0) {
   const numeric = Number(value);
@@ -661,30 +754,74 @@ function buildSalvageChanceSnapshot(targetEntity, accessBonusPercent = 0) {
   };
 }
 
-function classifyWreckFaction(targetEntity, itemRecord = null, nativeWreckRecord = null) {
-  const source = getWreckSourceText(targetEntity, itemRecord, nativeWreckRecord);
-  if (/\b(angel|gist|domination)\b/.test(source)) {
-    return "angel";
-  }
-  if (/\b(blood|corpus|corpii|corpum|dark blood)\b/.test(source)) {
-    return "blood";
-  }
-  if (/\b(sansha|centii|centum|centus|true sansha)\b/.test(source)) {
-    return "sansha";
-  }
-  if (/\b(guristas|pith|dread guristas|dire pithi|dire pithum|dire pithatis)\b/.test(source)) {
-    return "guristas";
-  }
-  if (/\b(serpentis|coreli|corelum|core|shadow serpentis)\b/.test(source)) {
-    return "serpentis";
-  }
-  if (/\b(rogue drone|drone|alvi|alvum|alvus|strain|infested)\b/.test(source)) {
-    return "drone";
-  }
-  if (/\b(mercenary|mordus|mordu|state navy|federation navy|imperial navy|republic fleet)\b/.test(source)) {
-    return "mercenary";
+function matchSalvageFamily(patterns, text) {
+  for (const [family, pattern] of patterns) {
+    if (pattern.test(text)) {
+      return family;
+    }
   }
   return "generic";
+}
+
+// The wreck's own type name decides, then the destroyed NPC's type. The wreck
+// entity's other name fields are never populated for native NPC wrecks.
+function resolveSalvageProfile(targetEntity, itemRecord = null, nativeWreckRecord = null) {
+  const wreckTypeID = toPositiveInt(
+    (itemRecord && itemRecord.typeID) ||
+      (nativeWreckRecord && nativeWreckRecord.typeID) ||
+      (targetEntity && targetEntity.typeID),
+    0,
+  );
+  const wreckType = wreckTypeID > 0 ? resolveItemByTypeID(wreckTypeID) : null;
+  const wreckName = normalizeText(
+    (wreckType && wreckType.name) ||
+      (itemRecord && itemRecord.itemName) ||
+      (targetEntity && targetEntity.itemName),
+  );
+  const sourceTypeID = toPositiveInt(
+    (nativeWreckRecord && nativeWreckRecord.sourceTypeID) ||
+      (targetEntity && targetEntity.sourceTypeID),
+    0,
+  );
+  const sourceType = sourceTypeID > 0 ? resolveItemByTypeID(sourceTypeID) : null;
+  const sourceName = normalizeText(sourceType && sourceType.name);
+  const sourceText = `${sourceName} ${normalizeText(sourceType && sourceType.groupName)}`;
+
+  let family = matchSalvageFamily(WRECK_FAMILY_PATTERNS, wreckName);
+  if (family === "generic") {
+    family = matchSalvageFamily(SOURCE_FAMILY_PATTERNS, sourceText);
+  }
+
+  let size = "small";
+  if (/\b(titan|supercarrier|carrier|dreadnought|freighter|force auxiliary|rorqual)\b/.test(wreckName)) {
+    size = "capital";
+  } else if (/\b(large|battleship)\b/.test(wreckName) || /\bofficer wreck$/.test(wreckName)) {
+    size = "large";
+  } else if (/\b(medium|battlecruiser|cruiser|mining barge|hauler)\b/.test(wreckName)) {
+    size = "medium";
+  } else if (!/\b(small|frigate|destroyer|shuttle|rookie ship)\b/.test(wreckName)) {
+    size = resolveEntitySize(targetEntity, itemRecord, nativeWreckRecord);
+  }
+
+  const tierText = `${wreckName} ${sourceText}`;
+  let tier = "basic";
+  if (/\bofficer\b/.test(tierText)) {
+    tier = "officer";
+  } else if (
+    /\b(commander|elite|overseer)\b/.test(tierText) ||
+    /^(domination|dark blood|dread guristas|true sansha|shadow serpentis)\b/.test(sourceName)
+  ) {
+    tier = "elite";
+  } else if (size === "capital") {
+    tier = "capital";
+  }
+
+  const advancedSleeper = family === "sleeper" && /\b(advanced|upgraded)\b/.test(wreckName);
+  return { family, size, tier, advancedSleeper };
+}
+
+function classifyWreckFaction(targetEntity, itemRecord = null, nativeWreckRecord = null) {
+  return resolveSalvageProfile(targetEntity, itemRecord, nativeWreckRecord).family;
 }
 
 function getRandom(callbacks = {}) {
@@ -695,19 +832,6 @@ function getRandom(callbacks = {}) {
     }
   }
   return Math.random();
-}
-
-function filterPoolForSize(pool, size) {
-  const sizeRank = SIZE_ORDER[size] || SIZE_ORDER.small;
-  return pool.filter((entry) => {
-    if (!entry || entry.typeID <= 0) {
-      return false;
-    }
-    if (!entry.minSize) {
-      return true;
-    }
-    return sizeRank >= (SIZE_ORDER[entry.minSize] || SIZE_ORDER.large);
-  });
 }
 
 function chooseWeighted(pool, callbacks = {}) {
@@ -746,13 +870,11 @@ function buildSalvageRewardEntries(targetEntity, options = {}) {
   const nativeWreckRecord = targetEntity && targetEntity.nativeNpcWreck === true
     ? nativeNpcStore.getNativeWreck(targetEntity.itemID)
     : null;
-  const size = resolveEntitySize(targetEntity, itemRecord, nativeWreckRecord);
-  const faction = classifyWreckFaction(targetEntity, itemRecord, nativeWreckRecord);
-  const factionPool = SALVAGE_POOLS_BY_FACTION[faction] || [];
-  const pool = [
-    ...filterPoolForSize(factionPool, size),
-    ...filterPoolForSize(COMMON_T1_POOL, size),
-  ];
+  const { family, size, tier, advancedSleeper } = resolveSalvageProfile(targetEntity, itemRecord, nativeWreckRecord);
+  const pools = family === "sleeper" && !advancedSleeper
+    ? SLEEPER_LESSER_POOLS
+    : SALVAGE_FAMILIES[family] || SALVAGE_FAMILIES.generic;
+  const t2Chance = pools.t2 ? (T2_CHANCE_BY_TIER[tier] || 0) : 0;
   const randomCallbacks = options.callbacks || {};
   const emptyChance =
     size === "small"
@@ -776,6 +898,7 @@ function buildSalvageRewardEntries(targetEntity, options = {}) {
           : 1;
   const grantEntries = [];
   for (let index = 0; index < rollCount; index += 1) {
+    const pool = t2Chance > 0 && getRandom(randomCallbacks) < t2Chance ? pools.t2 : pools.t1;
     const selected = chooseWeighted(pool, randomCallbacks);
     if (!selected) {
       continue;
@@ -1170,7 +1293,7 @@ function replaceInventoryWreckWithLootContainer(scene, targetEntity, nowMs, call
   };
 }
 
-function replaceNativeWreckWithLootContainer(scene, targetEntity, nowMs, remove) {
+function replaceNativeWreckWithLootContainer(scene, targetEntity, nowMs, callbacks = {}) {
   const wreckID = toPositiveInt(targetEntity && targetEntity.itemID, 0);
   const wreckRecord = nativeNpcStore.getNativeWreck(wreckID);
   if (!wreckRecord) {
@@ -1204,12 +1327,13 @@ function replaceNativeWreckWithLootContainer(scene, targetEntity, nowMs, remove)
         wreckRecord: cloneValue(wreckRecord),
         removedSourceRecords: cloneValue(transferResult.removedSourceRecords || []),
       },
+      blueprintCopyItemIDs: [...(transferResult.blueprintCopyItemIDs || [])],
     };
   }
   changes.push(...(transferResult.changes || []));
 
   const removeResult = callSalvageMutationSafely(
-    remove || (() => nativeNpcStore.removeNativeWreck(wreckID)),
+    () => luWreckRemoval.remove(wreckID),
     "WRECK_REMOVE_FAILED",
   );
   if (!removeResult || removeResult.success !== true) {
@@ -1221,6 +1345,7 @@ function replaceNativeWreckWithLootContainer(scene, targetEntity, nowMs, remove)
         wreckRecord: cloneValue(wreckRecord),
         removedSourceRecords: cloneValue(transferResult.removedSourceRecords || []),
       },
+      blueprintCopyItemIDs: [...(transferResult.blueprintCopyItemIDs || [])],
     };
   }
 
@@ -1233,10 +1358,11 @@ function replaceNativeWreckWithLootContainer(scene, targetEntity, nowMs, remove)
       wreckRecord: cloneValue(wreckRecord),
       removedSourceRecords: cloneValue(transferResult.removedSourceRecords || []),
     },
+    blueprintCopyItemIDs: [...(transferResult.blueprintCopyItemIDs || [])],
   };
 }
 
-function removeSalvagedWreck(scene, targetEntity, remove) {
+function removeSalvagedWreck(scene, targetEntity) {
   const wreckID = toPositiveInt(targetEntity && targetEntity.itemID, 0);
   if (!wreckID) {
     return {
@@ -1253,7 +1379,7 @@ function removeSalvagedWreck(scene, targetEntity, remove) {
       };
     }
     const removeResult = callSalvageMutationSafely(
-      remove || (() => nativeNpcStore.removeNativeWreck(wreckID)),
+      () => luWreckRemoval.remove(wreckID),
       "WRECK_REMOVE_FAILED",
     );
     if (!removeResult || removeResult.success !== true) {
@@ -1287,14 +1413,14 @@ function removeSalvagedWreck(scene, targetEntity, remove) {
 }
 
 function completeSuccessfulSalvage(scene, targetEntity, nowMs, callbacks = {}) {
-  const native = targetEntity?.nativeNpcWreck === true;
-  const ready = native ? nativeNpcStore.prepareNativeWreckRemoval(targetEntity.itemID) : null;
-  if (ready?.success === false) return ready;
+  const luReady = luWreckRemoval.prepare(targetEntity);
+  if (!luReady.success) return luReady;
   if (hasRemainingLoot(targetEntity)) {
-    return native ? replaceNativeWreckWithLootContainer(scene, targetEntity, nowMs, ready.remove)
+    return targetEntity && targetEntity.nativeNpcWreck === true
+      ? replaceNativeWreckWithLootContainer(scene, targetEntity, nowMs, callbacks)
       : replaceInventoryWreckWithLootContainer(scene, targetEntity, nowMs, callbacks);
   }
-  return removeSalvagedWreck(scene, targetEntity, ready?.remove);
+  return removeSalvagedWreck(scene, targetEntity);
 }
 
 function restoreNativeSalvageState(nativeRollback = null) {
@@ -1348,11 +1474,19 @@ function compensateSalvageCompletion(completionResult, additionalChanges = []) {
         "SALVAGE_INVENTORY_ROLLBACK_FAILED",
     };
   }
+  // The copies are gone with the inventory rows; drop their industry state.
+  // The wreck is restored even if that fails: stray state is the lesser loss.
+  const blueprintResult = removeSalvagedBlueprintCopyStates(
+    completionResult && completionResult.blueprintCopyItemIDs,
+  );
   const nativeResult = restoreNativeSalvageState(
     completionResult && completionResult.nativeRollback,
   );
   if (!nativeResult.success) {
     return nativeResult;
+  }
+  if (!blueprintResult.success) {
+    return blueprintResult;
   }
   return { success: true };
 }
@@ -1750,7 +1884,6 @@ module.exports = {
   isModuleSalvagingEffectRecord,
   isSalvageableTarget,
   buildSalvageChanceSnapshot,
-  buildSalvageRewardEntries,
   resolveSalvagerActivation,
   executeSalvagerCycle,
   _testing: {
@@ -1763,6 +1896,5 @@ module.exports = {
     resolveAccessDifficultyBase,
     resolveEntitySize,
     isInventoryItemMarkedSalvaged,
-    SALVAGE_POOLS_BY_FACTION,
   },
 };

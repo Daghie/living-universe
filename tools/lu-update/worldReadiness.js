@@ -36,6 +36,24 @@ function hash(value) {
   return crypto.createHash("sha256").update(canonicalPopulationState(value)).digest("hex");
 }
 function fail(code, message) { return { ok: false, code, message }; }
+// A read that could not be done says nothing about the world: disk I/O error, busy, locked, cannot open, or the operating
+// system's word for the same. -> { code } or null. Everything else (a wrong level, another package, a damaged file) is an answer.
+const PASSING_SQLITE = Object.freeze({ 5: "SQLITE_BUSY", 6: "SQLITE_LOCKED", 10: "SQLITE_IOERR", 14: "SQLITE_CANTOPEN", 15: "SQLITE_PROTOCOL" });
+const PASSING_SYSTEM = new Set(["EIO", "EBUSY", "EAGAIN", "EMFILE", "ENFILE", "EACCES", "EPERM"]);
+function readFault(error) {
+  const name = Number.isInteger(error?.errcode) ? PASSING_SQLITE[error.errcode & 0xff] : null; // node:sqlite
+  if (name) return { code: `${name} (${error.errcode})` };
+  const code = typeof error?.code === "string" ? error.code : ""; // better-sqlite3 and the file system
+  return PASSING_SYSTEM.has(code) || Object.values(PASSING_SQLITE).some(known => code === known || code.startsWith(`${known}_`)) ? { code } : null;
+}
+function refused(code, error) {
+  const fault = readFault(error);
+  return fault ? { ok: false, code, message: `${error.message} [${fault.code}]`, fault } : fail(code, error.message);
+}
+// The running server hands in options.openWorld, its OWN SQLite library: a second library in the process that writes the save
+// lets go of that process's file locks (sqlite.org/howtocorrupt.html, 2.2.1), so a read can end in "disk I/O error" and the
+// server itself can crash. The update tool is a process of its own and reads with node:sqlite.
+const openWithNode = file => new DatabaseSync(file, { readOnly: true });
 function readJson(file) { return JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")); }
 function optionalJson(file) { return fs.existsSync(file) ? readJson(file) : null; }
 function assert(value, message) { if (!value) throw new Error(message); }
@@ -95,10 +113,10 @@ function packageBinding(root) {
   return { stamp, stampHash, contract, contractHash, marketSourceDigest, packageHash: hash({ stampHash, contractHash, files, marketSourceDigest }) };
 }
 
-function worldIdentity(worldPath) {
+function worldIdentity(worldPath, openWorld = openWithNode) {
   assert(typeof worldPath === "string" && worldPath.length > 0, "The actual opened world path is required");
   const canonicalPath = fs.realpathSync(path.resolve(worldPath));
-  const db = new DatabaseSync(canonicalPath, { readOnly: true });
+  const db = openWorld(canonicalPath);
   try {
     assert(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='_lu_world_identity'").get(),
       "The world has no offline-created persistent identity");
@@ -123,7 +141,10 @@ function firstStartAttempt(root) {
     const file = path.join(path.resolve(root), ...FIRST_START_ATTEMPT_REL.split("/"));
     const value = JSON.parse(fs.readFileSync(file, "utf8"));
     return value && typeof value === "object" && !Array.isArray(value) ? value : null;
-  } catch { return null; }
+  } catch (error) {
+    if (readFault(error)) throw error; // not read is not "not there"
+    return null;
+  }
 }
 // A fast-class update writes no world row, so its pending receipt instead carries a byte
 // fingerprint of the world file (DESIGN-update-5min-20261215.md sec 2.4 and the shared
@@ -169,7 +190,7 @@ function verifyBindings(root, pending, options = {}) {
   if (options.stamp !== undefined) assert(jsonEqual(options.stamp, current.stamp), "The expected package stamp differs");
   if (options.nonce !== undefined) assert(options.nonce === pending.nonce, "The expected upgrade nonce differs");
   if (options.backup !== undefined) assert(hash(backupBinding(options.backup)) === pending.backupHash, "The expected backup differs");
-  const identity = worldIdentity(options.worldPath || pending.worldPath);
+  const identity = worldIdentity(options.worldPath || pending.worldPath, options.openWorld);
   for (const field of ["worldPath", "worldId", "worldCreatedAt"]) assert(identity[field] === pending[field], `The actual ${field} differs from the pending upgrade`);
   if (pending.lineage && pending.lineage.kind === "fingerprint") {
     // A fast-class update writes no world row, so there is no _lu_world_upgrades checkpoint to
@@ -186,7 +207,7 @@ function verifyBindings(root, pending, options = {}) {
         "the start guard did not verify this world, so readiness cannot be published");
     }
   } else {
-    const db = new DatabaseSync(identity.worldPath, { readOnly: true });
+    const db = (options.openWorld || openWithNode)(identity.worldPath);
     try {
       assert(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='_lu_world_upgrades'").get(),
         "This saved checkpoint has no durable upgrade lineage record");
@@ -200,7 +221,7 @@ function verifyBindings(root, pending, options = {}) {
 function verifyPopulation(worldPath, target, db) {
   const { readPopulationSnapshot } = require("./populationCompatibility");
   const saved = readPopulationSnapshot(db ? { db } : { dbPath: worldPath });
-  assert(saved.ok, saved.reason || "The saved NPC population could not be inspected");
+  if (!saved.ok) throw Object.assign(new Error(saved.reason || "The saved NPC population could not be inspected"), { code: saved.code, errcode: saved.errcode });
   assert(!saved.empty && saved.contract, "No completed NPC population is available for readiness");
   for (const field of ["populationRevision", "territoryVersion", "storageSchemaVersion", "rowSplitRevision"]) {
     assert(saved.contract[field] === target[field], `The durable NPC ${field} does not satisfy this package`);
@@ -225,8 +246,12 @@ function readyContext(root, options) {
   const pending = readJson(paths(root).pending);
   const { current, identity } = verifyBindings(root, pending, options);
   validateBootStartedAt(options.bootStartedAt, pending);
-  const actualContract = verifyPopulation(identity.worldPath, current.contract);
-  return { pending, current, identity, actualContract };
+  const db = (options.openWorld || openWithNode)(identity.worldPath);
+  try {
+    db.exec("BEGIN"); // one moment of the save: the server goes on writing it from its other thread
+    return { pending, current, identity, actualContract: verifyPopulation(identity.worldPath, current.contract, db) };
+  }
+  finally { db.close(); }
 }
 
 // Prepare only. The real server persists this value through its normal owned
@@ -241,11 +266,11 @@ function prepareReady(root, options = {}) {
       worldCreatedAt: pending.worldCreatedAt, challengeCreatedAt: pending.createdAt,
       bootId: crypto.randomUUID(), bootStartedAt: options.bootStartedAt, bootReadyAt: new Date().toISOString() };
     return { ok: true, table: BOOT_WITNESS_TABLE, witnessPath: `${BOOT_WITNESS_ROOT}/${pending.nonce}`, witness };
-  } catch (error) { return fail("LU_WORLD_WITNESS_REFUSED", error.message); }
+  } catch (error) { return refused("LU_WORLD_WITNESS_REFUSED", error); }
 }
 
-function durableBootWitness(worldPath, pending, suppliedDb) {
-  const db = suppliedDb || new DatabaseSync(worldPath, { readOnly: true });
+function durableBootWitness(worldPath, pending, suppliedDb, openWorld = openWithNode) {
+  const db = suppliedDb || openWorld(worldPath);
   let witness;
   try {
     const row = db.prepare('SELECT json FROM "npcRuntimeState" WHERE key=?').get(BOOT_WITNESS_ROOT.slice(1));
@@ -327,14 +352,14 @@ function publishReady(root, options = {}) {
     const files = paths(root);
     if (!fs.existsSync(files.pending)) return { ok: true, skipped: true, reason: "no-pending-upgrade" };
     const { pending, identity, actualContract } = readyContext(root, options);
-    const witness = durableBootWitness(identity.worldPath, pending);
+    const witness = durableBootWitness(identity.worldPath, pending, null, options.openWorld);
     assert(witness.bootStartedAt === options.bootStartedAt, "The durable witness belongs to a different process boot origin");
     if (options.witness !== undefined) assert(jsonEqual(options.witness, witness), "The observed boot witness is not durable in the actual world");
     const ready = { ...pending, phase: "ready", readyAt: witness.bootReadyAt, listenerBound: true,
       startupDone: true, persistenceSettled: true, actualContract, bootWitnessHash: hash(witness) };
     atomicJson(files.ready, ready);
     return { ok: true, ready: true, receipt: ready };
-  } catch (error) { return fail("LU_WORLD_READY_REFUSED", error.message); }
+  } catch (error) { return refused("LU_WORLD_READY_REFUSED", error); }
 }
 
 // options.snapshot: read the fingerprint, the population and the witness inside ONE deferred read transaction (a single
@@ -385,4 +410,4 @@ function clearConfirmed(root, { nonce } = {}) {
 
 module.exports = { pendingRel, readyRel, PENDING_REL: pendingRel, READY_REL: readyRel, PACKAGE_FILES,
   BOOT_WITNESS_TABLE, BOOT_WITNESS_ROOT, createPending, prepareReady, checkReady, confirmFingerprint, publishReady, clearConfirmed, packageBinding, worldIdentity,
-  validateLineage, FIRST_START_ATTEMPT_REL };
+  validateLineage, readFault, FIRST_START_ATTEMPT_REL };

@@ -41,6 +41,7 @@ const BLOCKED_NO_ROUTE = "NO_LEGAL_ROUTE_TO_STOCK";
 const BLOCKED_NO_SURPLUS = "NO_SURPLUS_FIT_IN_FACTION";
 const HAULER_WAIT_MS = 45 * 60_000;
 const pirateSpace = require("./livingPirateSpace");
+const { isPending: isSavePending } = require("../../../_secondary/persistencePending");
 
 function toInt(value, fallback = 0) {
   const numeric = Math.trunc(Number(value) || 0);
@@ -65,7 +66,10 @@ function createShipFetch({
 }) {
   trace ||= require("../../../_secondary/logisticsTrace").createLogisticsTrace({ write: warn });
   let nextWaveAtMs = 0;
-  let recovered = false;
+  // The pilots that may have a ship set aside without a trip: all of them when a server starts (null), later only
+  // those whose departure was withdrawn because the stock save failed.
+  let unreleased = null;
+  let resumed = false;
 
   // The resolver validates and serializes the whole doctrine on every call, which
   // is most of a wave's cost for 1,650 pilots who share a few dozen fits. Pilots
@@ -111,15 +115,41 @@ function createShipFetch({
       `${BLOCKED_NO_ROUTE}: ${reason}`);
   }
 
-  // A reservation left by a crash between the ledger write and the actor write.
+  function inOneCommit(run) {
+    const pool = getLedger().factionResources;
+    return pool && typeof pool.transaction === "function" ? pool.transaction(run) : run();
+  }
+
+  // One pilot's own trouble is named and stops no other.
+  function each(actor, what, run) {
+    try { run(); } catch (error) {
+      if (isSavePending(error)) throw error;
+      warn(`[ShipFetch] pilot ${actor.actorID}: ${what}: ${error.message}`);
+    }
+  }
+
+  // Trips saved by an earlier server go on. Once only: a second time would forget the ship already flying.
+  function resumeTrips(state, nowMs) {
+    for (const actor of Object.values(state.actors || {})) {
+      if (actor?.fetch?.nativeTravel) each(actor, "its saved trip was not taken up", () => travel?.recover(actor, nowMs));
+    }
+  }
+
+  // Reservations left by a crash or a failed save between the ledger write and the actor write. All in one commit, the
+  // lookups too: there only a pilot's own record can fail inside, while a save that is owed or refused ends the wave
+  // and the next one tries them all again.
   function recover(state, nowMs) {
     let released = 0;
-    for (const actor of Object.values(state.actors || {})) {
-      if (actor?.fetch) { if (actor.fetch.nativeTravel) travel?.recover(actor, nowMs); continue; }
-      if (!actor || actor.fetch || toInt(actor.awaitingStockShipTypeID) <= 0 || actor.stockDrawn === true) continue;
-      const stale = deploymentSupply.reservedFit(actor, toInt(actor.awaitingStockShipTypeID));
-      if (stale && deploymentSupply.cancelFit(actor, stale, nowMs)) released += 1;
-    }
+    inOneCommit(() => {
+      for (const actor of unreleased ? [...unreleased].map(id => state.actors?.[id]) : Object.values(state.actors || {})) {
+        if (!actor || actor.fetch || toInt(actor.awaitingStockShipTypeID) <= 0 || actor.stockDrawn === true) continue;
+        each(actor, "the ship set aside for an earlier trip was not released", () => {
+          const held = deploymentSupply.reservedFit(actor, toInt(actor.awaitingStockShipTypeID));
+          if (held && deploymentSupply.cancelFit(actor, held, nowMs)) released += 1;
+        });
+      }
+    });
+    unreleased = new Set();
     return released;
   }
 
@@ -255,10 +285,8 @@ function createShipFetch({
     nextWaveAtMs = nowMs + waveMs;
     const startedAt = process.hrtime.bigint();
     const summary = { moving: 0, grounded: 0, dispatched: 0, blockedNoFit: 0, blockedNoRoute: 0 };
-    if (!recovered) {
-      recovered = true;
-      summary.recovered = recover(state, nowMs);
-    }
+    if (!resumed) { resumed = true; resumeTrips(state, nowMs); }
+    if (!unreleased || unreleased.size) summary.recovered = recover(state, nowMs);
     const moving = [], grounded = [];
     const ctx = { demands: new Map() };
     if (replacementDemands && typeof replacementDemands.snapshot === "function") ctx.demands = replacementDemands.snapshot();
@@ -276,13 +304,11 @@ function createShipFetch({
     // below is otherwise its own flush of the stock table, which is what made a
     // 5,000-pilot genesis take 223 seconds. If the commit fails, the trips this wave
     // recorded are withdrawn so no pilot waits on a reservation that never landed.
-    const pool = getLedger().factionResources;
-    const batched = pool && typeof pool.transaction === "function" ? pool.transaction.bind(pool) : run => run();
     const started = [];
     summary.grounded = grounded.length;
     let stockCommitted = false;
     try {
-      batched(() => {
+      inOneCommit(() => {
         for (const actor of moving) advance(state, actor, nowMs, ctx);
         if (grounded.length > 0) dispatch(state, grounded, nowMs, summary, started, ctx);
       });
@@ -291,7 +317,8 @@ function createShipFetch({
       for (const actor of [...moving, ...started]) if (actor.fetch?.nativeTravel) travel?.track(actor, nowMs);
       for (const actor of started) trace.capsule(actor, actor.fetch, "started");
     } catch (error) {
-      if (!stockCommitted) for (const actor of started) delete actor.fetch;
+      // The save may have failed after the ledger took the ships: the next wave gives back what is still set aside.
+      if (!stockCommitted) for (const actor of started) { delete actor.fetch; unreleased.add(actor.actorID); }
       throw error;
     }
     summary.moving = moving.filter(actor => actor.fetch).length + started.length;
@@ -450,7 +477,7 @@ function createShipFetch({
 
   return { wave, busy, cancel, capsuleLost, recover, advance, reachable, BLOCKED_NO_FIT, BLOCKED_NO_ROUTE, BLOCKED_NO_SURPLUS,
     // Test seam: start the next wave from a clean clock.
-    resetClock() { nextWaveAtMs = 0; recovered = false; } };
+    resetClock() { nextWaveAtMs = 0; unreleased = null; resumed = false; } };
 }
 
 module.exports = { createShipFetch, HAULER_WAIT_MS, BLOCKED_NO_FIT, BLOCKED_NO_ROUTE, BLOCKED_NO_SURPLUS };

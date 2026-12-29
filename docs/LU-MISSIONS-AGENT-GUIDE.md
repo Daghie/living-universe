@@ -19,6 +19,9 @@ mission generator and belongs here.
 1. The stock mission runtime does all the mission work (offer record, accept, objective, hand-in, reward saga, standings).
    LU only answers two hooks: an offer provider and an event listener (`AMR:7240` `setExternalMissionHooks`, V). Do not add
    LU state to the stock mission record; keep LU rows in LU modules (V `M/framework.js:5-15` header).
+   Since the 261223.2 port `M/stockSeam.js` draws each new offer of a regular agent (types 2, 5, 9 without an own
+   list) from stock's and LU's missions and skips recent ones; other agents give only stock's (V
+   `M/stockSeam.js:62`, `:83`, `:115`). The per-kind share settings apply inside LU's turn.
 2. One content ID = one fixed mission for ever. A changed mission gets a NEW ID; never reuse or move an ID. The stock runtime
    saves only content ID + template ID on the pilot record and re-reads the registered shell by ID (V `M/contentIds.js:6-11`).
    The builders refuse a changed or vanished ID without `--accept-changes` (V `tools/lu-mission-builder/buildCombat.js:533-544`).
@@ -78,12 +81,9 @@ mission generator and belongs here.
 | `M/stockCredit.js` | 42 | Credits delivered goods to an employer corporation of the faction (V :14-39). |
 | `M/testCommand.js`, `M/testLever.js` | 130 / 29 | `/lumission ...` staff command and the test shortage lever; refused in a player install (V `testCommand.js:3-14`). |
 | `M/globalLoot.js` + `_secondary/luMissionsGlobalLoot/server.js` | 99 / 33 | Guaranteed loot, NPC profiles and safe behaviour copies for global missions; service `enabled: true` (V server.js :30). |
-| `_secondary/missionLoot/` (`index.js` 56, `server.js` 18, `generated.json`) | | 110 special mission rat profiles -> LU loot tables (V `generated.json` `profiles` length 110). |
-| `server/src/space/npc/missionLootFallback.js` | 71 | LU file in a stock folder: which mission rat rolls which table (section 4.6). |
 | `MC/server.js`, `MC/service.js`, `MC/client/missions.py` | 36 / 85 / 305 | Login-delivered client add-on (section 4.5). |
 | `_secondary/luMissionSample/` (`server.js` 63, `luMissionSampleRegistry.js` 115, `data.json`) | | Three L1 Caldari Navy agents 3990001-3990003 at station 60003925, missions 910000001-3, templates `lu-missions:sample-combat-1` / `sample-mining-1` (V `data.json`). |
 | `tools/lu-mission-builder/` | 18 files | Builders: `buildCombat.js`, `buildCombatGlobal.js`, `buildCombatGlobalLoot.js`, `buildMining.js`, `pay.js`, rosters, text, envelope (V `git ls-files`). No README. |
-| `tools/lu-mission-loot/` | 4 files | Builds `missionLoot/generated.json` (V `build.js:9-10`). |
 
 ## 2. Data model and persistence
 
@@ -98,7 +98,7 @@ mission generator and belongs here.
 | Global block 2 / block 3 | 910400000 / 910500000 + design*100 + group*10 + level; group order fixed | V :41-52 |
 Template IDs: `lu-missions:gen:combat:<design>:<faction>:<level>`, `...combatg:...`, `...mining:<template>:<level>` (V :56 prefix).
 Stock routes every `lu-missions:` template to the sample registry, which hands `gen:` on to `M/templateRegistry.js`
-(V `services/dungeon/dungeonAuthority.js:543-544`, `luMissionSample/luMissionSampleRegistry.js:92-93`).
+(V `_secondary/dungeonRuntimeSeams.js:11-19`, `luMissionSample/luMissionSampleRegistry.js:92-93`).
 
 ### 2.2 Catalogs (V python read of `M/generated/*.json`)
 | File | Content |
@@ -112,7 +112,7 @@ Stock routes every `lu-missions:` template to the sample registry, which hands `
 | Data | Where | Notes |
 |---|---|---|
 | Offer and accepted records | Stock table `missionRuntimeState` | The LU offer is built by `buildMissionRecord(..., externalMission)` in the stock offer path (V `AMR:7474`). LU couriers carry `luCourierDropoffStationID` into the drop-off (V `AMR:6002-6008`). |
-| Chain progress | Same table, root `luMissionChainProgressByAgentID` -> typed tables `mission_lu_chain_progress` + `mission_lu_chain_entries` | V `gameStore/shared-schema/missionRuntimeSchema.js:72-74,93,113`; migration `gameStore/shared-schema/upgrades.js:353`. Writer `M/chainProgress.js:48-72` then `flushTableSync("missionRuntimeState")`. Any extra key in a progress row aborts the typed save (V `M/chains.js:14`). Nothing reads it back (flaw MW-3). |
+| Chain progress | Same table, root `luMissionChainProgressByAgentID` -> typed tables `mission_lu_chain_progress` + `mission_lu_chain_entries` | V `gameStore/shared-schema/missionRuntimeSchema.js:72-74,93,113`; migration `gameStore/shared-schema/luUpgrades.js:120`. Writer `M/chainProgress.js:48-72` then `flushTableSync("missionRuntimeState")`. Any extra key in a progress row aborts the typed save (V `M/chains.js:14`). Nothing reads it back (flaw MW-3). |
 | Supply money rows | On the faction/corporation procurement account in living-economy state: `luMissions`, `luMissionsDone`, `luMissionStockOwed`, plus `cashISK`/`escrowISK` | V `M/economyPort.js:75-82,61,119`; saved through `commitFactionSource` (V `LER:6057-6059`). |
 | In memory only | Offer memory (refilled from the saved history after a restart, C25), held sets, Monitor counters, shortage board and streaks, pending intents, global menu cache, objective-line cache | V `picker.js:111`, `heldSet.js:3-6`, `shortageBoard.js` header, `shortageDelivery.js:29,53`, `combatGlobalMissions.js:44`. A restart forgets them. |
 
@@ -120,7 +120,7 @@ Stock routes every `lu-missions:` template to the sample registry, which hands `
 | When | What | Source |
 |---|---|---|
 | Boot | `luMissionsContent` registers every shell and template source; then `luMissions` (if on) builds generators, warms the agent index, installs hooks. Loader order is not fixed; both read catalogs through `catalogFor` | V `content.js:60-71`, `M/server.js:136-173` |
-| Boot | `luMissionsGlobalLoot` and `missionLoot` register NPC row sources | V `luMissionsGlobalLoot/server.js:15-26`, `missionLoot/server.js` |
+| Boot | `luMissionsGlobalLoot` registers NPC row sources | V `luMissionsGlobalLoot/server.js:15-26` |
 | Each stock offer | Stock asks `resolveExternalOffer`; generators run `claims`/`offer`. No world scan | V `AMR:7245-7253,7474` |
 | Each lifecycle event | `notifyMissionChange` calls the listener FIRST (online or not), then sends `OnAgentMissionChange` to the pilot's sessions | V `AMR:7255-7280` |
 | Every 5 min | Framework sweep; only `shortageDelivery.sweep` does work (board, reconcile, hold-time withdraw, owed-stock retry, escrow check) | V `M/server.js:28,166`, `shortageDelivery.js:305-333` |
@@ -177,10 +177,8 @@ properties, job board title/description, active-mission tracker); a failing one 
 it is asked again after 10 s at the earliest (V `missions.py:22,149-161`). Delivery mechanism: `docs/CLIENT-UI-DELIVERY.md`.
 
 ### 4.6 Loot
-- Rule 1: stock mission rats whose table is one of six `*_pending_loot` placeholders roll the belt table by hull group
-  (battleship = large, cruiser incl. battlecruiser = medium, destroyer/frigate = small) (V `missionLootFallback.js:16-37,54-65`).
-- Rule 2: the 110 "special entity" profiles map to LU tables; profiles ruled empty (CONCORD/DED, navy hulls, capsule) keep the
-  empty table (V :45-53). Hook: `space/npc/npcLoot.js:998-1001`.
+- Stock mission rats: EveJS rolls its own normal loot for them, sized to the hull (V `server/src/space/npc/npcLootTableChoice.js`).
+  LU's special loot tables for stock mission rats, the belt-table fallback and their build tool were removed with the 261223.2 port.
 - Global missions: guaranteed tables, mission-only profiles `lu_global_<group>_<stock>` (V `globalLoot.js:5-23`). If the loot file cannot be read, sites name the stock profile instead (V `M/combatGlobalCatalog.js:147-156,176`).
 
 ## 5. Money and item moves
@@ -210,10 +208,11 @@ Supply money order (V `M/economyPort.js`):
 Pattern: an `...Enabled` switch decides at BOOT whether the generator is built (turning it on later needs a restart); once built,
 the generator also reads `enabled` per offer, so turning it off works at once (supply missions have no switch since 1.0.1) (V `M/server.js:94,107`, `generatorsB.js:37,50`,
 `generatorsCombat.js:48,64`; `combatMissions.js:86`, `stationCourier.js:119`, `miningMissions.js:40`). Shares and percents are
-read per call through `settings()`. A Monitor config save re-fills the shared config object in place (V `config/manager.js:1127-1130,1144-1147`).
+read per call through `settings()`. A Monitor config save re-fills the shared config object in place (V `config/manager.js:1129-1132,1144-1147`).
 | Key | XEVE | Default | Live / restart |
 |---|---|---|---|
 | `luMissionsFrameworkEnabled` (env `EVEJS_LU_MISSIONS`) | :4281 | true | restart (V `M/server.js:33-35`) |
+| `luMissionsOfferSharePercent` | :4264 | 50 (LU's part of a regular agent's offers; V `M/stockSeam.js:83`) | live |
 | `luMissionsShortageDeliveryEnabled` | retired (1.0.1) | - | supply missions are always on; the old setting is retired and ignored (MW-2) |
 | `...ShortageRewardPremiumPercent` / `...ShortageBonusPercent` | :4296 / :4311 | 15 / 10 | live (V `M/server.js:60-68`) |
 | `...ShortageOfferHoldMinutes` / `...MaxOpenPerFaction` / `...MaxOpenPerCharacter` | :4327 / :4343 / :4359 | 120 / 20 / 2 | live |
@@ -247,9 +246,8 @@ Global loot, mission loot and content registration have no switch (V section 1.3
   match `luMission*`, plus `b31LuMissionsStockPending` (V `git ls-files`, at an earlier commit). Core: `luMissionsFramework`, `luMissionsContent`, `luMissionsShippedDefaults`,
   `luMissionsShortageDelivery`, `luMissionsStockCredit`, `b31LuMissionsStockPending`, `luMissionsChainProgressSave`,
   `luMissionsCombat*`, `luMissionsCombatGlobal*`, `luMissionsMining*`, `luMissionsCourierJobs*`, `luMissionsClient`
-  (runs `missions.py` under Python 3 with fake client modules), `missionSpecialLoot*`. World-lane files are listed in `tools/test-lanes.js` (V `tools/world-lane.js:29-30`); most end in `World`.
+  (runs `missions.py` under Python 3 with fake client modules). World-lane files are listed in `tools/test-lanes.js` (V `tools/world-lane.js:29-30`); most end in `World`.
 - Catalog drift: `node tools/lu-mission-builder/buildCombat.js --check` (exit 1 if the committed file differs; V header :9).
-  Loot: `node tools/with-scratch-store.js --reference tools/lu-mission-loot/build.js --check` (V `build.js:9-10`).
 - Staff command on a test world only: `/lumission offer|accept|deliver|clear|complete|status <agentID>`, needs the test lever
   (V `testCommand.js:3-21`).
 - No test covers the real EVE client display of the add-on (I: the client test uses fakes).
@@ -263,7 +261,6 @@ Global loot, mission loot and content registration have no switch (V section 1.3
 | `AMR` | global LP `resolveLuGlobalBaseLoyaltyPoints` | V :997-1015, :1415 |
 | `MAU` | LU range, `registerExternalMissions`, retired-encounter guard, chain continuation | V :47-48, :585, :877, :951-962 |
 | `services/dungeon/dungeonAuthority.js` | `lu-missions:` template routing | V :543-544, :568 |
-| `space/npc/npcLoot.js` | mission loot fallback call | V :998-1001 |
 | `gameStore/shared-schema/missionRuntimeSchema.js`, `gameStore/shared-schema/upgrades.js` | chain progress tables | V :72-74,113; :353 |
 | `LER` | `getLuMissionEconomy` | V :6047-6068 |
 Porting checklist: `docs/PORTING.md` (section on LU hunks in stock mission code).

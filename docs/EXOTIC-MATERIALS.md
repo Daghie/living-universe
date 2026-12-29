@@ -392,8 +392,8 @@ never changed.
 
 ## Wreck salvage
 
-Blood Raider and Sansha wrecks can drop Defective Current Pump, and Guristas and
-Serpentis wrecks Tangled Power Conduit, for players and for NPC salvage fleets.
+Defective Current Pump and Tangled Power Conduit drop from Amarr, Blood Raider, Sansha and drone wrecks, by
+EveJS's own salvage tables, for players and for NPC salvage fleets. Guristas and Serpentis wrecks no longer give them.
 
 ## Monitor and storage
 

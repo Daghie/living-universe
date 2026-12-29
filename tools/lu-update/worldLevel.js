@@ -308,6 +308,8 @@ function migrateOpen(db, pending, fromLevel, toLevel, log, options = {}) {
         // Include bookkeeping writes in the proof: a trigger on a receipt or
         // level table must not mutate protected state after validation.
         if (options.afterStep) options.afterStep({ db, step, before });
+        // That proof may last longer than the lease. Stored with this COMMIT; the write lock kept everyone out so far.
+        if (options.lease) options.lease.renewInTransaction(db, { allowExpiredWhileLocked: true });
       });
     } catch (error) {
       if (error.code === "LU_MIGRATION_CHECK") throw error;

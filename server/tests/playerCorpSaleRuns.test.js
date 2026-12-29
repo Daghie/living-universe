@@ -18,6 +18,7 @@ const { createWorkQueue } = require("../src/_secondary/playerCorporations/jobs/w
 const { createWorkRange } = require("../src/_secondary/playerCorporations/jobs/workRange");
 const { createMemberLedger } = require("../src/_secondary/playerCorporations/members/memberLedger");
 const { createWorkTrips } = require("../src/_secondary/playerCorporations/members/workTrips");
+const { npcBidMarket } = require("./helpers/npcBidMarket");
 
 const CORP = 90000001;
 const CEO = 90000009;
@@ -156,6 +157,7 @@ function goodsOf(state) {
       assert.equal(item.ownerID, memberID, "sold as the pilot");
       assert.equal(item.locationID, stationID, "from the sale station's hangar");
       assert.equal(item.flagID, 4);
+      if (state.marketSale) return state.marketSale({ memberID, itemID, quantity, price });
       // bidSteps: [{ price, left }] best first, filled down to the order's price (one fill over several bids).
       if (state.bidSteps) {
         let filled = 0;
@@ -174,9 +176,10 @@ function goodsOf(state) {
       }
       if (price > state.bid.price) return { success: true, data: { answered: false } };
       const sold = Math.min(quantity, state.bid.left, item.quantity);
-      item.quantity -= sold;
       state.bid.left -= sold;
-      if (!item.quantity) items.delete(itemID);
+      // buyer: a player's order that takes the whole stack keeps its itemID, at the buyer.
+      if (state.buyer && sold === item.quantity) item.ownerID = state.buyer;
+      else if (!(item.quantity -= sold)) items.delete(itemID);
       // Proceeds less the pilot's sales tax land in its wallet.
       creditFill(state, memberID, sold * state.bid.price * (1 - TAX), itemID);
       stop(state, "sell");
@@ -2312,6 +2315,71 @@ test("101 M8 A3.3: a restart mid-sell credits the corp the sale's real fill, not
   await settleOut(mod, state, 8);
   assert.equal(state.corp.balance - 1_000_000, 600 * 90 * 0.92, "the corp gets exactly the fill");
   assert.equal(wallet.balance, 5_000 + 777 + 10_000, "the wage stays the member's");
+});
+
+const BUYER = 90000777;
+
+for (const crashOn of [null, "sell"]) {
+  test(`SALEFIX F3: a whole stack a player's order takes stays the buyer's, ${crashOn ? "read back after a restart" : "in the sale call"}: all of it sold`, async () => {
+    const state = eveWorld({ items: [{ itemID: 90000101, typeID: COMPRESSED, quantity: 1_000 }], members: { [TRADER]: { sub: "trader", cargo: 5_000 } }, crashOn });
+    state.buyer = BUYER;
+    let mod = modOver(state);
+    await wantProducts(mod, state, "job:1", COMPRESSED, 1_000);
+    await mod.pass();
+    mod.land(TRADER);
+    await mod.pass();
+    if (crashOn) {
+      assert.equal(state.frozen, true, "the process stopped right after the fill");
+      state.frozen = false;
+      mod = modOver(state);
+    }
+    await settleOut(mod, state, 8);
+    assert.equal(state.corp.balance - 1_000_000, 92_000);
+    assert.equal(state.wallets.get(TRADER).balance, 5_000, "the sale's ISK is not left with the pilot");
+    assert.equal(mod.sales.recentSales(CORP)[0].lines[0].quantity, 1_000);
+    assert.equal(state.items.get(90000101).ownerID, BUYER);
+    assert.deepEqual(mod.runRecords(), []);
+  });
+}
+
+test("NB6 a run that left for a player's bid before the update: not sold there, the goods come home whole, and no run is sent again", async (t) => {
+  const quantity = 1_000;
+  const state = eveWorld({ items: [{ itemID: 90000101, typeID: COMPRESSED, quantity }], members: { [TRADER]: { sub: "trader", cargo: 5_000 } } });
+  // The board still showed the player's bid when the run was planned; since the update no read has it.
+  const remoteBids = { [COMPRESSED]: 100 };
+  const mod = modOver(state, { remoteBids, topBid: async () => null });
+  await wantProducts(mod, state, "job:1", COMPRESSED, quantity);
+  await mod.pass();
+  assert.equal(mod.runRecords().length, 1, "on its way");
+  delete remoteBids[COMPRESSED];
+  // The sale itself is the real market's, with that player's bid alone in the book.
+  const market = npcBidMarket(t, { quantity, bids: [{ id: "7710006", source: "player", price: 100, volume: 5_000 }] });
+  let askedPrice = null;
+  state.marketSale = async ({ memberID, itemID, price }) => {
+    askedPrice = price;
+    const answer = await market.corpPilotSale({ price });
+    if (market.units(market.buyer) === quantity) {
+      state.items.get(itemID).ownerID = BUYER;
+      creditFill(state, memberID, quantity * price * (1 - TAX), itemID);
+    }
+    return answer;
+  };
+  await settleOut(mod, state, 4);
+  for (let wait = 0; wait < 3; wait += 1) {
+    state.clock.t += RETRY_MS + 1;
+    await settleOut(mod, state, 2);
+  }
+  assert.deepEqual(market.fills, [], `the player's order got nothing, not ${JSON.stringify(market.fills)}`);
+  assert.equal(market.units(market.seller), quantity);
+  const home = state.items.get(90000101);
+  assert.deepEqual([home.ownerID, home.locationID, home.flagID, home.quantity], [CORP, OFFICE, INDUSTRY_FLAG, quantity]);
+  assert.deepEqual([state.corp.balance, state.wallets.get(TRADER).balance], [1_000_000, 5_000], "no ISK moved");
+  assert.deepEqual(mod.runRecords(), [], "the run is over");
+  assert.equal(state.calls.sell, 1, "asked once, never sent again");
+  // Control: at the price the run asked, the same sale does sell to an NPC bid.
+  market.addBid({ id: "7710016", source: "seed", price: 100, volume: 5_000 });
+  assert.deepEqual(await market.corpPilotSale({ price: askedPrice }), { success: true, data: { answered: true } });
+  assert.deepEqual(market.fills, [["7710016", quantity]]);
 });
 
 test("101 M8 A3.1 visible: a given-up payment is one unpaid entry in Surplus sales, no ISK moved", async () => {

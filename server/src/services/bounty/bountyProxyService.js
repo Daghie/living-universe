@@ -473,7 +473,8 @@ function resolveRequestedBountyIds(rawValue, session = null) {
   if (!looksEmptyRequest(rawValue)) {
     log.warn(
       "[BountyProxy] no owner ids decoded from a non-empty request " +
-        `(${JSON.stringify(rawValue)}); answering with the known board`,
+        // JSON.stringify throws on a BigInt, and the client's numbers can be one.
+        `(${JSON.stringify(rawValue, (_key, value) => typeof value === "bigint" ? `${value}n` : value)}); answering with the known board`,
     );
   }
   return buildKnownBountyOwnerIds(session);

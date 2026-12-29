@@ -14,6 +14,7 @@ const {
   buildShipResourceState,
   getTypeAttributeValue,
   isEffectivelyOnlineModule,
+  isHiddenModifierItem,
   isShipFittingFlag,
   typeHasEffectName,
 } = require(path.join(__dirname, "../fitting/liveFittingState"));
@@ -26,6 +27,44 @@ const {
 const {
   isStructureServiceModuleType,
 } = require(path.join(__dirname, "./structureServiceAuthority"));
+const {
+  getLocationDogmaVersion,
+  checkLocationFingerprint,
+  dogmaRowsFingerprint,
+  isCrossCheckEnabled,
+  setBoundedLocationMemo,
+} = require(path.join(__dirname, "../character/locationDogmaVersion"));
+
+// Per-structure memo of the effective hitpoints.
+// The runtime tick asks for every structure's hitpoints each tick, and each
+// ask builds the structure's fit graph (about three times). The default path
+// (no caller-supplied item lists) reads only the structure's id and type, its
+// base hitpoint fields and its fitted items. Every input is in the entry: the
+// map is keyed by structure, and the key holds the structure's own Dogma version
+// (locationDogmaVersion; moved by any fitting-slot row's type, place or online
+// change, hidden modifiers and GM overrides), the type and the record's base
+// hitpoints.
+// Other record fields (name, system, state) are not inputs. Calls that pass
+// their own item lists bypass the memo: they never read it and never write it.
+// A caller passing a partial record whose base hitpoints differ from the full
+// record's (fittingSnapshotBuilder) overwrites the one entry: that costs a
+// rebuild, never a wrong value. A structureID of 0 is never memoised.
+// One entry per structure, replaced when its key changes; past the cap the
+// oldest entry goes (setBoundedLocationMemo). Known limit: an in-place change to a fitted module
+// that moves no Dogma version (a mutaplasmid) is not seen; Standup modules
+// are not mutable.
+const effectiveHitpointCache = new Map(); // structureID -> { key, value }
+
+function cloneEffectiveHitpoints(value) {
+  return {
+    ...value,
+    fullPowerDogma: {
+      ...value.fullPowerDogma,
+      onlineServiceModuleTypeIDs: [...value.fullPowerDogma.onlineServiceModuleTypeIDs],
+      onlineArmorPlatingModuleTypeIDs: [...value.fullPowerDogma.onlineArmorPlatingModuleTypeIDs],
+    },
+  };
+}
 
 const ATTRIBUTE_STRUCTURE_FULL_POWER_HP_MULTIPLIER =
   "structureFullPowerStateHitpointMultiplier";
@@ -184,6 +223,50 @@ function listFittedStructureItems(structureID, options = {}) {
 // and armor (7008); platings raise hiddenArmorHPMultiplier (7029), which the
 // structure lays on its armor (7040); a rig adds its own rows (7098).
 function resolveStructureEffectiveHitpoints(structure = {}, options = {}) {
+  const usesDefaultInputs = !Array.isArray(options.fittedItems) &&
+    !Array.isArray(options.onlineServiceModules) &&
+    !Array.isArray(options.onlineArmorPlatingModules);
+  if (!usesDefaultInputs) {
+    return computeStructureEffectiveHitpoints(structure, options);
+  }
+  const cacheStructureID = toPositiveInt(
+    structure.structureID || structure.itemID || options.structureID,
+    0,
+  );
+  const cacheBase = getBaseStructureHitpoints(structure);
+  const key = [
+    getLocationDogmaVersion(cacheStructureID),
+    toPositiveInt(structure.typeID, 0),
+    cacheBase.shieldCapacity,
+    cacheBase.armorHP,
+    cacheBase.structureHP,
+  ].join("|");
+  const cached = cacheStructureID > 0 ? effectiveHitpointCache.get(cacheStructureID) : null;
+  // Dev cross-check (EVEJS_LOCATION_DOGMA_CROSSCHECK=1): the same version must
+  // mean the same fitted rows. Off, this is one boolean test.
+  if (cacheStructureID > 0 && isCrossCheckEnabled()) {
+    checkLocationFingerprint(
+      cacheStructureID,
+      dogmaRowsFingerprint(
+        listContainerItems(null, cacheStructureID, null).filter(
+          (item) => item && (isShipFittingFlag(item.flagID) || isHiddenModifierItem(item)),
+        ),
+      ),
+    );
+  }
+  if (cached && cached.key === key) {
+    return cloneEffectiveHitpoints(cached.value);
+  }
+  const value = computeStructureEffectiveHitpoints(structure, options);
+  if (cacheStructureID > 0) {
+    setBoundedLocationMemo(
+      effectiveHitpointCache, cacheStructureID, { key, value: cloneEffectiveHitpoints(value) },
+    );
+  }
+  return value;
+}
+
+function computeStructureEffectiveHitpoints(structure = {}, options = {}) {
   const base = getBaseStructureHitpoints(structure);
   const fullPowerDogma = resolveStructureFullPowerDogma(structure, options);
   const structureID = toPositiveInt(

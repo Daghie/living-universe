@@ -5968,7 +5968,10 @@ class InvBrokerService extends BaseService {
         : this._normalizeInventoryId(requestedFlag, 0);
     const isExplicitFitMove =
       numericRequestedFlag !== null && isShipFittingFlag(numericRequestedFlag);
-    const isAutoFitMove = this._isAutoFitRequested(
+    const isStructureDeliveriesMove =
+      numericRequestedFlag === ITEM_FLAGS.DELIVERIES &&
+      this._isStructureFitHostRecord(fitHostRecord);
+    const isAutoFitMove = !isStructureDeliveriesMove && this._isAutoFitRequested(
       requestedFlag,
       explicitFlagProvided,
     );
@@ -12521,17 +12524,22 @@ class InvBrokerService extends BaseService {
         return null;
       }
     }
-    // In a general container, flag 0 and hangar (4) are one compartment. The
-    // client asks for flag 4, but a jetcan stores its rows at flag 0, so a
-    // strict flag read found nothing to stack. Read the whole container and
-    // keep both flags; the compartment key below merges them.
-    const containerCompartment = isContainerBinding && !stackEveryFlag &&
-      (flagID === ITEM_FLAGS.HANGAR || flagID === 0);
-    const items = this._resolveContainerItems(session, stackEveryFlag || containerCompartment ? null : flagID, {
-      ...(boundContext || {}),
-      inventoryID: containerID,
-    })
-      .filter((item) => !containerCompartment ||
+    // A general container's hangar compartment also holds its rows at flag 0
+    // (a jetcan stores its contents at flag 0), and the client asks for the
+    // hangar flag. A strict flag-4 read found nothing to stack there, so read
+    // the whole container and keep both flags; the compartment key below
+    // merges them. An explicit flag 0 stays limited to flag 0.
+    const containerHangar = isContainerBinding && !stackEveryFlag &&
+      flagID === ITEM_FLAGS.HANGAR;
+    const items = this._resolveContainerItems(
+      session,
+      stackEveryFlag || containerHangar ? null : flagID,
+      {
+        ...(boundContext || {}),
+        inventoryID: containerID,
+      },
+    )
+      .filter((item) => !containerHangar ||
         [0, ITEM_FLAGS.HANGAR].includes(this._normalizeInventoryId(item.flagID, 0)))
       // Only genuinely stackable rows take part, as candidates AND as merge
       // destinations. Blueprint copies (singleton 2) share their typeID with

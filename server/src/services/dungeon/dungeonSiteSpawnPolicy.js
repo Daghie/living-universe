@@ -977,11 +977,9 @@ function evaluateSovereigntyUpgradeRule(site, context, rule, options = {}) {
 }
 
 function evaluateOrdinaryOreSecurityRule(site) {
-  // Ordinary ore anomalies and the Living Universe moon ore fields share the strict
-  // security catalog; each spawn family answers to its own tier catalog.
-  const spawnFamilyKey = normalizeLowerText(site && site.spawnFamilyKey, "");
+  const spawnFamilyKey = normalizeLowerText(site && site.spawnFamilyKey, ""); // LU: moon ore has its own list
   if (
-    !oreAnomalySecurityAuthority.isStrictSecurityFamily(spawnFamilyKey) ||
+    !require("../../_secondary/oreAnomalyMix").answersFor(spawnFamilyKey) ||
     normalizeSiteFamily(site && site.siteFamily, "") !== "ore"
   ) {
     return null;
@@ -992,7 +990,6 @@ function evaluateOrdinaryOreSecurityRule(site) {
   );
   const metadata = {
     securityTier,
-    spawnFamilyKey,
     sourceDungeonID: site.sourceDungeonID,
     authorityVersion: oreAnomalySecurityAuthority.AUTHORITY_VERSION,
     sourceRefs: [
@@ -1220,16 +1217,6 @@ function evaluateSiteSpawnPolicy(input = {}, context = {}, options = {}) {
 }
 
 function evaluateSiteSpawnPolicyWithinBand(site, context, options) {
-  const gasCatalog = require("../../_secondary/gasSiteCatalog");
-  if (site.template?.gasPolicyVersion === gasCatalog.POLICY_VERSION &&
-    gasCatalog.BY_TEMPLATE.has(site.template.templateID) && site.siteFamily === "gas") {
-    return buildAllowedResult(site, "living_gas_value", {
-      reason: "allowed_reviewed_finite_gas_catalog",
-      requiredBands: site.template.securityBands,
-      tags: ["gas", "finite", "no_probes"],
-      sourceRefs: ["livingGasOwnerDecisions20261002"],
-    });
-  }
   const localPirateFactionEvaluation = evaluateLocalPirateFactionRule(
     site,
     context,

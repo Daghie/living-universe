@@ -27,7 +27,7 @@ A ceremonial fleet of 1 Avatar, 2 Aeons and 4 Revelation Navy Issues visits stat
 | Slash commands | Inspection and test commands for traffic, population, economy and events, and older ones for items, fits, skills and transport. Event controls need a staff role. |
 | Standing after an NPC kill | Your standing with that faction can drop, and rise slightly with up to 2 of its enemies, within 10-minute windows. |
 | Wrecks after LU losses | They match the hull, carry loot rights and drop fits, cargo and set loot. |
-| Mission wrecks | Mission and storyline mission rats drop low-tier loot like belt rats of the same hull size. The special mission ships drop by family: Mordu's Legion T1 and meta items, Khanid and Thukker the same plus a rare Khanid Navy or Thukker module, haulers and freighters cargo (minerals, ordinary ore, ice products), drones and fighters salvage; CONCORD and DED, empire navy ships (fighters included), the Gallente Federation Civilians and the capsule drop nothing. A kill mission's objective item is in the wreck of the site's last kill; if that wreck vanishes before you loot it, the item goes to your cargo hold once. |
+| Mission wrecks | Since the 261223.2 port, what stock mission and storyline rats drop is EveJS's own loot, sized to the hull; Living Universe's special mission tables are gone (no rare Khanid Navy or Thukker items from them, and freighters carry more minerals). LU's own missions keep their authored loot. A kill mission's objective item is in the wreck of the site's last kill; if that wreck vanishes before you loot it, the item goes to your cargo hold once. |
 | Starting ISK | New characters start with 2,000,000 ISK. Existing characters are unchanged. |
 | Rat loot chance | A setting from 0.5 to 5 (default 1, no change) scales how often belt, site and mission rat wrecks drop loot, capped at 100%. Player and AI-pilot wrecks are not affected. |
 | Industry and science time | The industry job speed setting covers manufacturing and science jobs for players. LU faction factories keep their own timing. |
@@ -43,6 +43,15 @@ A ceremonial fleet of 1 Avatar, 2 Aeons and 4 Revelation Navy Issues visits stat
 | Sites | Combat, exploration and resource sites use the normal dungeon system, placed by security, pirate faction, wormhole class and sovereignty. Content packs add moon ore and other sites. |
 
 Much of the rest is small hooks that connect LU to stock features such as bookmarks, mail, calendars and bills, or developer tools. None of it adds a separate activity.
+
+## Which missions an agent offers
+
+Since the port to EveJS 261223.2 a regular Security, Mining or Distribution agent in high-sec or low-sec draws
+each new mission at random from EveJS's missions and Living Universe's, about half each, and avoids quick
+repeats over both, also after a restart. `luMissionsOfferSharePercent` (default 50) sets Living Universe's part;
+if the side whose turn it is has nothing, the other one offers. Career, epic arc, storyline, COSMOS and research
+agents give only EveJS's own missions. The share settings in the sections below apply inside Living Universe's
+turns. Not played yet.
 
 ## LU mission sample agents (on by default)
 
@@ -97,7 +106,7 @@ they haul. Both switches are on by default (the courier switch since bundle 28).
 - **Size:** level 1 and 2 agents keep the cargo to 450 m3 and send you only to high-sec stations; the cargo's
   value is capped by level (50,000 ISK at level 1 up to 3 million ISK at level 5).
 - The faction's own stock does not move with it, and the faction does not pay: it is the stock courier,
-  on a real LU route. A supply mission (above) is offered first when the agent's station is short of a good.
+  on a real LU route. When it is Living Universe's turn, a supply mission (above) comes first if the agent's station is short of a good.
 
 ## Station courier missions (on by default)
 
@@ -114,7 +123,7 @@ the game's own courier is offered.
 - **Size:** small and cheap by agent level: at most 450 m3 at levels 1 and 2 up to 30,000 m3 at level 5, and a cargo
   worth no more than the courier pay of the level (13,800 ISK at level 1 up to 312,000 ISK at level 5), so selling the
   cargo never beats the run.
-- `luMissionsCourierSharePercent` (default 100) is the share of offers at those agents that are LU couriers.
+- `luMissionsCourierSharePercent` (default 100) is the share of Living Universe's turns at those agents that are LU couriers.
   An agent can offer any of the themes that fit it, and skips the last 8 it offered you (since 1.0.2).
 
 ## LU mining missions (on by default)
@@ -131,7 +140,7 @@ built from the game's 40 mining mission pockets, rock for rock, so the site look
 - **Pay:** the same as the stock mission at that agent: the Mining agent's level table, with loyalty points and standing
   as stock, so low-sec pays more loyalty points by the stock security rule. No extra guards are added in low-sec;
   the few pockets that have guards in the game keep them.
-- `luMissionsMiningSharePercent` (default 100) is the share of offers at those agents that are LU missions; the
+- `luMissionsMiningSharePercent` (default 100) is the share of Living Universe's turns at those agents that are LU missions; the
   rest are the game's own. `luMissionsMiningRewardPercent` (default 100) scales ISK and bonus against stock.
 - An agent draws from all of its level's missions and skips the last 8 it offered you (since 1.0.2).
 - **After a server crash right after accepting** (within a few seconds), the mission's site can be missing, as for the game's own missions: quit the mission and take a new one.
@@ -171,7 +180,7 @@ Sansha's Nation or the Serpentis, or against Rogue Drones (about one offer in si
   1,000,000 / 900,000 / 1,500 at level 4 and 2,600,000 / 2,400,000 / 4,000 at level 5, plus the game's low-sec loyalty
   point increase and your Negotiation and Connections skills. Standing is the game's own. Pirate
   bounties are paid on top as usual. `luMissionsCombatRewardPercent` (default 100) scales ISK, bonus and loyalty points of these missions; the global missions below keep their own pay.
-- `luMissionsCombatSharePercent` (default 100) is the share of offers at those agents that are LU missions; the rest
+- `luMissionsCombatSharePercent` (default 100) is the share of Living Universe's turns at those agents that are LU missions; the rest
   are the game's own.
 - `luMissionsCombatMenuSize` (default 16, 3-39) is how many different missions an agent has on offer in one day (the
   same list for every pilot, a new list the next day, at most what it can offer, 42 to 63 per level). No repeats: while its list has

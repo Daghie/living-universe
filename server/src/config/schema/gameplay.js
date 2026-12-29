@@ -292,6 +292,17 @@ module.exports = [
     "integer": false
   },
   {
+    "key": "dailyGoalMonthlyItemRewards",
+    "defaultValue": {},
+    "envVar": "EVEJS_DAILY_GOAL_MONTHLY_ITEM_REWARDS",
+    "envType": "json",
+    "valueType": "json",
+    "description": ["Optional item rewards for AIR monthly milestones. A configured item replaces that milestone's currency or skill-point reward."],
+    "validValues": "JSON object keyed by milestone, such as alpha_6 or omega_6. Each value contains a positive integer typeID and quantity.",
+    "allowBlank": false,
+    "integer": false
+  },
+  {
     "key": "loginCampaigns",
     "defaultValue": [],
     "envVar": "EVEJS_LOGIN_CAMPAIGNS",

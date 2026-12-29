@@ -119,9 +119,10 @@ function recoverForSession(session) {
 function beforePurge(instance) {
   const result = replayPendingSiteHazardDamage(instance);
   if (!result.success) throw new Error(result.errorMsg);
-  const eventIDs = Object.keys(records(runtime().getInstance(instance.instanceID)));
-  if (eventIDs.length) {
-    const retired = require("../../space/runtime/siteHazardDamage").retireEvents(eventIDs);
+  const events = Object.entries(records(runtime().getInstance(instance.instanceID)))
+    .map(([eventID, event]) => ({ eventID, target: event?.target }));
+  if (events.length) {
+    const retired = require("../../space/runtime/siteHazardDamage").retireEvents(events);
     if (!retired?.success) throw new Error(retired?.errorMsg || "SITE_HAZARD_RECEIPT_RETIREMENT_PENDING");
   }
   return true;

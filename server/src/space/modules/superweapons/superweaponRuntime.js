@@ -5,8 +5,6 @@ const {
 } = require("../../../common/numbers");
 
 const path = require("path");
-const { getNpcCombatPort: getCombatPort, superweaponSession: buildNpcPseudoSession } = require(path.join(__dirname, "../../npc/npcScenePort"));
-const getNpcCombatPort = scene => getCombatPort(scene, "superweapon");
 
 const worldData = require(path.join(__dirname, "../../worldData"));
 const {
@@ -46,6 +44,9 @@ const {
   hasDamageableHealth,
   sumDamageVector,
 } = require(path.join(__dirname, "../../combat/damage"));
+const {
+  isSparedByAreaWeapons,
+} = require(path.join(__dirname, "../../combat/areaWeaponTargets"));
 const {
   applySuperweaponShowFollowMotionCommand,
 } = require(path.join(__dirname, "../../destiny/commands/superweapon.js"));
@@ -1809,6 +1810,9 @@ function collectLightningChainTargets(
         entityID !== sourceID &&
         !selectedIDs.has(entityID) &&
         canEntitiesInteractLocally(sourceEntity, entity) &&
+        // A chain jump spares wrecks and cans by the smartbomb rule. The
+        // primary target is the pilot's own choice.
+        !isSparedByAreaWeapons(entity) &&
         hasDamageableHealth(entity)
       );
     })
@@ -2223,6 +2227,24 @@ function buildBurstProjectorJammerEffectState(effectState, targetEntity, nowMs, 
       toFiniteNumber(effectState.superweaponBurstProjectorJammerMaxStrength, 0),
       6,
     ),
+  };
+}
+
+function buildNpcPseudoSession(entity) {
+  return {
+    characterID: toInt(
+      entity && (
+        entity.pilotCharacterID ??
+        entity.characterID
+      ),
+      0,
+    ),
+    corporationID: toInt(entity && entity.corporationID, 0),
+    allianceID: toInt(entity && entity.allianceID, 0),
+    _space: {
+      systemID: toInt(entity && entity.systemID, 0),
+      shipID: toInt(entity && entity.itemID, 0),
+    },
   };
 }
 
@@ -3762,6 +3784,8 @@ function tickLanceEffect(scene, sourceEntity, effectState, moduleItem, nowMs, ca
         !targetEntity ||
         toInt(targetEntity.itemID, 0) === toInt(sourceEntity.itemID, 0) ||
         !canEntitiesInteractLocally(sourceEntity, targetEntity) ||
+        // The beam spares wrecks and cans by the smartbomb rule.
+        isSparedByAreaWeapons(targetEntity) ||
         !hasDamageableHealth(targetEntity) ||
         !isInsideDamageArea
       ) {
@@ -4322,6 +4346,7 @@ function tickShowController(scene, controller, nowMs, callbacks = {}) {
       return false;
     }
 
+    const pseudoSession = buildNpcPseudoSession(sourceEntity);
     const activationOptions =
       toInt(moduleItem.typeID, 0) === toInt(profile.lanceTypeID, 0)
         ? {
@@ -4332,7 +4357,8 @@ function tickShowController(scene, controller, nowMs, callbacks = {}) {
             targetID: targetEntity.itemID,
             repeat: 1,
           };
-    const activationResult = getNpcCombatPort(scene).activateGenericModule(sourceEntity,
+    const activationResult = scene.activateGenericModule(
+      pseudoSession,
       moduleItem,
       null,
       activationOptions,

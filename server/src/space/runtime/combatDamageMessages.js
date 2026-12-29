@@ -10,7 +10,9 @@ module.exports = {
   buildMarshalDict,
   getAppliedDamageAmount,
   getCombatMessageHitQuality,
+  notifyEnergyWarfareMessages,
   notifyEnvironmentalDamageMessage,
+  notifyRemoteAssistanceMessages,
   notifyWeaponDamageMessages,
   resolveCombatMessageOwnerID,
 };
@@ -278,6 +280,89 @@ function notifyWeaponDamageMessages(
   }
 
   return notified;
+}
+
+const ENERGY_WARFARE_MESSAGE_IDS = Object.freeze({
+  energyNeutralizer: Object.freeze({
+    attacker: "OnEnergyNeutAttacker",
+    defender: "OnEnergyNeutDefender",
+  }),
+  energyNosferatu: Object.freeze({
+    attacker: "OnEnergyNosAttacker",
+    defender: "OnEnergyNosDefender",
+  }),
+});
+
+const REMOTE_ASSISTANCE_MESSAGE_IDS = Object.freeze({
+  remoteShield: Object.freeze({
+    attacker: "OnRemoteShieldBoostSource",
+    defender: "OnRemoteShieldBoostTarget",
+  }),
+  remoteArmor: Object.freeze({
+    attacker: "OnRemoteArmorRepairSource",
+    defender: "OnRemoteArmorRepairTarget",
+  }),
+  remoteHull: Object.freeze({
+    attacker: "OnRemoteHullRepairSource",
+    defender: "OnRemoteHullRepairTarget",
+  }),
+  remoteCapacitor: Object.freeze({
+    attacker: "OnRemoteCapacitorTransmitterSource",
+    defender: "OnRemoteCapacitorTransmitterTarget",
+  }),
+});
+
+// The combat log lines for one landed energy neutralizer or Nosferatu cycle.
+// Tranquility also sends them when nothing was left to take ("0 GJ energy
+// neutralized").
+function notifyEnergyWarfareMessages(family, sourceEntity, targetEntity, moduleTypeID, amount) {
+  return notifyModuleAmountMessages(
+    ENERGY_WARFARE_MESSAGE_IDS[family], sourceEntity, targetEntity, moduleTypeID, amount);
+}
+
+// The combat log lines for one landed remote repair, shield boost or capacitor
+// transfer cycle. Tranquility names the amount really restored, and also sends
+// the lines when the target was full ("0 remote armor repaired"). A maintenance
+// bot is itself the ship and the type of the line.
+function notifyRemoteAssistanceMessages(family, sourceEntity, targetEntity, moduleTypeID, amount) {
+  return notifyModuleAmountMessages(
+    REMOTE_ASSISTANCE_MESSAGE_IDS[family], sourceEntity, targetEntity, moduleTypeID, amount);
+}
+
+// The arguments are the ones the client's own dogma/combatLogMessages.py packs,
+// and `specialObject` is always the other ship: tactical.OnCombatMessage turns it
+// into a name. Tranquility names an NPC's hull as the type, not a module: seen on
+// its neutralizers, and assumed for its remote repairs.
+function notifyModuleAmountMessages(messageIDs, sourceEntity, targetEntity, moduleTypeID, amount) {
+  if (!messageIDs || !sourceEntity || !targetEntity) {
+    return false;
+  }
+
+  const sourceTypeID = toInt(sourceEntity.typeID, 0);
+  const typeID = isNpcAttacker(sourceEntity)
+    ? sourceTypeID
+    : toInt(moduleTypeID, 0) || sourceTypeID;
+  const buildArgs = (otherEntity) => buildMarshalDict([
+    ["amount", roundNumber(Math.max(0, toFiniteNumber(amount, 0)), 6)],
+    ["specialObject", toInt(otherEntity.itemID, 0)],
+    ["type", typeID],
+  ]);
+
+  const sourceSession = getCombatNotificationSession(sourceEntity);
+  if (sourceSession) {
+    queueDogmaEvent(sourceSession, "OnCombatMessage", [
+      messageIDs.attacker,
+      buildArgs(targetEntity),
+    ]);
+  }
+  const targetSession = getCombatNotificationSession(targetEntity);
+  if (targetSession && targetSession !== sourceSession) {
+    queueDogmaEvent(targetSession, "OnCombatMessage", [
+      messageIDs.defender,
+      buildArgs(sourceEntity),
+    ]);
+  }
+  return Boolean(sourceSession || targetSession);
 }
 
 function buildEnvironmentalDamageMessagePayload({

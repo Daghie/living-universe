@@ -1,9 +1,8 @@
 "use strict";
 
 // Owner-approved total finite deposit ranking. Frozen CCP public average prices,
-// 2 October 2026; these are placement weights, never a promised sale price.
+// 2 October 2026; these are estimates, never a promised sale price.
 const PRICE_SNAPSHOT = "2026-10-02T00:43:46.834Z";
-const POLICY_VERSION = 1;
 const GAS_ITEMS = [
   {
     "name": "Amber Cytoserocin",
@@ -761,9 +760,15 @@ const SITE_ROWS = [
 ];
 const BY_TEMPLATE = new Map(SITE_ROWS.map(row => ["client-dungeon:" + row.dungeonID, row]));
 const BY_TYPE = new Map(GAS_ITEMS.map(row => [row.typeID, row]));
-const ANOMALY = Object.freeze({ name: "Cosmic Anomaly", typeID: 28356, groupID: 885 });
-const DAY_MS = 86400000;
-
+// LU's own copy of a site (knownSpaceGasSites.js) names the same row.
+const LU_SITE_PREFIX = "living-universe:known-gas:";
+const siteRow = templateID => BY_TEMPLATE.get(String(templateID || "").replace(LU_SITE_PREFIX, "client-dungeon:")) || null;
+// An ended LU site is followed by the next one a day later.
+function respawnAt(instance) {
+  const timers = instance.timers || {};
+  return (Number(timers.completedAtMs || timers.failedAtMs || timers.despawnAtMs || timers.expiresAtMs ||
+    timers.lastUpdatedAtMs || timers.createdAtMs) || 0) + 86_400_000;
+}
 function risk(template) {
   const hints = template?.populationHints || {};
   return hints.safeFromNpc === true
@@ -771,97 +776,22 @@ function risk(template) {
     : "Defenders may attack on arrival. No safe harvesting window is promised.";
 }
 
-function applyGasSitePolicy(payload, resolveItem) {
-  const families = payload.spawnProfiles?.families || {};
-  if (families.gas) families.gas.enabled = false;
-  if (!SITE_ROWS.some(row => payload.templatesByID?.["client-dungeon:" + row.dungeonID])) {
-    for (const family of ["gas_nebula", "wormhole_gas"])
-      if (families[family]) families[family].enabled = false;
-    payload.gasPolicy = { version: POLICY_VERSION, priceSnapshot: PRICE_SNAPSHOT, templateCount: 0, errors: [] };
-    return payload;
-  }
-  const errors = [];
-  const valid = [];
-  const resolved = new Map();
-  function verify(item) {
-    if (!resolved.has(item.name)) {
-      const found = resolveItem(item.name);
-      const match = found?.match || found;
-      resolved.set(item.name, match?.typeID === item.typeID &&
-        (item.groupID === undefined || match.groupID === item.groupID));
-    }
-    if (!resolved.get(item.name)) throw new Error("GAS_REFERENCE_MISMATCH:" + item.name);
-  }
-  let entryValid = true;
-  try { verify(ANOMALY); } catch (error) { errors.push(error.message); entryValid = false; }
-  for (const row of SITE_ROWS) {
-    const id = "client-dungeon:" + row.dungeonID;
-    const template = payload.templatesByID?.[id];
-    if (!template) continue; // Optional content pack is not installed.
-    try {
-      if (!entryValid) throw new Error("GAS_ANOMALY_ENTRY_UNAVAILABLE");
-      const quantities = {};
-      for (const cloud of template.populationHints?.miningRocks || []) {
-        const item = BY_TYPE.get(Number(cloud.typeID));
-        if (!item) throw new Error("GAS_UNREVIEWED_CLOUD:" + cloud.typeID);
-        verify(item);
-        quantities[cloud.typeID] = (quantities[cloud.typeID] || 0) + Number(cloud.quantity) * Number(cloud.count ?? 1);
-      }
-      if (JSON.stringify(Object.entries(quantities).sort()) !== JSON.stringify(Object.entries(row.quantities).sort()))
-        throw new Error("GAS_QUANTITY_CATALOG_MISMATCH:" + id);
-      template.siteKind = "anomaly";
-      template.entryObjectTypeID = ANOMALY.typeID;
-      template.populationHints.siteKind = "anomaly";
-      template.securityBands = [row.valueBand,
-        ...(row.valueBand === "nullsec" ? ["lowsec"] : []),
-        ...(template.securityBands?.includes("wormhole") ? ["wormhole"] : [])];
-      template.gasPolicyVersion = POLICY_VERSION;
-      template.gasValueBand = row.valueBand;
-      template.gasRisk = risk(template);
-      template.gasFiniteValue = Object.entries(row.quantities).reduce((sum, [typeID, quantity]) =>
-        sum + quantity * BY_TYPE.get(Number(typeID)).averagePrice, 0);
-      valid.push(id);
-    } catch (error) {
-      errors.push(error.message);
-      template.randomSpawnEligible = false;
-    }
-  }
-  // Old generic/community quotas never mint a competing second deposit. Their
-  // active instances are migrated in place and drain under the legacy rule.
-  if (families.gas) families.gas.enabled = false;
-  for (const [family, bands] of [["gas_nebula", ["highsec", "lowsec", "nullsec"]], ["wormhole_gas", ["wormhole"]]]) {
-    const profile = families[family];
-    if (!profile) continue;
-    profile.selectionAuthority = "living_gas";
-    profile.bands = bands;
-    profile.templateIDs = valid.filter(id => family === "gas_nebula" ||
-      payload.templatesByID[id].securityBands.includes("wormhole"));
-    profile.templateFilters = { ...profile.templateFilters, siteFamilies: ["gas"], siteKinds: ["anomaly"] };
-    profile.systemSpawnChance = 1; // The placement owner applies the sparse quota.
-    if (!profile.templateIDs.length) profile.enabled = false;
-  }
-  payload.gasPolicy = { version: POLICY_VERSION, priceSnapshot: PRICE_SNAPSHOT, templateCount: valid.length, errors };
-  return payload;
-}
-
-function poolBand(band, roll) {
-  return band === "lowsec" && roll < 0.3 ? "nullsec" : band;
-}
-
-function respawnAt(instance) {
-  const timers = instance.timers || {};
-  const terminalAt = timers.completedAtMs || timers.failedAtMs || timers.despawnAtMs ||
-    timers.expiresAtMs || timers.lastUpdatedAtMs || timers.createdAtMs;
-  return Math.max(Number(terminalAt) || 0, Number(instance.metadata?.gasDepletedAtMs) || 0) + DAY_MS;
+// What the gas of one site is worth at the frozen prices; null for a site outside the list.
+function finiteValue(templateID) {
+  const row = siteRow(templateID);
+  return row ? Object.entries(row.quantities).reduce((sum, [typeID, quantity]) =>
+    sum + quantity * BY_TYPE.get(Number(typeID)).averagePrice, 0) : null;
 }
 
 function isAmbientGas(instance) {
+  if (instance?.runtimeFlags?.luOwnedSite === true) return instance.siteFamily === "gas"; // knownSpaceGasSites.js
   const family = instance?.metadata?.spawnFamilyKey || instance?.spawnState?.spawnFamilyKey || "gas";
   return ["gas", "gas_nebula", "wormhole_gas"].includes(family) &&
     instance?.siteFamily === "gas" && instance.runtimeFlags?.generatedMining !== true &&
     instance.siteOrigin !== "generatedMining" && instance.runtimeFlags?.universeSeeded === true &&
-    instance.runtimeFlags?.universePersistent === true && instance.runtimeFlags?.missionRuntime !== true;
+    // An old 1.0.2 site off stock's clock (knownSpaceGasSites.js) is still one.
+    (instance.runtimeFlags?.universePersistent === true || instance.metadata?.gasPolicyVersion != null) &&
+    instance.runtimeFlags?.missionRuntime !== true;
 }
 
-module.exports = { PRICE_SNAPSHOT, POLICY_VERSION, GAS_ITEMS, SITE_ROWS, BY_TEMPLATE, BY_TYPE,
-  ANOMALY, DAY_MS, risk, applyGasSitePolicy, poolBand, respawnAt, isAmbientGas };
+module.exports = { PRICE_SNAPSHOT, GAS_ITEMS, SITE_ROWS, BY_TEMPLATE, BY_TYPE, LU_SITE_PREFIX, siteRow, respawnAt, risk, finiteValue, isAmbientGas };

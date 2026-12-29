@@ -91,12 +91,15 @@ test("store: isPersistenceOwnerFailure is false before a lease loss and true onl
   assert.equal(store.isPersistenceOwnerFailure(later), false);
 });
 
-test("dungeon ticker: a lease-loss error from the tick stops the ticker instead of escaping the timer", async () => {
+test("dungeon ticker: a lease-loss error from the tick stops the ticker instead of escaping the timer", async (t) => {
   // Normally row 3's loss; stored here when row 3 stopped early, so this row tests the call site on its own.
   if (!leaseLoss) {
     leaseLoss = Object.assign(new Error("lease taken by a successor"), { code: "PERSISTENCE_OWNER_LEASE_LOST" });
     ownerLost(leaseLoss);
   }
+  // Stock 261223.2 starts no tick once the lease is lost (next row). This row is the tick that was
+  // already running when the loss came: its write throws the loss, and nothing may escape the timer.
+  t.mock.method(store, "isShutdownInProgress", () => false);
   const escaped = [];
   const onUncaught = (error) => { escaped.push(error); };
   process.prependListener("uncaughtException", onUncaught);
@@ -114,4 +117,20 @@ test("dungeon ticker: a lease-loss error from the tick stops the ticker instead 
   }
   assert.deepEqual(escaped.map((e) => e && e.message), [], "nothing escaped the dungeon timer");
   assert.equal(ticks, 1, "the ticker stopped after the lease-loss tick");
+});
+
+test("dungeon ticker: after a lease loss no tick starts at all", async () => {
+  if (!leaseLoss) {
+    leaseLoss = Object.assign(new Error("lease taken by a successor"), { code: "PERSISTENCE_OWNER_LEASE_LOST" });
+    ownerLost(leaseLoss);
+  }
+  let ticks = 0;
+  try {
+    dungeonRuntime.stopTicker();
+    dungeonRuntime.startTicker({ intervalMs: 250, systemIDsProvider: () => { ticks += 1; return []; } });
+    await new Promise((resolve) => setTimeout(resolve, 900));
+  } finally {
+    dungeonRuntime.stopTicker();
+  }
+  assert.equal(ticks, 0);
 });

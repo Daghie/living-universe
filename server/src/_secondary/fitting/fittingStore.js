@@ -1105,36 +1105,6 @@ function deleteManyFittings(ownerID, fittingIDs, ownerScope = null) {
   };
 }
 
-/**
- * Drop a deleted owner's saved-fitting record entirely.
- *
- * deleteManyFittings takes named fittings off an owner who still exists and
- * leaves the owner record behind. A deleted character wants the record gone,
- * and this is character deletion's purge, owned here rather than executed
- * against the `savedFittings` table from the character service. The community
- * corporation is refused, as it is everywhere else. Idempotent.
- */
-function purgeOwnerFittings(ownerID, ownerScope = null) {
-  const numericOwnerID = toInt(ownerID, 0);
-  if (numericOwnerID <= 0) {
-    return { success: false, errorMsg: "OWNER_NOT_FOUND", removed: false };
-  }
-  if (isCommunityOwnerScope(ownerScope, numericOwnerID)) {
-    return { success: false, errorMsg: "COMMUNITY_FITTINGS_READ_ONLY", removed: false };
-  }
-
-  ensureStoreInitialized();
-  const ownerKey = String(numericOwnerID);
-  if (!storeRoot.owners || !storeRoot.owners[ownerKey]) {
-    return { success: true, removed: false };
-  }
-
-  database.remove(SAVED_FITTINGS_TABLE, `/owners/${numericOwnerID}`);
-  delete storeRoot.owners[ownerKey];
-  bumpOwnerRevision(numericOwnerID);
-  return { success: true, removed: true };
-}
-
 function throwFittingError(errorMsg = "", values = {}) {
   switch (String(errorMsg || "")) {
     case "FITTING_NAME_REQUIRED":
@@ -1233,6 +1203,5 @@ module.exports = {
   updateFittingNameAndDescription,
   deleteFitting,
   deleteManyFittings,
-  purgeOwnerFittings,
   resetSavedFittingStoreForTests,
 };
