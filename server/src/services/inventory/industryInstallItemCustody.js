@@ -197,10 +197,15 @@ function installBlueprint(rawCommand = {}) {
   );
 }
 
+function retireReceipts(idempotencyKeys) {
+  return itemCustody.retireCommittedReceipts(idempotencyKeys);
+}
+
 module.exports = {
   commitMaterial,
   consumeBlueprint,
   installBlueprint,
+  retireReceipts,
   returnBlueprint,
   returnMaterial,
   stageBlueprint,

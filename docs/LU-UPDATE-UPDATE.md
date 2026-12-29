@@ -85,7 +85,7 @@ command it prints before retrying Setup.
   is refused with exit code 2, a message that says what to name, and
   "Nothing was changed."
 - **Never run the LU update tool from the 261126.2 play folder.** Its older updater still allows a
-  forward-EveJS update in place. Use the tools of the new 261130.2 folder.
+  forward-EveJS update in place. Use the tools of the folder of the release you update to.
 - **Launcher receipts:** on a direct-deploy install, `_local/living-universe-direct-deploy/`
   `install.json` and `managed-install.json` are rewritten the way the LU installer writes them, so
   the Linux launcher's "every managed file matches its receipt" check passes. The old pair is kept
@@ -323,6 +323,60 @@ copy of this tool (an install from before it), the last line names the release f
 `node "<release>/tools/lu-update.js" list --install "<install>"`, which still lists and restores
 the backups. If undo is cut off after the data is
 back, `recover` finishes the program part and ends the same way.
+
+## Move a world to a new folder
+
+A release for a newer EveJS goes into a new folder (see "Which folder `update` targets"). One command brings the
+played world over. Run it in the **new** folder, after Setup and before its first start:
+
+```
+node tools/lu-update.js move-world --from "<old LU folder>" --dry-run
+node tools/lu-update.js move-world --from "<old LU folder>"
+```
+
+The new folder may be an unpacked release or a Git checkout. On Linux build the market program there first
+(`node tools/lu-update.js build-market`; the EveJS Linux Setup v1.24.3 has done it already). On Windows the ZIP brings it; without it, it is built at the first start.
+
+- **The old folder is only read.** Its databases are copied as plain files, each with its `-wal`, and are never opened
+  there. It stays the way back. Never copy the new save or settings into it.
+- **All checks come before the first change** and every problem is named at once: which folders, versions, a running
+  server, launcher or game, an unfinished run, Setup not done, a new folder that already has a played world, links,
+  settings the new version does not accept, free space, the state of the databases. A save whose newest
+  pages are still in the `-wal` is checked on the private copy `_backup/lu-data/.lu-move-world`; on a refusal that copy is
+  removed and nothing else was touched.
+- **After your answer everything is checked again.** From then on the new folder's server refuses to start. A new folder
+  that was played meanwhile is never overwritten. An old folder that was played and stopped meanwhile moves as it is now;
+  one that is written to during the copy is refused, and the changed file is named.
+- **What moves:** the save, the market, images, chat, and the three LU settings files (`config/xeve.json`,
+  `evejs.config.x-eve.json`, `evejs.config.x-eve.local.json`) byte for byte. New LU settings are listed with their normal value.
+- **What stays:** game data, certificates, logs, records of the old installation, and EveJS settings in other files. EveJS
+  settings that differ from the new folder's are listed, to be set again by hand. Settings you had changed that the new
+  version no longer has are named in one line and ignored. The EVE client records, Setup's note and lock, the ready-built program parts and the old folder's
+  lists of its program files and mods (`.evejs-installed-files.json`, `_local/.evejs-launcher-*`, `_local/.evejs-mod-*`)
+  have lines of their own: the new folder has or makes its own. A file the command does not know is named: "no part of
+  the saved world that this command knows, so it is not copied".
+- **Then the world data is raised** to the level of this release, by the same code as `migrate`, with its own backup. Nothing is started. Then start the new folder's server once without logging in, let it check the world, stop it the normal way and run `confirm-update` there before you play (steps: [guide](living-universe/guide/71-install-and-updates.md)).
+- **Time.** `move-world`, `migrate` and `update` say beforehand how long it takes on this computer, from the size and a
+  short speed measurement ("Takes about N to M minutes: ... of saved data, read at ... MB a second just now."). `update`
+  says "The saved world takes about N to M minutes: ...", followed by "More time on top for: ..." when the run also installs
+  the server packages or converts the saved world. Then
+  they name each step ("Step 1 of 6: Reading the saved world as it is now ...") and print a line about every 10 seconds.
+  Raising a made-up world of 4 GB took about 10 minutes on the test PC.
+- **`--dry-run`** changes neither folder and prints the plan, the sizes and the time. Copies it needs go beside the new folder and are removed.
+- **Stopped halfway** (Ctrl+C, power, a full disk): run the same command again. It puts the open step in order and goes on or
+  starts over. Until then the server and the market refuse to start in the new folder. `recover` does only the first part.
+- **A second run** after a finished move says that the world was already moved and does nothing.
+- **Old folder used after the copy?** Then a second run, after a finished move or a stopped one, refuses and writes nothing:
+  the old world is newer than the moved one, and what was played there since is not in the new folder. To bring it over, set up another
+  new, empty LU folder (Setup, no start) and move into that one. After a finished move keep the first new folder: what was played
+  there is only there. The two cannot be joined. The move keeps the sha256 of the old save and market (each with its `-wal`) and compares the bytes, never the time of a
+  file: a clock set back or a copied folder changes nothing. Used means played, its server or market
+  started, or a backup made with the LU tool: each of them writes into the save or the market.
+
+Which versions fit is a rule, not a list: the old EveJS version must not be newer than the new folder's, the world-data level
+must be 1 or higher and not above the level of this release, and the save format must be one the new code can read.
+A world without a level goes to LU 1.0.2 in its own folder first. A folder whose `_local/gameStore.root` names another place
+for its world is refused, old or new, and the place is named: put the world back into `_local/gameStore` first. Docker installations are not covered.
 
 ## New worlds
 

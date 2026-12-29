@@ -96,10 +96,16 @@ test("the player list leaves out the developer keys; Debug lists every key with 
   assert.ok(ids.includes("livingUniverseSoloPilotPercent") && ids.includes("miningMissionsStopAtOrderedAmount"));
   assert.ok(!ids.some((id) => id.startsWith("playerCorp") || id === "pilotBrainEnabled"),
     "LU Corp's keys are not in the player Sandbox (coordinator 17 Nov)");
-  assert.deepEqual(ids.length, 12, "5 LU pilot/mining keys + solo split switch (b28) + 3 hired-crew switches (#483, #486, #489) + foe tags (#482) + the AI pilot count (19 Nov) + gas crews (#577) + the corp window switch (LU Corp UI v2)");
+  assert.deepEqual(ids.length, 14, "2 shares of EveJS's gas sites (23 Dec) + 5 LU pilot/mining keys + solo split switch (b28) + 3 hired-crew switches (#483, #486, #489) + foe tags (#482) + the AI pilot count (19 Nov) + gas crews (#577) + the corp window switch (LU Corp UI v2)");
   assert.ok(!ids.includes("luCorpUiMode"), "LU Corp v2 is parked (owner order 24 Nov 11:07): the corp window switch is not in the player Sandbox");
   assert.ok(ids.includes("livingUniversePopulationSize"), "the pilot count is in the player Sandbox");
   assert.ok(ids.includes("livingUniverseSoloSplitEnabled") && !ids.includes("livingUniverseSoloSplitMaxPerPulse"), "b28: switch for players, rate Debug only");
+  for (const [id, label] of [["livingUniverseEvejsGasSystemsPercent", "EveJS gas sites in known space"], ["livingUniverseEvejsWormholeGasSystemsPercent", "EveJS gas sites in wormholes"]]) {
+    const gas = player.settings.find((setting) => setting.id === id);
+    assert.ok(gas, `${id} is in the player Sandbox (owner rule 22 Dec)`);
+    assert.deepEqual([gas.label, gas.value, gas.unit, gas.locked], [label, 25, "% of systems", false]);
+    assert.match(gas.note, /No restart needed/); assert.match(gas.note, /open now stays until it is empty or its time is up/);
+  }
   assert.ok(ids.includes("fleetOpFoeTagsEnabled"), "the owner's #482 exception is writable in the player Sandbox");
   assert.ok(player.settings.every((setting) => !("source" in setting) && !("configFile" in setting)));
   const debug = feature.readFeatureSettings({ config: fakeConfig({ sources: { pilotBrainEnabled: "config/xeve.json" } }) }, "debug");

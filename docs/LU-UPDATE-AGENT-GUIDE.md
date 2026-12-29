@@ -42,9 +42,10 @@ search by function name first, use the number as a hint. Short names: `U/` = `to
 | File | Lines | Job |
 |---|---:|---|
 | `CLI` | 385 | Front door. Runs backup, list, verify, backup-folder, restore, status, prune, recover, moon-pack itself (strict parser, unknown `--x` -> exit 2, V `CLI:87`); hands `RELEASE_COMMANDS` to updateCli (V `:39-42`). |
-| `U/updateCli.js` | 441 | install, update, hot-apply, repair, undo-repair, migrate, build-market, undo-update/undo-migration, confirm-update, first-start-watch, recover, status, create-receipts, rewrite-linux-conf. Parser with a per-command option list (V `:55`, `:92-122`), confirmation (`:143-156`), exit codes (`:167-176`). |
+| `U/updateCli.js` | 441 | install, update, hot-apply, repair, undo-repair, migrate, move-world, build-market, undo-update/undo-migration, confirm-update, first-start-watch, recover, status, create-receipts, rewrite-linux-conf. Parser with a per-command option list (V `:55`, `:92-122`), confirmation (`:143-156`), exit codes (`:167-176`). |
 | `U/update.js` | 3062 | `precheck` (:669), full update `updateInstall` (:1142), `hotApply` (:1758), `undoUpdate` (:2142), `confirmUpdate` (:2753), `buildMarket` (:2823), `recover` (:2844), status (:2931), rollback `putBack` (:1014), `planHash` (:930), `migrateSavedWorld` (:2555). |
 | `U/dryRunView.js` (1.0.2) | 241 | Private copies of the databases for a dry run, the space check before copying (`isNoRoom`), and the removal of leftovers of a killed dry run (`sweepLeftovers`) (V 1.0.2). |
+| `U/moveWorld.js` | 812 | `move-world`: brings a played world from an older LU folder into this new one. Checks (`checkBothFolders`, asked again once the journal stands), private copy (`hotBackup.js`), `restoreBackup` with `putOnly`, then `migrateSavedWorld`. Journal op `move-world` (phases `copying`, `placed`; from `placed` on with `oldSaves`, the sha256 of the old databases, kept in `_local/lu-update/world-move.json`: a second run refuses with `OLD_WORLD_PLAYED_SINCE` when they differ), carried through the restore and the migration (`state.js` `moveOf`). |
 | `U/fastUpdate.js` | 815 | Fast class decision `fastClass` (:204) and flow `runFastUpdate` (:412); journal refusal (:149-168). |
 | `U/fullTree.js` | 958 | File plan `planUpdate` (:549): add / replace / carry-json / carry-toml / keep-player / remove; `carryJson` (:361-369). |
 | `U/inventory.js` | 1017 | What is data (`buildInventory` :331), install shape (`detectInstallShape` :656), servers stopped (:801), disk (:894). |
@@ -76,14 +77,16 @@ search by function name first, use the number as a hint. Short names: `U/` = `to
 | `WG` | 70 | SQLite writer admission: refuses while the state file exists. |
 | `U/worldLevel.js` | 421 | World-data level table, step loader/runner, save-format check, pristine-store test. |
 | `U/worldContract.js` | 105 | Population/territory/storage contract: read, plan a path, validate. |
-| `U/worldUpgrade.js` | 221 | The one migration backend: plan, migrate with before/after proof, identity, fresh-world init, writer baseline, upgrade challenge. |
-| `U/continuityAudit.js`, `U/storeFence.js` | 473, 164 | Before/after table digest; leases and fences on stores. |
+| `U/worldUpgrade.js` | 246 | The one migration backend: plan, migrate with before/after proof, identity, fresh-world init, writer baseline, upgrade challenge. |
+| `U/continuityAudit.js`, `U/storeFence.js` | 572, 261 | Before/after table digest; leases and fences on stores. |
+| `U/storeJob.js` | 45 | Long SQLite calls (copy, check) in a thread, so that locks and progress lines go on. |
 | `U/migrationTransaction.js` | 23 | SQLite authorizer inside a step (no BEGIN/COMMIT/ATTACH, no async). |
-| `U/migrations/0001-world-continuity-baseline.js` | 28 | The only world step shipped (level 1). |
-| `U/worldReadiness.js` | 388 | Pending/ready receipts, package binding hash, post-boot witness. |
-| `U/firstStart.js` | 754 | Fast class: fingerprint check, attempt record, detached watcher, auto rollback/confirm. |
+| `U/migrations/0001-world-continuity-baseline.js` | 28 | World step 1 (level 1): population storage to layout 6. |
+| `U/migrations/0002-evejs-261223-store.js` | 12 | World step 2 (level 2): changes no data; makes LU 1.0.2 refuse a world of EveJS 261223.2. |
+| `U/worldReadiness.js` | 413 | Pending/ready receipts, package binding hash, post-boot witness. |
+| `U/firstStart.js` | 757 | Fast class: fingerprint check, attempt record, detached watcher, auto rollback/confirm. |
 | `U/startupReadiness.js`, `server/luUpdateStartup.js` | 175, 111 | Older readiness protocol, still wired but never started by new updates (flaw UPD-10). |
-| `U/savedPopulation.js`, `U/populationCompatibility.js` | 234, 406 | Read the saved NPC population for the checks above. |
+| `U/savedPopulation.js`, `U/populationCompatibility.js` | 234, 411 | Read the saved NPC population for the checks above. |
 | `U/set-corp-ops-on.py`, `U/set-custody-bounded-on.py`, `U/set-belt-keep-all.py` | 94, 61, 76 | Settings flip helpers, run by hand only (section 6). |
 
 ## 2. Data model and files the tool owns
@@ -116,8 +119,14 @@ There is no tick. Everything runs at a command or at server start.
   An install without `U/guard.js` starts as stock (V `UG:42`). Any error inside the guard refuses the start (fail closed, V `UG:88-95`).
 - **After the listener binds**: `publishAfterBind` writes the readiness receipt only if a pending receipt exists; a refusal logs
   `[LU update] NPC world readiness unconfirmed` and then, for a FULL-class update, stops the server (`stopOnRefusedReadiness`, exit 1) with the code, the reason and `undo-update`. It does not stop when LU start-up was skipped on purpose (`bootOutcome.ran === false` without an error: LU off or the boot-start env switch); it warns "LU is off, so this update cannot be confirmed" and runs on. A fast class is never stopped here (its watcher rolls back) (V `server/src/_secondary/luUpdateGuard.js` `stopOnRefusedReadiness`, `server/src/network/tcp/index.js` call after the warning).
+  The check reads the save with the server's own SQLite library (`openWorldReadOnly`), never with `node:sqlite`: file locks belong to the
+  process, so a second library there drops the server's locks (V rows RA7, RA1). A read that fails (I/O error, busy, locked, cannot open)
+  is asked again for 60 s (anew after a good answer), then refused with SQLite's code, also in `first-start-exit.json` (`readyRefused`) and `auto-rollback.json` (`refused`); a real refusal counts at once.
+  A game stopped before the check is done (the listener is closed) refused nothing: no note, no undo, no exit 1; the update stays pending and
+  the next start checks again (V rows F3g, F3h). A process that ends badly stays red by its exit code (V row F3i).
+  A start that is only slow is not refused: after the 120 s boot cap, with boot saves still writing, or with a witness save over 30 s, the answer is `waiting`, the server ticks, and `checkLater` runs the same check once `livingBootStart.whenUp` reports the start done and saved. The watcher's not-ready time still runs: past it a fast first start that is then stopped is undone, unless this boot's ready receipt is there before the undo (`tools/lu-update/firstStart.js` `readyOfThisBoot`). A refusal after the wait in a full update ends the server by its normal stop, exit 1. More than 3 failed start-up passes in a row, a refused save or any refusal of the check is red as before (V `server/src/_secondary/luUpdateGuard.js` `checkLater`, `server/src/space/npc/ambientTraffic/livingBootStart.js` `whenUp`).
 - **Config boot-fill** (first start after any update): every key missing in a `config/*.json` file is written with its schema default
-  (V `server/src/config/manager.js:1058-1064`). This is why a flip must happen BEFORE the first start (section 6).
+  (V `server/src/config/manager.js:1060-1066`). This is why a flip must happen BEFORE the first start (section 6).
 - **Fast class first start**: the guard spawns a detached watcher process (`first-start-watch`) that confirms or rolls back by itself
   (section 4.4). The watcher, `status`, `update` and the next start run a catch-up confirm if the watcher died (V `U/firstStart.js:31-33`,
   `CLI:261`, `U/updateCli.js:289`).
@@ -205,7 +214,7 @@ The tool has no xeve settings of its own. Inputs that change behaviour (V where 
 **Settings carry at update** (V `U/fullTree.js:48-60`): `config/xeve.json`, `config/pos-legacy-production.json`,
 `evejs.config.x-eve.local.json`, `evejs.config.json`, `evejs.config.local.json`, `.env`, `.env.local`, `EvEJSConfig.bat` keep the player's
 copy. A key unknown to the new schema in `evejs.config.x-eve.local.json` is only warned about; if it is not on the retired list the server
-refuses to start (`contains unknown setting`, V `server/src/config/manager.js:871-879`, `U/update.js:869-875`).
+refuses to start (`contains unknown setting`, V `server/src/config/manager.js:873-881`, `U/update.js:869-875`).
 Since 1.0.2 the carry of `evejs.config.x-eve.json` keeps retired keys too, drops only a key that is neither known nor retired, and leaves
 the file byte for byte when nothing changes (V `U/fullTree.js:297-320` at an earlier commit).
 
@@ -227,7 +236,7 @@ the file byte for byte when nothing changes (V `U/fullTree.js:297-320` at an ear
 2. Writer guard checks the state file in the install root AND every ancestor of the DB path and its realpath (V `WG:52`). A stale state file
    in a parent folder blocks every writer below it (V `WG:52-60`; pinned by `server/tests/luWriterStartGuard.test.js:190`).
 3. Guard group in first, out last (V `U/update.js:62-78`); `server/index.js` is the last file of the group.
-4. World level = highest step `level` in `U/migrations/` = 1 today (V `U/migrations/0001-world-continuity-baseline.js:9`, `U/worldLevel.js:77-79`).
+4. World level = highest step `level` in `U/migrations/` = 2 today (V `U/migrations/0002-evejs-261223-store.js:8`, `U/worldLevel.js:77-79`).
    A world above it is refused at update and at start.
 5. Only bookkeeping tables may change in a step; the population is compared through the `livingUniverseV6` projection (V `U/worldUpgrade.js:17`, `:22-24`).
 6. A pending readiness receipt binds one update, one backup, one world and a hash of a fixed list of 26 named program files (V `U/worldReadiness.js:19-33`);
@@ -264,7 +273,7 @@ With the Linux launcher: launcher receipt and `rewrite-linux-conf`.
 
 | Id | Sev | Flaw (V file:line) | Workaround |
 |---|---|---|---|
-| UPD-01 | S | The update never edits settings: new default-ON keys and `luCorpOpsEnabled` stay off on old installs, and boot-fill writes `false` before anyone runs the helper (V `server/src/config/manager.js:1058-1064`). Since 1.0.1 a release's `recommendedFlips.js` list is printed after a finished update, one command per flip; the 1.0.1 list is empty. | Run the flip helper after `update`, before the first start. |
+| UPD-01 | S | The update never edits settings: new default-ON keys and `luCorpOpsEnabled` stay off on old installs, and boot-fill writes `false` before anyone runs the helper (V `server/src/config/manager.js:1060-1066`). Since 1.0.1 a release's `recommendedFlips.js` list is printed after a finished update, one command per flip; the 1.0.1 list is empty. | Run the flip helper after `update`, before the first start. |
 | UPD-05 | W | `recover` of a cut-off update in `preparing` prints `undefined` (V `U/update.js:2895` returns no `op`; `CLI:318-338`). | Read `--json`; the run was cleared. |
 | UPD-06 | X | Machine-specific absolute paths hard-coded in the tool source (V `U/linuxConf.js:40`, `:47-48`; `U/trim-telemetry-snapshots.js:331`); tool hygiene only. | None needed for `update` (always given a folder). |
 | UPD-07 | X | EveJS-moving update is accepted by `precheck` (V `U/update.js:738-746`) but refused earlier by the target rule `TARGET_VERSION` (V `U/updateCli.js:44-48`, `U/linuxConf.js:185-187`). | Release for the same EveJS. |

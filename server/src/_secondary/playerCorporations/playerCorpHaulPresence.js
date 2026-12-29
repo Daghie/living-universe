@@ -37,7 +37,7 @@ function lerp(from, to, fraction) {
 
 // deps: listTrips() -> [{ key, kind, corporationID, characterID, hullID,
 //   hullTypeID, fromSystemID, toSystemID, startedAtMs, arriveAtMs, name? }],
-//   routeOf(fromSystemID, toSystemID) -> [systemID...],
+//   routeOf(fromSystemID, toSystemID, trip) -> [systemID...],
 //   getScene(systemID) -> { sessions: Map } | null (never loads one),
 //   anchorsFor(systemID, visit) -> { from: {x,y,z}, to: {x,y,z} } | null,
 //   hulls: { spawn(request) -> entityID|0, goto(entityID, point), warpOff(entityID),
@@ -196,7 +196,7 @@ function createHaulPresence(deps = {}) {
     for (const trip of listTrips() || []) {
       const characterID = toPositiveInt(trip && trip.characterID, 0);
       if (!characterID || wanted.has(characterID) || !toPositiveInt(trip.hullTypeID, 0)) continue;
-      const route = routeOf(trip.fromSystemID, trip.toSystemID);
+      const route = routeOf(trip.fromSystemID, trip.toSystemID, trip);
       if (!Array.isArray(route) || route.length === 0) continue;
       const visit = visitAt({ startedAtMs: trip.startedAtMs, arriveAtMs: trip.arriveAtMs, route }, nowMs);
       if (!visit) continue;

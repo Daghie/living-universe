@@ -33,6 +33,7 @@ const pilotCount = require("./pilotCountChoices");
 const LU_CORP = "LU Corp (Dynamic Corp)";
 const POPULATION = "LU pilots";
 const MINING = "Mining orders";
+const GAS = "Gas sites";
 const CREWS = "Hired mining crews";
 
 /** @type {ReadonlyArray<object>} */
@@ -74,6 +75,17 @@ const FEATURE_SETTINGS = Object.freeze([
     player: true, applies: "live",
     note: "On: an escorted ore order wing heads home once it holds the ordered amount. Off: it fills its holds first.",
     readers: [["server/src/space/npc/ambientTraffic/livingUniverseRuntime.js", "stopAtOrderedAmount: () => config.miningMissionsStopAtOrderedAmount === true"]] },
+  // LU exception, 23 Dec (gas is scarce): how many systems have one of EveJS's own gas sites (evejsGasShare.js).
+  { key: "livingUniverseEvejsGasSystemsPercent", label: "EveJS gas sites in known space", group: GAS, kind: "number",
+    unit: "% of systems", range: { minimum: 0, maximum: 100, integer: false }, choices: [0, 10, 25, 50, 100], player: true, applies: "live",
+    note: "Gas sites you find with probes. 25 = 1 system in 4, always the same ones; 100 = every system. No restart needed. Higher: a newly chosen system gets its site when a ship next enters it. Lower: a site that is open now stays until it is empty or its time is up (at most a day); then none follows there. LU's own gas sites come on top and do not change.",
+    readers: [["server/src/_secondary/evejsGasShare.js", 'gas_nebula: "livingUniverseEvejsGasSystemsPercent"'],
+      ["server/src/_secondary/evejsGasShare.js", 'percent: key => require("../config")[key]']] },
+  { key: "livingUniverseEvejsWormholeGasSystemsPercent", label: "EveJS gas sites in wormholes", group: GAS, kind: "number",
+    unit: "% of systems", range: { minimum: 0, maximum: 100, integer: false }, choices: [0, 10, 25, 50, 100], player: true, applies: "live",
+    note: "The same for wormhole space, by its own number. No restart needed. Higher: a newly chosen system gets its site when a ship next enters it. Lower: a site that is open now stays until it is empty or its time is up (at most a day); then none follows there.",
+    readers: [["server/src/_secondary/evejsGasShare.js", 'wormhole_gas: "livingUniverseEvejsWormholeGasSystemsPercent"'],
+      ["server/src/_secondary/evejsGasShare.js", 'percent: key => require("../config")[key]']] },
   // #530 (coordinator d617d0ef, 17 Nov): switches added for three hired-crew features that had none.
   { key: "industrialHirelingOreAnomaliesEnabled", label: "Crews mine ore anomalies", group: CREWS, kind: "boolean",
     player: true, applies: "live",

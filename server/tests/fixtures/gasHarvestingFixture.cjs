@@ -7,7 +7,7 @@ function buildGasFixture(storeRoot, { units = 2, wanted = units, waitForRefit = 
   if (process.env.EVEJS_TEST_STORE_ISOLATED !== "1") throw Error("SCRATCH_STORE_REQUIRED");
   process.env.EVEJS_CONTENT_PACKS_DIR = path.join(storeRoot, "gas-packs");
   require("../../src/contentPacks/contentPackManager").installContentPack(
-    path.join(__dirname, "../../../content-packs/evejs-gas-sites-1.2.1.json"), { engineVersion: "0.12.9" });
+    path.join(__dirname, "../../../content-packs/evejs-gas-sites-1.2.2.json"), { engineVersion: "0.12.9" });
   const ambient = "../../src/space/npc/ambientTraffic/";
   const universeStore = require(ambient + "livingUniverseState"), economyStore = require(ambient + "livingEconomyState");
   const catalog = require(ambient + "livingEconomyCatalog");

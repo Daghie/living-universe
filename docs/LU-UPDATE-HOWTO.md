@@ -9,6 +9,9 @@ What an update keeps: world, characters, market (orders, stock, prices, wallets)
 certificates. What it replaces: the program files the release ships. Nothing is written until a
 verified backup exists.
 
+**LU needs a new world. A world already played in plain EveJS cannot be taken over yet; the server stops and leaves it unchanged. Planned for 1.0.4.1.**
+A release on a newer EveJS version is not an update: `update` refuses the folder, and the world moves to a new one.
+
 ## 0. What you need
 
 - **Node 26.13.1 or a later 26.x** (`package.json` "engines" is `^26.13.1`: below 27). V
@@ -97,6 +100,7 @@ matching prebuilt set (below); without one the update is full and runs `npm ci` 
   the current data is taken first) and `status` shows `rolled-back-red-start`. A start with no exit record (kill -9, power cut) is
   "unknown": never rolled back automatically; start again or run `undo-update`. Never after ready, never after `confirm-update`,
   never twice for one start. V
+- **Slow start** (the AI pilots are not up within 2 minutes, or their saves are still writing): nothing is refused; the start is checked once the pilots are up and saved (the game can stand still while it is checked: about a minute on a normal PC, several minutes on a very slow one, and more than once), and if you stop the server before that the update stays pending and the next start checks it. But a fast update whose start is still not checked after 15 minutes (or 3 times the last start) and is then stopped IS undone, and what was played is in the safety backup. On a very slow PC a save that hangs for over a minute counts as an error, and an error undoes a fast update that is not confirmed yet. V
 - **Green start** = ready receipt published AND (the server is still up 10 minutes after ready, or it stopped cleanly after ready).
   The watcher then runs `confirm-update` itself (`--auto`), releases the pin and writes one `update.log` line naming the backup.
   If the watcher died (reboot), the next `status` or `update` catches up with the same check. A crash after ready is never rolled

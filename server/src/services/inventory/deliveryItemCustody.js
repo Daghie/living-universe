@@ -4,6 +4,9 @@ const path = require("path");
 
 const itemCustody = require(path.join(__dirname, "./itemCustody"));
 const itemStore = require(path.join(__dirname, "./itemStore"));
+const {
+  isEarlierProcessOwnerTransferKey,
+} = require(path.join(__dirname, "./invBroker/ownerTransferIdempotencyKey"));
 
 const DELIVERY_REASONS = new Set([
   itemCustody.CUSTODY_REASON.INV_BROKER_OWNER_TRANSFER,
@@ -58,26 +61,54 @@ function isLegacyOwnerTransferReceipt(receipt) {
     return false;
   }
   const reason = itemCustody.CUSTODY_REASON.INV_BROKER_OWNER_TRANSFER;
+  // Also unreachable: a per-operation key minted by an earlier process. Without
+  // this, every boot left all of its hand-off receipts in the ledger forever.
   return (
     String(metadata.reason || "") === reason &&
-    String(metadata.idempotencyKey || "").startsWith(
+    (String(metadata.idempotencyKey || "").startsWith(
       `${LEGACY_DEFAULT_KEY_PREFIX}${reason}:`,
-    )
+    ) || isEarlierProcessOwnerTransferKey(metadata.idempotencyKey))
   );
 }
 
 // Only this module ever minted the superseded key shape, so only it can prove
 // which rows carry it. A failed prune costs nothing but ledger size — the keys
 // are already unreachable — so the one-shot never reports upward.
+//
+// The sweep tests one bounded slice of receipts in place per transfer and
+// finishes across transfers. A single whole-ledger pass cloned every receipt
+// on the main thread and froze the server on the first transfer after a boot.
+const LEGACY_RECEIPT_SWEEP_SLICE = 2000;
+let legacyReceiptKeys = null;
+let legacyReceiptCursor = 0;
 function pruneLegacyOwnerTransferReceipts() {
   if (legacyReceiptsPruned) {
     return;
   }
-  legacyReceiptsPruned = true;
-  if (typeof itemStore.pruneIdempotentGrantReceipts !== "function") {
+  if (
+    typeof itemStore.listIdempotentGrantReceiptStorageKeys !== "function" ||
+    typeof itemStore.pruneIdempotentGrantReceiptsInSlice !== "function"
+  ) {
+    legacyReceiptsPruned = true;
     return;
   }
-  itemStore.pruneIdempotentGrantReceipts(isLegacyOwnerTransferReceipt);
+  try {
+    if (!legacyReceiptKeys) {
+      legacyReceiptKeys = itemStore.listIdempotentGrantReceiptStorageKeys();
+    }
+    const slice = legacyReceiptKeys.slice(
+      legacyReceiptCursor,
+      legacyReceiptCursor + LEGACY_RECEIPT_SWEEP_SLICE,
+    );
+    legacyReceiptCursor += slice.length;
+    itemStore.pruneIdempotentGrantReceiptsInSlice(slice, isLegacyOwnerTransferReceipt);
+  } catch (_error) {
+    legacyReceiptKeys = null;
+  }
+  if (!legacyReceiptKeys || legacyReceiptCursor >= legacyReceiptKeys.length) {
+    legacyReceiptsPruned = true;
+    legacyReceiptKeys = null;
+  }
 }
 
 function transferItem(command = {}) {
@@ -153,6 +184,8 @@ module.exports = {
     isLegacyOwnerTransferReceipt,
     resetLegacyReceiptPruneForTests() {
       legacyReceiptsPruned = false;
+      legacyReceiptKeys = null;
+      legacyReceiptCursor = 0;
     },
   },
 };

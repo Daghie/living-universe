@@ -180,9 +180,22 @@ async fn run() -> Result<()> {
 }
 
 async fn serve(config: MarketServerConfig) -> Result<()> {
+    let stopper = shutdown::listen()?;
+    tokio::pin!(stopper);
     let progress = ConsoleStartupProgress::new();
-    let (runtime, startup_overview) =
-        MarketRuntime::load_with_progress(config.clone(), Some(progress.sink())).await?;
+    let loading = shutdown::when_free(
+        || MarketRuntime::load_with_progress(config.clone(), Some(progress.sink())),
+        StdDuration::from_secs(10),
+        |line| println!("{line}"),
+    );
+    let (runtime, startup_overview) = tokio::select! {
+        loaded = loading => loaded?,
+        stopped = &mut stopper => {
+            stopped?;
+            println!("Market start stopped. Nothing is lost.");
+            return Ok(());
+        }
+    };
     progress.finish()?;
     let http_address: SocketAddr = format!("{}:{}", config.network.host, config.network.port)
         .parse()
@@ -238,7 +251,7 @@ async fn serve(config: MarketServerConfig) -> Result<()> {
             http_server.await
         }
     };
-    shutdown::run(servers, shutdown::signal(), stop, StdDuration::from_secs(10)).await
+    shutdown::run(servers, stopper, stop).await
 }
 
 async fn doctor(config: MarketServerConfig) -> Result<()> {

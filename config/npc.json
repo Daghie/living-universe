@@ -21,7 +21,9 @@
     "asteroidBeltNpcRatCapitalChance": 0.00025,
     "asteroidBeltNpcRatCapitalMaxSecurity": 0,
     "asteroidBeltNpcRatCapitalClasses": "dreadnought",
-    "asteroidBeltNpcRatCapitalMaxActiveGroupsPerSystem": 1
+    "asteroidBeltNpcRatCapitalMaxActiveGroupsPerSystem": 1,
+    "asteroidBeltNpcRatEliteRatio": 0.01,
+    "asteroidBeltNpcRatEliteBountyFactor": 4
   },
   "startup": {
     "npcAuthoredStartupEnabled": false

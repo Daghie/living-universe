@@ -547,31 +547,6 @@ function persistState(state, changedPaths = null) {
   });
 }
 
-/**
- * Drop a deleted character's mailbox.
- *
- * Character deletion's purge, owned here rather than executed against the
- * `mail` table from the character service -- so a change to the mailbox shape
- * is a change to this function too. Idempotent: purging a character with no
- * mailbox is a no-op that reports it did nothing.
- */
-function purgeCharacterMail(characterID) {
-  const numericCharacterID = toPositiveInteger(characterID, 0);
-  if (numericCharacterID <= 0) {
-    return { success: false, errorMsg: "INVALID_CHARACTER_ID", removed: false };
-  }
-
-  const state = getMutableState();
-  const key = String(numericCharacterID);
-  if (!Object.prototype.hasOwnProperty.call(state.mailboxes || {}, key)) {
-    return { success: true, removed: false };
-  }
-
-  delete state.mailboxes[key];
-  persistState(state);
-  return { success: true, removed: true };
-}
-
 // The writer's form: creates the row when it is absent and puts a malformed
 // one right, in place. Only for paths that persist afterwards -- getMutableState
 // hands back the live cache object, so a row invented here and never written is
@@ -2418,7 +2393,6 @@ module.exports = {
   moveToTrashByLabel,
   moveToTrashByList,
   pokePlayerAboutChatMsgGm,
-  purgeCharacterMail,
   removeLabels,
   removeMailingListMembers,
   removeMessageStatuses,

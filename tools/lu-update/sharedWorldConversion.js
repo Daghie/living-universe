@@ -10,6 +10,13 @@ const SERVER = "server";
 const CONVERTER = path.join(SERVER, "src", "gameStore", "migrateSharedStore.js");
 const INITIALIZER = path.join(SERVER, "src", "gameStore", "startupSharedStore.js");
 
+// A whole store takes longer to copy than a lock lasts: in a thread of its own, so that the locks stay alive.
+function copyStore(deps, from, to, keeper) {
+  const { copySqlite } = require("./backup.js");
+  const given = deps.backup.copySqlite;
+  return given && given !== copySqlite ? given(from, to) : require("./storeJob.js").runStoreJob("copySqlite", [from, to], { keeper });
+}
+
 function neededConversion(packageRoot, worldFile) {
   if (!worldFile || !fs.existsSync(worldFile)) return null;
   const target = sharedSchemaOf(packageRoot);
@@ -45,6 +52,9 @@ async function conversionEnv(packageRoot, scratch, runNpmCi) {
   for (const name of ["package.json", "package-lock.json"]) {
     fs.copyFileSync(path.join(packageRoot, SERVER, name), path.join(dependencyRoot, name));
   }
+  // npm reads .npmrc only beside the package.json it installs: without it npm starts the C++ build tool here.
+  const npmrc = path.join(packageRoot, SERVER, ".npmrc");
+  if (fs.existsSync(npmrc)) fs.copyFileSync(npmrc, path.join(dependencyRoot, ".npmrc"));
   const result = await runNpmCi({ cwd: dependencyRoot, production: true });
   if (!result?.ok) throw new Error(`Could not install the package's converter dependencies: ${result?.output || "npm ci failed"}`);
   return { NODE_PATH: path.join(dependencyRoot, "node_modules") };
@@ -69,7 +79,7 @@ function conversionReceipt(stdout, file, target, paired) {
   };
 }
 
-function prepareLegacyPopulation(game, scratch, source, copySqlite) {
+async function prepareLegacyPopulation(game, scratch, source, copySqlite, keeper) {
   const { STORAGE_SCHEMA_VERSION, ROW_SPLIT_REVISION } = require("../../server/src/space/npc/ambientTraffic/livingUniverseStorage");
   const { readPopulationSnapshot, writePopulationSnapshot } = require("./populationCompatibility");
   const saved = readPopulationSnapshot({ dbPath: game });
@@ -80,11 +90,11 @@ function prepareLegacyPopulation(game, scratch, source, copySqlite) {
   // The format migration owns rows of the legacy table. Normalize before
   // translating those rows into typed backing tables, on an unpublished copy.
   const file = game === source ? path.join(scratch, "legacy-population.sqlite") : game;
-  if (file !== game) copySqlite(game, file);
+  if (file !== game) await copySqlite(game, file);
   const db = new DatabaseSync(file);
   try {
     db.exec("PRAGMA busy_timeout=5000; PRAGMA temp_store=FILE; BEGIN IMMEDIATE");
-    const snapshot = () => worldUpgrade.capture(db, { populationProjection: true });
+    const snapshot = () => worldUpgrade.capture(db, { populationProjection: true, keeper });
     const before = snapshot();
     const written = writePopulationSnapshot({ db, state: saved.state });
     if (written.preservationHash !== saved.preservationHash || written.contract.storageSchemaVersion !== STORAGE_SCHEMA_VERSION ||
@@ -101,7 +111,7 @@ function prepareLegacyPopulation(game, scratch, source, copySqlite) {
 // Keep the converter away from the live Game file. In apply mode the verified
 // pre-update backup supplies both inputs, with the maintenance lease already
 // released in the Game copy. Dry-run makes its own SQLite snapshots.
-async function prepareSharedWorld({ packageRoot, scratchDir, worldFile, marketFile, target, deps, backupReady }) {
+async function prepareSharedWorld({ packageRoot, scratchDir, worldFile, marketFile, target, deps, backupReady, keeper = null }) {
   const script = path.join(packageRoot, worldFile ? CONVERTER : INITIALIZER);
   if (!fs.existsSync(script) || !fs.lstatSync(script).isFile()) {
     throw new Error(`The destination package has no shared-schema ${worldFile ? "save converter" : "initializer"}.`);
@@ -118,17 +128,17 @@ async function prepareSharedWorld({ packageRoot, scratchDir, worldFile, marketFi
     }
   };
   try {
-    const copySqlite = deps.backup.copySqlite || require("./backup.js").copySqlite;
-    const snapshot = (file, name) => {
+    const copySqlite = (from, to) => copyStore(deps, from, to, keeper);
+    const snapshot = async (file, name) => {
       if (!file) return null;
       if (backupReady) return file;
       const copy = path.join(scratch, name);
-      copySqlite(file, copy);
+      await copySqlite(file, copy);
       return copy;
     };
-    const game = snapshot(worldFile, "legacy.sqlite");
-    const legacy = game ? prepareLegacyPopulation(game, scratch, worldFile, copySqlite) : null;
-    const market = game ? snapshot(marketFile, "market.sqlite") : null;
+    const game = await snapshot(worldFile, "legacy.sqlite");
+    const legacy = game ? await prepareLegacyPopulation(game, scratch, worldFile, copySqlite, keeper) : null;
+    const market = game ? await snapshot(marketFile, "market.sqlite") : null;
     const converted = path.join(scratch, "gamestore.sqlite");
     const env = await conversionEnv(packageRoot, scratch, deps.runNpmCi);
     const args = legacy ? [legacy.file, converted, ...(market ? [market] : [])] : [converted];
@@ -153,4 +163,4 @@ async function prepareSharedWorld({ packageRoot, scratchDir, worldFile, marketFi
   }
 }
 
-module.exports = { neededConversion, prepareSharedWorld };
+module.exports = { neededConversion, prepareSharedWorld, copyStore };

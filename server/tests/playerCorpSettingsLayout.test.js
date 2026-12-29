@@ -111,7 +111,7 @@ print(','.join(sorted(scope['lu_ui_settings_components']({}))))
 test("the preview tool draws every topic and every editor from the layouts", { skip }, () => {
   const report = probe(["--corp-window", CORP_WINDOW]);
   assert.deepEqual(report.problems, [], "the renderer reports no problem");
-  assert.equal(Object.keys(report.states).length, 26, "every topic, editor, the sale card and the member view drew");
+  assert.equal(Object.keys(report.states).length, 28, "every topic, editor, the sale card and the member view drew");
   assert.deepEqual(report.layout, ["settings.ships", true], "the first topic drew from its layout");
   assert.deepEqual(report.layouts["topic:ships"], ["settings.ships", true]);
   assert.deepEqual(report.layouts["topic:divisions"], ["settings.divisions", true]);
@@ -148,6 +148,11 @@ test("the preview tool draws every topic and every editor from the layouts", { s
     "the ship-buying editor shows Done in place of Edit");
   assert.ok(!states["edit:rich:ships:buying"].includes("off, not available yet"),
     "the ship-buying row's now value makes way for its switch");
+  // C97: the hauler routes row, its value, and its editor with the two choices.
+  assert.ok(states["rich:ships"].includes("Hauler routes") && states["rich:ships"].includes("text=\"Shorter\""),
+    "the ships topic shows the chosen hauler routes");
+  assert.match(states["edit:rich:ships:haulRoutes"], /\n\s+Combo @/m, "the hauler routes editor is the same combo");
+  assert.ok(!states["topic:ships"].includes("Hauler routes"), "a server without the setting sends none and shows no row");
   for (const want of ["SURPLUS SALES", "15 unclaimed sale jobs"]) {
     assert.ok(states["wallet:sales"].includes(want), `the wallet topic draws ${JSON.stringify(want)}`);
   }

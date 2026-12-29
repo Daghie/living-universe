@@ -4,6 +4,7 @@ const {
   cloneValue,
 } = require("../../common/clone");
 
+const { createHash } = require("crypto");
 const path = require("path");
 
 const database = require(path.join(__dirname, "../../gameStore"));
@@ -53,14 +54,15 @@ const missionRewardItemCustody = require(path.join(
   "../inventory/missionRewardItemCustody",
 ));
 const { ensureGrantedBlueprintCopyState } = require("../inventory/blueprintRewardState");
-
-const {
-  createDurableRootStore,
-} = require(path.join(__dirname, "../../gameStore/durableRootStore"));
+const rewardRedeemTokens = require(path.join(__dirname, "../newEdenStore/rewardRedeemTokens"));
+const luTableSaveFence = require(path.join(__dirname, "../../_secondary/tableSaveFence"));
 
 const TABLE_NAME = "missionRewardSettlements";
 const ROOT_VERSION = 1;
 const ESCROW_LOCATION_BASE = 9_500_000_000;
+// Each settlement escrows at ESCROW_LOCATION_BASE + operationSequence, below
+// the next saga's range (planetary customs, 9.6B).
+const ESCROW_LOCATION_LIMIT = 9_600_000_000;
 const DURABLE_SETTLEMENT_JOB_TYPE = "agent-mission.reward-settle";
 const DURABLE_SETTLEMENT_JOB_PREFIX = "mission-reward:";
 const DEFINITIVE_WALLET_ERRORS = new Set([
@@ -255,12 +257,39 @@ function buildWalletPayoutLegs(settlement) {
   ].map((leg) => ({ ...leg, net: roundMoney(leg.gross - leg.securityTax - leg.tax) }));
 }
 
-const { readRoot, writeRoot } = createDurableRootStore({
-  table: TABLE_NAME,
-  version: ROOT_VERSION,
-  counters: { nextOperationID: 1 },
-  collections: ["byOperationID"],
-});
+function readRoot() {
+  database.ensureTable(TABLE_NAME);
+  const result = database.read(TABLE_NAME, "/");
+  const root = result && result.success && result.data &&
+    typeof result.data === "object"
+    ? result.data
+    : {};
+  return {
+    version: ROOT_VERSION,
+    nextOperationID: toPositiveInt(root.nextOperationID, 1),
+    // Detached: gameStore.read returns the live cache object, and writeRoot's
+    // change detection compares against that same object. Mutating it in place
+    // makes every write look unchanged, so the table stays right in memory and
+    // never reaches disk.
+    byOperationID:
+      root.byOperationID && typeof root.byOperationID === "object"
+        ? cloneValue(root.byOperationID)
+        : {},
+  };
+}
+
+function writeRoot(root) {
+  database.ensureTable(TABLE_NAME);
+  const result = database.write(TABLE_NAME, "/", {
+    version: ROOT_VERSION,
+    nextOperationID: toPositiveInt(root.nextOperationID, 1),
+    byOperationID: cloneValue(root.byOperationID || {}),
+  });
+  if (!result || result.success !== true) {
+    return result || { success: false, errorMsg: "WRITE_ERROR" };
+  }
+  return luTableSaveFence.saved(TABLE_NAME, result);
+}
 
 // A settlement is durable state that outlives the code that wrote it, so a
 // payout schema change lands on records already in flight. The reward/time-bonus
@@ -357,6 +386,17 @@ function normalizeStoredSettlement(settlement) {
   return normalized;
 }
 
+// Whether the hand-in was already answered as complete while destroys of its
+// escrowed cargo were still owed. A destroy error is written on its leg only
+// then, after the mission is finalized and the reward delivered, just before
+// that answer; it stays on the leg once a retry destroys the row, so this
+// holds until the record is removed.
+function isHandInAnswered(settlement) {
+  return Boolean(settlement) &&
+    settlement.missionFinalized === true &&
+    (settlement.cargoLegs || []).some((leg) => Boolean(leg.commitError));
+}
+
 function getPendingMissionRewardSettlement(operationID) {
   const key = String(operationID || "").trim();
   return normalizeStoredSettlement(readRoot().byOperationID[key] || null);
@@ -374,11 +414,16 @@ function getPendingMissionRewardSettlement(operationID) {
 // mission they are settling must pass it; callers that only want to know
 // whether *any* settlement is in flight for the pair (quitMission) legitimately
 // omit it.
+//
+// A settlement whose hand-in was answered and that only owes the destroy of
+// escrowed cargo is past the hand-in. It is never returned here, so it holds
+// up nothing while its retries run.
 function findPendingMissionRewardSettlement(characterID, agentID = 0, missionSequence = 0) {
   const normalizedCharacterID = toPositiveInt(characterID, 0);
   const normalizedAgentID = toPositiveInt(agentID, 0);
   const normalizedMissionSequence = toPositiveInt(missionSequence, 0);
   return listPendingMissionRewardSettlements().find((settlement) =>
+    !isHandInAnswered(settlement) &&
     settlement.characterID === normalizedCharacterID &&
     (!normalizedAgentID || settlement.agentID === normalizedAgentID) &&
     (
@@ -852,7 +897,8 @@ function prepareMissionRewardSettlement(options = {}) {
     return { success: true, duplicate: true, data: cloneValue(existing) };
   }
   const conflicting = Object.values(root.byOperationID).find((settlement) =>
-    settlement && settlement.characterID === characterID);
+    settlement && settlement.characterID === characterID &&
+    !isHandInAnswered(settlement));
   if (conflicting) {
     return { success: false, errorMsg: "MISSION_REWARD_ALREADY_PENDING" };
   }
@@ -1089,6 +1135,144 @@ function buildCargoClientChanges(changes, settlement, leg) {
   return result;
 }
 
+// The redeem token receipt of a cargo leg's return. The token store limits the
+// length of a receipt key, so the key holds a digest of the return key.
+function cargoRedeemReceiptKey(leg) {
+  return `mission-cargo:${createHash("sha1").update(leg.returnKey).digest("hex")}`;
+}
+
+// Where a rejected settlement puts a staged cargo leg back. The settlement can
+// stay pending across retries, and the ship the leg came out of can be gone by
+// the time it is rejected; the item store would write the item under the
+// missing ship and lose it. So a leg goes back to its ship only while the
+// pilot still has that ship assembled -- not trashed, sold or repackaged -- and
+// otherwise to the pilot's hangar at the agent's station. A leg staged from a
+// station hangar goes back there: the hand-in only takes station cargo from the
+// dropoff, an NPC station, which cannot go away. An agent without a station
+// (one in space) has no hangar to offer, so a plain stack goes to the pilot's
+// redeeming queue ({ redeem: true }), to claim at a station of their choice. A
+// redeem token makes a new plain stack, so a singleton (a blueprint copy, a
+// container) goes to the pilot's home station hangar instead, with its own
+// state; with no home station to go to, there is no destination (null).
+function resolveCargoReturnDestination(settlement, leg) {
+  const source = { locationID: leg.sourceLocationID, flagID: leg.sourceFlagID };
+  if (leg.sourceFlagID === itemStore.ITEM_FLAGS.HANGAR) {
+    return source;
+  }
+  const agentStationID = toPositiveInt(
+    settlement.agentRecord && settlement.agentRecord.stationID,
+    0,
+  );
+  // An earlier attempt can have granted the redeem token and then failed to
+  // take the item out of escrow. The pilot already has the token, so the item
+  // must leave escrow that way, even when the ship is theirs again.
+  if (
+    !agentStationID &&
+    rewardRedeemTokens.hasReceipt(leg.ownerID, cargoRedeemReceiptKey(leg))
+  ) {
+    return { redeem: true };
+  }
+  const ship = itemStore.findItemById(leg.sourceLocationID);
+  if (
+    ship &&
+    toPositiveInt(ship.ownerID, 0) === leg.ownerID &&
+    toPositiveInt(ship.singleton, 0) > 0
+  ) {
+    return source;
+  }
+  if (agentStationID) {
+    return { locationID: agentStationID, flagID: itemStore.ITEM_FLAGS.HANGAR };
+  }
+  const escrowItem = itemStore.findItemById(leg.escrowItemID);
+  if (!escrowItem || !(toPositiveInt(escrowItem.singleton, 0) > 0)) {
+    return { redeem: true };
+  }
+  const homeStationID = resolvePilotHomeStationID(leg.ownerID);
+  return homeStationID
+    ? { locationID: homeStationID, flagID: itemStore.ITEM_FLAGS.HANGAR }
+    : null;
+}
+
+// The pilot's home station, or, when it no longer stands, their school's
+// headquarters, which retail falls back to. It reads the stored record rather
+// than resolveHomeStationInfo, whose last resort is wherever the pilot is now
+// or a fixed default station. The home station runtime is required here, not
+// at load: it brings in the static world data.
+function resolvePilotHomeStationID(characterID) {
+  const record = peekCharacterRecord(characterID);
+  if (!record) {
+    return 0;
+  }
+  const homeStationRuntime = require(path.join(__dirname, "../character/homeStationRuntime"));
+  const homeStationID = toPositiveInt(record.homeStationID || record.cloneStationID, 0);
+  if (homeStationID && !homeStationRuntime.isHomeStationLost(homeStationID)) {
+    return homeStationID;
+  }
+  return toPositiveInt(homeStationRuntime.resolveSchoolHQStationID(record), 0);
+}
+
+// The session registry is required here, not at load, so the settlement does
+// not pull in the chat session stack for a notice it rarely sends.
+function notifyRedeemingQueue(characterID) {
+  try {
+    const session = require(path.join(__dirname, "../chat/sessionRegistry"))
+      .findSessionByCharacterID(characterID);
+    if (session && typeof session.sendNotification === "function") {
+      session.sendNotification("OnRedeemingQueueUpdated", "clientID", []);
+    }
+  } catch (error) {
+    log.warn(
+      `[MissionRewardSettlement] could not tell character=${characterID} ` +
+        `about a redeeming queue item: ${error.message}`,
+    );
+  }
+}
+
+// Returns a leg through the pilot's redeeming queue, where event and store
+// items wait. The token is granted before the item leaves escrow, both under
+// keys of the leg's return, so a retry after either step finds the first one
+// done: the item is never in neither place, and never granted twice. Nothing
+// is granted unless the item is still in escrow: an earlier return into the
+// ship that has not settled yet has already moved it, and its retry finds
+// that return committed.
+function redeemCargoLeg(settlement, leg) {
+  const escrowItem = itemStore.findItemById(leg.escrowItemID);
+  if (
+    !escrowItem ||
+    toPositiveInt(escrowItem.locationID, 0) !== settlement.escrowLocationID ||
+    toPositiveInt(escrowItem.ownerID, 0) !== leg.ownerID
+  ) {
+    return { success: false, ambiguous: true, errorMsg: "MISSION_CARGO_ESCROW_UNKNOWN" };
+  }
+  let granted;
+  try {
+    granted = rewardRedeemTokens.grantOnce(leg.ownerID, {
+      receiptKey: cargoRedeemReceiptKey(leg),
+      typeID: leg.typeID,
+      quantity: leg.quantity,
+      label: "Returned mission item",
+      description: `${resolveAgentName(settlement)} could not return this mission ` +
+        "item to the ship it came from.",
+    });
+  } catch (error) {
+    return {
+      success: false,
+      errorMsg: String(error && error.message || "MISSION_CARGO_REDEEM_FAILED"),
+    };
+  }
+  if (granted.duplicate !== true) {
+    notifyRedeemingQueue(leg.ownerID);
+  }
+  return missionRewardItemCustody.redeemCargo({
+    actorID: settlement.characterID,
+    ownerID: leg.ownerID,
+    itemID: leg.escrowItemID,
+    quantity: leg.quantity,
+    escrowLocationID: settlement.escrowLocationID,
+    idempotencyKey: leg.returnKey,
+  });
+}
+
 async function compensateRejectedSettlement(operationID) {
   let settlement = getPendingMissionRewardSettlement(operationID);
   if (!settlement) {
@@ -1262,16 +1446,45 @@ async function compensateRejectedSettlement(operationID) {
     if (!settlement || !leg || !leg.staged || leg.returned || leg.committed) {
       continue;
     }
-    const result = missionRewardItemCustody.returnCargo({
-      actorID: settlement.characterID,
-      ownerID: leg.ownerID,
-      itemID: leg.escrowItemID,
-      quantity: leg.quantity,
-      escrowLocationID: settlement.escrowLocationID,
-      destinationLocationID: leg.sourceLocationID,
-      destinationFlagID: leg.sourceFlagID,
-      idempotencyKey: leg.returnKey,
-    });
+    // A return that already committed, whose checkpoint was lost, is done.
+    // The destination is worked out afresh on each attempt, so it can differ
+    // from the one the item went to, and the item store refuses the same key
+    // with another destination. A return still waiting to become durable is
+    // refused that way as ambiguous, and the retry after it commits ends here.
+    if (custodyStepCommitted(leg.returnKey)) {
+      const recovered = updateSettlement(operationID, (current) => ({
+        ...current,
+        cargoLegs: current.cargoLegs.map((entry) =>
+          entry.legID === leg.legID ? { ...entry, returned: true } : entry),
+      }));
+      if (!recovered.success) {
+        return recovered;
+      }
+      continue;
+    }
+    const destination = resolveCargoReturnDestination(settlement, leg);
+    if (!destination) {
+      reportUnresolvedLeg({
+        scope: "MissionRewardSettlement",
+        operationID: settlement.operationID,
+        step: "cargo-return",
+        legID: leg.legID,
+        errorMsg: "MISSION_CARGO_RETURN_NO_STATION",
+      });
+      return { success: false, errorMsg: "MISSION_CARGO_RETURN_NO_STATION" };
+    }
+    const result = destination.redeem
+      ? redeemCargoLeg(settlement, leg)
+      : missionRewardItemCustody.returnCargo({
+        actorID: settlement.characterID,
+        ownerID: leg.ownerID,
+        itemID: leg.escrowItemID,
+        quantity: leg.quantity,
+        escrowLocationID: settlement.escrowLocationID,
+        destinationLocationID: destination.locationID,
+        destinationFlagID: destination.flagID,
+        idempotencyKey: leg.returnKey,
+      });
     const failure = durableCustodyFailure(result, "MISSION_CARGO_RETURN_FAILED");
     if (failure) {
       return failure;
@@ -1598,7 +1811,8 @@ async function payRecipientLegs(operationID, index) {
   part = readRecipientPartOf(settlement, index);
   if (!part.standingApplied && !isLegSkipped(part, LEG_KEY_FIELDS.standingKey)) {
     // A duplicate: true answer is success: the gain was applied before.
-    const result = applyRecipientStanding(settlement, part);
+    const result = require("../../_secondary/luMissions/missionSaveFences").fenced(
+      "characters", applyRecipientStanding(settlement, part), "MISSION_REWARD_STANDING_FLUSH_FAILED");
     if (!result || result.success !== true) {
       const errorMsg = result && result.errorMsg || "MISSION_REWARD_STANDING_FAILED";
       // The completing pilot's standing retries every refusal; only a sharer's
@@ -1616,17 +1830,6 @@ async function payRecipientLegs(operationID, index) {
         return skipped;
       }
       return null;
-    }
-    // Character gains and their idempotency receipt must reach stable storage
-    // before the separate settlement checkpoint can outlive this process.
-    let standingFlush;
-    try {
-      standingFlush = database.flushTableSync("characters");
-    } catch (_error) {
-      return { success: false, errorMsg: "MISSION_REWARD_STANDING_FLUSH_FAILED" };
-    }
-    if (!standingFlush || standingFlush.success !== true) {
-      return standingFlush || { success: false, errorMsg: "MISSION_REWARD_STANDING_FLUSH_FAILED" };
     }
     const checkpoint = checkpointRecipient(operationID, index, {
       standingApplied: true,
@@ -1870,6 +2073,12 @@ async function settleMissionRewardInternal(operationID, options = {}) {
   }
 
   settlement = getPendingMissionRewardSettlement(operationID);
+  // An earlier run that answered the hand-in also sent its inventory changes.
+  const completionReported = isHandInAnswered(settlement);
+  // The mission is finalized and its reward delivered, so a destroy that
+  // fails, or whose outcome is unknown, no longer holds up the hand-in: its
+  // leg stays pending and a retry destroys the row under the same key.
+  const commitErrors = new Map();
   for (const candidate of settlement.cargoLegs) {
     settlement = getPendingMissionRewardSettlement(operationID);
     const leg = settlement && settlement.cargoLegs.find(
@@ -1887,19 +2096,14 @@ async function settleMissionRewardInternal(operationID, options = {}) {
       idempotencyKey: leg.commitKey,
     });
     const failure = durableCustodyFailure(result, "MISSION_CARGO_COMMIT_FAILED");
-    if (failure && failure.ambiguous === true) {
-      return failure;
+    if (failure) {
+      commitErrors.set(leg.legID, failure.errorMsg || "MISSION_CARGO_COMMIT_FAILED");
+      continue;
     }
     const checkpoint = updateSettlement(operationID, (current) => ({
       ...current,
       cargoLegs: current.cargoLegs.map((entry) =>
-        entry.legID === leg.legID
-          ? {
-              ...entry,
-              committed: true,
-              commitError: failure ? failure.errorMsg : null,
-            }
-          : entry),
+        entry.legID === leg.legID ? { ...entry, committed: true } : entry),
     }));
     if (!checkpoint.success) {
       return checkpoint;
@@ -1908,12 +2112,31 @@ async function settleMissionRewardInternal(operationID, options = {}) {
 
   settlement = getPendingMissionRewardSettlement(operationID);
   const completion = buildCompletionResult(settlement);
-  const removed = updateSettlement(operationID, () => null);
-  if (!removed.success) {
-    return removed;
+  // With destroys still owed, the settlement stays for the durable job to
+  // retry them; otherwise it is removed.
+  const closed = commitErrors.size > 0
+    ? updateSettlement(operationID, (current) => ({
+        ...current,
+        cargoLegs: current.cargoLegs.map((entry) =>
+          commitErrors.has(entry.legID)
+            ? { ...entry, commitError: commitErrors.get(entry.legID) }
+            : entry),
+      }))
+    : updateSettlement(operationID, () => null);
+  if (!closed.success) {
+    return closed;
   }
-  emitInventoryChanges(settlement, completion, options);
-  return { success: true, data: completion };
+  if (!completionReported) {
+    emitInventoryChanges(settlement, completion, options);
+  }
+  return commitErrors.size > 0
+    ? {
+        success: true,
+        data: completion,
+        cargoCommitPending: true,
+        cargoCommitError: [...commitErrors.values()][0],
+      }
+    : { success: true, data: completion };
 }
 
 function settleMissionRewardSettlement(operationID, options = {}) {
@@ -1942,6 +2165,17 @@ function unbindDurableScheduler(scheduler = null) {
   return true;
 }
 
+// A settlement whose hand-in was answered owes only the destroy of escrowed
+// cargo and blocks nothing, which its retry reports say. A store that cannot
+// be read answers false: the report must still be made, in the usual wording.
+function owesOnlyCleanup(operationID) {
+  try {
+    return isHandInAnswered(getPendingMissionRewardSettlement(operationID));
+  } catch {
+    return false;
+  }
+}
+
 async function handleDurableMissionRewardSettlement(job = {}) {
   const operationID = String(job.payload && job.payload.operationID || "").trim();
   if (!operationID) {
@@ -1960,16 +2194,21 @@ async function handleDurableMissionRewardSettlement(job = {}) {
       attempt: job.attempt,
       ownerID: operationID,
       errorMsg,
+      cleanupOnly: owesOnlyCleanup(operationID),
     });
     throw error;
   }
-  if (!result || result.success !== true) {
-    const errorMsg = result && result.errorMsg || "mission reward settlement failed";
+  // A hand-in that still owes the destroy of escrowed cargo is complete for
+  // the pilot, but not for the job: it fails so the scheduler retries it.
+  if (!result || result.success !== true || result.cargoCommitPending === true) {
+    const errorMsg = result && (result.errorMsg || result.cargoCommitError) ||
+      "mission reward settlement failed";
     reportSettlementRetry({
       scope: "MissionRewardSettlement",
       attempt: job.attempt,
       ownerID: operationID,
       errorMsg,
+      cleanupOnly: owesOnlyCleanup(operationID),
     });
     throw new Error(errorMsg);
   }
@@ -2029,6 +2268,163 @@ function applyRecoveredCheckpoints(operationID, updater) {
   return updateSettlement(operationID, updater);
 }
 
+// Mission item receipts name the character and the mission sequence:
+// mission-reward:<characterID>:<missionSequence>:... for a turn-in's cargo and
+// reward legs, and mission-transport-cargo / mission-initial-gift
+// :<characterID>:<agentID>:<missionSequence> for what acceptance hands out.
+// The turn-in legs are read only by their pending settlement (a settlement
+// prepared again gets a new key generation), and the acceptance grants only
+// while their mission is offered or accepted. Mission sequences never repeat,
+// so once the character has neither a pending settlement nor a mission with
+// that sequence, nothing reads the receipt again.
+const MISSION_RECEIPT_KEY =
+  /^(?:mission-reward:([1-9][0-9]*):([1-9][0-9]*):|mission-(?:transport-cargo|initial-gift):([1-9][0-9]*):[0-9]+:([1-9][0-9]*)$)/;
+const MISSION_RECEIPT_SWEEP_SLICE = 2000;
+
+function isUsableTableRead(result) {
+  return result && result.success === true
+    ? Boolean(result.data) && typeof result.data === "object"
+    : Boolean(result) && result.errorMsg === "ENTRY_NOT_FOUND";
+}
+
+function sweepFinishedMissionReceipts() {
+  if (
+    typeof itemStore.listIdempotentGrantReceiptStorageKeys !== "function" ||
+    typeof itemStore.pruneIdempotentGrantReceiptsInSlice !== "function"
+  ) {
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const live = new Set();
+  let storageKeys = null;
+  try {
+    database.ensureTable(TABLE_NAME);
+    const settlements = database.read(TABLE_NAME, "/");
+    const missionOperationIDs = require(path.join(__dirname, "./missionRuntimeState"))
+      .listStoredMissionOperationIDs();
+    if (!isUsableTableRead(settlements) || !missionOperationIDs) {
+      throw new Error("the settlement or mission state could not be read");
+    }
+    const byOperationID = (settlements.success && settlements.data.byOperationID) || {};
+    for (const operationID of Object.keys(byOperationID)) {
+      live.add(operationID);
+    }
+    for (const operationID of missionOperationIDs) {
+      live.add(operationID);
+    }
+    storageKeys = itemStore.listIdempotentGrantReceiptStorageKeys();
+  } catch (error) {
+    log.warn(`[MissionRewardSettlement] finished mission receipt sweep skipped: ${error.message}`);
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const isFinishedMissionReceipt = (receipt) => {
+    const custody = receipt && receipt.metadata && receipt.metadata.itemCustody;
+    const key = custody && typeof custody === "object"
+      ? custody.idempotencyKey
+      : receipt && receipt.receiptKey;
+    const match = MISSION_RECEIPT_KEY.exec(String(key || ""));
+    if (!match) {
+      return false;
+    }
+    const operationID = match[1]
+      ? `${match[1]}:${match[2]}`
+      : `${match[3]}:${match[4]}`;
+    return !live.has(operationID);
+  };
+  let cursor = 0;
+  let removed = 0;
+  return new Promise((resolve) => {
+    const step = () => {
+      try {
+        const slice = storageKeys.slice(cursor, cursor + MISSION_RECEIPT_SWEEP_SLICE);
+        cursor += slice.length;
+        const result = itemStore.pruneIdempotentGrantReceiptsInSlice(
+          slice,
+          isFinishedMissionReceipt,
+        );
+        removed += (result && result.removed) || 0;
+      } catch (error) {
+        log.warn(`[MissionRewardSettlement] finished mission receipt sweep stopped: ${error.message}`);
+        resolve({ removed, complete: false });
+        return;
+      }
+      if (cursor < storageKeys.length) {
+        setImmediate(step);
+        return;
+      }
+      if (removed > 0) {
+        log.info(`[MissionRewardSettlement] retired ${removed} item receipts of finished missions`);
+      }
+      resolve({ removed, complete: true });
+    };
+    setImmediate(step);
+  });
+}
+
+// A settlement's escrow location is reachable only through its record, so a
+// row left there once the record is gone is unreachable for good: before
+// pending destroys were retried, a destroy that failed was checkpointed as
+// done and its row stayed behind. A settlement removes its record only after
+// it has destroyed its cargo, delivered its reward, or given both back, so a
+// row with no record is cargo already paid for, and is destroyed, not
+// returned. Rows of a pending settlement are its own to finish. A destroyed
+// row leaves the range, so a second pass finds nothing.
+function sweepStrandedMissionEscrowItems() {
+  // The settlements are read straight from the table: a failed read must not
+  // look like a table with none, or every live row would seem stranded.
+  database.ensureTable(TABLE_NAME);
+  const read = database.read(TABLE_NAME, "/");
+  if (!read || read.success !== true) {
+    log.warn(
+      `[MissionRewardSettlement] stranded escrow sweep skipped: the settlements ` +
+        `could not be read (${(read && read.errorMsg) || "READ_FAILED"})`,
+    );
+    return { swept: 0 };
+  }
+  const settlements = read.data && read.data.byOperationID &&
+    typeof read.data.byOperationID === "object"
+    ? Object.values(read.data.byOperationID)
+    : [];
+  const liveLocations = new Set(settlements
+    .map((settlement) => toPositiveInt(settlement && settlement.escrowLocationID, 0))
+    .filter(Boolean));
+  const stranded = itemStore.listItemsMatching((item) => {
+    const locationID = toPositiveInt(item && item.locationID, 0);
+    return locationID > ESCROW_LOCATION_BASE &&
+      locationID < ESCROW_LOCATION_LIMIT &&
+      !liveLocations.has(locationID);
+  });
+  let swept = 0;
+  for (const item of stranded) {
+    const ownerID = toPositiveInt(item.ownerID, 0);
+    const itemID = toPositiveInt(item.itemID, 0);
+    const locationID = toPositiveInt(item.locationID, 0);
+    // A singleton's quantity is -1 or -2; its stack size is the count.
+    const quantity = toPositiveInt(item.stacksize, 0) || toPositiveInt(item.quantity, 0);
+    const result = missionRewardItemCustody.commitCargo({
+      actorID: ownerID,
+      ownerID,
+      itemID,
+      quantity,
+      escrowLocationID: locationID,
+      idempotencyKey: `${DURABLE_SETTLEMENT_JOB_PREFIX}escrow-sweep:${locationID}:${itemID}`,
+    });
+    if (!result || result.success !== true) {
+      log.warn(
+        `[MissionRewardSettlement] stranded escrow sweep failed location=${locationID} ` +
+          `item=${itemID}: ${(result && result.errorMsg) || "custody error"}`,
+      );
+      continue;
+    }
+    swept += 1;
+    log.warn(
+      `[MissionRewardSettlement] destroyed stranded mission escrow location=${locationID} ` +
+        `owner=${ownerID} item=${itemID} type=${toPositiveInt(item.typeID, 0)} ` +
+        `quantity=${quantity}`,
+    );
+  }
+  return { swept };
+}
+
 async function reconcileDurableMissionRewardSettlements(options = {}) {
   // The heal runs before anything is queued, on purpose. Re-scheduling a wedged
   // settlement first would hand it straight back to the retry loop that has been
@@ -2080,14 +2476,19 @@ async function reconcileDurableMissionRewardSettlements(options = {}) {
     }
   }
   const pending = listPendingMissionRewardSettlements();
+  void sweepFinishedMissionReceipts();
+  // After the heal, so a settlement it finished has destroyed its own rows;
+  // what is left in the range with no settlement has no one to reclaim it.
+  const swept = sweepStrandedMissionEscrowItems().swept;
   if (!durableScheduler) {
-    return { scheduled: 0, pending: pending.length, healRan, healError };
+    return { scheduled: 0, pending: pending.length, swept, healRan, healError };
   }
   await Promise.all(pending.map((settlement) =>
     scheduleSettlement(settlement.operationID)));
   return {
     scheduled: pending.length,
     pending: pending.length,
+    swept,
     healRan,
     healError,
   };
@@ -2096,6 +2497,7 @@ async function reconcileDurableMissionRewardSettlements(options = {}) {
 module.exports = {
   DURABLE_SETTLEMENT_JOB_TYPE,
   ESCROW_LOCATION_BASE,
+  ESCROW_LOCATION_LIMIT,
   LEG_KEY_FIELDS,
   TABLE_NAME,
   applyRecoveredCheckpoints,
@@ -2114,5 +2516,6 @@ module.exports = {
   reconcileDurableMissionRewardSettlements,
   setStartupRecovery,
   settleMissionRewardSettlement,
+  sweepFinishedMissionReceipts,
   unbindDurableScheduler,
 };

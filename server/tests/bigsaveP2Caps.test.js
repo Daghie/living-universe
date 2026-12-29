@@ -47,7 +47,7 @@ function scratch(t, env0 = {}) {
 }
 const stats = f => f.controller.getDirectStats();
 async function settle(f, ms = 300) { await delay(ms); return stats(f); }
-const workerSource = () => fs.readFileSync(path.join(__dirname, "../src/gameStore/persistenceWorker.worker.js"), "utf8").replace(/\r\n/g, "\n");
+const workerSource = () => fs.readFileSync(path.join(__dirname, "../src/gameStore/luDirectLane.js"), "utf8").replace(/\r\n/g, "\n");
 
 test("93-P2-a: a 10,000-row npc commit -> every chunk txn <= 8 rows (1250 chunk txns), all rows durable", async t => {
   const f = scratch(t, {});

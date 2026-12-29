@@ -2,18 +2,17 @@
 
 const { cloneValue: walkCloneValue } = require("../../common/clone");
 const path = require("path");
-const database = require(path.join(__dirname, "../../gameStore"));
 const randomSource = require("../../common/random");
 const offerEvidence = require("../../config/securityMissionOfferEvidence");
 const rewardBaseline = require("../../config/securityMissionRewardBaseline");
 const standingBaseline = require("../../config/securityMissionStandingBaseline");
 const declineBaseline = require("../../config/securityMissionDeclineBaseline");
 const destinationBaseline = require("../../config/securityMissionDestinations");
-const { isHiddenStockMission } = require("../../config/hiddenStockMissions");
 const pirateFactionPolicy = require("../../space/npc/pirateFactionPolicy");
+// LU: every LU call in this file is one of these two; stock missions pass through them unchanged.
+const luMissionSeam = require("../../_secondary/luMissions/stockSeam");
+const missionSaveFences = require("../../_secondary/luMissions/missionSaveFences");
 
-const persistencePending = require(path.join(__dirname, "../../_secondary/persistencePending"));
-const { getSyncWaitMs } = require(path.join(__dirname, "../../_secondary/persistenceSyncBudget"));
 const worldData = require(path.join(__dirname, "../../space/worldData"));
 const sessionRegistry = require(path.join(__dirname, "../chat/sessionRegistry"));
 const {
@@ -40,8 +39,8 @@ const {
   getMissionArcInfo,
   isAnomicMission,
   isMissionOfferAllowedForAgent,
+  isOrdinaryDistributionAgent,
   isOrdinarySecurityAgent,
-  isLuExternalMissionID, // LU port seam (#572)
   isSupportedLevelOneClientDungeonID,
   listMissionIDsByTemplate,
   listMissionIDsForAgent: listClientMissionIDsForAgent,
@@ -67,10 +66,14 @@ const missionRewardSettlementState = require(path.join(
   "./missionRewardSettlementState",
 ));
 const {
+  allocateMissionSequence,
   mutateCharacterState,
   mutateState,
   getCharacterStateSnapshot,
+  getDeclineTimerFileTime,
+  getMissionRecordSnapshot,
   getStateSnapshot,
+  isRetiredActiveMissionRuntimeRecord,
   OFFER_EXPIRY_MS,
   REPLAY_DELAY_MS,
   currentFileTimeString,
@@ -80,6 +83,7 @@ const {
   recordEpicArcCompletion,
   recordEpicArcMissionStatus,
   recordStorylineQualifyingCompletion,
+  transitionPendingStorylineOffer,
 } = require(path.join(__dirname, "./missionRuntimeState"));
 const {
   resolveItemByTypeID,
@@ -989,30 +993,6 @@ function resolveLoyaltyPointSecurityMultiplier(agentRecord = null) {
   );
 }
 
-// LU port seam (go1q 67d, 6 Dec 2026): the global (+810) LU combat missions author no fixed LP.
-// Their catalogue's level base LP is paid like a computed LP: x system security x Division
-// Connections. The P6 generator offers chain part 1 only; the stock settlement offers parts 2-3
-// from the registered shell with no generator call, so the base LP is resolved here for every part
-// by content ID. A missing or broken LU module answers 0, and every other mission keeps stock pay.
-function resolveLuGlobalBaseLoyaltyPoints(contentID, clientMissionRecord = null) {
-  const missionID = normalizeMissionContentID(
-    contentID !== null && contentID !== undefined
-      ? contentID
-      : clientMissionRecord && clientMissionRecord.missionID,
-    null,
-  );
-  if (missionID === null || !isLuExternalMissionID(missionID)) {
-    return 0;
-  }
-  try {
-    const pay = require("../../_secondary/luMissions/globalMissionPay");
-    const base = Number(pay.baseLoyaltyPointsFor(missionID));
-    return Number.isFinite(base) && base > 0 ? base : 0;
-  } catch (_error) {
-    return 0;
-  }
-}
-
 // TQ awards no loyalty points for storyline, epic arc or R&D missions even though they still
 // move standings. Use mission flags; character-creation careerID is set on
 // ordinary agents too and cannot determine mission loyalty-point eligibility.
@@ -1408,29 +1388,17 @@ function buildMissionRewards(
       : 1;
   // An authored LP amount is an explicit statement about what the mission pays, so it outranks
   // the exemption; the exemption only suppresses the computed level fallback.
-  // LU port seam (go1q 67d): a global LU mission has no authored LP; its catalogue's level base LP
-  // is paid with the same security/Connections multipliers as a computed LP, on every chain part.
-  const luGlobalBaseLoyaltyPoints = fixedLpReward > 0
-    ? 0
-    : resolveLuGlobalBaseLoyaltyPoints(contentID, clientMissionRecord);
   let loyaltyPoints = Math.max(
     0,
     fixedLpReward ||
-      (luGlobalBaseLoyaltyPoints > 0
-        ? Math.max(1, Math.round(
-            luGlobalBaseLoyaltyPoints *
+      (isLoyaltyPointExemptMission(clientMissionRecord)
+        ? 0
+        : Math.round(
+            baseLoyaltyPoints *
               loyaltyPointSecurityMultiplier *
               divisionConnectionsMultiplier *
               importantMultiplier,
-          ))
-        : isLoyaltyPointExemptMission(clientMissionRecord)
-          ? 0
-          : Math.round(
-              baseLoyaltyPoints *
-                loyaltyPointSecurityMultiplier *
-                divisionConnectionsMultiplier *
-                importantMultiplier,
-            )),
+          )),
   );
 
   // Captured setup rewards are exact presentation values for the matching source context.
@@ -1457,7 +1425,7 @@ function buildMissionRewards(
     );
   }
   if (
-    !fixedLpReward && !luGlobalBaseLoyaltyPoints && capturedRewardPresentation &&
+    !fixedLpReward && capturedRewardPresentation &&
     Object.prototype.hasOwnProperty.call(capturedRewardPresentation, "loyaltyPoints")
   ) {
     loyaltyPoints = Math.max(
@@ -1503,7 +1471,7 @@ function buildMissionRewards(
         bonusTimeIntervalMinutes = Math.max(0, ...observedSample.bonusRewards.map((row) => row[4]));
       }
     }
-    if (!fixedLpReward && !luGlobalBaseLoyaltyPoints && !isLoyaltyPointExemptMission(clientMissionRecord)) {
+    if (!fixedLpReward && !isLoyaltyPointExemptMission(clientMissionRecord)) {
       loyaltyPoints = Math.max(0, Math.round(observedSample.loyaltyPoints * divisionConnectionsMultiplier));
     }
   }
@@ -1531,6 +1499,9 @@ function buildMissionRewards(
   if (capturedEpicQuote && Object.prototype.hasOwnProperty.call(capturedEpicQuote, "loyaltyPoints")) {
     loyaltyPoints = Math.max(0, normalizeInteger(capturedEpicQuote.loyaltyPoints, 0));
   }
+
+  loyaltyPoints = luMissionSeam.loyaltyPoints(contentID ?? clientMissionRecord?.missionID, loyaltyPoints, fixedLpReward,
+    [loyaltyPointSecurityMultiplier, divisionConnectionsMultiplier, importantMultiplier]);
 
   // Server-wide payout knob, applied last so it scales the level tables, the security term,
   // the skill bonuses, and any authored or captured per-mission reward alike. Item rewards are
@@ -2477,13 +2448,6 @@ function isMissionBonusRewardAvailable(missionRecord) {
   return resolveMissionBonusTimeRemainingTicks(missionRecord) > 0;
 }
 
-// LU (MW-6): the time-bonus decision frozen in the turn-in that is being settled, so whoever funds an external
-// mission books the bonus exactly when the pilot is paid it. Null when no settlement of that mission is pending.
-function getPendingMissionBonusDecision(characterID, agentID, missionSequence) {
-  const pending = missionRewardSettlementState.findPendingMissionRewardSettlement(characterID, agentID, missionSequence);
-  return pending ? pending.bonusAvailable === true : null;
-}
-
 function buildClientMissionObjectiveContext(clientMissionRecord) {
   const context = {};
   const clientObjectives = normalizeObject(
@@ -3410,6 +3374,43 @@ function listCharacterCargoStacks(characterID, locationID, flagID, typeID) {
     .filter((item) => normalizePositiveInteger(item && item.typeID, 0) === normalizePositiveInteger(typeID, 0));
 }
 
+// The active ship's holds a mission item counts from. Retail's mission tracker
+// (missions/client/missionObjectivesTracker.py, OnItemsChanged) refreshes a fetch
+// objective when the item lands in any of these, so ore mined into a mining hold
+// is handed in from there. The tracker's list also has flagJunkyardTrashed,
+// which is not a ship hold and is left out.
+const MISSION_SHIP_HOLD_FLAGS = new Set([
+  ITEM_FLAGS.CARGO_HOLD,
+  ITEM_FLAGS.GENERAL_MINING_HOLD,
+  ITEM_FLAGS.SPECIALIZED_ASTEROID_HOLD,
+  ITEM_FLAGS.SPECIALIZED_ICE_HOLD,
+  ITEM_FLAGS.SPECIALIZED_GAS_HOLD,
+  ITEM_FLAGS.SPECIALIZED_MINERAL_HOLD,
+  ITEM_FLAGS.SPECIALIZED_SALVAGE_HOLD,
+  ITEM_FLAGS.SPECIALIZED_SHIP_HOLD,
+  ITEM_FLAGS.SPECIALIZED_SMALL_SHIP_HOLD,
+  ITEM_FLAGS.SPECIALIZED_MEDIUM_SHIP_HOLD,
+  ITEM_FLAGS.SPECIALIZED_LARGE_SHIP_HOLD,
+  ITEM_FLAGS.SPECIALIZED_INDUSTRIAL_SHIP_HOLD,
+]);
+
+// Outside the cargo hold, only packaged stacks count. An assembled item there is
+// a ship in a ship hold, which carries its own fittings and cargo: handing it in
+// would move all of that into the settlement with it. The cargo hold keeps
+// counting assembled items as it always has.
+function listActiveShipMissionStacks(characterID, typeID) {
+  const activeShipID = normalizePositiveInteger(getActiveShipItem(characterID)?.itemID, 0);
+  if (!activeShipID) {
+    return [];
+  }
+  return listContainerItems(characterID, activeShipID, null, [normalizePositiveInteger(typeID, 0)])
+    .filter((item) => {
+      const flagID = normalizeInteger(item && item.flagID, 0);
+      return MISSION_SHIP_HOLD_FLAGS.has(flagID) &&
+        (flagID === ITEM_FLAGS.CARGO_HOLD || normalizeInteger(item.singleton, 0) !== 1);
+    });
+}
+
 function sumItemStackQuantity(items = []) {
   return (Array.isArray(items) ? items : []).reduce((sum, item) => (
     sum + (normalizePositiveInteger(item && item.singleton, 0) === 1
@@ -3435,7 +3436,6 @@ function getCourierProgress(characterID, missionRecord) {
     missionRecord && missionRecord.dropoffLocation && missionRecord.dropoffLocation.locationID,
     0,
   );
-  const activeShip = getActiveShipItem(characterID);
   return {
     sourceHangarQuantity: pickupLocationID > 0
       ? sumItemStackQuantity(
@@ -3447,17 +3447,10 @@ function getCourierProgress(characterID, missionRecord) {
           ),
         )
       : 0,
-    shipCargoQuantity:
-      activeShip && normalizePositiveInteger(activeShip.itemID, 0) > 0
-        ? sumItemStackQuantity(
-            listCharacterCargoStacks(
-              characterID,
-              activeShip.itemID,
-              ITEM_FLAGS.CARGO_HOLD,
-              cargo.typeID,
-            ),
-          )
-        : 0,
+    // Every hold in MISSION_SHIP_HOLD_FLAGS, not only the cargo hold.
+    shipCargoQuantity: sumItemStackQuantity(
+      listActiveShipMissionStacks(characterID, cargo.typeID),
+    ),
     destinationHangarQuantity: dropoffLocationID > 0
       ? sumItemStackQuantity(
           listCharacterCargoStacks(
@@ -3707,9 +3700,7 @@ function evaluateMissionProgress(characterID, missionRecord) {
       !hasAuthoredFetchGrant &&
       !isMiningMission &&
       progress.totalQuantity < requiredQuantity &&
-      // LU b23 M-1 (owner MUST): drop the item into the site's last wreck instead; the cargo
-      // grant below stays the fallback when the site left no owned wreck.
-      !placeMissionObjectiveItemInWreck(characterID, nextRecord, itemSpec, requiredQuantity)
+      !luMissionSeam.placeObjectiveItemInWreck(characterID, nextRecord, itemSpec, requiredQuantity)
     ) {
       const activeShip = getActiveShipItem(characterID);
       const activeShipID = normalizePositiveInteger(activeShip && activeShip.itemID, 0);
@@ -3733,8 +3724,7 @@ function evaluateMissionProgress(characterID, missionRecord) {
         }
       }
     }
-    // LU b23 M-1: a wreck that vanished before the pilot looted the item re-grants it once.
-    if (reconcileMissionObjectiveWreckItem(characterID, itemSpec, progress, requiredQuantity)) {
+    if (luMissionSeam.regrantLostWreckItem(characterID, itemSpec, progress, requiredQuantity)) {
       progress = buildMissionItemProgressSnapshot(characterID, nextRecord, itemSpec, {
         destinationLocationID: dropoffLocationID,
         currentStationID: dropoffLocationID,
@@ -3766,161 +3756,6 @@ function evaluateMissionProgress(characterID, missionRecord) {
 
   nextRecord.objectiveCompleted = dungeonObjectiveCompleted;
   return nextRecord;
-}
-
-// LU b23 M-1 (owner MUST; spec SPEC-b23-missions-M1-M3 section B1). In EVE a kill mission's
-// objective item drops in the wreck of the NPC that finishes the site and the pilot loots it; stock
-// EveJS granted it straight into the cargo hold. This puts it in the newest wreck of the mission's
-// dungeon instance that the pilot owns (mission wrecks are owner-only loot), as a wreck row tagged
-// with the mission, so a stale evaluation adopts the row instead of adding a second item. Runs only
-// while the item is still ungranted at site completion: one wreck scan per mission. Returns false
-// when the site left no such wreck; the caller then keeps the stock cargo grant.
-function placeMissionObjectiveItemInWreck(characterID, missionRecord, itemSpec, requiredQuantity) {
-  const ownerID = normalizePositiveInteger(characterID, 0);
-  const instanceID = normalizePositiveInteger(missionRecord && missionRecord.dungeonInstanceID, 0);
-  const typeID = normalizePositiveInteger(itemSpec && itemSpec.typeID, 0);
-  if (!ownerID || !instanceID || !typeID) {
-    return false;
-  }
-  const nativeNpcStore = require(path.join(__dirname, "../../space/npc/nativeNpcStore"));
-  const tag = {
-    characterID: ownerID,
-    agentID: normalizePositiveInteger(missionRecord.agentID, 0),
-    missionSequence: normalizePositiveInteger(missionRecord.missionSequence, 0),
-  };
-  const wrecks = nativeNpcStore.listNativeWrecks().filter((wreck) => (
-    normalizePositiveInteger(wreck && wreck.dungeonSiteInstanceID, 0) === instanceID &&
-    normalizePositiveInteger(wreck && wreck.ownerID, 0) === ownerID
-  ));
-  if (wrecks.length <= 0) {
-    return false;
-  }
-  const isThisMission = (row) => Boolean(
-    row && row.missionObjective &&
-    normalizePositiveInteger(row.missionObjective.characterID, 0) === tag.characterID &&
-    normalizePositiveInteger(row.missionObjective.agentID, 0) === tag.agentID &&
-    normalizePositiveInteger(row.missionObjective.missionSequence, 0) === tag.missionSequence
-  );
-  let placed = null;
-  for (const wreck of wrecks) {
-    placed = nativeNpcStore.listNativeWreckItemsForWreck(wreck.wreckID).find(isThisMission) || null;
-    if (placed) {
-      break;
-    }
-  }
-  if (!placed) {
-    const newest = wrecks.reduce((best, wreck) => (
-      Number(wreck.createdAtMs || 0) > Number(best.createdAtMs || 0) ||
-      (Number(wreck.createdAtMs || 0) === Number(best.createdAtMs || 0) &&
-        Number(wreck.wreckID) > Number(best.wreckID))
-        ? wreck
-        : best
-    ));
-    const result = require(path.join(__dirname, "../../space/npc/nativeNpcWreckService"))
-      .addNativeWreckItem(newest.wreckID, typeID, requiredQuantity, { missionObjective: tag });
-    if (!result || result.success !== true || !result.data) {
-      log.warn(
-        `[Missions] Objective item ${typeID} not placed in wreck ${newest.wreckID} ` +
-        `(${result && result.errorMsg}); granting to cargo instead`,
-      );
-      return false;
-    }
-    placed = result.data;
-  }
-  itemSpec.granted = true;
-  itemSpec.placedInWreckID = normalizePositiveInteger(placed.wreckID, 0);
-  itemSpec.placedWreckItemID = normalizePositiveInteger(placed.wreckItemID, 0);
-  itemSpec.placedAtMs = Date.now();
-  return true;
-}
-
-// LU b23 M-1: once placed, the item is the pilot's to loot. Looted (seen here, or reported by the
-// wreck loot path through noteMissionObjectiveLootedFromWreck) means it is theirs: no re-grant if
-// they lose it, as in EVE. A wreck that is gone while the item was never looted (expired or
-// salvaged) re-grants it once to the cargo hold. Two keyed reads per sync until looted.
-function reconcileMissionObjectiveWreckItem(characterID, itemSpec, progress, requiredQuantity) {
-  const wreckID = normalizePositiveInteger(itemSpec && itemSpec.placedInWreckID, 0);
-  if (
-    !wreckID ||
-    normalizePositiveInteger(itemSpec.lootedAtMs, 0) > 0 ||
-    normalizePositiveInteger(itemSpec.regrantedAtMs, 0) > 0
-  ) {
-    return false;
-  }
-  if (progress && progress.totalQuantity >= requiredQuantity) {
-    itemSpec.lootedAtMs = Date.now();
-    return false;
-  }
-  const nativeNpcStore = require(path.join(__dirname, "../../space/npc/nativeNpcStore"));
-  if (nativeNpcStore.getNativeWreck(wreckID)) {
-    const row = nativeNpcStore.getNativeWreckItem(itemSpec.placedWreckItemID);
-    if (
-      !row ||
-      normalizePositiveInteger(row.wreckID, 0) !== wreckID ||
-      normalizeInteger(row.quantity, 0) < requiredQuantity
-    ) {
-      itemSpec.lootedAtMs = Date.now();
-    }
-    return false;
-  }
-  const activeShipID = normalizePositiveInteger(
-    getActiveShipItem(characterID) && getActiveShipItem(characterID).itemID,
-    0,
-  );
-  if (activeShipID <= 0) {
-    return false;
-  }
-  const grantResult = grantItemsToOwnerLocation(
-    characterID,
-    activeShipID,
-    ITEM_FLAGS.CARGO_HOLD,
-    [{ itemType: itemSpec.typeID, quantity: requiredQuantity }],
-  );
-  if (!grantResult || grantResult.success !== true) {
-    return false;
-  }
-  itemSpec.regrantedAtMs = Date.now();
-  log.info(
-    `[Missions] re-granted: wreck gone; objective item ${itemSpec.typeID} x${requiredQuantity} ` +
-    `to character ${characterID} cargo (wreck ${wreckID})`,
-  );
-  notifyMissionInventoryChanges(
-    characterID,
-    (grantResult.data && grantResult.data.changes) || [],
-  );
-  return true;
-}
-
-// LU b23 M-1: called by the native wreck loot path when a tagged objective row leaves the wreck.
-// Records the loot on the mission even when no mission sync runs before the item is lost.
-function noteMissionObjectiveLootedFromWreck(tag, wreckItemID) {
-  const characterID = normalizePositiveInteger(tag && tag.characterID, 0);
-  const agentID = normalizePositiveInteger(tag && tag.agentID, 0);
-  const normalizedWreckItemID = normalizePositiveInteger(wreckItemID, 0);
-  if (!characterID || !agentID || !normalizedWreckItemID) {
-    return false;
-  }
-  let noted = false;
-  mutateCharacterState(characterID, (characterState) => {
-    const mission = characterState.missionsByAgentID &&
-      characterState.missionsByAgentID[String(agentID)];
-    const cargo = mission && mission.cargo;
-    if (
-      !cargo ||
-      normalizePositiveInteger(mission.missionSequence, 0) !==
-        normalizePositiveInteger(tag.missionSequence, 0) ||
-      normalizePositiveInteger(cargo.lootedAtMs, 0) > 0 ||
-      (normalizePositiveInteger(cargo.placedWreckItemID, 0) > 0 &&
-        normalizePositiveInteger(cargo.placedWreckItemID, 0) !== normalizedWreckItemID)
-    ) {
-      return null;
-    }
-    cargo.granted = true;
-    cargo.lootedAtMs = Date.now();
-    noted = true;
-    return null;
-  });
-  return noted;
 }
 
 function syncMissionRecordState(characterID, agentID, options = {}) {
@@ -4004,50 +3839,6 @@ function syncMissionRecordForDungeonInstance(instanceOrID, options = {}) {
   });
 }
 
-function flushMissionLifecycleTransition(errorMsg, options) {
-  try {
-    const result = database.flushTableSync("missionRuntimeState", options);
-    if (result?.success) return { success: true };
-    const failure = { success: false, errorMsg: result?.errorMsg || errorMsg };
-    // #430a: a bounded fence that ran out of budget leaves its batch queued and owned
-    // by the worker. That is pending (the same transition is retried later), never a
-    // lost write, so keep the distinction the flush result carries.
-    if (persistencePending.isPending(result)) {
-      failure.pending = true;
-      failure.busy = true;
-      failure.timedOut = result?.timedOut === true;
-    }
-    return failure;
-  } catch (_error) { return { success: false, errorMsg }; }
-}
-
-// LU b31 (R17 C1/K4): rebuild the site of an ACCEPTED mission whose dungeon instance was purged (the LU boot re-seed of
-// pre-b31 combat sites). Stock creates a mission site only at accept; this re-runs that same ensureMissionSiteState for
-// the accepted record and saves the new instance on it, so sync, bookmarks and turn-in follow the new site. Pay, cargo
-// and every other record field stay as accepted.
-function rebuildAcceptedMissionSite(characterID, agentID) {
-  const agentRecord = getAgentByID(normalizePositiveInteger(agentID, 0));
-  const missionRecord = getMissionRecord(characterID, agentID);
-  if (!agentRecord || !missionRecord || normalizeText(missionRecord.runtimeStatus, "") !== "accepted") {
-    return { success: false, errorMsg: "MISSION_NOT_ACCEPTED" };
-  }
-  const prepared = ensureMissionSiteState(characterID, agentRecord, missionRecord,
-    getRuntimeMissionTemplateRecord(missionRecord));
-  const saved = mutateCharacterState(characterID, (characterState) => {
-    const record = characterState.missionsByAgentID[String(agentRecord.agentID)];
-    if (!record || normalizeText(record.runtimeStatus, "") !== "accepted") return null;
-    for (const field of ["dungeonInstanceID", "missionSystemID", "missionPosition", "missionSiteID", "bookmarkIDsByRole"]) {
-      if (prepared[field] !== undefined) record[field] = cloneValue(prepared[field]);
-    }
-    record.lastUpdatedAtMs = Date.now();
-    return cloneValue(record);
-  });
-  if (!saved || !saved.success || !saved.data) return { success: false, errorMsg: "MISSION_SITE_REBUILD_SAVE_FAILED" };
-  const fence = flushMissionLifecycleTransition("MISSION_SITE_REBUILD_FLUSH_FAILED");
-  if (!fence.success) return fence;
-  return { success: true, data: saved.data };
-}
-
 function buildMissionTrackerInfoTuple(characterID, missionRecord, options = {}) {
   const currentTuple = resolveMissionObjectiveState(
     characterID,
@@ -4078,26 +3869,6 @@ function getTupleKey(tupleValue) {
   return normalizeText(getTupleItems(tupleValue)[0], "");
 }
 
-// LU #401 (b23 M-3, owner requirement): a mining mission's ore also counts in the ship's ore,
-// ice and gas holds. Stock counted the cargo hold only, so ore left in the mining hold had to be
-// moved before the hand-in. Couriers and fetch items keep the cargo hold only. The progress
-// snapshot and the settlement both read this list, so the tracker and the consumption agree.
-function getMissionShipHoldFlags(missionRecord) {
-  return isMiningMissionRecord(missionRecord)
-    ? [
-        ITEM_FLAGS.CARGO_HOLD,
-        ITEM_FLAGS.GENERAL_MINING_HOLD,
-        ITEM_FLAGS.SPECIALIZED_ICE_HOLD,
-        ITEM_FLAGS.SPECIALIZED_GAS_HOLD,
-      ]
-    : [ITEM_FLAGS.CARGO_HOLD];
-}
-
-function listMissionShipHoldStacks(characterID, shipID, missionRecord, typeID) {
-  return getMissionShipHoldFlags(missionRecord).flatMap((flagID) =>
-    listCharacterCargoStacks(characterID, shipID, flagID, typeID));
-}
-
 function buildMissionItemProgressSnapshot(characterID, missionRecord, itemSpec, options = {}) {
   if (!itemSpec || normalizePositiveInteger(itemSpec.typeID, 0) <= 0) {
     return {
@@ -4113,7 +3884,6 @@ function buildMissionItemProgressSnapshot(characterID, missionRecord, itemSpec, 
   const destinationLocationID = normalizePositiveInteger(options.destinationLocationID, 0);
   const currentStationID = normalizePositiveInteger(options.currentStationID, 0);
   const typeID = normalizePositiveInteger(itemSpec.typeID, 0);
-  const activeShip = getActiveShipItem(characterID);
 
   const countHangarStacks = (locationID) => (
     locationID > 0
@@ -4131,18 +3901,10 @@ function buildMissionItemProgressSnapshot(characterID, missionRecord, itemSpec, 
   const sourceHangarQuantity = countHangarStacks(sourceLocationID);
   const destinationHangarQuantity = countHangarStacks(destinationLocationID);
   const currentStationHangarQuantity = countHangarStacks(currentStationID);
-  const shipCargoQuantity =
-    activeShip && normalizePositiveInteger(activeShip.itemID, 0) > 0
-      ? sumItemStackQuantity(
-          // LU #401: mining missions also count the ore holds (getMissionShipHoldFlags).
-          listMissionShipHoldStacks(
-            characterID,
-            activeShip.itemID,
-            missionRecord,
-            typeID,
-          ),
-        )
-      : 0;
+  // Every hold in MISSION_SHIP_HOLD_FLAGS, not only the cargo hold.
+  const shipCargoQuantity = sumItemStackQuantity(
+    listActiveShipMissionStacks(characterID, typeID),
+  );
   const uniqueHangarLocations = [...new Set(
     [sourceLocationID, destinationLocationID, currentStationID].filter(Boolean),
   )];
@@ -5282,8 +5044,7 @@ function expireMissionIfNeeded(characterID, agentID, missionRecord) {
     if (priorQuit) notifyMissionQuit(characterID, agentID);
     else {
       notifyMissionChange(characterID, AGENT_MISSION_OFFER_EXPIRED, agentID);
-      // LU (MW-4): the client is told "offer_expired" for both; external missions must know this one was accepted.
-      notifyExternalMissionListener(characterID, "accepted_expired", agentID);
+      luMissionSeam.notifyListener(characterID, "accepted_expired", agentID);
     }
     return true;
   }
@@ -5350,13 +5111,8 @@ function expireMissionIfNeeded(characterID, agentID, missionRecord) {
   return true;
 }
 
-// An accepted mission closes when its time runs out, not when the client next
-// reads it. expireMissionIfNeeded is the only closing path (same history row,
-// bookmarks, site purge and notices); this timer just calls it on time. One
-// in-memory, unref'd timeout per (character, agent), armed on accept and on
-// every read of an accepted mission, so a restart re-arms it the first time the
-// pilot's journal or tracker is read. A pilot who is offline needs no notice, and
-// the read path still expires the mission lazily if no timer is armed.
+// Accepted missions and storyline offers use one timeout per pilot and agent.
+// Reads re-arm future deadlines after restart and close records already due.
 const MISSION_EXPIRY_TIMER_GRACE_MS = 1000;
 const MISSION_EXPIRY_TIMER_RETRY_MS = 60 * 1000;
 const MISSION_EXPIRY_TIMER_MAX_DELAY_MS = 2147483000;
@@ -5384,9 +5140,10 @@ function armMissionExpiryTimer(characterID, agentID, missionRecord) {
   if (!normalizedCharacterID || !normalizedAgentID || !missionRecord) {
     return false;
   }
-  if (normalizeText(missionRecord.runtimeStatus, "").toLowerCase() !== "accepted") {
-    return false;
-  }
+  const status = normalizeText(missionRecord.runtimeStatus, "").toLowerCase();
+  const storylineOffer = status === "offered" && (missionRecord.storylineOfferProjection ||
+    (missionRecord.importantMission && storylineAgentSelector.isStorylineAgentRecord(getAgentRecord(normalizedAgentID))));
+  if (status !== "accepted" && !storylineOffer) return false;
   const expiresAt = fileTimeStringToBigInt(missionRecord.expiresAtFileTime);
   if (expiresAt <= 0n) {
     return false;
@@ -5429,6 +5186,9 @@ function runMissionExpiryTimer(characterID, agentID) {
   try {
     const missionRecord = getMissionRecord(characterID, agentID);
     if (!missionRecord) {
+      const agent = getAgentRecord(agentID);
+      const offer = getCharacterStateSnapshot(characterID)?.storylineProgress?.pendingOffersByAgentID?.[agentID];
+      if (offer) readPendingStorylineOffer(characterID, agent, offer);
       return false;
     }
     if (expireMissionIfNeeded(characterID, agentID, missionRecord)) {
@@ -5452,8 +5212,8 @@ function getMissionRecordForRead(characterID, agentID) {
   if (expireMissionIfNeeded(characterID, agentID, missionRecord)) {
     return null;
   }
+  armMissionExpiryTimer(characterID, agentID, missionRecord);
   if (normalizeText(missionRecord.runtimeStatus, "offered") === "accepted") {
-    armMissionExpiryTimer(characterID, agentID, missionRecord);
     const expiry = fileTimeStringToBigInt(missionRecord.expiresAtFileTime);
     if (expiry > 0n && expiry <= nowFileTimeBigInt()) return missionRecord;
     if (missionRecord.objectiveMode === OBJECTIVE_TYPE_TRANSPORT && missionRecord.cargo?.granted !== true) {
@@ -5929,8 +5689,10 @@ function resolveCapturedMissionRewardPresentation(
   return Object.keys(reward).length > 0 ? reward : null;
 }
 
+// Builds the record of a new offer and notes the offer on the character, or returns
+// null, noting nothing, when the record is one the startup reconcile would remove.
 function buildMissionRecord(
-  state,
+  missionSequence,
   characterState,
   agentRecord,
   missionTemplate,
@@ -5939,7 +5701,6 @@ function buildMissionRecord(
   advanceSelectionCursor = true,
 ) {
   const agentID = normalizePositiveInteger(agentRecord && agentRecord.agentID, 0);
-  const missionSequence = normalizePositiveInteger(state.nextMissionSequence, 1);
   const clientMissionRecord = explicitClientMissionRecord || pickMissionForAgent(agentRecord, selectionCursor,
     characterState.lastOfferedMissionIDByAgentID?.[agentID]);
   const fallbackMissionTemplateID = normalizeText(
@@ -6008,16 +5769,10 @@ function buildMissionRecord(
         : OBJECTIVE_TYPE_DUNGEON
     );
   const capturedCourierLocations = bloodStainedStars.resolveCapturedCourierLocations(contentID, agentRecord);
-  // LU missions seam (b27 P4, _secondary/luMissions): a generated LU courier names its drop-off, the
-  // destination of a real LU freight route; every other courier keeps the jump-band pick.
-  const luCourierDropoffStationID = normalizePositiveInteger(clientMissionRecord && clientMissionRecord.luCourierDropoffStationID, 0);
   const dropoffStation = capturedCourierLocations
     ? { stationID: capturedCourierLocations.dropoffLocation.locationID,
         solarSystemID: capturedCourierLocations.dropoffLocation.solarsystemID }
-    : luCourierDropoffStationID
-    ? { stationID: luCourierDropoffStationID,
-        solarSystemID: normalizePositiveInteger(worldData.getStationByID(luCourierDropoffStationID)?.solarSystemID, 0) }
-    : resolveDropoffStation(agentRecord);
+    : luMissionSeam.courierDropoff(clientMissionRecord) || resolveDropoffStation(agentRecord);
   const fetchDropoffStationID = sourceStationID;
   // Dungeon missions with an objective item keep objectiveMode "dungeon" for site
   // creation/tracking, while the cargo spec drives the return and hand-in axis.
@@ -6167,20 +5922,7 @@ function buildMissionRecord(
       }, agentRecord);
   const offerExpirationMs = resolveMissionExpirationDurationMs(clientMissionRecord);
 
-  state.nextMissionSequence = missionSequence + 1;
-  if (clientMissionRecord?.missionID > 0) {
-    characterState.lastOfferedMissionIDByAgentID ||= {};
-    characterState.lastOfferedMissionIDByAgentID[agentID] = clientMissionRecord.missionID;
-  }
-  if (advanceSelectionCursor) {
-    characterState.missionSelectionCursorByAgentID[String(agentID)] =
-      (normalizeInteger(
-        characterState.missionSelectionCursorByAgentID[String(agentID)],
-        0,
-      ) + 1);
-  }
-
-  return {
+  const missionRecord = {
     missionSequence,
     agentID,
     contentID,
@@ -6285,12 +6027,31 @@ function buildMissionRecord(
       contentID,
     ),
   };
+  // Bad data (a third-party pack, or a stale static table that maps a golden dungeon
+  // to another template) can build a record the startup reconcile removes as retired.
+  // Such a mission is not offered, and nothing about it is saved on the character.
+  if (isRetiredActiveMissionRuntimeRecord(missionRecord, agentID)) {
+    return null;
+  }
+
+  if (clientMissionRecord?.missionID > 0) {
+    characterState.lastOfferedMissionIDByAgentID ||= {};
+    characterState.lastOfferedMissionIDByAgentID[agentID] = clientMissionRecord.missionID;
+  }
+  if (advanceSelectionCursor) {
+    characterState.missionSelectionCursorByAgentID[String(agentID)] =
+      (normalizeInteger(
+        characterState.missionSelectionCursorByAgentID[String(agentID)],
+        0,
+      ) + 1);
+  }
+  return missionRecord;
 }
 
 function buildPendingStorylineOfferMissionRecord(agentRecord, offerRecord) {
   const agentID = normalizePositiveInteger(agentRecord && agentRecord.agentID, 0);
   const offerAgentID = normalizePositiveInteger(offerRecord && offerRecord.agentID, 0);
-  if (!agentID || agentID !== offerAgentID) {
+  if (!agentID || agentID !== offerAgentID || normalizeText(offerRecord?.status, "pending") !== "pending") {
     return null;
   }
 
@@ -6719,18 +6480,11 @@ function buildPendingStorylineOfferJournalRows(
   return Object.values(pendingOffers)
     .map((offerRecord) => {
       const agentID = normalizePositiveInteger(offerRecord && offerRecord.agentID, 0);
-      if (
-        !agentID ||
-        activeAgentIDs.has(agentID) ||
-        normalizeText(offerRecord && offerRecord.status, "pending") !== "pending"
-      ) {
+      if (!agentID || activeAgentIDs.has(agentID)) {
         return null;
       }
       const agentRecord = getAgentRecord(agentID);
-      const projectedMissionRecord = buildPendingStorylineOfferMissionRecord(
-        agentRecord,
-        offerRecord,
-      );
+      const projectedMissionRecord = readPendingStorylineOffer(characterID, agentRecord, offerRecord);
       return agentRecord && projectedMissionRecord
         ? buildMissionJournalRow(characterID, agentRecord, projectedMissionRecord)
         : null;
@@ -7241,44 +6995,13 @@ function buildLocateServiceDetails(agentRecord) {
   ]);
 }
 
-// LU missions seam (b26, _secondary/luMissions): one offer provider and one lifecycle listener,
-// both null unless the LU missions switch is on. The provider may answer an agent's offer with
-// its own mission object (null = stock picks as before); the listener hears every mission change
-// below whether or not the pilot is online. Neither may break a stock mission: faults are logged.
-let externalOfferProvider = null;
-let externalMissionListener = null;
-
-function setExternalMissionHooks({ offerProvider = null, listener = null } = {}) {
-  externalOfferProvider = typeof offerProvider === "function" ? offerProvider : null;
-  externalMissionListener = typeof listener === "function" ? listener : null;
-}
-
-function resolveExternalOffer(agentRecord, characterID, past) {
-  if (!externalOfferProvider) return null;
-  try {
-    return externalOfferProvider(agentRecord, characterID, past) || null;
-  } catch (error) {
-    log.warn(`[AgentMissionRuntime] LU offer provider failed agent=${agentRecord && agentRecord.agentID}: ${error.message}`);
-    return null;
-  }
-}
-
-function notifyExternalMissionListener(characterID, eventName, agentID) {
-  if (!externalMissionListener) return;
-  try {
-    externalMissionListener(characterID, eventName, agentID);
-  } catch (error) {
-    log.warn(`[AgentMissionRuntime] LU mission listener failed event=${eventName}: ${error.message}`);
-  }
-}
-
 function notifyMissionChange(characterID, eventName, agentID) {
   const normalizedCharacterID = normalizePositiveInteger(characterID, 0);
   const normalizedAgentID = normalizePositiveInteger(agentID, 0);
   if (!normalizedCharacterID || !normalizedAgentID) {
     return;
   }
-  notifyExternalMissionListener(normalizedCharacterID, eventName, normalizedAgentID);
+  luMissionSeam.notifyListener(normalizedCharacterID, eventName, normalizedAgentID);
 
   for (const session of sessionRegistry.getSessions()) {
     if (
@@ -7400,23 +7123,11 @@ function notifyMissionTrackerUpdate(characterID, agentID) {
 }
 
 function getMissionRecord(characterID, agentID) {
-  const characterState = getCharacterStateSnapshot(characterID);
-  if (!characterState || !characterState.missionsByAgentID) {
-    return null;
-  }
-  const missionRecord = characterState.missionsByAgentID[String(normalizePositiveInteger(agentID, 0))];
-  return missionRecord ? cloneValue(missionRecord) : null;
+  return getMissionRecordSnapshot(characterID, agentID);
 }
 
 function getReplayUntilFileTime(characterID, agentID) {
-  const characterState = getCharacterStateSnapshot(characterID);
-  if (!characterState || !characterState.declineTimersByAgentID) {
-    return null;
-  }
-  return normalizeText(
-    characterState.declineTimersByAgentID[String(normalizePositiveInteger(agentID, 0))],
-    "",
-  );
+  return getDeclineTimerFileTime(characterID, agentID);
 }
 
 function isUnavailableCareerMission(characterState, agentRecord, contentID) {
@@ -7454,7 +7165,7 @@ function offerMission(characterID, agentRecord) {
     return { success: true, data: { kind: "unavailable" } };
   }
 
-  return mutateCharacterState(normalizedCharacterID, (characterState, state) => {
+  return mutateCharacterState(normalizedCharacterID, (characterState) => {
     const capturedArc = capturedEpicFor(normalizedAgentID);
     if (capturedArc) {
       const nextID = capturedArc === bloodStainedStars
@@ -7465,11 +7176,9 @@ function offerMission(characterID, agentRecord) {
       const existing = characterState.missionsByAgentID[String(normalizedAgentID)];
       if (existing) return Number(existing.contentID) === nextID
         ? { kind: "existing", missionRecord: cloneValue(existing) } : { kind: "unavailable" };
-      // Owner M1 (port 261126.2): a hidden (broken) stock mission is not newly offered here either; a record the
-      // pilot already holds was returned above untouched. Never skip past a hidden frontier ID: that would offer
-      // a later part of the arc out of order.
-      if (isHiddenStockMission(nextID)) return { kind: "unavailable" };
-      const record = buildMissionRecord(state, characterState, agentRecord, null, 0, nextMission, false);
+      if (luMissionSeam.isHiddenStockMission(nextID)) return { kind: "unavailable" }; // LU: never skip to a later part
+      const record = buildMissionRecord(allocateMissionSequence(), characterState, agentRecord, null, 0, nextMission, false);
+      if (!record) return { kind: "unavailable" };
       characterState.missionsByAgentID[String(normalizedAgentID)] = record;
       return { kind: "offered", missionRecord: cloneValue(record) };
     }
@@ -7484,27 +7193,12 @@ function offerMission(characterID, agentRecord) {
     if (careerAgentMissions.isCareerChainClosed(characterState, agentRecord)) {
       return { kind: "unavailable" };
     }
-    // LU missions seam (b26): an LU mission object for this agent, else the stock pick below.
-    // `past` (C25): what the save says this pilot was offered, so a restart does not repeat it. Read only.
-    const externalMission = resolveExternalOffer(agentRecord, normalizedCharacterID, {
-      history: characterState.history,
-      lastMissionID: characterState.lastOfferedMissionIDByAgentID?.[normalizedAgentID],
-      sequence: state.nextMissionSequence,
-    });
-    if (externalMission === "unavailable") {
-      return { kind: "unavailable" };
-    }
-    if (externalMission && typeof externalMission === "object") {
-      const externalRecord = buildMissionRecord(state, characterState, agentRecord, null, 0, externalMission, false);
-      characterState.missionsByAgentID[String(normalizedAgentID)] = externalRecord;
-      return { kind: "offered", missionRecord: cloneValue(externalRecord) };
-    }
     const forcedMissionID = getForcedOfferMissionID();
     if (forcedMissionID) {
       const forcedClientMission = getMissionByID(forcedMissionID);
       if (isMissionOfferAllowedForAgent(agentRecord, forcedClientMission)) {
         const forcedRecord = buildMissionRecord(
-          state,
+          allocateMissionSequence(),
           characterState,
           agentRecord,
           null,
@@ -7512,8 +7206,10 @@ function offerMission(characterID, agentRecord) {
           forcedClientMission,
           false,
         );
-        characterState.missionsByAgentID[String(normalizedAgentID)] = forcedRecord;
-        return { kind: "offered", missionRecord: cloneValue(forcedRecord) };
+        if (forcedRecord) {
+          characterState.missionsByAgentID[String(normalizedAgentID)] = forcedRecord;
+          return { kind: "offered", missionRecord: cloneValue(forcedRecord) };
+        }
       }
     }
 
@@ -7527,12 +7223,24 @@ function offerMission(characterID, agentRecord) {
     const nextChainMissionID = careerAgentMissions.nextChainMissionID(agentRecord, completedHere);
     const nextChainMission = nextChainMissionID ? getMissionByID(nextChainMissionID) : null;
     if (nextChainMission && isMissionOfferAllowedForAgent(agentRecord, nextChainMission)) {
-      const chainRecord = buildMissionRecord(state, characterState, agentRecord, null, 0, nextChainMission, false);
-      characterState.missionsByAgentID[String(normalizedAgentID)] = chainRecord;
-      return { kind: "offered", missionRecord: cloneValue(chainRecord) };
+      const chainRecord = buildMissionRecord(allocateMissionSequence(), characterState, agentRecord, null, 0, nextChainMission, false);
+      if (chainRecord) {
+        characterState.missionsByAgentID[String(normalizedAgentID)] = chainRecord;
+        return { kind: "offered", missionRecord: cloneValue(chainRecord) };
+      }
     }
     // Missing content must not turn a partly completed chain into part 1.
     if (nextChainMissionID) return { kind: "unavailable" };
+
+    // LU: one random mix with the free pick below; null leaves the pick to stock.
+    const luMission = luMissionSeam.offer(agentRecord, normalizedCharacterID, characterState);
+    if (luMission) {
+      const luRecord = luMission === "unavailable" ? null
+        : buildMissionRecord(allocateMissionSequence(), characterState, agentRecord, null, 0, luMission, false);
+      if (!luRecord) return { kind: "unavailable" };
+      characterState.missionsByAgentID[String(normalizedAgentID)] = luRecord;
+      return { kind: "offered", missionRecord: cloneValue(luRecord) };
+    }
 
     // Ordinary Security agents must be backed by an allowlisted client mission.
     // Their scraped template pools are intentionally not a fallback offer source.
@@ -7542,7 +7250,8 @@ function offerMission(characterID, agentRecord) {
     const availableClientMission = pickMissionForAgent(agentRecord, normalizeInteger(
       characterState.missionSelectionCursorByAgentID[String(normalizedAgentID)],
       0,
-    ), characterState.lastOfferedMissionIDByAgentID?.[normalizedAgentID]);
+    ), characterState.lastOfferedMissionIDByAgentID?.[normalizedAgentID],
+    luMissionSeam.openStockMissions(agentRecord, characterState)); // LU: random, no quick repeats
     if (!pool.length && !availableClientMission) {
       return { kind: "unavailable" };
     }
@@ -7558,13 +7267,14 @@ function offerMission(characterID, agentRecord) {
       ? getMissionTemplateRecord(selectedMissionTemplateID)
       : null;
     const missionRecord = buildMissionRecord(
-      state,
+      allocateMissionSequence(),
       characterState,
       agentRecord,
       missionTemplate,
       cursor,
       availableClientMission,
     );
+    if (!missionRecord) return { kind: "unavailable" };
     characterState.missionsByAgentID[String(normalizedAgentID)] = missionRecord;
     return { kind: "offered", missionRecord: cloneValue(missionRecord) };
   });
@@ -7580,7 +7290,7 @@ function offerSpecificMission(characterID, agentRecord, clientMissionRecord) {
     return { success: false, errorMsg: "MISSION_NOT_AVAILABLE" };
   }
 
-  return mutateCharacterState(normalizedCharacterID, (characterState, state) => {
+  return mutateCharacterState(normalizedCharacterID, (characterState) => {
     if (isUnavailableCapturedEpicMission(characterState, agentRecord, clientMissionRecord.missionID)) {
       return { kind: "unavailable" };
     }
@@ -7590,14 +7300,12 @@ function offerSpecificMission(characterID, agentRecord, clientMissionRecord) {
       if (isUnavailableCareerMission(characterState, agentRecord, existingMissionRecord.contentID)) return { kind: "unavailable" };
       return { kind: "existing", missionRecord: cloneValue(existingMissionRecord) };
     }
-    // Owner M1 (port 261126.2): a conversation continuation never offers a hidden (broken) stock mission; a record
-    // the pilot already holds was returned above untouched.
-    if (isHiddenStockMission(clientMissionRecord.missionID)) return { kind: "unavailable" };
+    if (luMissionSeam.isHiddenStockMission(clientMissionRecord.missionID)) return { kind: "unavailable" }; // LU
     if (careerAgentMissions.isCareerChainClosed(characterState, agentRecord)) {
       return { kind: "unavailable" };
     }
     const missionRecord = buildMissionRecord(
-      state,
+      allocateMissionSequence(),
       characterState,
       agentRecord,
       null,
@@ -7605,6 +7313,7 @@ function offerSpecificMission(characterID, agentRecord, clientMissionRecord) {
       clientMissionRecord,
       false,
     );
+    if (!missionRecord) return { kind: "unavailable" };
     characterState.missionsByAgentID[String(normalizedAgentID)] = missionRecord;
     return { kind: "offered", missionRecord: cloneValue(missionRecord) };
   });
@@ -7723,25 +7432,6 @@ function deliverMissionTransportCargo(characterID, agentRecord, mission) {
   return { success: true, granted: true };
 }
 
-// The accept path is resumable: the offered identity, the courier cargo receipt and the
-// final accepted row are all re-fenced by the next Accept click, and every grant is
-// idempotent by key. So its three fences wait from the #430a shared budget (bounded,
-// answers pending) instead of taking the ordinary 5 s game-thread fence; a pending answer
-// reaches the pilot as 'click Accept again' (buildMissionAcceptRetryConversation).
-function missionAcceptFenceOptions(stage) {
-  return { syncWaitMs: getSyncWaitMs(), caller: `mission.accept.${stage}` };
-}
-
-// A commit fence that answered pending leaves the row already 'accepted' in memory but
-// arms no expiry timer and sends no journal update (the accepted early return answers
-// acceptedNow=false). Remember that record so the retry's durable identity recommit
-// answers acceptedNow and DoAction sends the journal change + 'accepted' notify.
-// Memory only: a restart just returns the retry to its old quiet idempotent answer.
-const pendingMissionAcceptCommits = new Set();
-function missionAcceptCommitKey(characterID, agentID, missionSequence) {
-  return `${characterID}:${agentID}:${missionSequence}`;
-}
-
 function acceptMission(characterID, agentRecord) {
   const existingMissionRecord = getMissionRecord(characterID, agentRecord && agentRecord.agentID);
   if (!existingMissionRecord) {
@@ -7757,11 +7447,6 @@ function acceptMission(characterID, agentRecord) {
     return { success: false, errorMsg: "MISSION_NOT_AVAILABLE" };
   }
   const existingStatus = normalizeText(existingMissionRecord.runtimeStatus, "").toLowerCase();
-  // An accepted write may still be ahead of disk after a failed fence. Its
-  // idempotent retry must recommit before acknowledging the accepted state.
-  const durableIdentity = flushMissionLifecycleTransition(existingStatus === "accepted"
-    ? "MISSION_ACCEPT_FLUSH_FAILED" : "MISSION_OFFER_FLUSH_FAILED", missionAcceptFenceOptions("identity"));
-  if (!durableIdentity.success) return durableIdentity;
   if (["offered", "accepted"].includes(existingStatus)) {
     const cargoResult = deliverMissionTransportCargo(characterID, agentRecord, existingMissionRecord);
     if (!cargoResult.success) return cargoResult;
@@ -7772,22 +7457,13 @@ function acceptMission(characterID, agentRecord) {
         return true;
       });
       if (!saved.success) return saved;
-      const fence = flushMissionLifecycleTransition("MISSION_CARGO_FLUSH_FAILED", missionAcceptFenceOptions("cargo"));
-      if (!fence.success) return fence;
     }
   }
   if (existingStatus !== "offered") {
-    const acceptedNow = existingStatus === "accepted" &&
-      pendingMissionAcceptCommits.delete(
-        missionAcceptCommitKey(characterID, agentRecord.agentID, existingMissionRecord.missionSequence),
-      );
-    if (acceptedNow) {
-      armMissionExpiryTimer(characterID, agentRecord.agentID, existingMissionRecord);
-    }
     return {
       success: true,
       data: cloneValue(existingMissionRecord),
-      acceptedNow,
+      acceptedNow: false,
     };
   }
   // The gift key names this offered mission sequence.
@@ -7845,15 +7521,6 @@ function acceptMission(characterID, agentRecord) {
     return cloneValue(missionRecord);
   });
   if (acceptResult?.success && acceptResult.data) {
-    const durableAccept = flushMissionLifecycleTransition("MISSION_ACCEPT_FLUSH_FAILED", missionAcceptFenceOptions("commit"));
-    if (!durableAccept.success) {
-      if (durableAccept.pending === true) {
-        pendingMissionAcceptCommits.add(
-          missionAcceptCommitKey(characterID, agentRecord.agentID, acceptResult.data.missionSequence),
-        );
-      }
-      return durableAccept;
-    }
     armMissionExpiryTimer(characterID, agentRecord.agentID, acceptResult.data);
   }
   return {
@@ -7894,8 +7561,7 @@ function declineMissionOffer(characterID, agentRecord, expectedMission, declined
   });
   if (!result.success) return result;
   if (!result.data?.missionRecord) return { success: false, errorMsg: "MISSION_NOT_OFFERED" };
-  const durable = flushMissionLifecycleTransition("MISSION_DECLINE_FLUSH_FAILED");
-  return durable.success ? result : durable;
+  return missionSaveFences.fenced("missionRuntimeState", result, "MISSION_DECLINE_FLUSH_FAILED");
 }
 
 function buildMissionQuitStandingIdempotencyKey(agentID, missionRecord, transition = "quit") {
@@ -7931,12 +7597,7 @@ function commitMissionStandingEvent(characterID, agent, mission, outcome, transi
     return { success: false, errorMsg: "MISSION_STANDING_WRITE_FAILED" };
   }
   if (!result?.success) return result || { success: false, errorMsg: "MISSION_STANDING_WRITE_FAILED" };
-  try {
-    const durable = database.flushTableSync("characters");
-    return durable?.success ? result : { success: false, errorMsg: durable?.errorMsg || "MISSION_STANDING_FLUSH_FAILED" };
-  } catch (_error) {
-    return { success: false, errorMsg: "MISSION_STANDING_FLUSH_FAILED" };
-  }
+  return missionSaveFences.fenced("characters", result, "MISSION_STANDING_FLUSH_FAILED");
 }
 
 function finishMissionDecline(characterID, agent, mission) {
@@ -7953,6 +7614,7 @@ function finishMissionDecline(characterID, agent, mission) {
   const declinedAtMs = normalizeMissionQuitTimestamp(null, receipt?.createdAt).unixTimeMs;
   const result = declineMissionOffer(characterID, agent, mission, declinedAtMs);
   if (!result.success) return result;
+  clearMissionExpiryTimer(characterID, agentID);
   notifyEpicJournalChange(characterID, result.data.missionRecord);
   notifyMissionChange(characterID, AGENT_MISSION_DECLINED, agentID);
   return result;
@@ -8172,9 +7834,8 @@ function quitMission(characterID, agentRecord, options = {}) {
       ? { success: false, errorMsg: "MISSION_NOT_ACCEPTED" }
       : quitResult;
   }
-
-  const durableQuit = flushMissionLifecycleTransition("MISSION_QUIT_FLUSH_FAILED");
-  if (!durableQuit.success) return durableQuit;
+  const savedQuit = missionSaveFences.fenced("missionRuntimeState", quitResult, "MISSION_QUIT_FLUSH_FAILED");
+  if (!savedQuit.success) return savedQuit;
 
   cleanupMissionBookmarks(characterID, missionRecord);
   const dungeonInstanceID = normalizePositiveInteger(
@@ -8269,20 +7930,9 @@ function buildMissionCargoSettlementInputs(characterID, missionRecord) {
     0,
   );
   if (currentDockedLocationID === dropoffLocationID || isCapturedInSpaceMissionDropoff(characterID, missionRecord)) {
-    const activeShip = getActiveShipItem(characterID);
-    const activeShipID = normalizePositiveInteger(activeShip && activeShip.itemID, 0);
-    if (activeShipID > 0) {
-      // LU #401: consume from the same ship holds the progress snapshot counted, so ore split
-      // between the mining hold and the cargo hold is allocated as one pool.
-      const cargoHoldLegs = allocate(listMissionShipHoldStacks(
-        characterID,
-        activeShipID,
-        missionRecord,
-        cargoTypeID,
-      ));
-      if (cargoHoldLegs) {
-        return { success: true, data: cargoHoldLegs };
-      }
+    const shipHoldLegs = allocate(listActiveShipMissionStacks(characterID, cargoTypeID));
+    if (shipHoldLegs) {
+      return { success: true, data: shipHoldLegs };
     }
   }
   return { success: false, errorMsg: "MISSION_CARGO_NOT_FOUND" };
@@ -8493,7 +8143,7 @@ function reportMissionCompletionToAchievements(characterID, agentRecord, mission
 // published ore requirements. Other storyline families need level mappings.
 const STORYLINE_TRADE_MISSION_IDS = Object.freeze({ 1: 15553, 2: 15554, 3: 15555, 4: 15556, 5: 15552 });
 
-function issueStorylineOffer(state, characterState, milestone) {
+function issueStorylineOffer(characterState, milestone) {
   if (!milestone.reachedMilestone) return null;
   const mission = getMissionByID(STORYLINE_TRADE_MISSION_IDS[milestone.missionLevel]);
   if (!mission || mission.missionKind !== "trade" || !(mission.isStoryline || mission.isGenericStoryline) ||
@@ -8513,23 +8163,31 @@ function issueStorylineOffer(state, characterState, milestone) {
   const agent = selected && getAgentRecord(selected.agentID);
   if (!agent) return null;
 
-  const recorded = markStorylineMilestoneIssued(characterState, {
-    ...milestone,
-    agentID: agent.agentID,
-    missionSequence: state.nextMissionSequence,
-    contentID: mission.missionID,
-  });
-  if (!recorded.recorded) return null;
-  const record = buildMissionRecord(state, characterState, {
+  // One number for the milestone and the offer it issues. The milestone is
+  // recorded as issued only once there is an offer to issue.
+  const missionSequence = allocateMissionSequence();
+  const record = buildMissionRecord(missionSequence, characterState, {
     ...agent,
     level: milestone.missionLevel,
     missionKind: mission.missionKind,
     missionTypeLabel: buildStorylineMissionTypeLabel(agent, mission),
     importantMission: true,
   }, null, 0, mission, false);
+  if (!record) return null;
+  const recorded = markStorylineMilestoneIssued(characterState, {
+    ...milestone,
+    agentID: agent.agentID,
+    missionSequence,
+    contentID: mission.missionID,
+  });
+  if (!recorded.recorded) return null;
   characterState.missionsByAgentID[String(agent.agentID)] = record;
   return agent.agentID;
 }
+
+// offerSpecificMission's refusals of a mission the agent will not offer (as
+// opposed to a failed write).
+const CONTINUATION_REFUSALS = new Set(["INVALID_AGENT_OR_MISSION", "MISSION_NOT_AVAILABLE"]);
 
 function finalizeMissionCompletion(
   characterID,
@@ -8547,7 +8205,7 @@ function finalizeMissionCompletion(
   }
 
   let completedEpicArcID = 0;
-  const cleanupResult = mutateCharacterState(characterID, (characterState, state) => {
+  const cleanupResult = mutateCharacterState(characterID, (characterState) => {
     const activeMission = characterState.missionsByAgentID[String(agentID)];
     if (
       !activeMission ||
@@ -8611,7 +8269,7 @@ function finalizeMissionCompletion(
     return {
       finalized: true,
       completedNow: true,
-      storylineAgentID: issueStorylineOffer(state, characterState, storylineMilestone),
+      storylineAgentID: issueStorylineOffer(characterState, storylineMilestone),
       missionRecord: cloneValue(activeMission),
     };
   });
@@ -8624,15 +8282,12 @@ function finalizeMissionCompletion(
       ? { success: false, errorMsg: "MISSION_STATE_CHANGED" }
       : cleanupResult;
   }
+  const savedCompletion = missionSaveFences.fenced(
+    ["missionRuntimeState", "characters"], cleanupResult, "MISSION_COMPLETION_FLUSH_FAILED");
+  if (!savedCompletion.success) return savedCompletion;
 
-  const careerCompletionFlush = database.flushTableSync("missionRuntimeState");
-  if (!careerCompletionFlush?.success) return { success: false,
-    errorMsg: careerCompletionFlush?.errorMsg || "MISSION_COMPLETION_FLUSH_FAILED" };
-  const careerStandingFlush = database.flushTableSync("characters");
-  if (!careerStandingFlush?.success) return { success: false,
-    errorMsg: careerStandingFlush?.errorMsg || "MISSION_STANDING_FLUSH_FAILED" };
   cleanupMissionBookmarks(characterID, missionRecord);
-  // Best-effort delivery follows the durable mission write. Reconnect and
+  // Best-effort delivery follows the mission write. Reconnect and
   // subsequent season reads recover progress without re-crediting the mission.
   try {
     const session = sessionRegistry.getSessions().find(entry =>
@@ -8658,7 +8313,9 @@ function finalizeMissionCompletion(
     notifyEpicJournalChange(characterID, cleanupResult.data.missionRecord || missionRecord);
     notifyMissionChange(characterID, AGENT_MISSION_COMPLETED, agentID);
     if (cleanupResult.data.storylineAgentID) {
-      notifyStorylineOfferLifecycleChange(characterID, cleanupResult.data.storylineAgentID, "offered");
+      const storylineAgentID = cleanupResult.data.storylineAgentID;
+      armMissionExpiryTimer(characterID, storylineAgentID, getMissionRecord(characterID, storylineAgentID));
+      notifyStorylineOfferLifecycleChange(characterID, storylineAgentID, "offered");
     }
     if (completedEpicArcID > 0) {
       try {
@@ -8705,21 +8362,34 @@ function finalizeMissionCompletion(
       );
       const offeredMission = offerResult && offerResult.data &&
         offerResult.data.missionRecord;
-      if (!offerResult.success || !offeredMission) {
-        return offerResult.success
-          ? { success: false, errorMsg: "MISSION_CONTINUATION_FAILED" }
-          : offerResult;
+      // A write that failed is tried again with the turn-in. Anything else
+      // that keeps the agent from offering the continuation does not clear on
+      // a retry, and the completed mission is already cleared above: the
+      // turn-in finishes without the continuation, so its settlement can be
+      // answered and deliver.
+      if (!offerResult.success && !CONTINUATION_REFUSALS.has(offerResult.errorMsg)) {
+        return offerResult;
       }
-      if (
-        normalizeMissionContentID(offeredMission.contentID, null) !==
-        continuationMissionID
-      ) {
-        return { success: false, errorMsg: "MISSION_CONTINUATION_CONFLICT" };
+      const refusal = !offerResult.success
+        ? offerResult.errorMsg
+        : !offeredMission
+        ? "unavailable"
+        : normalizeMissionContentID(offeredMission.contentID, null) !== continuationMissionID
+        ? `agent holds mission ${offeredMission.contentID}`
+        : "";
+      if (refusal) {
+        log.warn(
+          `[AgentMissionRuntime] continuation not offered char=${characterID} ` +
+            `agent=${nextAgentID} mission=${continuationMissionID} ` +
+            `after=${missionSequence}: ${refusal}`,
+        );
+        return {
+          success: true,
+          data: { ...cleanupResult.data, continuation: null },
+        };
       }
-      // The offered successor must outlive this process before its settlement
-      // can discard the frozen continuation and acknowledge finalization.
-      const durableOffer = flushMissionLifecycleTransition("MISSION_CONTINUATION_FLUSH_FAILED");
-      if (!durableOffer.success) return durableOffer;
+      const savedOffer = missionSaveFences.fenced("missionRuntimeState", offerResult, "MISSION_CONTINUATION_FLUSH_FAILED");
+      if (!savedOffer.success) return savedOffer;
       if (offerResult.data.kind === "offered") {
         notifyMissionChange(characterID, AGENT_MISSION_OFFERED, nextAgentID);
         notifyEpicJournalChange(characterID, offeredMission);
@@ -8953,10 +8623,114 @@ function getMissionBriefingInfo(characterID, agentID) {
   );
 }
 
-function getMissionJournalInfo(characterID, agentID) {
+function readPendingStorylineOffer(characterID, agentRecord, offer) {
+  const mission = buildPendingStorylineOfferMissionRecord(agentRecord, offer);
+  if (!mission) return null;
+
+  const agentID = agentRecord.agentID;
+  const expiry = fileTimeStringToBigInt(offer.expiresAtFileTime);
+  if (expiry > 0n && expiry <= nowFileTimeBigInt()) {
+    const expired = mutateCharacterState(characterID, (character) => {
+      const pending = character.storylineProgress?.pendingOffersByAgentID?.[agentID];
+      if (character.missionsByAgentID[agentID] || !pending ||
+          pending.status !== "pending" || pending.missionSequence !== offer.missionSequence ||
+          pending.expiresAtFileTime !== offer.expiresAtFileTime) return false;
+      return transitionPendingStorylineOffer(character, agentID, "expired").transitioned;
+    });
+    if (expired.success) {
+      if (expired.data) {
+        clearMissionExpiryTimer(characterID, agentID);
+        notifyStorylineOfferLifecycleChange(characterID, agentID, "expired");
+      }
+      return null;
+    }
+  }
+  armMissionExpiryTimer(characterID, agentID, mission);
+  return mission;
+}
+
+function openPendingStorylineOffer(characterID, agentRecord) {
+  const agentID = agentRecord.agentID;
+  const pending = getCharacterStateSnapshot(characterID)?.storylineProgress?.pendingOffersByAgentID?.[agentID];
+  if (!readPendingStorylineOffer(characterID, agentRecord, pending)) return null;
+
+  // A conversation needs the full mission record to run Accept and Decline.
+  // Move the existing offer and its identity in the same persistence write.
+  const result = mutateCharacterState(characterID, (character) => {
+    const existing = character.missionsByAgentID[String(agentID)];
+    if (existing) return cloneValue(existing);
+
+    const offers = character.storylineProgress?.pendingOffersByAgentID;
+    const offer = offers?.[agentID];
+    const projection = buildPendingStorylineOfferMissionRecord(agentRecord, offer);
+    const definition = projection && getClientMissionRecord(projection);
+    if (!definition) return null;
+
+    const expiry = fileTimeStringToBigInt(offer.expiresAtFileTime);
+    if (expiry > 0n && expiry <= nowFileTimeBigInt()) return null;
+
+    // The offer already holds the sequence it was issued under; the counter is
+    // past it, and the write raises the counter should a record reach it.
+    const reservedSequence = normalizePositiveInteger(projection.missionSequence, 0);
+    const mission = buildMissionRecord(reservedSequence || allocateMissionSequence(), character, {
+      ...agentRecord,
+      level: offer.missionLevel ?? agentRecord.level,
+      missionKind: definition.missionKind,
+      missionTypeLabel: projection.missionTypeLabel,
+      importantMission: true,
+    }, null, 0, definition, false);
+    if (!mission) {
+      // A record the startup reconcile would remove: the offer can never open,
+      // so it is closed now rather than left queued (and tried) for good.
+      transitionPendingStorylineOffer(character, agentID, "expired");
+      return { expiredOffer: true };
+    }
+    mission.offeredAtFileTime = projection.offeredAtFileTime || mission.offeredAtFileTime;
+    mission.expiresAtFileTime = projection.expiresAtFileTime || mission.expiresAtFileTime;
+    character.missionsByAgentID[String(agentID)] = mission;
+    delete offers[agentID];
+    return cloneValue(mission);
+  });
+  if (!result.success) return null;
+  if (result.data?.expiredOffer === true) {
+    clearMissionExpiryTimer(characterID, agentID);
+    notifyStorylineOfferLifecycleChange(characterID, agentID, "expired");
+    return null;
+  }
+  return result.data;
+}
+
+function getMissionRecordForJournalRead(characterID, agentRecord) {
+  const agentID = agentRecord.agentID;
+  const mission = getMissionRecordForRead(characterID, agentID);
+  if (mission) return mission;
+
+  const character = getCharacterStateSnapshot(characterID);
+  return readPendingStorylineOffer(
+    characterID,
+    agentRecord,
+    character?.storylineProgress?.pendingOffersByAgentID?.[agentID],
+  );
+}
+
+function getFleetMissionSnapshot(characterID, agentRecord) {
+  const agentID = agentRecord.agentID;
+  // Fleet viewers cannot grant cargo, sync objectives, or advance a mission's expiry.
+  const stored = getMissionRecord(characterID, agentID);
+  const offer = stored ? null : getCharacterStateSnapshot(characterID)?.storylineProgress?.pendingOffersByAgentID?.[agentID];
+  const mission = stored || buildPendingStorylineOfferMissionRecord(agentRecord, offer);
+  if (!mission) return null;
+  const expiry = fileTimeStringToBigInt(mission.expiresAtFileTime);
+  return expiry > 0n && expiry <= nowFileTimeBigInt() ? null : mission;
+}
+
+function getMissionJournalInfo(characterID, agentID, { readOnly = false } = {}) {
   const agentRecord = getAgentRecord(agentID);
-  const missionRecord = getMissionRecordForRead(characterID, agentID);
-  if (!agentRecord || !missionRecord) {
+  if (!agentRecord) return null;
+  const missionRecord = readOnly
+    ? getFleetMissionSnapshot(characterID, agentRecord)
+    : getMissionRecordForJournalRead(characterID, agentRecord);
+  if (!missionRecord) {
     return null;
   }
 
@@ -8968,10 +8742,13 @@ function getMissionJournalInfo(characterID, agentID) {
   );
 }
 
-function getMissionObjectiveInfo(characterID, agentID) {
+function getMissionObjectiveInfo(characterID, agentID, { readOnly = false } = {}) {
   const agentRecord = getAgentRecord(agentID);
-  const missionRecord = getMissionRecordForRead(characterID, agentID);
-  if (!agentRecord || !missionRecord) {
+  if (!agentRecord) return null;
+  const missionRecord = readOnly
+    ? getFleetMissionSnapshot(characterID, agentRecord)
+    : getMissionRecordForRead(characterID, agentID);
+  if (!missionRecord) {
     return null;
   }
 
@@ -8988,7 +8765,7 @@ function getMissionKeywords(characterID, agentID, contentID = null) {
     return {};
   }
   const missionRecord =
-    getMissionRecordForRead(characterID, agentID) ||
+    getMissionRecordForJournalRead(characterID, agentRecord) ||
     (contentID
       ? {
           contentID: normalizeMissionContentID(contentID, null),
@@ -9096,19 +8873,26 @@ function markMissionObjectiveComplete(characterID, options = {}) {
 }
 
 function removeOfferFromJournal(characterID, agentID) {
-  const missionRecord = getMissionRecord(characterID, agentID);
-  if (
-    !missionRecord ||
-    normalizeText(missionRecord.runtimeStatus, "offered") !== "offered"
-  ) {
-    return null;
-  }
+  const agent = getAgentRecord(agentID);
+  if (!agent) return null;
+  const key = String(agent.agentID);
+  const removed = mutateCharacterState(characterID, (characterState) => {
+    const active = characterState.missionsByAgentID[key];
+    if (active) {
+      if (normalizeText(active.runtimeStatus, "offered") !== "offered") return false;
+      delete characterState.missionsByAgentID[key];
+      return true;
+    }
 
-  mutateCharacterState(characterID, (characterState) => {
-    delete characterState.missionsByAgentID[String(agentID)];
+    const pending = characterState.storylineProgress?.pendingOffersByAgentID;
+    if (!buildPendingStorylineOfferMissionRecord(agent, pending?.[key])) return false;
+    delete pending[key];
     return true;
   });
-  notifyMissionChange(characterID, AGENT_MISSION_OFFER_REMOVED, agentID);
+  if (removed.success && removed.data) {
+    clearMissionExpiryTimer(characterID, agent.agentID);
+    notifyMissionChange(characterID, AGENT_MISSION_OFFER_REMOVED, agent.agentID);
+  }
   return null;
 }
 
@@ -9166,10 +8950,7 @@ function buildAgentInteractionActionPayload(agentRecord, missionRecord, nextMiss
       getRuntimeMissionTemplateRecord(missionRecord),
     ),
     "Mission Title ID": titleID,
-    // The client reads briefingData["ContentID"] for every choice button once the mission has
-    // extra-info text (GetSpecialInteractionHTML); without the key it raises KeyError and the agent
-    // window opens blank (Blood Stained Stars 14141). Same null the offer briefing carries.
-    "ContentID": null,
+    "ContentID": null, // LU: the client reads it from every choice button (blank window at 14141 without it)
     "Mission Briefing ID":
       getMissionMessageID(clientMissionRecord, "messages.mission.extrainfo.body") ||
       getMissionMessageID(nextMissionRecord, "messages.mission.briefing") ||
@@ -9321,8 +9102,8 @@ function resolveIdleConversationContentID(agentRecord, characterID) {
     0,
   );
   // Idle greeting metadata is not a new offer. Keep it stable and consume no
-  // Security offer draw; offerMission stores the one actual selected record.
-  const selectedMission = isOrdinarySecurityAgent(agentRecord)
+  // Security or Distribution offer draw; offerMission stores the one actual selected record.
+  const selectedMission = isOrdinarySecurityAgent(agentRecord) || isOrdinaryDistributionAgent(agentRecord)
     ? getMissionByID(listClientMissionIDsForAgent(agentRecord)[0])
     : pickMissionForAgent(agentRecord, selectionCursor);
   return normalizeMissionContentID(selectedMission && selectedMission.missionID, null);
@@ -9398,34 +9179,6 @@ function buildIdleConversation(agentRecord, characterID) {
       [AGENT_DIALOGUE_ACTION_TOKEN_REQUEST, AGENT_DIALOGUE_BUTTON_REQUEST_MISSION],
     ],
     lastActionInfo: buildDefaultMissionLastActionInfo(),
-  };
-}
-
-// An Accept whose save fence answered pending or failed is not lost: the offer (or the
-// staged accepted row) is still there, and the next Accept click recommits it. Tell the
-// pilot to retry instead of dropping them to the idle talk. The retried accept is
-// idempotent (offered->accepted guard, cargo receipt, gift key): nothing is granted twice.
-const MISSION_ACCEPT_RETRY_TEXT =
-  "The agent's systems are still saving. The mission was not accepted yet; please click Accept again.";
-function isMissionSaveRetryableFailure(result) {
-  if (!result) return false;
-  const reason = normalizeText(result.errorMsg, "");
-  return result.pending === true || reason === "FLUSH_PENDING" || reason === "FLUSH_ERROR" ||
-    reason === "WRITE_FAILED" || /_FLUSH_FAILED$/.test(reason) || /_NOT_DURABLE$/.test(reason);
-}
-function buildMissionAcceptRetryConversation(agentRecord, characterID) {
-  const missionRecord = getMissionRecord(characterID, agentRecord && agentRecord.agentID);
-  if (!missionRecord) return buildIdleConversation(agentRecord, characterID);
-  return {
-    ...buildOfferedConversation(
-      agentRecord,
-      missionRecord,
-      getRuntimeMissionTemplateRecord(missionRecord),
-    ),
-    agentSays: [
-      MISSION_ACCEPT_RETRY_TEXT,
-      resolveClientMissionContentID(missionRecord),
-    ],
   };
 }
 
@@ -9521,10 +9274,8 @@ function buildAcceptedConversation(
       : buildConversationAgentSays(
           missionRecord,
           clientMissionRecord,
-          // LU port seam (#572): right after Accept an LU mission answers with its own accepted line.
-          actionResponse && isLuExternalMissionID(missionRecord && missionRecord.contentID)
-            ? ["messages.mission.accepted.agentsays", "messages.root.missioninprogress.agentsays", "messages.mission.briefing"] :
           [
+            ...luMissionSeam.acceptedAgentSaysKeys(missionRecord, actionResponse),
             "messages.root.missioninprogress.agentsays",
             "messages.mission.accepted.agentsays",
             "messages.mission.briefing",
@@ -9906,13 +9657,6 @@ function doAgentAction(characterID, agentID, actionID = null, options = {}) {
       },
     };
   }
-  // A failed terminal flush can leave a closed career record ahead of disk in
-  // cache. Recommit it before any subsequent unavailable/idle acknowledgement.
-  if (careerAgentMissions.isCareerChainClosed(getCharacterStateSnapshot(normalizedCharacterID), agentRecord)) {
-    const durable = flushMissionLifecycleTransition("MISSION_CAREER_CLOSURE_FLUSH_FAILED");
-    if (!durable.success) return durable;
-  }
-
   const rawActionID =
     actionID === null || actionID === undefined
       ? null
@@ -9923,13 +9667,16 @@ function doAgentAction(characterID, agentID, actionID = null, options = {}) {
   let normalizedActionID = rawActionID === null
     ? null
     : normalizeAgentDialogueActionID(rawActionID);
-  const rawMission = getMissionRecord(normalizedCharacterID, agentID);
-  if (normalizeText(rawMission?.runtimeStatus, "").toLowerCase() === "accepted") {
-    // REQUEST/View/Defer also acknowledge acceptance without calling its
-    // mutator. Do not expose an unfenced cached acceptance through those paths.
-    const durable = flushMissionLifecycleTransition("MISSION_ACCEPT_FLUSH_FAILED");
-    if (!durable.success) return durable;
-  }
+  const storyOfferAction = normalizedActionID === null ||
+    normalizedActionID === AGENT_DIALOGUE_BUTTON_REQUEST_MISSION ||
+    normalizedActionID === AGENT_DIALOGUE_BUTTON_VIEW_MISSION ||
+    normalizedActionID === AGENT_DIALOGUE_BUTTON_ACCEPT ||
+    normalizedActionID === AGENT_DIALOGUE_BUTTON_ACCEPT_REMOTELY ||
+    normalizedActionID === AGENT_DIALOGUE_BUTTON_DECLINE;
+  const rawMission = getMissionRecord(normalizedCharacterID, agentID) ??
+    (storyOfferAction && storylineAgentSelector.isStorylineAgentRecord(agentRecord)
+      ? openPendingStorylineOffer(normalizedCharacterID, agentRecord)
+      : null);
   const unfinishedQuitTime = getUnfinishedMissionQuitTime(
     normalizedCharacterID,
     agentRecord,
@@ -10146,16 +9893,12 @@ function doAgentAction(characterID, agentID, actionID = null, options = {}) {
         ),
       };
     }
-    const acceptResult = acceptMission(normalizedCharacterID, agentRecord);
+    const acceptResult = missionSaveFences.accept(normalizedCharacterID, agentRecord, acceptMission);
     if (!acceptResult.success || !acceptResult.data) {
-      log.warn(
-        `[MissionDebug] accept-refused reason=${normalizeText(acceptResult && acceptResult.errorMsg, "UNKNOWN")} ` +
-          `char=${normalizedCharacterID} agent=${agentID} pending=${acceptResult && acceptResult.pending === true}`,
-      );
-      // A refused save is not a refused mission: keep the offer on screen and say so.
-      return { success: true, data: isMissionSaveRetryableFailure(acceptResult)
-        ? buildMissionAcceptRetryConversation(agentRecord, normalizedCharacterID)
-        : buildIdleConversation(agentRecord, normalizedCharacterID) };
+      return { success: true, data: missionSaveFences.acceptRetryConversation(acceptResult,
+        getMissionRecord(normalizedCharacterID, agentID),
+        (mission) => buildOfferedConversation(agentRecord, mission, getRuntimeMissionTemplateRecord(mission))) ||
+        buildIdleConversation(agentRecord, normalizedCharacterID) };
     }
     if (acceptResult.acceptedNow === true) {
       // TQ order: OnEpicJournalChange goes out before 'accepted'.
@@ -10374,7 +10117,6 @@ module.exports = {
   AGENT_DIALOGUE_BUTTON_QUIT,
   AGENT_DIALOGUE_BUTTON_REQUEST_MISSION,
   AGENT_DIALOGUE_BUTTON_VIEW_MISSION,
-  MISSION_ACCEPT_RETRY_TEXT,
   MISSION_PLACEHOLDER_COMPLETE_NOTE,
   MISSION_PLACEHOLDER_NOTE,
   canUseAgent,
@@ -10422,18 +10164,17 @@ module.exports = {
   notifyStorylineOfferLifecycleChange,
   removeOfferFromJournal,
   syncMissionRecordForDungeonInstance,
-  rebuildAcceptedMissionSite,
   notifyMissionInventoryChanges,
   reconcileUnavailableContentPackMissions,
   offerSpecificMission,
-  setExternalMissionHooks,
   evaluateMissionProgress,
-  noteMissionObjectiveLootedFromWreck,
   finalizeMissionCompletion,
-  getPendingMissionBonusDecision,
+  ...luMissionSeam.runtimeExports,
+  ensureMissionSiteState, // LU: stockSeam.rebuildAcceptedMissionSite runs the accept-time site step
+  getRuntimeMissionTemplateRecord,
   _testing: {
+    buildAgentInteractionActions, // LU
     getAgentInteractionChoiceMissionIDs,
-    buildAgentInteractionActions,
     buildEncounterObjectiveState, buildEncounterDestroyObjectiveTuple, buildEncounterDestroyAllObjectiveTuple,
     buildBloodStainedStarsObjectiveTuple: buildBloodStainedStarsRemainingObjectiveTuple,
     notifyMissionTrackerUpdate,

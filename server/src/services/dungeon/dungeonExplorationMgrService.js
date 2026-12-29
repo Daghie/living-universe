@@ -9,6 +9,9 @@ const path = require("path");
 
 const BaseService = require(path.join(__dirname, "../baseService"));
 const log = require(path.join(__dirname, "../../utils/logger"));
+const dungeonRuntime = require("./dungeonRuntime");
+const { resolveSessionCharacterID } = require("../_shared/sessionIdentity");
+const { toFileTimeFromMs } = require("../../space/runtime/runtimeClock");
 const signatureRuntime = require(path.join(
   __dirname,
   "../exploration/signatures/signatureRuntime",
@@ -35,6 +38,30 @@ const ESCALATING_PATH_HEADER = Object.freeze([
   "journalEntryTemplateID",
   "expiryTime",
 ]);
+
+function buildExpeditionRow(instance) {
+  const { instanceID, sourceDungeonID: destinationDungeonID, solarSystemID, metadata } = instance;
+  return [
+    instanceID,
+    buildKeyVal([
+      ["instanceID", instanceID],
+      ["destDungeonID", destinationDungeonID],
+      ["solarSystemID", solarSystemID],
+    ]),
+    buildKeyVal([
+      ["dungeonID", metadata.sourceDungeonID],
+      ["dungeonNameID", metadata.sourceDungeonNameID],
+    ]),
+    buildKeyVal([
+      ["dungeonID", destinationDungeonID],
+      ["dungeonNameID", instance.dungeonNameID],
+      ["factionID", instance.factionID],
+      ["difficulty", instance.difficulty],
+    ]),
+    metadata.journalEntryTemplateID,
+    toFileTimeFromMs(instance.timers.expiresAtMs),
+  ];
+}
 
 function buildDungeonInstanceEntry(site) {
   return buildKeyVal([
@@ -84,25 +111,32 @@ class DungeonExplorationMgrService extends BaseService {
     super("dungeonExplorationMgr");
   }
 
-  buildEscalatingPathDetails() {
-    log.debug("[DungeonExplorationMgr] GetMyEscalatingPathDetails");
+  buildEscalatingPathDetails(characterID) {
+    const now = Date.now();
+    const instances = characterID ? dungeonRuntime.listInstancesByLifecycle("active", {
+      siteOrigin: "expedition_award",
+      ownerCharacterID: characterID,
+    }) : [];
     return buildRowset(
       [...ESCALATING_PATH_HEADER],
-      [],
+      instances.filter(instance => instance.timers.expiresAtMs > now).map(buildExpeditionRow),
       "eve.common.script.sys.rowset.Rowset",
     );
   }
 
-  Handle_GetMyEscalatingPathDetails() {
-    return buildCachedMethodCallResult(this.buildEscalatingPathDetails(), {
+  Handle_GetMyEscalatingPathDetails(args, session) {
+    const characterID = resolveSessionCharacterID(session);
+    return buildCachedMethodCallResult(this.buildEscalatingPathDetails(characterID), {
       serviceName: this.name,
       method: "GetMyEscalatingPathDetails",
+      sessionInfo: "charid",
+      sessionInfoValue: characterID,
       versionCheck: "always",
     });
   }
 
-  GetMyEscalatingPathDetails() {
-    return this.Handle_GetMyEscalatingPathDetails();
+  GetMyEscalatingPathDetails(args, session) {
+    return this.Handle_GetMyEscalatingPathDetails(args, session);
   }
 
   buildInstancesForSolarSystem(systemID) {

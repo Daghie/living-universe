@@ -131,6 +131,8 @@ attachSession(session, shipItem, options = {}) {
     const dungeonTrackingRuntime = lazyRequire(
       "../services/dungeon/dungeonTrackingRuntime",
     );
+    require(path.join(runtimeEntryDirname, "../_secondary/knownSpaceGasSites"))
+      .fitSavedShip(this, shipEntity, dungeonTrackingRuntime); // LU: saved inside one of its gas sites
     const rawCurrentDungeonInstanceID = shipEntity.dungeonCurrentInstanceID;
     const hasPersistedCurrentDungeonInstanceID =
       hasRuntimePersistentIdentityValue(rawCurrentDungeonInstanceID);

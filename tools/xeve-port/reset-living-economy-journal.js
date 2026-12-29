@@ -35,6 +35,7 @@ try {
 }
 
 const db = new Database(DB, { readonly: check });
+if (!check) require('../../server/src/_secondary/luWorldLevelGate').assertWorldLevelBeforeUpgrade(db);
 const row = db.prepare("SELECT json FROM npcRuntimeState WHERE key='livingEconomy'").get();
 if (!row) {
   console.log('no npcRuntimeState./livingEconomy document - nothing to repair');

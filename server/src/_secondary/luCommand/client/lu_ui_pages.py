@@ -693,6 +693,11 @@ def lu_ui_settings_components(env):
                      (plans.get('funding') or {}).get('stance'),
                      lambda value: call('SetMarketStance', {'stance': value}), width=120, enabled=ceo,
                      align=C.CENTERLEFT)
+        elif key == 'haulRoutes':
+            window.K(parent, [('Safer', 'safer'), ('Shorter', 'shorter')],
+                     (plans.get('haulRoutes') or {}).get('style'),
+                     lambda value: call('SetHaulRoutes', {'style': value}), width=120, enabled=ceo,
+                     align=C.CENTERLEFT)
         elif key == 'buying':
             buying = plans.get('shipBuying') or {}
             env['switch'](parent, bool(buying.get('enabled')), lambda value: None, enabled=False,

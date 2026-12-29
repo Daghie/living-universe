@@ -11,6 +11,7 @@ const F = require("./helpers/luUpdateP5Fakes");
 const { WORLD, MARKET, abs, writeFile, readText, tempDir, snapshot, makeInstall, makePackage, fakeDeps, nextNow, sha, addStandardMarketCarry, CARRY_REL, CARRY_SUMS_REL } = F;
 const update = require("../../tools/lu-update/update.js");
 const gate = require("../../tools/lu-update/hotGate.js");
+const marketProgram = require("../../tools/lu-update/marketProgram.js");
 const hotBackup = require("../../tools/lu-update/hotBackup.js");
 
 const GOOD = "server/src/services/fix/launchFix.js";
@@ -51,6 +52,27 @@ test("an eligible hot-apply changes only the program files and leaves the world 
   assert.equal(deps.state.readState(root), null);
   assert.equal(JSON.parse(readText(root, "config/lu-version.json")).bundle, 23);
   assert.ok(!fs.existsSync(abs(root, "_local/startup-readiness")) || true);
+});
+
+// A full LU install under Setup v1.24.1: its helper wants the release in the market record's name, and a
+// hot-apply writes a new release stamp over unchanged market sources.
+test("(R11) a hot-apply on a v1.24.1 folder warns about the market record, in the plan and in the result", { skip: process.platform !== "linux" && "the launcher's market record is Linux only" }, async t => {
+  const root = installWithGood(t);
+  writeFile(root, "_local/lu-install/install.json", JSON.stringify({ schema: "lu.full-install.v1" }));
+  writeFile(root, ".evejs-linux-tools/evejs-linux-lu-compat.py", `        "marketProfile": f"lu-{stamp['luRelease']}-market",\n`);
+  const pkg = hotPackage(t, root), deps = fakeDeps();
+  const runtime = marketProgram.linuxRuntimeRoot(fs.realpathSync.native(root));
+  t.after(() => fs.rmSync(runtime, { recursive: true, force: true }));
+  const digest = marketProgram.sourceDigest(pkg);
+  assert.ok(digest, "fixture: the release has market sources");
+  writeFile(path.join(runtime, "market-builds", digest.toLowerCase()), "build.json", JSON.stringify({ marketProfile: "lu-261110.1-market" }));
+  const warning = /The market may not start until you have run the current Linux Setup \(v1\.24\.2 or newer\) and chosen 'Prepare\/verify runtime compatibility'/;
+  for (const extra of [{ dryRun: true }, {}]) {
+    const result = await hot(root, pkg, deps, extra);
+    assert.equal(result.ok, true, JSON.stringify(result.refusals));
+    assert.match(result.lines.join("\n"), warning);
+    assert.match(result.warnings.join("\n"), warning);
+  }
 });
 
 const pinnedOf = (deps, root, name) => deps.backup.listBackups(root).find(b => b.name === name).pinned;

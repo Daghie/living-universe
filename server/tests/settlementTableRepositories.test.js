@@ -18,7 +18,6 @@ test.after(() => store._closeSqliteForTests());
 test("settlement reads and Flashpoint transactions refuse another domain's table", t => {
   const lookup = ownership.getTableOwnership;
   const cases = [
-    [contracts.TABLE_NAME, "service:contracts", () => contracts.getPendingContractSettlement(1)],
     [reprocessing.TABLE_NAME, "service:reprocessing", () => reprocessing.getPendingReprocessingSettlement(1)],
     [reprocessing.TABLE_NAME, "service:reprocessing", () => reprocessing.listPendingReprocessingSettlements()],
     [REPLAY, "service:observatoryFlashpoint", () => replay.transaction([["/receipts/refused", {}]])],
@@ -29,6 +28,30 @@ test("settlement reads and Flashpoint transactions refuse another domain's table
   for (const [table, domain, run] of cases) {
     assert.throws(run, { name: "OwnershipViolationError", table, domain, ownerDomain: "service:other" });
   }
+});
+
+// Stock 261223.2 keeps contract settlements on the raw store, so no repository refuses a foreign table there.
+// Its reads and writes, LU's save step and the put-back after a refused save must stay on its own table.
+test("contract settlements touch only their own table on the raw store", t => {
+  assert.equal(ownership.getTableOwnership(contracts.TABLE_NAME).domain, "service:contracts");
+  const touched = [], operations = new Set();
+  for (const name of ["read", "ensureTable", "write", "remove", "flushTableSync"]) {
+    const real = store[name];
+    t.mock.method(store, name, (table, ...rest) => {
+      touched.push(table);
+      operations.add(name);
+      return real(table, ...rest);
+    });
+  }
+  const request = { contractID: 16, kind: "create", requestFingerprint: "own-table" };
+  assert.equal(contracts.prepareContractSettlement(request).success, true);
+  assert.equal(contracts.getPendingContractSettlement(16).requestFingerprint, "own-table");
+  store.flushTableSync.mock.mockImplementationOnce(() => ({ success: false, errorMsg: "REFUSED" }));
+  assert.equal(contracts.updateContractSettlement(16, () => null).errorMsg, "REFUSED");
+  assert.equal(contracts.updateContractSettlement(16, () => null).success, true);
+  assert.equal(contracts.getPendingContractSettlement(16), null);
+  for (const name of ["read", "write", "flushTableSync"]) assert.ok(operations.has(name), name + " was seen");
+  assert.deepEqual([...new Set(touched)], [contracts.TABLE_NAME]);
 });
 
 test("a failed contract read or flush preserves the pending settlement", t => {

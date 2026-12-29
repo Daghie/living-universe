@@ -236,7 +236,6 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/src/services/drone/droneDogma.js` | M | Calculates drone combat, mining, repair, and salvage capabilities. (ok) | SDE drone attributes, pilot skills, hull bonuses, fitting and control limits. |
 | `server/src/services/drone/droneRuntime.js` | M | Drone runtime; b21 gates NPC drone launches and attacks through the paced engagement timing. (ok) | Applies only to native LU wings; other spawns unchanged |
 | `server/src/services/fighter/fighterMgrService.js` | M | Handles client requests for fighter bays, tubes, and squadron commands. (ok) | Fighter inventory flags, tube states, session and squadron command payloads. |
-| `server/src/services/fighter/fighterRuntime.js` | M | Runs fighter squadron travel, combat abilities, recall, and abandonment. (ok) | Live squadron state, fighter inventory custody, ability cycles and targets. |
 | `server/src/services/superweapons/npc/npcTitanSuperweaponRuntime.js` | M | Connects NPC titan targeting to the shared superweapon runtime. (ok) | NPC controller, behavior profile, target and superweapon activation result. |
 | `server/src/space/combat/fightLossRecord.js` | A | Logs casualties and groups nearby losses into fight summaries. (ok) | In-memory fight groups, named sides, victim and killer descriptions, quiet deadlines. |
 | `server/src/space/combat/repairLedger.js` | A | Accumulates applied remote repairs for combat diagnostics. (ok) | In-memory source and recipient repair totals, stale timestamps; no saved table. |
@@ -264,7 +263,6 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/src/space/npc/governance/skillTierHullLadder.js` | A | Selects doctrine hulls appropriate to role, heritage, and skill tier. (ok) | Cached doctrine ladders and per-actor tier selection. |
 | `server/src/space/npc/governance/tacklerVariants.js` | A | Creates tackle variants of eligible fleet fitting packages. (ok) | Scrambler and web module names, mid-slot allocation and variant package IDs. |
 | `server/src/space/npc/livingCombatTransition.js` | A | Promotes ambient LU hulls into combat and restores them when quiet. (ok) | Weakly held promotion claims, prior overrides, aggression grace and combat flags. |
-| `server/src/space/npc/missionLootFallback.js` | A | Makes mission and storyline mission rats drop ordinary loot. (ok) | Belt loot table by hull size; no faction, deadspace or officer items. The 110 special mission profiles map by profile ID to LU tables (`_secondary/missionLoot`) |
 | `server/src/space/npc/nativeNpcService.js` | M | Creates, restores, updates, and removes native NPC controllers and hulls. (ok) | Native NPC entity, module, cargo and controller records through nativeNpcStore. |
 | `server/src/space/npc/nativeNpcStore.js` | M | Native NPC runtime store. (ok) | Capsuleer outcome read tries capsuleerRecoveryState first, then npcRuntimeState. |
 | `server/src/space/npc/npcAnchorRelevance.js` | M | Wakes and materializes NPCs relevant to an observed anchor or warp destination. (ok) | Scene anchor relevance, startup controllers, warp destinations and relevance settings. |
@@ -1571,12 +1569,7 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/src/_secondary/gasHarvestingSettlement.js` | A | Credit delivered raw gas once at its authorized station. (ok) | miningDeposits gasSettlement; faction-resource gas-deposit operation receipts |
 | `server/src/_secondary/gasSiteCatalog.js` | A | Define reviewed finite gas content and placement policy. (ok) | Frozen prices, gas types, template quantities, value bands and respawn calculation |
 | `server/src/_secondary/gasSiteExtraction.js` | A | Recover interrupted gas transfers before another finite source debit. (ok) | Dungeon gasExtraction, sequence, cloud remainder and recipient receipt |
-| `server/src/_secondary/gasSiteLegacy.js` | A | Preserve old procedural gas identities and conservative remaining quantities. (ok) | Frozen gasLegacyMembers and dungeon miningRockRemainingByID |
-| `server/src/_secondary/gasSiteLifecycle.js` | A | Advance due gas expiry and replacement in bounded batches. (ok) | Dungeon deadlines, transient retry time and lifecycle work limits |
-| `server/src/_secondary/gasSiteMigration.js` | A | Convert legacy gas instances to anomalies while preserving resource history. (ok) | Dungeon policy version, site identity and frozen legacy members |
-| `server/src/_secondary/gasSitePlacement.js` | A | Assign sparse gas slots and rotate them between eligible systems. (ok) | Static band groups, indexed dungeon occupants and current hosts |
 | `server/src/_secondary/gasSites.js` | A | Expose finite gas discovery, inspection, transfer, and recovery APIs. (ok) | Dungeon cloud descriptors; item grants or bound NPC cargo custody |
-| `server/src/_secondary/gasSiteTransitions.js` | A | Atomically expire or replace gas instances inside the dungeon journal. (ok) | instancesByID, site keys, lifecycle timers and nextInstanceSequence |
 | `server/src/_secondary/luMissions/generated/mining-sites.json` | A | **unverified** | keys: version, generatedBy, pack, templates |
 | `server/src/_secondary/luMissions/generated/mining.json` | A | **unverified** | keys: version, generatedBy, pack, levelStats, templates, rows |
 | `server/src/_secondary/luMissions/miningCatalog.js` | A | Mission builder v1 (#565), mining: the committed catalog of LU mining missions, their shells and their site templates. (hdr) | exports: KIND, CATALOG_FILE, contentKind, placeholderShells, PLACEHOLDER_TEMPLATES +10 |
@@ -2854,9 +2847,6 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/src/_secondary/luMissionsContent/server.js` | A | Mission builder v1 (#565): registers every LU mission and generated mission site at boot, ALWAYS. (hdr) | exports: enabled, serviceName, exec |
 | `server/src/_secondary/luUpdateGuard.js` | A | Server-start hook that refuses to start while a restore or update is unfinished or the world is newer than the code. (ok) | `enforceAtStart()` called from `server/index.js`; rules in `tools/lu-update/guard.js`; never blocks for any other reason |
 | `server/src/_secondary/manufacturerIdleState.js` | A | Records why an LU manufacturer has no current work. (ok) | Normalized idle reasons, work blockers and display evidence |
-| `server/src/_secondary/missionLoot/generated.json` | A | **unverified** | keys: schema, generatedBy, sourceTableID, tables, profiles, paperPrices |
-| `server/src/_secondary/missionLoot/index.js` | A | LU special mission loot (b29): the loot tables and profile map for the 110 "Mission Special Entity Hostiles" profiles that stock leaves on an empty placeholder (hdr) | exports: SOURCE_TABLE_ID, TABLES, TABLE_IDS, PROFILE_TABLE_BY_ID, specialMissionLootTableID +3 |
-| `server/src/_secondary/missionLoot/server.js` | A | LU special mission loot (b29): registers the loot tables for the 110 special mission profiles with the NPC catalog registry at boot. (hdr) | exports: serviceName, exec, stop |
 | `server/src/_secondary/npcGroupProfiles.js` | A | Assigns supplied pilot profiles to a group's hulls and logistics member. (ok) | Group roster entries; pilot profile overlays; no placement ownership |
 | `server/src/_secondary/npcLockBalance.js` | A | #585 option A (owner order 19 Nov 2026, b29): NPC lock balance, an easier early PvE. (hdr) | exports: lockDurationMs, FLOOR_MS, FRIGATE_CLASS_SCAN_RESOLUTION, _testing, enabled +1 |
 | `server/src/_secondary/offgridKills.js` | A | b28: the record of a ship an off-grid (virtual) Living Universe fight destroyed. (hdr) | exports: recordedLine, loadedLine, SOURCE, RETENTION_MS, MAX_ROWS +8 |
@@ -2924,17 +2914,17 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/src/services/agent/missionRewardSettlementState.js` | M | Tracks durable mission reward delivery, wallet legs and recovery checkpoints. (ok) | missionRewardSettlements; escrow locations; durable settlement jobs |
 | `server/src/services/agent/missionRuntimeState.js` | M | **unverified** | exports: EPIC_ARC_REPLAY_DELAY_MS, OFFER_EXPIRY_MS, REPLAY_DELAY_MS, STORYLINE_THRESHOLD, currentFileTimeString +24 |
 | `server/src/services/agent/syntheticPilotResearchAuthority.js` | A | Authorizes research commands for registered synthetic pilots without loading LU directly. (ok) | Pilot classification directory; command authority; consumable research authorizations |
-| `server/src/services/bookmark/bookmarkRuntimeState.js` | M | Manages bookmark folders, access, targets and character cleanup. (ok) | Bookmark records, folders, known folders, groups and access checks |
+| `server/src/services/bookmark/bookmarkRuntimeState.js` | M | Manages bookmark folders, access, and targets. (ok) | Bookmark records, folders, known folders, groups and access checks |
 | `server/src/services/bookmark/bookmarkRuntimeStore.js` | M | Persists detached bookmark-domain records through its owning repository. (ok) | bookmarkRuntimeState, bookmarks, bookmarkFolders, bookmarkSubfolders, bookmarkKnownFolders, bookmarkGroups |
 | `server/src/services/bounty/bountyProxyService.js` | M | Answers client bounty and kill-right queries for requested owners. (ok) | Bounty pools, contributions and hunter results; requested-owner ID extraction |
 | `server/src/services/bounty/bountyRuntime.js` | M | Accumulates eligible NPC kill bounties and settles scheduled payouts. (ok) | pendingNpcBounties; payout buckets, corporation tax and durable payout jobs |
 | `server/src/services/bounty/killRightState.js` | M | **unverified** | exports: DEFAULT_KILL_RIGHT_EXPIRY_MS, DURABLE_PURCHASE_JOB_TYPE, ERROR, KILL_RIGHT_SUSPECT_TIMER_MS, activateOwnedKillRight +32 |
-| `server/src/services/calendar/calendarStore.js` | M | Persists calendar events, invitations and responses within the calendar domain. (ok) | calendarEvents, calendarResponses; normalized records, event ID allocation and character purge |
+| `server/src/services/calendar/calendarStore.js` | M | Persists calendar events, invitations and responses within the calendar domain. (ok) | calendarEvents, calendarResponses; normalized records and event ID allocation |
 | `server/src/services/career/careerEventLedger.js` | M | Server owners submit accepted gameplay facts. (hdr) | exports: record, stageCharacter, publishCommitted, observe, supports +2 |
 | `server/src/services/character/accessGroupStore.js` | M | Access group store; b21 stops member changes being lost on restart. (ok) | readGroupForMemberChange copies the members array before mutation |
 | `server/src/services/character/characterDeletionRuntime.js` | M | Deletes eligible offline characters through each domain's cleanup interface. (ok) | characters; deletion timers; item handover and owner-domain purge commands |
 | `server/src/services/character/characterEnergyState.js` | M | Stores character energy state using detached owned records. (ok) | characterEnergyState; storage timestamps and normalized energy state |
-| `server/src/services/character/characterNoteState.js` | M | Persists owner and item notes without mutating the store's live cache. (ok) | characterNotes; owner notes, entity notes and character cleanup |
+| `server/src/services/character/characterNoteState.js` | M | Persists owner and item notes without mutating the store's live cache. (ok) | characterNotes; owner notes and entity notes |
 | `server/src/services/character/characterSettingsState.js` | M | Reads, writes and removes serialized character settings. (ok) | characters settings paths; buffer normalization; record-input invalidation |
 | `server/src/services/character/characterState.js` | M | Owns character records, location reconciliation and client session projections. (ok) | characters; wallet and skill-related record fields; location and dogma notifications |
 | `server/src/services/character/charMgrService.js` | M | Answers character information and merges owned hired pilots into contacts. (ok) | Character and synthetic-pilot records; contact labels and hired-crew relationships |
@@ -2985,7 +2975,7 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/src/services/inventory/itemStore.js` | M | Owns inventory items, movement batches and durable item-related outcomes. (ok) | items; custody revisions, fitted inventory and career combat receipts |
 | `server/src/services/inventory/itemTypeRegistry.js` | M | Resolves item types by ID or name with optional fuzzy suggestions. (ok) | Cached itemTypes indexes; ship type list; duplicate exact-name matches |
 | `server/src/services/machoNet/machoNetService.js` | M | Client-facing machoNet service. (ok) | GetClusterGameStatisticsForClient returns LU pilot and player counts from livingMapActivity. |
-| `server/src/services/mail/mailState.js` | M | Persists mail, mailing lists, labels and character mail cleanup. (ok) | mail; messages, mailing-list membership, labels and welcome mail |
+| `server/src/services/mail/mailState.js` | M | Persists mail, mailing lists and labels. (ok) | mail; messages, mailing-list membership, labels and welcome mail |
 | `server/src/services/map/livingMapActivity.js` | A | Living Universe traffic for the Map Statistics modes. (ok) | 24 hourly slots of jumps and kills, 60 s memo, pilot counts per system; slots saved per row every 5 minutes and at shutdown, reloaded at boot. |
 | `server/src/services/map/mapService.js` | M | Map service answers. (ok) | Adds LU jumps and off-grid LU kills to history rows. |
 | `server/src/services/newEdenStore/storePurchaseSettlementState.js` | M | Tracks durable store purchases and prevents duplicate reward fulfillment. (ok) | newEdenStorePurchaseSettlements; wallet, token and skill-point fulfillment checkpoints |
@@ -3035,10 +3025,6 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `tools/lu-mission-builder/references.js` | A | Mission builder v1 (#565) build tools: the reference data the generated catalogs are built and checked against. (hdr) | exports: REPO_ROOT, SECURITY_PACKS, HULL_CLASSES, hullClassOfGroupName, createReferences |
 | `tools/lu-mission-builder/report.js` | A | Mission builder v1 (#565): the balance and count report of the combat catalog (printed by buildCombat.js). (hdr) | exports: formatReport |
 | `tools/lu-mission-builder/rosters.js` | A | Mission builder v1 (#565): which NPC ships a generated combat site may use, per pirate faction, level and hull class. (hdr) | exports: PIRATES, isFactionRat, isFactionLabel, buildRosters, shipsFor |
-| `tools/lu-mission-loot/build.js` | A | Builds server/src/_secondary/missionLoot/generated.json from tools/lu-mission-loot/rules.js: the loot tables for the 110 special mission profiles and the profil (hdr) | exports: buildOutput, OUTPUT_PATH |
-| `tools/lu-mission-loot/buildSpawns.js` | A | Builds tools/lu-mission-loot/generated/spawns.json: for each stock security mission template (the five security-mission content packs) that places any of the 11 (hdr) |  |
-| `tools/lu-mission-loot/generated/spawns.json` | A | **unverified** | keys: schema, generatedBy, templatesScanned, templates |
-| `tools/lu-mission-loot/rules.js` | A | The rules behind the LU special mission loot tables (b29, owner order 18 Nov 2026). (hdr) | exports: SOURCE_TABLE_ID, KHANID_NAVY, THUKKER, PAPER_PRICE_ISK, GROUP_RULES +2 |
 | `tools/lu-mission-sample/buildSampleData.js` | A | Builds server/src/_secondary/luMissionSample/data.json, the LU mission sample's data: three new level 1 Caldari Navy agents at Sobaseki X - Moon 1 - Caldari Nav (hdr) |  |
 | `tools/lu-update.js` | A | Entry point of the update and backup tool, same on Windows and Linux. (ok) | `backup`, `list`, `verify`, `backup-folder`, `restore`, `status`, `recover`, `update`, `undo-update`, `confirm-update`, `prune --unfinished` |
 | `tools/lu-update/backup.js` | A | Takes, lists, verifies and prunes LU data backups. (ok) | `_backup/lu-data/<date>-<kind>/` with `data/` and `manifest.json`; `KEEP_PER_KIND` 2 + 2; pinned and manual backups never removed |
@@ -3829,10 +3815,7 @@ Coverage: 1807 verified, 2154 from headers, 56 unverified.
 | `server/tests/memoryWatch.test.js` | A | Test, first case: uses nested worker totals and does not double-subtract array buffers (auto) |  |
 | `server/tests/mercoxitSettlement.test.js` | A | Test, first case: pending 21 Mercoxit and healthy Veldspar settle once, survive upgrade, and refine only whole native portions (auto) |  |
 | `server/tests/missionCompletionStandingFlush.test.js` | A | A stock agent mission completes and pays when the completing pilot earns standing. (hdr) |  |
-| `server/tests/missionRatLootFallback.test.js` | A | b23 M-2: mission rats drop normal loot. (hdr) |  |
 | `server/tests/missionRuntimeStateSnapshot.test.js` | A | #419: reading a pilot's mission state must never edit the gameStore cache without a write. (hdr) |  |
-| `server/tests/missionSpecialLoot.test.js` | A | b29: the 110 special mission profiles (CONCORD/DED, navy hulls, Khanid, Mordu's Legion, Thukker, haulers, drones, capsule) stopped dropping nothing. (hdr) |  |
-| `server/tests/missionSpecialLootValue.test.js` | A | b29 value check for the special mission loot tables. (hdr) |  |
 | `server/tests/modApi.test.js` | A | Test, first case: secondary mods use the named API; stock exceptions cannot grow (auto) | exports: inventory |
 | `server/tests/modEngineIntegration.test.js` | A | Test, first case: accepted orders have distinct IDs; refusals preserve the standing order (auto) |  |
 | `server/tests/moduleOverloadAttributeNotification.test.js` | A | Checks the owner gets modified attributes on overload, and skipped cases build none. (ok) | Overload notification with pre-heat enabled or disabled |

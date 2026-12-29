@@ -12,6 +12,7 @@ const {
   currentFileTime,
   normalizeText,
   resolveBoundNodeId,
+  unwrapMarshalValue,
 } = require(path.join(__dirname, "../_shared/serviceHelpers"));
 const {
   listAgents,
@@ -53,6 +54,7 @@ const agentMissionRuntime = require(path.join(
   "./agentMissionRuntime",
 ));
 const researchDialogue = require(path.join(__dirname, "./researchDialogue"));
+const { getFleetMemberCharacterIDs, getKwarg } = require(path.join(__dirname, "../fleets/fleetRuntime"));
 
 function normalizePositiveInteger(value, fallback = 0) {
   const numericValue = Number(value);
@@ -60,6 +62,20 @@ function normalizePositiveInteger(value, fallback = 0) {
     return fallback;
   }
   return numericValue;
+}
+
+function resolveMissionReadPilot(args, session, kwargs) {
+  const viewerID = normalizePositiveInteger(session?.characterID, 0);
+  if (!viewerID) return null;
+  const requested = unwrapMarshalValue(args?.[0] ?? getKwarg(kwargs, "charID"));
+  if (requested == null) return { characterID: viewerID, readOnly: false };
+  if (typeof requested !== "number" && typeof requested !== "bigint" &&
+      !(typeof requested === "string" && /^\d+$/.test(requested))) return null;
+  const characterID = Number(requested);
+  if (!Number.isSafeInteger(characterID) || characterID <= 0) return null;
+  const readOnly = characterID !== viewerID;
+  if (readOnly && !getFleetMemberCharacterIDs(viewerID).includes(characterID)) return null;
+  return { characterID, readOnly };
 }
 
 function buildMutableClientRowset(header = [], rows = []) {
@@ -1484,20 +1500,26 @@ class AgentMgrService extends BaseService {
     );
   }
 
-  Handle_GetMissionJournalInfo(args, session) {
+  Handle_GetMissionJournalInfo(args, session, kwargs) {
+    const subject = resolveMissionReadPilot(args, session, kwargs);
+    if (!subject) return null;
     return toMarshalSafe(
       agentMissionRuntime.getMissionJournalInfo(
-        normalizePositiveInteger(session && session.characterID, 0),
+        subject.characterID,
         this._resolveBoundAgentID(session),
+        subject,
       ),
     );
   }
 
-  Handle_GetMissionObjectiveInfo(args, session) {
+  Handle_GetMissionObjectiveInfo(args, session, kwargs) {
+    const subject = resolveMissionReadPilot(args, session, kwargs);
+    if (!subject) return null;
     return toMarshalSafe(
       agentMissionRuntime.getMissionObjectiveInfo(
-        normalizePositiveInteger(session && session.characterID, 0),
+        subject.characterID,
         this._resolveBoundAgentID(session),
+        subject,
       ),
     );
   }

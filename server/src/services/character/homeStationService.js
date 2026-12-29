@@ -427,4 +427,6 @@ class HomeStationService extends HomeStationServiceBase {
 
 module.exports = {
   HomeStationService,
+  resolveHomeStation: resolveStation,
+  resolveDockedStationID,
 };

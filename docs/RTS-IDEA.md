@@ -392,18 +392,18 @@ Teleport exists:
 
 Boarding exists for item-backed ships only:
 
-- `shipService.js:1904` `Handle_Board` calls `transitions.js:3653` `boardSpaceShip(session,
+- `shipService.js:1904` `Handle_Board` calls `transitions.js:3388` `boardSpaceShip(session,
   shipID)`, which looks the hull up with `findShipItemById` (`:3705`).
 - It requires an item-store ship, the same system and grid, an empty hull and
   `SPACE_BOARDING_RANGE_METERS`. It transfers ownership
   (`transferItemToOwnerLocation(..., {reownContents: true})`, `:3861`); `disembarkSession` leaves
-  the old hull empty; `attachSessionToExistingEntity` (`space/runtime/scene/sessions.js:651`)
+  the old hull empty; `attachSessionToExistingEntity` (`space/runtime/scene/sessions.js:556`)
   attaches the session.
-- Docked swap: `characterState.js:4670` `activateShipForSession`.
+- Docked swap: `characterState.js:4652` `activateShipForSession`.
 - Session changes: `network/clientSession.js:713` `sendSessionChange` (`shipid`,
-  `solarsystemid2`); `applyCharacterToSession` (`characterState.js:4301`) re-derives the session
+  `solarsystemid2`); `applyCharacterToSession` (`characterState.js:4283`) re-derives the session
   after the character record changes. A same-system jump without an override sends no
-  SessionChange and freezes the ship (comment near `transitions.js:4840`).
+  SessionChange and freezes the ship (comment near `transitions.js:4792`).
 
 **Gap for the RTS:** NPC hulls have no item-store record, so they cannot be boarded. Nothing turns
 an NPC entity into a player ship or gives an empty player hull to an NPC controller. No
@@ -511,7 +511,7 @@ Confirmed directly in source:
 - `livingFactionAccounts.js:24`, `fundingPolicy: "recorded-subsidy"`.
 - `livingMissionJourney.js:36`, `:78`, `:119`, `:134`: `assign`, `handoff`, `redirect`,
   `returnHome` with their owner and custody checks.
-- `transitions.js:3653` `boardSpaceShip` and its `findShipItemById` lookup at `:3705`.
+- `transitions.js:3388` `boardSpaceShip` and its `findShipItemById` lookup at `:3705`.
 
 Every other line reference came from a survey and was not opened again. Scale figures come from
 [FLEET-SCALE.md](FLEET-SCALE.md) and the config schema, not new measurements.

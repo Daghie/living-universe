@@ -1,0 +1,3347 @@
+{
+  "schemaVersion": 1,
+  "evidenceClass": "public_wiki_and_cargo_band_baseline",
+  "description": "Agent levels at which an ordinary distribution (courier) agent offers each basic courier mission. The client mission records carry no level; these come from public mission documentation. Missions absent here are not in any distribution agent's random pool: mid-chain parts and other divisions' chain steps.",
+  "sourceRefs": [
+    "https://www.eveonline.com/news/view/courier-missions-revamp",
+    "https://eve-survival.org/?wakka=CourierMissions",
+    "https://wiki.eveuniversity.org/Distribution_missions",
+    "https://wiki.eveuniversity.org/Distribution_mission_reports",
+    "https://wiki.eveuniversity.org/Missions"
+  ],
+  "levelCargoBandsM3": {
+    "1": [
+      0.1,
+      350
+    ],
+    "2": [
+      0.1,
+      450
+    ],
+    "3": [
+      0.1,
+      4200
+    ],
+    "4": [
+      3000,
+      8000
+    ]
+  },
+  "validationTODOs": [
+    "TODO: missions marked provisional_both_paired_levels need a captured TQ offer to settle their level.",
+    "TODO: equal weight per mission within a level is assumed; TQ weights are unpublished."
+  ],
+  "missionsByID": {
+    "2585": {
+      "missionID": 2585,
+      "nameID": 57997,
+      "title": "Corporate Documents",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2599,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Corporate_Documents"
+      ]
+    },
+    "2627": {
+      "missionID": 2627,
+      "nameID": 55184,
+      "title": "A Special Breed",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2669,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/A_Special_Breed"
+      ]
+    },
+    "2628": {
+      "missionID": 2628,
+      "nameID": 57822,
+      "title": "Move The Marines",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2670,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2770 (2400 m3) is L3"
+    },
+    "2629": {
+      "missionID": 2629,
+      "nameID": 57935,
+      "title": "Move The Militants",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2705,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2631": {
+      "missionID": 2631,
+      "nameID": 57911,
+      "title": "A Special Breed",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2703,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/A_Special_Breed"
+      ]
+    },
+    "2634": {
+      "missionID": 2634,
+      "nameID": 55186,
+      "title": "A Humble Gift",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2627,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/A_Humble_Gift"
+      ]
+    },
+    "2635": {
+      "missionID": 2635,
+      "nameID": 57910,
+      "title": "A Humble Gift",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2688,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/A_Humble_Gift"
+      ]
+    },
+    "2636": {
+      "missionID": 2636,
+      "nameID": 57986,
+      "title": "Arms Dealer",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2644,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Arms_Dealer"
+      ]
+    },
+    "2637": {
+      "missionID": 2637,
+      "nameID": 57834,
+      "title": "Arms Dealer",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2694,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Arms_Dealer"
+      ]
+    },
+    "2638": {
+      "missionID": 2638,
+      "nameID": 55187,
+      "title": "Miracle Drug",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2660,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Miracle_Drug"
+      ]
+    },
+    "2639": {
+      "missionID": 2639,
+      "nameID": 57990,
+      "title": "Miracle Drug",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2682,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Miracle_Drug"
+      ]
+    },
+    "2640": {
+      "missionID": 2640,
+      "nameID": 55188,
+      "title": "Bio-Engineering Pays",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2668,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Bio-Engineering_Pays"
+      ]
+    },
+    "2641": {
+      "missionID": 2641,
+      "nameID": 57913,
+      "title": "Bio-Engineering Pays",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2701,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Bio-Engineering_Pays"
+      ]
+    },
+    "2642": {
+      "missionID": 2642,
+      "nameID": 55189,
+      "title": "Army Recruits",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2662,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Army_Recruits"
+      ]
+    },
+    "2643": {
+      "missionID": 2643,
+      "nameID": 57912,
+      "title": "Army Recruits",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2704,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Army_Recruits"
+      ]
+    },
+    "2644": {
+      "missionID": 2644,
+      "nameID": 55190,
+      "title": "Supplies For The Needy",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2632,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Supplies_For_The_Needy"
+      ]
+    },
+    "2645": {
+      "missionID": 2645,
+      "nameID": 57918,
+      "title": "Supplies For The Needy",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2689,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Supplies_For_The_Needy"
+      ]
+    },
+    "2646": {
+      "missionID": 2646,
+      "nameID": 55191,
+      "title": "Breakdown",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2639,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Breakdown"
+      ]
+    },
+    "2647": {
+      "missionID": 2647,
+      "nameID": 57914,
+      "title": "Breakdown",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2687,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Breakdown"
+      ]
+    },
+    "2648": {
+      "missionID": 2648,
+      "nameID": 55192,
+      "title": "Party Goods",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2646,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Party_Goods"
+      ]
+    },
+    "2649": {
+      "missionID": 2649,
+      "nameID": 57916,
+      "title": "Party Goods",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2699,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Party_Goods"
+      ]
+    },
+    "2650": {
+      "missionID": 2650,
+      "nameID": 55193,
+      "title": "Cool Cat",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2598,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Cool_Cat"
+      ]
+    },
+    "2651": {
+      "missionID": 2651,
+      "nameID": 57915,
+      "title": "Cool Cat",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2616,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Cool_Cat"
+      ]
+    },
+    "2652": {
+      "missionID": 2652,
+      "nameID": 55194,
+      "title": "Save The Children",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2596,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Save_The_Children"
+      ]
+    },
+    "2653": {
+      "missionID": 2653,
+      "nameID": 57917,
+      "title": "Save The Children",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2691,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Save_The_Children"
+      ]
+    },
+    "2654": {
+      "missionID": 2654,
+      "nameID": 57881,
+      "title": "Fertile Ground",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2608,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Fertile_Ground"
+      ]
+    },
+    "2655": {
+      "missionID": 2655,
+      "nameID": 57851,
+      "title": "Fertile Ground",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2714,
+      "objectiveQuantity": 9,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Fertile_Ground"
+      ]
+    },
+    "2656": {
+      "missionID": 2656,
+      "nameID": 57882,
+      "title": "Good Harvest",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26785,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Good_Harvest"
+      ]
+    },
+    "2657": {
+      "missionID": 2657,
+      "nameID": 57856,
+      "title": "Good Harvest",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2716,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Good_Harvest"
+      ]
+    },
+    "2658": {
+      "missionID": 2658,
+      "nameID": 57884,
+      "title": "Silly Miners",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2602,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Silly_Miners"
+      ]
+    },
+    "2659": {
+      "missionID": 2659,
+      "nameID": 57871,
+      "title": "Silly Miners",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2712,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Silly_Miners"
+      ]
+    },
+    "2660": {
+      "missionID": 2660,
+      "nameID": 57886,
+      "title": "Troublemakers",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26778,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Troublemakers"
+      ]
+    },
+    "2661": {
+      "missionID": 2661,
+      "nameID": 57877,
+      "title": "Troublemakers",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2685,
+      "objectiveQuantity": 11,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_family_pairing",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Troublemakers",
+        "https://eve-survival.org/?wakka=CourierMissions"
+      ]
+    },
+    "2662": {
+      "missionID": 2662,
+      "nameID": 57880,
+      "title": "Equipped For The Job",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26781,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Equipped_For_The_Job"
+      ]
+    },
+    "2663": {
+      "missionID": 2663,
+      "nameID": 57850,
+      "title": "Equipped For The Job",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2722,
+      "objectiveQuantity": 9,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Equipped_For_The_Job"
+      ]
+    },
+    "2664": {
+      "missionID": 2664,
+      "nameID": 55195,
+      "title": "In Need of New Hardware",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2633,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2683 (2000 m3) is L3"
+    },
+    "2665": {
+      "missionID": 2665,
+      "nameID": 57828,
+      "title": "Incriminating Evidence",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2654,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2666": {
+      "missionID": 2666,
+      "nameID": 55196,
+      "title": "Guns for Hire",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2676,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2693 (1800 m3) is L3"
+    },
+    "2667": {
+      "missionID": 2667,
+      "nameID": 57862,
+      "title": "Incriminating Evidence",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2723,
+      "objectiveQuantity": 9,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2668": {
+      "missionID": 2668,
+      "nameID": 57883,
+      "title": "Human Problem",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26783,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Human_Problem"
+      ]
+    },
+    "2669": {
+      "missionID": 2669,
+      "nameID": 55197,
+      "title": "Quelling the Temper",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26786,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2704 (2400 m3) is L3"
+    },
+    "2670": {
+      "missionID": 2670,
+      "nameID": 55198,
+      "title": "Guns R Us",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2644,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2698 (1800 m3) is L3"
+    },
+    "2671": {
+      "missionID": 2671,
+      "nameID": 57858,
+      "title": "Human Problem",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2702,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Human_Problem"
+      ]
+    },
+    "2672": {
+      "missionID": 2672,
+      "nameID": 55199,
+      "title": "Flu Strikes Hard",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2666,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2696 (1200 m3) is L3"
+    },
+    "2673": {
+      "missionID": 2673,
+      "nameID": 57885,
+      "title": "Stress Reliever",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26790,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Stress_Reliever"
+      ]
+    },
+    "2674": {
+      "missionID": 2674,
+      "nameID": 55200,
+      "title": "Missiles R Us",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2626,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2675": {
+      "missionID": 2675,
+      "nameID": 55201,
+      "title": "Keeping Up to Date",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2623,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2701 (1600 m3) is L3"
+    },
+    "2676": {
+      "missionID": 2676,
+      "nameID": 55202,
+      "title": "Reactor Meltdown",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2598,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2677": {
+      "missionID": 2677,
+      "nameID": 57873,
+      "title": "Stress Reliever",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2684,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Stress_Reliever"
+      ]
+    },
+    "2678": {
+      "missionID": 2678,
+      "nameID": 55203,
+      "title": "Very Important People",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2681,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2707 (2000 m3) is L3"
+    },
+    "2679": {
+      "missionID": 2679,
+      "nameID": 57832,
+      "title": "Under Construction",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26791,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Under_Construction"
+      ]
+    },
+    "2680": {
+      "missionID": 2680,
+      "nameID": 55204,
+      "title": "Food Shortage",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2620,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2681": {
+      "missionID": 2681,
+      "nameID": 55205,
+      "title": "Broken Reactor",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26779,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Broken_Reactor"
+      ]
+    },
+    "2682": {
+      "missionID": 2682,
+      "nameID": 57878,
+      "title": "Under Construction",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2710,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "band_overrides_eveuni",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Under_Construction",
+        "https://eve-survival.org/?wakka=CourierMissions"
+      ],
+      "validationTODO": "wiki says L2 but 7000 m3 is outside that level's band"
+    },
+    "2683": {
+      "missionID": 2683,
+      "nameID": 57927,
+      "title": "In Need of New Hardware",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2690,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2684": {
+      "missionID": 2684,
+      "nameID": 57991,
+      "title": "Ridiculous Oil Prices",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2652,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Ridiculous_Oil_Prices"
+      ]
+    },
+    "2685": {
+      "missionID": 2685,
+      "nameID": 55206,
+      "title": "Homeless People Everywhere",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26783,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Homeless_People_Everywhere"
+      ]
+    },
+    "2686": {
+      "missionID": 2686,
+      "nameID": 57987,
+      "title": "Cigarettes",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2618,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Cigarettes"
+      ]
+    },
+    "2687": {
+      "missionID": 2687,
+      "nameID": 55207,
+      "title": "High Command",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2597,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/High_Command"
+      ]
+    },
+    "2688": {
+      "missionID": 2688,
+      "nameID": 57996,
+      "title": "Tourists",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2678,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Tourists"
+      ]
+    },
+    "2689": {
+      "missionID": 2689,
+      "nameID": 57993,
+      "title": "Shipping Problems",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26778,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Shipping_Problems"
+      ]
+    },
+    "2690": {
+      "missionID": 2690,
+      "nameID": 57985,
+      "title": "Air",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2632,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Air"
+      ]
+    },
+    "2691": {
+      "missionID": 2691,
+      "nameID": 55208,
+      "title": "Dirt",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2645,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Dirt"
+      ]
+    },
+    "2692": {
+      "missionID": 2692,
+      "nameID": 57995,
+      "title": "Tightening Security",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2670,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Tightening_Security"
+      ]
+    },
+    "2693": {
+      "missionID": 2693,
+      "nameID": 57926,
+      "title": "Guns for Hire",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2704,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2694": {
+      "missionID": 2694,
+      "nameID": 57824,
+      "title": "Beefing Up",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2663,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Beefing_Up"
+      ]
+    },
+    "2695": {
+      "missionID": 2695,
+      "nameID": 57827,
+      "title": "Hunger Strikes",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2610,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Hunger_Strikes"
+      ]
+    },
+    "2696": {
+      "missionID": 2696,
+      "nameID": 57923,
+      "title": "Flu Strikes Hard",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2700,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2697": {
+      "missionID": 2697,
+      "nameID": 57924,
+      "title": "Food Shortage",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2686,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2698": {
+      "missionID": 2698,
+      "nameID": 57925,
+      "title": "Guns R Us",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2694,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2699": {
+      "missionID": 2699,
+      "nameID": 57825,
+      "title": "Future Leaders",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2675,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Future_Leaders"
+      ]
+    },
+    "2700": {
+      "missionID": 2700,
+      "nameID": 57829,
+      "title": "Marriage",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2666,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Marriage"
+      ]
+    },
+    "2701": {
+      "missionID": 2701,
+      "nameID": 57928,
+      "title": "Keeping Up to Date",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2673,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2702": {
+      "missionID": 2702,
+      "nameID": 57929,
+      "title": "Missiles R Us",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2683,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2703": {
+      "missionID": 2703,
+      "nameID": 57830,
+      "title": "Rat Problem",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26775,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Rat_Problem"
+      ]
+    },
+    "2704": {
+      "missionID": 2704,
+      "nameID": 57930,
+      "title": "Quelling the Temper",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2696,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2705": {
+      "missionID": 2705,
+      "nameID": 57931,
+      "title": "Reactor Meltdown",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2616,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2706": {
+      "missionID": 2706,
+      "nameID": 57889,
+      "title": "Take This Away",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2615,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Take_This_Away"
+      ]
+    },
+    "2707": {
+      "missionID": 2707,
+      "nameID": 57932,
+      "title": "Very Important People",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2709,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2708": {
+      "missionID": 2708,
+      "nameID": 57888,
+      "title": "My Little Girl",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2636,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/My_Little_Girl"
+      ]
+    },
+    "2709": {
+      "missionID": 2709,
+      "nameID": 57887,
+      "title": "Miner Problems",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2672,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Miner_Problems"
+      ]
+    },
+    "2710": {
+      "missionID": 2710,
+      "nameID": 57897,
+      "title": "Our Boys Are Getting Bored",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26778,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2711": {
+      "missionID": 2711,
+      "nameID": 57831,
+      "title": "Stolen Arms",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2644,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Stolen_Arms"
+      ]
+    },
+    "2712": {
+      "missionID": 2712,
+      "nameID": 57890,
+      "title": "A Bit of Terraforming",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2645,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2745 (4500 m3) is L4"
+    },
+    "2713": {
+      "missionID": 2713,
+      "nameID": 57826,
+      "title": "Giving Shelter",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2674,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Giving_Shelter"
+      ]
+    },
+    "2714": {
+      "missionID": 2714,
+      "nameID": 57895,
+      "title": "In Need of Manure",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2608,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2715": {
+      "missionID": 2715,
+      "nameID": 57919,
+      "title": "Broken Reactor",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2713,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Broken_Reactor"
+      ]
+    },
+    "2716": {
+      "missionID": 2716,
+      "nameID": 57893,
+      "title": "Black Ops Delivery",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2654,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2717": {
+      "missionID": 2717,
+      "nameID": 57836,
+      "title": "Ridiculous Oil Prices",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2697,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Ridiculous_Oil_Prices"
+      ]
+    },
+    "2718": {
+      "missionID": 2718,
+      "nameID": 57922,
+      "title": "Homeless People Everywhere",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2702,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Homeless_People_Everywhere"
+      ]
+    },
+    "2719": {
+      "missionID": 2719,
+      "nameID": 57835,
+      "title": "Cigarettes",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2684,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Cigarettes"
+      ]
+    },
+    "2720": {
+      "missionID": 2720,
+      "nameID": 57892,
+      "title": "A Total Mess",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26775,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2744 (6000 m3) is L4"
+    },
+    "2721": {
+      "missionID": 2721,
+      "nameID": 57921,
+      "title": "High Command",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2693,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/High_Command"
+      ]
+    },
+    "2722": {
+      "missionID": 2722,
+      "nameID": 57839,
+      "title": "Tourists",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2708,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Tourists"
+      ]
+    },
+    "2723": {
+      "missionID": 2723,
+      "nameID": 57171,
+      "title": "A Change in Management",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2670,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2742 (6000 m3) is L4"
+    },
+    "2724": {
+      "missionID": 2724,
+      "nameID": 57837,
+      "title": "Shipping Problems",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2685,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Shipping_Problems"
+      ]
+    },
+    "2725": {
+      "missionID": 2725,
+      "nameID": 57896,
+      "title": "Keeping The Grunts Happy",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2618,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2726": {
+      "missionID": 2726,
+      "nameID": 57833,
+      "title": "Air",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2689,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Air"
+      ]
+    },
+    "2727": {
+      "missionID": 2727,
+      "nameID": 57920,
+      "title": "Dirt",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2695,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Dirt"
+      ]
+    },
+    "2728": {
+      "missionID": 2728,
+      "nameID": 57898,
+      "title": "Water of Life",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2659,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2729": {
+      "missionID": 2729,
+      "nameID": 57838,
+      "title": "Tightening Security",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2704,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Tightening_Security"
+      ]
+    },
+    "2730": {
+      "missionID": 2730,
+      "nameID": 57894,
+      "title": "Important Launch",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26787,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2731": {
+      "missionID": 2731,
+      "nameID": 57844,
+      "title": "Beefing Up",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2725,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Beefing_Up"
+      ]
+    },
+    "2732": {
+      "missionID": 2732,
+      "nameID": 57870,
+      "title": "Rat Problem",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2726,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Rat_Problem"
+      ]
+    },
+    "2733": {
+      "missionID": 2733,
+      "nameID": 57891,
+      "title": "A Feast Fit for a King",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26774,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2734": {
+      "missionID": 2734,
+      "nameID": 57859,
+      "title": "Hunger Strikes",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2715,
+      "objectiveQuantity": 15,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Hunger_Strikes"
+      ]
+    },
+    "2735": {
+      "missionID": 2735,
+      "nameID": 57853,
+      "title": "Future Leaders",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2706,
+      "objectiveQuantity": 12,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Future_Leaders"
+      ]
+    },
+    "2736": {
+      "missionID": 2736,
+      "nameID": 57864,
+      "title": "Marriage",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2700,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Marriage"
+      ]
+    },
+    "2737": {
+      "missionID": 2737,
+      "nameID": 57874,
+      "title": "Take This Away",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2717,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Take_This_Away"
+      ]
+    },
+    "2738": {
+      "missionID": 2738,
+      "nameID": 57867,
+      "title": "My Little Girl",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2719,
+      "objectiveQuantity": 12,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/My_Little_Girl"
+      ]
+    },
+    "2739": {
+      "missionID": 2739,
+      "nameID": 57865,
+      "title": "Miner Problems",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2727,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Miner_Problems"
+      ]
+    },
+    "2740": {
+      "missionID": 2740,
+      "nameID": 57872,
+      "title": "Stolen Arms",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2694,
+      "objectiveQuantity": 9,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Stolen_Arms"
+      ]
+    },
+    "2741": {
+      "missionID": 2741,
+      "nameID": 57855,
+      "title": "Giving Shelter",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2728,
+      "objectiveQuantity": 9,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Giving_Shelter"
+      ]
+    },
+    "2742": {
+      "missionID": 2742,
+      "nameID": 57172,
+      "title": "A Change in Management",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2704,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2743": {
+      "missionID": 2743,
+      "nameID": 57841,
+      "title": "A Feast Fit for a King",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2718,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2744": {
+      "missionID": 2744,
+      "nameID": 57843,
+      "title": "A Total Mess",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2726,
+      "objectiveQuantity": 12,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2745": {
+      "missionID": 2745,
+      "nameID": 57840,
+      "title": "A Bit of Terraforming",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2695,
+      "objectiveQuantity": 9,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2746": {
+      "missionID": 2746,
+      "nameID": 57845,
+      "title": "Black Ops Delivery",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2723,
+      "objectiveQuantity": 9,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2747": {
+      "missionID": 2747,
+      "nameID": 57868,
+      "title": "Our Boys Are Getting Bored",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2685,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2748": {
+      "missionID": 2748,
+      "nameID": 57901,
+      "title": "Breakdown",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2624,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2749": {
+      "missionID": 2749,
+      "nameID": 57823,
+      "title": "Move The Militants",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2671,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2629 (1800 m3) is L3"
+    },
+    "2750": {
+      "missionID": 2750,
+      "nameID": 57860,
+      "title": "Important Launch",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2720,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2751": {
+      "missionID": 2751,
+      "nameID": 57847,
+      "title": "Breakdown",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2713,
+      "objectiveQuantity": 12,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2752": {
+      "missionID": 2752,
+      "nameID": 57861,
+      "title": "In Need of Manure",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2714,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2753": {
+      "missionID": 2753,
+      "nameID": 55209,
+      "title": "Supply the Security Personnel",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2644,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Supply_the_Security_Personnel"
+      ]
+    },
+    "2754": {
+      "missionID": 2754,
+      "nameID": 57863,
+      "title": "Keeping The Grunts Happy",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2684,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2755": {
+      "missionID": 2755,
+      "nameID": 55210,
+      "title": "Manufacturing Halted",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2640,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2756": {
+      "missionID": 2756,
+      "nameID": 57879,
+      "title": "Water of Life",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2724,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2728 (360 m3) is L2"
+    },
+    "2757": {
+      "missionID": 2757,
+      "nameID": 55211,
+      "title": "Supply the Diplomats",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2657,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_family_pairing",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Supply_the_Diplomats",
+        "https://eve-survival.org/?wakka=CourierMissions"
+      ]
+    },
+    "2758": {
+      "missionID": 2758,
+      "nameID": 55212,
+      "title": "Someone Stepped In It",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2635,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Someone_Stepped_In_It"
+      ]
+    },
+    "2759": {
+      "missionID": 2759,
+      "nameID": 55213,
+      "title": "VIP Transport",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2681,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2777 (2000 m3) is L3"
+    },
+    "2760": {
+      "missionID": 2760,
+      "nameID": 55214,
+      "title": "Transport the Slaves",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2677,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2776 (1500 m3) is L3"
+    },
+    "2761": {
+      "missionID": 2761,
+      "nameID": 57900,
+      "title": "Black Ops Delivery",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2654,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2762": {
+      "missionID": 2762,
+      "nameID": 57846,
+      "title": "Black Ops Delivery",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2723,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2763": {
+      "missionID": 2763,
+      "nameID": 55215,
+      "title": "Send Them Back",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2666,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2771 (1600 m3) is L3"
+    },
+    "2764": {
+      "missionID": 2764,
+      "nameID": 55216,
+      "title": "Kidnap the Scientists",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2675,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2768 (1500 m3) is L3"
+    },
+    "2765": {
+      "missionID": 2765,
+      "nameID": 57907,
+      "title": "Our Boys Are Getting Bored",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26778,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2766": {
+      "missionID": 2766,
+      "nameID": 57869,
+      "title": "Our Boys Are Getting Bored",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2685,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2767": {
+      "missionID": 2767,
+      "nameID": 55217,
+      "title": "Take Them Back",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2624,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2768": {
+      "missionID": 2768,
+      "nameID": 57933,
+      "title": "Kidnap the Scientists",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2706,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2769": {
+      "missionID": 2769,
+      "nameID": 57934,
+      "title": "Manufacturing Halted",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2683,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2770": {
+      "missionID": 2770,
+      "nameID": 57936,
+      "title": "Move The Marines",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2704,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2771": {
+      "missionID": 2771,
+      "nameID": 57937,
+      "title": "Send Them Back",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2700,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2772": {
+      "missionID": 2772,
+      "nameID": 57938,
+      "title": "Someone Stepped In It",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2692,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_family_pairing",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Someone_Stepped_In_It",
+        "https://eve-survival.org/?wakka=CourierMissions"
+      ]
+    },
+    "2773": {
+      "missionID": 2773,
+      "nameID": 57939,
+      "title": "Supply the Diplomats",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2698,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_family_pairing",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Supply_the_Diplomats",
+        "https://eve-survival.org/?wakka=CourierMissions"
+      ]
+    },
+    "2774": {
+      "missionID": 2774,
+      "nameID": 57940,
+      "title": "Supply the Security Personnel",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2694,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_family_pairing",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Supply_the_Security_Personnel",
+        "https://eve-survival.org/?wakka=CourierMissions"
+      ]
+    },
+    "2775": {
+      "missionID": 2775,
+      "nameID": 57941,
+      "title": "Take Them Back",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2687,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2776": {
+      "missionID": 2776,
+      "nameID": 57942,
+      "title": "Transport the Slaves",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2707,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2777": {
+      "missionID": 2777,
+      "nameID": 57943,
+      "title": "VIP Transport",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2709,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2778": {
+      "missionID": 2778,
+      "nameID": 57905,
+      "title": "Garbage Man",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2615,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2779": {
+      "missionID": 2779,
+      "nameID": 57903,
+      "title": "Dirty Sheets",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2601,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2780": {
+      "missionID": 2780,
+      "nameID": 57908,
+      "title": "Tobacco Payment",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2618,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2781": {
+      "missionID": 2781,
+      "nameID": 57909,
+      "title": "Transmitter Replacement",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26781,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2782": {
+      "missionID": 2782,
+      "nameID": 57902,
+      "title": "Crystal Egg",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26780,
+      "objectiveQuantity": 5,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2783": {
+      "missionID": 2783,
+      "nameID": 57904,
+      "title": "From Bad To Worse",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26783,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        1,
+        2
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2784": {
+      "missionID": 2784,
+      "nameID": 57906,
+      "title": "High Spirits",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26786,
+      "objectiveQuantity": 6,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2785": {
+      "missionID": 2785,
+      "nameID": 57875,
+      "title": "Tobacco Payment",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2721,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2786": {
+      "missionID": 2786,
+      "nameID": 57854,
+      "title": "Garbage Man",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2717,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2787": {
+      "missionID": 2787,
+      "nameID": 57848,
+      "title": "Crystal Egg",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2711,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band_pairing",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "R1 sibling 2782 (450 m3) is L2"
+    },
+    "2788": {
+      "missionID": 2788,
+      "nameID": 57849,
+      "title": "Dirty Sheets",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2673,
+      "objectiveQuantity": 8,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2789": {
+      "missionID": 2789,
+      "nameID": 57852,
+      "title": "From Bad To Worse",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2702,
+      "objectiveQuantity": 9,
+      "agentLevels": [
+        3,
+        4
+      ],
+      "evidence": "provisional_both_paired_levels",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ],
+      "validationTODO": "TODO: no public source names this mission's level; offered at both levels its cargo band allows until a TQ offer is captured."
+    },
+    "2790": {
+      "missionID": 2790,
+      "nameID": 57857,
+      "title": "High Spirits",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2696,
+      "objectiveQuantity": 12,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2791": {
+      "missionID": 2791,
+      "nameID": 57876,
+      "title": "Transmitter Replacement",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2722,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "2912": {
+      "missionID": 2912,
+      "nameID": 55320,
+      "title": "Move The Goods",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 16044,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Move_The_Goods"
+      ]
+    },
+    "2913": {
+      "missionID": 2913,
+      "nameID": 55321,
+      "title": "Move The Goods",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 16044,
+      "objectiveQuantity": 20,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Move_The_Goods"
+      ]
+    },
+    "2914": {
+      "missionID": 2914,
+      "nameID": 55322,
+      "title": "Move The Goods",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 16042,
+      "objectiveQuantity": 20,
+      "agentLevels": [
+        3
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Move_The_Goods"
+      ]
+    },
+    "2915": {
+      "missionID": 2915,
+      "nameID": 57866,
+      "title": "Move The Goods",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 16045,
+      "objectiveQuantity": 50,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Move_The_Goods"
+      ]
+    },
+    "3258": {
+      "missionID": 3258,
+      "nameID": 57899,
+      "title": "A Feast Fit for a King",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26774,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "3259": {
+      "missionID": 3259,
+      "nameID": 57842,
+      "title": "A Feast Fit for a King",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2718,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "4733": {
+      "missionID": 4733,
+      "nameID": 56812,
+      "title": "Vitoc Vector - The Pickup (1 of 4)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 28868,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Vitoc_Vector"
+      ]
+    },
+    "4820": {
+      "missionID": 4820,
+      "nameID": 56889,
+      "title": "Regional Stability - Moving the Consul (1 of 4)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 16253,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Regional_Stability"
+      ]
+    },
+    "4825": {
+      "missionID": 4825,
+      "nameID": 56894,
+      "title": "Greater Good - Misplacing Supplies (1 of 5)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 3715,
+      "objectiveQuantity": 25,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Greater_Good"
+      ]
+    },
+    "4832": {
+      "missionID": 4832,
+      "nameID": 56901,
+      "title": "Slave Shipment",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2665,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Slave_Shipment"
+      ]
+    },
+    "4833": {
+      "missionID": 4833,
+      "nameID": 56902,
+      "title": "Bump and Grind",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2666,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_family_pairing",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Bump_and_Grind",
+        "https://eve-survival.org/?wakka=CourierMissions"
+      ]
+    },
+    "4834": {
+      "missionID": 4834,
+      "nameID": 56903,
+      "title": "Send in the Marines",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2670,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Send_in_the_Marines"
+      ]
+    },
+    "4835": {
+      "missionID": 4835,
+      "nameID": 56904,
+      "title": "Warriors and Their Weapons",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2619,
+      "objectiveQuantity": 4,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Warriors_and_Their_Weapons"
+      ]
+    },
+    "4837": {
+      "missionID": 4837,
+      "nameID": 57992,
+      "title": "Salve for Sis",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 26904,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Salve_for_Sis"
+      ]
+    },
+    "4838": {
+      "missionID": 4838,
+      "nameID": 56905,
+      "title": "Save the Trees - Seeding a Future (1 of 3)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 45,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Save_the_Trees"
+      ]
+    },
+    "4844": {
+      "missionID": 4844,
+      "nameID": 56910,
+      "title": "Hunting a Heretic  - Tracking a Crackpot (1 of 3)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 28827,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Hunting_a_Heretic"
+      ]
+    },
+    "4847": {
+      "missionID": 4847,
+      "nameID": 57989,
+      "title": "For the Troops - Food for Fun (1 of 3)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2610,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/For_the_Troops"
+      ]
+    },
+    "13473": {
+      "missionID": 13473,
+      "nameID": 57004,
+      "title": "A New Venture  – Education is Key (1 of 5)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 29205,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/A_New_Venture"
+      ]
+    },
+    "13505": {
+      "missionID": 13505,
+      "nameID": 57966,
+      "title": "They, Robots (1 of 5)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2642,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/They_Robots"
+      ]
+    },
+    "13516": {
+      "missionID": 13516,
+      "nameID": 56991,
+      "title": "The Heiress (1 of 5)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 29219,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/The_Heiress"
+      ]
+    },
+    "13521": {
+      "missionID": 13521,
+      "nameID": 56996,
+      "title": "Lost That Bet (1 of 5)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 23547,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Lost_That_Bet"
+      ]
+    },
+    "13528": {
+      "missionID": 13528,
+      "nameID": 57092,
+      "title": "Air Show!  - Sign-up Begins (1 of 5)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 29272,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Air_Show!"
+      ]
+    },
+    "13540": {
+      "missionID": 13540,
+      "nameID": 57013,
+      "title": "The Major - Spy (1 of 5)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 21467,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/The_Major"
+      ]
+    },
+    "13550": {
+      "missionID": 13550,
+      "nameID": 57067,
+      "title": "Rancorous Researcher (1 of 5)",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2595,
+      "objectiveQuantity": 1,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_distribution_chain_start",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Rancorous_Researcher"
+      ]
+    },
+    "13771": {
+      "missionID": 13771,
+      "nameID": 57114,
+      "title": "Medical Delivery",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2653,
+      "objectiveQuantity": 3,
+      "agentLevels": [
+        1
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Medical_Delivery"
+      ]
+    },
+    "13773": {
+      "missionID": 13773,
+      "nameID": 57117,
+      "title": "Wee Bug Problem",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2631,
+      "objectiveQuantity": 7,
+      "agentLevels": [
+        2
+      ],
+      "evidence": "cargo_band",
+      "sourceRefs": [
+        "https://eve-survival.org/?wakka=CourierMissions",
+        "https://wiki.eveuniversity.org/Distribution_missions"
+      ]
+    },
+    "15666": {
+      "missionID": 15666,
+      "nameID": 58601,
+      "title": "The Space Gardens",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2716,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/The_Space_Gardens"
+      ]
+    },
+    "15667": {
+      "missionID": 15667,
+      "nameID": 58602,
+      "title": "Opiates en Masse",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2685,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Opiates_en_Masse"
+      ]
+    },
+    "15668": {
+      "missionID": 15668,
+      "nameID": 58603,
+      "title": "Taking out the Trash",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2615,
+      "objectiveQuantity": 60,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Taking_out_the_Trash"
+      ]
+    },
+    "15669": {
+      "missionID": 15669,
+      "nameID": 58604,
+      "title": "Subdue the Station Inhabitants",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 2619,
+      "objectiveQuantity": 60,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_family_pairing",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Subdue_the_Station_Inhabitants",
+        "https://eve-survival.org/?wakka=CourierMissions"
+      ]
+    },
+    "15670": {
+      "missionID": 15670,
+      "nameID": 58609,
+      "title": "Psssssssssh!",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 4090,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Psssssssssh!"
+      ]
+    },
+    "15671": {
+      "missionID": 15671,
+      "nameID": 58610,
+      "title": "Floatin' in the Stream",
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "objectiveTypeID": 4091,
+      "objectiveQuantity": 10,
+      "agentLevels": [
+        4
+      ],
+      "evidence": "eveuni_exact",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Floatin'_in_the_Stream"
+      ]
+    }
+  },
+  "chainsByMissionID": {
+    "4838": {
+      "missionID": 4838,
+      "nameID": 56905,
+      "title": "Save the Trees - Seeding a Future (1 of 3)",
+      "family": "save the trees",
+      "part": 1,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500002,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {
+        "1": [
+          4839
+        ]
+      },
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Save_the_Trees"
+      ]
+    },
+    "4839": {
+      "missionID": 4839,
+      "nameID": 56906,
+      "title": "Save the Trees – Forest's Revenge (2 of 3)",
+      "family": "save the trees",
+      "part": 2,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500002,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {
+        "1": [
+          4840
+        ]
+      },
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Save_the_Trees"
+      ]
+    },
+    "4840": {
+      "missionID": 4840,
+      "nameID": 56907,
+      "title": "Save the Trees – Save the People (3 of 3)",
+      "family": "save the trees",
+      "part": 3,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500002,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {},
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Save_the_Trees"
+      ]
+    },
+    "4844": {
+      "missionID": 4844,
+      "nameID": 56910,
+      "title": "Hunting a Heretic  - Tracking a Crackpot (1 of 3)",
+      "family": "hunting a heretic",
+      "part": 1,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500003,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {
+        "1": [
+          4845
+        ]
+      },
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Hunting_a_Heretic"
+      ]
+    },
+    "4845": {
+      "missionID": 4845,
+      "nameID": 56911,
+      "title": "Hunting a Heretic - Book Burning (2 of 3)",
+      "family": "hunting a heretic",
+      "part": 2,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500003,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {
+        "1": [
+          4846
+        ]
+      },
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Hunting_a_Heretic"
+      ]
+    },
+    "4846": {
+      "missionID": 4846,
+      "nameID": 56912,
+      "title": "Hunting a Heretic - Crackpot Captured! (3 of 3)",
+      "family": "hunting a heretic",
+      "part": 3,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500003,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {},
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Hunting_a_Heretic"
+      ]
+    },
+    "4847": {
+      "missionID": 4847,
+      "nameID": 57989,
+      "title": "For the Troops - Food for Fun (1 of 3)",
+      "family": "for the troops",
+      "part": 1,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500001,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {
+        "1": [
+          4849
+        ]
+      },
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/For_the_Troops"
+      ]
+    },
+    "4849": {
+      "missionID": 4849,
+      "nameID": 56914,
+      "title": "For the Troops - Error of Comedy (2 of 3)",
+      "family": "for the troops",
+      "part": 2,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500001,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {
+        "1": [
+          4853
+        ]
+      },
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/For_the_Troops"
+      ]
+    },
+    "4853": {
+      "missionID": 4853,
+      "nameID": 56918,
+      "title": "For the Troops - Final Negotiations (3 of 3)",
+      "family": "for the troops",
+      "part": 3,
+      "total": 3,
+      "contentTemplate": "agent.missionTemplatizedContent_BasicCourierMission",
+      "dungeonID": 0,
+      "factionID": 500001,
+      "corporationID": 0,
+      "agentTypeID": 0,
+      "agentLevels": [
+        1
+      ],
+      "nextByAgentLevel": {},
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/For_the_Troops"
+      ]
+    }
+  },
+  "chainNextOverrides": {
+    "4825": {
+      "1": [
+        4826,
+        4869
+      ],
+      "evidence": "eveuni_documented",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Greater_Good"
+      ],
+      "note": "Greater Good part 2: the encounter (4826) is standard; the courier (4869) replaces it only when it is declined."
+    },
+    "4827": {
+      "1": [
+        4828,
+        4870
+      ],
+      "evidence": "inferred_from_naming",
+      "sourceRefs": [
+        "https://wiki.eveuniversity.org/Greater_Good"
+      ],
+      "validationTODO": "TODO: part 4 is inferred to follow part 2's pattern from its naming (Drastic Measures / Not Even Remotely Drastic Measures); no source states it."
+    }
+  }
+}

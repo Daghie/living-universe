@@ -2,40 +2,20 @@
 
 const path = require("node:path");
 
-const defaultDatabase = require(path.join(__dirname, "../../gameStore"));
 const defaultLog = require(path.join(__dirname, "../../utils/logger"));
 const defaultDungeonRuntime = require(path.join(__dirname, "./dungeonRuntime"));
-const defaultDungeonRuntimeState = require(path.join(
-  __dirname,
-  "./dungeonRuntimeState",
-));
 const defaultDungeonUniverseRuntime = require(path.join(
   __dirname,
   "./dungeonUniverseRuntime",
-));
-const defaultMiningRuntimeState = require(path.join(
-  __dirname,
-  "../mining/miningRuntimeState",
 ));
 const { isDeadLetteredJob } = require(path.join(
   __dirname,
   "../scheduler/scheduledJobStates",
 ));
 
+const luSeams = require(path.join(__dirname, "../../_secondary/dungeonRuntimeSeams"));
 const DURABLE_LIFECYCLE_JOB_TYPE = "global-site.lifecycle";
-// LU seam (b35 global-site cap): one lifecycle job rotates at most this many sites of its system; the rest
-// are re-queued as the next job (owner log 24 Nov: one job of a whole system took 1.24 s on the game thread).
-const MAX_LIFECYCLE_CANDIDATES_PER_RUN = 4;
 const BOUNDARY_GRACE_MS = 25;
-const SYNCHRONOUS_TEARDOWN_TABLES = Object.freeze([
-  "items",
-  "npcEntities",
-  "npcModules",
-  "npcCargo",
-  "npcRuntimeControllers",
-  "npcWrecks",
-  "npcWreckItems",
-]);
 
 function toInt(value, fallback = 0) {
   const numeric = Number(value);
@@ -105,16 +85,10 @@ function buildJobFromBoundary(boundary) {
 }
 
 function createGlobalSiteSchedulerRuntime(options = {}) {
-  const database = options.database || defaultDatabase;
   const log = options.log || defaultLog;
-  const maxCandidatesPerRun = Math.max(1, toInt(options.maxCandidatesPerRun, MAX_LIFECYCLE_CANDIDATES_PER_RUN));
   const dungeonRuntime = options.dungeonRuntime || defaultDungeonRuntime;
-  const dungeonRuntimeState =
-    options.dungeonRuntimeState || defaultDungeonRuntimeState;
   const dungeonUniverseRuntime =
     options.dungeonUniverseRuntime || defaultDungeonUniverseRuntime;
-  const miningRuntimeState =
-    options.miningRuntimeState || defaultMiningRuntimeState;
 
   let durableScheduler = null;
   let durableSchedulerGeneration = 0;
@@ -128,14 +102,6 @@ function createGlobalSiteSchedulerRuntime(options = {}) {
   let boundariesBySystem = null;
   const dirtyBoundarySystemIDs = new Set();
   const activeJobIDs = new Set();
-
-  function flushOwnerState() {
-    database.flushTableAsync(dungeonRuntimeState.DUNGEON_RUNTIME_TABLE);
-    database.flushTableAsync(miningRuntimeState.MINING_RUNTIME_TABLE);
-    for (const tableName of SYNCHRONOUS_TEARDOWN_TABLES) {
-      database.flushTableAsync(tableName);
-    }
-  }
 
   function getCurrentBoundary(nowMs = Date.now(), options = {}) {
     const readBoundaries = dungeonUniverseRuntime.getUniversePersistentLifecycleBoundariesBySystem;
@@ -302,7 +268,6 @@ function createGlobalSiteSchedulerRuntime(options = {}) {
     }
     const scheduler = durableScheduler;
     const generation = durableSchedulerGeneration;
-    flushOwnerState();
     const lane = reconciliationLane.catch(() => null).then(() => {
       if (
         scheduler !== durableScheduler ||
@@ -456,7 +421,6 @@ function createGlobalSiteSchedulerRuntime(options = {}) {
     }
 
     activeJobIDs.add(jobID);
-    const runStartedAt = Date.now();
     try {
       if (currentJobID === jobID) {
         currentJobID = null;
@@ -464,7 +428,6 @@ function createGlobalSiteSchedulerRuntime(options = {}) {
       const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
       const currentJob = buildDurableGlobalSiteLifecycleJob(nowMs);
       if (!currentJob) {
-        flushOwnerState();
         return { missing: true, stale: false };
       }
       if (currentJob.jobID !== jobID) {
@@ -492,20 +455,10 @@ function createGlobalSiteSchedulerRuntime(options = {}) {
         lifecycleReason: "durable-scheduler",
         nowMs,
         systemIDs: [boundarySystemID],
-        maxCandidates: maxCandidatesPerRun,
-        firstInstanceID: Math.max(0, toInt(job.payload.instanceID, 0)),
+        maxCandidates: luSeams.MAX_SITES_PER_RUN, // LU: the rest is the next job
+        firstInstanceID: job.payload.instanceID,
       });
-      const deferredCount = Math.max(0, toInt(result && result.deferredCount, 0));
-      const timing = (result && result.timing) || {};
-      const ms = (value) => Math.round(Number(value) || 0);
-      log.info(
-        `[GlobalSiteScheduler] lifecycle run system=${boundarySystemID} candidates=${toInt(result && result.candidateCount, 0)} ` +
-        `expired=${toInt(result && result.expiredCount, 0)} rotated=${toInt(result && result.rotatedCount, 0)} ` +
-        `retired=${toInt(result && result.retiredWithoutReplacementCount, 0)} gas=${toInt(result && result.gasCount, 0)} ` +
-        `deferred=${deferredCount} gasMs=${ms(timing.gasMs)} tickMs=${ms(timing.tickMs)} terminalMs=${ms(timing.terminalMs)} ` +
-        `rotateMs=${ms(timing.rotateMs)} totalMs=${Date.now() - runStartedAt}`,
-      );
-      flushOwnerState();
+      luSeams.logLifecycleRun(log, boundarySystemID, result); // LU
       await queueDurableGlobalSiteReconciliation({
         nowMs,
         runningJobID: jobID,
@@ -516,14 +469,10 @@ function createGlobalSiteSchedulerRuntime(options = {}) {
       const remainingBoundary = getCurrentBoundary(nowMs, {
         systemIDs: [boundarySystemID],
       });
-      // A boundary left due ON PURPOSE (sites deferred by the cap) is not an unsettled one: the
-      // reconcile above queued it as the next job. The same boundary this job fired for still due is.
-      const deferredByCap = deferredCount > 0 && !(remainingBoundary &&
-        remainingBoundary.instanceID === job.payload.instanceID && remainingBoundary.phase === job.payload.phase);
       if (
         remainingBoundary &&
         remainingBoundary.boundaryAtMs <= nowMs &&
-        !deferredByCap
+        !luSeams.deferredByCap(result, remainingBoundary, job.payload)
       ) {
         throw new Error(
           `global-site lifecycle remains unsettled at ${remainingBoundary.boundaryAtMs}`,
@@ -535,8 +484,6 @@ function createGlobalSiteSchedulerRuntime(options = {}) {
           : [],
         expired: Math.max(0, toInt(result && result.expiredCount, 0)),
         rotated: Math.max(0, toInt(result && result.rotatedCount, 0)),
-        retiredWithoutReplacement: Math.max(0, toInt(result && result.retiredWithoutReplacementCount, 0)),
-        deferred: deferredCount,
         stale: false,
       };
     } finally {
@@ -546,7 +493,6 @@ function createGlobalSiteSchedulerRuntime(options = {}) {
 
   return Object.freeze({
     DURABLE_LIFECYCLE_JOB_TYPE,
-    MAX_LIFECYCLE_CANDIDATES_PER_RUN,
     bindDurableScheduler,
     buildDurableGlobalSiteLifecycleJob,
     handleDurableGlobalSiteLifecycle,

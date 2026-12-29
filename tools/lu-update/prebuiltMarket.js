@@ -41,6 +41,7 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { renameWithRetry } = require("./atomicFile.js");
 const marketProgram = require("./marketProgram.js");
+const stamp = require("./stamp.js");
 const { toAbs, sha256File, writeTextAtomic } = require("./fullTree.js");
 
 const MANIFEST_REL = "prebuilt/manifest.json";
@@ -81,15 +82,50 @@ function installedEvejsVersion(root) {
 
 function short(hash) { return String(hash || "").slice(0, 12); }
 
+/** A full LU install, as the helper's classify sees it: the LU installer's record, and neither an
+ *  integrated marker nor an X-Patch state (classify refuses both first). */
+function isFullInstall(root) {
+  return Boolean(fs.statSync(path.join(root, marketProgram.LU_INSTALL_RECORD_REL), { throwIfNoEntry: false })?.isFile()) &&
+    !fs.existsSync(path.join(root, INTEGRATED_LU_INSTALL)) && !fs.existsSync(path.join(root, XPATCH_INSTALL));
+}
+
+/** The name the folder's own helper wants for a full LU install, read from its text; null when the
+ *  text has neither (or cannot be read): a helper this tool does not know. v1.24.2 on: one name.
+ *  v1.24 / v1.24.1: a name with the release, compared exactly. No helper file: nothing reads the
+ *  name, the current one is written. */
+function fullInstallProfile(root, release) {
+  const file = marketProgram.COMPAT_HELPERS.map((rel) => path.join(root, ...rel.split("/")))
+    .find((p) => fs.statSync(p, { throwIfNoEntry: false })?.isFile());
+  if (!file) return marketProgram.FULL_INSTALL_PROFILE;
+  let helper = "";
+  try { helper = fs.readFileSync(file, "utf8"); } catch { /* not known */ }
+  if (helper.includes(`"${marketProgram.FULL_INSTALL_PROFILE}"`)) return marketProgram.FULL_INSTALL_PROFILE;
+  if (release && helper.includes("lu-{stamp['luRelease']}-market")) return `lu-${release}-market`;
+  return null;
+}
+
+/** luRelease of the PACKAGE stamp: the market step runs before the new stamp is written. */
+function packageRelease(pkg) {
+  return stamp.readStamp(pkg).stamp.luRelease;
+}
+
 // ---------------------------------------------------------------------------------------------
-// The mode/profile pair the compatibility helper would write for THIS install. Mirrors
-// classify_direct_lu (direct-deploy receipts -> "integrated-lu" / direct-lu-dev-v<evejs>-market)
-// and classify (loader mod -> "stock-loader-lu-disabled", otherwise "stock" / stock-v<evejs>-market);
-// an installer-managed integrated marker or an X-Patch state has NO pair - classify refuses both -
-// so this returns an error the install refuses on. marketProgram.compatibilityProfileMatches accepts
-// exactly these pairs, and the launcher's validate_cached_build compares them against its own
-// classify, so a pair it disagrees with would leave the market unable to start.
-function marketModeProfile(root, evejs) {
+// The mode/profile pair the compatibility helper would write for THIS install. Mirrors its
+// classify, in its order: a full install (isFullInstall) whose helper is known
+// -> classify_lu_full_install ("integrated-lu", fullInstallProfile above); direct-deploy receipts
+// -> classify_direct_lu ("integrated-lu" / direct-lu-dev-v<evejs>-market); loader mod ->
+// "stock-loader-lu-disabled", otherwise "stock" / stock-v<evejs>-market. An installer-managed
+// integrated marker or an X-Patch state has NO pair - classify refuses both - so this returns an
+// error the install refuses on. marketProgram.compatibilityProfileMatches accepts exactly these
+// pairs, and the launcher's validate_cached_build compares them against its own classify, so a pair
+// it disagrees with would leave the market unable to start. A full install whose helper is NOT known
+// gets the pair a folder without the installer's record would get (what this tool always wrote), and
+// launcherNameWarning says so. release: the release being installed.
+function marketModeProfile(root, evejs, release) {
+  const profile = isFullInstall(root) && fullInstallProfile(root, release);
+  if (profile) {
+    return { mode: "integrated-lu", marketProfile: profile, label: `Living Universe ${release} on EveJS ${evejs}` };
+  }
   const hasDirectInstall = fs.existsSync(path.join(root, DIRECT_LU_INSTALL));
   const hasDirectManaged = fs.existsSync(path.join(root, DIRECT_LU_MANAGED));
   if (hasDirectInstall !== hasDirectManaged) {
@@ -182,9 +218,9 @@ function matchPrebuiltMarket({ packageRoot, installRoot, platform = process.plat
   if (deps) {
     try { marketProgram.probeWriter(binary, { runBinary: deps.runBinary }); }
     catch { return absent("the release's prebuilt market program does not start on this system or is not an LU market program"); }
-    // A broken build in the launcher's cache would refuse the install step on every try: say so now.
+    // What would refuse the install step would refuse it on every try: say so now.
     const conflict = installRoot && cacheConflict(installRoot, pkg, digest, deps);
-    if (conflict) return absent(`the launcher's market-builds folder holds a build of these sources that does not fit this install: ${conflict}`);
+    if (conflict) return absent(conflict);
   }
   return { ok: true, entry, manifest: m.manifest, binary, sha256: sha256File(binary), sourceDigest: digest };
 }
@@ -223,7 +259,7 @@ function assertNotRedirected(dir, root) {
 /** The acceptance contract of the compatibility cache receipt: marketProgram.verifyCompatibilityBuild
  *  plus the helper's validate_cached_build (repo, digest, profile, binary path, sha), re-implemented
  *  because verifyCompatibilityBuild is not exported. Returns null when the receipt is valid. */
-function compatReceiptProblem(dir, { root, digest, evejs, mode, marketProfile }) {
+function compatReceiptProblem(dir, { root, digest, evejs, mode }) {
   const receiptPath = path.join(dir, "build.json");
   if (!fs.existsSync(receiptPath)) return "no build.json";
   let receipt = null;
@@ -234,7 +270,9 @@ function compatReceiptProblem(dir, { root, digest, evejs, mode, marketProfile })
   if (receipt.schema !== COMPAT_SCHEMA) return `schema is ${receipt.schema}`;
   if (receipt.repo !== root) return "repo differs";
   if (String(receipt.evejsVersion) !== evejs) return "evejsVersion differs";
-  if (receipt.mode !== mode || receipt.marketProfile !== marketProfile) return "mode/profile differs";
+  const sameName = receipt.marketProfile === mode.marketProfile ||
+    (mode.marketProfile === marketProgram.FULL_INSTALL_PROFILE && marketProgram.RELEASE_NAMED_PROFILE.test(receipt.marketProfile));
+  if (receipt.mode !== mode.mode || !sameName) return "mode/profile differs";
   if (String(receipt.sourceDigest || "").toUpperCase() !== digest) return "sourceDigest differs";
   if (receipt.binary !== binary) return "binary path differs";
   if (!exactHash(receipt.binarySha256)) return "binarySha256 is not a hash";
@@ -243,16 +281,48 @@ function compatReceiptProblem(dir, { root, digest, evejs, mode, marketProfile })
   return null;
 }
 
+/** Why the install step would refuse, as the plan's reason; null when it would not. */
 function cacheConflict(installRoot, pkg, digest, deps) {
   const root = fs.realpathSync.native(path.resolve(installRoot));
+  const evejs = installedEvejsVersion(pkg);
+  if (!evejs) return null; // the install step names it
+  const mode = marketModeProfile(root, evejs, packageRelease(pkg));
+  // With or without a cache: said here, before any write, or the update is put back on every try.
+  if (mode.error) return `the market build record for this folder cannot be named: ${mode.error}`;
   const dir = path.join(marketProgram.linuxRuntimeRoot(root), "market-builds", digest.toLowerCase());
-  const evejs = fs.existsSync(dir) && installedEvejsVersion(pkg);
-  const mode = evejs && marketModeProfile(root, evejs);
-  if (!mode || mode.error) return null; // no cache, or the install step names the problem itself
-  const problem = compatReceiptProblem(dir, { root, digest, evejs, mode: mode.mode, marketProfile: mode.marketProfile });
-  if (problem) return problem;
-  try { marketProgram.probeWriter(path.join(dir, "market-server"), deps); return null; }
-  catch { return "its program fails the writer-fence probe"; }
+  if (!fs.existsSync(dir)) return null;
+  let problem = compatReceiptProblem(dir, { root, digest, evejs, mode });
+  if (!problem) {
+    try { marketProgram.probeWriter(path.join(dir, "market-server"), deps); return null; }
+    catch { problem = "its program fails the writer-fence probe"; }
+  }
+  return `the launcher's market-builds folder holds a build of these sources that does not fit this install: ${problem}`;
+}
+
+// An older helper in a full install starts no market under any name, so the words ask for the current Setup.
+const LAUNCHER_NAME_WARNING = "The market may not start until you have run the current Linux Setup (v1.24.2 or newer) and chosen " +
+  "'Prepare/verify runtime compatibility' for this folder: its launcher helper may not accept the market build record.";
+
+/** The words for the plan and the result when the folder's helper may not accept the market record
+ *  this update leaves, else null. Either the helper is not known, or it wants the release's own name
+ *  (v1.24 / v1.24.1) and the launcher already holds a build of the release's sources under another:
+ *  with unchanged sources that record stays. Read-only; ask before the update writes anything. */
+function launcherNameWarning({ installRoot, packageRoot, platform = process.platform }) {
+  if (platform !== "linux") return null;
+  const root = fs.realpathSync.native(path.resolve(installRoot));
+  if (!isFullInstall(root)) return null;
+  const pkg = path.resolve(packageRoot);
+  const name = fullInstallProfile(root, packageRelease(pkg));
+  if (name === marketProgram.FULL_INSTALL_PROFILE) return null;
+  if (name) {
+    const digest = marketProgram.sourceDigest(pkg);
+    const record = digest && path.join(marketProgram.linuxRuntimeRoot(root), "market-builds", digest.toLowerCase(), "build.json");
+    if (!record || !fs.existsSync(record)) return null;
+    try {
+      if (JSON.parse(fs.readFileSync(record, "utf8")).marketProfile === name) return null;
+    } catch { /* unreadable: warn */ }
+  }
+  return LAUNCHER_NAME_WARNING;
 }
 
 function nativeLocation(root, platform) {
@@ -338,7 +408,7 @@ function installPrebuiltMarket(input = {}) {
       "Repair config/version.json, then run the update again.");
 
     // 3. The mode/profile the compatibility helper would write for THIS install.
-    const mode = marketModeProfile(root, evejs);
+    const mode = marketModeProfile(root, evejs, packageRelease(pkg));
     if (mode.error) {
       return refuse("PREBUILT_MARKET_MODE_UNKNOWN",
         `The compatibility cache for this install cannot be named: ${mode.error}.`,
@@ -430,7 +500,7 @@ function installPrebuiltMarket(input = {}) {
       log("The Linux compatibility cache was skipped: this install has no market-builds folder (the launcher has not prepared one).");
     }
     if (cacheWanted && fs.existsSync(digestDir)) {
-      const problem = compatReceiptProblem(digestDir, { root, digest: match.sourceDigest, evejs, mode: mode.mode, marketProfile: mode.marketProfile });
+      const problem = compatReceiptProblem(digestDir, { root, digest: match.sourceDigest, evejs, mode });
       if (problem) {
         return refuse("PREBUILT_MARKET_CACHE_CONFLICT",
           `The Linux launcher's market-builds cache already holds a build of ${match.sourceDigest.toLowerCase()} whose record does not fit this install (${problem}).`,
@@ -465,7 +535,7 @@ function installPrebuiltMarket(input = {}) {
     //    (verifyCompatibilityBuild re-validated here because the native receipt satisfies
     //    checkWriterFenceBaseline first; row G4 bites on this check).
     const cacheProblem = cacheWanted
-      ? compatReceiptProblem(digestDir, { root, digest: match.sourceDigest, evejs, mode: mode.mode, marketProfile: mode.marketProfile }) : null;
+      ? compatReceiptProblem(digestDir, { root, digest: match.sourceDigest, evejs, mode }) : null;
     if (cacheProblem) {
       return refuse("PREBUILT_MARKET_CACHE_INVALID",
         `The compatibility receipt this install wrote does not verify (${cacheProblem}).`,
@@ -628,5 +698,5 @@ async function buildPrebuiltMarket(input = {}) {
   }
 }
 
-module.exports = { matchPrebuiltMarket, installPrebuiltMarket, undoPrebuiltMarket, buildPrebuiltMarket,
+module.exports = { matchPrebuiltMarket, installPrebuiltMarket, undoPrebuiltMarket, buildPrebuiltMarket, launcherNameWarning,
   MANIFEST_REL, MANIFEST_SCHEMA, COMPAT_SCHEMA, NATIVE_SCHEMA };

@@ -62,7 +62,11 @@ const XEVE_KEY_COUNT = xeveKeys.length;
 // newCharacterExperienceMode now ships "disabled"); playerConnectToken, turretHitChanceAdditive
 // and sovereigntyOneTimeParityReset are gone, all three kept in manager.js's LEGACY_TOMBSTONES.
 // Measured, not derived: getConfigDefinitions() = 556 = 184 + 363 xeve + 9 recorded non-xeve.
-const STOCK_KEY_COUNT = 184;
+//
+// 261223.2 carries 189 (261130.2 was not re-measured here): five arrive against 261126.2 and none go:
+// asteroidBeltNpcRatEliteBountyFactor, asteroidBeltNpcRatEliteRatio, dailyGoalMonthlyItemRewards,
+// sovereigntyIndexDecayMultiplier and sovereigntyIndexGainMultiplier.
+const STOCK_KEY_COUNT = 189;
 
 // Four Living Universe settings are registered in the stock `mining` domain rather than in
 // `xeve`, so "port total = stock + xeve" was short by four from the day they were added and

@@ -66,6 +66,7 @@ function rehydrateAbyssalStartupRun({
   readTraceStateFromItem,
   restoreAbyssalTimerDeadlineAfterRestart,
   buildPocketStateFromInstance,
+  isPersistedAbyssalContentProfileReference,
   log,
   ensureAbyssalPocketDurablyAdopted,
   abyssalMaintenanceState,
@@ -88,9 +89,20 @@ function rehydrateAbyssalStartupRun({
     : null;
   const persistedTraceState = readTraceStateFromItem(traceItem);
   let pocketState = restoreAbyssalTimerDeadlineAfterRestart(
-    buildPocketStateFromInstance(instance, persistedTraceState),
+    // Every path below closes the run and none of them plays its content. A
+    // fingerprint that a data update changed must not keep the pilot out.
+    buildPocketStateFromInstance(instance, persistedTraceState, {
+      allowUnresolvedContent: true,
+    }),
     deps,
   );
+  if (isPersistedAbyssalContentProfileReference(pocketState && pocketState.contentProfile)) {
+    log.warn(
+      `[AbyssalStartup] saved content does not match the installed data instance=${instanceID} ` +
+        `definition=${normalizeText(pocketState.contentProfile.definitionID, "unknown")} ` +
+        `action=close-run-without-content`,
+    );
+  }
   const characterID = toInt(pocketState && pocketState.characterID, 0);
   const shipID = toInt(pocketState && pocketState.shipID, 0);
   const sourceSystemID = toInt(pocketState && pocketState.sourceSolarSystemID, 0);
@@ -111,7 +123,7 @@ function rehydrateAbyssalStartupRun({
   const adoptionResult = ensureAbyssalPocketDurablyAdopted(
     pocketState,
     deps,
-    { verifyReadBack: true },
+    { verifyReadBack: true, allowUnresolvedContent: true },
   );
   if (!adoptionResult || adoptionResult.success !== true) {
     const adoptionFailureReason = normalizeText(
@@ -179,6 +191,32 @@ function rehydrateAbyssalStartupRun({
   // Only a proven nonterminal run should reach the later administrative
   // safe-return path.
   return { ...pass, instance, instanceID, pocketState, characterID, shipID, sourceSystemID, traceItemID, persistedTraceState, startupTracePhase };
+}
+
+// One broken run must not stop the recovery of the others. An unexpected error
+// proves nothing about the ship, so its owner stays blocked until a retry
+// succeeds.
+function failAbyssalStartupRun({
+  log,
+}, pass, instance, error) {
+  const { failedInstanceIDs, failedCharacterIDs, unresolvedCharacterIDs } = pass;
+  const instanceID = toInt(instance && instance.instanceID, 0);
+  const characterID = toInt(
+    instance && instance.metadata && instance.metadata.characterID,
+    0,
+  );
+  failedInstanceIDs.push(instanceID);
+  if (characterID > 0) {
+    failedCharacterIDs.push(characterID);
+    unresolvedCharacterIDs.push(characterID);
+  }
+  log.warn(
+    `[AbyssalStartup] recovery failed unexpectedly instance=${instanceID} ` +
+      `character=${characterID} reason=${normalizeText(
+        error && error.message,
+        "ABYSSAL_STARTUP_RUN_RECOVERY_ERROR",
+      )}`,
+  );
 }
 
 function reconcileAbyssalStartupCleanup({
@@ -668,9 +706,21 @@ function reportAbyssalStartupReconciliation({
   }
 }
 
+// The retry record needs only the owner and the ship. A run that failed because
+// it cannot be rebuilt has already logged its error, so read them from its row.
+function readAbyssalStartupRetryIdentity({
+  buildPocketStateFromInstance,
+}, instance) {
+  try {
+    return buildPocketStateFromInstance(instance, null, { allowUnresolvedContent: true });
+  } catch (_error) {
+    return instance.metadata || null;
+  }
+}
+
 function recordAbyssalStartupRecoveryRetries({
   abyssalMaintenanceState,
-  buildPocketStateFromInstance,
+  readAbyssalStartupRetryIdentity,
   ABYSSAL_RECOVERY_RETRY_MAX_DELAY_MS,
   ABYSSAL_RECOVERY_RETRY_BASE_DELAY_MS,
   cloneValue,
@@ -689,7 +739,7 @@ function recordAbyssalStartupRecoveryRetries({
       toInt(instance && instance.instanceID, 0) === runID
     ) || null;
     const retryPocketState = instanceSnapshot
-      ? buildPocketStateFromInstance(instanceSnapshot, null)
+      ? readAbyssalStartupRetryIdentity(instanceSnapshot)
       : null;
     const priorRetryState = abyssalMaintenanceState.getRecoveryRetryState(runID) || null;
     const attemptCount = Math.max(0, toInt(priorRetryState && priorRetryState.attemptCount, 0)) + 1;
@@ -763,13 +813,7 @@ function recordAbyssalStartupRecoveryRetries({
   return resetResult;
 }
 
-function resetPersistedAbyssalRunsAfterServerRestart({
-  getDependencies,
-  abyssalMaintenanceState,
-  getCharacterID,
-  cloneValue,
-  listUniquePositiveInts,
-  buildAbyssalStartupReconciliationContext,
+function recoverAbyssalStartupRun({
   rehydrateAbyssalStartupRun,
   reconcileAbyssalStartupCleanup,
   reconcileAbyssalStartupDeath,
@@ -777,6 +821,26 @@ function resetPersistedAbyssalRunsAfterServerRestart({
   reconcileAbyssalStartupCommittedExit,
   retainAbyssalStartupTerminalRun,
   reconcileAbyssalStartupAdministrativeReturn,
+}, pass, instance) {
+  const run = rehydrateAbyssalStartupRun(pass, instance);
+  if (!run) return;
+  if (reconcileAbyssalStartupCleanup(run)) return;
+  if (reconcileAbyssalStartupDeath(run)) return;
+  inspectAbyssalStartupCommittedExit(run);
+  if (reconcileAbyssalStartupCommittedExit(run)) return;
+  if (retainAbyssalStartupTerminalRun(run)) return;
+  reconcileAbyssalStartupAdministrativeReturn(run);
+}
+
+function resetPersistedAbyssalRunsAfterServerRestart({
+  getDependencies,
+  abyssalMaintenanceState,
+  getCharacterID,
+  cloneValue,
+  listUniquePositiveInts,
+  buildAbyssalStartupReconciliationContext,
+  recoverAbyssalStartupRun,
+  failAbyssalStartupRun,
   cleanupAbyssalStartupSystems,
   reportAbyssalStartupReconciliation,
   recordAbyssalStartupRecoveryRetries,
@@ -847,14 +911,11 @@ function resetPersistedAbyssalRunsAfterServerRestart({
     currentSystemID, deps, reason, session, activeInstances, discoveryPass, recoveryNowMs,
   });
   for (const instance of Array.isArray(activeInstances) ? activeInstances : []) {
-    const run = rehydrateAbyssalStartupRun(context, instance);
-    if (!run) continue;
-    if (reconcileAbyssalStartupCleanup(run)) continue;
-    if (reconcileAbyssalStartupDeath(run)) continue;
-    inspectAbyssalStartupCommittedExit(run);
-    if (reconcileAbyssalStartupCommittedExit(run)) continue;
-    if (retainAbyssalStartupTerminalRun(run)) continue;
-    reconcileAbyssalStartupAdministrativeReturn(run);
+    try {
+      recoverAbyssalStartupRun(context, instance);
+    } catch (error) {
+      failAbyssalStartupRun(context, instance, error);
+    }
   }
   context.removedItemIDs = cleanupAbyssalStartupSystems(context);
   reportAbyssalStartupReconciliation(context);
@@ -965,6 +1026,7 @@ function createAbyssalStartupReconciliation({
   readTraceStateFromItem,
   restoreAbyssalTimerDeadlineAfterRestart,
   buildPocketStateFromInstance,
+  isPersistedAbyssalContentProfileReference,
   ensureAbyssalPocketDurablyAdopted,
   abyssalMaintenanceState,
   cloneValue,
@@ -1015,6 +1077,7 @@ function createAbyssalStartupReconciliation({
     readTraceStateFromItem,
     restoreAbyssalTimerDeadlineAfterRestart,
     buildPocketStateFromInstance,
+    isPersistedAbyssalContentProfileReference,
     ensureAbyssalPocketDurablyAdopted,
     abyssalMaintenanceState,
     cloneValue,
@@ -1060,6 +1123,7 @@ function createAbyssalStartupReconciliation({
   };
   ports.buildAbyssalStartupReconciliationContext = buildAbyssalStartupReconciliationContext.bind(null, ports);
   ports.rehydrateAbyssalStartupRun = rehydrateAbyssalStartupRun.bind(null, ports);
+  ports.failAbyssalStartupRun = failAbyssalStartupRun.bind(null, ports);
   ports.reconcileAbyssalStartupCleanup = reconcileAbyssalStartupCleanup.bind(null, ports);
   ports.reconcileAbyssalStartupDeath = reconcileAbyssalStartupDeath.bind(null, ports);
   ports.inspectAbyssalStartupCommittedExit = inspectAbyssalStartupCommittedExit.bind(null, ports);
@@ -1068,7 +1132,9 @@ function createAbyssalStartupReconciliation({
   ports.reconcileAbyssalStartupAdministrativeReturn = reconcileAbyssalStartupAdministrativeReturn.bind(null, ports);
   ports.cleanupAbyssalStartupSystems = cleanupAbyssalStartupSystems.bind(null, ports);
   ports.reportAbyssalStartupReconciliation = reportAbyssalStartupReconciliation.bind(null, ports);
+  ports.readAbyssalStartupRetryIdentity = readAbyssalStartupRetryIdentity.bind(null, ports);
   ports.recordAbyssalStartupRecoveryRetries = recordAbyssalStartupRecoveryRetries.bind(null, ports);
+  ports.recoverAbyssalStartupRun = recoverAbyssalStartupRun.bind(null, ports);
   ports.resetPersistedAbyssalRunsAfterServerRestart = resetPersistedAbyssalRunsAfterServerRestart.bind(null, ports);
   ports.prepareStartupRecoveryBarrier = prepareStartupRecoveryBarrier.bind(null, ports);
   ports.ensureSystemStalePlaceholderCleanup = ensureSystemStalePlaceholderCleanup.bind(null, ports);

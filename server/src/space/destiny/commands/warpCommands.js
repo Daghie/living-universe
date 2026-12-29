@@ -1374,6 +1374,15 @@ function createMovementWarpCommands(deps = {}) {
       ) {
         spendWarpCapacitor(session, entity, capacitorPlan.plan, now);
       }
+      if (session && issued?.success && !issued.redundant && !issued.nativeGotoFallback &&
+          (request.destinationStaticInstanceID || request.destinationDungeonSiteID)) {
+        try {
+          require("../../../services/dungeon/dungeonUniverseSiteService")
+            .armMiningSleepersForWarp(runtime, request, Date.now());
+        } catch (error) {
+          log.warn("[SpaceRuntime] Mining defender timer: " + error.message);
+        }
+      }
       return issued;
     },
 

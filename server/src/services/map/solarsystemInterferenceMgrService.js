@@ -89,7 +89,7 @@ function resetLocalInterference(session) {
   let result;
   try {
     result = solarSystemInterferenceState.writeSolarSystemInterferenceState(solarSystemID, state);
-    if (result.success) result = solarSystemInterferenceState.flushSolarSystemInterferenceState();
+    if (result.success) result = solarSystemInterferenceState.flushSolarSystemInterferenceState(); // LU
   } catch (error) {
     result = { success: false, errorMsg: error.message };
   }

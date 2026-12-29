@@ -768,6 +768,8 @@ function createPlanning(deps = {}) {
   const exploreSettings = deps.exploreSettings || null;
   // missions/combatMissionSettings (b34): the CEO's combat mission range and top level; without it none is shown or settable.
   const combatMissionSettings = deps.combatMissionSettings || null;
+  // C97: how the corp's haulers fly (playerCorpHaulRoutes); without it no such setting is shown.
+  const haulRoutes = deps.haulRoutes || null;
   // lib/centers/operationCenters; without it no centers are shown or settable.
   const centers = deps.centers || null;
   // lib/jobs/plannerDeliveries (step 8a): the planner sees every office, covers
@@ -1742,6 +1744,14 @@ function createPlanning(deps = {}) {
     return result;
   }
 
+  // CEO only (playerCorpHaulRoutes). The cached plans carry it.
+  function setHaulRoutes(request = {}) {
+    if (!haulRoutes) return { success: false, errorMsg: "PLAYER_CORP_HAUL_ROUTES_OFF" };
+    const result = haulRoutes.set(request);
+    if (result && result.success) cache.delete(toPositiveInt(request.corporationID, 0));
+    return result;
+  }
+
   // CEO only (lib/explore/exploreSettings). The cached plans carry it.
   function setExploreSettings(request = {}) {
     if (!exploreSettings) return { success: false, errorMsg: "PLAYER_CORP_EXPLORE_OFF" };
@@ -2448,6 +2458,7 @@ function createPlanning(deps = {}) {
     const plans = {
       updatedAt: now(), notice: null, ceoBlockers: [], goals: [], stockpile: { spares, goals: [] }, shipBuying: { ...SHIP_BUYING },
       divisions: getDivisionLayout(corporationID), ...settingsExtras(corporationID), wage: getJobWage(corporationID), explore: getExploreSettings(corporationID), combatMissions: getCombatMissionSettings(corporationID), centers: getCenters(corporationID),
+      ...(haulRoutes ? { haulRoutes: haulRoutes.of(corporationID) } : {}),
       funding: slice("step:funding", () => getFunding(corporationID)), blueprints: emptyBlueprints(),
     };
     if (piPlanning) plans.pi = { weeks: piWeeks, targets: [], pilots: [], planets: [] };
@@ -3372,7 +3383,7 @@ function createPlanning(deps = {}) {
       return Object.fromEntries(pi.targets.map((row) => [row.typeID, row.target]));
     },
     claimJob, claimJobAsync, describe, describeJobBoard, describeCopyGoals, getCopyGoals, setCopyGoal, refreshAsync, getBoard, getDivisionLayout, getJobWage, getStockpileSpares, getWalletLayout, setWalletLayout, getBlockedNotices, setBlockedNotices, blockedNoticesLogin, refresh, refreshAll, releaseJob,
-    priceBlueprints, setBlueprintFundDivision, setCenter, dismissProposal, setDivisionLayout, setExploreSettings, setCombatMissionSettings, setJobWage, setSecurityFloor, removeCenter, setCenterDistribution, setStockpileSpares, setPiSurplusWeeks, getPiSurplusWeeks, setMarketStance, setStockReserve, setWalletFloor, shipOrderStatus, start, stop, upgradeGate,
+    priceBlueprints, setBlueprintFundDivision, setCenter, dismissProposal, setDivisionLayout, setExploreSettings, setCombatMissionSettings, setHaulRoutes, setJobWage, setSecurityFloor, removeCenter, setCenterDistribution, setStockpileSpares, setPiSurplusWeeks, getPiSurplusWeeks, setMarketStance, setStockReserve, setWalletFloor, shipOrderStatus, start, stop, upgradeGate,
   });
 }
 

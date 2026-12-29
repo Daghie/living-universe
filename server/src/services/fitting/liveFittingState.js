@@ -48,7 +48,11 @@ const {
   getActiveImplantLocationModifierSources,
   getActiveImplantShipModifierEntries,
   getActiveImplantCharacterModifierEntries,
+  getActiveImplants,
+  getActiveBoosters,
 } = require(path.join(__dirname, "../dogma/implants/activeImplantModifiers"));
+const { createDogmaGraph, UNNERFED_CATEGORY_IDS } = require(path.join(__dirname, "../dogma/evaluator/graph"));
+const { createHash } = require("crypto");
 const {
   evaluateChargeCompatibility,
 } = require(path.join(__dirname, "chargeCompatibilityPolicy"));
@@ -305,11 +309,6 @@ function getDogmaLookups() {
   };
   return cachedDogmaLookups;
 }
-
-// Memoizing this on the joined name list was tried and measured slower: the
-// join allocates a string and the Map lookup costs more than the trim and
-// lowercase it replaced, because the first name hits on nearly every call.
-// 0.045 us/call became 0.079. Left as it was.
 
 function ensureNormalizedTypeAttributeMapCache() {
   if (!cachedNormalizedTypeAttributeMaps) {
@@ -1173,16 +1172,6 @@ const ATTRIBUTE_DAMAGE_MULTIPLIER = getAttributeIDByNames("damageMultiplier") ||
 const ATTRIBUTE_DAMAGE_MULTIPLIER_BONUS =
   getAttributeIDByNames("damageMultiplierBonus") || 292;
 const ATTRIBUTE_ROF_BONUS = getAttributeIDByNames("rofBonus") || 293;
-// requiredSkill1..6, resolved once instead of six times per call to
-// getRequiredSkillTypeIDs — which runs per skill per module during
-// passive-modifier collection, so the six template literals and six name lookups
-// were being paid millions of times in a doctrine sweep. No `||` fallback on
-// purpose: an unresolved name is `null` today and indexes the attribute map to
-// `undefined`, which the caller reads as "no requirement". A guessed attribute ID
-// here would read a real attribute instead, which is a different answer.
-const REQUIRED_SKILL_ATTRIBUTE_IDS = Object.freeze(
-  [1, 2, 3, 4, 5, 6].map((index) => getAttributeIDByNames(`requiredSkill${index}`)),
-);
 const MINING_HOLD_ATTRIBUTE_IDS = Object.freeze(
   MINING_HOLD_DEFINITIONS.map((definition) => ({
     resourceKey: definition.resourceKey,
@@ -1739,86 +1728,13 @@ function getTypeAttributeMap(typeID) {
   return cloneAttributeMap(getNormalizedTypeAttributeMap(typeID));
 }
 
-// Whether a FROZEN attribute map already satisfies the contract below - integer
-// keys, finite number values - is a question with a permanent answer, because a
-// frozen map cannot acquire a key that would change it. So ask it once and
-// remember the verdict, rather than re-coercing every attribute on every copy.
-//
-// This is what buys the fast path in cloneAttributeMap its safety: the map is
-// not assumed to be normalized because of where it came from, it is checked.
-// Both callers that matter hand over frozen maps already -
-// getNormalizedTypeAttributeMap's per-type cache, and weaponDogma's skill and
-// ship modifier memos - so the check runs once per memo and every copy after it
-// is free of it.
-const frozenAttributeMapIsNormalized = new WeakMap();
-
-function isNormalizedFrozenAttributeMap(source) {
-  if (!Object.isFrozen(source)) {
-    return false;
-  }
-  const remembered = frozenAttributeMapIsNormalized.get(source);
-  if (remembered !== undefined) {
-    return remembered;
-  }
-  let normalized = true;
-  for (const attributeID of Object.keys(source)) {
-    const value = source[attributeID];
-    if (typeof value !== "number" || !Number.isFinite(value)) {
-      normalized = false;
-      break;
-    }
-    // The slow path re-keys by Number(attributeID), so the fast path is only an
-    // identity if that coercion round-trips to the same property name. Testing
-    // Number.isInteger alone is not enough: "04" and " 4 " are both integer 4,
-    // and Object.assign would keep them as they are where the loop folds them
-    // onto "4".
-    const numericAttributeID = Number(attributeID);
-    if (
-      !Number.isInteger(numericAttributeID) ||
-      String(numericAttributeID) !== attributeID
-    ) {
-      normalized = false;
-      break;
-    }
-  }
-  frozenAttributeMapIsNormalized.set(source, normalized);
-  return normalized;
-}
-
-// Every attribute map on a fitted hull passes through here, so the three
-// intermediate arrays Object.fromEntries(Object.entries(...).map(...)) builds -
-// and the closure it calls per attribute - were the largest single leaf under
-// activateGenericModule. A plain loop writes the same keys and the same
-// coercions straight into the result.
-//
-// The loop is still not cheap, because a map keyed by numeric attribute ID lives
-// in V8's dictionary-mode elements and the loop pays a string->number round trip
-// per attribute on top of that: Object.keys hands back strings, and both the key
-// and the value are coerced back from one. Where the source is already
-// normalized that whole round trip is an identity, and Object.assign copies the
-// same own enumerable properties without it - measured 2.2-3.3x faster than this
-// loop on real dogma, at every working set from six types to twenty thousand.
-//
-// A Map of the same data copies faster still (~1.1 us against this loop's
-// ~5.5 us), but that is a type change across this module's whole public surface
-// and every consumer of it, which is issue #139 - and the failure mode is
-// silent, because Object.entries and spread on a Map yield nothing rather than
-// throwing. The fast path below is most of that win for none of that reach.
-// Generating a per-shape cloner with new Function was measured too: it wins at
-// small working sets and loses to Object.assign past ~1,000 distinct types,
-// because 15 us of compile per type stops amortising. Not worth the codegen.
 function cloneAttributeMap(source = {}) {
-  const cloned = {};
-  if (!source) {
-    return cloned;
-  }
-  if (isNormalizedFrozenAttributeMap(source)) {
-    return Object.assign(cloned, source);
-  }
-  for (const attributeID of Object.keys(source)) {
-    cloned[Number(attributeID)] = Number(source[attributeID]);
-  }
-  return cloned;
+  return Object.fromEntries(
+    Object.entries(source || {}).map(([attributeID, value]) => [
+      Number(attributeID),
+      Number(value),
+    ]),
+  );
 }
 
 function parseDynamicItemCustomInfo(item) {
@@ -1865,11 +1781,6 @@ function getRequiredSkillTypeIDs(itemOrTypeID) {
   // cloned a full effective attribute map per call, and this is invoked per skill
   // x per module by moduleRequiresSkillType during passive-modifier collection,
   // which made cloneAttributeMap ~50% of buildShipResourceState.
-  //
-  // That same call volume is why the six-attribute walk below is memoized rather
-  // than merely made cheap: the answer for a type is the same every time, and a
-  // doctrine sweep asks for it millions of times. The returned array is FROZEN,
-  // because a caller that mutated it would be mutating every later answer.
   const typeID =
     itemOrTypeID && typeof itemOrTypeID === "object"
       ? (getDynamicItemSourceTypeID(itemOrTypeID) || toInt(itemOrTypeID.typeID, 0))
@@ -1887,8 +1798,11 @@ function getRequiredSkillTypeIDs(itemOrTypeID) {
   }
   const attributeMap = getNormalizedTypeAttributeMap(typeID);
   const requiredSkillTypeIDs = [];
-  for (const attributeID of REQUIRED_SKILL_ATTRIBUTE_IDS) {
-    const requiredSkillTypeID = toInt(attributeMap[attributeID], 0);
+  for (let index = 1; index <= 6; index += 1) {
+    const requiredSkillTypeID = toInt(
+      attributeMap[getAttributeIDByNames(`requiredSkill${index}`)],
+      0,
+    );
     if (requiredSkillTypeID > 0) {
       requiredSkillTypeIDs.push(requiredSkillTypeID);
     }
@@ -2038,18 +1952,8 @@ function isActivationPricedEffectRecord(effectRecord) {
   );
 }
 
-// getTypeEffectRecords is memoized but this filter over it was not, so every
-// pricing rebuilt the same array and re-ran the same predicate over every
-// effect on the type. The answer depends only on static dogma.
-const passiveModifierEffectRecordCache = new Map();
-
 function getPassiveModifierEffectRecords(typeID) {
-  const numericTypeID = toInt(typeID, 0);
-  const memoized = passiveModifierEffectRecordCache.get(numericTypeID);
-  if (memoized) {
-    return memoized;
-  }
-  const effectRecords = getTypeEffectRecords(typeID).filter((effectRecord) => (
+  return getTypeEffectRecords(typeID).filter((effectRecord) => (
     PASSIVE_MODIFIER_EFFECT_CATEGORIES.has(
       toInt(effectRecord && effectRecord.effectCategoryID, 0),
     ) &&
@@ -2057,8 +1961,6 @@ function getPassiveModifierEffectRecords(typeID) {
     Array.isArray(effectRecord && effectRecord.modifierInfo) &&
     effectRecord.modifierInfo.some(Boolean)
   ));
-  passiveModifierEffectRecordCache.set(numericTypeID, effectRecords);
-  return effectRecords;
 }
 
 function getEnabledPassiveModifierEffectRecords(item) {
@@ -2123,36 +2025,6 @@ function buildEffectiveItemAttributeMap(itemOrTypeID, otherItem = null) {
   }
   applyOtherItemModifiersToAttributes(attributes, otherItem);
   return attributes;
-}
-
-// One attribute off an item's effective map, without building the map.
-//
-// Attribute maps are keyed by numeric attribute ID, which V8 stores in
-// dictionary-mode elements, so copying one costs ~15 us however it is done -- a
-// Map of the same data copies in 2.8 us. A caller that wants two or three
-// attributes was paying that for a few hundred it threw away, and
-// getModuleChargeGroupIDs doing exactly this was 7.8 s of a live 65v65 profile.
-//
-// Equivalent to buildEffectiveItemAttributeMap(itemOrTypeID)[attributeID] with
-// no otherItem: the base map is already normalized to finite numbers under
-// integer keys, so the clone that call would make is an identity, and dynamic
-// overrides win there by Object.assign order and win here by being read first.
-function readEffectiveItemAttribute(itemOrTypeID, attributeID) {
-  const numericAttributeID = toInt(attributeID, 0);
-  if (numericAttributeID <= 0) {
-    return undefined;
-  }
-  const isItem = Boolean(itemOrTypeID && typeof itemOrTypeID === "object");
-  if (isItem) {
-    const overrides = getDynamicItemAttributeOverrides(itemOrTypeID);
-    const override = overrides[numericAttributeID];
-    if (override !== undefined) {
-      return override;
-    }
-  }
-  const typeID = isItem ? toInt(itemOrTypeID.typeID, 0) : toInt(itemOrTypeID, 0);
-  const sourceTypeID = isItem ? getDynamicItemSourceTypeID(itemOrTypeID) : 0;
-  return getNormalizedTypeAttributeMap(sourceTypeID || typeID)[numericAttributeID];
 }
 
 function getEffectiveItemAttributeValue(itemOrTypeID, ...attributeNames) {
@@ -2281,88 +2153,6 @@ function appendDirectModifierEntries(
   }
 }
 
-// Effect records come out of a memo and their names never change, so the trim
-// and lowercase below ran once per effect per module pricing to produce the same
-// string every time.
-const normalizedEffectRecordNames = new WeakMap();
-
-function getNormalizedEffectRecordName(effectRecord) {
-  if (!effectRecord || typeof effectRecord !== "object") {
-    return "";
-  }
-  const memoized = normalizedEffectRecordNames.get(effectRecord);
-  if (memoized !== undefined) {
-    return memoized;
-  }
-  const normalized = String(effectRecord.name || "").trim().toLowerCase();
-  normalizedEffectRecordNames.set(effectRecord, normalized);
-  return normalized;
-}
-
-// The domains a location modifier may target when the caller does not say. It is
-// read and never written, and this function is called per effect per module per
-// fit, so building the same two-element Set on every call was pure allocation --
-// and the garbage collector is the largest single entry in a catalog-build
-// profile.
-const DEFAULT_MODIFIER_DOMAINS = new Set(["shipID", "charID"]);
-
-// LOCATION_MODIFIER_FUNCS (the four location funcs) is stock's set, defined once
-// below with getLocationModifierReach; both guards read that one set.
-
-// Can this effect list contribute anything at all, for any module?
-//
-// buildPassiveModuleAttributeMap calls appendLocationModifierEntries once per
-// SKILL per module, and a maxed pilot runs hundreds of skills. The overwhelming
-// majority of them declare no location modifier and none of the three named
-// effects, so the walk below found nothing hundreds of times per module and the
-// function was the largest self-time entry in a doctrine catalog build.
-//
-// The answer depends only on the effect records, which come frozen out of
-// getTypeEffectRecords' memo -- so the array identity is stable per type and a
-// WeakMap keyed on it is a per-type memo without needing the type ID. A caller
-// passing a freshly built array pays one scan and gets the same answer.
-//
-// Deliberately conservative: it asks whether a match is POSSIBLE, not whether one
-// will happen. The domain, skill and group filters below still run. Widening the
-// checks in appendLocationModifierEntries without widening this is the one way to
-// break it, which is why they sit next to each other.
-const effectListContributions = new WeakMap();
-
-function effectsCanContributeLocationModifiers(sourceEffects) {
-  if (!Array.isArray(sourceEffects)) {
-    return false;
-  }
-  const memoized = effectListContributions.get(sourceEffects);
-  if (memoized !== undefined) {
-    return memoized;
-  }
-
-  let contributes = false;
-  for (const effectRecord of sourceEffects) {
-    const normalizedEffectName = getNormalizedEffectRecordName(effectRecord);
-    if (
-      normalizedEffectName === "dronedmgbonus" ||
-      normalizedEffectName === "selfrof" ||
-      toInt(DAMAGE_ATTRIBUTE_BY_SKILL_EFFECT_NAME[normalizedEffectName], 0) > 0
-    ) {
-      contributes = true;
-      break;
-    }
-    for (const modifierInfo of (effectRecord && effectRecord.modifierInfo) || []) {
-      if (LOCATION_MODIFIER_FUNCS.has(String((modifierInfo && modifierInfo.func) || ""))) {
-        contributes = true;
-        break;
-      }
-    }
-    if (contributes) {
-      break;
-    }
-  }
-
-  effectListContributions.set(sourceEffects, contributes);
-  return contributes;
-}
-
 function appendLocationModifierEntries(
   destination,
   sourceAttributes,
@@ -2371,15 +2161,14 @@ function appendLocationModifierEntries(
   moduleItem,
   options = {},
 ) {
-  if (!effectsCanContributeLocationModifiers(sourceEffects)) {
-    return;
-  }
   const allowedDomains = options.allowedDomains instanceof Set
     ? options.allowedDomains
-    : DEFAULT_MODIFIER_DOMAINS;
+    : new Set(["shipID", "charID"]);
   const sourceTypeID = toInt(options.sourceTypeID, 0);
-  for (const effectRecord of sourceEffects) {
-    const normalizedEffectName = getNormalizedEffectRecordName(effectRecord);
+  for (const effectRecord of Array.isArray(sourceEffects) ? sourceEffects : []) {
+    const normalizedEffectName = String(effectRecord && effectRecord.name || "")
+      .trim()
+      .toLowerCase();
     if (
       normalizedEffectName === "dronedmgbonus" &&
       sourceTypeID > 0 &&
@@ -2439,11 +2228,13 @@ function appendLocationModifierEntries(
     }
 
     for (const modifierInfo of effectRecord.modifierInfo || []) {
-      // Same set the possible-contribution guard above reads, so the two cannot
-      // disagree about which funcs count. `func` is read again below (stock's
-      // OwnerRequiredSkillModifier check).
       const func = String(modifierInfo.func || "");
-      if (!LOCATION_MODIFIER_FUNCS.has(func)) {
+      if (
+        func !== "LocationRequiredSkillModifier" &&
+        func !== "LocationGroupModifier" &&
+        func !== "LocationModifier" &&
+        func !== "OwnerRequiredSkillModifier"
+      ) {
         continue;
       }
 
@@ -3435,6 +3226,20 @@ function buildCharacterTargetingState(charID, options = {}) {
   };
 }
 
+// The pilot's own target limit, asked for every tick for every ship with a
+// lock. Kept by the shared skill map, which is replaced when a skill changes.
+const maxLockedTargetsBySkillMap = new WeakMap();
+
+function getCharacterMaxLockedTargets(charID) {
+  const skillMap = getCachedCharacterSkillMap(toInt(charID, 0));
+  let maxLockedTargets = maxLockedTargetsBySkillMap.get(skillMap);
+  if (maxLockedTargets === undefined) {
+    ({ maxLockedTargets } = buildCharacterTargetingState(charID, { skillMap }));
+    maxLockedTargetsBySkillMap.set(skillMap, maxLockedTargets);
+  }
+  return maxLockedTargets;
+}
+
 // What a ship's passive fitting is built from, as one string: the hull, each
 // fitted and hidden modifier item with its slot and online state (a charge's
 // quantity is not in it: a shot changes nothing passive), the implant and
@@ -3623,6 +3428,22 @@ function applyDogmaGraphShipAttributes(derivedAttributes, context, options = {})
   return graph;
 }
 
+// A graph of the ship alone with the modifiers of its signature radius, each
+// at its worked-out value and in its place. The state keeps this one: the
+// fit's whole graph is some 780 KB, and every ship in space holds a state.
+function detachSignatureGraph(graph, shipID) {
+  const { getRuntimeDogmaStaticData } = require(path.join(__dirname, "../dogma/evaluator/staticData"));
+  const detached = createDogmaGraph(getRuntimeDogmaStaticData());
+  detached.addItem(graph.items.get(shipID));
+  for (const edge of graph.explain(shipID, ATTRIBUTE_SIGNATURE_RADIUS)) {
+    if (edge.value !== undefined) {
+      detached.addLiteralModifier(shipID, ATTRIBUTE_SIGNATURE_RADIUS, edge.operation, edge.value,
+        { penalized: !UNNERFED_CATEGORY_IDS.has(edge.sourceCategoryID) });
+    }
+  }
+  return detached;
+}
+
 function evaluateFitResourceState(context, options = {}) {
   const {
     charID: numericCharID,
@@ -3707,7 +3528,7 @@ function evaluateFitResourceState(context, options = {}) {
   // modifier (resolveShipSignatureRadius).
   // The graph stays out of copies of the state (structuredClone, JSON).
   Object.defineProperties(signatureRadiusCalculation, {
-    graph: { value: applyDogmaGraphShipAttributes(derivedAttributes, context, options), writable: true, configurable: true },
+    graph: { value: detachSignatureGraph(applyDogmaGraphShipAttributes(derivedAttributes, context, options), context.shipID), writable: true, configurable: true },
     shipID: { value: context.shipID, writable: true, configurable: true },
   });
   if (options.assumeActiveShipModules === true) {
@@ -3847,11 +3668,135 @@ function getFitModuleResourceLoad(context, moduleItem, fittedItems = context.dog
   );
 }
 
+// Evaluated fits, kept by the content of everything the evaluation reads
+// (buildFitStateKey), so a ship that jumps, undocks or is asked for its cargo
+// hold with the same fit is not evaluated again. Item, ship and pilot IDs are
+// not in the key: respawned NPCs and equal pilots share one result.
+// About 14 KB each. Nearly every pilot's skills differ, so this is a few fits
+// per pilot: 2000 ships need ~5000 with the active-module fits.
+const FIT_STATE_CACHE_MAX = 8192;
+const fitStateCache = new Map();
+// The options the key covers. A call with any other option that is set is
+// evaluated in full.
+const FIT_STATE_KEYED_OPTIONS = new Set([
+  "fittedItems",
+  "skillMap",
+  "hiddenModifierItems",
+  "additionalAttributeModifierEntries",
+  "additionalLocationModifierSources",
+  "baseAttributeOverrides",
+  "includeActiveImplantModifiers",
+  "nativeNpc",
+  "assumeActiveShipModules",
+  // Read by the snapshot builder only, never by the evaluation.
+  "shipItem",
+  "shipID",
+  "reason",
+  "reasons",
+  "forceRefresh",
+]);
+const skillLevelDigests = new WeakMap();
+
+// Relies on skill maps being replaced, not edited, when skills change, as the
+// ship Ball's passive fitting cache does.
+function getSkillLevelDigest(skillMap) {
+  let entry = skillLevelDigests.get(skillMap);
+  if (!entry || entry.size !== skillMap.size) {
+    const hash = createHash("sha1");
+    for (const [key, record] of skillMap) {
+      hash.update(`${key}:${record && record.typeID}:${record && (
+        record.effectiveSkillLevel ?? record.trainedSkillLevel ?? record.skillLevel)};`);
+    }
+    entry = { size: skillMap.size, digest: hash.digest("base64") };
+    skillLevelDigests.set(skillMap, entry);
+  }
+  return entry.digest;
+}
+
+// Null when the fit must be evaluated in full.
+function buildFitStateKey(context, options) {
+  for (const name of Object.keys(options)) {
+    if (!FIT_STATE_KEYED_OPTIONS.has(name) && options[name] !== undefined && options[name] !== null && options[name] !== false) {
+      return null;
+    }
+  }
+  const { shipItem, shipID, skillMap } = context;
+  if (!shipItem || shipID <= 0 || !(skillMap instanceof Map) || hasItemOverrides(shipID)) {
+    return null;
+  }
+  // Items are named by order, so which of them share an ID still counts.
+  const names = new Map([[shipID, 0]]);
+  let keyable = true;
+  const itemKey = (item) => {
+    if (!item || (!isChargeItem(item) && toInt(item.itemID, 0) <= 0)) {
+      keyable = false;
+      return "";
+    }
+    if (!names.has(item.itemID)) names.set(item.itemID, names.size);
+    return `${names.get(item.itemID)}:${item.typeID}:${item.flagID}:${item.categoryID}:${
+      isEffectivelyOnlineModule(item) ? 1 : 0}:${item.customInfo || ""}`;
+  };
+  const entryKey = (entry) => entry && `${entry.modifiedAttributeID}:${entry.operation}:${entry.value}:${
+    entry.stackingPenalized === true ? 1 : 0}`;
+  const withImplants = !context.isStructureHost && context.charID > 0 && options.includeActiveImplantModifiers !== false;
+  const key = JSON.stringify([
+    context.shipTypeID,
+    `${shipItem.categoryID}:${shipItem.capacity}:${shipItem.mass}:${shipItem.hp}`,
+    options.nativeNpc === true ? 1 : 0,
+    options.assumeActiveShipModules === true ? 1 : 0,
+    `${resolvePilotSecurityStatus(context.charID)}`,
+    getSkillLevelDigest(skillMap),
+    context.fittedItems.map(itemKey),
+    context.hiddenModifierItems.map(itemKey),
+    withImplants ? getActiveImplants(context.charID).map((implant) => implant.typeID) : 0,
+    withImplants ? getActiveBoosters(context.charID).map((booster) => [booster.typeID, booster.sideEffectIDs]) : 0,
+    context.implantShipAttributeModifierEntries.map(entryKey),
+    (options.additionalAttributeModifierEntries || []).map(entryKey),
+    context.additionalLocationModifierSources,
+    context.baseAttributeOverrides,
+  ]);
+  return keyable ? key : null;
+}
+
+// Callers write on the state they get (cloak, Abyssal weather, NPC policies),
+// so the cache and each caller hold their own copy. The graph is shared: after
+// the evaluation it is only read (resolveShipSignatureRadius).
+function copyFitState(state, fittedItems, skillMap, appliedAttributeModifierEntries) {
+  const { baseValue, graph, shipID } = state.signatureRadiusCalculation;
+  return {
+    ...state,
+    fittedItems,
+    skillMap,
+    attributes: { ...state.attributes },
+    signatureRadiusCalculation: Object.defineProperties({ baseValue }, {
+      graph: { value: graph, writable: true, configurable: true },
+      shipID: { value: shipID, writable: true, configurable: true },
+    }),
+    appliedAttributeModifierEntries,
+  };
+}
+
 function buildShipResourceState(charID, shipItem, options = {}) {
-  return evaluateFitResourceState(
-    resolveFitEvaluationContext(charID, shipItem, options),
-    options,
-  );
+  const context = resolveFitEvaluationContext(charID, shipItem, options);
+  const key = buildFitStateKey(context, options);
+  if (!key) {
+    return evaluateFitResourceState(context, options);
+  }
+  const cached = fitStateCache.get(key);
+  if (cached) {
+    fitStateCache.delete(key);
+    fitStateCache.set(key, cached);
+    return copyFitState(cached, context.fittedItems, context.skillMap, [
+      ...context.implantShipAttributeModifierEntries,
+      ...(Array.isArray(options.additionalAttributeModifierEntries) ? options.additionalAttributeModifierEntries : []),
+    ]);
+  }
+  const state = evaluateFitResourceState(context, options);
+  fitStateCache.set(key, copyFitState(state, null, null, null));
+  if (fitStateCache.size > FIT_STATE_CACHE_MAX) {
+    fitStateCache.delete(fitStateCache.keys().next().value);
+  }
+  return state;
 }
 
 function calculateShipDerivedAttributes(charID, shipItem, options = {}) {
@@ -4397,6 +4342,8 @@ module.exports = {
   buildSlimModuleTuples,
   buildModuleStatusSnapshot,
   buildCharacterTargetingState,
+  getCharacterMaxLockedTargets,
+  getSkillLevelDigest,
   buildChargeTupleItemID,
   buildChargeSublocationData,
   isStructureDogmaHost,
@@ -4412,7 +4359,6 @@ module.exports = {
   appendLocationModifierEntries,
   appendSkillLocationModifierEntries,
   buildEffectiveItemAttributeMap,
-  readEffectiveItemAttribute,
   // Exported for read-only consumers that need a fitted module's attributes
   // WITH its ship and skill context applied. `buildEffectiveItemAttributeMap`
   // ignores both, so it reports e.g. a Rifter autocannon's damageMultiplier as

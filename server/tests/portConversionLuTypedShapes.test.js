@@ -149,18 +149,19 @@ test("assigned home repair completion round-trips, retires, and leaves ordinary 
   }
 });
 
-// Census: the mission cargo keys LU keeps (missionRuntimeState.js normaliser) are exactly the five cargo-node columns.
+// Census: the mission cargo keys LU keeps (objectiveWreckItem.js savedFields, called by stock's normaliser) are exactly the five cargo-node columns.
 test("census: every LU mission cargo key the normaliser keeps is a column of the cargo node (pinned list)", () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, file), "utf8").replace(/\r/g, "");
-  const norm = read("../src/services/agent/missionRuntimeState.js");
-  const m = norm.match(/\[("placedInWreckID"[^\]]*)\]\s*\.map\(\(key\) => \[key, toPositiveInteger\(record\.cargo\[key\]/);
+  assert.match(read("../src/services/agent/missionRuntimeState.js"), /\.\.\.luObjectiveWreckItem\.savedFields\(record\.cargo\)/, "the normaliser keeps LU's keys");
+  const addOn = read("../src/_secondary/luMissions/objectiveWreckItem.js");
+  const m = addOn.match(/function savedFields\(cargo\)[^]*?\[("placedInWreckID"[^\]]*)\]\s*\.map\(\(key\) => \[key, toPositiveInt\(cargo\[key\]/);
   assert.ok(m, "normaliser key list found");
   const keys = [...m[1].matchAll(/"(\w+)"/g)].map(x => x[1]);
   assert.deepStrictEqual(keys, ["placedInWreckID", "placedWreckItemID", "placedAtMs", "lootedAtMs", "regrantedAtMs"]);
   const node = read("../src/gameStore/shared-schema/missionRecordNodes.js");
   const cargo = node.slice(node.indexOf('object("cargo"'), node.indexOf("missionLocation(\"pickupLocation\""));
   assert.deepStrictEqual(keys.filter(k => !cargo.includes(`["${k}",`)), []);
-  const writer = read("../src/services/agent/agentMissionRuntime.js");
+  const writer = read("../src/services/agent/agentMissionRuntime.js") + addOn; // stock's grant and LU's add-on
   const assigned = new Set([...writer.matchAll(/\bitemSpec\.(\w+) = /g)].map(x => x[1]));
   assert.deepStrictEqual([...assigned].sort(), ["granted", "lootedAtMs", "placedAtMs", "placedInWreckID", "placedWreckItemID", "regrantedAtMs"], "pinned itemSpec writers");
 });
@@ -168,18 +169,18 @@ test("census: every LU mission cargo key the normaliser keeps is a column of the
 // Census: each LU key is still written by its writer file and is a column in its schema file (pinned; a rename shows here).
 const WRITERS = [
   ["../src/space/combat/killmailTracker.js", "livingPilotCharacterID", "../src/gameStore/shared-schema/killmailSchema.js"],
-  ["../src/space/combat/killmailTracker.js", "finalLivingPilotCharacterID", "../src/gameStore/shared-schema/killmailSchema.js"],
+  ["../src/_secondary/killmails/luKillmails.js", "finalLivingPilotCharacterID", "../src/gameStore/shared-schema/killmailSchema.js"],
   ["../src/services/_shared/syntheticPilotStandIn.js", "previousBalance", "../src/gameStore/shared-schema/walletSchema.js"],
   ["../src/services/_shared/syntheticPilotStandIn.js", "synthetic", "../src/gameStore/shared-schema/walletSchema.js"],
-  ["../src/space/npc/nativeNpcWreckService.js", "capsuleerOutcomeID", "../src/gameStore/shared-schema/npcCargoSchemas.js"],
-  ["../src/space/npc/nativeNpcWreckService.js", "missionObjective", "../src/gameStore/shared-schema/npcCargoSchemas.js"],
+  ["../src/_secondary/npcWrecks/luNpcWrecks.js", "capsuleerOutcomeID", "../src/gameStore/shared-schema/npcCargoSchemas.js"],
+  ["../src/_secondary/luMissions/objectiveWreckItem.js", "missionObjective", "../src/gameStore/shared-schema/npcCargoSchemas.js"],
   ["../src/space/npc/nativeNpcService.js", "cargoPurpose", "../src/gameStore/shared-schema/npcCargoSchemas.js"],
   ["../src/space/npc/nativeNpcService.js", "freightJobID", "../src/gameStore/shared-schema/npcCargoSchemas.js"],
   ["../src/services/mining/npcMiningCargo.js", "corpMiningHold", "../src/gameStore/shared-schema/npcCargoSchemas.js"],
 ];
 for (const [writer, key, schema] of WRITERS) {
   test(`census: LU key ${key} is written by ${path.basename(writer)} and is a column in ${path.basename(schema)}`, () => {
-    assert.ok(fs.readFileSync(path.join(__dirname, writer), "utf8").includes(key), "writer still writes the key (renamed? update the census)");
+    assert.ok(fs.readFileSync(path.join(__dirname, writer), "utf8").replace(/^\s*(\/\/|\*|\/\*).*$/gm, "").includes(key), "writer still writes the key (renamed? update the census)");
     assert.ok(fs.readFileSync(path.join(__dirname, schema), "utf8").includes(`["${key}",`) || fs.readFileSync(path.join(__dirname, schema), "utf8").includes(`object("${key}"`), "schema column");
   });
 }

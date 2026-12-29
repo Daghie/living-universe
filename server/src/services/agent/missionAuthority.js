@@ -35,22 +35,13 @@ const pirateFactionPolicy = require("../../space/npc/pirateFactionPolicy");
 const regionalOfferPolicy = require("../../config/securityMissionOfferPolicy.json");
 const offerEvidence = require("../../config/securityMissionOfferEvidence");
 const baselineChains = require("../../config/securityMissionChains");
+const distributionLevels = require("../../config/distributionMissionLevels");
 const offerProjection = require("../../config/securityMissionOfferProjection");
 const { ANOMIC_AGENT_LEVEL, isAnomicMission } = require("../../config/securityMissionAnomic");
-const { isHiddenStockMission } = require("../../config/hiddenStockMissions");
+const luMissionContent = require("../../_secondary/luMissions/externalMissionContent");
 
 let cache = null;
 let retirementGeneration = 0;
-// LU missions seam (b26, _secondary/luMissions; also the luMissionSample agents): LU-written missions
-// added at boot by an LU feature. Only the LU range below is accepted -- never the retired generated
-// range that sanitizePayload drops -- and each list is registered whole, with one cache drop.
-const LU_EXTERNAL_MISSION_ID_MIN = 910000000;
-const LU_EXTERNAL_MISSION_ID_MAX = 910999999;
-let externalMissionRecords = [];
-let externalAgentIDToMissionIDs = {};
-// b26 LU missions: one registration per LU source (the sample, the missions framework), so one
-// source re-registering never drops another's records.
-const externalMissionSources = new Map();
 const EPIC_ARC_MESSAGE_TYPES = Object.freeze([
   "messages.epicMission.journalText.chapterTitle",
   "messages.epicMission.journalText.inProgressMessage",
@@ -518,21 +509,6 @@ function buildCache() {
     );
   }
 
-  for (const record of externalMissionRecords) {
-    const normalizedMission = normalizeMissionRecord(record, normalizeMissionID(record.missionID, record.missionID));
-    const missionKey = String(normalizedMission.missionID);
-    if (!missionsByID.has(missionKey)) {
-      missionsByID.set(missionKey, normalizedMission);
-    }
-  }
-  for (const [agentID, missionIDs] of Object.entries(externalAgentIDToMissionIDs)) {
-    const key = String(toInt(agentID, 0));
-    if (!agentIDToMissionIDs.has(key)) {
-      agentIDToMissionIDs.set(key, normalizeMissionIDList(missionIDs)
-        .filter((missionID) => missionsByID.has(String(missionID))));
-    }
-  }
-
   for (const [preferenceKey, missionID] of Object.entries(
     normalizeObject(indexPayload.preferredMissionIDs),
   )) {
@@ -542,6 +518,7 @@ function buildCache() {
     }
     preferredMissionIDs.set(preferenceKey, normalizedMissionID);
   }
+  externalMissions.addTo({ missionsByID, agentIDToMissionIDs }, normalizeMissionRecord);
 
   return {
     payload,
@@ -569,52 +546,14 @@ function clearCache() {
   clearMinableDungeonIDCache();
 }
 
+// LU's own missions beside the catalogue (IDs 910,000,000-910,999,999).
+const externalMissions = luMissionContent.createExternalMissionContent({
+  readStockMissionIDs: () => Object.keys(normalizePayload(readStaticTable(TABLE.MISSION_AUTHORITY)).missionsByID || {}),
+  clearCache,
+});
+
 function getRetirementGeneration() {
   return retirementGeneration;
-}
-
-function isLuExternalMissionID(missionID) {
-  const numeric = toInt(missionID, 0);
-  return numeric >= LU_EXTERNAL_MISSION_ID_MIN && numeric <= LU_EXTERNAL_MISSION_ID_MAX;
-}
-
-// LU missions seam: replace one source's registered missions (whole list, one cache drop).
-// Records outside the LU range, or whose id the static data already has, are refused. The agent map
-// only names agents that have no CCP fixed list, and only missions that were accepted. b26: per
-// `source`; an ID another source already holds is refused.
-function registerExternalMissions(records = [], agentIDToMissionIDs = {}, source = "default") {
-  const staticIDs = new Set(Object.keys(normalizePayload(readStaticTable(TABLE.MISSION_AUTHORITY)).missionsByID || {}));
-  const sourceKey = String(source || "default");
-  const otherIDs = new Set([...externalMissionSources].filter(([key]) => key !== sourceKey)
-    .flatMap(([, entry]) => entry.records.map((record) => record.missionID)));
-  const accepted = [];
-  const refused = [];
-  for (const raw of Array.isArray(records) ? records : []) {
-    const missionID = toInt(raw && raw.missionID, 0);
-    if (!isLuExternalMissionID(missionID) || staticIDs.has(String(missionID)) || otherIDs.has(missionID) ||
-        accepted.some((record) => record.missionID === missionID)) {
-      refused.push(missionID);
-      continue;
-    }
-    accepted.push(Object.freeze({ ...cloneValue(raw), missionID }));
-  }
-  const acceptedIDs = new Set(accepted.map((record) => record.missionID));
-  const agentMap = {};
-  for (const [agentID, missionIDs] of Object.entries(normalizeObject(agentIDToMissionIDs))) {
-    const kept = normalizeMissionIDList(missionIDs).filter((missionID) => acceptedIDs.has(toInt(missionID, 0)));
-    if (toInt(agentID, 0) > 0 && kept.length > 0) {
-      agentMap[String(toInt(agentID, 0))] = kept;
-    }
-  }
-  if (accepted.length > 0 || Object.keys(agentMap).length > 0) {
-    externalMissionSources.set(sourceKey, { records: accepted, agentMap });
-  } else {
-    externalMissionSources.delete(sourceKey);
-  }
-  externalMissionRecords = [...externalMissionSources.values()].flatMap((entry) => entry.records);
-  externalAgentIDToMissionIDs = Object.assign({}, ...[...externalMissionSources.values()].map((entry) => entry.agentMap));
-  clearCache();
-  return { accepted: [...acceptedIDs], refused };
 }
 
 function getPayload() {
@@ -807,6 +746,13 @@ function isOrdinarySecurityAgent(agentRecord = null) {
     !hasAgentSpecificMissionIDs(agentRecord);
 }
 
+function isOrdinaryDistributionAgent(agentRecord = null) {
+  return ["courier", "distribution"].includes(normalizeText(agentRecord && agentRecord.missionKind, "").toLowerCase()) &&
+    !isExplicitStorylineAgent(agentRecord) &&
+    !isResearchAgentRecord(agentRecord) &&
+    !hasAgentSpecificMissionIDs(agentRecord);
+}
+
 function canOfferAnomicMissions(agentRecord) {
   return toInt(agentRecord?.level, 0) === ANOMIC_AGENT_LEVEL && isOrdinarySecurityAgent(agentRecord);
 }
@@ -873,8 +819,7 @@ function isRetiredOrdinaryEncounterMissionForAgent(
   if (!normalizedMissionID) {
     return false;
   }
-  // LU port seam (mission builder v1): LU missions 910,000,000-910,999,999 are never legacy CCP encounters.
-  if (isLuExternalMissionID(normalizedMissionID)) return false;
+  if (luMissionContent.isLuExternalMissionID(normalizedMissionID)) return false;
   const missionRecord = getMissionByID(normalizedMissionID);
   const hasRuntimeAlias = [runtimeRecord && runtimeRecord.dungeonTemplateID, runtimeRecord && runtimeRecord.missionTemplateID]
     .some((id) => String(id || "").startsWith("security-mission:"));
@@ -904,8 +849,17 @@ function isRetiredOrdinaryEncounterMissionForAgent(
   return true;
 }
 
+// The generated security chain table first, then the distribution chains it has no rows for.
+function getChainPart(missionRecord) {
+  return baselineChains.getPart(missionRecord) || distributionLevels.getChainPart(missionRecord);
+}
+
 function getSecurityMissionBindingForAgent(agentRecord, missionRecord, { allowLegacyAnomic = false } = {}) {
-  if (!isOrdinarySecurityAgent(agentRecord) || !missionRecord ||
+  const chainPart = getChainPart(missionRecord);
+  // A distribution agent hands out an encounter only as a later part of its own chain.
+  const agentAllowed = isOrdinarySecurityAgent(agentRecord) ||
+    (isOrdinaryDistributionAgent(agentRecord) && chainPart?.part > 1);
+  if (!agentAllowed || !missionRecord ||
     isPermanentlyDisabledMissionRecord(missionRecord) ||
     GOLDEN_SECURITY_MISSION_BY_ID.has(String(missionRecord.missionID)) ||
     isScriptedMissionRecord(missionRecord) || isChainContinuationMissionID(missionRecord.missionID)) return null;
@@ -914,7 +868,6 @@ function getSecurityMissionBindingForAgent(agentRecord, missionRecord, { allowLe
   // Only established canonical mission membership can gain a pack binding.
   // Raw client QA/test records omitted by the canonical table stay unavailable.
   const canonical = ensureCache().missionsByID.get(String(missionRecord.missionID));
-  const chainPart = baselineChains.getPart(missionRecord);
   const agentLevel = toInt(agentRecord.level, 0);
   if (!matchesCanonicalMission(binding, canonical) || !matchesCanonicalMission(binding, missionRecord)) return null;
   const levelAllowed = isAnomicMission(missionRecord.missionID)
@@ -928,15 +881,16 @@ function getSecurityMissionBindingForAgent(agentRecord, missionRecord, { allowLe
 }
 
 function isBaselineChainPartAvailable(agentRecord, missionRecord) {
-  const part = baselineChains.getPart(missionRecord);
-  if (!part || !isOrdinarySecurityAgent(agentRecord) || isPermanentlyDisabledMissionRecord(missionRecord) ||
+  const part = getChainPart(missionRecord);
+  if (!part || !(isOrdinarySecurityAgent(agentRecord) || isOrdinaryDistributionAgent(agentRecord)) ||
+      isPermanentlyDisabledMissionRecord(missionRecord) ||
       !part.agentLevels.includes(toInt(agentRecord.level, 0)) ||
       !["factionID", "corporationID", "agentTypeID"].every((field) => !part[field] || part[field] === toInt(agentRecord[field], 0))) return false;
   if (missionRecord.contentTemplate === "agent.missionTemplatizedContent_BasicKillMission") {
     return Boolean(getSecurityMissionBindingForAgent(agentRecord, missionRecord));
   }
   const canonical = getMissionByID(missionRecord.missionID);
-  if (!baselineChains.getPart(canonical)) return false;
+  if (!getChainPart(canonical)) return false;
   const goalField = missionRecord.courierMission ? "courierMission" : "killMission";
   if (!["objectiveTypeID", "objectiveQuantity", "objectiveSingleton"].every((field) =>
     missionRecord[goalField]?.[field] === canonical[goalField]?.[field])) return false;
@@ -949,17 +903,7 @@ function isBaselineChainPartAvailable(agentRecord, missionRecord) {
 }
 
 function getChainContinuationMissionID(missionID, agentRecord = null) {
-  // LU port seam (port 261126.2, +510 global missions P2): a completed LU chain part offers its next part
-  // at the same agent through the stock settlement. Guarded by the LU ID range, so an ordinary mission
-  // never enters it, and by a try/catch, so a broken LU catalogue can only mean "no continuation".
-  if (isLuExternalMissionID(missionID)) {
-    try {
-      const next = require("../../_secondary/luMissions/chains").continuationForMission(missionID, agentRecord);
-      return next === undefined ? null : next;
-    } catch (_error) {
-      return null;
-    }
-  }
+  if (luMissionContent.isLuExternalMissionID(missionID)) return luMissionContent.continuationMissionID(missionID, agentRecord);
   if (require("./bloodStainedStars").isMission(missionID)) {
     const source = getMissionByID(missionID);
     return source && Number(source.sourceAgentID) === Number(agentRecord?.agentID)
@@ -974,12 +918,15 @@ function getChainContinuationMissionID(missionID, agentRecord = null) {
   if (golden !== null) return golden;
   const source = getMissionByID(missionID);
   if (!isBaselineChainPartAvailable(agentRecord, source)) return null;
-  const part = baselineChains.getPart(source);
+  const part = getChainPart(source);
+  const agentLevel = toInt(agentRecord.level, 0);
   // TODO: Client-title/wiki pairing is a baseline. Golden logs replace these
   // ordered candidates; never skip a numbered stage or randomize the next part.
-  for (const nextID of baselineChains.getCandidateMissionIDs(part, toInt(agentRecord.level, 0))) {
+  const candidateIDs = distributionLevels.getChainNextOverride(source.missionID, agentLevel) ||
+    baselineChains.getCandidateMissionIDs(part, agentLevel);
+  for (const nextID of candidateIDs) {
     const next = getMissionByID(nextID);
-    const nextPart = baselineChains.getPart(next);
+    const nextPart = getChainPart(next);
     if (nextPart?.family === part.family && nextPart.total === part.total && nextPart.part === part.part + 1 &&
         isBaselineChainPartAvailable(agentRecord, next)) return nextID;
   }
@@ -998,7 +945,7 @@ function isMissionOfferAllowedForAgent(agentRecord = null, missionRecord = null)
   if (isChainContinuationMissionID(missionRecord.missionID)) {
     return true;
   }
-  if (baselineChains.getPart(missionRecord)?.part > 1) {
+  if (getChainPart(missionRecord)?.part > 1) {
     return isBaselineChainPartAvailable(agentRecord, missionRecord);
   }
   if (
@@ -1092,8 +1039,7 @@ function filterRegionalPirateVariants(agentRecord, missionIDs) {
 
 
 function listSelectableMissionIDsForAgent(agentRecord = null) {
-  // Owner M1 (port 261126.2): broken stock missions are not offered (config/hiddenStockMissions.js); offer time only.
-  const admitted = listMissionIDsForAgent(agentRecord).filter((missionID) => !isHiddenStockMission(missionID));
+  const admitted = luMissionContent.withoutHiddenStockMissions(listMissionIDsForAgent(agentRecord)); // LU
   const profile = offerEvidence.getProfile?.(agentRecord);
   if (!isOrdinarySecurityAgent(agentRecord)) return admitted;
   if (!profile) {
@@ -1289,16 +1235,30 @@ function listCandidateMissionIDsForAgent(agentRecord) {
       uniqueMissionIDs([...templateBoundMissionIDs, ...preferredMissionIDs]),
     );
   }
+  if (isOrdinaryDistributionAgent(agentRecord)) {
+    // Every basic courier shares one content template, so the template pool spans all levels and
+    // other divisions' chain steps. Keep the missions public evidence places at this agent's level,
+    // and only for the faction, corporation or agent type a client record names (Slave Shipment is
+    // Amarr's; a chain started elsewhere could never continue).
+    return preferredMissionIDs.filter((missionID) => {
+      const record = getMissionByID(missionID);
+      return distributionLevels.isOfferedAtLevel(record, toInt(agentRecord.level, 0)) &&
+        ["factionID", "corporationID", "agentTypeID"].every((key) =>
+          !(record[key] > 0) || record[key] === toInt(agentRecord[key], 0));
+    });
+  }
   return filterUnsupportedAgentMissions(agentRecord, preferredMissionIDs);
 }
 
-function pickMissionForAgent(agentRecord = null, selectionIndex = 0, lastMissionID = 0) {
+function pickMissionForAgent(agentRecord = null, selectionIndex = 0, lastMissionID = 0, luOpenMissions = null) {
   let missionIDs = listSelectableMissionIDsForAgent(agentRecord);
   if (!missionIDs.length) {
     return null;
   }
+  if (luOpenMissions) missionIDs = luOpenMissions(missionIDs); // LU: a real offer leaves out what this pilot got lately
 
-  if (isOrdinarySecurityAgent(agentRecord)) {
+  // Basic missions are drawn at random from the agent's pool (chains excepted).
+  if (isOrdinarySecurityAgent(agentRecord) || isOrdinaryDistributionAgent(agentRecord)) {
     // TODO: L1 captures show no adjacent identical IDs, but do show adjacent
     // variants sharing a title. Validate per-character/agent history scope and
     // exceptions. Apply the same rule to L2-5 as a TODO-marked extrapolation.
@@ -1343,12 +1303,12 @@ function getMissionArcInfo(missionID) {
 }
 
 module.exports = {
+  isLuExternalMissionID: luMissionContent.isLuExternalMissionID,
+  registerExternalMissions: externalMissions.registerExternalMissions,
   getRetirementGeneration,
   getSecurityMissionBindingForAgent,
   buildAgentPreferenceKeys,
   clearCache,
-  isLuExternalMissionID,
-  registerExternalMissions,
   getEpicArcMessageMaps,
   getMissionArcInfo,
   getMissionByID,
@@ -1361,6 +1321,7 @@ module.exports = {
   isChainContinuationMissionID,
   isGeneratedScrapedMissionRecord,
   isMissionOfferAllowedForAgent,
+  isOrdinaryDistributionAgent,
   isOrdinarySecurityAgent,
   isPermanentlyDisabledMissionID,
   isPermanentlyDisabledMissionRecord,

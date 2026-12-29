@@ -5,6 +5,7 @@ const path = require("node:path");
 
 const log = require(path.join(__dirname, "../../utils/logger"));
 const ownerState = require(path.join(__dirname, "./walletAuthorityOwnerState"));
+const walletAuthorityMirror = require(path.join(__dirname, "./walletAuthorityMirror"));
 
 const MAX_RECEIPTS = 1024;
 
@@ -138,17 +139,40 @@ function resolveReceiptTarget(commandType, payload = {}) {
   return null;
 }
 
+// The receipt questions below (findOwnerReceipt, isOwnerReceiptListSaturated) have two answers
+// behind them. A process that does not own walletAuthorityState (the game process) asks the game's
+// wallet copy's receipt index (walletAuthorityMirror.js), which answers without copying or walking
+// an owner record: a corporation's record carries up to MAX_RECEIPTS receipts plus its transaction
+// history, and settlement's prepare asks several questions per recipient on every turn-in. The
+// index keeps the same rules as the store path below: a character's receipts are its
+// walletAuthorityReceipts, a corporation's its wallet.authorityReceipts, the list's length counts
+// every slot, the first receipt of a payment ID wins, and only the question is trimmed. The wallet
+// process and standalone mode read the store's records here.
+function readsReceiptIndex() {
+  return !ownerState.OWNS_TABLE;
+}
+
+function ownerKey(target) {
+  return target.kind === "character"
+    ? ownerState.characterKey(target.ownerID)
+    : ownerState.corporationKey(target.ownerID);
+}
+
+// The store path's reads (getReceipts, targetExists) use owner state's read-only peek readers: in
+// the wallet process the store's cached record itself, not a copy. Nothing here changes what they
+// return. findOwnerReceipt and executeIdempotently copy only the one receipt or result they hand
+// back, and appendReceipt changes the private copy its update is handed.
 function getReceipts(target) {
   if (!target) {
     return [];
   }
   if (target.kind === "character") {
-    const record = ownerState.getCharacterRecord(target.ownerID);
+    const record = ownerState.peekCharacterRecord(target.ownerID);
     return Array.isArray(record && record.walletAuthorityReceipts)
       ? record.walletAuthorityReceipts
       : [];
   }
-  const runtime = ownerState.getCorporationRuntime(target.ownerID);
+  const runtime = ownerState.peekCorporationRuntime(target.ownerID);
   return Array.isArray(runtime && runtime.wallet && runtime.wallet.authorityReceipts)
     ? runtime.wallet.authorityReceipts
     : [];
@@ -159,8 +183,8 @@ function targetExists(target) {
     return false;
   }
   return target.kind === "character"
-    ? Boolean(ownerState.getCharacterRecord(target.ownerID))
-    : Boolean(ownerState.getCorporationRuntime(target.ownerID));
+    ? Boolean(ownerState.peekCharacterRecord(target.ownerID))
+    : Boolean(ownerState.peekCorporationRuntime(target.ownerID));
 }
 
 function appendReceipt(target, receipt) {
@@ -297,21 +321,10 @@ function executeIdempotently(commandType, payload, metadata, execute) {
     error.code = "WALLET_AUTHORITY_RECEIPT_WRITE_FAILED";
     throw error;
   }
-  // LU durability fence (restored from 34390aca8; stock 261130.2 dropped it when it moved the
-  // save to a group on its 2 s slot). LU keeps its per-table lane, and a wallet command answers
-  // success only once the receipt and the balance change -- one table, one write -- are on disk.
-  // A hard kill after the reply but before the flush would lose the receipt, and a retried
-  // command would then find no receipt and execute a second time. A failed flush leaves the
-  // outcome ambiguous (the command ran, durability is unknown), so it is the typed ambiguous
-  // answer WALLET_AUTHORITY_COMMIT_AMBIGUOUS, never a success the caller cannot rely on.
-  const flushResult = ownerState.flushSync();
-  if (!flushResult || flushResult.success !== true) {
-    const error = new Error(
-      flushResult && flushResult.errorMsg || "Wallet authority commit flush failed",
-    );
-    error.code = "WALLET_AUTHORITY_COMMIT_AMBIGUOUS";
-    throw error;
-  }
+  // The receipt and the balance change are saved together by the store's next group on the 2 s
+  // slot. A hard kill before it loses both, so a retried command runs once, not twice.
+  // LU: no success before both are on disk (its tables save on their own lanes, not in one group).
+  require("../../_secondary/walletCommitFence").assertCommandCommitted(ownerState);
   return { duplicate: false, result, target };
 }
 
@@ -332,11 +345,14 @@ function isOwnerReceiptListSaturated(target) {
     kind: target.kind === "corporation" ? "corporation" : "character",
     ownerID: Math.trunc(Number(target.ownerID) || 0),
   };
-  if (
-    !normalizedTarget ||
-    normalizedTarget.ownerID <= 0 ||
-    !targetExists(normalizedTarget)
-  ) {
+  if (!normalizedTarget || normalizedTarget.ownerID <= 0) {
+    return false;
+  }
+  if (readsReceiptIndex()) {
+    // An unknown owner holds no receipts, so its list is not full.
+    return walletAuthorityMirror.receiptCount(ownerKey(normalizedTarget)) >= MAX_RECEIPTS;
+  }
+  if (!targetExists(normalizedTarget)) {
     return false;
   }
   return getReceipts(normalizedTarget).length >= MAX_RECEIPTS;
@@ -362,7 +378,14 @@ function findOwnerReceipt(target, commandID) {
     kind: target.kind === "corporation" ? "corporation" : "character",
     ownerID: Math.trunc(Number(target.ownerID) || 0),
   };
-  if (normalizedTarget.ownerID <= 0 || !targetExists(normalizedTarget)) {
+  if (normalizedTarget.ownerID <= 0) {
+    return null;
+  }
+  if (readsReceiptIndex()) {
+    // Already the caller's own copy of the one receipt, or null for an unknown owner.
+    return walletAuthorityMirror.findReceipt(ownerKey(normalizedTarget), normalizedCommandID);
+  }
+  if (!targetExists(normalizedTarget)) {
     return null;
   }
   const receipt = getReceipts(normalizedTarget).find(

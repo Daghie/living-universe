@@ -1,6 +1,5 @@
 "use strict";
 
-const database = require("../../gameStore");
 const { getWallclockNowMs } = require("../../space/runtime/runtimeClock");
 const schedule = require("./eventSchedule");
 const election = require("./campaignTrailCatalog");
@@ -11,7 +10,6 @@ const { WARPATH_VERSION } = require("../../config/eventSchedules");
 // Local wire and persistence identity for the first scheduled run.
 const SEASON_ID = 9012360;
 const CHALLENGE_BASE = 98000000;
-const TABLE = "missionRuntimeState";
 const getOwner = () => require("../agent/missionRuntimeState");
 const getCharacterID = session => Number(session?.characterID || session?.charid || session?.characterId) || 0;
 const getStep = state => catalog.TIERS[Math.min(state.claims, catalog.TIERS.length - 1)];
@@ -45,8 +43,7 @@ function stageCompletion(characterState, agent, mission) {
 }
 
 function readState(characterID) {
-  const state = database.read(TABLE, `/charactersByID/${characterID}/warpathMissionChallenge`).data;
-  return state ? { ...state } : null;
+  return getOwner().getCharacterStateSnapshot(characterID)?.warpathMissionChallenge || null;
 }
 
 function observeProgress(session, state) {
@@ -72,14 +69,6 @@ function saveClaim(characterID, previous, next) {
     return true;
   });
   if (!write.success) throw new Error(`Warpath claim write failed: ${write.errorMsg}`);
-  const flushed = database.flushTableSync(TABLE);
-  if (!flushed.success) {
-    getOwner().mutateCharacterState(characterID, current => {
-      current.warpathMissionChallenge = previous;
-      return true;
-    });
-    throw new Error(`Warpath claim flush failed: ${flushed.errorMsg}`);
-  }
 }
 
 function advance(characterID, state, step) {
@@ -116,9 +105,6 @@ function claim(session, id) {
   const characterID = getCharacterID(session);
   const state = characterID && readState(characterID);
   if (!state || state.readyAtMs === null || state.readyAtMs >= state.endsAtMs || Number(id) !== challengeID(state)) return false;
-  // Fence an in-memory mission completion after an interrupted owner flush.
-  const flushed = database.flushTableSync(TABLE);
-  if (!flushed.success) throw new Error(`Warpath mission credit flush failed: ${flushed.errorMsg}`);
   const step = getStep(state);
   const next = commitClaim(characterID, state, step);
   const canContinue = matchesEvent(next, activeEvent(getWallclockNowMs()));

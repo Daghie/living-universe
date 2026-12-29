@@ -12,10 +12,10 @@
 // it cannot use the repository yet. Adding a name here is a deliberate act;
 // removing one when its migration lands is how the list reaches zero.
 //
-// It is down to one. characterDeletionRuntime.js came off it on 2026-09-04:
-// its purge of eight other domains' tables became a purge command per owning
-// domain (server/tests/characterPurgeCommands.test.js covers those), and the
-// module now binds a strict service:character repository like everything else.
+// Port 261223.2: nine modules are stock's own files again (owner: new stock code is
+// taken as it is), and stock writes the raw store. Their writes are pinned one by one
+// in STOCK_RAW_WRITES below, with the domain that owns the table: a new raw write in
+// one of them, or a write to another domain's table, is red as before.
 //
 // Pure static analysis: nothing here opens a database, so it runs in the fast
 // lane on a bare checkout.
@@ -31,7 +31,28 @@ const ownership = require(path.join(repoRoot, "server/src/gameStore/tableOwnersh
 // Modules still permitted to mutate the raw store. Keys are paths relative to
 // server/src with forward slashes; values are the reason, which the failure
 // message repeats so a reader knows what removing the entry would take.
+const STOCK_261223 = "stock 261223.2 file, stock's own raw writes; each one is pinned in STOCK_RAW_WRITES. ";
 const ALLOWLIST = Object.freeze({
+  "services/account/walletAuthorityOwnerState.js":
+    STOCK_261223 + "LU adds only a require of its receipt trim and its command barrier.",
+  "services/agent/missionRewardSettlementState.js":
+    STOCK_261223 + "LU adds only the save step behind the write (_secondary/tableSaveFence.js).",
+  "services/character/characterDeletionRuntime.js":
+    STOCK_261223 + "Stock's purge of a deleted character's rows in other domains' tables; LU adds one save at the end " +
+    "(_secondary/characterDeletionFence.js).",
+  "services/contracts/contractSettlementState.js":
+    STOCK_261223 + "LU adds the save step and one more write of the same table: the rows put back when the save fails.",
+  "services/dailyGoals/dailyGoalsState.js":
+    STOCK_261223 + "LU adds only the save step behind the write.",
+  "services/industry/industryRuntimeState.js":
+    STOCK_261223 + "One write for the industry tables that have no split store; LU's split stores go through " +
+    "gameStore/runtimeStoreDeclarations.js.",
+  "services/planet/planetaryCustomsSettlementState.js":
+    STOCK_261223 + "LU adds only the save step behind the write.",
+  "services/scheduler/durableSchedulerProcess.worker.js":
+    STOCK_261223 + "LU wraps the same two calls so that a refused save stops the scheduler (guard.storeCall).",
+  "services/skills/expertSystems/expertSystemState.js":
+    STOCK_261223 + "LU adds only the save step behind the write.",
   // Stock EveJS 261126.2 modules carried verbatim (port): stock has no ownership repository either, and these call the
   // raw store. They come off this list when migrated to createTableRepository(<domain>).
   "services/account/walletMarketTransactionRetention.js":
@@ -73,6 +94,27 @@ const ALLOWLIST = Object.freeze({
     "go through nativeNpcStore's in-space repository; do not add new raw writes here.",
 });
 
+// Every raw mutation the nine stock 261223.2 files make, and the domain that owns those tables (null: the table
+// name is in a variable; stock's purge reaches other domains on purpose). The repository used to check this at run time.
+const STOCK_RAW_WRITES = Object.freeze({
+  "services/account/walletAuthorityOwnerState.js": ["service:account",
+    "ensureTable(walletAuthorityState)", "ensureTable(walletAuthorityState)", "write(walletAuthorityState)"],
+  "services/agent/missionRewardSettlementState.js": ["service:agent",
+    "ensureTable(missionRewardSettlements)", "ensureTable(missionRewardSettlements)", "ensureTable(missionRewardSettlements)",
+    "ensureTable(missionRewardSettlements)", "write(missionRewardSettlements)"],
+  "services/character/characterDeletionRuntime.js": [null, "remove(tableName)", "write(tableName)"],
+  "services/contracts/contractSettlementState.js": ["service:contracts",
+    "ensureTable(contractSettlements)", "ensureTable(contractSettlements)", "write(contractSettlements)", "write(contractSettlements)"],
+  "services/dailyGoals/dailyGoalsState.js": ["service:dailyGoals", "write(dailyGoals)"],
+  "services/industry/industryRuntimeState.js": [null, "write(tableName)"],
+  "services/planet/planetaryCustomsSettlementState.js": ["service:planet",
+    "ensureTable(planetaryCustomsSettlements)", "ensureTable(planetaryCustomsSettlements)",
+    "ensureTable(planetaryCustomsSettlements)", "write(planetaryCustomsSettlements)"],
+  "services/scheduler/durableSchedulerProcess.worker.js": ["service:scheduler",
+    "ensureTable(scheduledJobs)", "ensureTable(scheduledJobs)", "remove(scheduledJobs)", "write(scheduledJobs)"],
+  "services/skills/expertSystems/expertSystemState.js": ["service:skills", "write(characterExpertSystems)"],
+});
+
 // The store's own internals are the implementation, not callers of it.
 const STORE_INTERNALS = /^gameStore\//;
 
@@ -94,6 +136,21 @@ test("no module outside the allowlist mutates the raw gameStore", () => {
       "createTableRepository(<domain>) from gameStore/tableRepository.js, or add the " +
       `module to ALLOWLIST with its reason:\n  ${offenders.join("\n  ")}`,
   );
+});
+
+test("the stock 261223.2 files make exactly their pinned raw writes, each to a table of their own domain", () => {
+  for (const [module, [domain, ...pinned]] of Object.entries(STOCK_RAW_WRITES)) {
+    const calls = reports.find((report) => report.module === module)?.calls || [];
+    assert.deepEqual(
+      calls.map((call) => `${call.op}(${call.table || call.expr})`).sort(),
+      pinned,
+      `${module}: a raw write came or went; a new one belongs in createTableRepository(<domain>)`,
+    );
+    if (!domain) continue;
+    for (const call of calls) {
+      assert.equal(ownership.getTableOwnership(call.table)?.domain, domain, `${module} ${call.op}(${call.table})`);
+    }
+  }
 });
 
 test("every allowlisted module still needs the exemption", () => {

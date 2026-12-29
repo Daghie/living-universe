@@ -63,6 +63,9 @@ test("a nearer scope that redeclares the module's name (local array/Map) is not 
   assert.deepEqual(r.guarded.map((m) => m.name), ["maybe"]);
 });
 
+// Port 261223.2 (23 Dec): the three dead loadExisting... readers below are gone from LU's save layer, so their
+// lines are gone from KNOWN_LU_MISSES.
+//
 // Known LU-only latent misses found by the first run (28 Nov, none caused by the port; all
 // three remain, all exist on the LU line before 261126.2). Reported to coord, NOT fixed here (gameplay
 // visible / LU-owned). The row pins the exact set: a new miss, or one of these fixed, is red.
@@ -77,9 +80,6 @@ test("a nearer scope that redeclares the module's name (local array/Map) is not 
 // (isPersistenceOwnerFailure and ensureWrapTableDurable were real misses: restored, see
 // server/tests/portExportMissRestore.test.js.)
 const KNOWN_LU_MISSES = [
-  "server/src/gameStore/index.js loadExistingAbyssalInstances <- server/src/gameStore/sqliteStore.js",
-  "server/src/gameStore/index.js loadExistingIncursionPending <- server/src/gameStore/sqliteStore.js",
-  "server/src/gameStore/index.js loadExistingCareerRows <- server/src/gameStore/sqliteStore.js",
   "server/src/space/npc/ambientTraffic/livingEconomyPulseStages/21-stationTrading.js getLoadedUniverse <- server/src/_secondary/phantomBids/server.js",
   "server/tests/empireReserveJourneyWorld.test.js listOffGridMineables <- server/src/services/mining/miningOffGridCycle.js",
   "server/tests/miningDutyStopWorld.test.js listOffGridMineables <- server/src/services/mining/miningOffGridCycle.js",

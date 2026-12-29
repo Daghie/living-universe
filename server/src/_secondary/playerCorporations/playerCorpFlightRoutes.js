@@ -35,14 +35,14 @@ function createCorpRouteBook(deps = {}) {
   const byCharacter = new Map();   // characterID -> routeID (the latest)
   let serial = 0;
 
-  function systemsBetween(fromSystemID, toSystemID) {
+  function systemsBetween(fromSystemID, toSystemID, given = null) {
     const from = toPositiveInt(fromSystemID, 0);
     const to = toPositiveInt(toSystemID, 0);
     if (!from || !to) return null;
     if (from === to) return [from];
     let path = null;
     try {
-      path = getShortestPath(from, to);
+      path = given || getShortestPath(from, to);
     } catch (_error) {
       path = null;
     }
@@ -52,10 +52,11 @@ function createCorpRouteBook(deps = {}) {
     return systems;
   }
 
-  // { characterID, homeSystemID, homeStationID, dutySystemID, dutyStationID? } -> route | null
+  // { characterID, homeSystemID, homeStationID, dutySystemID, dutyStationID?, systemIDs? } -> route | null.
+  // systemIDs: the way already worked out for this trip (C97, a haul); without it the plain gate path.
   function routeFor(request = {}) {
     const characterID = toPositiveInt(request.characterID, 0);
-    const systems = systemsBetween(request.homeSystemID, request.dutySystemID);
+    const systems = systemsBetween(request.homeSystemID, request.dutySystemID, request.systemIDs);
     if (!characterID || !systems) return null;
     const previous = byCharacter.get(characterID);
     if (previous) byID.delete(previous);

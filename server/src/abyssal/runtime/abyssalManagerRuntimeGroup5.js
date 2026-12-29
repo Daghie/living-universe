@@ -291,6 +291,7 @@ function initializeManagerGroup5Binding7(scope) {
   normalizeVector: (...args) => (0, scope.normalizeVector)(...args),
   getContentProfile: (...args) => (0, scope.getContentProfile)(...args),
   rehydratePersistedAbyssalContentProfile: (...args) => (0, scope.rehydratePersistedAbyssalContentProfile)(...args),
+  recoverPersistedAbyssalContentProfile: (...args) => (0, scope.recoverPersistedAbyssalContentProfile)(...args),
   isPersistedAbyssalContentProfileReference: (...args) => (0, scope.isPersistedAbyssalContentProfileReference)(...args),
   buildAbyssalWeatherState: (...args) => (0, scope.buildAbyssalWeatherState)(...args),
   normalizeT0DarkLayoutSelectionState: (...args) => (0, scope.normalizeT0DarkLayoutSelectionState)(...args),

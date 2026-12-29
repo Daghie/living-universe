@@ -614,3 +614,100 @@ test("an older replacement request fetches before a nearer younger requester", (
   assert.equal(young.fetch, undefined);
   assert.equal(young.fetchBlocked, BLOCKED_NO_SURPLUS);
 });
+
+// The stock ledger's commit: the moves are made first, then saved; `failures` saves are refused. Nothing moved, nothing saved.
+function commit(s, failures) {
+  const listBalances = () => [...s.holdings].filter(([, units]) => units > 0).map(([key, units]) => {
+    const [stationID, typeID] = key.split(":").map(Number);
+    return { factionID: FACTION, stationID, typeID, available: units };
+  });
+  const log = { commits: 0 }, moves = () => s.log.reserve + s.log.cancel + s.log.draw;
+  return { log, getLedger: () => ({ factionResources: { listBalances, transaction(run) {
+    const before = moves(), result = run();
+    if (moves() === before) return result;
+    log.commits += 1;
+    if (failures > 0) { failures -= 1; throw new Error("SAVE_REFUSED"); }
+    return result;
+  } } }) };
+}
+
+test("ships set aside by a departure whose save failed are given back by a later wave of the same server", () => {
+  const s = scene();
+  s.stock(2, 2);
+  const pilots = [s.pilot(1), s.pilot(1)], units = [s.unitsOf(1), s.unitsOf(2)];
+  const ledger = commit(s, 2), fetch = s.make(ledger);
+  assert.throws(() => fetch.wave(s.state, T), /SAVE_REFUSED/);
+  assert.deepEqual(pilots.map(p => p.fetch), [undefined, undefined]);
+  assert.equal([...s.reservations.values()].filter(row => row.status === "reserved").length, 2, "set aside without a trip");
+  for (const p of pilots) p.awaitingStockSinceMs = T; // no new trip in the waves below
+  assert.throws(() => fetch.wave(s.state, T + 1000), /SAVE_REFUSED/, "the release itself is not saved yet");
+  assert.equal(fetch.wave(s.state, T + 2000).recovered, 0, "tried again; the ledger already has both back");
+  assert.deepEqual([...s.reservations.values()].map(row => row.status), ["cancelled", "cancelled"]);
+  assert.deepEqual([s.held(2, 1), s.held(2, 2)], [2, 6]);
+  assert.deepEqual([s.unitsOf(1), s.unitsOf(2)], units);
+  assert.equal(fetch.wave(s.state, T + 3000).recovered, undefined, "and never again");
+  assert.equal(ledger.log.commits, 2, "both releases are one commit");
+});
+
+test("one pilot whose left-over ship cannot be released is named and stops no other", () => {
+  const s = scene();
+  s.stock(2, 3);
+  const pilots = [s.pilot(1), s.pilot(1), s.pilot(1)];
+  s.make().wave(s.state, T);
+  for (const p of pilots) { assert.ok(p.fetch); delete p.fetch; p.awaitingStockSinceMs = T; }
+  const cancel = s.supply.cancelFit, warnings = [];
+  s.supply.cancelFit = (actor, ...rest) => { if (actor === pilots[0]) throw new Error("BROKEN_RECORD"); return cancel(actor, ...rest); };
+  const next = s.make({ warn: message => warnings.push(message) });
+  assert.equal(next.wave(s.state, T + 1000).recovered, 2);
+  assert.equal(next.wave(s.state, T + 2000).recovered, undefined);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], new RegExp(`${pilots[0].actorID}.*BROKEN_RECORD`));
+});
+
+test("a first release that cannot be saved is tried again without taking up the flying trips a second time", () => {
+  const s = scene();
+  s.stock(2, 3);
+  const [flying, waiting] = [s.pilot(1), s.pilot(1)];
+  s.make().wave(s.state, T);
+  assert.ok(flying.fetch && waiting.fetch);
+  flying.fetch.nativeTravel = true;
+  delete waiting.fetch; waiting.awaitingStockSinceMs = T;
+  const taken = [];
+  const fetch = s.make({ ...commit(s, 1), travel: { tick() {}, track() {}, advance: () => false, recover: actor => taken.push(actor.actorID) } });
+  assert.throws(() => fetch.wave(s.state, T + 1000), /SAVE_REFUSED/);
+  fetch.wave(s.state, T + 2000);
+  assert.deepEqual(taken, [flying.actorID]);
+  assert.equal(fetch.wave(s.state, T + 3000).recovered, undefined);
+});
+
+test("one saved trip that cannot be taken up stops no other", () => {
+  const s = scene();
+  s.stock(2, 3);
+  const pilots = [s.pilot(1), s.pilot(1)], taken = [], warnings = [];
+  s.make().wave(s.state, T);
+  for (const p of pilots) p.fetch.nativeTravel = true;
+  const fetch = s.make({ warn: message => warnings.push(message), travel: { tick() {}, track() {}, advance: () => false, recover: actor => {
+    if (actor === pilots[0]) throw new Error("BROKEN_TRIP");
+    taken.push(actor.actorID);
+  } } });
+  assert.equal(fetch.wave(s.state, T + 1000).moving, 2);
+  assert.deepEqual(taken, [pilots[1].actorID]);
+  assert.match(warnings.join(), new RegExp(`${pilots[0].actorID}.*BROKEN_TRIP`));
+});
+
+test("a release the ledger puts off ends the wave and is tried again", () => {
+  const s = scene();
+  s.stock(2, 1);
+  const p = s.pilot(1);
+  s.make().wave(s.state, T);
+  delete p.fetch; p.awaitingStockSinceMs = T;
+  const cancel = s.supply.cancelFit;
+  let owed = true;
+  s.supply.cancelFit = (...args) => {
+    if (owed) { owed = false; throw Object.assign(new Error("STOCK_FENCE_OWED"), { pending: true }); }
+    return cancel(...args);
+  };
+  const next = s.make();
+  assert.throws(() => next.wave(s.state, T + 1000), /STOCK_FENCE_OWED/);
+  assert.equal(next.wave(s.state, T + 2000).recovered, 1);
+});

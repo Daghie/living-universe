@@ -125,6 +125,8 @@ const VALUE_OPTIONS = Object.freeze({
   // sets it here, beside the gates, instead of by hand after the preamble (marketsADIntegration AD3).
   marketSellPointsEnabled: "EVEJS_LIVING_ECONOMY_MARKET_SELL_POINTS_ENABLED",
   directBusyRetryBudgetMs: "EVEJS_PERSISTENCE_DIRECT_BUSY_RETRY_BUDGET_MS",
+  // How often an agent offers an LU mission instead of its own; the mission suites pin 100.
+  missionsOfferSharePercent: "EVEJS_LU_MISSIONS_OFFER_SHARE_PERCENT",
   // Switches 1.0.2 retired: no product code reads them. alwaysOnSwitches.test.js sets the old "off" a player's
   // environment may still carry, to show that it changes nothing.
   retiredMiningMissions: "EVEJS_MINING_MISSIONS",

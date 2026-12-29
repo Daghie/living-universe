@@ -315,7 +315,7 @@ test("R4 a store built with the stock trigger is swapped by the shared-schema up
     for (const [k, d] of next) assert.equal(db.prepare(`SELECT json FROM ${NPC.view} WHERE key = ?`).get(k).json, canon.get(JSON.stringify(d)).json);
     integrity(db);
     // wired into the boot-time upgrade list
-    const text = fs.readFileSync(path.join(SRC, "upgrades.js"), "utf8");
+    const text = fs.readFileSync(path.join(SRC, "luUpgrades.js"), "utf8");
     assert.match(text, /stateDocumentWriteTriggers: upgradeStateDocumentWriteTriggers\(db\)/);
     assert.equal(typeof applySharedSchemaUpgrades, "function");
   } finally { db.close(); t.done(); }

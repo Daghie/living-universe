@@ -109,14 +109,25 @@ function getSalvagerRuntime() {
   return require(path.join(__dirname, "../../modules/salvagerRuntime"));
 }
 
+function resolveShipType(typeID) {
+  return require(path.join(__dirname, "../../../services/inventory/itemTypeRegistry")).resolveItemByTypeID(typeID);
+}
+
 function buildVictimSalvage(victim, encounterID) {
   const actorID = String(victim && victim.actorID || "unknown");
   const random = seededStream("salvage", encounterID, actorID);
-  const entries = getSalvagerRuntime().buildSalvageRewardEntries({
+  const shipTypeID = toPositiveInt(victim && victim.shipTypeID, 0);
+  const shipType = shipTypeID ? resolveShipType(shipTypeID) : null;
+  // Since 261223.2 the salvage family is read from the START of the wreck's own name ("Caldari
+  // ... Wreck"), so the victim's faction leads the name and no type is given (a ship type's name
+  // would hide it). The ship's group gives the size.
+  const entries = getSalvagerRuntime()._testing.buildSalvageRewardEntries({
     kind: "wreck",
     itemID: 0,
-    typeID: toPositiveInt(victim && victim.shipTypeID, 0),
-    itemName: `${String(victim && victim.shipName || "Ship")} Wreck`,
+    typeID: 0,
+    sourceTypeID: shipTypeID,
+    itemName: `${String(victim && victim.factionName || "")} ${String(victim && victim.shipName || "Ship")} Wreck`.trim(),
+    groupName: String(shipType && shipType.groupName || ""),
     sourceNpcName: String(victim && victim.shipName || ""),
     sourceFactionName: String(victim && victim.factionName || ""),
   }, {

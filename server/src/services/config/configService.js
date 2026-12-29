@@ -16,6 +16,8 @@
 const path = require("path");
 const BaseService = require(path.join(__dirname, "../baseService"));
 const BLACKLISTED_PLANETS = require(path.join(__dirname, "./blacklistedPlanets.json"));
+const OLD_STATIONS = require("./oldStations.json");
+const { buildCachedMethodCallResult } = require("../cache/objectCacheRuntime");
 
 const log = require(path.join(__dirname, "../../utils/logger"));
 /** const.typeCorporation: an owner row's type for a corporation. */
@@ -51,7 +53,7 @@ const {
 const {
   getAverageMarketPrices,
 } = require(path.join(__dirname, "../_shared/averageMarketPrices"));
-const { buildKeyVal, buildList, buildMarshalReal, buildPythonSet } = require(path.join(
+const { buildDbIndexRowset, buildKeyVal, buildList, buildMarshalReal, buildPythonSet } = require(path.join(
   __dirname,
   "../_shared/serviceHelpers",
 ));
@@ -333,6 +335,11 @@ function getStaticLocationRowsById() {
       station.solarSystemID,
       station.position,
     );
+  }
+  for (const [stationID, name, x, y, z, , solarSystemID] of OLD_STATIONS.rows) {
+    if (!rowsById.has(stationID)) {
+      addLocation(stationID, name, solarSystemID, { x, y, z });
+    }
   }
   for (const celestial of readStaticRows(TABLE.CELESTIALS)) {
     addLocation(
@@ -968,9 +975,15 @@ class ConfigService extends BaseService {
     return buildPythonSet(BLACKLISTED_PLANETS.planetIDs);
   }
 
-  Handle_GetOldStationData(args, session) {
-    log.debug("[ConfigService] GetOldStationData");
-    return { type: "list", items: [] };
+  Handle_GetOldStationData() {
+    const rows = OLD_STATIONS.rows.map(row => [row[0], row]);
+    const rowset = buildDbIndexRowset(OLD_STATIONS.columns, rows, "stationID");
+    return buildCachedMethodCallResult(rowset, {
+      serviceName: this.name,
+      method: "GetOldStationData",
+      versionCheck: "run",
+      proxyCache: true,
+    });
   }
 
   Handle_GetAverageMarketPrices(args, session) {

@@ -20,7 +20,7 @@
 // FROZEN SHAPE (wiring + jobs/couriers + jobs/centerHauls use this):
 //   createCorpHaulMover({ flights, routes, timing?, flightOf?, log, now })
 //     planTrip({ characterID, kind, fromSystemID, fromStationID,
-//                toSystemID, toStationID, ownerID?, at? })
+//                toSystemID, toStationID, ownerID?, at?, deadlineMs? })
 //       -> { success: true, data: { startedAtMs, arriveAtMs, etaMs, routeIDs,
 //            flightID, routeID } } | { success: false, errorMsg }
 //     cancelTrip(characterID, ownerID, at?)   // return the mover home
@@ -39,6 +39,9 @@ function createCorpHaulMover(deps = {}) {
     throw new TypeError("createCorpHaulMover requires flights (createCorpFlights)");
   }
   const routes = deps.routes || null;
+  // C97: (corporationID, fromSystemID, toSystemID) -> [[systemID...], ...], the corp's own way first, then shorter ones
+  // (playerCorpHaulRoutes ways). Without it the route book and the journey each take the plain gate path.
+  const waysOf = typeof deps.waysOf === "function" ? deps.waysOf : null;
   const now = typeof deps.now === "function" ? deps.now : () => Date.now();
   const log = deps.log || null;
   const flightOf = typeof deps.flightOf === "function" ? deps.flightOf : (id) => flights.get(id);
@@ -68,8 +71,15 @@ function createCorpHaulMover(deps = {}) {
     return !mover.phase || String(mover.phase) === "docked";
   }
 
+  // The time a way would take by the flight's own clock (nothing is booked), or null when it cannot be read.
+  function plannedMs(characterID, destination) {
+    if (typeof flights.plannedTiming !== "function") return null;
+    const time = flights.plannedTiming(characterID, destination);
+    return time && Number(time.etaMs) > 0 ? Number(time.etaMs) : null;
+  }
+
   // { characterID, kind, fromSystemID, fromStationID, toSystemID,
-  //   toStationID, ownerID?, at? } -> { success, data | errorMsg }
+  //   toStationID, ownerID?, at?, deadlineMs? } -> { success, data | errorMsg }
   function planTrip(request = {}) {
     const characterID = toPositiveInt(request.characterID, 0);
     const fromSystemID = toPositiveInt(request.fromSystemID, 0);
@@ -98,29 +108,50 @@ function createCorpHaulMover(deps = {}) {
     }
     if (!docked(mover)) return { success: false, errorMsg: "CORP_FLIGHT_NOT_DOCKED" };
     let route = null;
-    if (routes) {
+    // Takes one way: the route book's route of it on the mover, and the same list for the journey (tripWay, only while
+    // this order is made; never saved). A mover that stands elsewhere than the trip's start (P5 A1) flies from there.
+    const standsAt = toPositiveInt(mover.currentSystemID, 0) || fromSystemID;
+    function takeWay(systemIDs) {
+      mover.tripWay = systemIDs;
+      if (!routes) return true;
       route = routes.routeFor({
         characterID,
         homeSystemID: fromSystemID,
         homeStationID: toPositiveInt(request.fromStationID, 0) || toPositiveInt(mover.homeStationID, 0),
         dutySystemID: toSystemID,
         dutyStationID: toStationID,
+        systemIDs: standsAt === fromSystemID ? systemIDs : null,
         at,
       });
-      if (!route) return { success: false, errorMsg: "CORP_ROUTE_UNAVAILABLE" };
+      if (!route) return false;
       // v3 persists mover.corpRoute on the row; the route is set here before the
       // assign so a restart's first journey tick resolves its anchors.
       mover.corpRoute = route;
       mover.routeID = route.routeID;
+      return true;
     }
     const destination = toStationID
       ? { systemID: toSystemID, anchorID: toStationID }
       : { systemID: toSystemID };
-    const assigned = flights.assign(characterID, {
-      ownerID: String(request.ownerID || `corp_trip:${characterID}`),
-      kind: String(request.kind || "corp_haul"),
-      destination,
-    }, at);
+    const ways = waysOf ? waysOf(toPositiveInt(mover.corpID, 0), standsAt, toSystemID) : [];
+    const deadlineMs = Number(request.deadlineMs) > 0 ? Number(request.deadlineMs) : 0;
+    let assigned = null;
+    try {
+      if (!takeWay(ways[0] || null)) return { success: false, errorMsg: "CORP_ROUTE_UNAVAILABLE" };
+      // C97: a trip with a deadline takes the first way that arrives in time; none does = the shortest.
+      for (let next = 1; deadlineMs && next < ways.length; next += 1) {
+        const takesMs = plannedMs(characterID, destination);
+        if (takesMs !== null && at + takesMs <= deadlineMs) break;
+        if (!takeWay(ways[next])) return { success: false, errorMsg: "CORP_ROUTE_UNAVAILABLE" };
+      }
+      assigned = flights.assign(characterID, {
+        ownerID: String(request.ownerID || `corp_trip:${characterID}`),
+        kind: String(request.kind || "corp_haul"),
+        destination,
+      }, at);
+    } finally {
+      delete mover.tripWay;
+    }
     if (!assigned || assigned.success === false) {
       return assigned && assigned.success === false
         ? assigned

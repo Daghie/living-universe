@@ -36,7 +36,7 @@ const BANIDINE = 28617;
 const REQUIRED = 5000;
 const BLUE_ICE = 16264;
 const FULLERITE_C50 = 30370;
-const { HANGAR, CARGO_HOLD, GENERAL_MINING_HOLD, SPECIALIZED_ICE_HOLD, SPECIALIZED_GAS_HOLD } = itemStore.ITEM_FLAGS;
+const { HANGAR, CARGO_HOLD, DRONE_BAY, GENERAL_MINING_HOLD, SPECIALIZED_ICE_HOLD, SPECIALIZED_GAS_HOLD } = itemStore.ITEM_FLAGS;
 
 const AGENT = Object.freeze({
   agentID: AGENT_ID, agentTypeID: 2, divisionID: 23, level: 1, corporationID: 1000035,
@@ -207,41 +207,36 @@ test("B3-1b #401: ice in the ice hold and gas in the gas hold count for mining m
   }
 });
 
-test("B3-3 #401: courier cargo in the mining hold is still NOT counted (only mining missions use the ore holds)", needsReference, async () => {
-  const characterID = newCharacter();
-  seedMission(characterID, { kind: "courier" });
-  const hull = ship(characterID);
-  grant(characterID, hull.itemID, GENERAL_MINING_HOLD, REQUIRED);
-  await withSession(docked(characterID), async () => {
-    const progress = runtime.evaluateMissionProgress(characterID, runtime.getMissionRecord(characterID, AGENT_ID));
-    assert.equal(progress.objectiveCompleted, false, "courier: the mining hold does not count");
-    const done = await runtime.completeMission(characterID, AGENT);
-    assert.equal(done.success, false);
+// B3-3 and B3-3b asked for the opposite until 1.0.2 (only mining missions used the ore holds). Stock 261223.2 counts a
+// mission item in every ship hold, whatever the mission (agentMissionRuntime.js MISSION_SHIP_HOLD_FLAGS, as retail's
+// tracker), and stock's rule wins (owner 23 Dec 16:31). What #401 guards stays: the tracker and the hand-in agree, and
+// exactly the required amount is taken, once. A place that is no hold still does not count.
+for (const [row, kind] of [["B3-3", "courier"], ["B3-3b", "encounter"]]) {
+  test(`${row} #401: ${kind} mission: the item counts from the mining hold, not from the drone bay; consumed once`, needsReference, async () => {
+    const characterID = newCharacter();
+    seedMission(characterID, { kind });
+    const hull = ship(characterID);
+    grant(characterID, hull.itemID, DRONE_BAY, REQUIRED);
+    await withSession(docked(characterID), async () => {
+      const progress = runtime.evaluateMissionProgress(characterID, runtime.getMissionRecord(characterID, AGENT_ID));
+      assert.equal(progress.objectiveCompleted, false, "the drone bay is no hold");
+      const done = await runtime.completeMission(characterID, AGENT);
+      assert.equal(done.success, false);
+    });
+    assert.equal(quantity(characterID, hull.itemID, DRONE_BAY), REQUIRED, "nothing consumed");
+    grant(characterID, hull.itemID, GENERAL_MINING_HOLD, REQUIRED + 7);
+    await withSession(docked(characterID), async () => {
+      const progress = runtime.evaluateMissionProgress(characterID, runtime.getMissionRecord(characterID, AGENT_ID));
+      assert.equal(progress.objectiveCompleted, true, "tracker: the mining hold counts");
+      const done = await runtime.completeMission(characterID, AGENT);
+      assert.equal(done.success, true, JSON.stringify(done));
+      const again = await runtime.completeMission(characterID, AGENT);
+      assert.equal(again.success, false, "handed in once");
+    });
+    assert.equal(quantity(characterID, hull.itemID, GENERAL_MINING_HOLD), 7, "exactly the required amount is taken");
+    assert.equal(quantity(characterID, hull.itemID, DRONE_BAY), REQUIRED, "the drone bay is untouched");
   });
-  assert.equal(quantity(characterID, hull.itemID, GENERAL_MINING_HOLD), REQUIRED, "nothing consumed");
-});
-
-test("B3-3b #401: a non-mining (kill mission) objective item in the mining hold is NOT counted", needsReference, async () => {
-  const characterID = newCharacter();
-  seedMission(characterID, { kind: "encounter" });
-  const hull = ship(characterID);
-  grant(characterID, hull.itemID, GENERAL_MINING_HOLD, REQUIRED);
-  await withSession(docked(characterID), async () => {
-    const progress = runtime.evaluateMissionProgress(characterID, runtime.getMissionRecord(characterID, AGENT_ID));
-    assert.equal(progress.objectiveCompleted, false, "kill-mission item: the mining hold does not count");
-    const done = await runtime.completeMission(characterID, AGENT);
-    assert.equal(done.success, false);
-  });
-  assert.equal(quantity(characterID, hull.itemID, GENERAL_MINING_HOLD), REQUIRED, "nothing consumed");
-  // Control: the same item in the cargo hold completes, so the refusal above is the hold, not the fixture.
-  grant(characterID, hull.itemID, CARGO_HOLD, REQUIRED);
-  await withSession(docked(characterID), async () => {
-    const done = await runtime.completeMission(characterID, AGENT);
-    assert.equal(done.success, true, JSON.stringify(done));
-  });
-  assert.equal(quantity(characterID, hull.itemID, CARGO_HOLD), 0, "taken from the cargo hold");
-  assert.equal(quantity(characterID, hull.itemID, GENERAL_MINING_HOLD), REQUIRED, "mining hold untouched");
-});
+}
 
 test("B3-4 #401: ore in the mining hold while not docked at the drop-off is not complete (unchanged rule)", needsReference, async () => {
   const characterID = newCharacter();

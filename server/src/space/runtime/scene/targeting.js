@@ -5,7 +5,7 @@ const { buildPythonSet } = require("../../../services/_shared/serviceHelpers");
 
 const runtimeEntryDirname = require("path").resolve(__dirname, "../..");
 const path = require("path");
-// Loaded once: the lock hooks run per lock and per unlock, in bursts on a death or a warp.
+// LU: loaded once, the lock hooks run per lock and per unlock.
 const livingPilotEvents = require(path.join(runtimeEntryDirname, "./liveEvents/livingPilotEvents"));
 
 // Does any active module effect aim at this target? (stopTargetedModuleEffects)
@@ -27,7 +27,7 @@ const {
   getFittedModuleItems,
   listFittedItemsForLocation,
   buildSlimModuleTuples,
-  buildCharacterTargetingState,
+  getCharacterMaxLockedTargets,
   buildChargeTupleItemID,
   buildShipResourceState,
   SLOT_FAMILY_FLAGS,
@@ -149,15 +149,10 @@ getEntityTargetingStats(entity) {
         return cached;
       }
     }
-    const characterTargetingState =
-      numericCharID > 0
-        ? buildCharacterTargetingState(numericCharID)
-        : { maxLockedTargets: toInt(entity.maxLockedTargets, 0) };
     const shipMaxLockedTargets = Math.max(0, toInt(entity.maxLockedTargets, 0));
-    const characterMaxLockedTargets = Math.max(
-      0,
-      toInt(characterTargetingState.maxLockedTargets, shipMaxLockedTargets),
-    );
+    const characterMaxLockedTargets = numericCharID > 0
+      ? getCharacterMaxLockedTargets(numericCharID)
+      : shipMaxLockedTargets;
     const effectiveMaxLockedTargets = targetLockSuppressed
       ? 0
       : shipMaxLockedTargets > 0 && characterMaxLockedTargets > 0
@@ -291,12 +286,7 @@ notifyTargetLockFailure(session, targetID, options = {}) {
     return notified || targetEventNotified;
   },
 
-getTargetLockRangeDecision(
-    sourceEntity,
-    targetEntity,
-    targetingStats = null,
-    options = {},
-  ) {
+getTargetLockRangeDecision(sourceEntity, targetEntity, targetingStats = null) {
     if (!sourceEntity || !targetEntity) {
       return {
         desiredRange: 0,
@@ -332,17 +322,11 @@ getTargetLockRangeDecision(
     };
   },
 
-isTargetLockRangeValid(
-    sourceEntity,
-    targetEntity,
-    targetingStats = null,
-    options = {},
-  ) {
+isTargetLockRangeValid(sourceEntity, targetEntity, targetingStats = null) {
     const rangeDecision = this.getTargetLockRangeDecision(
       sourceEntity,
       targetEntity,
       targetingStats,
-      options,
     );
     return (
       rangeDecision.desiredRange > 0 &&
@@ -490,7 +474,6 @@ validateTargetLockRequest(session, sourceEntity, targetEntity, options = {}) {
       sourceEntity,
       targetEntity,
       targetingStats,
-      { useLiveRange: options.useLiveRange === true },
     );
     // A script's lock (options.ignoreRange) is made at any range, as TQ's scene ships made theirs.
     if (
@@ -696,7 +679,7 @@ finalizeTargetLock(sourceEntity, targetEntity, options = {}) {
     });
     require("../../../services/ship/safeLogoffRuntime").handleIncomingTarget(sourceEntity, targetEntity);
     targetState.targetedBy.add(sourceID);
-    // Living Universe pilots react to a player lock completing on them (memory-only listeners).
+    // LU pilots react to a player lock completing on them (memory-only listeners).
     livingPilotEvents.emitNpcLock(
       "npcTargeted", targetEntity, sourceEntity,
       toFiniteNumber(options.nowMs, this.getCurrentSimTimeMs()));
@@ -1286,7 +1269,6 @@ validateEntityTargetLocks(entity, now = this.getCurrentSimTimeMs()) {
         targetEntity,
         {
           ignoreCapacity: true,
-          useLiveRange: true,
         },
       );
       if (!validation.success) {
@@ -1323,12 +1305,7 @@ validateEntityTargetLocks(entity, now = this.getCurrentSimTimeMs()) {
       }
     }
 
-    // getTargetsForEntity() builds four intermediate arrays (spread, sort, map,
-    // filter) to hand this loop an ordered ID list. The loop re-validates every
-    // lock and does not depend on the order, so snapshot the keys instead: one
-    // array rather than four, per entity per tick. The snapshot still matters --
-    // removeLockedTarget() mutates lockedTargets while we walk it.
-    for (const targetID of [...state.lockedTargets.keys()]) {
+    for (const targetID of this.getTargetsForEntity(entity)) {
       if (!state.lockedTargets.has(targetID)) {
         continue;
       }
@@ -1340,7 +1317,6 @@ validateEntityTargetLocks(entity, now = this.getCurrentSimTimeMs()) {
         targetEntity,
         {
           ignoreCapacity: true,
-          useLiveRange: true,
           ignoreRange: state.lockedTargets.get(targetID)?.ignoreRange === true,
         },
       );

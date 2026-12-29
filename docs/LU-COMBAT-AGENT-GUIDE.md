@@ -141,7 +141,7 @@ hold key `LU:<createdAtMs>:<taskID>` (V `:154`).
 - Boot: off-grid backfill after actors are recovered (V `LUR:16105`); killmail pending recovery
   `setImmediate(recoverPendingKillmailWork)` (V `server/src/space/runtime.js:994`); grounded pilots adopted by `migrate`.
 - Dormancy: on last-session detach, on each tick of a scene with 0 sessions, re-materialize on scene wake (I: reader cites
-  `server/src/space/runtime/spaceRuntime/sessions.js:644,679`, `tick.js:156`; not re-read).
+  `server/src/space/runtime/spaceRuntime/sessions.js:561,679`, `tick.js:156`; not re-read).
 
 ## 4. Main flows
 
@@ -197,7 +197,7 @@ Not covered yet: patrol gangs on saved routes and trips already under way at the
 - Pod: never in low sec; null sec after `livingUniverseGankPodDelaySeconds` (I: reader cite `GK/gankRuntime.js:306-310`).
 
 ### 4.5 A pilot dies
-- On a grid: `destroyNativeNpcEntityWithWreck` (V `NPC/nativeNpcWreckService.js:1261`) writes wreck rows, outcome `prepared`,
+- On a grid: `destroyNativeNpcEntityWithWreck` (V `NPC/nativeNpcWreckService.js:1096`) writes wreck rows, outcome `prepared`,
   removes the entity as `combat` with the outcome id (V `:1546,1585`), `confirm`s, cascades, spawns the wreck (I for the full
   order: reader cites `:1510-1588`). The outcome tick
   `consume`s the confirmed row -> `capsuleers.lose(actor, "physical", {lossID: row.id})` -> durable LU save -> row `complete`
@@ -207,7 +207,7 @@ Not covered yet: patrol gangs on saved routes and trips already under way at the
   `recordShipDestruction(actor, "conflict", ...)` (V `LUR:8245-8342`). A watched (materialized) fight writes no off-grid row
   (V `LUR:8173`).
 - Killmail: only for a hull on a grid; an LU victim gets a real `victimCharacterID` only with `livingUniverseFlightID`
-  (V `killmailTracker.js:322-327`).
+  (V `server/src/_secondary/killmails/luKillmails.js:19-23`).
 
 ### 4.6 Capsuleer recovery
 - Phases: `settling` -> `home` -> `boarding` -> `travelling` -> `rejoining` -> `complete`; `migrating` for adopted grounded
@@ -223,7 +223,7 @@ Not covered yet: patrol gangs on saved routes and trips already under way at the
 
 ## 5. Money and item moves
 
-- Killmail ISK: `iskLost = ship basePrice + sumItemLossValue(items)` (V `killmailTracker.js:1117-1121`). Bounty via
+- Killmail ISK: `iskLost = ship basePrice + sumItemLossValue(items)` (V `killmailTracker.js:1070-1074`). Bounty via
   `resolveBountyPayout` with payout id `kill:<ledgerKey>` (I: reader cite `:819-856,1126`).
 - Stock debit of a lost fit: `deployments.lose` with `operationID = row.lossID`, debiting the ORIGINAL issuer
   (`lostCorporationID`) (V `AT/livingCapsuleerRecovery.js:179-196`); the replacement comes from the current employer

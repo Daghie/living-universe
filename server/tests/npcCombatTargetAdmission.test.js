@@ -302,6 +302,51 @@ test("retaliation does not bypass visibility, warp, cloak, invulnerability or po
     { allowPodKill: true, allowedCapsuleOwnerID: 23 }), false);
 });
 
+// Owner 23 Dec 2026: Abyssal enemies and Drifters may target pods where stock lets them; all others never.
+function podFixture(mark) {
+  const f = fixture();
+  delete f.source.livingUniverseFlightID;
+  Object.assign(f.source, mark);
+  f.target.ownerID = 22;
+  assert.equal(f.isValidCombatTarget(f.source, f.target), true, "control: the same target in a ship is valid");
+  f.target.capsule = true;
+  return (options) => f.isValidCombatTarget(f.source, f.target, options);
+}
+
+test("Abyssal enemies and Drifters may target a pod where stock lets them", () => {
+  const TRIGLAVIAN = 500026, DRIFTERS = 500024;
+  for (const [who, mark] of [["Abyssal rogue drone", { evejsAbyssalInstanceID: 7 }],
+    ["Abyssal Triglavian", { evejsAbyssalInstanceID: 7, warFactionID: TRIGLAVIAN }], ["Drifter", { warFactionID: DRIFTERS }]]) {
+    const pod = podFixture(mark);
+    assert.equal(pod({ allowPodKill: true }), true, who);
+    assert.equal(pod({ allowPodKill: true, allowedCapsuleOwnerID: 22 }), true, `${who}: the pod of the pilot it is after`);
+    assert.equal(pod({ allowPodKill: true, allowedCapsuleOwnerID: 23 }), false, `${who}: another pilot's pod`);
+    assert.equal(pod({ allowPodKill: false }), false, `${who}: stock did not allow it`);
+    assert.equal(pod({}), false, `${who}: nobody allowed it`);
+  }
+});
+
+test("nobody else ever targets a pod, whatever the opt-in says", () => {
+  for (const [who, mark] of [["belt rat", { operatorKind: "asteroidBeltRat", warFactionID: 500010 }],
+    ["mission rat", { dungeonEncounterKey: "mission:1", warFactionID: 500019 }], ["CONCORD", { actorClass: "concord", warFactionID: 500006 }],
+    ["Triglavian in known space", { warFactionID: 500026 }]]) {
+    assert.equal(podFixture(mark)({ allowPodKill: true }), false, who);
+  }
+  const lu = fixture();
+  Object.assign(lu.controller, { lastAggressorID: 2, lastAggressedAtMs: 9_000 });
+  assert.equal(lu.isValidCombatTarget(lu.source, lu.target, { allowPodKill: true }), true, "control: an LU pilot answers the ship");
+  lu.target.capsule = true;
+  assert.equal(lu.isValidCombatTarget(lu.source, lu.target, { allowPodKill: true }), false, "LU pilot");
+  lu.source.warFactionID = 500024;
+  assert.equal(lu.isValidCombatTarget(lu.source, lu.target, { allowPodKill: true }), false, "LU pilot, whatever its faction");
+});
+
+test("a null-sec gank still takes the pod only once its unlock time has passed", () => {
+  // The fixture's scene clock stands at 10,000.
+  assert.equal(podFixture({ gankPodUnlockSimMs: 10_001 })({ allowPodKill: true }), false);
+  assert.equal(podFixture({ gankPodUnlockSimMs: 10_000 })({}), true);
+});
+
 test("drone targeting configuration and signature floor still apply", () => {
   const f = fixture();
   f.target.actorClass = "drone";

@@ -13,6 +13,8 @@ const {
   getExpertSystemMutationVersion,
 } = require("./expertSystemState");
 
+// characterID -> { cacheKey, records }. One entry per character, replaced when
+// its key changes, so a version bump never leaves the old projection behind.
 const projectionCache = new Map();
 
 function toInt(value, fallback = 0) {
@@ -130,15 +132,16 @@ function projectSkillRecordsForCharacter(characterID, skillRecords = [], options
   }
 
   const cacheKey = buildProjectionCacheKey(numericCharacterID, baseRecords, options);
-  if (!options.skipCache && projectionCache.has(cacheKey)) {
-    return projectionCache.get(cacheKey).map((record) => cloneValue(record));
+  const cachedEntry = projectionCache.get(numericCharacterID);
+  if (!options.skipCache && cachedEntry && cachedEntry.cacheKey === cacheKey) {
+    return cachedEntry.records.map((record) => cloneValue(record));
   }
 
   const skillMap = normalizeSkillRecords(baseRecords);
   const grantMap = getActiveExpertSkillGrantMap(numericCharacterID, options);
   if (grantMap.size === 0) {
     const clonedRecords = baseRecords.map((record) => cloneValue(record));
-    projectionCache.set(cacheKey, clonedRecords);
+    projectionCache.set(numericCharacterID, { cacheKey, records: clonedRecords });
     return clonedRecords.map((record) => cloneValue(record));
   }
 
@@ -162,7 +165,10 @@ function projectSkillRecordsForCharacter(characterID, skillRecords = [], options
   }
 
   const projectedRecords = [...skillMap.values()].sort((left, right) => left.typeID - right.typeID);
-  projectionCache.set(cacheKey, projectedRecords.map((record) => cloneValue(record)));
+  projectionCache.set(numericCharacterID, {
+    cacheKey,
+    records: projectedRecords.map((record) => cloneValue(record)),
+  });
   return projectedRecords.map((record) => cloneValue(record));
 }
 
@@ -209,4 +215,7 @@ module.exports = {
   diffProjectedSkillMaps,
   getActiveExpertSkillGrantMap,
   projectSkillRecordsForCharacter,
+  _testing: {
+    getProjectionCacheSize: () => projectionCache.size,
+  },
 };

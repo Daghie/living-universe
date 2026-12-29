@@ -289,54 +289,12 @@ function persistInventoryLootAbandoned(itemID) {
     };
   }
 
-  let flushResult = null;
-  try {
-    flushResult = lazyRequire("../gameStore").flushTableSync("items");
-  } catch (error) {
-    flushResult = {
-      success: false,
-      errorMsg:
-        String(error && error.message || "").trim() ||
-        "INVENTORY_LOOT_ABANDON_FLUSH_FAILED",
-    };
-  }
-  if (flushResult && flushResult.success === true) {
-    return {
-      success: true,
-      errorMsg: null,
-      data: updateResult.data || null,
-    };
-  }
-
-  // A failed durability boundary leaves the staged item row in the in-memory
-  // inventory projection. Restore and synchronously persist the previous row
-  // before returning failure so neither broker nor MTU authority sees the
-  // abandoned marker while the live ball remains owned.
-  let rollbackUpdateResult = null;
-  let rollbackFlushResult = null;
-  try {
-    rollbackUpdateResult = updateInventoryItem(
-      itemID,
-      updateResult.previousData,
-    );
-    if (rollbackUpdateResult && rollbackUpdateResult.success === true) {
-      rollbackFlushResult = lazyRequire("../gameStore").flushTableSync("items");
-    }
-  } catch (_error) {
-    rollbackUpdateResult = rollbackUpdateResult || { success: false };
-    rollbackFlushResult = rollbackFlushResult || { success: false };
-  }
+  // The abandon marker lives on the item's own row, so the normal flush timer
+  // saves it; a hard kill only reverts the marker.
   return {
-    success: false,
-    errorMsg:
-      flushResult && flushResult.errorMsg ||
-      "INVENTORY_LOOT_ABANDON_FLUSH_FAILED",
-    rollbackSuccess: Boolean(
-      rollbackUpdateResult &&
-      rollbackUpdateResult.success === true &&
-      rollbackFlushResult &&
-      rollbackFlushResult.success === true
-    ),
+    success: true,
+    errorMsg: null,
+    data: updateResult.data || null,
   };
 }
 

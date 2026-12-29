@@ -4,7 +4,7 @@
 // settle, release and reconcile rules (review must-fixes 1, 2, 3 and 6), and one delivery end to end
 // through the real stock mission runtime.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const treasury = require("../src/_secondary/factionMarkets/treasury");

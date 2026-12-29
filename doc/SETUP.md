@@ -782,6 +782,8 @@ and pick the release ZIP. The updater backs up the program files under
 data. Use `UpdateEveJS.bat` directly if your installation has the updater
 but no setup wizard. The standalone `EvEJS-Updater.zip` serves older installs.
 
+**LU worlds: never copy the save or settings by hand; use `move-world`. In the new folder, set up but never started, run `node tools/lu-update.js move-world --from "<old folder>" --dry-run` to look, then the same line without `--dry-run`. The "by hand" path below is not for LU worlds.**
+
 **By hand** still works and is the documented fallback: unpack the new version
 into a new folder and bring your data across. It is what to use for a non-Windows
 Docker host, or when you want the old installation left exactly as it is.

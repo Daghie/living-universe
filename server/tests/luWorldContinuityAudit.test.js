@@ -532,3 +532,90 @@ test("large traversal returns digests/stats instead of world rows, including wid
   assert.ok(JSON.stringify(captured).length < 40000, "evidence size depends on schema, not the 5,000 payloads");
   assert.equal(compare(captured, capture(file)).ok, true);
 });
+
+// ---------------------------------------------------------------------------------------------
+// The exact form (exactRows): the rows as they lie in the store. It is the form a migrate uses when no step rewrites
+// saved rows, and the only thing that then stands between a lost row and the player.
+
+const exact = (file) => capture(file, { exactRows: true });
+const LOOSE = "CREATE TABLE loose(a, b); INSERT INTO loose VALUES(1,'x'),(2,'y'),(3,'z'),(4,'w');";
+
+for (const [name, value, other] of [
+  ["a whole number and the same number with a point", "1", "1.0"],
+  ["a number and its text", "1", "'1'"],
+  ["zero and minus zero", "0.0", "-0.0"],
+  ["the last digit of a number past 2^53", "9007199254740993", "9007199254740992"],
+  ["the last bit of a fraction", "0.1", "0.10000000000000002"],
+  ["nothing and an empty text", "NULL", "''"],
+  ["a text and the same bytes as a blob", "'ab'", "x'6162'"],
+  ["what follows a zero character in a text", "'a'||char(0)||'b'", "'a'||char(0)||'c'"],
+  ["a line end in a text", "'a'||char(10)", "'a'"],
+  ["one letter at the end of a very long text", "printf('%.*c',200000,'x')||'a'", "printf('%.*c',200000,'x')||'b'"],
+]) {
+  test(`exact form: ${name} are not the same`, (t) => {
+    const made = (sql) => exact(fixture(t, `${LOOSE} UPDATE loose SET b=${sql} WHERE a=2`));
+    assert.equal(compare(made(value), made(value)).ok, true);
+    assert.equal(compare(made(value), made(other)).ok, false);
+  });
+}
+
+for (const [name, sql] of [
+  ["a row lost", "DELETE FROM loose WHERE a=2"],
+  ["a row doubled", "INSERT INTO loose SELECT * FROM loose WHERE a=2"],
+  ["one row lost and another doubled", "UPDATE loose SET a=1,b='x' WHERE a=2"],
+  ["the values of two rows exchanged", "UPDATE loose SET b=CASE a WHEN 1 THEN 'y' ELSE 'x' END WHERE a<3"],
+  ["letters moved from one column to the next", "UPDATE loose SET a='2y',b='' WHERE a=2"],
+  ["a table emptied", "DELETE FROM loose"],
+  ["a table gone", "DROP TABLE loose"],
+]) {
+  test(`exact form: ${name} is seen`, (t) => {
+    const file = fixture(t, LOOSE), before = exact(file);
+    assert.equal(compare(before, exact(file)).ok, true);
+    mutate(file, (db) => db.exec(sql));
+    assert.equal(compare(before, exact(file)).ok, false);
+  });
+}
+
+test("exact form: a VACUUM INTO copy is the same, with holes between the rows and without a primary key", (t) => {
+  const file = busyWorld(t), copy = `${file}.copy`;
+  mutate(file, (db) => {
+    db.exec("CREATE TABLE loose(a,b); BEGIN");
+    const insert = db.prepare("INSERT INTO loose VALUES(?,?)");
+    for (let index = 0; index < 5000; index += 1) insert.run(5000 - index, index % 3 ? `text ${index}` : index / 7);
+    db.exec("COMMIT; DELETE FROM loose WHERE rowid%5=2 OR rowid BETWEEN 1000 AND 2200; INSERT INTO loose(rowid,a,b) VALUES(1500,'late','filled a hole')");
+    db.prepare("VACUUM INTO ?").run(copy);
+  });
+  assert.deepEqual(compare(exact(file), exact(copy)).ok, true);
+  mutate(copy, (db) => db.exec("DELETE FROM loose WHERE rowid=1500"));
+  assert.equal(compare(exact(file), exact(copy)).ok, false);
+});
+
+test("exact form: damaged JSON is refused as in the other form, and the two forms are never compared", (t) => {
+  const file = busyWorld(t);
+  assert.throws(() => assert.equal(compare(exact(file), capture(file)).ok, true));
+  mutate(file, (db) => db.exec("UPDATE characters SET json='{\"corporationID\":' WHERE key='pilot'"));
+  assert.throws(() => capture(file));
+  assert.throws(() => exact(file));
+});
+
+const MANY = (rows, order, key = "") => `CREATE TABLE many(a ${key}, b); WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM n WHERE i<${rows - 1})
+  INSERT INTO many SELECT i, 'row '||i FROM n ORDER BY ${order}`;
+
+test("a table too long to sort in memory: another row order is the same data, one changed row is not", (t) => {
+  const [up, down, other] = ["i", "i DESC", "i"].map((order) => fixture(t, MANY(60000, order, "PRIMARY KEY"))); // without a key the hidden row number counts as saved data
+  mutate(other, (db) => db.exec("UPDATE many SET b='row 59999x' WHERE a=59999"));
+  assert.equal(compare(capture(up), capture(down)).ok, true);
+  assert.equal(compare(capture(up), capture(other)).ok, false);
+  mutate(other, (db) => db.exec("DELETE FROM many WHERE a=59999"));
+  assert.equal(compare(capture(up), capture(other)).ok, false);
+});
+
+test("a long table is read in bounded memory, in both forms", (t) => {
+  const file = fixture(t, MANY(400000, "i"));
+  for (const options of ["{}", "{ exactRows: true }"]) {
+    const child = require("node:child_process").spawnSync(process.execPath, ["--max-old-space-size=96", "-e",
+      `console.log(require(${JSON.stringify(require.resolve("../../tools/lu-update/continuityAudit"))}).captureDatabase(${JSON.stringify(file)}, ${options}).stats.rows)`], { encoding: "utf8" });
+    assert.equal(child.status, 0, `${options}: ${child.stderr.slice(-600)}`);
+    assert.equal(child.stdout.trim(), "400000");
+  }
+});

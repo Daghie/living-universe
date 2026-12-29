@@ -429,7 +429,8 @@ function advanceMissionSequenceWatermark() {
     }
   };
 
-  for (const record of walletAuthorityOwnerState.listOwnedRecords()) {
+  // Read-only and not copied: this walks every owner's receipts and changes nothing.
+  for (const record of walletAuthorityOwnerState.peekOwnedRecords()) {
     for (const receipt of Array.isArray(record && record.walletAuthorityReceipts)
       ? record.walletAuthorityReceipts
       : []) {
@@ -536,9 +537,11 @@ async function healSettlement(settlement, finalizeMissionCompletion) {
         reconciliation.sharePatches[index]
           ? { ...part, ...reconciliation.sharePatches[index] }
           : part),
+      // A healed leg keeps its destroy error: it is what marks the hand-in as
+      // already answered (missionRewardSettlementState.js isHandInAnswered).
       cargoLegs: current.cargoLegs.map((leg) =>
         committedLegIDs.has(leg.legID)
-          ? { ...leg, committed: true, commitError: null }
+          ? { ...leg, committed: true }
           : leg),
     }));
     if (!written || written.success !== true) {

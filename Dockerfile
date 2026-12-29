@@ -13,7 +13,7 @@ COPY tools/market-seed ./tools/market-seed
 COPY tools/market-seederv2 ./tools/market-seederv2
 COPY tools/market-seederv3 ./tools/market-seederv3
 COPY config/version.json ./config/version.json
-COPY tools/lu-update/marketProgram.js tools/lu-update/atomicFile.js ./tools/lu-update/
+COPY tools/lu-update/marketProgram.js tools/lu-update/atomicFile.js tools/lu-update/fileHash.js ./tools/lu-update/
 
 RUN node -e "require('./tools/lu-update/marketProgram').buildNativeMarket('/app', { onOutput: s => process.stdout.write(s) }).then(r => { if (!r.ok) { console.error(r); process.exitCode = 1; } })" \
  && cargo build --locked --release \

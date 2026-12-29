@@ -55,6 +55,7 @@
 //     { success: true, data: { answered: boolean } } | { success: false, errorMsg }>
 // }
 
+const { sellToNpcBidsOnly } = require("../../marketProxyAddOns");
 const model = require("./pressureModel");
 const { DEFAULT_STOP_SHARE, passStop, stopNet, stopParts } = require("./stance");
 
@@ -220,7 +221,7 @@ function createTrader(deps = {}) {
         stationID,
         price: Number(price),
         quantity: toPositiveInt(quantity, 0),
-      }], true, 0], standing.data.session);
+      }], true, 0], sellToNpcBidsOnly(standing.data.session));
       return { success: true, data: { answered: answered === true } };
     } catch (error) {
       return { success: false, errorMsg: errorText(error) };

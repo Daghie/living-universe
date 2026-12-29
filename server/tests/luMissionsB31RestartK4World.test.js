@@ -13,7 +13,7 @@
 //   boot 3 = b31 again: the re-seed resets nothing.
 // RED: on 83cab30d7 (re-seed purged but did not re-create) the site is gone and the mission cannot be finished.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const path = require("node:path");
 const reference = require("./helpers/referenceData");
 const world = reference.linkWorldData();

@@ -9,7 +9,6 @@ const path = require("path");
 
 const log = require(path.join(__dirname, "../../utils/logger"));
 const spaceRuntime = require(path.join(__dirname, "../runtime"));
-const worldData = require(path.join(__dirname, "../worldData"));
 const spatialTrace = require(path.join(__dirname, "../../network/spatialTrace"));
 const {
   ITEM_FLAGS,
@@ -35,8 +34,10 @@ const {
   getNpcLootTable,
 } = require(path.join(__dirname, "./npcData"));
 const {
+  capReusableChargeQuantity,
   rollNpcLootEntries,
 } = require(path.join(__dirname, "./npcLoot"));
+const { resolveNpcDropIdentity } = require(path.join(__dirname, "./npcDropIdentity"));
 const {
   getControllerByEntityID,
   unregisterController,
@@ -67,13 +68,16 @@ const {
   resolveNpcSentryAmmoNames,
   rollNpcSentryAmmoDrop,
 } = require(path.join(__dirname, "./npcSentryPolicy"));
+// Living Universe add-on: its own pilots' fits, receipts and recovery. A stock NPC passes through it.
+const luWrecks = require("../../_secondary/npcWrecks/luNpcWrecks").create({
+  spaceRuntime, nativeNpcStore, log, ITEM_FLAGS, resolveItemByTypeID,
+  buildNativeWreckItemRecord, buildNativeRecordSceneDescriptor, refreshNativeWreckRuntimeEntity,
+  spawnNativeWreck: (...args) => spawnNativeWreck(...args),
+});
+const { rollWreckLoot } = require("../../_secondary/npcWrecks/luNpcLoot");
 const DESTRUCTION_EFFECT_EXPLOSION = 3;
 const NPC_SENTRY_AMMO_CONTAINER_TYPE_NAME = "Cargo Container";
-
-// CCP's rule, and the number every killboard is calibrated against: each fitted
-// module either survives into the wreck or burns with the hull, on an even coin.
-const FITTED_MODULE_DROP_CHANCE = 0.5;
-const { resolveRatLootChanceMultiplier, scaleChance } = require("./ratLootChance");
+const NPC_SENTRY_AMMO_QUANTITY = 100;
 
 function toPositiveInt(value, fallback = 0) {
   const numeric = Math.trunc(Number(value) || 0);
@@ -272,7 +276,7 @@ function buildNativeWreckRuntimeEntity(wreckRecord, options = {}) {
   const entityScopeMetadata = scopeResolution.data.metadata;
   const wreckItemRecord = nativeNpcStore.buildNativeWreckInventoryItem(
     wreckRecord && wreckRecord.wreckID,
-    { wreckRecord },
+    { wreckRecord }, // LU: no second copy of the row
   );
   if (!wreckItemRecord) {
     return null;
@@ -566,8 +570,8 @@ function destroyNativeWreck(wreckID, options = {}) {
     };
   }
 
-  const ready = nativeNpcStore.prepareNativeWreckRemoval(wreckRecord.wreckID);
-  if (!ready.success) return ready;
+  const luReady = nativeNpcStore.prepareNativeWreckRemoval(wreckRecord.wreckID); // LU corp receipt first
+  if (!luReady.success) return luReady;
   const scene = resolveNativeWreckScene(wreckRecord, options);
   const runtimeEntity = scene ? scene.getEntityByID(wreckRecord.wreckID) : null;
   if (scene && runtimeEntity) {
@@ -580,6 +584,7 @@ function destroyNativeWreck(wreckID, options = {}) {
         broadcast: options.broadcast === true,
         excludedSession: options.excludedSession || null,
         nowMs: options.nowMs,
+        terminalDestructionEffectID: options.terminalDestructionEffectID,
       },
     );
     if (!removeResult.success) {
@@ -594,8 +599,10 @@ function destroyNativeWreck(wreckID, options = {}) {
       errorMsg: "SCENE_NOT_FOUND",
     };
   }
-  const removed = nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
-  if (!removed.success) return removed;
+  const cascadeResult = nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
+  if (!cascadeResult || cascadeResult.success !== true) {
+    return cascadeResult || { success: false, errorMsg: "NPC_NATIVE_WRECK_REMOVE_FAILED" };
+  }
   return {
     success: true,
     data: {
@@ -617,8 +624,7 @@ function transferNativeWreckItemToCharacterLocation(options = {}) {
     };
   }
 
-  // LU b23 M-1: a mission objective row reports its loot to the mission (see addNativeWreckItem).
-  const missionObjectiveRow = nativeNpcStore.getNativeWreckItem(wreckItemID);
+  const luRow = nativeNpcStore.getNativeWreckItem(wreckItemID);
   const transferResult = itemCustody.transfer({
     items: {
       itemID: wreckItemID,
@@ -637,43 +643,13 @@ function transferNativeWreckItemToCharacterLocation(options = {}) {
   if (!transferResult.success) {
     return transferResult;
   }
-  if (missionObjectiveRow && missionObjectiveRow.missionObjective) {
-    try {
-      require("../../services/agent/agentMissionRuntime")
-        .noteMissionObjectiveLootedFromWreck(missionObjectiveRow.missionObjective, wreckItemID);
-    } catch (error) {
-      log.warn(`[NativeWreck] Mission objective loot note failed wreckItem=${wreckItemID}: ${error.message}`);
-    }
-  }
+  luWrecks.noteMissionLoot(luRow, wreckItemID);
 
   const wreckRecord = nativeNpcStore.getNativeWreck(wreckID);
   if (wreckRecord) {
     refreshNativeWreckRuntimeEntity(wreckRecord.systemID, wreckRecord.wreckID);
   }
   return transferResult;
-}
-
-// LU b23 M-1: adds one item row to an existing native wreck, built like its rolled loot (same
-// owner, persistence and row shape), and refreshes the live wreck's empty flag. `fields` are
-// extra row fields; agentMissionRuntime tags a kill mission's objective item with
-// `missionObjective` so the loot path above can report it.
-function addNativeWreckItem(wreckID, typeID, quantity, fields = {}) {
-  const wreckRecord = nativeNpcStore.getNativeWreck(wreckID);
-  const itemType = resolveItemByTypeID(typeID);
-  if (!wreckRecord || !itemType) {
-    return { success: false, errorMsg: wreckRecord ? "ITEM_TYPE_NOT_FOUND" : "WRECK_NOT_FOUND" };
-  }
-  const built = buildNativeWreckItemRecord(wreckRecord, itemType, { quantity, sourceKind: "loot" });
-  if (!built.success || !built.data) return built;
-  const row = { ...built.data, ...fields };
-  const written = nativeNpcStore.upsertNativeWreckItem(row);
-  if (!written.success) return written;
-  try {
-    refreshNativeWreckRuntimeEntity(wreckRecord.systemID, wreckRecord.wreckID, { broadcast: true });
-  } catch (error) {
-    log.warn(`[NativeWreck] Wreck refresh after item add failed wreck=${wreckID}: ${error.message}`);
-  }
-  return { success: true, data: row };
 }
 
 function transferNativeWreckOwnership(wreckID, owner, options = {}) {
@@ -695,13 +671,16 @@ function transferNativeWreckOwnership(wreckID, owner, options = {}) {
   return { ...result, data: { ...result.data, changes } };
 }
 
-function resolveNpcSentryAmmoCandidates(shipEntity) {
+// The sentry's ammo follows its weapons, as its drop identity names them
+// (npcWeaponFit.js).
+function resolveNpcSentryAmmoCandidates(shipEntity, identity = resolveNpcDropIdentity({ entity: shipEntity })) {
   const missileSource = getNpcEntityMissileWeaponSource(shipEntity);
   const missileType = missileSource
     ? resolveItemByTypeID(missileSource.chargeTypeID)
     : null;
   const candidateNames = resolveNpcSentryAmmoNames(shipEntity, {
     missileGroupName: missileType && missileType.groupName,
+    weaponFamilies: identity.weaponFamilies,
     optimalSigRadius: getTypeAttributeValue(
       shipEntity && shipEntity.typeID,
       "optimalSigRadius",
@@ -782,10 +761,12 @@ function createNpcSentryAmmoContainer(scene, shipEntity, ammoType, options = {})
 
   // Minted through item custody like every other owner-changing move in this
   // file. The reason is not durable, so this is the same owner grant as before.
+  // A stack of 100, or a handful of crystals or scripts.
+  const quantity = capReusableChargeQuantity(ammoType, NPC_SENTRY_AMMO_QUANTITY);
   const ammoResult = itemCustody.transfer({
     items: {
       itemType: ammoType,
-      quantity: 100,
+      quantity,
       options: {
         singleton: false,
         transient: shipEntity.transient === true,
@@ -834,11 +815,11 @@ function createNpcSentryAmmoContainer(scene, shipEntity, ammoType, options = {})
     container,
     entity,
     ammoType,
-    quantity: 100,
+    quantity,
   };
 }
 
-function notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs) {
+function notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs, attackerEntity = null) {
   try {
     const dungeonUniverseSiteService = require(path.join(
       __dirname,
@@ -850,6 +831,7 @@ function notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs) {
     ) {
       dungeonUniverseSiteService.handleEncounterEntityDestroyed(scene, shipEntity, {
         nowMs,
+        attackerEntity,
       });
     }
   } catch (error) {
@@ -867,10 +849,11 @@ function destroyNativeNpcSentryEntity(systemID, shipEntity, options = {}) {
     };
   }
   const nowMs = scene.getCurrentSimTimeMs();
-  const ammoCandidates = resolveNpcSentryAmmoCandidates(shipEntity);
+  const identity = resolveNpcDropIdentity({ entity: shipEntity, systemID, random: options.random });
+  const ammoCandidates = resolveNpcSentryAmmoCandidates(shipEntity, identity);
   const drop = rollNpcSentryAmmoDrop(shipEntity, {
     ammoNames: ammoCandidates.map((entry) => entry.name),
-    random: options.random,
+    random: identity.random,
     chance: options.sentryAmmoDropChance,
   });
   const ammoType = drop
@@ -898,7 +881,7 @@ function destroyNativeNpcSentryEntity(systemID, shipEntity, options = {}) {
   const ammoDrop = ammoType
     ? createNpcSentryAmmoContainer(scene, shipEntity, ammoType, options)
     : null;
-  notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs);
+  notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs, options.attackerEntity);
   return {
     success: true,
     data: {
@@ -928,158 +911,6 @@ function destroyNativeNpcSentryEntity(systemID, shipEntity, options = {}) {
       changes: [],
     },
   };
-}
-
-// The context a native NPC's wreck type is resolved from. It lives in one place
-// because the spawn-time warm below and the death-time resolve must produce the
-// *same* memo key -- one field's difference and the warm silently buys nothing,
-// with no symptom other than the stall it was supposed to remove.
-function buildNativeNpcWreckContext(nativeEntityRecord, shipEntity) {
-  return {
-    nativeNpc: true,
-    profileID: nativeEntityRecord && nativeEntityRecord.profileID,
-    shipTypeID: shipEntity && shipEntity.typeID,
-    itemName: shipEntity && shipEntity.itemName,
-    groupName: nativeEntityRecord && nativeEntityRecord.slimGroupName,
-    classID:
-      (nativeEntityRecord && nativeEntityRecord.capitalClassID) ||
-      (shipEntity && shipEntity.capitalClassID),
-    factionName: nativeEntityRecord && nativeEntityRecord.factionName,
-    npcEntityType: nativeEntityRecord && nativeEntityRecord.npcEntityType,
-    capitalNpc:
-      (nativeEntityRecord && nativeEntityRecord.capitalNpc === true) ||
-      (shipEntity && shipEntity.capitalNpc === true),
-  };
-}
-
-// Resolve a ship's wreck type while it is spawning instead of when it dies.
-// Same call, same key, same memo -- the only thing that moves is when the cost
-// lands. A hull whose wreck cannot be named from an early candidate takes
-// 0.5-1.3 s to resolve the first time, and spawning happens outside the 100 ms
-// space tick while dying happens inside it.
-function warmNativeNpcWreckType(nativeEntityRecord, shipEntity) {
-  try {
-    resolveEntityWreckType(
-      buildNativeNpcWreckContext(nativeEntityRecord, shipEntity),
-    );
-  } catch (error) {
-    // Warming produces no result anyone reads, so a failure here must not stop
-    // a ship spawning. The death path resolves the same context itself and
-    // reports properly if it genuinely cannot name a wreck.
-  }
-}
-
-// THE KILLMAIL'S ITEMS FOR A NATIVE NPC COME FROM HERE, AND ONLY FROM HERE.
-//
-// killmailTracker.resolveKillmailItems reads `destroyResult.data.lootOutcome`
-// and falls back to scanning the wreck through the inventory item store. Both
-// halves of that fallback are wrong for a native NPC: resolveLootLocationIDs
-// reads `wreck.itemID`, and a native wreck record carries `wreckID`, so the
-// list is empty before the scan even starts -- and native wreck contents live
-// in nativeNpcStore rather than the item store, so the scan would find nothing
-// either. That is why every NPC kill report said "No items found".
-//
-// The flag matters as much as the type. A module recorded at the hangar flag is
-// cargo as far as the client's loss report is concerned, and "simulate fit"
-// draws an empty hull; recorded at its own slot flag it draws the fit that died.
-function buildNativeKillmailItem(typeID, flagID, quantity, dropped, singleton) {
-  const resolvedQuantity = Math.max(1, toPositiveInt(quantity, 1));
-  return {
-    typeID: toPositiveInt(typeID, 0) || null,
-    flag: toPositiveInt(flagID, 0),
-    singleton: singleton === true ? 1 : 0,
-    qtyDropped: dropped ? resolvedQuantity : 0,
-    qtyDestroyed: dropped ? 0 : resolvedQuantity,
-    contents: [],
-  };
-}
-
-// The populate* helpers below only build the wreck's items; the caller writes
-// them (or hands them to a mining-cargo transfer) once all three are built.
-function populateNativeFittedDrops(wreckRecord, fittedModules, killmailItems, manifestItems, chanceMultiplier = 1) {
-  for (const fittedModule of fittedModules) {
-    const moduleTypeID = toPositiveInt(fittedModule && fittedModule.typeID, 0);
-    if (!moduleTypeID) {
-      continue;
-    }
-    const dropped = Math.random() < scaleChance(FITTED_MODULE_DROP_CHANCE, chanceMultiplier);
-    killmailItems.push(buildNativeKillmailItem(
-      moduleTypeID,
-      fittedModule.flagID,
-      1,
-      dropped,
-      true,
-    ));
-    if (!dropped) {
-      continue;
-    }
-    const itemType = resolveItemByTypeID(moduleTypeID) || {
-      typeID: moduleTypeID,
-      name: fittedModule.itemName,
-    };
-    const wreckItemResult = buildNativeWreckItemRecord(wreckRecord, itemType, {
-      quantity: 1,
-      singleton: true,
-      moduleState: fittedModule.moduleState,
-      moduleID: fittedModule.itemID,
-      sourceKind: "module",
-    });
-    if (!wreckItemResult.success || !wreckItemResult.data) {
-      nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
-      return wreckItemResult;
-    }
-    manifestItems.push(wreckItemResult.data);
-  }
-
-}
-
-function populateNativeCargoDrops(wreckRecord, cargoDrops, killmailItems, manifestItems) {
-  for (const cargoEntry of cargoDrops) {
-    killmailItems.push(buildNativeKillmailItem(
-      cargoEntry.typeID,
-      cargoEntry.flagID,
-      cargoEntry.quantity,
-      true,
-      cargoEntry.singleton === true,
-    ));
-    const itemType = resolveItemByTypeID(cargoEntry.typeID) || {
-      typeID: cargoEntry.typeID,
-      name: cargoEntry.itemName,
-    };
-    const wreckItemResult = buildNativeWreckItemRecord(wreckRecord, itemType, {
-      quantity: cargoEntry.quantity,
-      singleton: cargoEntry.singleton,
-      moduleState: cargoEntry.moduleState,
-      blueprintState: cargoEntry.blueprintState,
-      moduleID: cargoEntry.moduleID,
-      sourceKind: "cargo",
-    });
-    if (!wreckItemResult.success || !wreckItemResult.data) {
-      nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
-      return wreckItemResult;
-    }
-    manifestItems.push(wreckItemResult.data);
-  }
-
-}
-
-function populateNativeRolledLoot(wreckRecord, rolledLootEntries, killmailItems, manifestItems) {
-  for (const lootEntry of rolledLootEntries) {
-    killmailItems.push(buildNativeKillmailItem(
-      lootEntry.typeID,
-      ITEM_FLAGS.CARGO_HOLD,
-      lootEntry.quantity,
-      true,
-      lootEntry.singleton === true,
-    ));
-  }
-  const lootItemsResult = buildNativeLootWreckItems(wreckRecord, rolledLootEntries);
-  if (!lootItemsResult.success) {
-    nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
-    return lootItemsResult;
-  }
-  manifestItems.push(...lootItemsResult.data);
-
 }
 
 function buildNativeNpcWreckRecord({ wreckID, entityID, normalizedSystemID, sceneIdentity,
@@ -1162,45 +993,49 @@ function buildNativeNpcWreckRecord({ wreckID, entityID, normalizedSystemID, scen
   };
 }
 
-// 261108.1 builds the wreck's items in one place for the normal death, the crab death plan and
-// incursion death wrecks. LU's populate* helpers above also drop fitted modules and build the
-// killmail's item list, so every path gets both.
 function prepareNativeNpcWreckItems({ wreckRecord, nativeEntityRecord, shipEntity, options, entityID, normalizedSystemID }) {
   const manifestItems = [];
-  const killmailItems = [];
-  const fittedModules = nativeNpcStore.buildNativeFittedItems(entityID);
-  const lootChanceMultiplier = resolveRatLootChanceMultiplier(nativeEntityRecord, shipEntity);
-  const fittedFailure = populateNativeFittedDrops(wreckRecord, fittedModules, killmailItems, manifestItems, lootChanceMultiplier);
-  if (fittedFailure) return fittedFailure;
   const cargoDrops = nativeNpcStore.buildNativeCargoItems(entityID);
-  const cargoFailure = populateNativeCargoDrops(wreckRecord, cargoDrops, killmailItems, manifestItems);
-  if (cargoFailure) return cargoFailure;
+  for (const cargoEntry of cargoDrops) {
+    const itemType = resolveItemByTypeID(cargoEntry.typeID) || {
+      typeID: cargoEntry.typeID,
+      name: cargoEntry.itemName,
+    };
+    const wreckItemResult = buildNativeWreckItemRecord(wreckRecord, itemType, {
+      quantity: cargoEntry.quantity,
+      singleton: cargoEntry.singleton,
+      moduleState: cargoEntry.moduleState,
+      blueprintState: cargoEntry.blueprintState,
+      moduleID: cargoEntry.moduleID,
+      sourceKind: "cargo",
+    });
+    if (!wreckItemResult.success || !wreckItemResult.data) {
+      nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
+      return wreckItemResult;
+    }
+    manifestItems.push(wreckItemResult.data);
+  }
 
   const lootTable = nativeEntityRecord && nativeEntityRecord.lootTableID
     ? getNpcLootTable(nativeEntityRecord.lootTableID)
     : null;
-  const system = worldData.getSolarSystemByID(normalizedSystemID);
-  const security = Number(system && (system.securityStatus ?? system.security));
-  const rolledLootEntries = rollNpcLootEntries(lootTable, {
+  // The roll reads what the NPC is from the NPC itself (npcDropIdentity.js).
+  const rolledLootEntries = rollWreckLoot(rollNpcLootEntries, lootTable, {
+    npc: nativeEntityRecord,
+    entity: shipEntity,
+    systemID: normalizedSystemID,
     random: options.random,
-    source: {
-      lootChanceMultiplier,
-      npcTypeID: wreckRecord.sourceTypeID,
-      npcTypeName: nativeEntityRecord && nativeEntityRecord.itemName || shipEntity.itemName,
-      profileID: nativeEntityRecord && nativeEntityRecord.profileID,
-      lootTableID: nativeEntityRecord && nativeEntityRecord.lootTableID,
-      factionName: nativeEntityRecord && nativeEntityRecord.factionName,
-      siteID: nativeEntityRecord && nativeEntityRecord.dungeonSiteID || shipEntity.dungeonSiteID ||
-        nativeEntityRecord && nativeEntityRecord.operatorKind !== "asteroidBeltRat" && nativeEntityRecord.spawnSiteID,
-      securityClass: normalizedSystemID >= 31_000_000 && normalizedSystemID <= 31_999_999
-        ? "wormhole" : !system || !Number.isFinite(security)
-          ? null : security <= 0 ? "nullsec" : security < 0.45 ? "lowsec" : "highsec",
-    },
   });
-  const lootFailure = populateNativeRolledLoot(wreckRecord, rolledLootEntries, killmailItems, manifestItems);
-  if (lootFailure) return lootFailure;
+  const lootItemsResult = buildNativeLootWreckItems(wreckRecord, rolledLootEntries);
+  if (!lootItemsResult.success) {
+    nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
+    return lootItemsResult;
+  }
+  manifestItems.push(...lootItemsResult.data);
 
-  return { success: true, data: { manifestItems, rolledLootEntries, killmailItems, cargoDrops, fittedModules } };
+  const lu = luWrecks.completeManifest({ wreckRecord, nativeEntityRecord, shipEntity, entityID, cargoDrops, manifestItems, rolledLootEntries });
+  if (!lu.success) return lu;
+  return { success: true, data: { manifestItems, rolledLootEntries, ...lu.data } };
 }
 
 function prepareIncursionDeathWreck({ scene, entity, stored, event, owner }) {
@@ -1298,10 +1133,8 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
         !scope.success || !resolveEntityInteractionScope(shipEntity).valid) {
       return { success: false, errorMsg: "REQUIRED_ACTOR_DESTRUCTION_OWNER_MISMATCH" };
     }
-    if (!options.issuedVictory?.retainedActor) {
-      const retirement = require("./nativeNpcService").retireRequiredDungeonActor(shipEntity, "destroyed", requiredScene.getCurrentSimTimeMs());
-      if (!retirement.success) return retirement;
-    }
+    const retirement = luWrecks.ownsRetirement(options) ? { success: true } : require("./nativeNpcService").retireRequiredDungeonActor(shipEntity, "destroyed", requiredScene.getCurrentSimTimeMs());
+    if (!retirement.success) return retirement;
   }
 
   if (requiredRecord?.incursionDeathEventID) {
@@ -1310,26 +1143,8 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
     return destroyPlannedIncursionNpc(scene, shipEntity, requiredRecord);
   }
 
-  let capsuleerIntake = null;
-  if (shipEntity.livingUniverseActorID) {
-    try {
-      capsuleerIntake = require("../../_secondary/capsuleerRecovery/nativeOwners").get(shipEntity) ||
-        require("./ambientTraffic/livingUniverseRuntime").capsuleerOutcomes;
-      if (capsuleerIntake?.safeReturnPending?.(shipEntity)) return { success: false, errorMsg: "CAPSULEER_SAFE_RETURN_PENDING" };
-      const intent = capsuleerIntake?.resume?.(shipEntity);
-      if (intent) return require("../../_secondary/capsuleerRecovery/nativeReplay").replayNativeDestruction({
-        store: nativeNpcStore, spawn: spawnNativeWreck,
-        recordIce(entity, row, nowMs) {
-          if (!entity.livingUniverseFlightID) return;
-          require("./ambientTraffic/livingUniverseRuntime").missions.recordKnownSpaceIceDestruction(entity,
-            { ...row.evidence, kind: "destroyed-to-wreck", removalConfirmed: true, sourceEntityID: row.sourceEntityID }, nowMs);
-        },
-      }, capsuleerIntake, intent, shipEntity, options);
-    } catch (error) {
-      return { success: false, errorMsg: `CAPSULEER_DESTRUCTION_PREPARE:${error.message}` };
-    }
-  }
-
+  const luDeath = luWrecks.beginDeath(shipEntity, options);
+  if (luDeath.result) return luDeath.result;
   const recoveredMining = require("../../services/mining/miningCargoCommits").reconcileActor(entityID);
   if (!recoveredMining.success) return recoveredMining;
   const previousMiningTransfer = nativeNpcStore.getMiningCargoWreckTransfer(entityID, shipEntity.transient === true);
@@ -1349,11 +1164,22 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
   }
   const miningCargoRows = nativeNpcStore.listNativeCargoForEntity(entityID).filter(row => row.miningRevision > 0);
   const hasMiningCargo = miningCargoRows.length > 0;
-
   const nativeEntityRecord = nativeNpcStore.getNativeEntity(entityID);
-  const wreckType = resolveEntityWreckType(
-    buildNativeNpcWreckContext(nativeEntityRecord, shipEntity),
-  );
+  const wreckType = resolveEntityWreckType({
+    nativeNpc: true,
+    profileID: nativeEntityRecord && nativeEntityRecord.profileID,
+    shipTypeID: shipEntity && shipEntity.typeID,
+    itemName: shipEntity && shipEntity.itemName,
+    groupName: nativeEntityRecord && nativeEntityRecord.slimGroupName,
+    classID:
+      (nativeEntityRecord && nativeEntityRecord.capitalClassID) ||
+      (shipEntity && shipEntity.capitalClassID),
+    factionName: nativeEntityRecord && nativeEntityRecord.factionName,
+    npcEntityType: nativeEntityRecord && nativeEntityRecord.npcEntityType,
+    capitalNpc:
+      (nativeEntityRecord && nativeEntityRecord.capitalNpc === true) ||
+      (shipEntity && shipEntity.capitalNpc === true),
+  });
   if (!wreckType) {
     return {
       success: false,
@@ -1424,7 +1250,7 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
     ) || 0;
   }
   const wreckIDResult = nativeNpcStore.allocateWreckID({
-    transient: shipEntity.transient === true && !hasMiningCargo && !options.issuedVictory?.authored,
+    transient: shipEntity.transient === true && !hasMiningCargo && !luWrecks.isAuthoredVictory(options),
   });
   if (!wreckIDResult.success || !wreckIDResult.data) {
     return wreckIDResult;
@@ -1437,67 +1263,22 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
 
   let wreckRecord = buildNativeNpcWreckRecord({ wreckID: wreckIDResult.data, entityID, normalizedSystemID,
     sceneIdentity: scene, shipEntity, nativeEntityRecord, wreckType, options, nowMs, hasMiningCargo, entityScopeMetadata });
-  if (options.issuedVictory?.authored) wreckRecord = { ...wreckRecord, transient: false };
+  // LU: this wreck is saved, so its loot rows need saved IDs too: before the items are built.
+  if (luWrecks.isAuthoredVictory(options)) wreckRecord = { ...wreckRecord, transient: false };
   const manifest = prepareNativeNpcWreckItems({ wreckRecord, nativeEntityRecord, shipEntity, options, entityID, normalizedSystemID });
   if (!manifest.success) return manifest;
-  // LU: the manifest also carries the killmail items and the fitted/cargo lists the capsuleer
-  // intake and the living ice receipt read below.
-  const { manifestItems, rolledLootEntries, killmailItems, cargoDrops, fittedModules } = manifest.data;
+  const { manifestItems, rolledLootEntries } = manifest.data;
+  const luIssued = luWrecks.acceptIssuedDeath({ scene, shipEntity, nativeEntityRecord, entityID, hasMiningCargo, options,
+    manifest: manifest.data, destroyedFighterCount, wreck: wreckRecord,
+    credit: () => notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs, options.attackerEntity) });
+  if (luIssued) return luIssued;
 
-  const victory = options.issuedVictory;
-  if (victory) {
-    const source = options.attackerEntity || options.detachedIssuedSource;
-    const hull = source?.issuedCombatHullItemID && require("../../services/inventory/itemStore").findItemById(source.issuedCombatHullItemID);
-    const latest = hull?.issuedCombatAmmo;
-    const older = latest?.unresolvedFlights?.[victory.token];
-    const marker = latest?.token === victory.token ? latest
-      : older ? { ...latest, token: victory.token, dispatch: older } : null;
-    if (hasMiningCargo || nativeEntityRecord?.transient !== Boolean(victory.authored) ||
-        nativeEntityRecord.createdAtMs !== victory.birth || marker?.token !== victory.token ||
-        marker.opID !== victory.opID || marker.corporationID !== victory.corporationID ||
-        marker.characterID !== victory.characterID || hull.itemID !== victory.hullItemID ||
-        marker.dispatch?.scope?.targetID !== entityID || marker.dispatch.scope.nativeBirth !== victory.birth ||
-        !options.detachedIssuedSource && scene.getEntityByID(source.itemID) !== source || scene.getEntityByID(entityID) !== shipEntity) {
-      return { success: false, errorMsg: "ISSUED_WRECK_OWNER_MISMATCH" };
-    }
-    if (victory.authored) {
-      const accepted = require("./nativeNpcDeathWrecks").commitAuthored(scene, shipEntity, {
-        wreck: { ...wreckRecord, issuedVictory: victory }, items: manifestItems, rolledLootEntries,
-        destroyedFighterCount, scope: marker.dispatch.scope,
-      });
-      if (accepted.success && !accepted.pendingCleanup) notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs);
-      if (accepted.success && accepted.data) accepted.data.lootOutcome = { items: killmailItems };
-      return accepted;
-    }
-    if (victory.retainedActor && (marker.dispatch.scope.retainedActor !== true ||
-        victory.targetID !== entityID || victory.contentKey !== shipEntity.dungeonSiteContentKey ||
-        victory.contentKey !== marker.dispatch.scope.siteContentKey ||
-        !require("../../services/dungeon/corpCombatReceipts").ownsIssuedRetainedActor(scene, shipEntity))) {
-      return { success: false, errorMsg: "ISSUED_RETAINED_ACTOR_MISMATCH" };
-    }
-    wreckRecord = { ...wreckRecord, issuedVictory: victory, transient: Boolean(victory.authored) };
-  }
   if (!hasMiningCargo && nativeEntityRecord?.transient === false &&
-      (victory || String(nativeEntityRecord.spawnGroupID || "").startsWith("crab:"))) {
+      String(nativeEntityRecord.spawnGroupID || "").startsWith("crab:")) {
     const accepted = require("./nativeNpcDeathWrecks").commit(scene, shipEntity, nativeEntityRecord, {
       wreck: wreckRecord, items: manifestItems, rolledLootEntries, destroyedFighterCount,
     });
-    if (accepted.success) notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs);
-    // LU: the killmail reads its items from lootOutcome (see buildNativeKillmailItem).
-    if (accepted.success && accepted.data) accepted.data.lootOutcome = { items: killmailItems };
-    return accepted;
-  }
-
-  if (!hasMiningCargo && nativeEntityRecord?.transient === true && wreckRecord.transient === true &&
-      typeof shipEntity.captureIssuedOpCasualty === "function") {
-    const accepted = require("./nativeNpcDeathWrecks").commit(scene, shipEntity, nativeEntityRecord, {
-      wreck: wreckRecord, items: manifestItems, rolledLootEntries, destroyedFighterCount,
-      captureLoss: shipEntity.captureIssuedOpCasualty,
-    });
-    if (accepted.success && accepted.data) {
-      notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs);
-      accepted.data.lootOutcome = { items: killmailItems };
-    }
+    if (accepted.success) notifyDungeonEncounterEntityDestroyed(scene, shipEntity, nowMs, options.attackerEntity);
     return accepted;
   }
 
@@ -1518,24 +1299,8 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
     persistenceKind: wreckRecord.transient ? "native-transient-record" : "native-persisted-record",
   });
 
-  let capsuleerIntent = null;
-  if (shipEntity.livingUniverseActorID) {
-    try {
-      capsuleerIntent = capsuleerIntake.prepare(shipEntity,
-        { wreckID: wreckRecord.wreckID, cargo: cargoDrops, fittedModules, killmailItems, destroyedFighterCount,
-          rolledLootEntries: rolledLootEntries.map(({ typeID, name, quantity }) => ({ typeID, name, quantity })),
-          wreck: wreckRecord, wreckItems: nativeNpcStore.listNativeWreckItemsForWreck(wreckRecord.wreckID) }, nowMs);
-      if (capsuleerIntent) {
-        wreckRecord.capsuleerOutcomeID = capsuleerIntent.id;
-        const linked = nativeNpcStore.upsertNativeWreck(wreckRecord, { transient: wreckRecord.transient });
-        if (!linked.success) throw Error(linked.errorMsg || "CAPSULEER_WRECK_LINK_PENDING");
-      }
-    } catch (error) {
-      // A committed mining transfer is recovered from its record, not cascaded away.
-      if (!hasMiningCargo) nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
-      return { success: false, errorMsg: `CAPSULEER_DESTRUCTION_PREPARE:${error.message}` };
-    }
-  }
+  const luRefused = luDeath.prepare({ wreckRecord, manifest: manifest.data, destroyedFighterCount, hasMiningCargo, nowMs });
+  if (luRefused) return luRefused;
   const removeResult = spaceRuntime.removeDynamicEntity(
     sceneDescriptor || normalizedSystemID,
     entityID,
@@ -1543,47 +1308,18 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
       sceneDescriptor: sceneDescriptor || undefined,
       allowSessionOwned: false,
       terminalDestructionEffectID: DESTRUCTION_EFFECT_EXPLOSION,
-      capsuleerRemoval: capsuleerIntent ? "combat" : undefined,
-      capsuleerOutcomeID: capsuleerIntent?.id,
+      ...luDeath.removal(),
     },
   );
   if (!removeResult.success) {
-    // A fenced intent remains resumable even when scene removal refuses. A mining
-    // transfer is already committed to this wreck and is recovered from the
-    // transfer record, so only a wreck written without one is rolled back.
     if (!hasMiningCargo) nativeNpcStore.removeNativeWreckCascade(wreckRecord.wreckID);
     return removeResult;
   }
 
   unregisterController(entityID);
-  if (capsuleerIntent) {
-    try { capsuleerIntake.confirm(capsuleerIntent.id, true, nowMs); }
-    catch (error) {
-      // The prepared intent owns replay. Do not expose its rolled loot before
-      // confirmation: a later replay must not restore something already looted.
-      return { success: false, errorMsg: `CAPSULEER_DESTRUCTION_CONFIRM:${error.message}` };
-    }
-  }
-  if (shipEntity.livingUniverseActorID && shipEntity.livingUniverseFlightID) {
-    // The native cargo rows were read before removal. Only successful removal
-    // proves this transfer to the already-created wreck actually happened.
-    try {
-      const result = require("./ambientTraffic/livingUniverseRuntime").missions
-        .recordKnownSpaceIceDestruction(shipEntity, {
-          kind: "destroyed-to-wreck", removalConfirmed: removeResult.success === true, sourceEntityID: entityID,
-          wreckID: wreckRecord.wreckID, cargo: cargoDrops, fittedModules,
-        }, nowMs);
-      if (result?.errorMsg === "ICE_DESTRUCTION_RECEIPT_PERSISTENCE_PENDING" ||
-          result?.errorMsg === "ICE_DESTRUCTION_RECEIPT_CONFLICT") {
-        log.warn(`[NativeNpcWreck] ${result.errorMsg} entity=${entityID}`);
-      }
-    } catch (error) {
-      log.warn(`[NativeNpcWreck] living ice destruction receipt failed entity=${entityID}: ${error.message}`);
-    }
-  }
-  const storedRemoval = nativeNpcStore.removeNativeEntityCascade(entityID,
-    capsuleerIntent ? { capsuleerRemoval: "combat", capsuleerOutcomeID: capsuleerIntent.id } : {});
-  if (!storedRemoval.success) return storedRemoval;
+  const luRetired = luDeath.retire({ entityID, wreckRecord, manifest: manifest.data, nowMs }) ||
+    nativeNpcStore.removeNativeEntityCascade(entityID);
+  if (!luRetired.success) return luRetired; // LU: a hull whose rows stay must not also leave a wreck
 
   const wreckSpawnResult = spawnNativeWreck(
     normalizedSystemID,
@@ -1598,7 +1334,7 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
 
   // Pass the entity object (not just the ID) so objective/fetch-trigger matching can
   // use its typeID/nameID/dunObjectID — required for dungeon-fetch trigger kills.
-  notifyDungeonEncounterEntityDestroyed(scene, shipEntity || entityID, nowMs);
+  notifyDungeonEncounterEntityDestroyed(scene, shipEntity || entityID, nowMs, options.attackerEntity);
 
   return {
     success: true,
@@ -1606,11 +1342,7 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
       wreck: wreckRecord,
       shipID: entityID,
       destroyedFighterCount,
-      // Read by killmailTracker.resolveKillmailItems. Without it the tracker
-      // falls back to a wreck scan that cannot see a native wreck at all.
-      lootOutcome: {
-        items: killmailItems,
-      },
+      ...(manifest.data.lootOutcome ? { lootOutcome: manifest.data.lootOutcome } : {}),
       wreckItems: nativeNpcStore.listNativeWreckItemsForWreck(wreckRecord.wreckID),
       rolledLootEntries: rolledLootEntries.map((entry) => ({
         typeID: entry.typeID,
@@ -1621,44 +1353,16 @@ function destroyNativeNpcEntityWithWreck(systemID, shipEntity, options = {}) {
   };
 }
 
-const commitCapsuleerDestruction = require("../../_secondary/capsuleerRecovery/nativeCommit").createNativeDestructionCommit({
-  live: row => spaceRuntime.getSceneByDescriptor(buildNativeRecordSceneDescriptor(row.evidence.wreck))?.getEntityByID(row.sourceEntityID),
-  stored: row => nativeNpcStore.getNativeEntity(row.sourceEntityID),
-  remove(row) {
-    const scene = spaceRuntime.getSceneByDescriptor(buildNativeRecordSceneDescriptor(row.evidence.wreck));
-    if (!scene?.getEntityByID(row.sourceEntityID)) return true;
-    return spaceRuntime.removeDynamicEntity(scene.sceneDescriptor || row.systemID, row.sourceEntityID,
-      { allowSessionOwned: false, terminalDestructionEffectID: DESTRUCTION_EFFECT_EXPLOSION,
-         capsuleerRemoval: "combat", capsuleerOutcomeID: row.id }).success === true;
-  },
-  wreck(row) {
-    const prior = nativeNpcStore.getNativeWreck(row.evidence.wreckID);
-    if (prior?.capsuleerOutcomeID && prior.capsuleerOutcomeID !== row.id) throw Error("CAPSULEER_WRECK_OWNER_COLLISION");
-    const repository = require("../../gameStore/tableRepository").createTableRepository("in-space", { strict: true });
-    repository.setTransientPath("npcWrecks", `/wrecks/${row.evidence.wreckID}`, false);
-    if (!nativeNpcStore.upsertNativeWreck({ ...row.evidence.wreck, transient: false, capsuleerOutcomeID: row.id }, { force: true }).success) return false;
-    for (const item of row.evidence.wreckItems) {
-      repository.setTransientPath("npcWreckItems", `/items/${item.wreckItemID}`, false);
-      if (!nativeNpcStore.upsertNativeWreckItem({ ...item, transient: false }, { force: true }).success) return false;
-    }
-    return true;
-  },
-  dropHull: row => nativeNpcStore.removeNativeEntityCascade(row.sourceEntityID,
-    { capsuleerRemoval: "combat", capsuleerOutcomeID: row.id }).success === true,
-  flush: () => require("../../gameStore/tableRepository").createTableRepository("in-space", { strict: true })
-    .flushTablesSync(["npcEntities", "npcModules", "npcCargo", "npcRuntimeControllers", "npcWrecks", "npcWreckItems"]).success === true,
-});
-
+// LU kill profiler: with its switch off these are the same functions.
 const killProfile = require("../../_secondary/killProfile");
-populateNativeFittedDrops = killProfile.wrapPhase("loot", populateNativeFittedDrops);
-populateNativeCargoDrops = killProfile.wrapPhase("loot", populateNativeCargoDrops);
-populateNativeRolledLoot = killProfile.wrapPhase("loot", populateNativeRolledLoot);
+prepareNativeNpcWreckItems = killProfile.wrapPhase("loot", prepareNativeNpcWreckItems);
 spawnNativeWreck = killProfile.wrapPhase("wreck", spawnNativeWreck);
 notifyDungeonEncounterEntityDestroyed = killProfile.wrapPhase("dungeon", notifyDungeonEncounterEntityDestroyed);
 destroyNativeNpcEntityWithWreck = killProfile.wrapDestruction(destroyNativeNpcEntityWithWreck, "wreck");
 
 module.exports = {
-  commitCapsuleerDestruction,
+  addNativeWreckItem: luWrecks.addNativeWreckItem,
+  commitCapsuleerDestruction: luWrecks.commitCapsuleerDestruction,
   buildNativeWreckRuntimeEntity,
   prepareIncursionDeathWreck,
   projectIncursionDeathWreck,
@@ -1666,11 +1370,9 @@ module.exports = {
   spawnNativeWreck,
   restoreMiningCargoWrecksForScene,
   destroyNativeWreck,
-  addNativeWreckItem,
   transferNativeWreckItemToCharacterLocation,
   transferNativeWreckOwnership,
   destroyNativeNpcEntityWithWreck,
-  warmNativeNpcWreckType,
   _testing: {
     resolveNpcSentryAmmoCandidates,
     buildNativeLootWreckItems,

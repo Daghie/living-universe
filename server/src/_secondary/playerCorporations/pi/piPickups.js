@@ -187,8 +187,8 @@ function createPiPickups(deps = {}) {
     return trips(corpID).find((trip) => trip.characterID === characterID && ACTIVE_STAGES.includes(trip.stage)) || null;
   }
 
-  function tripMs(fromSystemID, toSystemID) {
-    const count = jumps(fromSystemID, toSystemID);
+  function tripMs(corpID, fromSystemID, toSystemID) {
+    const count = jumps(fromSystemID, toSystemID, corpID); // the corp's own way (C97)
     return TRIP_BASE_MS + TRIP_PER_JUMP_MS * (Number.isFinite(count) && count > 0 ? count : 0);
   }
 
@@ -443,7 +443,7 @@ function createPiPickups(deps = {}) {
       }
     }
     const baseSystemID = toPositiveInt(systemOf(member.homeStationID), 0);
-    const out = tripMs(baseSystemID, colony.solarSystemID);
+    const out = tripMs(corpID, baseSystemID, colony.solarSystemID);
     let tripID = `${at}-${counter += 1}`;
     while ((read(pathOf(corpID, tripID)) || {}).tripID) tripID = `${at}-${counter += 1}`;
     const trip = {

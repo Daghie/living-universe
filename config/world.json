@@ -4,7 +4,6 @@
   },
   "wormholes": {
     "wormholesEnabled": true,
-    "wormholeSleeperGuardsEnabled": true,
     "wormholeLifetimeScale": 1,
     "wormholeStaticRespawnDelaySeconds": 60,
     "wormholeWanderingCountScale": 1,

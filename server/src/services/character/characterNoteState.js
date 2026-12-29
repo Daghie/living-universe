@@ -297,31 +297,6 @@ function listOwnerNotes(characterID) {
     .sort((left, right) => left.noteID - right.noteID);
 }
 
-/**
- * Drop a deleted character's whole note bucket.
- *
- * Character deletion's purge, owned here rather than executed against the
- * `characterNotes` table from the character service. Idempotent.
- */
-function purgeCharacterNotes(characterID) {
-  const numericCharacterID = toPositiveInt(characterID, 0);
-  if (!numericCharacterID) {
-    return { success: false, errorMsg: "INVALID_CHARACTER_ID", removed: false };
-  }
-
-  const result = database.remove(TABLE_NAME, characterPath(numericCharacterID));
-  const removed = Boolean(result && result.success);
-  const missing = Boolean(
-    result &&
-    (result.errorMsg === "ENTRY_NOT_FOUND" || result.errorMsg === "TABLE_NOT_FOUND"),
-  );
-  return {
-    success: removed || missing,
-    errorMsg: removed || missing ? undefined : (result && result.errorMsg) || "REMOVE_FAILED",
-    removed,
-  };
-}
-
 function getOwnerNote(characterID, noteID) {
   const numericCharacterID = toPositiveInt(characterID, 0);
   const numericNoteID = toPositiveInt(noteID, 0);
@@ -523,7 +498,6 @@ module.exports = {
   addOwnerNote,
   editOwnerNote,
   removeOwnerNote,
-  purgeCharacterNotes,
   getEntityNote,
   setEntityNote,
 };

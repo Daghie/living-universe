@@ -532,4 +532,4 @@ async function undoRepair(installRoot, options = {}) {
   }
 }
 
-module.exports = { repairInstall, undoRepair, scan, listRepairs, REPAIR_DIR };
+module.exports = { repairInstall, undoRepair, scan, listRepairs, REPAIR_DIR, launcherRunning: defaultLauncherRunning };

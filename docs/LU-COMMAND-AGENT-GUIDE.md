@@ -75,7 +75,7 @@ instead of repeating it.
 | File | Job |
 |---|---|
 | `server/src/network/tcp/handshake.js:182-191` | `composeClientLoginDelivery`: finds the delivery through `globalThis[Symbol.for("lu.clientLoginDelivery.v1")]`; none or a throw -> stock login unchanged (V). |
-| `server/src/services/chat/chatCommands.js:403, 603, 1391-1395` | `lucommand` in the command list, help line, handler -> `openForSession` (V). |
+| `server/src/_secondary/chat/luChatCommands.js:29, 52` | `lucommand` handler -> `openForSession` and its help line; the stock chat file asks LU's commands first (V). |
 | `XEVE:729-768` | `luCommandWindowEnabled`, `luCorpOpsEnabled`, `luCorpUiMode` (V). |
 | `tools/lu-update/set-corp-ops-on.py` | Install-time flip for `luCorpOpsEnabled` (V header :1-15); see LU-UPDATE-UPDATE. |
 | `tools/lu-command/lu-ui-check.js`, `lu-ui-schema.json` | Layout checker (named in LU-UI-MODDING; I: not read here). |
@@ -173,7 +173,7 @@ token (V: `spendOrder` is called only in `Order`, `ShipOrder`, `OrderSquad`, `Fl
 
 | Key | Section / env | Default at an earlier commit | Read where | Live or restart |
 |---|---|---|---|---|
-| `luCommandWindowEnabled` | `industrialHirelings` / `EVEJS_LU_COMMAND_WINDOW_ENABLED` | **false** (V `XEVE:729-739`) | `LC/server.js:118-120` (login source, Corp chunk line), `svc:392-394` (each request) | Code reads the live config object on every login and request (V). A hand edit of `config/xeve.json` is loaded only at server start (V `server/src/config/manager.js:1144-1148`; `saveConfig` re-applies live, `:1130`, but no Monitor control writes this key: V `LU Monitor featureSettings.js` has no entry). So: restart, then players log in again. |
+| `luCommandWindowEnabled` | `industrialHirelings` / `EVEJS_LU_COMMAND_WINDOW_ENABLED` | **false** (V `XEVE:729-739`) | `LC/server.js:118-120` (login source, Corp chunk line), `svc:392-394` (each request) | Code reads the live config object on every login and request (V). A hand edit of `config/xeve.json` is loaded only at server start (V `server/src/config/manager.js:1146-1150`; `saveConfig` re-applies live, `:1130`, but no Monitor control writes this key: V `LU Monitor featureSettings.js` has no entry). So: restart, then players log in again. |
 | `luCorpOpsEnabled` | `luCorpUi` / `EVEJS_LU_CORP_OPS_ENABLED` | **false** (V `XEVE:740-752`) | Corp chunk line `LC/server.js:162`; `svc:406`; op refusals in PC | Corp guide section 6. |
 | `luCorpUiMode` | `luCorpUi` / `EVEJS_LU_CORP_UI_MODE` | `tokeiito` (V `XEVE:754-768`) | `UI2/mode.js` | **No effect in 1.0:** `V2_PARKED = true` makes `readMode` return the default whatever is stored (V `UI2/mode.js:17, 26-28`). |
 
@@ -192,7 +192,7 @@ token (V: `spendOrder` is called only in `Order`, `ShipOrder`, `OrderSquad`, `Fl
 without the key reads ON. The real config object starts from every schema default (corp guide section 6, "How settings
 arrive"), so at runtime the key is always present; only tests or callers passing a bare object see ON.
 
-**What an existing install keeps (V `server/src/config/manager.js:1058-1072`):** on start the config manager writes a key
+**What an existing install keeps (V `server/src/config/manager.js:1060-1074`):** on start the config manager writes a key
 only when it is MISSING from the file, with its schema default. An install whose `config/xeve.json` already holds
 `luCommandWindowEnabled: true` (written by an earlier build) keeps LU Command visible; a fresh install, or a file without
 the key, gets `false`. The repo's tracked `config/xeve.json` does not carry the key (V `git grep`), so fresh installs get it
@@ -243,7 +243,7 @@ from the schema. Operations: see LU-UPDATE-UPDATE "Settings that ship off in the
 ## 9. Seams
 
 With stock EveJS (V): the handshake login hook (`handshake.js:182-191`); the `/lucommand` chat command
-(`chatCommands.js:403, 603, 1391-1395`); three schema keys (`XEVE:729-768`). In the client, no stock file is changed:
+(`server/src/_secondary/chat/luChatCommands.js:29, 52`); three schema keys (`XEVE:729-768`). In the client, no stock file is changed:
 `win` monkey-patches `MapViewPanel.OnShortcutKeyDown` (undone only if still ours) and registers Neocom buttons through the
 client's Neocom extension classes (`win:3554-3618, 3673-3725`). Gridcheck patches inside `buildTidiSignedFunc`; LU wraps
 its call site, so both coexist (CLIENT-UI-DELIVERY "How it works").

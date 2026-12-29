@@ -285,6 +285,10 @@ function typedTableSql() {
   return out;
 }
 const sha = text => crypto.createHash("sha256").update(text).digest("hex");
+// Port 261223.2: stock's paid medal awards (two tables). The digest pins them; without them the generator must give the
+// baseline's text, so nothing else in the corporation tables moved.
+const MEDAL_AWARD_SQL = "1fff5616b3956b53a9f526c42f6c7afb6e9557845f11d56614f4dcb5c831ad65";
+const corporationSqlBeforeMedalAwards = require("./helpers/corporationSqlBeforeMedalAwards");
 // Advanced Ops adds typed fields for the reserve, assigned repairs, issued
 // ammo and rearm, physical mining custody, wreck attribution and paid mining.
 // PR #715's own hashes were taken on dev (pre-port); four of its domains also
@@ -306,7 +310,7 @@ const ADVANCED_OPS_SQL = {
   npcWreckItems: "d1a614e99bf4105be5c2937b35bf98bf6dbc5ae22c774920cf6bcbbd4ca4134c",
   miningCargoCommits: "08712e9eb4696640a752e504878bb1d00fef02c304d8f69f1cb865537dd92801",
 };
-test("R4 every typed table's generated SQL equals the port baseline except npcEntities' S-4 delete, npcRuntimeState's parent trigger, the LU chain root and the reviewed Advanced Ops tables", () => {
+test("R4 every typed table's generated SQL equals the port baseline except npcEntities' S-4 delete, npcRuntimeState's parent trigger, the LU chain root, stock's medal award tables and the reviewed Advanced Ops tables", () => {
   const sql = withEnv(undefined, typedTableSql);
   assert.deepEqual(Object.keys(sql).sort(), Object.keys(FIX.tables).sort(), "same typed table set (133)");
   const expected = { ...FIX.tables, ...ADVANCED_OPS_SQL };
@@ -316,8 +320,11 @@ test("R4 every typed table's generated SQL equals the port baseline except npcEn
   // +510 missions P2 (2 Dec 2026): missionRuntimeState gained the LU chain progress root (two tables, the
   // map child and the document projection). Off, the generator is the port fixture's text byte for byte, so the
   // whole difference is that one root and nothing else moved.
-  assert.deepEqual(changed, ["missionRuntimeState", "npcEntities", "npcRuntimeState"],
-    "only the LU chain root, npcEntities (the S-4 delete) and npcRuntimeState differ");
+  assert.deepEqual(changed.sort(), ["corporationRuntime", "missionRuntimeState", "npcEntities", "npcRuntimeState"],
+    "only stock's medal awards, the LU chain root, npcEntities (the S-4 delete) and npcRuntimeState differ");
+  assert.equal(sha(sql.corporationRuntime), MEDAL_AWARD_SQL, "corporationRuntime = the baseline's + stock's medal award tables");
+  assert.equal(sha(corporationSqlBeforeMedalAwards()), FIX.tables.corporationRuntime,
+    "corporationRuntime without the medal award tables is the fixture baseline's, byte for byte");
   assert.equal(sha(require(path.join(SRC, "missionRuntimeSchema")).missionRuntimeSchema({ includeLuChains: false })),
     FIX.tables.missionRuntimeState, "missionRuntimeState without the LU chain root is the fixture baseline's, byte for byte");
   const lookup = /DELETE FROM npc_state_values WHERE document_id = \(SELECT row_id FROM npc_state_documents WHERE legacy_key = NEW\.key\n\s+AND \(SELECT json_group_array\(document_path ORDER BY visit_order\) FROM npc_state_values WHERE document_id = npc_state_documents\.row_id\)\n\s+IS NOT \(SELECT json_group_array\(fullkey ORDER BY id\) FROM json_tree\(NEW\.json\)\)\);/;

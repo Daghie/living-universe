@@ -22,11 +22,13 @@ test("the cached dungeon payload holds no generatedPack* tables after the merge,
     generatedPackResources: { schema: "evejs.generated-pack-resources.v1", templatesByID: { big: new Array(10).fill("x") } },
     generatedPackSecurityMissions: { templatesByID: { big: [1, 2, 3] } },
   };
+  // A pack as the file reader hands it over: its parsed dungeon part must not stay either (contentPackBoot.release).
+  const installed = [{ filePath: "/pack.json", bytes: 1, pack: { payload: { dungeon: { templatesByID: {} } } } }];
   const stub = (file, exports) => { require.cache[file] = { id: file, filename: file, loaded: true, exports }; };
   try {
     stub(managerPath, {
       applyDungeonContentPacks: (value) => value,
-      iterateInstalledContentPacks: function* iterateInstalledContentPacks() {},
+      initializeContentPacks: () => installed,
     });
     stub(payloadPath, { mergeClientContentPayload: (value) => value, readCoreDungeonAuthorityPayload: () => payload });
     delete require.cache[authorityPath];
@@ -35,6 +37,9 @@ test("the cached dungeon payload holds no generatedPack* tables after the merge,
     const cached = authority.getPayload();
     assert.deepEqual(Object.keys(cached).filter((key) => key.startsWith("generatedPack")), [],
       "generated pack tables are released after the merge");
+    const left = Object.getOwnPropertyDescriptor(installed[0].pack.payload, "dungeon");
+    assert.equal(left.value, undefined, "the installed pack's parsed templates are released after the merge");
+    assert.equal(typeof left.get, "function", "and are read from the file again when asked for");
     assert.equal(cached.templatesByID["fixture:gas"].populationHints.resolved, true, "the resolved template stays");
     assert.equal(authority.getTemplateByID("fixture:gas").siteFamily, "gas");
   } finally {

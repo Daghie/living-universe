@@ -4,6 +4,7 @@ const api = require("../modApi");
 const catalog = require("./gasSiteCatalog");
 const { createExtraction } = require("./gasSiteExtraction");
 const TERMINAL = new Set(["completed", "failed", "despawned"]);
+const RETRY_MS = 60_000;
 
 function createGasSites(engine = api, options = {}) {
   let npcCustody = options.npcCustody || null;
@@ -47,13 +48,14 @@ function createGasSites(engine = api, options = {}) {
       generation: Number(instance.metadata.rotationIndex || 0),
       name: template.resolvedName || instance.metadata.label,
       siteKind: instance.siteKind, position: { ...instance.position },
-      valueBand: template.gasValueBand || null, finiteValueISK: template.gasFiniteValue || null,
-      risk: template.gasRisk || catalog.risk({ populationHints: hints }),
+      valueBand: catalog.siteRow(instance.templateID)?.valueBand || null, finiteValueISK: catalog.finiteValue(instance.templateID),
+      risk: catalog.risk({ populationHints: hints }),
       defendersPresent: hints.safeFromNpc !== true &&
         (engine.dungeonUniverseSiteService.hasActiveMiningDefenders?.(instance, hints) ?? true),
       legacy: instance.metadata.gasLegacy === true, lifecycleState: instance.lifecycleState,
       expiresAtMs: instance.timers.expiresAtMs,
-      respawnAtMs: TERMINAL.has(instance.lifecycleState) ? catalog.respawnAt(instance) : null,
+      // LU's own site: when the group's next one opens. Stock decides for stock's.
+      respawnAtMs: instance.runtimeFlags?.luOwnedSite === true && TERMINAL.has(instance.lifecycleState) ? catalog.respawnAt(instance) : null,
       clouds, totalRemainingQuantity: clouds.reduce((sum, cloud) => sum + cloud.remainingQuantity, 0),
       remainingVolumeM3: clouds.reduce((sum, cloud) => sum + cloud.remainingQuantity * cloud.unitVolumeM3, 0) };
   }
@@ -73,7 +75,38 @@ function createGasSites(engine = api, options = {}) {
     return engine.dungeonRuntime.listInstancesByFamily("gas", { full: true })
       .filter(catalog.isAmbientGas).map(describe).filter(Boolean);
   }
-  return { ...extraction, findGasSites, inspectGasSites, listGasSites,
+  // A site leaves the world only when its last gas load is in a hold (stock's dungeonRuntime asks here
+  // before it removes or replaces a site).
+  const retries = new Map(); // instanceID -> when to ask again
+  function settleBeforeRemoval(instance, nowMs = Date.now()) {
+    if (!instance?.spawnState?.gasExtraction) return true;
+    try {
+      const result = extraction.recover(instance.instanceID, nowMs);
+      if (!result.success) throw new Error(result.errorMsg);
+      retries.delete(Number(instance.instanceID));
+      return true;
+    } catch (error) {
+      // Times already past say nothing any more (paid elsewhere, site gone): the map holds one minute's sites.
+      for (const [id, atMs] of retries) if (atMs <= nowMs) retries.delete(id);
+      retries.set(Number(instance.instanceID), nowMs + RETRY_MS);
+      require("../utils/logger").warn(`[GasSites] site ${instance.instanceID} kept, gas load pending: ${error.message}`);
+      return false;
+    }
+  }
+  // Stock renews all sites of the universe in one row, the earliest first. A site kept for its load steps
+  // back one minute, else the whole row waits behind it.
+  function retryBoundary(instance, atMs) {
+    return atMs > 0 ? Math.max(atMs, retries.get(Number(instance?.instanceID)) || 0) : atMs;
+  }
+  // Server start: finish the loads a stop cut off between the cloud and the hold.
+  function recoverPending(nowMs = Date.now()) {
+    let settled = 0;
+    for (const row of engine.dungeonRuntime.listInstancesByFamily("gas", { full: true })) {
+      if (row.spawnState?.gasExtraction && settleBeforeRemoval(row, nowMs)) settled += 1;
+    }
+    return settled;
+  }
+  return { ...extraction, settleBeforeRemoval, retryBoundary, recoverPending, findGasSites, inspectGasSites, listGasSites,
     // LU pilots first; a hull no LU pilot flies may be a hired gas crew's.
     npcRecipient: (entity, typeID, nowMs) => npcCustody?.recipient?.(entity, typeID, nowMs) ||
       crewCustody?.recipient?.(entity, typeID, nowMs) || null,
@@ -88,6 +121,16 @@ module.exports = { createGasSites,
   listGasSites: () => (singleton ||= createGasSites()).listGasSites(),
   transfer: input => (singleton ||= createGasSites()).transfer(input),
   recover: (id, nowMs, context) => (singleton ||= createGasSites()).recover(id, nowMs, context) };
+let settledMs = 0; // time spent paying loads before a site goes, for the site scheduler's log line
+module.exports.settleBeforeRemoval = (instance, nowMs) => {
+  if (!instance?.spawnState?.gasExtraction) return true;
+  const from = performance.now();
+  try { return (singleton ||= createGasSites()).settleBeforeRemoval(instance, nowMs); }
+  finally { settledMs += performance.now() - from; }
+};
+module.exports.settledMs = () => settledMs;
+module.exports.retryBoundary = (instance, atMs) => singleton ? singleton.retryBoundary(instance, atMs) : atMs;
+module.exports.recoverPending = nowMs => (singleton ||= createGasSites()).recoverPending(nowMs);
 module.exports.bindNpcCustody = adapter => (singleton ||= createGasSites()).bindNpcCustody(adapter);
 module.exports.bindCrewCustody = adapter => (singleton ||= createGasSites()).bindCrewCustody(adapter);
 module.exports.npcRecipient = (entity, typeID, nowMs) => (singleton ||= createGasSites()).npcRecipient(entity, typeID, nowMs);

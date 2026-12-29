@@ -2,7 +2,7 @@
 
 A local EVE Online server that keeps running when nobody is watching it.
 
-This is [EVE.js](#upstream) 261130.2 with the X-Eve Living Universe mod merged into it — one tree,
+This is [EVE.js](#upstream) 261223.2 with the X-Eve Living Universe mod merged into it — one tree,
 not a base plus a patch set. Stock EVE.js gives you a server the client can log into. Living
 Universe fills it: thousands of persistent pilots (10,000 by default; 15,000 supported in 1.0, 20,000
 experimental) who mine, haul, manufacture, trade and get shot
@@ -26,13 +26,15 @@ EVE.js and Living Universe are free, open-source fan projects and will stay that
 
 ## Download and try LU
 
-Use a launcher, then install a Living Universe release:
+Download a Living Universe release and follow its steps:
 
-- **Windows & Linux:** [V0nCleef/evejs-launcher](https://github.com/V0nCleef/evejs-launcher)
-- **Linux:** [Daghie/evejs-linux-setup](https://github.com/Daghie/evejs-linux-setup)
-- **Latest Living Universe release:** the GitHub Releases page of
-  [Daghie/living-universe](https://github.com/Daghie/living-universe/releases). Its install and update steps are in the
+- **Windows:** the ZIP of [LU 1.0.3](https://github.com/Daghie/living-universe/releases/tag/v261229.3), with the steps below.
+- **Linux:** [Daghie/evejs-linux-setup](https://github.com/Daghie/evejs-linux-setup); for LU 1.0.3 add `--lu-tag v261229.3`.
+- **Launcher for Windows & Linux:** [V0nCleef/evejs-launcher](https://github.com/V0nCleef/evejs-launcher). It installs LU 1.0.2; it does not take LU 1.0.3 yet.
+- **All Living Universe releases:** the GitHub Releases page of [Daghie/living-universe](https://github.com/Daghie/living-universe/releases). Its install and update steps are in the
   [install guide](docs/living-universe/guide/71-install-and-updates.md).
+
+**On Windows?** Follow the [steps for a new world or a move](docs/WINDOWS-TEST.md), with a copy of your world.
 
 ## For researchers and contributors: point your agent here
 
@@ -115,10 +117,14 @@ and nothing else protects them.
 Upgrading is always the same idea: **replace the program files, keep the data.** To update, run
 `node tools/lu-update.js update --install <your install>` from the new release (see the
 [install guide](docs/living-universe/guide/71-install-and-updates.md)). It backs up and keeps your
-world, market, settings and certificates. By hand, unpack the new version into a new folder, copy
-those three across plus `_local/certs/` and `evejs.config.x-eve.local.json`, start it, and confirm
-your characters are there before deleting the old folder. You never need to rebuild the game database to install a new
-version.
+world, market, settings and certificates.
+
+A release on a newer EveJS version (1.0.3 is one) is different: the update tool refuses the old folder, the world
+moves to a new folder and the game data is built again with your EVE client. The only way to bring your world there
+is [`move-world`](docs/living-universe/guide/71-install-and-updates.md#move-a-102-world-into-the-new-folder). Never
+copy `_local` or `config` by hand.
+
+**LU needs a new world. A world already played in plain EveJS cannot be taken over yet; the server stops and leaves it unchanged. Planned for 1.0.4.1.**
 
 Reseeding the market replaces the market database *including live player orders*. Take a backup
 first — [docs/RUNNING.md § Backups](docs/RUNNING.md#backups) has the `VACUUM INTO` recipe and the
@@ -156,7 +162,7 @@ this project is developed and played on.
 ## Upstream
 
 Living Universe is a fork of **EVE.js**, an EVE Online server emulator, and everything the client
-actually talks to is upstream's work. The version this tree is built on is 261130.2; upstream's own
+actually talks to is upstream's work. The version this tree is built on is 261223.2; upstream's own
 description of the project is kept at
 [docs/upstream/EVEJS-README.md](docs/upstream/EVEJS-README.md), and their `doc/` directory is still
 here as they wrote it.

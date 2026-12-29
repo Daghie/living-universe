@@ -178,6 +178,8 @@ function initializeManagerGroup11Binding7(scope) {
   readTraceStateFromItem: scope.readTraceStateFromItem,
   restoreAbyssalTimerDeadlineAfterRestart: scope.restoreAbyssalTimerDeadlineAfterRestart,
   buildPocketStateFromInstance: scope.buildPocketStateFromInstance,
+  // The codec is created after this module, so read it when it is needed.
+  isPersistedAbyssalContentProfileReference: (...args) => (0, scope.isPersistedAbyssalContentProfileReference)(...args),
   ensureAbyssalPocketDurablyAdopted: scope.ensureAbyssalPocketDurablyAdopted,
   abyssalMaintenanceState: scope.abyssalMaintenanceState,
   cloneValue: scope.cloneValue,

@@ -833,7 +833,8 @@ function createSaleRuns(deps = {}) {
   // gain since, never more than the bid it went for pays after tax.
   function readSaleBack(run, index) {
     const line = run.lines[index];
-    const left = quantityOf(line.itemID);
+    // A whole stack a player bought keeps its itemID, at the buyer: the pilot has none of it left.
+    const left = ownerOf(line.itemID) === run.memberID ? quantityOf(line.itemID) : 0;
     const sold = Math.max(0, Math.min(toId(line.before), toId(line.before) - left));
     const balance = balanceOf(run.memberID);
     // A wage landed since the sale began (A3.3) is the member's, not the sale's.
@@ -973,7 +974,9 @@ function createSaleRuns(deps = {}) {
       result = { success: false, errorMsg: error.message };
     }
     const left = quantityOf(line.itemID);
-    const sold = Math.max(0, before - left);
+    // A whole stack a player bought keeps its itemID, at the buyer: the pilot has none of it left.
+    const kept = ownerOf(line.itemID) === run.memberID ? left : 0;
+    const sold = Math.max(0, before - kept);
     const after = balanceOf(run.memberID);
     const answered = Boolean(result && result.success && !(result.data && result.data.answered === false));
     const gain = after === null ? 0 : Math.max(0, after - walletBefore);
@@ -987,13 +990,13 @@ function createSaleRuns(deps = {}) {
       ? Math.max(0, Number(result.data.proceeds)) : null;
     const proceeds = !sold ? 0 : roundIsk(Math.min(gain, reported !== null ? reported : ceilingOf(sold, { ...line, topBid: top }, price, rate)));
     if (!result || !result.success) warn(`corp=${run.corporationID} run ${run.runID}: ${typeName(line.typeID)} ${sold ? `sold ${numberWords(sold)}, but the sale answered` : "not sold"}: ${(result && result.errorMsg) || "refused"}`);
-    soldPressure(run, index, { ...run.lines[index], stage: "sold", sold, left, proceeds }, line);
+    soldPressure(run, index, { ...run.lines[index], stage: "sold", sold, left: kept, proceeds }, line);
     // The bid the run came for took units (its volume is smaller now) or
     // left some unsold (gone, smaller than the board read, or the sale was
     // refused): its cached read is dropped so the region is read again (one
     // daemon call) rather than trusted for the day; a later run is not sent
     // for a bid this one already took.
-    if (sold > 0 || left > 0) bidGone(run, line.typeID);
+    if (sold > 0 || kept > 0) bidGone(run, line.typeID);
   }
 
   function bidGone(run, typeID) {

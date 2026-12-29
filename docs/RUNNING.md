@@ -230,7 +230,8 @@ To move one tree's world, stop its server and build a root on the faster drive: 
 move `_local/gameStore/data` itself, because other trees link to it. Then write the root's path as the only
 line of `_local/gameStore.root`. `StartServer.bat` reads that file for this tree only, and refuses
 a root with no `gamestore.sqlite` rather than seeding a new world there. Delete the file to go back.
-Tools that read the world offline still read `_local/gameStore`.
+Tools that read the world offline still read `_local/gameStore`. `lu-update.js` (`migrate`,
+`update`, `backup`, `restore`, `undo-update`) refuses while the world is elsewhere: move it back first, as their text says, and out again after the first good start.
 
 ## Logs
 

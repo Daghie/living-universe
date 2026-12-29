@@ -298,6 +298,86 @@ function transferItem(command = {}) {
   });
 }
 
+// A market fill saga files its item receipts under its operationKey, and only
+// reads them back while an escrow record still carries that saga: recovery of
+// a saga whose record is gone reports it settled without reading anything. So
+// a receipt whose operation no escrow record names can never be read again.
+// The sweep takes the escrow records and the ledger's keys in one synchronous
+// step at startup, so a receipt of a saga that starts later is never tested,
+// and tests one slice of the ledger in place per turn of the event loop.
+const FILL_SAGA_RECEIPT_KEY =
+  /^(market:(?:buyer-consumes-seed-sell|seller-fills-seed-buy|player-sell-fill|player-buy-fill):.+?):inventory(?:-compensate)?:/;
+const FILL_SAGA_RECEIPT_SWEEP_SLICE = 2000;
+
+function collectReferencedFillOperations(value, referenced) {
+  if (typeof value === "string") {
+    referenced.add(value);
+    const match = FILL_SAGA_RECEIPT_KEY.exec(value);
+    if (match) referenced.add(match[1]);
+  } else if (value && typeof value === "object") {
+    for (const child of Object.values(value)) {
+      collectReferencedFillOperations(child, referenced);
+    }
+  }
+  return referenced;
+}
+
+function sweepFinishedFillSagaReceipts(escrowRecords) {
+  const itemStore = require(path.join(__dirname, "./itemStore"));
+  const log = require(path.join(__dirname, "../../utils/logger"));
+  if (
+    !Array.isArray(escrowRecords) ||
+    typeof itemStore.listIdempotentGrantReceiptStorageKeys !== "function" ||
+    typeof itemStore.pruneIdempotentGrantReceiptsInSlice !== "function"
+  ) {
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  let storageKeys = null;
+  let referenced = null;
+  try {
+    referenced = collectReferencedFillOperations(escrowRecords, new Set());
+    storageKeys = itemStore.listIdempotentGrantReceiptStorageKeys();
+  } catch (error) {
+    log.warn(`[MarketItemCustody] fill saga receipt sweep skipped: ${error.message}`);
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const isFinishedFillSagaReceipt = (receipt) => {
+    const custody = receipt && receipt.metadata && receipt.metadata.itemCustody;
+    const match = custody && typeof custody === "object"
+      ? FILL_SAGA_RECEIPT_KEY.exec(String(custody.idempotencyKey || ""))
+      : null;
+    return Boolean(match) && !referenced.has(match[1]);
+  };
+  let cursor = 0;
+  let removed = 0;
+  return new Promise((resolve) => {
+    const step = () => {
+      try {
+        const slice = storageKeys.slice(cursor, cursor + FILL_SAGA_RECEIPT_SWEEP_SLICE);
+        cursor += slice.length;
+        const result = itemStore.pruneIdempotentGrantReceiptsInSlice(
+          slice,
+          isFinishedFillSagaReceipt,
+        );
+        removed += (result && result.removed) || 0;
+      } catch (error) {
+        log.warn(`[MarketItemCustody] fill saga receipt sweep stopped: ${error.message}`);
+        resolve({ removed, complete: false });
+        return;
+      }
+      if (cursor < storageKeys.length) {
+        setImmediate(step);
+        return;
+      }
+      if (removed > 0) {
+        log.info(`[MarketItemCustody] retired ${removed} receipts of finished market fills`);
+      }
+      resolve({ removed, complete: true });
+    };
+    setImmediate(step);
+  });
+}
+
 module.exports = {
   MARKET_ESCROW_LOCATION_BASE,
   MARKET_ESCROW_LOCATION_LIMIT,
@@ -309,5 +389,6 @@ module.exports = {
   isVirtualEscrowLocationID,
   releaseSeedItem,
   reserveSeedItem,
+  sweepFinishedFillSagaReceipts,
   transferItem,
 };

@@ -62,7 +62,7 @@ Evidence for the gameplay statements:
 
 ## 3. Settings and limits.
 
-Values below are the **effective shipped play configuration**, before operator overrides, plus code constants. The play profile enables LU and the economy above the disabled domain-file values. Precedence is environment, local profile, play profile, domain JSON, then schema defaults (`server/src/config/manager.js:831`). No local profile existed in the checked bulk worktree. Relevant environment variables checked in this documentation process were unset. The installed game's overrides and current mobilization level are unverified (U1); its folders were not read.
+Values below are the **effective shipped play configuration**, before operator overrides, plus code constants. The play profile enables LU and the economy above the disabled domain-file values. Precedence is environment, local profile, play profile, domain JSON, then schema defaults (`server/src/config/manager.js:833`). No local profile existed in the checked bulk worktree. Relevant environment variables checked in this documentation process were unset. The installed game's overrides and current mobilization level are unverified (U1); its folders were not read.
 
 | Plain meaning | Setting key or constant | Baseline value and unit | Evidence |
 | --- | --- | --- | --- |

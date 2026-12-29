@@ -152,6 +152,16 @@ test("a failing line stops the list there; earlier lines stay placed, saved and 
   } finally { f.done(); }
 });
 
+test("a list of one line saves the order before payment, then placing and active", async () => {
+  const f = setup();
+  try {
+    assert.equal(await f.sell([f.entry(f.stacks[0])]), true);
+    assert.equal(f.flushes.escrow, 3, "one save before payment, one placing save, one promotion save");
+    assert.equal(f.flushes.items, 1);
+    assert.deepEqual(f.flushes.order, ["escrow", "escrow", "items", "escrow"]);
+  } finally { f.done(); }
+});
+
 test("the single (unbatched) sell path, PlacePlexSellOrder, still saves placing and active durably per order", async () => {
   const f = setup();
   try {
@@ -163,7 +173,7 @@ test("the single (unbatched) sell path, PlacePlexSellOrder, still saves placing 
       corpid: 1000001, sendNotification() {} };
     const before = f.flushes.escrow;
     await new MarketProxyService().Handle_PlacePlexSellOrder([f.entry(plex, { quantity: 1 }), false, 90, null], session);
-    assert.equal(f.flushes.escrow - before, 2, "one durable placing save and one durable active save, as before");
+    assert.equal(f.flushes.escrow - before, 3, "one save of the order record before payment, one placing save, one active save");
   } finally { f.done(); }
 });
 

@@ -12,6 +12,73 @@ heading that fits it. `git log` holds the rest.
 
 ---
 
+## 1.0.3 (261229.3)
+
+Living Universe moves to EveJS 261223.2. **A world moves to a new folder, and its game data is built again with your EVE client**; the move command below has been tried on Linux in our own tests and on one Windows test PC; nobody has played the game on Windows yet. Move with a copy of your old folder. None of this section has been played much yet.
+
+**Your world**
+
+- **Your 1.0.2 folder stays as it is and is the way back.** What you play after the move is not in it. Never copy the new save or settings files back: 1.0.2 does not start with a setting it does not know.
+- **LU needs a new world. A world already played in plain EveJS cannot be taken over yet; the server stops and leaves it unchanged. Planned for 1.0.4.1.** This is a known limit; a Living Universe 1.0.2 world is not affected.
+- **Wormhole combat, relic and data sites that EveJS changed are replaced at the update.** Progress inside them is lost.
+- **A 1.0.2 world is converted once before its first start, and the 1.0.2 server and updater refuse it afterwards.** The way back is your untouched 1.0.2 folder or the backup made before the conversion.
+- **A new world takes longer on its first start.**
+- **One command, `move-world`, brings your 1.0.2 world into the new folder and converts it.** The old folder is only read; if it was used after the copy (played, its server or market started, a backup made with the LU tool), running the command again is refused: set up another new, empty LU folder to bring that world over, and keep the first one, because the two cannot be joined.
+- **A stop shortly after a start no longer logs a save error that was none.** The server now saves the economy's event journal before the ledger that refers to it. Nothing was lost before, but the update tool could take a good update back because of that one error line.
+
+**Loot and salvage**
+
+- **Loot from non-player ships now follows EveJS.** It fits the pirate and the hull: officers drop their own named modules, there are dog tags and insignia, and a wreck holds at most one ammo stack. Wrecks of other ships no longer hold their fitted modules, and their kill reports list no items. Living Universe pilots' wrecks still hold their cargo and about half of their fitted modules, as before.
+- **What Living Universe added to the loot of EveJS's mission ships is replaced by EveJS's own loot.** Khanid and Thukker mission ships no longer drop their rare navy items, and EveJS's mission freighters carry far more minerals. Living Universe's own missions keep their loot.
+- **Gate customs police drop loot again, as in EveJS.**
+- **Parts for Tech II rigs come only from elite, officer and capital wrecks.**
+- **Elite belt rats are rare, about 1 in 100.** Belt ratting pays less where elites were common; your corporations' off-grid ratting pays the same.
+- **Guristas and Serpentis wrecks no longer give the two extra salvage parts Living Universe added.** Those parts still drop from other wrecks.
+
+**Combat and drones**
+
+- **Smartbombs, bombs and superweapon splash no longer destroy wrecks or containers.** Shooting one directly still does.
+- **Enemies in Abyssal sites and Drifters can shoot your escape pod, as in EveJS.** Other AI ships behave as before.
+- **Recalling mining drones with a full hold loses their ordinary ore.** Mission ore goes into a container instead. AI miners are not affected.
+- **Fighters behave as in EveJS.** They no longer warp after a target or come back by themselves when it is gone.
+- **Salvage drones pick only wrecks within drone control range, warp core stabilizers no longer switch on just by being online, and the combat log shows energy neutralizing and remote repair.**
+
+**Sites and space**
+
+- **EveJS's own gas sites stand in 1 of 4 systems, known space and wormholes each with its own setting.** Living Universe's known-space gas sites stay beside them, so there is about 2.3 times the gas of 1.0.2 in known space and twice as much in wormholes; EveJS's known-space sites need probes and have no guards, and selling is still limited by the daily caps.
+- **Gas sites that were open in 1.0.2 stay after the move until they are empty or their time is up.** A load still open when a site ends can arrive up to 24 hours late.
+- **Wormholes have more to fight and more to find.** In class 5 and 6 wormholes a capital ship on a site brings extra Sleepers; data and relic cans can hold Sleeper relics and subsystem datacores; Sleepers at gas and ore sites now come after 15 minutes instead of 15 to 20.
+- **Mercenary Den operations can be flown on real sites, and clearing a Scout Outpost can give a follow-up site.** EveJS says the operation waves are not finished.
+
+**Missions and corporations**
+
+- **Courier agents offer missions that fit their level, and courier chains can continue.**
+- **Agents now draw each new mission from EveJS's missions and Living Universe's together, about half each.** This is for the regular security, mining and distribution agents in high and low sec; quick repeats are avoided, also after a restart. Career, epic arc, storyline, COSMOS and research agents give only EveJS's own.
+- **Missions of 18 EveJS epic arcs that cannot be finished are not offered.** The Blood-Stained Stars, Fractured Legacy and Visions of Greatness stay.
+- **Known limit: eight EveJS security missions cannot be finished and are still offered; you can decline or quit the stuck part.** No open gate leads on in Portal To War part 2, In the Midst of Deadspace parts 3 and 5, Pot and Kettle part 5 "To Battle", both endings of Undue Attention part 3 and two level 1 versions of Unauthorized Military Presence (read from the game data, not flown). Tip: Interstellar Railroad part 3 does not hand out its 16 Slaver Hounds; buy them on the market.
+- **Mission items can now be handed in from any hold of your ship, the mining hold included, for every kind of mission.**
+- **You can read another player's mission in your fleet, and the star map shows where the other players of your corporation are in space** (not Living Universe's pilots).
+- **Your Living Universe corporation's haulers now fly safe routes.** Deliveries and courier contracts stay in high-sec whenever such a way exists, even when it is longer, and go around systems where your corporation was attacked in the last 30 minutes. When there is no high-sec way, for example to or from low-sec, they leave out low-sec systems as long as that costs at most 10 extra jumps for each one, and enter null-sec only when there is no other way. In the Corp window, Settings, Ships & stock, the CEO can choose Shorter instead: the fewest jumps, as before. A courier contract that would be late on the safe way takes a shorter way, also through low-sec or null-sec, and trips already under way at the update keep their way.
+- **Awarding a corporation medal now costs 5,000,000 ISK per person, and a contract holds at most 500 items, contents included.**
+
+**Market**
+
+- **A market deal or order ends exactly once.**
+- **Living Universe corporations no longer sell into players' buy orders.**
+
+**For the server owner**
+
+- **New settings: how often elite belt rats appear and what they pay, and three Living Universe mission switches (hide broken EveJS missions, keep a mission item in the wreck, Living Universe's share of agent offers).** The wormhole Sleeper guard setting is gone; an old settings file that has it still starts.
+- **Setup no longer needs C++ tools for the server packages.** On a Windows PC without Microsoft's C++ tools it stopped at "Server packages", although these packages come ready-built. The market still needs the C++ tools when it has to be built on your PC.
+- **Windows: a market that does not start no longer blames missing Rust and C++ tools first, and its window shows no colour codes any more when Windows Terminal is not installed.**
+- **Windows without Windows Terminal: Ctrl+C works in the windows Living Universe opens (the market, and the server when `Play.bat` or "Server + Play" starts it), and such a window stays open when its program fails.** Before, only the X closed them.
+- **New staff command `/nuke`: it destroys every non-player ship on your grid, Living Universe's pilots included, and leaves wrecks.**
+- **A good LU update is no longer undone because the saved world could not be read for a moment at the first start.** The server reads it again for up to a minute. Stopping the server meanwhile undoes nothing either; a damaged world still does.
+- **A slow first start after an LU update no longer counts as a failed one: the update is checked once the AI pilots are up, the game can stand still while it is checked (about a minute on a normal PC, several minutes on a very slow one, and more than once), and stopping the server before that undoes nothing, except after a quick update that is still not checked after 15 minutes (or 3 times your last start): then it is undone and what you played is in the safety backup. On a very slow PC a save that hangs for over a minute counts as an error, and an error undoes a quick update that is not confirmed yet.**
+- **On Windows, closing the market server's window or pressing Ctrl+Break now stops it cleanly, so the next start works at once.**
+- **If the market server was stopped uncleanly (crash, killed), the next start no longer just refuses: it says how many minutes are left (at most 10), that nothing is lost, and counts down. With the normal Windows start and with Docker it then starts by itself; a launcher of your own with a shorter time limit may give up first: if it has stopped waiting, start again after that time. Ctrl+C or closing the window stops the wait.**
+- **The Windows start window now says where to look when the market takes longer than about 15 seconds, and reports a market service that never started after about 30 seconds.**
+
 ## 1.0.2 (261223.1)
 
 Fixes and small additions on top of 1.0.1. Settings and saves carry over; no world conversion.

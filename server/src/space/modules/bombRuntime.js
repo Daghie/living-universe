@@ -14,6 +14,7 @@ const { getSolarSystemPseudoSecurity } = require("../../services/security/system
 const { canEntitiesInteractLocally } = require("../destiny/identity/interactionScope");
 const { applyRuntimeEntityScopeMetadata } = require("../runtime/entityScopeTags");
 const { hasDamageableHealth, sumDamageVector } = require("../combat/damage");
+const { isSparedByAreaWeapons } = require("../combat/areaWeaponTargets");
 const { buildMissileImpactState } = require("../combat/missiles/missileSolver");
 const { getEntitySurfaceDistance } = require("../destiny/projection/range");
 const { resolveJammerChance } = require("./jammerModuleRuntime");
@@ -197,9 +198,11 @@ function resolveBombAppliedDamage(snapshot, target) {
     .map(([key, value]) => [key, Math.max(0, toFiniteNumber(value, 0)) * factor]));
 }
 
+// A blast spares wrecks and cans by the smartbomb rule.
 function blastTargets(scene, bomb, range) {
   return [...scene.dynamicEntities.values(), ...(scene.staticEntities || [])].filter((target) =>
-    target !== bomb && hasDamageableHealth(target) && !target.destroyed && !target.removed &&
+    target !== bomb && !isSparedByAreaWeapons(target) && hasDamageableHealth(target) &&
+    !target.destroyed && !target.removed &&
     target.mode !== "WARP" && canEntitiesInteractLocally(bomb, target) &&
     getEntitySurfaceDistance(bomb, target) <= range + 1e-6);
 }
@@ -277,4 +280,4 @@ function onProximityFuse(scene, ball, sweep, nowMs) {
 
 module.exports = { BOMB_LAUNCHER_GROUP, isBombLauncher, resolveBombLauncherActivation,
   executeBombLaunchCycle, isOwnedBomb, getRemainingBombTrajectory, removeBomb, clearSceneBombs, handleEntityRemoved, resolveBombAppliedDamage,
-  detonateBombEntity, onProximityFuse };
+  detonateBombEntity, onProximityFuse, blastTargets };

@@ -2,10 +2,11 @@
 
 "use strict";
 
-const { digestPlan, groupedRecordRoots, nestedRecordSchema, numericGroupRoots, scalarCollection } = require("./nestedRecordSql");
+const { groupedRecordRoots, nestedRecordSchema, numericGroupRoots, scalarCollection } = require("./nestedRecordSql");
 const { typedStateDocumentSchema } = require("./typedStateDocumentSql");
 const { commandFields, journalFields, marketFields, resultFields } = require("./walletSchema");
 const { warSnapshot } = require("./allianceDepartureSchema");
+const { changeAwareCorporationRoots } = require("./luCorporationDigest");
 
 const extension = {
   table: "organization_runtime_documents",
@@ -144,8 +145,18 @@ function settlements() {
   ];
 }
 
+// Paid medal awards that wait for the wallet. Schema 36 saves made before them
+// gain these tables when they are opened (see upgrades.js).
+const pendingMedalAwardChildren = [
+  child("pendingAwards", "corp_runtime_pending_medal_awards", [
+    id("medalID", "medal_id"), account, money("cost", "cost_cents"),
+    id("issuerID", "issuer_id"), text("reason", "reason"), time("date", "awarded_filetime"),
+  ], "map", [scalarCollection("recipientIDs", "corp_runtime_pending_medal_recipients", "character_id")]),
+];
+
 function medals() {
   return child("medals", "corp_runtime_medal_books", [], "object", [
+    ...pendingMedalAwardChildren,
     child("medals", "corp_runtime_medals", [
       id("medalID", "medal_id"), owner, id("creatorID", "creator_id"), title, description, status, creationTime,
     ], "map", [child("graphics", "corp_runtime_medal_graphics", [
@@ -233,28 +244,8 @@ function allianceRuntime() {
   ]);
 }
 
-// LU seam (port 261126.2): the corporation row is change-aware and its wallet divisions are saved member by
-// member, receipts included, so one changed receipt rewrites that receipt's row only (the typed flush of ~2000
-// receipts blocked the game thread > 5 s). Built once: the schema generator and the digest plan
-// (subtreeDigests.js) must read the same node.
-let corporationRootList = null;
-function corporationRoots() {
-  if (!corporationRootList) {
-    corporationRootList = numericGroupRoots("corporations", "corporation_id", corporationRuntime());
-    const record = corporationRootList[1];
-    const divisions = record.node.children.find(({ property }) => property === "wallet")
-      .node.children.find(({ property }) => property === "divisions");
-    divisions.memberDigests = true;
-    divisions.memberChildren = ["adjustmentReceipts", "nodeGraphRewardReceipts"];
-    record.changeAware = true;
-  }
-  return corporationRootList;
-}
-
-// What the store hashes for a corporation row (see subtreeDigests.js).
-function corporationRuntimeDigestPlan() {
-  return { keyPrefix: "corporations\u001f", plan: digestPlan(corporationRoots()[1].node) };
-}
+// LU hook (luCorporationDigest.js): the corporation row is saved receipt by receipt instead of whole.
+const luCorporation = changeAwareCorporationRoots(() => numericGroupRoots("corporations", "corporation_id", corporationRuntime()));
 
 function corporationRuntimeSchema() {
   const war = warSnapshot("war", "corp_runtime_wars").node;
@@ -278,7 +269,7 @@ function corporationRuntimeSchema() {
       id("nextWarID", "next_war_id"), id("nextNegotiationID", "next_negotiation_id"), id("nextTreatyID", "next_treaty_id"),
     ]),
   },
-  ...corporationRoots(),
+  ...luCorporation.roots(),
   ...numericGroupRoots("alliances", "alliance_id", allianceRuntime()),
   ...numericGroupRoots("wars", "war_key", { ...war, extensions: extension }),
   ...numericGroupRoots("warNegotiations", "negotiation_key", node("corp_runtime_war_negotiations", [
@@ -312,4 +303,4 @@ CREATE INDEX corp_runtime_negotiations_by_war ON corp_runtime_war_negotiations(w
 `;
 }
 
-module.exports = { corporationRuntimeSchema, corporationRuntimeDigestPlan };
+module.exports = { corporationRuntimeSchema, pendingMedalAwardChildren, corporationRuntimeDigestPlan: luCorporation.digestPlan };

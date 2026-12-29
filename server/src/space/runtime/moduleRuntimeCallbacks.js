@@ -37,6 +37,9 @@ const {
   pruneExpiredSpaceItems,
 } = require(path.join(runtimeEntryDirname, "../services/inventory/itemStore"));
 const {
+  isSparedByAreaWeapons,
+} = require(path.join(runtimeEntryDirname, "./combat/areaWeaponTargets"));
+const {
   findItemById,
   findShipItemById,
   listContainerItems,
@@ -129,6 +132,7 @@ const {
 } = require("./characterStateBridge");
 const {
   getAppliedDamageAmount,
+  notifyEnergyWarfareMessages,
   notifyWeaponDamageMessages,
 } = require("./combatDamageMessages");
 const {
@@ -294,6 +298,7 @@ function buildHostileModuleRuntimeCallbacks(scene = null) {
     setEntityCapacitorRatio,
     persistEntityCapacitorRatio,
     notifyCapacitorChangeToSession,
+    notifyEnergyWarfareMessages,
   };
 }
 
@@ -422,6 +427,7 @@ function buildSmartbombRuntimeCallbacks(scene = null) {
         if (
           candidate &&
           toInt(candidate.itemID, 0) !== toInt(sourceEntity.itemID, 0) &&
+          !isSparedByAreaWeapons(candidate) &&
           hasDamageableHealth(candidate) &&
           getEntitySurfaceDistance(sourceEntity, candidate) <= Number(rangeMeters) + 1e-6
         ) {
@@ -596,6 +602,7 @@ function buildPointDefenseRuntimeCallbacks(scene = null) {
         if (
           candidate &&
           toInt(candidate.itemID, 0) !== toInt(sourceEntity.itemID, 0) &&
+          !isSparedByAreaWeapons(candidate) &&
           hasDamageableHealth(candidate) &&
           getEntityCenterDistance(sourceEntity, candidate) <= Number(rangeMeters) + 1e-6
         ) {
@@ -725,13 +732,10 @@ function buildTractorBeamRuntimeCallbacks(scene = null) {
     // right to take from — it is not a flag, the module refuses. Reuse the
     // Michelle.HaveLootRight mirror rather than a second copy of the rule.
     hasLootRightForTarget(sourceEntity, targetEntity) {
-      // LU: a hired NPC hauler has no session of its own, so it carries the
-      // identity of the employer it hauls for. It may take exactly what that
-      // employer could; without this it could never tractor the employer's cans.
+      // LU: a hired NPC hauler has no session; it takes what its employer could.
       const session = (sourceEntity && sourceEntity.session) ||
         getOwningSessionForEntity(scene, sourceEntity) ||
-        (sourceEntity && sourceEntity.lootRightsActingFor) ||
-        null;
+        (sourceEntity && sourceEntity.lootRightsActingFor) || null;
       return sessionHasInventoryLootRight(session, targetEntity);
     },
     persistDynamicEntity,

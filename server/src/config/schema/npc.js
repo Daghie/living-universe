@@ -327,6 +327,37 @@ module.exports = [
     "integer": false
   },
   {
+    "key": "asteroidBeltNpcRatEliteRatio",
+    "defaultValue": 0.01,
+    "envVar": "EVEJS_ASTEROID_BELT_NPC_RAT_ELITE_RATIO",
+    "envType": "number",
+    "valueType": "number",
+    "description": [
+      "Chance that a normal belt-rat pick is an elite rat (Dire Guristas, Arch Angel, Elder Blood and so on) when its hull class has them. 0.01 is one in a hundred.",
+      "Only frigates and cruisers have elite rats. Haulers, commanders, officers and capitals are not affected."
+    ],
+    "validValues": "Number from 0.0 to 1.0.",
+    "minValue": 0,
+    "maxValue": 1,
+    "allowBlank": false,
+    "integer": false
+  },
+  {
+    "key": "asteroidBeltNpcRatEliteBountyFactor",
+    "defaultValue": 4,
+    "envVar": "EVEJS_ASTEROID_BELT_NPC_RAT_ELITE_BOUNTY_FACTOR",
+    "envType": "number",
+    "valueType": "number",
+    "description": [
+      "A belt rat counts as elite when its bounty is at least this many times the lowest bounty of its hull class in the same faction pool.",
+      "4 puts the line at 16,000 ISK for frigates and 200,000 ISK for cruisers, between the plain and the elite rats of both classes. 0 turns the split off, so every rat of a class is equally likely."
+    ],
+    "validValues": "0, or a number of 1 or more.",
+    "minValue": 0,
+    "allowBlank": false,
+    "integer": false
+  },
+  {
     "key": "npcAuthoredStartupEnabled",
     "defaultValue": false,
     "envVar": "EVEJS_NPC_AUTHORED_STARTUP",

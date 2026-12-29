@@ -277,7 +277,19 @@ test("(d2) schema + env override: key asteroidBeltBootKeep ships 'all' (owner de
   assert.equal(entry.envVar, "EVEJS_ASTEROID_BELT_BOOT_KEEP");
   assert.match(entry.description, /duty: keep only/);
   assert.match(entry.validValues, /off, duty or all/);
-  assert.match(fs.readFileSync(path.join(__dirname, "../bootstrap.js"), "utf8"), /unknown asteroidBeltBootKeep/, "unknown value warns");
+  // The option is read in LU's own start file; bootstrap hands its answer to the reset.
+  const { beltKeepOptions } = require("../src/_secondary/luBoot");
+  const optionsFor = value => {
+    const warned = [];
+    const { keepMode } = beltKeepOptions({ config: { asteroidBeltBootKeep: value }, log: { warn: line => warned.push(line) }, load: require,
+      miningRuntimeState: require("../src/services/mining/miningRuntimeState") });
+    return { keepMode, warned };
+  };
+  const unknown = optionsFor("bogus");
+  assert.equal(unknown.keepMode, "off", "unknown value = stock drop");
+  assert.equal(unknown.warned.length, 1, "unknown value warns");
+  assert.match(unknown.warned[0], /unknown asteroidBeltBootKeep/);
+  for (const mode of ["off", "duty", "all"]) assert.deepEqual(optionsFor(mode), { keepMode: mode, warned: [] });
   const shipped = JSON.parse(fs.readFileSync(path.join(__dirname, "../../config/xeve.json"), "utf8"));
   assert.equal(shipped.livingUniverse.asteroidBeltBootKeep, "all");
   const probe = env => {
@@ -292,7 +304,7 @@ test("(d2) schema + env override: key asteroidBeltBootKeep ships 'all' (owner de
   assert.equal(probe({ EVEJS_ASTEROID_BELT_BOOT_KEEP: "off" }), "off", "env off (rollback)");
   const bootstrap = fs.readFileSync(path.join(__dirname, "../bootstrap.js"), "utf8").replace(/\r\n/g, "\n");
   const branch = bootstrap.slice(bootstrap.indexOf("config.asteroidBeltStartupReset === true"));
-  assert.match(branch.slice(0, 2500), /keepMode: beltKeepMode/);
+  assert.match(branch.slice(0, 2500), /resetPersistedBeltAsteroidState\(\s*luBoot\.beltKeepOptions\(\{ \.\.\.luContext, miningRuntimeState \}\),?\s*\)/);
   assert.equal((bootstrap.match(/resetPersistedBeltAsteroidState\(/g) || []).length, 1, "the reset has one call site, inside the startup-reset branch");
   assert.ok(bootstrap.indexOf("resetPersistedBeltAsteroidState(") > bootstrap.indexOf("config.asteroidBeltStartupReset === true"));
 });

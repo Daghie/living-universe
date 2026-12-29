@@ -92,7 +92,7 @@ function checkServerStart({ installRoot, worldPath = null, journalOnly = false, 
   try {
     const state = runState.readState(installRoot);
     if (state) {
-      const what = state.unreadable ? "An LU restore or update" : `An LU ${state.op || "restore or update"}`;
+      const what = runState.runName(state);
       return {
         ok: false,
         reason: "run-unfinished",

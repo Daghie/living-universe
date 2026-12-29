@@ -15,21 +15,32 @@ function methods(...names) {
 
 // Execute the real gateway dispatch methods with inert world dependencies.
 // No listener, database, character, or simulation is created by these tests.
-function fixture() {
+// `flushResult` is what the save answers; `ownCommands` collects the gateway's own command handlers.
+function fixture({ flushResult, ownCommands } = {}) {
   const sessions = [];
   const dispatched = [];
   const lookups = [];
   const registry = new Map();
+  const flushes = [];
   const stubs = {
-    gameStore: methods("read", "flushTablesSync"),
+    gameStore: { read: noop, flushTablesSync: tables => { flushes.push(tables); return flushResult; } },
     logger: methods("debug", "info", "warn", "error"),
     sessionRegistry: { register: session => sessions.push(session), unregister: noop },
     skillQueueRuntime: methods("getQueueSnapshot", "normalizeQueueInput", "saveQueue"),
     skillTrainingMath: methods("getSkillPointsForLevel", "normalizeSkillRank", "getNowFileTime"),
-    planetRuntimeStore: methods("restartExtractorsForCharacter"),
+    planetRuntimeStore: { restartExtractorsForCharacter: () => ({ colonyCount: 1, restartedCount: 1 }) },
     onlineStatusRuntime: methods("isCharacterOnline"),
     characterControlRuntime: methods("getCharacterControlSnapshot", "claimBrowserControl", "renewBrowserControl", "releaseBrowserControl"),
-    characterCommandRuntime: {}, characterEventRuntime: {},
+    characterCommandRuntime: {
+      AUTHORIZATION_POLICIES: {},
+      createCharacterCommandRuntime: ({ commandDefinitions }) => {
+        ownCommands.push(commandDefinitions);
+        return methods("getStateVersion", "submitCommand", "shutdown");
+      },
+    },
+    characterEventRuntime: {
+      createCharacterEventRuntime: () => methods("subscribe", "hasRetainedCommandID", "getDiagnostics", "shutdown"),
+    },
     marketDaemonClient: { marketDaemonClient: methods("startupCheck", "call") },
     callResponseControl: { isDeferredCallResponse: () => false },
     // EveJS 261126.2: the gateway builds OnMultiEvent payloads for browser notifications.
@@ -56,13 +67,19 @@ function fixture() {
     if (["clone", "webCallAuthorization", "webCallPolicies"].includes(path.basename(name))) {
       return require(path.isAbsolute(name) ? name : path.resolve(directory, name));
     }
+    // EveJS 261223.2: LU's "saved or refused" check of the two web commands is its own small file. It runs for real,
+    // with this same require, so that only its logger is a stand-in.
+    if (path.basename(name) === "webSaveFence") return load("webSaveFence.js");
     const stub = stubs[path.basename(name)];
     if (!stub) throw new Error(`Unexpected world dependency: ${name}`);
     return stub;
   }
-  const module = { exports: {} };
-  compileFunction(fs.readFileSync(path.join(directory, "evejsWebGatewayRuntime.js"), "utf8"),
-    ["require", "module", "__dirname"], { filename: "evejsWebGatewayRuntime.js" })(isolatedRequire, module, directory);
+  function load(file) {
+    const module = { exports: {} };
+    compileFunction(fs.readFileSync(path.join(directory, file), "utf8"),
+      ["require", "module", "__dirname"], { filename: file })(isolatedRequire, module, directory);
+    return module.exports;
+  }
   const service = {
     callMethod(method, args, session, kwargs) {
       dispatched.push({ method, args, session, kwargs });
@@ -75,17 +92,20 @@ function fixture() {
       return "ok";
     },
   };
-  const runtime = module.exports.createEvejsWebGatewayRuntime({
+  const runtime = load("evejsWebGatewayRuntime.js").createEvejsWebGatewayRuntime({
     serviceManager: {
       lookup(name) { lookups.push(name); return name.startsWith("N=") ? registry.get(name) : service; },
       registerBoundObject: (oid, instance) => registry.set(oid, instance),
       unregisterBoundObject: oid => registry.delete(oid),
     },
-    characterCommandRuntime: methods("getStateVersion", "submitCommand", "shutdown"),
-    characterEventRuntime: methods("subscribe", "hasRetainedCommandID", "getDiagnostics", "shutdown"),
+    // Without its own pair the gateway builds the default ones, with the two command handlers.
+    ...(ownCommands ? {} : {
+      characterCommandRuntime: methods("getStateVersion", "submitCommand", "shutdown"),
+      characterEventRuntime: methods("subscribe", "hasRetainedCommandID", "getDiagnostics", "shutdown"),
+    }),
     sessionEventRuntime: methods("publish", "dropStream", "shutdown", "hasSubscribers"),
   });
-  return { runtime, sessions, dispatched, lookups };
+  return { runtime, sessions, dispatched, lookups, flushes };
 }
 
 test("all four real dispatch paths enforce policy before handler lookup or execution", async t => {
@@ -148,4 +168,25 @@ test("HTTP routes forward confirmation and preserve the typed refusal without li
   const bound = { ...request, service: "invbroker", boundHandle: handle.body.boundHandle, method: "TrashItems" };
   assert.equal((await post("/bound/call", bound)).code, 403);
   assert.equal((await post("/bound/call", { ...bound, confirm: true })).code, 200);
+});
+
+test("the two web commands that save answer only when their tables are on disk", t => {
+  const commands = [
+    ["offline.skill_queue.save", { entries: [], activate: true }, ["skillQueues", "skills", "characters"], /skill queue durable flush failed/],
+    ["offline.pi.extractors.restart", { planetID: 1 }, ["planetRuntimeState"], /PI extractor restart durable flush failed/],
+  ];
+  for (const flushResult of [{ success: true }, { success: false }, undefined]) {
+    const ownCommands = [];
+    const f = fixture({ flushResult, ownCommands });
+    t.after(() => f.runtime.shutdown());
+    assert.equal(ownCommands.length, 1);
+    assert.deepEqual(Object.keys(ownCommands[0]), commands.map(([name]) => name), "a new saving command needs its line here");
+    for (const [name, payload, tables, refusal] of commands) {
+      const run = () => ownCommands[0][name].handler({ characterID: 20, payload });
+      if (flushResult?.success) assert.ok(run(), name);
+      else assert.throws(run, refusal);
+      assert.deepEqual(f.flushes.pop(), tables, name);
+    }
+    assert.equal(f.flushes.length, 0, "one save per command");
+  }
 });

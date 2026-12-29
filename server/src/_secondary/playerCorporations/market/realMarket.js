@@ -3,8 +3,9 @@
 // The real market, read the way a player reads it ("Corp on the real
 // market", phase A). The order book and price history come from eve.js's market
 // daemon (GetOrders, GetHistory); which bids a seller can reach comes from
-// eve.js's marketTopology.isBidOrderInRange. Seeded and player orders are read
-// alike: the corp only knows what the book shows now.
+// eve.js's marketTopology.isBidOrderInRange. Player buy orders are left out of
+// every bid read: a corp does not sell into them (owner rule 23 Dec 2026,
+// ../../marketProxyAddOns). Sell orders are read alike, whoever placed them.
 //
 // createRealMarket(deps) -> {
 //   bidsFor(typeID, stationID) -> Promise<[{ orderID, price, quantity, stationID, solarSystemID }] | null>
@@ -80,6 +81,8 @@ const RANGE_REGION = 32767;
 // A type the corp holds for sale or is building is read again after an hour (V-6).
 const BID_ACTIVE_MS = 60 * 60 * 1000;
 
+const { isPlayerBid } = require("../../marketProxyAddOns");
+
 function toPositiveInt(value, fallback = 0) {
   const numeric = Math.trunc(Number(value) || 0);
   return numeric > 0 ? numeric : fallback;
@@ -129,7 +132,7 @@ function createRealMarket(deps = {}) {
     const book = await call("GetOrders", { region_id: regionID, type_id: toPositiveInt(typeID, 0) });
     if (!book || !Array.isArray(book.buys)) return null;
     const bids = book.buys
-      .filter((row) => Number(row.price) > 0 && toPositiveInt(row.vol_remaining, 0) > 0 &&
+      .filter((row) => !isPlayerBid(row) && Number(row.price) > 0 && toPositiveInt(row.vol_remaining, 0) > 0 &&
         topology.isBidOrderInRange(row, toPositiveInt(stationID, 0), systemID))
       .map((row) => ({
         orderID: String(row.order_id),
@@ -192,7 +195,7 @@ function createRealMarket(deps = {}) {
     const book = await call("GetOrders", { region_id: region, type_id: toPositiveInt(typeID, 0) });
     if (!book || !Array.isArray(book.buys)) return null;
     return book.buys
-      .filter((row) => Number(row.price) > 0 && toPositiveInt(row.vol_remaining, 0) > 0 &&
+      .filter((row) => !isPlayerBid(row) && Number(row.price) > 0 && toPositiveInt(row.vol_remaining, 0) > 0 &&
         Number(row.range_value ?? row.range ?? 0) === regionRange)
       .map((row) => ({
         orderID: String(row.order_id),

@@ -190,6 +190,47 @@ test("5: a short batch opens no gap (fast batches back to back, 1,500 ms gap set
   assert.equal(stats.acknowledged, 7);
 });
 
+// Port 261223.2 (review A2a F1): stock gives the other processes a pause after 1 s of back-to-back saves, each of them
+// short; LU's lane does the same. The 5 s threshold for ONE long batch is out of reach here, so only that rule can act.
+const RUN = { EVEJS_DIRECT_WRITER_GAP_AFTER_MS: 5000 };
+
+test("9d (deterministic): a run of ~400 ms batches gets a gap after each second of back-to-back saving", async t => {
+  const f = scratch(t, RUN);
+  await armSlowTable(f, "gapT", Math.round(LOOP * 400 / SLOW_MS));
+  submitSlow(f, "gapT", "a", 10);
+  await waitRows(f, "gapT", "a", 10);
+  await delay(150);
+  const stats = f.controller.getDirectStats();
+  assert.ok(stats.gapBatches >= 2 && stats.gapBatches < 9, `some batches waited, not each one: ${stats.gapBatches}`);
+  assert.ok(stats.gapWaitMs >= stats.gapBatches * 110, `${stats.gapWaitMs} ms over ${stats.gapBatches} gaps`);
+});
+
+test("9 (bite): a long run of ~400 ms saves - a second writer is never refused", { timeout: 120_000 }, async t => {
+  const COUNT = 28;                                  // ~11 s of saving, more than twice the 5 s a second writer waits
+  const f = scratch(t, RUN);
+  await armSlowTable(f, "gapT", Math.round(LOOP * 400 / SLOW_MS));
+  const second = f.open(), reader = f.open();
+  const landed = () => reader.prepare('SELECT count(*) AS n FROM "gapT" WHERE key LIKE \'a%\'').get().n;
+  submitSlow(f, "gapT", "a", COUNT);
+  await delay(60);                                   // the first batch holds the lock
+  let writes = 0, refused = 0;
+  const startedAt = performance.now();
+  while (landed() < COUNT && performance.now() - startedAt < 90_000) {
+    try {
+      second.exec("BEGIN IMMEDIATE");                // blocks this thread in SQLite's 5 s wait, as a wallet save does
+      second.exec("COMMIT");
+      writes += 1;
+    } catch (error) {
+      if (error.code !== "SQLITE_BUSY") throw error;
+      refused += 1;
+    }
+    await delay(20);
+  }
+  assert.equal(landed(), COUNT, "every batch was saved");
+  assert.equal(refused, 0, `refused ${refused}x, ${writes} writes went through`);
+  assert.ok(writes >= 3, `the second writer got in during the run (${writes}x)`);
+});
+
 test("6: order and durability - batches waiting out a gap are applied in submission order, and shutdown loses none", async t => {
   const f = scratch(t, { EVEJS_DIRECT_WRITER_GAP_MS: 400 });
   await armSlowTable(f, "gapT", LOOP);

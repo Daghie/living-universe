@@ -82,6 +82,7 @@ const JOURNAL_ENTRY_TYPE = {
   CONTRACT_BROKERS_FEE_CORP: 80,
   CONTRACT_REWARD_DEPOSITED: 83,
   NPC_BOUNTY_PRIZES: 85,
+  MEDAL_ISSUED: 88, // appConst.refMedalIssuing.
   ESS_MAIN_BANK_AUTOPAYMENT: 155, // appConst.refESSMainBankAutopayment, build 3396210.
   // refCorporationTaxNpcBounties: the corporation's cut of an NPC bounty prize
   // (17 or 85). The client's journal reads a row's type name before any None
@@ -295,16 +296,9 @@ function resolveLedgerReason(options = {}, fallback = "No details given") {
   return fallback;
 }
 
-// A player corporation's synthetic member, acting through a stand-in session
-// (services/_shared/syntheticPilotStandIn), is answered for here.
-let syntheticPilotStandIn = null;
-function standIn() {
-  if (!syntheticPilotStandIn) syntheticPilotStandIn = require("../_shared/syntheticPilotStandIn");
-  return syntheticPilotStandIn;
-}
-
 function getCharacterWallet(charId) {
-  const synthetic = standIn().characterWallet(charId);
+  // LU: a player corporation's synthetic member is answered for by its provider.
+  const synthetic = require("../_shared/syntheticPilotStandIn").characterWallet(charId);
   if (synthetic) return synthetic;
   const projected = walletAuthorityProjection.getCharacterBalanceProjection(charId);
   if (projected) {
@@ -458,12 +452,14 @@ function applyAppendCharacterMarketTransaction({ charId, entry }) {
     return record;
   });
 
-  // Deliberately does NOT spread writeResult. In the wallet owner process
-  // updateCharacterRecord answers with the entire owner record in `data`, and
-  // the authority persists a command's result inside that same record's
-  // walletAuthorityReceipts list -- so returning it made every append store a
-  // full copy of the record, receipt list included, and the stored record
-  // doubled in size per market transaction. No caller reads `data` here.
+  // Deliberately does NOT spread writeResult. The authority persists a
+  // command's result inside the owner record's walletAuthorityReceipts list,
+  // so a result that carried the record would store a full copy of it,
+  // receipt list included, with every append. In the wallet owner process
+  // updateCharacterRecord answers only `{ success: true }` or
+  // `{ success: false, errorMsg }`; naming the fields here keeps the record
+  // out of this answer whatever the state module returns. No caller reads
+  // more than these fields.
   return writeResult && writeResult.success === true
     ? { success: true, entry: normalizedEntry }
     : {
@@ -883,22 +879,18 @@ function adjustCharacterBalance(charId, amount, options = {}) {
 }
 
 async function adjustCharacterBalanceAsync(charId, amount, options = {}, metadata = {}) {
-  // A served synthetic member's wallet is its provider's; it moves only under a key.
-  const synthetic = await standIn().adjustCharacterBalance(charId, amount, options, metadata);
+  // LU: a synthetic member's wallet is its provider's; it moves only under a key.
+  const synthetic = await require("../_shared/syntheticPilotStandIn").adjustCharacterBalance(charId, amount, options, metadata);
   if (synthetic) return synthetic;
   const result = await executeWalletCommandAsync(
     WALLET_COMMAND_TYPE.CHARACTER_ADJUST_ISK,
     { charId, amount, options },
     metadata,
   );
-  // Contract journals may acknowledge this leg immediately. In local execution
-  // the owner record and its permanent receipt must reach SQLite first; process
-  // execution already provides this barrier inside the wallet owner.
-  if (result?.success && ["contract-settlement", "campaign-redemption", "career-reward", "achievement-reward", "incursion-settlement"].includes(metadata.source) && !isWalletAuthorityProcessEnabled()) {
-    const database = require("../../gameStore");
-    const committed = database.flushTableSync("characters");
-    if (!committed?.success) return committed || { success: false, errorMsg: "CONTRACT_WALLET_FLUSH_FAILED" };
-  }
+  // LU: a journalled leg run without the wallet process is on disk before it is acknowledged.
+  const unsaved = require("../../_secondary/walletCommitFence")
+    .localJournalLegFailure(result, metadata, isWalletAuthorityProcessEnabled());
+  if (unsaved) return unsaved;
   announceCharacterIskResult(
     charId,
     result,

@@ -14,6 +14,7 @@ const path = require("path");
 const BaseService = require(path.join(__dirname, "../baseService"));
 const log = require(path.join(__dirname, "../../utils/logger"));
 const worldData = require(path.join(__dirname, "../../space/worldData"));
+const oldStationIDs = new Set(require("../config/oldStations.json").rows.map(([stationID]) => stationID));
 const {
   getStationRecord,
   buildStationServiceMask,
@@ -72,6 +73,9 @@ class StationService extends BaseService {
     }
 
     const stationID = args && args.length > 0 ? args[0] : 60003760;
+    if (oldStationIDs.has(Number(stationID)) && !worldData.getStationByID(stationID)) {
+      return null;
+    }
     const station = getStationRecord(session, stationID);
     log.info(`[StationSvc] GetStation(${stationID})`);
 

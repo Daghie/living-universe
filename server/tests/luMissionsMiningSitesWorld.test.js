@@ -7,7 +7,7 @@
 //   - the pocket's scenery as named static objects (count == the template's exact props, capped at 512),
 // and mining the whole amount from the rocks satisfies the site; the exact ore handed in completes at the agent.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const reference = require("./helpers/referenceData");
 const world = reference.linkWorldData();
 const skip = world.available

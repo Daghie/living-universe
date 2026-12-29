@@ -209,83 +209,8 @@ function allocateEventID(eventRoot) {
   return nextValue;
 }
 
-/**
- * Erase everything the calendar holds for a deleted character.
- *
- * Character deletion's purge, and it lives here because every rule in it is a
- * calendar rule: a personal event belongs to its owner and goes with them, a
- * corporation event survives its invitees, and a response is meaningless once
- * either its author or its event is gone. It used to run in the character
- * service against both roots directly.
- *
- * What goes: their own personal events; their name off the invitee list of
- * every event that stays; every response they gave, and every response to an
- * event that just went. Idempotent.
- */
-function purgeCharacterCalendar(characterID) {
-  const numericCharacterID = toPositiveInt(characterID, 0);
-  if (numericCharacterID <= 0) {
-    return { success: false, errorMsg: "INVALID_CHARACTER_ID", deletedEventCount: 0 };
-  }
-
-  const eventRoot = getMutableEventRoot();
-  const responseRoot = getMutableResponseRoot();
-  const deletedEventIDs = new Set();
-  let eventsChanged = false;
-  let responsesChanged = false;
-
-  for (const [eventID, event] of Object.entries(eventRoot.events || {})) {
-    if (!event || typeof event !== "object") {
-      continue;
-    }
-
-    if (
-      toPositiveInt(event.ownerID, 0) === numericCharacterID &&
-      String(event.scope || "personal") === "personal"
-    ) {
-      deletedEventIDs.add(toPositiveInt(eventID, 0));
-      delete eventRoot.events[eventID];
-      eventsChanged = true;
-      continue;
-    }
-
-    if (Array.isArray(event.inviteeCharacterIDs)) {
-      const remainingInvitees = event.inviteeCharacterIDs.filter(
-        (entry) => toPositiveInt(entry, 0) !== numericCharacterID,
-      );
-      if (remainingInvitees.length !== event.inviteeCharacterIDs.length) {
-        event.inviteeCharacterIDs = remainingInvitees;
-        eventsChanged = true;
-      }
-    }
-  }
-
-  for (const [responseKey, response] of Object.entries(responseRoot.responses || {})) {
-    if (!response || typeof response !== "object") {
-      continue;
-    }
-    if (
-      toPositiveInt(response.characterID, 0) === numericCharacterID ||
-      deletedEventIDs.has(toPositiveInt(response.eventID, 0))
-    ) {
-      delete responseRoot.responses[responseKey];
-      responsesChanged = true;
-    }
-  }
-
-  if (eventsChanged) {
-    persistEventRoot(eventRoot);
-  }
-  if (responsesChanged) {
-    persistResponseRoot(responseRoot);
-  }
-
-  return { success: true, deletedEventCount: deletedEventIDs.size };
-}
-
 module.exports = {
   buildDefaultEventState,
-  purgeCharacterCalendar,
   buildDefaultResponseState,
   normalizeEventRecord,
   normalizeResponseRecord,

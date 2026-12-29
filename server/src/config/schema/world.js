@@ -55,20 +55,6 @@ module.exports = [
     "integer": false
   },
   {
-    "key": "wormholeSleeperGuardsEnabled",
-    "defaultValue": true,
-    "envVar": "EVEJS_WORMHOLE_SLEEPER_GUARDS_ENABLED",
-    "envType": "boolean",
-    "valueType": "boolean",
-    "description": [
-      "Wormhole gas reservoirs, ore deposits and the Shattered Debris Field are guarded by the exact Sleepers EVE University lists for each site. The ore and gas content packs name these guards Sleepers but spawn them from the pirate deadspace pool, so without this they are guarded by random pirate commanders of every faction.",
-      "The guards are Sleeper ships with Sleeper loot; ship counts per wave follow EVE University (some sites gain or lose a few), and the Shattered Debris Field gains a delayed Sleeper wave. Timers and triggers are unchanged. Sites already placed change at their next wave."
-    ],
-    "validValues": "true or false.",
-    "allowBlank": false,
-    "integer": false
-  },
-  {
     "key": "wormholesEnabled",
     "defaultValue": true,
     "envVar": "EVEJS_WORMHOLES_ENABLED",

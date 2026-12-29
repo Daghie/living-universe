@@ -19,6 +19,7 @@
 //   node tools/lu-update.js undo-repair [--backup <name>] [--yes]
 //   node tools/lu-update.js confirm-update
 //   node tools/lu-update.js migrate [--dry-run] [--yes] [--json]
+//   node tools/lu-update.js move-world --from <old LU folder> [--dry-run] [--yes] [--json]   (run in the NEW folder)
 //   node tools/lu-update.js build-market [--json]
 //   node tools/lu-update.js moon-pack
 //
@@ -37,7 +38,7 @@ const moonPack = require("./lu-update/moonPack.js");
 const firstStart = require("./lu-update/firstStart.js");
 
 const RELEASE_COMMANDS = Object.freeze([
-  "install", "update", "migrate", "build-market", "undo-update", "undo-migration", "confirm-update",
+  "install", "update", "migrate", "move-world", "build-market", "undo-update", "undo-migration", "confirm-update",
   "create-receipts", "rewrite-linux-conf", "repair", "undo-repair", "first-start-watch", "hot-apply",
 ]);
 
@@ -60,6 +61,7 @@ const USAGE = [
   "  undo-repair [--backup <name>] [--yes]   put back the files the last repair replaced",
   "  undo-migration [--backup <name>] [--yes]   restore the pre-migration data and close its pending update",
   "  migrate [--dry-run] [--yes] [--json]    preserve and migrate this installed tree's saved world",
+  "  move-world --from <old LU folder> [--dry-run] [--yes] [--json]   in a NEW LU folder: bring the world over from the old one",
   "  build-market [--json]                   build and verify the native market writer (Rust needed)",
   "  confirm-update                          the first start went fine: unpin the pre-update backup",
   "  first-start-watch --install <folder> --pid <pid> --nonce <nonce>   verify one first start (spawned by the game's start guard)",

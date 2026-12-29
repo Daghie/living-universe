@@ -72,6 +72,8 @@ function buildManagerGroup8Binding48Part2(scope) {
   get getAbyssalRewardArtifactDestructionOperation() { return scope.getAbyssalRewardArtifactDestructionOperation; },
   get commitPocketStateDurably() { return scope.commitPocketStateDurably; },
   get buildAbyssalRewardArtifactDestructionOperationPatch() { return scope.buildAbyssalRewardArtifactDestructionOperationPatch; },
+  get isPersistedAbyssalContentProfileReference() { return scope.isPersistedAbyssalContentProfileReference; },
+  get hasTerminalFailureOutcome() { return scope.hasTerminalFailureOutcome; },
   get readPersistedAbyssalPocketStateFromInstance() { return scope.readPersistedAbyssalPocketStateFromInstance; },
   get getObjectPosition() { return scope.getObjectPosition; },
   get normalizeDirection() { return scope.normalizeDirection; },

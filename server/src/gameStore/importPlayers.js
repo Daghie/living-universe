@@ -299,9 +299,10 @@ async function main() {
         }
         expectedByTable.set("identityState", identity.data);
       }
+      // The persistence worker saves every imported table in one group.
       requireSuccess(
-        database.flushTablesSync(touchedTables),
-        "flush imported player tables",
+        await database.flushDurable(),
+        "save imported player tables",
       );
       verifyDurableTables(database, expectedByTable);
 

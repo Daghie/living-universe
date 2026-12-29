@@ -5,10 +5,7 @@ const {
 } = require("../../common/clone");
 
 const path = require("node:path");
-const { isDeepStrictEqual } = require("node:util");
 
-// Stock 261126.2 reads/writes single settlement rows through the gameStore and flushes
-// them durably; LU's createDurableRootStore below still serves the root document.
 const database = require(path.join(__dirname, "../../gameStore"));
 const log = require(path.join(__dirname, "../../utils/logger"));
 const {
@@ -29,17 +26,15 @@ const {
   advanceSettlementSequenceWatermark,
   registerSettlementSequenceDomain,
 } = require(path.join(__dirname, "../_shared/settlementSequenceWatermark"));
-const industryInstallItemCustody = require(path.join(
+// LU: the row is on disk before each next step, waits are bounded (_secondary/industryInstallFence.js).
+const installFence = require("../../_secondary/industryInstallFence");
+const industryInstallItemCustody = installFence.boundedCustody(require(path.join(
   __dirname,
   "../inventory/industryInstallItemCustody",
-));
+)));
 const {
   INDUSTRY_INSTALLED_LOCATION_ID,
 } = require(path.join(__dirname, "./industryConstants"));
-
-const {
-  createDurableRootStore,
-} = require(path.join(__dirname, "../../gameStore/durableRootStore"));
 
 const TABLE_NAME = "industryInstallSettlements";
 const ROOT_VERSION = 1;
@@ -70,12 +65,40 @@ function roundMoney(value) {
   return Math.round((Number(value) || 0) * 100) / 100;
 }
 
-const { readRoot, writeRoot } = createDurableRootStore({
-  table: TABLE_NAME,
-  version: ROOT_VERSION,
-  counters: { nextOperationID: 1 },
-  collections: ["byCharacter"],
-});
+function readRoot() {
+  database.ensureTable(TABLE_NAME);
+  const result = database.read(TABLE_NAME, "/");
+  const root = result && result.success && result.data &&
+    typeof result.data === "object"
+    ? result.data
+    : {};
+  return {
+    version: ROOT_VERSION,
+    nextOperationID: toPositiveInt(root.nextOperationID, 1),
+    // Detached: gameStore.read returns the live cache object, and writeRoot's
+    // change detection compares against that same object. Mutating it in place
+    // makes every write look unchanged, so the table stays right in memory and
+    // never reaches disk.
+    byCharacter:
+      root.byCharacter && typeof root.byCharacter === "object"
+        ? cloneValue(root.byCharacter)
+        : {},
+  };
+}
+
+function writeRoot(root) {
+  database.ensureTable(TABLE_NAME);
+  const result = database.write(TABLE_NAME, "/", {
+    version: ROOT_VERSION,
+    nextOperationID: toPositiveInt(root.nextOperationID, 1),
+    byCharacter: cloneValue(root.byCharacter || {}),
+  });
+  if (!result || result.success !== true) {
+    return result || { success: false, errorMsg: "WRITE_ERROR" };
+  }
+  // LU: on disk before the next step.
+  return require("../../_secondary/tableSaveFence").saved(TABLE_NAME, result);
+}
 
 function getPendingIndustryInstallSettlement(characterID) {
   database.ensureTable(TABLE_NAME);
@@ -88,27 +111,6 @@ function listPendingIndustryInstallSettlements() {
     .filter(Boolean)
     .map(cloneValue)
     .sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt)));
-}
-
-// Item 17: every member's settlement checkpoints this one shared table. flushTableDurable
-// answers {busy:true, timedOut:false} when another lane re-dirtied the table right after the
-// shared wait resolved, although this row was saved. That is a race, not a failure: fence again
-// (bounded, inside the store's own wait budget). Still busy -> pending, so the corp worker keeps
-// its claim and the durable scheduler hands the attempt back. A timeout or a real error is
-// answered as before.
-const REFENCE_MAX = 5;
-const REFENCE_BUDGET_MS = 20000;
-
-async function fenceSettlementTable() {
-  const deadline = Date.now() + REFENCE_BUDGET_MS;
-  let result = null;
-  for (let attempt = 0; attempt < REFENCE_MAX; attempt += 1) {
-    result = await database.flushTableDurable(TABLE_NAME);
-    if (!result || result.success === true) return result;
-    if (result.busy !== true || result.timedOut === true || result.pending === true) return result;
-    if (Date.now() >= deadline) break;
-  }
-  return { ...result, success: false, pending: true, errorMsg: "FLUSH_PENDING" };
 }
 
 async function updateSettlement(characterID, updater) {
@@ -124,10 +126,9 @@ async function updateSettlement(characterID, updater) {
     ? database.remove(TABLE_NAME, rowPath)
     : database.write(TABLE_NAME, rowPath, cloneValue(next));
   if (!staged?.success) return staged || { success: false, errorMsg: "WRITE_ERROR" };
-  const result = await fenceSettlementTable();
-  return result && result.success
-    ? { success: true, data: cloneValue(next) }
-    : result || { success: false, errorMsg: "INDUSTRY_INSTALL_SETTLEMENT_WRITE_FAILED" };
+  const unsaved = await installFence.rowFailure(); // LU
+  if (unsaved) return unsaved;
+  return { success: true, data: cloneValue(next) };
 }
 
 function buildSettlementJob(characterID) {
@@ -573,7 +574,6 @@ async function compensateRejectedSettlement(characterID) {
       destinationLocationID: blueprint.sourceLocationID,
       destinationFlagID: blueprint.sourceFlagID,
       idempotencyKey: blueprint.returnKey,
-      boundedFence: true,
     });
     const failure = durableCustodyFailure(result, "INDUSTRY_BLUEPRINT_RETURN_FAILED");
     if (failure) {
@@ -606,7 +606,6 @@ async function compensateRejectedSettlement(characterID) {
       destinationLocationID: leg.sourceLocationID,
       destinationFlagID: leg.sourceFlagID,
       idempotencyKey: leg.returnKey,
-      boundedFence: true,
     });
     const failure = durableCustodyFailure(result, "INDUSTRY_MATERIAL_RETURN_FAILED");
     if (failure) {
@@ -645,6 +644,9 @@ async function compensateRejectedSettlement(characterID) {
   settlement = getPendingIndustryInstallSettlement(characterID);
   const errorMsg = settlement && settlement.rejectionError || "INDUSTRY_INSTALL_REJECTED";
   const removed = await updateSettlement(characterID, () => null);
+  if (removed.success && settlement) {
+    retireOperationReceiptsWhenDurable(settlement);
+  }
   return removed.success
     ? { success: true, rejected: true, errorMsg }
     : removed;
@@ -663,12 +665,9 @@ async function rejectSettlement(characterID, errorMsg) {
 
 async function settleIndustryInstallInternal(characterID, options = {}) {
   let settlement = getPendingIndustryInstallSettlement(characterID);
-  // A failed checkpoint can leave the live row (or tombstone) ahead of the
-  // outbox. Confirm it before skipping a leg or treating the install as done.
-  const durable = database.readDurable(TABLE_NAME, `/byCharacter/${characterID}`);
-  if (!isDeepStrictEqual(settlement, durable.data) ||
-      (!durable.success && durable.errorMsg !== "ENTRY_NOT_FOUND")) {
-    const checkpoint = await fenceSettlementTable();
+  // LU: a row that is ahead of the disk is confirmed before any leg is skipped.
+  if (!installFence.rowConfirmed(characterID, settlement)) {
+    const checkpoint = await installFence.fenceSettlementTable();
     if (!checkpoint.success) return checkpoint;
     settlement = getPendingIndustryInstallSettlement(characterID);
   }
@@ -733,7 +732,6 @@ async function settleIndustryInstallInternal(characterID, options = {}) {
       sourceFlagID: leg.sourceFlagID,
       escrowLocationID: settlement.materialEscrowLocationID,
       idempotencyKey: leg.stageKey,
-      boundedFence: true,
     });
     const failure = durableCustodyFailure(result, "INDUSTRY_MATERIAL_STAGE_FAILED");
     if (failure) {
@@ -795,7 +793,6 @@ async function settleIndustryInstallInternal(characterID, options = {}) {
       sourceFlagID: leg.sourceFlagID,
       escrowLocationID: settlement.blueprintEscrowLocationID,
       idempotencyKey: leg.stageKey,
-      boundedFence: true,
     });
     const failure = durableCustodyFailure(result, "INDUSTRY_BLUEPRINT_STAGE_FAILED");
     if (failure) {
@@ -878,7 +875,6 @@ async function settleIndustryInstallInternal(characterID, options = {}) {
       quantity: leg.quantity,
       escrowLocationID: settlement.materialEscrowLocationID,
       idempotencyKey: leg.commitKey,
-      boundedFence: true,
     });
     const failure = durableCustodyFailure(result, "INDUSTRY_MATERIAL_COMMIT_FAILED");
     if (failure) {
@@ -909,7 +905,6 @@ async function settleIndustryInstallInternal(characterID, options = {}) {
       ),
       destinationFlagID: leg.sourceFlagID,
       idempotencyKey: leg.installKey,
-      boundedFence: true,
     });
     const failure = durableCustodyFailure(result, "INDUSTRY_BLUEPRINT_INSTALL_FAILED");
     if (failure) {
@@ -960,6 +955,7 @@ async function settleIndustryInstallInternal(characterID, options = {}) {
   if (!removed.success) {
     return removed;
   }
+  retireOperationReceiptsWhenDurable(settlement);
   try {
     getIndustryRuntime().publishPreparedIndustryInstall(settlement, options);
   } catch (error) {
@@ -1005,12 +1001,7 @@ async function handleDurableIndustryInstallSettlement(job = {}) {
       ownerID: characterID,
       errorMsg,
     });
-    // W107: a queued save is pending, not a failed settlement. The flag keeps
-    // the durable scheduler's retry on the short pending delay and hands the
-    // attempt back, so an ack stall cannot spend the dead-letter budget.
-    const error = new Error(errorMsg);
-    if (result && result.pending === true) error.pending = true;
-    throw error;
+    throw installFence.markPending(new Error(errorMsg), result); // LU: a queued save is retried, not counted
   }
   return result;
 }
@@ -1045,8 +1036,122 @@ function advanceOperationSequenceWatermark(receiptScan) {
   });
 }
 
+// Every custody receipt an install writes is only read again while its
+// settlement record exists: a replay finds the record, and a new request mints
+// a new operation sequence. Kept after that, they only grew the receipt ledger
+// (about 133,000 rows on one server). They are retired once the removal of the
+// record is on disk, so a crash can never replay an operation whose receipts
+// are gone. A crash before that leaves them for the startup sweep.
+function settlementReceiptKeys(settlement) {
+  const keys = [];
+  for (const leg of settlement.materialLegs || []) {
+    keys.push(leg.stageKey, leg.returnKey, leg.commitKey);
+  }
+  const blueprint = settlement.blueprintLeg || {};
+  keys.push(blueprint.stageKey, blueprint.returnKey, blueprint.installKey);
+  return keys.filter(Boolean);
+}
+
+function retireOperationReceiptsWhenDurable(settlement) {
+  const keys = settlementReceiptKeys(settlement);
+  if (keys.length === 0) {
+    return;
+  }
+  Promise.resolve()
+    // LU: this table alone (updateSettlement already saved it): flushDurable() is every dirty table here.
+    .then(() => database.flushTableDurable(TABLE_NAME))
+    .then((flushed) => {
+      if (!flushed || flushed.success !== true) {
+        return;
+      }
+      const result = industryInstallItemCustody.retireReceipts(keys);
+      if (!result || result.success !== true) {
+        log.warn(
+          `[IndustryInstallSettlement] could not retire receipts operation=` +
+            `${settlement.operationID}: ${(result && result.errorMsg) || "custody error"}`,
+        );
+      }
+    })
+    .catch((error) => {
+      log.warn(
+        `[IndustryInstallSettlement] could not retire receipts operation=` +
+          `${settlement.operationID}: ${error.message}`,
+      );
+    });
+}
+
+// The receipts of installs that finished before receipts were retired, or
+// whose retire was lost to a crash. Only operations that were already finished
+// on disk at startup qualify: a sequence below the counter and no pending
+// record. The sweep tests one slice of the ledger per turn of the event loop,
+// because a single pass over a large ledger held the main thread for seconds.
+const RECEIPT_SWEEP_SLICE = 2000;
+const INSTALL_RECEIPT_KEY =
+  /^industry-install:(\d+):(\d+):(?:material:\d+:(?:stage|return|commit)|blueprint:(?:stage|return|install))$/;
+
+function sweepFinishedOperationReceipts() {
+  if (
+    typeof itemStore.listIdempotentGrantReceiptStorageKeys !== "function" ||
+    typeof itemStore.pruneIdempotentGrantReceiptsInSlice !== "function"
+  ) {
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  let storageKeys = null;
+  let nextSequence = 0;
+  let pendingOperationIDs = null;
+  try {
+    const root = readRoot();
+    nextSequence = root.nextOperationID;
+    pendingOperationIDs = new Set(Object.values(root.byCharacter)
+      .filter(Boolean)
+      .map((settlement) => String(settlement.operationID)));
+    storageKeys = itemStore.listIdempotentGrantReceiptStorageKeys();
+  } catch (error) {
+    log.warn(`[IndustryInstallSettlement] receipt sweep skipped: ${error.message}`);
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const isFinishedOperationReceipt = (receipt) => {
+    const custody = receipt && receipt.metadata && receipt.metadata.itemCustody;
+    const match = custody && typeof custody === "object"
+      ? INSTALL_RECEIPT_KEY.exec(String(custody.idempotencyKey || ""))
+      : null;
+    return Boolean(match) &&
+      Number(match[2]) < nextSequence &&
+      !pendingOperationIDs.has(`${match[1]}:${match[2]}`);
+  };
+  let cursor = 0;
+  let removed = 0;
+  return new Promise((resolve) => {
+    const step = () => {
+      try {
+        const slice = storageKeys.slice(cursor, cursor + RECEIPT_SWEEP_SLICE);
+        cursor += slice.length;
+        const result = itemStore.pruneIdempotentGrantReceiptsInSlice(
+          slice,
+          isFinishedOperationReceipt,
+        );
+        removed += (result && result.removed) || 0;
+      } catch (error) {
+        log.warn(`[IndustryInstallSettlement] receipt sweep stopped: ${error.message}`);
+        resolve({ removed, complete: false });
+        return;
+      }
+      if (cursor < storageKeys.length) {
+        setImmediate(step);
+        return;
+      }
+      if (removed > 0) {
+        log.info(`[IndustryInstallSettlement] retired ${removed} receipts of finished installs`);
+      }
+      resolve({ removed, complete: true });
+    };
+    setImmediate(step);
+  });
+}
+
 async function reconcileDurableIndustryInstallSettlements(options = {}) {
   advanceOperationSequenceWatermark(options.receiptScan);
+  void sweepFinishedOperationReceipts();
   const pending = listPendingIndustryInstallSettlements();
   if (!durableScheduler) {
     return { scheduled: 0, pending: pending.length };
@@ -1069,4 +1174,7 @@ module.exports = {
   reconcileDurableIndustryInstallSettlements,
   settleIndustryInstallSettlement,
   unbindDurableScheduler,
+  _testing: {
+    sweepFinishedOperationReceipts,
+  },
 };

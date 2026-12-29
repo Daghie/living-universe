@@ -18,6 +18,10 @@ const skip = !refs.available && refs.reason;
 test("c1 the boot prune's flush takes { syncWaitMs, caller: 'dungeon.pruneReceipts' } and a pending fence skips the prune without throwing", { skip }, () => {
   const gameStore = require("../src/gameStore");
   const service = require("../src/services/dungeon/dungeonUniverseSiteService");
+  // The loot receipt of a site that is gone: without one stock leaves before any save (261223.2).
+  const receiptKey = "site-blueprint-loot:987654321:1";
+  const items = require("../src/services/inventory/itemStore");
+  assert.equal(items.grantItemToOwnerLocationIdempotent(90000999, 777, 5, 30370, 1, { receiptKey, requireDurable: true }).success, true);
   const flush = gameStore.flushTableSync;
   const seen = [];
   gameStore.flushTableSync = (table, options) => {
@@ -37,6 +41,7 @@ test("c1 the boot prune's flush takes { syncWaitMs, caller: 'dungeon.pruneReceip
   assert.ok(pruneFence.length >= 1, `the prune's dungeonRuntimeState fence was bounded: ${JSON.stringify(seen.slice(0, 4))}`);
   assert.ok(Number.isFinite(pruneFence[0][1].syncWaitMs) && pruneFence[0][1].syncWaitMs >= 50 && pruneFence[0][1].syncWaitMs <= 1000);
   assert.ok(!seen.some(([table, options]) => table === "items" && options && options.caller === "dungeon.pruneReceipts"), "pending skipped the prune before its items fence");
+  assert.equal(items.getIdempotentGrantReceipt(receiptKey).found, true, "a save that is not in yet keeps the receipt");
 });
 
 test("c2 essRepository.write bounded: a pending fence keeps memory as written, restores nothing, throws nothing; the fence got { syncWaitMs, caller }", () => {
@@ -92,7 +97,12 @@ test("c2 source pins: only the dynamic-bounty maintain asks for the bounded writ
   const dir = path.join(__dirname, "../src/services/dynamic");
   const files = fs.readdirSync(dir).filter(name => name.endsWith(".js"));
   const users = files.filter(name => /bounded:\s*true/.test(fs.readFileSync(path.join(dir, name), "utf8")));
-  assert.deepEqual(users.sort(), ["dynamicBountyRuntime.js", "essRepository.js"], "bounded: true appears only in the maintain caller and the repository that defines it");
+  assert.deepEqual(users, ["dynamicBountyRuntime.js"], "bounded: true appears only in the maintain caller");
+  // LU's save step behind the repository defines it; it is the only file that reads the option.
+  assert.match(fs.readFileSync(path.join(dir, "essRepository.js"), "utf8"), /essSaveFence"\)\s*\.saveOrRestore\(\{[^}]*\boptions \}\)/);
+  const addOns = path.join(__dirname, "../src/_secondary");
+  assert.match(fs.readFileSync(path.join(addOns, "essSaveFence.js"), "utf8"), /options\.bounded === true/);
+  assert.deepEqual(files.filter(name => /\.bounded\b/.test(fs.readFileSync(path.join(dir, name), "utf8"))), []);
   const settlement = fs.readFileSync(path.join(dir, "essSettlementRuntime.js"), "utf8");
   assert.doesNotMatch(settlement, /bounded/);
   assert.doesNotMatch(settlement, /syncWaitMs/);

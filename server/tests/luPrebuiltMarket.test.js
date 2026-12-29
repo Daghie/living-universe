@@ -156,6 +156,107 @@ test("G4: after the prebuilt install the market program is verified and current 
   assert.equal(receipt.binary, path.join(DIGEST_DIR(root, digest), "market-server"));
 });
 
+// A full LU install (the Linux Setup makes one): the folder's own helper says which name its
+// launcher accepts. The lines are the helper's own (evejs-linux-lu-compat.py).
+const NAME_1_24_1 = `        "marketProfile": f"lu-{stamp['luRelease']}-market",\n`; // v1.24.1, classify_lu_full_install
+const NAME_1_24_3 = `        "marketProfile": "lu-full-install-market",\n`; // v1.24.3, classify_lu_full_install
+const NAME_DIRECT = `        "marketProfile": f"direct-lu-dev-v{version}-market",\n`; // classify_direct_lu
+
+/** The LU installer's record (install.js), a helper file unless helperLine is null, and no
+ *  direct-deploy receipts unless direct. */
+function fullInstall(t, root, helperLine, { direct = false } = {}) {
+  if (!direct) fs.rmSync(path.join(root, "_local/living-universe-direct-deploy"), { recursive: true });
+  F.writeFile(root, "_local/lu-install/install.json", JSON.stringify({ schema: "lu.full-install.v1",
+    createdAt: "2026-12-01T00:00:00.000Z", sourceCommit: "a".repeat(40), luRelease: "261110.1", bundle: 22,
+    evejsVersion: "261108.1" }, null, 2) + "\n");
+  if (helperLine !== null) F.writeFile(root, ".evejs-linux-tools/evejs-linux-lu-compat.py", helperLine);
+  t.after(() => fs.rmSync(marketProgram.linuxRuntimeRoot(root), { recursive: true, force: true }));
+}
+
+/** A folder prepared for the release `pkg`, its launcher's market-builds folder included. */
+function preparedFullInstall(t, pkg, helperLine, opts) {
+  const root = F.makeInstall(t);
+  fullInstall(t, root, helperLine, opts);
+  launcherReady(root);
+  syncMarketSources(root, pkg);
+  return root;
+}
+
+const cacheRecord = (root, digest) => JSON.parse(fs.readFileSync(path.join(DIGEST_DIR(root, digest), "build.json"), "utf8"));
+const installedName = (t, pkg, entry, digest, root) => {
+  const r = install(root, pkg, entry, minimalBackup(t, root));
+  assert.equal(r.ok, true, JSON.stringify(r));
+  const record = cacheRecord(root, digest);
+  return [record.mode, record.marketProfile];
+};
+
+for (const [row, helperLine, name] of [
+  ["R1a Setup v1.24.3", NAME_1_24_3, "lu-full-install-market"],
+  ["R1b Setup v1.24.1", NAME_1_24_1, "lu-261114.1-market"], // the release being installed, not the folder's 261110.1
+]) {
+  test(`${row} folder: the launcher's record carries the name its own helper wants`, (t) => {
+    const { pkg, entry, digest } = prebuiltPackage(t);
+    const root = preparedFullInstall(t, pkg, helperLine);
+    assert.deepEqual(installedName(t, pkg, entry, digest, root), ["integrated-lu", name]);
+  });
+}
+
+test("R5 a full install that also has direct-deploy receipts: the installer's record wins, as in the helper", (t) => {
+  const { pkg, entry, digest } = prebuiltPackage(t);
+  const root = preparedFullInstall(t, pkg, NAME_1_24_3, { direct: true });
+  assert.deepEqual(installedName(t, pkg, entry, digest, root), ["integrated-lu", "lu-full-install-market"]);
+});
+
+test("R6 a build v1.24.1 named after its release is kept under the v1.24.3 helper, not under v1.24.1", (t) => {
+  const { pkg, entry, digest } = prebuiltPackage(t);
+  const root = preparedFullInstall(t, pkg, NAME_1_24_3);
+  const cache = DIGEST_DIR(root, digest);
+  F.writeFile(cache, "market-server", "HELPER-ELF\n");
+  fs.chmodSync(path.join(cache, "market-server"), 0o755);
+  F.writeFile(cache, "build.json", JSON.stringify({ schema: "evejs-linux-market-runtime/1", repo: root,
+    evejsVersion: "261108.1", mode: "integrated-lu", marketProfile: "lu-261110.1-market", sourceDigest: digest,
+    binary: path.join(cache, "market-server"), binarySha256: F.sha(path.join(cache, "market-server")).toUpperCase() }));
+  const before = fs.readFileSync(path.join(cache, "build.json"));
+  const match = () => prebuilt.matchPrebuiltMarket({ packageRoot: pkg, installRoot: root, platform: "linux", deps: { runBinary: capable } });
+  assert.equal(match().ok, true, JSON.stringify(match()));
+  const r = install(root, pkg, entry, minimalBackup(t, root));
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.record.created, false);
+  assert.deepEqual(fs.readFileSync(path.join(cache, "build.json")), before);
+  // v1.24.1 compares the name exactly, so for its folder the same record does not fit.
+  F.writeFile(root, ".evejs-linux-tools/evejs-linux-lu-compat.py", NAME_1_24_1);
+  assert.match(match().reason, /does not fit this install: mode\/profile differs/);
+});
+
+test("R7 an LU install record with no helper file: the current full-install name", (t) => {
+  const { pkg, entry, digest } = prebuiltPackage(t);
+  const root = preparedFullInstall(t, pkg, null);
+  assert.deepEqual(installedName(t, pkg, entry, digest, root), ["integrated-lu", "lu-full-install-market"]);
+});
+
+test("a full install without the Setup: the program is placed and nothing is written for a launcher", (t) => {
+  const { pkg, entry } = prebuiltPackage(t);
+  const root = F.makeInstall(t);
+  fullInstall(t, root, null);
+  syncMarketSources(root, pkg);
+  const r = install(root, pkg, entry, minimalBackup(t, root));
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.cacheCreated, false);
+  assert.equal(fs.existsSync(path.join(root, NATIVE)), true);
+  assert.equal(fs.existsSync(marketProgram.linuxRuntimeRoot(root)), false);
+});
+
+test("a direct-deploy folder keeps its name, also with an install record beside a helper that knows neither LU name", (t) => {
+  const { pkg, entry, digest } = prebuiltPackage(t);
+  const plain = F.makeInstall(t);
+  launcherReady(plain);
+  syncMarketSources(plain, pkg);
+  F.writeFile(plain, ".evejs-linux-tools/evejs-linux-lu-compat.py", NAME_DIRECT);
+  assert.deepEqual(installedName(t, pkg, entry, digest, plain), ["integrated-lu", "direct-lu-dev-v261108.1-market"]);
+  const both = preparedFullInstall(t, pkg, NAME_DIRECT, { direct: true });
+  assert.deepEqual(installedName(t, pkg, entry, digest, both), ["integrated-lu", "direct-lu-dev-v261108.1-market"]);
+});
+
 test("G5: undo-update restores the old binary and receipt byte for byte; the created cache build is removed by the record", async (t) => {
   const { pkg, entry, digest } = prebuiltPackage(t);
   const root = F.makeInstall(t);

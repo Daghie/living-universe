@@ -7,7 +7,11 @@
  */
 
 const path = require("path");
+const { randomUUID } = require("node:crypto");
+const { flushTableDurable } = require("../../gameStore");
 const { getPersistedCorporationAuthority, corporationAuthorityHasRole } = require("./corporationAuthority");
+const { adjustCorporationWalletDivisionBalanceAsync, getCorporationWalletBalance } = require("./corpWalletState");
+const { buildNotEnoughMoneyUserErrorValues, JOURNAL_ENTRY_TYPE } = require("../account/walletState");
 const { resolveSessionCharacterID } = require("../_shared/sessionIdentity");
 const { throwWrappedUserError } = require("../../common/machoErrors");
 const BaseService = require(path.join(__dirname, "../baseService"));
@@ -23,6 +27,7 @@ const {
   buildList,
   buildRow,
   buildRowset,
+  currentFileTime,
 } = require(path.join(__dirname, "../_shared/serviceHelpers"));
 const {
   buildCachedMethodCallResult,
@@ -39,7 +44,9 @@ const {
   normalizePositiveInteger,
   normalizeText,
   updateCorporationRuntime,
+  CORPORATION_RUNTIME_TABLE,
   CORP_ROLE_PERSONNEL_MANAGER,
+  getCorporationWalletDivisionTakeRole,
 } = require(path.join(__dirname, "./corporationRuntimeState"));
 const {
   notifyCorporationMedalAdded,
@@ -50,6 +57,12 @@ let cachedMedalRuntimeState = null;
 let cachedMedalRuntimeStateVersion = 0;
 const medalDetailsCacheByMedalID = new Map();
 const receivedMedalsCacheByCharacterID = new Map();
+const MEDAL_AWARD_COST = 5_000_000;
+const MEDAL_QUOTE_TTL_MS = 5 * 60_000;
+const OWNER_BANK = 2;
+const medalQuotes = new WeakMap();
+const medalSettlements = new Map();
+let medalRecoveryTimer;
 
 function requireMedalAwardAuthority(session) {
   const authority = getPersistedCorporationAuthority(session);
@@ -57,6 +70,68 @@ function requireMedalAwardAuthority(session) {
     throwWrappedUserError("CrpAccessDenied");
   }
   return authority;
+}
+
+function requireMedalRuntimeWrite(result) {
+  if (!result?.success) throw new Error(result?.errorMsg || "Corporation medal write failed");
+}
+
+function settleMedalAward(corporationID, operationID) {
+  if (medalSettlements.has(operationID)) return medalSettlements.get(operationID);
+  const settlement = (async () => {
+    const award = getCorporationRuntime(corporationID)?.medals?.pendingAwards?.[operationID];
+    // Persist the intent before asking the separately owned wallet to debit.
+    requireMedalRuntimeWrite(await flushTableDurable(CORPORATION_RUNTIME_TABLE));
+    if (!award) return { success: true };
+    const result = await adjustCorporationWalletDivisionBalanceAsync(
+      corporationID, award.accountKey, -award.cost,
+      {
+        idempotencyKey: operationID,
+        entryTypeID: JOURNAL_ENTRY_TYPE.MEDAL_ISSUED,
+        ownerID1: corporationID,
+        ownerID2: OWNER_BANK,
+        referenceID: award.medalID,
+        description: "Medal award fee",
+      },
+      { commandID: operationID, source: "corporation-medal-award" },
+    );
+    if (!result?.success && result?.errorMsg !== "INSUFFICIENT_FUNDS") {
+      throw new Error(result?.errorMsg || "Corporation medal wallet debit failed");
+    }
+    requireMedalRuntimeWrite(updateCorporationRuntime(corporationID, (runtime) => {
+      if (result.success) {
+        const recipients = runtime.medals.recipientsByMedalID[String(award.medalID)] ??= [];
+        for (const characterID of award.recipientIDs) {
+          recipients.push({
+            medalID: award.medalID,
+            characterID,
+            issuerID: award.issuerID,
+            reason: award.reason,
+            date: award.date,
+          });
+        }
+      }
+      // Awards and intent removal share a single corporation record update.
+      delete runtime.medals.pendingAwards[operationID];
+      return runtime;
+    }));
+    if (result.success) invalidateMedalCaches();
+    requireMedalRuntimeWrite(await flushTableDurable(CORPORATION_RUNTIME_TABLE));
+    if (result.success) notifyMedalIssued(award.recipientIDs);
+    return result;
+  })().finally(() => medalSettlements.delete(operationID));
+  medalSettlements.set(operationID, settlement);
+  return settlement;
+}
+
+function recoverMedalAwards() {
+  for (const [corporationID, runtime] of Object.entries(ensureRuntimeInitialized().corporations)) {
+    for (const operationID of Object.keys(runtime.medals?.pendingAwards ?? {})) {
+      void settleMedalAward(Number(corporationID), operationID).catch((error) => {
+        log.warn(`[CorpSvc] Medal award ${operationID} remains pending: ${error.message}`);
+      });
+    }
+  }
 }
 
 function resolveCharacterInfo(args, session) {
@@ -403,6 +478,7 @@ function getReceivedMedalsForCharacter(characterID) {
 class CorpService extends BaseService {
   constructor() {
     super("corporationSvc");
+    medalRecoveryTimer ??= setInterval(recoverMedalAwards, 60_000).unref();
   }
 
   Handle_GetNPCDivisions() {
@@ -599,40 +675,50 @@ class CorpService extends BaseService {
     );
   }
 
-  Handle_GiveMedalToCharacters(args, session) {
-    requireMedalAwardAuthority(session);
-    const corporationID =
-      (session && (session.corporationID || session.corpid)) || 0;
+  async Handle_GiveMedalToCharacters(args, session) {
+    const { corporationID, characterID: issuerID, ...authority } = requireMedalAwardAuthority(session);
     const medalID = normalizePositiveInteger(args && args[0], 0) || 0;
     const runtime = getCorporationRuntime(corporationID);
     if (!runtime?.medals?.medals?.[String(medalID)]) throwWrappedUserError("CrpAccessDenied");
     // Compiled medals.GiveMedalToCharacters sends a scalar medal ID and a
     // Python recipient list; the dispatcher preserves that list wrapper.
-    const characterIDs = toMarshalSequence(args && args[1]) || [args && args[1]];
-    if (!characterIDs.length || characterIDs.some((characterID) => !getCharacterRecord(normalizePositiveInteger(characterID, 0)))) {
+    const recipientIDs = (toMarshalSequence(args && args[1]) || [args && args[1]])
+      .map((characterID) => normalizePositiveInteger(characterID, 0));
+    if (!recipientIDs.length || recipientIDs.some((id) => getCharacterRecord(id)?.corporationID !== corporationID)) {
       throwWrappedUserError("CrpAccessDenied");
     }
     const reason = normalizeText(args && args[2], "");
-    const awardedCharacterIDs = [];
-    const updateResult = updateCorporationRuntime(corporationID, (runtime) => {
-      if (!runtime.medals.recipientsByMedalID[String(medalID)]) {
-        runtime.medals.recipientsByMedalID[String(medalID)] = [];
+    const accountKey = Number(session.corpAccountKey ?? session.corpaccountkey);
+    const takeRole = getCorporationWalletDivisionTakeRole(accountKey);
+    if (takeRole === null || !corporationAuthorityHasRole(authority, takeRole)) {
+      throwWrappedUserError("CrpAccessDenied");
+    }
+    const cost = recipientIDs.length * MEDAL_AWARD_COST;
+    const signature = JSON.stringify([corporationID, medalID, recipientIDs, reason]);
+    const quote = medalQuotes.get(session);
+    if (args[3] !== true || quote?.signature !== signature || (!quote.operationID && quote.expires <= Date.now())) {
+      const balance = getCorporationWalletBalance(corporationID, accountKey);
+      if (balance < cost) {
+        throwWrappedUserError("NotEnoughMoney", buildNotEnoughMoneyUserErrorValues(cost, balance));
       }
-      for (const characterID of characterIDs) {
-        runtime.medals.recipientsByMedalID[String(medalID)].push({
-          medalID,
-          characterID: Number(characterID || 0),
-          issuerID: (session && (session.characterID || session.charid)) || 0,
-          reason,
-          date: String(Date.now() * 10000 + 116444736000000000),
-        });
-        awardedCharacterIDs.push(Number(characterID || 0));
-      }
-      return runtime;
-    });
-    invalidateMedalCaches();
-    if (updateResult && updateResult.success === true) {
-      notifyMedalIssued(awardedCharacterIDs);
+      medalQuotes.set(session, { signature, expires: Date.now() + MEDAL_QUOTE_TTL_MS });
+      throwWrappedUserError("ConfirmGivingMedal", { cost: { type: "real", value: cost } });
+    }
+    if (!quote.operationID) {
+      const operationID = `medal-award:${randomUUID()}`;
+      requireMedalRuntimeWrite(updateCorporationRuntime(corporationID, (runtime) => {
+        const pending = runtime.medals.pendingAwards ??= {};
+        pending[operationID] = {
+          medalID, accountKey, cost, issuerID, recipientIDs, reason, date: currentFileTime().toString(),
+        };
+        return runtime;
+      }));
+      quote.operationID = operationID;
+    }
+    const result = await settleMedalAward(corporationID, quote.operationID);
+    if (!result.success) {
+      if (medalQuotes.get(session) === quote) medalQuotes.delete(session);
+      throwWrappedUserError("NotEnoughMoney", buildNotEnoughMoneyUserErrorValues(cost, result.data.balance));
     }
     return null;
   }

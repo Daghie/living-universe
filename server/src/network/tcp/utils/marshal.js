@@ -292,12 +292,8 @@ function encodeValue(value, chunks) {
     return;
   }
 
-  // BigInt → int64
   if (typeof value === "bigint") {
-    const buf = Buffer.alloc(9);
-    buf[0] = Op.PyLongLong;
-    buf.writeBigInt64LE(value, 1);
-    chunks.push(buf);
+    encodeLong(value, chunks);
     return;
   }
 
@@ -567,6 +563,20 @@ function encodeInteger(val, chunks) {
 
 function encodeLong(val, chunks) {
   const bigVal = typeof val === "bigint" ? val : BigInt(val);
+  if (bigVal < -(1n << 63n) || bigVal >= (1n << 63n)) {
+    // Python long values can exceed int64 (for example uuid.UUID.int).
+    const bytes = [];
+    let remaining = bigVal;
+    while (remaining < -128n || remaining > 127n) {
+      bytes.push(Number(remaining & 0xffn));
+      remaining >>= 8n;
+    }
+    bytes.push(Number(remaining & 0xffn));
+    chunks.push(Buffer.from([Op.PyVarInteger]));
+    putSizeEx(bytes.length, chunks);
+    chunks.push(Buffer.from(bytes));
+    return;
+  }
   const buf = Buffer.alloc(9);
   buf[0] = Op.PyLongLong;
   buf.writeBigInt64LE(bigVal, 1);

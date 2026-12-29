@@ -40,6 +40,9 @@ const {
 const {
   bumpDogmaInvalidationVersion,
 } = require(path.join(__dirname, "../../character/dogmaInvalidationVersion"));
+const {
+  noteLocationDogmaChanged,
+} = require(path.join(__dirname, "../../character/locationDogmaVersion"));
 
 const BOOSTER_GROUP_ID = 303;
 const BOOSTER_CATEGORY_ID = 20;
@@ -453,6 +456,7 @@ function scheduleBoosterExpiryNotification(characterID) {
     // Nothing is written when a booster runs out, so the fittings built with
     // it are told here (dogmaInvalidationVersion).
     bumpDogmaInvalidationVersion();
+    noteLocationDogmaChanged(numericCharacterID);
     const { findSessionByCharacterID } = require("../../chat/sessionRegistry");
     const session = findSessionByCharacterID(numericCharacterID);
     if (!session || typeof session.sendNotification !== "function") return;
@@ -635,13 +639,14 @@ function prepareRedeemedBooster(characterID, tokenID, typeID, nowMs, injectionLi
 }
 
 function applyRedeemedBoosterOnce(characterID, receiptID, record) {
-  const database = require("../../../gameStore");
+  // LU: queue, booster and receipt are each on disk before the delivery is answered.
+  const { saved } = require("../../../_secondary/tableSaveFence");
   const character = getCharacterRecord(characterID);
   if (!character) return { success: false, errorMsg: "CHARACTER_NOT_FOUND" };
   const previous = character.boosterGrantReceipts?.[receiptID];
   if (previous !== undefined) {
     if (previous !== record.typeID) return { success: false, errorMsg: "BOOSTER_GRANT_CONFLICT" };
-    return database.flushTableSync("characters");
+    return saved("characters", { success: true, errorMsg: null });
   }
   const nowFileTime = msToFileTime(getNowMs());
   if (boosterSlotOccupied(characterID, record.boosterness, nowFileTime)) {
@@ -650,12 +655,8 @@ function applyRedeemedBoosterOnce(characterID, receiptID, record) {
   // Preserve training earned at the old rate before changing the character's
   // attributes. A retry with a character receipt never rebases it again.
   const queue = require("../training/skillQueueRuntime");
-  const rebase = queue.prepareQueueForAttributeChange(characterID);
+  const rebase = saved(["skills", "skillQueues"], queue.prepareQueueForAttributeChange(characterID));
   if (!rebase.success) return rebase;
-  for (const table of ["skills", "skillQueues"]) {
-    const flushed = database.flushTableSync(table);
-    if (!flushed.success) return flushed;
-  }
   // An accepted but unapplied delivery starts at its first effect commit. A
   // cold retry of an already applied booster keeps the stored duration.
   const active = { ...record, startTime: String(nowFileTime),
@@ -666,7 +667,7 @@ function applyRedeemedBoosterOnce(characterID, receiptID, record) {
     boosterGrantReceipts: { ...current.boosterGrantReceipts, [receiptID]: record.typeID },
   }));
   if (!updated.success) return updated;
-  return database.flushTableSync("characters");
+  return saved("characters", { success: true, errorMsg: null });
 }
 
 function refreshRedeemedBooster(characterID) {

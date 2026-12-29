@@ -228,6 +228,8 @@ function vacuumOnly() {
   process.stdout.write("Vacuuming; this rewrites the whole database.\n");
   const handle = new Database(databasePath);
   try {
+    // No GameStore here, so this pass asks itself whether the world still waits for LU's migrate.
+    require(path.join(REPO_ROOT, "server", "src", "_secondary", "luWorldLevelGate")).assertWorldLevelBeforeUpgrade(handle);
     // VACUUM in WAL mode rebuilds the page image but never truncates the main
     // file below its high-water mark -- a checkpoint is not a truncation, so a
     // 1.1 GB file whose live pages now fit in 190 MB stays 1.1 GB on disk.

@@ -1,4 +1,7 @@
 "use strict";
+// Since stock 261223.2 LU's known-space gas sites stand beside stock's, under their own ids
+// (_secondary/knownSpaceGasSites.js); 1.0.2 changed stock's own. The rows ask of LU's sites, in the real
+// world data and site runtime, what 1.0.2 asked. Stock's gas signatures and its wormhole gas are stock's.
 const isolation = require("./helpers/testEnv")({
   universeSiteCountDefault: 0,
   universeSiteCountsByFamily: { gas: 4, gas_nebula: 3, wormhole_gas: 2 },
@@ -13,14 +16,18 @@ reference.linkReferenceData();
 const world = reference.linkWorldData();
 const skip = !world.available && world.reason;
 let initialized = false;
-let authority, runtime, universe, siteService, state, store, worldData, catalog, gasSites;
+let authority, runtime, universe, siteService, state, store, worldData, catalog, gasSites, known;
 let hosts;
 function setup() {
   if (initialized) return;
   process.env.EVEJS_CONTENT_PACKS_DIR = path.join(isolation.storeRoot, "gas-packs");
   const manager = require("../src/contentPacks/contentPackManager");
-  manager.installContentPack(path.join(__dirname, "../../content-packs/evejs-gas-sites-1.2.1.json"), { engineVersion: "0.12.9" });
+  manager.installContentPack(path.join(__dirname, "../../content-packs/evejs-gas-sites-1.2.2.json"), { engineVersion: "0.12.9" });
   authority = require("../src/services/dungeon/dungeonAuthority");
+  // Stock's own gas stands in only 1 of 4 known-space systems (owner, 23 Dec 2026). Some rows below need stock's
+  // site beside LU's, so in this file every system has it, whatever number LU ships.
+  const config = require("../src/config");
+  config.livingUniverseEvejsGasSystemsPercent = 100; config.livingUniverseEvejsWormholeGasSystemsPercent = 100;
   runtime = require("../src/services/dungeon/dungeonRuntime");
   universe = require("../src/services/dungeon/dungeonUniverseRuntime");
   siteService = require("../src/services/dungeon/dungeonUniverseSiteService");
@@ -29,6 +36,7 @@ function setup() {
   worldData = require("../src/space/worldData");
   catalog = require("../src/_secondary/gasSiteCatalog");
   gasSites = require("../src/_secondary/gasSites");
+  known = require("../src/_secondary/knownSpaceGasSites");
   hosts = [];
   for (const system of worldData.getSolarSystems()) {
     const plan = universe._testing.resolveSystemSitePlan(system.solarSystemID,
@@ -37,12 +45,20 @@ function setup() {
   }
   initialized = true;
 }
-function highHost() { return hosts.find(row => row.plan.band === "highsec").systemID; }
-function definition(atMs = 1000) {
-  const result = universe.listDesiredUniverseDungeonSiteDefinitions([highHost()], atMs, { families: ["gas_nebula"] });
-  assert.equal(result.definitions.length, 1);
-  return result.definitions[0];
+const DAY = 86_400_000;
+const TERMINAL = new Set(["completed", "failed", "despawned"]);
+// LU's gas service as the server runs it; a change that has to wait fails the row.
+function gasService(more = {}) {
+  return known.createKnownSpaceGas({ ...known.defaults(), warn: line => assert.fail(line), ...more });
 }
+const groupOf = (service, band) => service.listGroups().find(row => row.band === band && row.members.length === 4);
+// The site a ship opens by entering the group's first system.
+function openSite(service, nowMs = 1000, group = groupOf(service, "highsec")) {
+  const row = service.onSystemWake(group.members[0], nowMs);
+  assert.ok(row, "a first visit opens the group's site");
+  return runtime.getInstance(row.instanceID);
+}
+const purgeGas = () => runtime.purgeInstances(runtime.listInstancesByFamily("gas").map(row => row.instanceID));
 function fakeScene(instance, rocks = []) {
   const anchor = siteService.buildSiteEntity(instance);
   const entities = [anchor, ...rocks];
@@ -51,45 +67,60 @@ function fakeScene(instance, rocks = []) {
     getEntityByID: id => entities.find(entity => entity.itemID === id) || null };
 }
 
-test("real authority includes all known-space reservoirs, verifies names and compiles sparse single slots", { skip }, () => {
+test("real authority: all 74 known-space nebulas and reservoirs, by name and band; one site per four systems", { skip }, () => {
   setup();
-  const nebula = authority.getSpawnProfile("gas_nebula");
-  assert.equal(nebula.templateIDs.length, 74);
-  assert.equal(nebula.selectionAuthority, "living_gas");
-  // Reference tables from EveJS 0.12.9 no longer carry the generic `gas` family;
-  // older tables do, and the gas policy disables it there.
-  const legacyGas = authority.getSpawnProfile("gas");
-  assert.ok(!legacyGas || legacyGas.enabled === false, "a generic gas quota is never an active family");
-  assert.ok(hosts.length > 1500 && hosts.length <= 8490 / 4 + 4);
-  assert.ok(hosts.every(row => row.plan.count === 1), "operator surplus counts cannot duplicate gas deposits");
-  assert.ok(hosts.some(row => row.plan.band === "wormhole"));
+  // A name of the reviewed list means the same item in the reference tables (1.0.2 checked this at every start).
+  const byName = name => require("../src/services/inventory/itemTypeRegistry").resolveItemByName(name)?.match;
+  for (const gas of catalog.GAS_ITEMS) assert.equal(byName(gas.name)?.typeID, gas.typeID, gas.name);
+  assert.deepEqual([byName("Cosmic Anomaly")?.typeID, byName("Cosmic Anomaly")?.groupID], [28356, 885]);
+  assert.equal(catalog.SITE_ROWS.length, 74);
   for (const row of catalog.SITE_ROWS) {
-    const template = authority.getTemplateByID("client-dungeon:" + row.dungeonID);
-    assert.equal(template.siteKind, "anomaly"); assert.equal(template.gasValueBand, row.valueBand);
-    assert.equal(template.gasPolicyVersion, catalog.POLICY_VERSION);
-    if (template.securityBands.includes("wormhole")) {
-      const evaluation = universe._testing.evaluateTemplateSpawnPolicy(template, "gas_nebula", highHost(),
-        template.gasValueBand, universe._testing.buildTemplatePolicyContext("gas_nebula", highHost(), template.gasValueBand));
-      assert.equal(evaluation.allowed, true, "wormhole class restrictions do not exclude known-space reservoirs");
-    }
+    const template = authority.getTemplateByID(known.PREFIX + row.dungeonID);
+    assert.ok(template, `${row.name} is usable; the wormhole reservoirs too`);
+    assert.ok(template.resolvedName.includes(row.name), `${template.resolvedName} is ${row.name}`);
+    assert.equal(template.siteKind, "anomaly"); assert.equal(template.siteFamily, "gas");
+    assert.equal(catalog.siteRow(template.templateID).valueBand, row.valueBand);
+    const amounts = {};
+    for (const cloud of template.populationHints.miningRocks)
+      amounts[cloud.typeID] = (amounts[cloud.typeID] || 0) + cloud.quantity * (cloud.count ?? 1);
+    assert.deepEqual(amounts, row.quantities);
   }
-  const low = hosts.find(row => row.plan.band === "lowsec").systemID;
+  const service = gasService(), groups = service.listGroups(), members = groups.flatMap(group => group.members);
+  assert.ok(groups.length > 1000 && groups.length <= 5500 / 4 + 4, `${groups.length} groups`);
+  assert.equal(new Set(members).size, members.length, "no system is in two groups");
+  const bands = ["highsec", "lowsec", "nullsec"];
+  assert.deepEqual([...new Set(groups.map(group => group.band))].sort(), bands);
+  for (const band of bands) {
+    assert.ok(groups.filter(group => group.band === band && group.members.length !== 4).length <= 1, "one site per four systems");
+    assert.ok(groups.filter(group => group.band === band).every(group => group.members.every(id =>
+      require("../src/space/securityBands").classifySystem(worldData.getSolarSystemByID(id)) === band)));
+  }
+  assert.ok(hosts.some(row => row.plan.band === "wormhole"), "wormhole gas is there, stock's own");
+  try {
+    const group = groupOf(service, "highsec");
+    for (let visit = 0; visit < 3; visit++) for (const id of group.members) service.onSystemWake(id, 1000 + visit);
+    assert.equal(runtime.listInstancesByFamily("gas").length, 1,
+      "operator surplus counts (4 and 3 above) and more visits cannot duplicate gas deposits");
+  } finally { purgeGas(); }
+  const low = groupOf(service, "lowsec").members, systems = low.map(systemID => ({ systemID, band: "lowsec" }));
   let middle = 0;
-  for (let generation = 0; generation < 1000; generation++) {
-    const picked = universe._testing.pickUniverseTemplateDescriptorForSlotWithPolicy("gas_nebula", low, 0, generation, "lowsec", {});
-    assert.ok(picked); const band = picked.descriptor.gasValueBand;
+  for (let generation = 1; generation <= 1000; generation++) {
+    let picked = null;
+    gasService({ systems: () => systems, list: () => [], inSystem: () => [],
+      create: options => { picked = options; return { instanceID: 1 }; } }).onSystemWake(low[0], generation * DAY);
+    const band = catalog.siteRow(picked.templateID).valueBand;
     assert.ok(band === "lowsec" || band === "nullsec");
     if (band === "nullsec") middle += 1;
   }
   assert.ok(middle >= 240 && middle <= 360, `middle-value pool ${middle}/1000`);
 });
 
-test("scanner lists gas without probes; clearing defenders preserves gas; finite depletion starts the saved 24h wait", { skip }, () => {
+test("scanner lists gas without probes; clearing defenders preserves gas; finite depletion starts the saved 24h wait", { skip }, async () => {
   setup();
-  const site = runtime.createInstance({ ...definition(), lifecycleState: "active", nowMs: 1000 });
+  const service = gasService(), site = openSite(service);
   try {
-    assert.equal(universe.buildUniverseSpawnCountMap("gas_nebula", { systemIDs: [site.solarSystemID] })
-      .get(site.solarSystemID), 1, "occupied slots remain visible in the client count projection");
+    // Stock's count map holds stock's own plan, and no client call reads it for gas (only for ore).
+    assert.equal(gasSites.findGasSites(site.solarSystemID).length, 1, "the open site is found by everybody who looks for gas");
     const anchor = siteService.buildSiteEntity(site);
     const hints = site.spawnState.populationHints || authority.getTemplateByID(site.templateID).populationHints;
     const rocks = siteService._testing.buildMiningRockEntities(site, anchor, hints);
@@ -104,79 +135,252 @@ test("scanner lists gas without probes; clearing defenders preserves gas; finite
     assert.equal(rocks.length, clouds.length);
     assert.equal(rocks.reduce((sum, rock) => sum + rock.miningRemainingQuantity, 0),
       clouds.reduce((sum, cloud) => sum + cloud.originalQuantity, 0));
-    assert.equal(siteService._testing.maybeCompleteMinedOutSite(fakeScene(site), site, hints, { nowMs: 1100 }), false);
+    // The grid as the server's once-a-second site tick sees it.
+    const tick = (instance, nowMs) => siteService.tickSceneSiteBehaviors(Object.assign(fakeScene(instance), {
+      _dungeonUniverseMaterializedSiteIDs: new Set([instance.metadata.siteID]), sessions: new Map(),
+      getDynamicEntities: () => [], getCurrentSimTimeMs: () => nowMs }), { nowMs });
+    tick(site, 1100);
+    assert.equal(runtime.getInstance(site.instanceID).lifecycleState, "active", "a full site stays");
+    assert.equal(siteService.maybeCompleteMinedOutSite(fakeScene(site), site, hints, { nowMs: 1100 }), false);
     const zero = Object.fromEntries(clouds.map(cloud => [cloud.cloudID, 0]));
     runtime.mergeSpawnState(site.instanceID, { miningRockRemainingByID: zero }, { durable: true, nowMs: 1100 });
     const depleted = runtime.getInstance(site.instanceID);
     assert.equal(siteService._testing.buildMiningRockEntities(depleted, anchor, hints).length, 0);
-    assert.equal(siteService._testing.maybeCompleteMinedOutSite(fakeScene(depleted), depleted, hints, { nowMs: 1200 }), true);
-    assert.equal(catalog.respawnAt(runtime.getPersistedInstance(site.instanceID)), 1200 + catalog.DAY_MS);
-    assert.equal(universe.buildUniverseSpawnCountMap("gas_nebula", { systemIDs: [site.solarSystemID] })
-      .get(site.solarSystemID), 0, "depleted slots are not advertised as active");
-    assert.equal(universe.advanceUniversePersistentSites({ nowMs: 1200 + catalog.DAY_MS - 1,
+    tick(depleted, 1200);
+    store.flushTableAsync("dungeonRuntimeState");
+    await store.waitForTableFlush("dungeonRuntimeState");
+    const saved = runtime.getPersistedInstance(site.instanceID);
+    assert.equal(saved.lifecycleState, "completed");
+    assert.equal(catalog.respawnAt(saved), 1200 + DAY);
+    assert.equal(gasSites.findGasSites(site.solarSystemID).length, 0, "depleted sites are not advertised as active");
+    assert.equal(gasSites.inspectGasSites(site.solarSystemID)[0].respawnAtMs, 1200 + DAY);
+    // Neither LU's pass nor stock's own site timer moves it on before the 24 hours are over.
+    assert.equal(service.pass(1200 + DAY - 1), 0);
+    assert.equal(universe.advanceUniversePersistentSites({ nowMs: 1200 + DAY - 1,
       systemIDs: [site.solarSystemID] }).rotatedCount, 0);
-  } finally { runtime.purgeInstances([site.instanceID]); }
+    assert.equal(runtime.getInstance(site.instanceID).lifecycleState, "completed");
+  } finally { purgeGas(); }
 });
 
-test("signature upgrade keeps authored and legacy cloud identity/remainders, progress and wrong-band lifetime", { skip }, () => {
+// Stock's own wake of a system, as at a ship's arrival: what it plans is opened, what it does not want is removed.
+function wake(systemID, nowMs) {
+  assert.equal(universe.ensureSystemUniversePersistentSites(systemID, { nowMs, force: true, includeMining: false }).success, true);
+}
+// The number 1.0.2 gave its gas site, and the one stock plans for its own gas in that system.
+const oldNumber = systemID => 6_520_000_000_000 + systemID * 1_000 + 1;
+// A gas site as 1.0.2 saved it: number, key, origin and place are the real ones.
+function createOldSite(systemID, row) {
+  const siteID = oldNumber(systemID), rotationIndex = 3;
+  const old = runtime.createInstance({ templateID: `client-dungeon:${row.dungeonID}`, solarSystemID: systemID,
+    siteKey: `sceneanomalysite:${systemID}:${siteID}`, siteFamily: "gas", siteKind: "anomaly", siteOrigin: "universe_dungeon",
+    instanceScope: "shared", lifecycleState: "active", nowMs: 1000, expiresAtMs: 1000 + DAY,
+    position: { ...universe.buildUniverseSitePlacement(systemID, "gas_nebula", 0, rotationIndex).position },
+    runtimeFlags: { universeSeeded: true, universePersistent: true },
+    metadata: { siteID, providerID: "sceneAnomalySite", spawnFamilyKey: "gas_nebula", label: row.name,
+      gasPolicyVersion: 1, slotIndex: 0, rotationIndex } });
+  assert.equal(old.siteOrigin, "universe_dungeon", "stock's wake reads only its own origins: with another one the rows prove nothing");
+  return old;
+}
+
+// 1.0.2 rewrote the older signature sites in place. That rewrite is gone (stock's sites are stock's); what it
+// protected is asked of the sites a 1.0.2 world brings along: worked as saved until their own time is over.
+// Red without asOwnSite: the number is still stock's, and at the wake stock opens no site beside it. Red without
+// LU's origin: stock's site opens on the same spot. Red without the 24 h pause: pass() at the end changes nothing
+// more, or the next site opens a day early.
+for (const end of ["its lifetime is over", "it is mined out"])
+test(`a 1.0.2 site keeps identity, cloud remainders, progress and lifetime; the next one opens 24h after ${end}`, { skip }, () => {
   setup();
-  const def = definition();
-  delete def.metadata.gasPolicyVersion;
-  def.siteKind = "signature"; def.entryObjectTypeID = 28354;
-  def.siteKey = `scenesignaturesite:${def.solarSystemID}:${def.metadata.siteID}`;
-  def.metadata.providerID = "sceneSignatureSite";
-  const old = runtime.createInstance({ ...def, lifecycleState: "active", nowMs: 1000 });
+  const group = groupOf(gasService(), "highsec"), [systemID, nextSystemID] = group.members;
+  const row = catalog.SITE_ROWS.find(entry => entry.valueBand === "lowsec"); // wrong band on purpose: it stays until its end
+  const siteID = oldNumber(systemID), old = createOldSite(systemID, row);
   try {
-    const resources = require("../src/services/mining/miningResourceSiteService");
-    const legacy = resources.snapshotLegacyGasMembers(old);
-    assert.ok(legacy.length >= 14);
-    const cloud = legacy[0];
-    assert.equal(store.write("miningRuntimeState", `/systems/${old.solarSystemID}/entities/${cloud.entityID}`,
-      { ...cloud, siteInstanceID: old.instanceID, remainingQuantity: 7 }).success, true);
     const hints = old.spawnState.populationHints || authority.getTemplateByID(old.templateID).populationHints;
-    const authored = siteService.listGasCloudDescriptors(old, hints)[0];
-    runtime.mergeSpawnState(old.instanceID, { miningRockRemainingByID: { [authored.cloudID]: 9 },
+    const all = siteService.listGasCloudDescriptors(old, hints), [cloud] = all;
+    runtime.mergeSpawnState(old.instanceID, { miningRockRemainingByID: { [cloud.cloudID]: 9 },
       encounterStatesByKey: { saved: { spawnedAtMs: 10, completedAtMs: 11, remainingEntityIDs: [] } } }, { durable: true });
     const before = runtime.getInstance(old.instanceID);
-    runtime.reconcileUniverseSeededInstances([], { systemIDs: [old.solarSystemID], nowMs: 1500 });
-    const migrated = runtime.getPersistedInstance(old.instanceID);
-    assert.equal(migrated.siteKind, "anomaly"); assert.equal(migrated.metadata.gasLegacy, true);
-    assert.deepEqual(migrated.timers, before.timers);
-    assert.deepEqual(migrated.spawnState.encounterStatesByKey, before.spawnState.encounterStatesByKey);
-    assert.equal(migrated.spawnState.gasLegacyMembers[0].remainingQuantity, 7);
-    const descriptors = siteService.listGasCloudDescriptors(migrated, hints);
-    assert.equal(descriptors.find(row => row.cloudID === cloud.entityID).remainingQuantity, 7);
-    assert.equal(descriptors.find(row => row.cloudID === authored.cloudID).remainingQuantity, 9);
-    assert.equal(new Set(descriptors.map(row => row.cloudID)).size, descriptors.length);
-    const entities = siteService._testing.buildMiningRockEntities(migrated, siteService.buildSiteEntity(migrated), hints);
-    assert.equal(entities.find(row => row.itemID === cloud.entityID).miningRemainingQuantity, 7);
-    runtime.reconcileUniverseSeededInstances([], { systemIDs: [old.solarSystemID], nowMs: 2000 });
-    assert.deepEqual(runtime.getInstance(old.instanceID).spawnState.gasLegacyMembers, migrated.spawnState.gasLegacyMembers);
-    assert.equal(runtime.listInstancesBySystem(old.solarSystemID).length, 1);
-    assert.equal(universe.listDesiredUniverseDungeonSiteDefinitions([old.solarSystemID], 2000,
-      { families: ["gas_nebula"] }).definitions.length, 0, "legacy deposits block replacement quotas until drained");
-    const authoredIDs = descriptors.filter(row => !migrated.spawnState.gasLegacyMembers
-      .some(member => member.entityID === row.cloudID)).map(row => row.cloudID);
-    runtime.mergeSpawnState(old.instanceID, {
-      miningRockRemainingByID: Object.fromEntries(authoredIDs.map(id => [id, 0])),
-      gasLegacyMembers: migrated.spawnState.gasLegacyMembers.map(member => ({ ...member, remainingQuantity: 0 })),
-    }, { durable: true });
-    const drained = runtime.getInstance(old.instanceID);
-    assert.equal(siteService._testing.maybeCompleteMinedOutSite(fakeScene(drained), drained, hints, { nowMs: 2500 }), true,
-      "frozen zero legacy quantities count as persisted depletion on an unloaded grid");
-  } finally { runtime.purgeInstances([old.instanceID]); }
+    const service = gasService();
+    service.index(); // the first look of the new version
+    const kept = runtime.getInstance(old.instanceID);
+    // All but its number and the numbers of its clouds: those are free ones now, stock's site has the old ones.
+    assert.notEqual(kept.metadata.siteID, siteID);
+    const { luFormerSiteID, ...metadata } = kept.metadata;
+    assert.equal(luFormerSiteID, siteID, "remembered for the ships saved inside");
+    const plan = before.spawnState.encounterStatesByKey;
+    assert.deepEqual([kept.instanceID, kept.siteKey, kept.templateID, { ...metadata, siteID }, kept.timers, kept.position, kept.spawnState.encounterStatesByKey],
+      [before.instanceID, before.siteKey, before.templateID, before.metadata, before.timers, before.position, plan]);
+    const clouds = siteService.listGasCloudDescriptors(kept, hints);
+    const amounts = list => list.map(entry => [entry.typeID, entry.originalQuantity, entry.remainingQuantity]);
+    assert.deepEqual(amounts(clouds), amounts(siteService.listGasCloudDescriptors(before, hints)));
+    const [found] = gasSites.findGasSites(systemID);
+    assert.equal(found.instanceID, old.instanceID, "pilots still find it");
+    assert.equal(found.clouds.length, all.length);
+    assert.equal(new Set(found.clouds.map(entry => entry.cloudID)).size, all.length);
+    assert.equal(found.clouds.find(entry => entry.cloudID === clouds[0].cloudID).remainingQuantity, 9);
+    const entities = siteService._testing.buildMiningRockEntities(kept, siteService.buildSiteEntity(kept), hints);
+    assert.equal(entities.find(entity => entity.itemID === clouds[0].cloudID).miningRemainingQuantity, 9);
+    assert.equal(service.onSystemWake(systemID, 2000), null, "the old site blocks a second one");
+    // A ship enters, twice: stock opens its own gas (100 % of the systems, see setup) and clears the gas sites its plan does not
+    // want (the plain one here), but not a running 1.0.2 site.
+    const plain = runtime.createInstance({ templateID: old.templateID, solarSystemID: systemID, siteKey: `${old.siteKey}:plain`,
+      siteFamily: "gas", siteKind: "signature", siteOrigin: old.siteOrigin, lifecycleState: "active", nowMs: 1000,
+      expiresAtMs: 1000 + DAY, position: old.position, runtimeFlags: { universeSeeded: true, universePersistent: true },
+      metadata: { siteID: siteID + 50, slotIndex: 50, spawnFamilyKey: "gas_nebula" } });
+    wake(systemID, 2000); wake(systemID, 2100);
+    assert.equal(runtime.getInstance(plain.instanceID), null, "the clearing ran");
+    const spared = runtime.getInstance(old.instanceID);
+    assert.ok(spared, "a half-mined site is still there when the player logs in");
+    assert.deepEqual([spared.lifecycleState, spared.siteKind, spared.timers, spared.spawnState],
+      ["active", "anomaly", kept.timers, kept.spawnState]);
+    // Stock's own sites stand beside it: another place, and no number of an entry point or a cloud twice.
+    const stock = runtime.listInstancesByFamily("gas").filter(entry => entry.instanceID !== old.instanceID)
+      .map(entry => runtime.getInstance(entry.instanceID));
+    const sameNumber = stock.find(entry => entry.metadata.siteID === siteID);
+    assert.ok(sameNumber, "stock uses the very number the old site had");
+    assert.deepEqual(siteService.listGasCloudDescriptors(sameNumber, hints).map(entry => entry.cloudID), all.map(entry => entry.cloudID),
+      "and that number makes the cloud numbers: only a free one keeps the two sites apart");
+    assert.ok(stock.every(entry => entry.metadata.siteID !== kept.metadata.siteID));
+    assert.ok(stock.every(entry => Math.hypot(...["x", "y", "z"].map(axis => entry.position[axis] - old.position[axis])) > 1e6),
+      "not on top of the old one");
+    const stockClouds = stock.flatMap(entry => siteService.listGasCloudDescriptors(entry, authority.getTemplateByID(entry.templateID).populationHints));
+    assert.ok(stockClouds.length > 0);
+    assert.equal(new Set([...clouds, ...stockClouds].map(entry => String(entry.cloudID))).size, clouds.length + stockClouds.length);
+    const stockIDs = new Set(stock.map(entry => entry.instanceID));
+    const groupRows = () => runtime.listInstancesByFamily("gas").filter(entry => !stockIDs.has(entry.instanceID));
+    let endedAt = 1000 + DAY;
+    if (end === "it is mined out") {
+      endedAt = 2500;
+      runtime.mergeSpawnState(old.instanceID, { miningRockRemainingByID: Object.fromEntries(clouds.map(entry => [entry.cloudID, 0])) },
+        { durable: true, nowMs: 2400 });
+      const drained = runtime.getInstance(old.instanceID);
+      assert.equal(siteService.maybeCompleteMinedOutSite(fakeScene(drained), drained, hints, { nowMs: endedAt }), true,
+        "saved zero amounts count as mined out on an unloaded grid");
+    } else {
+      assert.equal(service.pass(endedAt - 1), 0);
+      assert.equal(runtime.getInstance(old.instanceID).lifecycleState, "active");
+      assert.equal(service.pass(endedAt), 1);
+    }
+    assert.deepEqual(groupRows().map(entry => [entry.instanceID, TERMINAL.has(entry.lifecycleState)]), [[old.instanceID, true]], "ended, nothing else yet");
+    // As in 1.0.2 the group then has no gas for 24 hours, also over a restart; after that it moves on without a visit.
+    for (const waiting of [service, gasService()]) {
+      assert.equal(waiting.pass(endedAt + DAY - 1), 0);
+      assert.ok(groupRows().every(entry => entry.lifecycleState !== "active"), "24 hours without gas");
+      assert.equal(waiting.onSystemWake(systemID, endedAt + DAY - 1), null, "a visit does not shorten the wait");
+    }
+    const next = gasService();
+    assert.equal(next.pass(endedAt + DAY), 1);
+    const rows = groupRows();
+    assert.deepEqual(rows.map(entry => [entry.solarSystemID, entry.lifecycleState]), [[nextSystemID, "active"]]);
+    assert.equal(rows[0].runtimeFlags.luOwnedSite, true);
+    assert.equal(next.pass(endedAt + DAY), 0);
+    assert.ok([...stockIDs].every(id => runtime.getInstance(id)?.lifecycleState === "active"), "LU never touches stock's sites");
+  } finally { purgeGas(); }
+});
+
+// A pilot logs in: the real login step (scene/sessions.js attachSession) with its real check of the saved site, up to
+// the point where the ship enters the grid.
+function login(systemID, spaceState) {
+  const sessions = require("../src/space/runtime/scene/sessions"), access = require("../src/space/runtime/scene/missionAccess");
+  const entered = new Error("the ship enters the grid");
+  let ship = null;
+  const scene = Object.assign(Object.create(access), { systemID, sceneKey: `solar:${systemID}`, sceneKind: "solar", instanceID: null,
+    sceneDescriptor: null, sessions: new Map(), dynamicEntities: { set: (id, entity) => { ship = entity; throw entered; } },
+    getCurrentSimTimeMs: () => 2000, getTimeDilation: () => 1, getCurrentFileTime: () => 0n });
+  assert.throws(() => sessions.attachSession.call(scene, { clientID: "gas-login", characterID: 0 },
+    { itemID: 900009510, typeID: 670, spaceState }, { spawnStopped: true, skipLegacyStationNormalization: true }), error => error === entered);
+  return ship;
+}
+// Lock, mine, dock and gate all ask canEntitiesInteractLocally first.
+const mayAct = (ship, targets) => targets.map(target =>
+  require("../src/space/destiny/identity/interactionScope").canEntitiesInteractLocally(ship, target));
+
+// What a ship saves inside a site, and in warp to one.
+const around = [{ kind: "station", itemID: 60003760 }, { kind: "stargate", itemID: 50000056 }, { kind: "ship", itemID: 5 }];
+const inside = (instance, number) => ({ position: { ...instance.position }, dungeonCurrentInstanceID: instance.instanceID,
+  dungeonCurrentRoomKey: "room:entry", dungeonCurrentSiteID: number });
+const away = { x: 5e11, y: 0, z: 0 }, landing = ({ position }) => ({ x: position.x + 9000, y: position.y, z: position.z });
+const warping = (instance, number) => ({ position: away, savedWarpLanding: { targetPoint: landing(instance),
+  destinationStaticInstanceID: instance.instanceID, destinationDungeonRoomKey: null, destinationDungeonSiteID: number } });
+
+// Red without the call in attachSession, without luFormerSiteID in the row (inside, in warp), and without the release
+// of an ended site: the ship is marked invalid and mayAct is false for everything, on every later login too.
+test("a pilot saved inside a 1.0.2 gas site, or in warp to it, can act after the update, also when it ended meanwhile", { skip }, () => {
+  setup();
+  // Its own service: listing the groups is already a look at the saved sites, and the old one must be there first.
+  const service = gasService(), [systemID] = groupOf(gasService(), "highsec").members;
+  const old = createOldSite(systemID, catalog.SITE_ROWS.find(entry => entry.valueBand === "highsec")), siteID = oldNumber(systemID);
+  try {
+    service.index(); wake(systemID, 2000);
+    const row = runtime.getInstance(old.instanceID), number = row.metadata.siteID;
+    assert.notEqual(number, siteID);
+    const [cloud] = siteService._testing.buildMiningRockEntities(row, siteService.buildSiteEntity(row),
+      row.spawnState.populationHints || authority.getTemplateByID(row.templateID).populationHints);
+    for (const saved of [inside(row, siteID), warping(row, siteID), inside(row, number)]) {
+      const ship = login(systemID, saved);
+      assert.deepEqual([ship.dungeonCurrentInstanceID, ship.dungeonCurrentSiteID], [old.instanceID, number], "in its site, under the new number");
+      assert.deepEqual(mayAct(ship, [cloud, ...around]), [true, true, true, true]);
+      assert.deepEqual(ship.position, saved.savedWarpLanding ? landing(row) : { ...row.position });
+    }
+    // Only the site's own former number: any other is still refused, and stock's site keeps the number it has now.
+    assert.deepEqual(mayAct(login(systemID, inside(row, siteID + 1)), [cloud, ...around]), [false, false, false, false]);
+    const stock = runtime.listInstancesByFamily("gas").find(entry => entry.metadata.siteID === siteID);
+    assert.ok(stock, "stock's own gas site has the old number (100 % of the systems, see setup)");
+    const guest = login(systemID, inside(runtime.getInstance(stock.instanceID), siteID));
+    assert.deepEqual([guest.dungeonCurrentInstanceID, guest.dungeonCurrentSiteID], [stock.instanceID, siteID]);
+    // Ended while the pilot was away. LU keeps the row for 24 hours, so stock does not see that the site is gone.
+    assert.equal(service.pass(1000 + DAY), 1);
+    const own = openSite(service, 2000, groupOf(service, "lowsec"));
+    runtime.setLifecycleState(own.instanceID, "completed", { nowMs: 2000, completedAtMs: 2000, lifecycleReason: "depleted" });
+    for (const [instance, wanted] of [[row, siteID], [row, number], [own, own.metadata.siteID]]) {
+      const ship = login(instance.solarSystemID, inside(instance, wanted));
+      assert.equal(ship.dungeonCurrentInstanceID ?? null, null, "the ship is free");
+      assert.deepEqual(mayAct(ship, around), [true, true, true]);
+    }
+    const late = login(systemID, warping(row, siteID));
+    assert.deepEqual([late.dungeonCurrentInstanceID ?? null, late.position, ...mayAct(late, around)], [null, away, true, true, true]);
+  } finally { purgeGas(); }
+});
+
+// Wormhole sites of 1.0.2 are in no LU group: they keep their number and run out as saved (evejsGasShare.js). Red
+// without runningOut: the visit takes the site away. Red without the release of an ended site: the ship cannot act.
+test("a pilot saved inside a 1.0.2 wormhole gas site, or in warp to it, can act after the update, also when it ended meanwhile", { skip }, () => {
+  setup();
+  const { systemID } = hosts.find(row => row.plan.band === "wormhole");
+  const [definition] = universe.listDesiredUniverseDungeonSiteDefinitions([systemID], 1000, { families: ["wormhole_gas"] }).definitions;
+  const siteID = definition.metadata.siteID;
+  const old = runtime.createInstance({ ...definition, siteKind: "anomaly", siteKey: `sceneanomalysite:${systemID}:${siteID}`,
+    metadata: { ...definition.metadata, gasPolicyVersion: 1, definitionHash: "1.0.2" }, lifecycleState: "active", nowMs: 1000 });
+  try {
+    gasService().index(); wake(systemID, 2000);
+    const row = runtime.getInstance(old.instanceID);
+    assert.equal(row?.metadata.siteID, siteID, "still there after a visit, under its own number");
+    assert.equal(runtime.listInstancesBySystem(systemID).filter(entry => entry.metadata.siteID === siteID).length, 1);
+    const [cloud] = siteService._testing.buildMiningRockEntities(row, siteService.buildSiteEntity(row),
+      row.spawnState.populationHints || authority.getTemplateByID(row.templateID).populationHints);
+    for (const saved of [inside(row, siteID), warping(row, siteID)]) {
+      const ship = login(systemID, saved);
+      assert.deepEqual([ship.dungeonCurrentInstanceID, ship.dungeonCurrentSiteID], [old.instanceID, siteID]);
+      assert.deepEqual(mayAct(ship, [cloud, ...around]), [true, true, true, true]);
+    }
+    assert.deepEqual(mayAct(login(systemID, inside(row, siteID + 1)), [cloud, ...around]), [false, false, false, false]);
+    runtime.setLifecycleState(old.instanceID, "completed", { nowMs: 2000, completedAtMs: 2000, lifecycleReason: "depleted" });
+    const free = () => { for (const saved of [inside(row, siteID), warping(row, siteID)]) {
+      const ship = login(systemID, saved);
+      assert.equal(ship.dungeonCurrentInstanceID ?? null, null); assert.deepEqual(mayAct(ship, around), [true, true, true]);
+    } };
+    free(); wake(systemID, 2100); free();
+    universe.advanceUniversePersistentSites({ nowMs: 2200, systemIDs: [systemID], emitExpiryEvents: false });
+    assert.equal(runtime.getInstance(old.instanceID), null, "cleared by stock"); free();
+  } finally { purgeGas(); }
 });
 
 test("R1-a: a held/failed sync flush does not throw or block the gas rotation; one successor, replay does nothing", { skip }, () => {
   setup();
-  const site = runtime.createInstance({ ...definition(), lifecycleState: "active", nowMs: 1000 });
+  const service = gasService(), site = openSite(service);
   try {
     runtime.setLifecycleState(site.instanceID, "completed", { nowMs: 1200, completedAtMs: 1200,
       lifecycleReason: "depleted", durable: true });
-    const due = 1200 + catalog.DAY_MS;
-    const next = universe._testing.buildRotationDefinitionFromInstance(runtime.getInstance(site.instanceID), due);
-    assert.ok(next);
-    const action = { instanceID: site.instanceID, nextDefinition: next };
+    const due = 1200 + DAY;
     const original = store.flushTableSync;
     let syncFlushes = 0;
     // A held/busy table answers exactly like this; the row proves the transition never asks.
@@ -185,10 +389,10 @@ test("R1-a: a held/failed sync flush does not throw or block the gas rotation; o
       syncFlushes += 1;
       return { success: false, errorMsg: "INJECTED_GAS_SYNC_FLUSH_FAILURE" };
     };
-    let summary;
-    try { summary = runtime.applyGasSiteTransitions([action], due); }
+    let changes;
+    try { changes = service.pass(due); }
     finally { store.flushTableSync = original; }
-    assert.equal(summary.rotatedCount, 1, "the transition is returned, not thrown (RED on a63e325bf)");
+    assert.equal(changes, 2, "the transition is returned, not thrown: the next site opened, the ended one cleared");
     assert.equal(syncFlushes, 0, "no synchronous flush on the gas transition path");
     // Predecessor pin (kept from the durable-commit row): the transition is not durable by
     // itself, so the durable row is still the predecessor until the async flush lands.
@@ -199,46 +403,32 @@ test("R1-a: a held/failed sync flush does not throw or block the gas rotation; o
     const siteKeys = gasRows.map(row => row.siteKey);
     assert.equal(new Set(siteKeys).size, siteKeys.length, `no duplicate siteKey (${JSON.stringify(siteKeys)})`);
     assert.notEqual(gasRows[0].solarSystemID, site.solarSystemID, "the successor is the new rotation");
-    assert.equal(runtime.applyGasSiteTransitions([action], due).rotatedCount, 0,
-      "replaying the old instance ID does nothing");
+    assert.equal(service.pass(due), 0, "a second pass does nothing");
+    assert.equal(gasService().pass(due), 0, "nor does the first pass after a restart");
     assert.equal(runtime.listInstancesByFamily("gas").length, 1, "replay creates no second successor");
-  } finally { runtime.purgeInstances(runtime.listInstancesByFamily("gas").map(row => row.instanceID)); }
+  } finally { purgeGas(); }
 });
 
-// Safety pin, not a RED row: on a63e325bf this pass already called flushOwnerState (its async
-// flush handoff predates the non-durable commit), so the row passes on both builds. It guards
-// the handoff from being dropped; the RED half of Item 4 P1 is R1-a/R1-b in gasSites.test.js.
-test("R1-a2: the scheduler pass that expires gas queues the dungeon table's async flush in the same pass", { skip }, async () => {
+test("R1-a2: a pass that ends a site needs nobody to ask for the save: the row reaches the disk by itself", { skip }, async () => {
   setup();
-  const { createGlobalSiteSchedulerRuntime } = require("../src/services/dungeon/globalSiteSchedulerRuntime");
-  const gasSite = runtime.createInstance({ ...definition(), lifecycleState: "active", nowMs: 1000 });
-  const gasExpiry = runtime.getInstance(gasSite.instanceID).timers.expiresAtMs;
-  assert.ok(gasExpiry > 1000);
-  const scheduled = [];
-  const scheduler = { schedule: async job => { scheduled.push(job); return job; }, cancel: async () => true, list: async () => [] };
-  const flushCalls = [];
-  // flushOwnerState is the scheduler's own handoff: the only place the now non-durable gas row is queued.
-  const owner = createGlobalSiteSchedulerRuntime({ database: { flushTableAsync: table => flushCalls.push(table) } });
-  owner.bindDurableScheduler(scheduler);
+  const service = gasService(), site = openSite(service);
   try {
-    const job = owner.buildDurableGlobalSiteLifecycleJob(gasExpiry);
-    assert.equal(job.payload.instanceID, gasSite.instanceID);
-    const outcome = await owner.handleDurableGlobalSiteLifecycle(job, { nowMs: gasExpiry });
-    assert.equal(outcome.stale, false);
-    assert.equal(outcome.expired, 1, "the pass returns the transition (safety pin, green on both builds)");
-    assert.ok(flushCalls.includes("dungeonRuntimeState"),
-      `the same pass queues the dungeon table's async flush (${JSON.stringify(flushCalls)})`);
-    assert.equal(runtime.getInstance(gasSite.instanceID).lifecycleState, "despawned");
-  } finally {
-    owner.unbindDurableScheduler(scheduler);
-    runtime.purgeInstances(runtime.listInstancesByFamily("gas").map(row => row.instanceID));
-  }
+    store.flushTableAsync("dungeonRuntimeState");
+    await store.waitForTableFlush("dungeonRuntimeState");
+    assert.equal(runtime.getPersistedInstance(site.instanceID).lifecycleState, "active");
+    assert.equal(service.pass(site.timers.expiresAtMs), 1, "the pass returns the transition");
+    assert.equal(runtime.getInstance(site.instanceID).lifecycleState, "despawned");
+    const until = Date.now() + 30_000;
+    while (runtime.getPersistedInstance(site.instanceID).lifecycleState === "active" && Date.now() < until)
+      await new Promise(resolve => setTimeout(resolve, 100));
+    assert.equal(runtime.getPersistedInstance(site.instanceID).lifecycleState, "despawned", "saved within 30 s");
+  } finally { purgeGas(); }
 });
 
-test("an expired ambient gas site keeps its 24h respawn and does not freeze the one global site timer", { skip }, async () => {
+test("an expired gas site keeps its 24h respawn and is never on stock's one global site timer, so it cannot freeze it", { skip }, async () => {
   setup();
   const { createGlobalSiteSchedulerRuntime } = require("../src/services/dungeon/globalSiteSchedulerRuntime");
-  const gas = runtime.createInstance({ ...definition(), lifecycleState: "active", nowMs: 1000 });
+  const service = gasService(), gas = openSite(service);
   const otherHost = hosts.find(row => row.systemID !== gas.solarSystemID && row.plan.band === "highsec").systemID;
   const otherDef = universe.listDesiredUniverseDungeonSiteDefinitions([otherHost], 1000,
     { families: ["gas_nebula"] }).definitions[0];
@@ -260,15 +450,14 @@ test("an expired ambient gas site keeps its 24h respawn and does not freeze the 
   owner.bindDurableScheduler(scheduler);
   try {
     // The gas site runs out the way the live lifecycle expires it (despawned, despawnAtMs = now).
-    universe.advanceUniversePersistentSites({ nowMs: gasExpiry, systemIDs: [gas.solarSystemID] });
+    assert.equal(service.pass(gasExpiry), 1);
     const expired = runtime.getInstance(gas.instanceID);
     assert.equal(expired.lifecycleState, "despawned");
     const due = catalog.respawnAt(expired);
-    assert.equal(due, gasExpiry + catalog.DAY_MS);
-    // (b) Its boundary is the 24h gas respawn, not an immediate rotation.
+    assert.equal(due, gasExpiry + DAY);
+    // (b) Its respawn is LU's own: stock's timer has no boundary for it, so no immediate rotation either.
     assert.deepEqual(universe.getUniversePersistentLifecycleBoundariesBySystem(gasExpiry + 2000,
-      { systemIDs: [gas.solarSystemID] }).map(row => [row.instanceID, row.phase, row.boundaryAtMs]),
-    [[gas.instanceID, "gas-respawn", due]]);
+      { systemIDs: [gas.solarSystemID] }), []);
     // A world whose old build dead-lettered the bad rotation job heals at the next boot reconcile.
     const deadJobID = `global-site:${gas.instanceID}:rotation:${gasExpiry}:advance`;
     listed = [{ jobID: deadJobID, type: owner.DURABLE_LIFECYCLE_JOB_TYPE, state: "dead-letter", attempt: 25 }];
@@ -293,17 +482,18 @@ test("an expired ambient gas site keeps its 24h respawn and does not freeze the 
       "the other site expired and rotated instead of waiting behind the gas site");
     assert.ok(!job || job.payload.boundaryAtMs > nowMs, "nothing is left due: the timer is settled");
     runtime.purgeInstances(runtime.listInstancesByFamily("combat").map(row => row.instanceID));
-    // (b) The gas site keeps waiting until its 24h respawn, then the same timer replaces it.
-    const early = owner.buildDurableGlobalSiteLifecycleJob(due - 1);
-    assert.equal(early.payload.instanceID, gas.instanceID);
-    assert.equal(early.payload.boundaryAtMs, due);
+    // (b) The gas site keeps waiting until its 24h respawn, then LU's pass replaces it. Stock's timer never names it.
+    for (const atMs of [due - 1, due]) {
+      const next = owner.buildDurableGlobalSiteLifecycleJob(atMs);
+      assert.ok(!next || next.payload.instanceID !== gas.instanceID);
+    }
+    assert.equal(service.pass(due - 1), 0);
     assert.equal(universe.advanceUniversePersistentSites({ nowMs: due - 1,
       systemIDs: [gas.solarSystemID] }).rotatedCount, 0);
     assert.equal(runtime.getInstance(gas.instanceID).lifecycleState, "despawned");
-    const outcome = await owner.handleDurableGlobalSiteLifecycle(owner.buildDurableGlobalSiteLifecycleJob(due),
-      { nowMs: due });
-    assert.equal(outcome.stale, false);
+    assert.equal(service.pass(due), 2);
     assert.equal(runtime.getInstance(gas.instanceID), null, "the expired gas site was replaced after 24h");
+    assert.deepEqual(runtime.listInstancesByFamily("gas").map(row => row.lifecycleState), ["active"]);
   } finally {
     owner.unbindDurableScheduler(scheduler);
     runtime.purgeInstances([...new Set([...ids.filter(id => runtime.getInstance(id)), ...["gas", "combat"]
@@ -313,7 +503,7 @@ test("an expired ambient gas site keeps its 24h respawn and does not freeze the 
 
 test("fresh process recovery credits real ship inventory once; cooldown survives restart and replacement rotates exactly once", { skip }, async () => {
   setup();
-  const site = runtime.createInstance({ ...definition(), lifecycleState: "active", nowMs: 1000 });
+  const service = gasService(), group = groupOf(service, "highsec"), site = openSite(service, 1000, group);
   const items = require("../src/services/inventory/itemStore");
   const registry = require("../src/services/chat/shipTypeRegistry");
   const ownerID = 90000999;
@@ -340,7 +530,7 @@ test("fresh process recovery credits real ship inventory once; cooldown survives
     { receiptKey: pending.receiptKey, requireDurable: true }).durable, true);
   runtime.setLifecycleState(site.instanceID, "completed", { nowMs: 1300, completedAtMs: 1300,
     lifecycleReason: "depleted", expiresAtMs: 1400, durable: true });
-  const due = 1300 + catalog.DAY_MS;
+  const due = 1300 + DAY;
   // Let import-time recovery finish while this process still owns the store.
   await new Promise(resolve => setImmediate(resolve));
   await require("../src/services/killmail/killmailPostCommitPipeline").shutdown();
@@ -359,20 +549,23 @@ test("fresh process recovery credits real ship inventory once; cooldown survives
   assert.equal(early.cargo, 3);
   assert.equal(early.settled.spawnState.gasExtraction, null);
   assert.equal(early.settled.spawnState.miningRockRemainingByID[String(cloud.cloudID)], cloud.remainingQuantity - 3);
-  assert.equal(early.outcome.rotatedCount, 0); assert.equal(early.sites.length, 1);
+  assert.equal(early.outcome.rotatedCount, 0); assert.equal(early.changes, 0); assert.equal(early.sites.length, 1);
   // A long offline interval creates one current generation, with lifetime starting now.
-  const offlineNow = due + 365 * catalog.DAY_MS;
+  const offlineNow = due + 365 * DAY;
   const rotated = restart(offlineNow);
-  assert.equal(rotated.outcome.rotatedCount, 1); assert.equal(rotated.sites.length, 1);
+  assert.equal(rotated.outcome.rotatedCount, 0, "not stock's to move");
+  assert.equal(rotated.changes, 2, "one opened, the old one cleared"); assert.equal(rotated.sites.length, 1);
   assert.notEqual(rotated.sites[0].solarSystemID, site.solarSystemID);
+  assert.equal(rotated.sites[0].solarSystemID, group.members[1], "one step on, whatever the time away");
   assert.equal(require("../src/space/securityBands").classifySystem(
     worldData.getSolarSystemByID(rotated.sites[0].solarSystemID)), "highsec");
   assert.equal(rotated.sites[0].timers.createdAtMs, offlineNow);
-  assert.equal(rotated.sites[0].metadata.rotationIndex, 1);
+  assert.equal(rotated.sites[0].metadata.rotationIndex, Math.floor(offlineNow / DAY), "LU counts its sites in days");
+  assert.equal(rotated.sites[0].timers.expiresAtMs, offlineNow + DAY);
   assert.equal(rotated.cargo, 3);
   assert.equal(rotated.receiptPresent, false, "completed source receipt retired before deletion");
   const replay = restart(offlineNow);
-  assert.equal(replay.outcome.rotatedCount, 0); assert.equal(replay.sites.length, 1);
+  assert.equal(replay.outcome.rotatedCount, 0); assert.equal(replay.changes, 0); assert.equal(replay.sites.length, 1);
   assert.equal(replay.sites[0].instanceID, rotated.sites[0].instanceID);
   assert.equal(replay.cargo, 3);
 });

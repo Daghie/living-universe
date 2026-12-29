@@ -792,7 +792,7 @@ function Get-AllPhases {
       Write-Info "npm was not found on PATH."
       return $false
     }
-    Write-Info "Running npm ci in the server directory (this builds native modules and can take a few minutes) ..."
+    Write-Info "Running npm ci in the server directory (this downloads the server packages and can take a few minutes) ..."
     $directory = Join-Path $RepoRoot 'server'
     $exit = Invoke-Tool -FilePath $npm -Arguments @("ci", "--no-audit", "--no-fund") -WorkingDirectory $directory
     if ($exit -eq 0) { Save-EvEJSNpmInstall $directory }

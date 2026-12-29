@@ -2,8 +2,10 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$RepoRoot,
 
+    # 10 minutes of it is for a market lease left by a server that was not stopped cleanly:
+    # the market service then counts down in its tab and starts by itself.
     [ValidateRange(10, 900)]
-    [int]$StartupTimeoutSeconds = 180
+    [int]$StartupTimeoutSeconds = 780
 )
 
 $ErrorActionPreference = "Stop"
@@ -236,6 +238,10 @@ if ($marketBuildRequired) {
     Write-MarketBuildStamp -SourceDigest $marketSourceDigest
 }
 
+# Without Windows Terminal the market gets a plain console, which prints colour codes as text ("<-[2m").
+& node $script:DevTerminal probe | Out-Null
+if ($LASTEXITCODE -ne 0) { $env:NO_COLOR = "1" }
+
 if (-not (Test-Path -LiteralPath $script:MarketDatabase -PathType Leaf)) {
     throw "The market database is missing after startup preparation: $script:MarketDatabase"
 }
@@ -244,6 +250,10 @@ if (-not (Test-Path -LiteralPath $script:MarketExe -PathType Leaf)) {
 }
 
 Write-Host "  Starting Living Universe market service..."
+# An old market that is still closing has the same name: only a process that is new since this launch
+# counts as ours having run.
+$marketProcessName = [System.IO.Path]::GetFileNameWithoutExtension($script:MarketExe)
+$marketIdsBefore = @(Get-Process -Name $marketProcessName -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
 # Started through tools/dev-terminal.js so it lands as a named tab in the shared window rather
 # than in a console titled with the full path to market-server.exe. On a machine without Windows
 # Terminal that helper opens the same separate console as before, titled.
@@ -257,22 +267,37 @@ if ($LASTEXITCODE -ne 0) {
 # The launcher no longer owns the market process handle, so liveness is read from the process
 # table instead of an exit code. The trade is a diagnostic: a crash during startup leaves its own
 # output on screen in the held-open tab, which the exit code never carried.
-$marketProcessName = [System.IO.Path]::GetFileNameWithoutExtension($script:MarketExe)
 $marketSeenRunning = $false
 
-$deadline = [DateTime]::UtcNow.AddSeconds($StartupTimeoutSeconds)
+# A process that has not appeared by then did not start. A slow PC that does start shows the
+# process long before the service answers, and is left to finish.
+$appearSeconds = 30
+$saidWaiting = $false
+$launched = [DateTime]::UtcNow
+$deadline = $launched.AddSeconds($StartupTimeoutSeconds)
 do {
     if (Test-MarketReady) {
         Write-Host "  Market service is ready."
         exit 0
     }
-    $marketRunning = @(Get-Process -Name $marketProcessName -ErrorAction SilentlyContinue).Count -gt 0
-    if ($marketRunning) {
+    $marketProcesses = @(Get-Process -Name $marketProcessName -ErrorAction SilentlyContinue)
+    $marketRunning = $marketProcesses.Count -gt 0
+    if (@($marketProcesses | Where-Object { $marketIdsBefore -notcontains $_.Id }).Count -gt 0) {
         $marketSeenRunning = $true
+    }
+    $waited = ([DateTime]::UtcNow - $launched).TotalSeconds
+    if ($marketRunning) {
+        # still loading or counting down
     } elseif ($marketSeenRunning) {
-        throw "The market service exited during startup. The LU Market tab holds the error it printed."
+        throw "The market service stopped during startup. If you closed or stopped it, just start again; if not, the LU Market tab holds its message."
+    } elseif ($waited -ge $appearSeconds) {
+        throw "The market service did not start: no market-server process after $appearSeconds seconds. Its message stands in the LU Market tab."
+    }
+    if (-not $saidWaiting -and $waited -ge 15) {
+        $saidWaiting = $true
+        Write-Host "  Still waiting for the market service: the LU Market tab shows why it waits and how long."
     }
     Start-Sleep -Milliseconds 500
 } while ([DateTime]::UtcNow -lt $deadline)
 
-throw "The market service did not become ready within $StartupTimeoutSeconds seconds."
+throw "The market service did not become ready within $StartupTimeoutSeconds seconds. The LU Market tab shows why."

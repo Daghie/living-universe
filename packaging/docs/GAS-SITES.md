@@ -4,8 +4,15 @@ Ordinary gas sites are cosmic anomalies: find them in the system scanner and war
 without probes. Mykoserocin nebulae, Cytoserocin nebulae and all nine fullerite
 reservoir types can appear in known space. Fullerite reservoirs also keep their
 wormhole class rules inside wormholes.
+EveJS's own gas sites (scanner signatures) appear beside them; LU's site for a group first appears when a ship
+enters the group's lowest-numbered system.
 
-Gas is scarce. One gas slot is shared by each group of four eligible systems in
+**EveJS's own gas sites stand in only 1 of 4 systems**, known space and wormholes each with its own setting (25
+percent; 100 is EveJS as it is), and an emptied one comes back in its own system. With LU's sites that is about 2.3
+times the gas of 1.0.2 in known space and twice as much in wormholes. What follows describes Living Universe's
+sites, which stay beside them in known space; wormholes have EveJS's sites only.
+
+One LU gas slot is shared by each group of four eligible systems in
 the same security band. Only one system in that group normally holds the site.
 The last group can contain two or three systems; an isolated single system gets
 no slot. Existing surplus sites drain before this limit takes over. An operator's

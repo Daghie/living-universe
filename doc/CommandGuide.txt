@@ -1053,6 +1053,15 @@ Examples:
 - /npcclear system all
 - /npcclear radius 50000 npc
 
+/nuke
+What it does: Destroys every NPC and CONCORD ship on your grid, each as /heal <entityID> 0 would, so each leaves its normal wreck. /npcclear instead removes NPCs and their contents without wrecks.
+Parameters: none.
+Example: /nuke
+Notes:
+- Requires a staff/admin role and a ship in space.
+- Reaches only NPCs your client can see and interact with: another character's private encounter on the same grid, such as a tutorial, is left alone.
+- Mission agents and show ships stay.
+
 /npcminer [amount] [profile|pool|group]
 What it does: Spawns a mining fleet that warps in using mining NPC profiles.
 Parameters:

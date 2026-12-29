@@ -26,6 +26,10 @@
 // stops too. Either way it is logged and the listener opens anyway, and the first sliced pass resumes the
 // start-up from where it stopped, as it always has. beforeListen() never rejects.
 //
+// SLOW IS NOT FAILED. A start-up stopped by the time cap, or boot saves still writing, is not known yet: the outcome says
+// `slow` and carries whenUp(), which the update's readiness check (_secondary/luUpdateGuard.js) waits on. Any other give-up
+// stays a failed start-up.
+//
 // Off: Living Universe gated off, a process that does not own the simulation, or
 // EVEJS_LIVING_UNIVERSE_BOOT_START=0 (a run that compares against the in-tick start).
 //
@@ -48,6 +52,8 @@ const RETRY_DELAY_MS = 1_000;
 // W5 BT-2': a start-up fence waiting for the persistence worker's acknowledgement (error.waitingForWorker) is polled at this
 // interval, without blocking the event loop and without counting a failed attempt; the wall-time cap (MAXIMUM_MS) still ends it.
 const WORKER_WAIT_POLL_MS = 250;
+// How often whenUp() looks again: a pass runs about once a second.
+const LATER_POLL_MS = 1_000;
 
 function createLivingBootStart(deps) {
   const {
@@ -68,6 +74,10 @@ function createLivingBootStart(deps) {
     wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
     // Unref'd: a cap that did not fire must not keep a process alive.
     settleCap = ms => new Promise(resolve => setTimeout(resolve, ms).unref()),
+    // For whenUp(): "everything written so far is on disk" for the boot tables, and those of them whose save was refused.
+    durableSaves = () => Promise.resolve([]),
+    blockedSaves = () => [],
+    idle = ms => new Promise(resolve => setTimeout(resolve, ms).unref()),
   } = deps;
 
   // The boot saves, bounded: "settled in N ms", "still writing after N ms", or the error. Never throws.
@@ -84,10 +94,33 @@ function createLivingBootStart(deps) {
         settleCap(settleMaxMs).then(() => "capped"),
       ]);
       const ms = Math.round(clock() - startedAt);
-      return { settled: outcome === "settled", description: outcome === "settled"
+      return { settled: outcome === "settled", slow: outcome === "capped", description: outcome === "settled"
         ? `boot saves settled in ${ms} ms` : `boot saves still writing after ${ms} ms` };
     } catch (error) {
       return { settled: false, description: `boot saves not awaited (${error && error.message})` };
+    }
+  }
+
+  // After a slow start, with logins open: the passes finish the start-up and this waits for it, by the same rules as above.
+  // -> the outcome of the start-up as it ended, or null when stopped() says the game is stopping. It has no time cap: the
+  // update's watcher keeps its own. tell() hears each time what is still waited for.
+  async function whenUp(stopped = () => false, tell = () => {}) {
+    const failed = (error, extra = {}) => ({ ran: true, done: false, ...extra, error });
+    for (;;) {
+      await idle(LATER_POLL_MS);
+      if (stopped()) return null;
+      const refused = blockedSaves();
+      if (refused.length > 0) return failed(`the save of ${refused.join(", ")} was refused`);
+      const state = getRuntime().getBootStartState();
+      if (state.failedInRow > RETRIES) return failed(state.error);
+      if (!state.up) { tell("start"); continue; }
+      const results = await durableSaves();
+      // Still writing (busy) or held for a moment is asked again; anything else is a refusal.
+      const bad = results.find(item => !item || item.success !== true && item.busy !== true && item.errorMsg !== "TABLE_FLUSH_HELD");
+      if (bad !== undefined) return failed(`boot save flush refused (${bad && bad.errorMsg})`, { persistenceSettled: false });
+      if (results.every(item => item.success === true)) return { ran: true, done: true, persistenceSettled: true };
+      // Busy without a timeout: a write refused for now, not merely slow.
+      tell(results.some(item => item.busy === true && item.timedOut !== true) ? "refused" : "writing");
     }
   }
 
@@ -112,7 +145,7 @@ function createLivingBootStart(deps) {
     try {
       const runtime = getRuntime();
       while (slices < MAXIMUM_SLICES) {
-        if (clock() - startedAt >= maxMs) throw new Error(`not up after ${Math.round(maxMs)} ms`);
+        if (clock() - startedAt >= maxMs) throw Object.assign(new Error(`not up after ${Math.round(maxMs)} ms`), { slow: true });
         slices += 1;
         const sliceStartedAt = clock();
         let up = false;
@@ -157,17 +190,18 @@ function createLivingBootStart(deps) {
         const saves = await settle();
         log.info(`[LivingUniverse] AI pilots started before logins opened: ${started}; ${saves.description}.`);
         return { ran: true, done: saves.settled, slices, persistenceSettled: saves.settled,
-          ...(!saves.settled ? { error: saves.description } : {}) };
+          ...(!saves.settled ? { error: saves.description } : {}), ...(saves.slow ? { slow: true, whenUp } : {}) };
       }
       throw new Error(`no end after ${MAXIMUM_SLICES} slices`);
     } catch (error) {
       log.warn(`[LivingUniverse] Start-up before logins stopped (${error && error.message}) after ${summary()}; ` +
         "logins open now and the first passes finish it.");
-      return { ran: true, done: false, slices, error: error && error.message };
+      return { ran: true, done: false, slices, error: error && error.message,
+        ...(error && error.slow === true ? { slow: true, whenUp } : {}) };
     }
   }
 
-  return { beforeListen };
+  return { beforeListen, whenUp };
 }
 
 let processInstance = null;
@@ -193,6 +227,12 @@ function forProcess() {
       const database = require(path.join(__dirname, "../../../gameStore"));
       return Promise.all(SETTLE_TABLES.map(table => database.waitForTableFlush(table)));
     },
+    durableSaves: () => {
+      const database = require(path.join(__dirname, "../../../gameStore"));
+      return Promise.all(SETTLE_TABLES.map(table => database.flushTableDurable(table)));
+    },
+    blockedSaves: () => require(path.join(__dirname, "../../../gameStore")).getBlockedTables()
+      .filter(table => SETTLE_TABLES.includes(table)),
     notReadyCode: host.NOT_READY_CODE,
     log: require(path.join(__dirname, "../../../utils/logger")),
   });

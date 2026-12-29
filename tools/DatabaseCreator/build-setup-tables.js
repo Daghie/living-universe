@@ -21,6 +21,7 @@ const { readClientStationFacts } = require("./build-station-placements");
 const { buildSkinrMarketAuthority } = require("./build-skinr-economy");
 const { buildWormholeSelections } = require("./build-wormhole-policy");
 const { rebuildDungeonTemplateFacts } = require("./build-dungeon-template-facts");
+const { buildMercenaryOperationLayouts } = require("./build-mercenary-operation-layouts");
 const { buildWormholeTypes, buildExplorationItems, buildExplorationBase } = require("./build-exploration-items");
 const { rebuildStandings, rebuildWormholeUniverse } = require("./rebuild-sde-overlays");
 
@@ -96,6 +97,7 @@ async function compileDungeons(folder, scratch, build, seed, authority, missionA
       `Missing matching SDE gas names for ${template.templateID}`);
   }
   const overlay = selectBaseResourceTemplates(resourcesOverlay);
+  Object.assign(overlay.templatesByID, await buildMercenaryOperationLayouts(folder, build, sdeDir));
   overlay.generatedPackResources = {
     schema: "evejs.generated-pack-resources.v1", clientBuild: build,
     templatesByID: Object.fromEntries(Object.entries(resourcesOverlay.templatesByID)

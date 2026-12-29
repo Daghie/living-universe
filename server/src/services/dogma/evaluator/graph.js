@@ -325,7 +325,13 @@ function createDogmaGraph(staticData) {
       return Array.isArray(item.sideEffectIDs) && item.sideEffectIDs.map(Number).includes(Number(effect.effectID));
     }
     if (category === EFFECT_CATEGORY_PASSIVE) return true;
-    if (category === EFFECT_CATEGORY_ONLINE) return rank >= STATE_RANK.online;
+    if (category === EFFECT_CATEGORY_ONLINE) {
+      // An effect with a cycle time and a capacitor cost is paid for per activation
+      // (warpCoreStabilizerActive, 8121), so being online does not start it.
+      const paidPerActivation = Number(effect.durationAttributeID) > 0 &&
+        Number(effect.dischargeAttributeID) > 0;
+      return rank >= (paidPerActivation ? STATE_RANK.active : STATE_RANK.online);
+    }
     if (category === EFFECT_CATEGORY_ACTIVATION) return rank >= STATE_RANK.active;
     if (category === EFFECT_CATEGORY_OVERLOAD) return rank >= STATE_RANK.overload;
     // dogma/const.py dgmEffSystem (7) and dgmEffDungeon (6): an environment's
@@ -551,6 +557,7 @@ function createDogmaGraph(staticData) {
       sourceItemID: edge.source.item.itemID,
       sourceTypeID: edge.source.item.typeID,
       sourceKind: edge.source.item.kind,
+      sourceCategoryID: edge.source.item.categoryID,
       sourceAttributeID: edge.source.attributeID,
       value: edge.source.literal !== undefined ? edge.source.literal : getValue(edge.source.item.itemID, edge.source.attributeID),
     }));

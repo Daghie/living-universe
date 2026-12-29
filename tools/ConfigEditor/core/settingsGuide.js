@@ -364,10 +364,6 @@ module.exports = {
     label: "Wormholes",
     text: "Turns wormholes on: jumping through them and the automatic connections that appear in wormhole space. Leave on.",
   },
-  wormholeSleeperGuardsEnabled: {
-    label: "Sleeper guards in wormhole mining sites",
-    text: "Wormhole gas reservoirs, ore deposits and the Shattered Debris Field are guarded by Sleepers (with Sleeper loot) in the numbers EVE University lists, instead of pirate ships. Turn off for the old pirate guards.",
-  },
   wormholeLifetimeScale: {
     label: "Wormhole lifetime",
     text: "Multiplies how long wormholes stay open. 1 = normal, 0.5 = half as long, 2 = twice as long.",
@@ -808,6 +804,16 @@ module.exports = {
     text: "The most pirate capital groups in one system at a time. 0 means no limit.",
     advanced: true,
   },
+  asteroidBeltNpcRatEliteRatio: {
+    label: "Elite rat chance",
+    text: "How often a belt frigate or cruiser rat is an elite one, such as a Dire Guristas. 0.01 is one in a hundred.",
+    advanced: true,
+  },
+  asteroidBeltNpcRatEliteBountyFactor: {
+    label: "Elite rat bounty line",
+    text: "A belt rat counts as elite when its bounty is this many times the lowest one of its ship class. 0 makes every rat of a class equally likely.",
+    advanced: true,
+  },
   npcAuthoredStartupEnabled: {
     label: "Custom NPC spawns",
     text: "Turns on the NPC and CONCORD spawns defined in EvEJS's own NPC data files. Off means those custom spawns don't appear.",
@@ -832,6 +838,16 @@ module.exports = {
   crimewatchConcordPodKillEnabled: {
     label: "CONCORD also kills the pod",
     text: "After destroying a criminal's ship, CONCORD also destroys their escape pod.",
+  },
+
+  // ---- Living Universe / Gas sites ----
+  livingUniverseEvejsGasSystemsPercent: {
+    label: "EveJS gas sites in known space (% of systems)",
+    text: "Gas sites you find with probes. 25 = 1 system in 4, always the same ones; 100 = every system. No restart needed. Higher: a newly chosen system gets its site when a ship next enters it. Lower: a site that is open now stays until it is empty or its time is up (at most a day); then none follows there. LU's own gas sites come on top and do not change.",
+  },
+  livingUniverseEvejsWormholeGasSystemsPercent: {
+    label: "EveJS gas sites in wormholes (% of systems)",
+    text: "The same for wormhole space, by its own number. No restart needed. Higher: a newly chosen system gets its site when a ship next enters it. Lower: a site that is open now stays until it is empty or its time is up (at most a day); then none follows there.",
   },
 
   // ---- Economy / HyperNet ----

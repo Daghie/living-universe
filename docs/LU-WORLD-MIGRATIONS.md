@@ -52,6 +52,9 @@ node <new-release>/tools/lu-update.js update --install <existing-install> --dry-
 node <new-release>/tools/lu-update.js update --install <existing-install> --yes
 ```
 
+To bring a world from an older LU folder into a new one, do not copy files and run `migrate` by hand: use
+[`move-world`](LU-UPDATE-UPDATE.md#move-a-world-to-a-new-folder), which does both and can be stopped at any point.
+
 For a source checkout whose program files have already been updated, migrate its saves
 with LU itself. The startup guard refuses an incompatible existing world until this runs:
 
@@ -60,9 +63,18 @@ node tools/lu-update.js migrate --dry-run
 node tools/lu-update.js migrate --yes
 ```
 
+The order is: stop the servers, `migrate`, then Setup or `CreateDatabase`, then the start. Until `migrate`
+has run, every program of this release that would write to a world of an older LU level refuses with
+that same instruction and leaves the save as it was (`server/src/_secondary/luWorldLevelGate.js`): the
+start, Setup, `CreateDatabase`, `refresh-static-data`, `ResetNPCWorld`, the maintenance tools and the
+Config Editor. That keeps the backup `migrate` makes the world as the older release left it.
+
 `--dry-run` inspects compatibility and shows the plan without modifying the installation.
 The apply operation takes and verifies a pinned full backup, then rehearses both databases
-from that single checkpoint before changing the played stores. Linked/external mutable
+from that single checkpoint before changing the played stores. The world is read in full three times: before the backup,
+on the raised trial copy, and in the transaction of the last write. Both later reads must equal the first row for row. A
+step that declares `preservation` is compared by meaning, before and after every step. All locks are renewed during
+these reads; a run that loses one stops and changes nothing. Linked/external mutable
 data, unreadable persistent folders, queued persistence operations, active writers and
 unfenced historical market binaries refuse rather than produce a partial backup claim.
 During a legacy-to-shared Game conversion, LU verifies the logical population and all

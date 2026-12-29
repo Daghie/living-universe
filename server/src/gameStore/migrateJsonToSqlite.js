@@ -163,12 +163,13 @@ async function migrateTable(input) {
   // explicit table boundaries instead of silently letting a long run outlive
   // its maintenance fence.
   database.renewPersistenceOwnerLease();
-  const flush = database.flushTableSync(table);
+  // The persistence worker saves the table; the read below checks what reached disk.
+  const flush = await database.flushDurable();
   if (!flush || flush.success !== true) {
     return {
       table,
       rows: 0,
-      error: `GameStore flush failed: ${flush && flush.errorMsg || "UNKNOWN"}`,
+      error: `GameStore save failed: ${flush && flush.errorMsg || "UNKNOWN"}`,
     };
   }
   database.renewPersistenceOwnerLease();

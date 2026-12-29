@@ -14,7 +14,7 @@ const { applyFlashpointContent } = require("../observatoryFlashpoint/flashpointC
 
 const {
   applyDungeonContentPacks,
-  iterateInstalledContentPacks,
+  initializeContentPacks,
 } = require(path.join(__dirname, "../../contentPacks/contentPackManager"));
 const {
   mergeClientContentPayload,
@@ -133,8 +133,6 @@ function buildTemplateSelectionDescriptor(template = {}) {
     source: copySelectionScalar(source.source),
     siteFamily: copySelectionScalar(source.siteFamily),
     siteKind: copySelectionScalar(source.siteKind),
-    gasPolicyVersion: copySelectionScalar(source.gasPolicyVersion),
-    gasValueBand: copySelectionScalar(source.gasValueBand),
     sourceDungeonID: copySelectionScalar(source.sourceDungeonID),
     archetypeID: copySelectionScalar(source.archetypeID),
     dungeonNameID: copySelectionScalar(source.dungeonNameID),
@@ -255,24 +253,48 @@ function sanitizePayload(payload = {}) {
 }
 
 function buildCache() {
-  const merged = applyDungeonContentPacks(
-    readCoreDungeonAuthorityPayload(),
-    iterateInstalledContentPacks(),
-    { takeOwnership: true },
-  );
-  // The generated pack tables (stock 261126.2: ~240 MB of JSON) are only read while packs merge
-  // (resolve*Binding); nothing reads them from the cached payload, so release them here instead of
-  // keeping them for the life of the process.
-  for (const key of Object.keys(merged)) {
-    if (key.startsWith("generatedPack")) delete merged[key];
-  }
   const payload = sanitizePayload(
     applyFlashpointContent(
-      applyCuratedHackableContent(merged),
+      applyCuratedHackableContent(
+        applyDungeonContentPacks(
+          readCoreDungeonAuthorityPayload(),
+          initializeContentPacks(),
+          { takeOwnership: true }, // LU: the base was read for this call only, no second copy
+        ),
+      ),
     ),
   );
-  require("../../_secondary/gasSiteCatalog").applyGasSitePolicy(payload, name =>
-    require("../inventory/itemTypeRegistry").resolveItemByName(name));
+  const scoutOutpost = payload.templatesByID["client-dungeon:2249"];
+  const scoutExpeditionID = "client-dungeon:2400";
+  const scoutExpedition = payload.templatesByID[scoutExpeditionID];
+  if (scoutOutpost?._contentPack?.id === "evejs.ded-rated-sites" &&
+      scoutExpedition?.metadataOnly === true && scoutExpedition.archetypeID === 31) {
+    // Use the existing playable Scout Outpost layout with the expedition's separate Journal identity.
+    payload.templatesByID[scoutExpeditionID] = {
+      ...scoutOutpost,
+      templateID: scoutExpeditionID,
+      sourceDungeonID: scoutExpedition.sourceDungeonID,
+      archetypeID: scoutExpedition.archetypeID,
+      archetype: scoutExpedition.archetype,
+      dungeonNameID: scoutExpedition.dungeonNameID,
+      descriptionID: scoutExpedition.descriptionID,
+      siteKind: "escalation",
+      randomSpawnEligible: false,
+      dedSpawnAuthority: "escalation_only",
+      clientRoomIDsByRoomKey: {
+        "room:18983": 18175,
+        "room:18984": 18176,
+        "room:18985": 18177,
+      },
+    };
+  }
+  // The generatedPack* facts are input for applyDungeonContentPacks only, and
+  // the templates it built keep what they use. Cached with the payload, the rest
+  // is about 550 MB that nothing reads again.
+  for (const key of Object.keys(payload)) {
+    if (key.startsWith("generatedPack")) delete payload[key];
+  }
+  require("../../_secondary/contentPackBoot").release(initializeContentPacks()); // LU: the payload holds its own copy
   const templatesByID = new Map();
   const securityMissionBindingsByID = new Map();
   const templatesBySourceDungeonID = new Map();
@@ -317,34 +339,22 @@ function buildCache() {
         _contentPack: template._contentPack,
       })));
     }
-    // The merged payload is private to this cache. Normalize its templates in
-    // place so the payload and all lookup indexes share one record instead of
-    // retaining a second top-level copy of every dungeon template.
-    // Stock: compiled packs give a later room's content in the
-    // dungeon's frame; the runtime adds content offsets to the room's anchor
-    // (roomFramePositions.js). That returns the same record unless it had to
-    // convert offsets; a converted copy replaces the payload's record so the
-    // two still share one object.
-    const normalizedTemplate = normalizeTemplateRoomFrameOffsets(template).template;
-    if (normalizedTemplate !== template) {
-      payload.templatesByID[templateID] = normalizedTemplate;
-    }
+    // Compiled packs give a later room's content in the dungeon's frame;
+    // the runtime adds content offsets to the room's anchor (roomFramePositions.js).
     const archetypeID = template?.archetypeID == null ? null : toInt(template.archetypeID, 0);
-    normalizedTemplate.templateID = templateID;
-    normalizedTemplate.source =
-      String(template && template.source || "").trim().toLowerCase() || "unknown";
-    normalizedTemplate.siteFamily =
-      String(template && template.siteFamily || "").trim().toLowerCase() || "unknown";
-    normalizedTemplate.sourceDungeonID =
-      template && template.sourceDungeonID != null
-        ? toInt(template.sourceDungeonID, 0)
-        : null;
-    normalizedTemplate.archetypeID = archetypeID;
-    // Stock 261126.2: native insurgency templates are anomalies.
-    if (isNativeInsurgencyTemplate(templateID, archetypeID)) {
-      normalizedTemplate.siteKind = "anomaly";
-    }
-    // LU #542: Asteroid Belt Remnants gets rocks at the warp-in and loses its station props.
+    const normalizedTemplate = {
+      ...normalizeTemplateRoomFrameOffsets(template).template,
+      templateID,
+      source: String(template && template.source || "").trim().toLowerCase() || "unknown",
+      siteFamily: String(template && template.siteFamily || "").trim().toLowerCase() || "unknown",
+      sourceDungeonID:
+        template && template.sourceDungeonID != null
+          ? toInt(template.sourceDungeonID, 0)
+          : null,
+      archetypeID,
+      ...(isNativeInsurgencyTemplate(templateID, archetypeID) ? { siteKind: "anomaly" } : {}),
+    };
+    // LU: Asteroid Belt Remnants, rocks at the warp-in (#542) and the owner's rare ores.
     require("../../_secondary/beltRemnantSite").patchTemplate(normalizedTemplate);
     templatesByID.set(templateID, normalizedTemplate);
     if (isSecurityAlias) {
@@ -437,7 +447,7 @@ function buildCache() {
       ? payload.clientData.tables.objectiveChainsByID
       : {};
   for (const [objectiveChainID, objectiveChain] of Object.entries(rawObjectiveChainsByID)) {
-    objectiveChainsByID.set(toInt(objectiveChainID, 0), objectiveChain);
+    objectiveChainsByID.set(toInt(objectiveChainID, 0), clone(objectiveChain));
   }
 
   const rawObjectiveTypesByID =
@@ -447,7 +457,7 @@ function buildCache() {
       ? payload.clientData.tables.objectiveTypesByID
       : {};
   for (const [objectiveTypeID, objectiveType] of Object.entries(rawObjectiveTypesByID)) {
-    objectiveTypesByID.set(toInt(objectiveTypeID, 0), objectiveType);
+    objectiveTypesByID.set(toInt(objectiveTypeID, 0), clone(objectiveType));
   }
 
   const rawSpawnProfiles =
@@ -462,7 +472,7 @@ function buildCache() {
     if (!normalizedFamily || !profile || typeof profile !== "object") {
       continue;
     }
-    spawnProfilesByFamily.set(normalizedFamily, profile);
+    spawnProfilesByFamily.set(normalizedFamily, clone(profile));
   }
 
   for (const [family, descriptors] of templateSelectionDescriptorsByFamily.entries()) {
@@ -531,18 +541,8 @@ function initializeDungeonAuthority() {
 }
 
 function getTemplateByID(templateID) {
-  if (String(templateID || "").startsWith("living-universe:pirate-home:")) {
-    return require("../../_secondary/pirateHomeDepositRuntime").getTemplate(templateID);
-  }
-  if (String(templateID || "").startsWith("living-universe:curse-ore:")) {
-    return require("../../_secondary/curseMiningSiteRuntime").getTemplate(templateID);
-  }
-  // LU mission sample seam (b23 sample): the agent-made mission sites live in the LU feature, which
-  // answers null unless it is switched on. They reuse real client dungeon IDs (the client needs one),
-  // so they stay out of this cache and its by-source-dungeon index rather than shadow the CCP template.
-  if (String(templateID || "").startsWith("lu-missions:")) {
-    return require("../../_secondary/luMissionSample/luMissionSampleRegistry").getTemplate(templateID);
-  }
+  const luTemplate = require("../../_secondary/dungeonRuntimeSeams").siteTemplate(templateID); // LU's own sites
+  if (luTemplate !== undefined) return luTemplate;
   if (isBannedDungeonTemplateID(templateID)) {
     return null;
   }
@@ -561,13 +561,8 @@ function listSecurityMissionBindings() {
 }
 
 function getTemplateByIDReadOnly(templateID) {
-  // Living Universe synthetic templates are built per call outside the cache,
-  // so they have no cached record to share; route them the way getTemplateByID does.
-  if (String(templateID || "").startsWith("living-universe:pirate-home:") ||
-      String(templateID || "").startsWith("living-universe:curse-ore:") ||
-      String(templateID || "").startsWith("lu-missions:")) {
-    return getTemplateByID(templateID);
-  }
+  const luTemplate = require("../../_secondary/dungeonRuntimeSeams").siteTemplate(templateID, true); // LU's own sites
+  if (luTemplate !== undefined) return luTemplate;
   if (isBannedDungeonTemplateID(templateID)) return null;
   return readOnlyView(ensureCache().templatesByID.get(String(templateID || "").trim()));
 }

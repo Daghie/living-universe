@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, bail};
-use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
+use rusqlite::{Connection, ErrorCode, OpenFlags, OptionalExtension, params};
 
 pub const WRITER_FENCE_PROTOCOL: u32 = 1;
 const LEASE_MS: i64 = 600_000;
@@ -108,6 +108,67 @@ fn renew_owner(path: &Path, instance: &str, epoch: i64, lease_ms: i64) -> Result
     Ok(())
 }
 
+/// The writer row is still held. The claim is refused without touching anything;
+/// callers may try again, but never take the row over before it expires.
+#[derive(Debug)]
+pub struct LeaseHeld {
+    pub role: String,
+    pub expires_at_ms: i64,
+}
+
+impl LeaseHeld {
+    pub fn remaining(&self) -> Duration {
+        Duration::from_millis(self.expires_at_ms.saturating_sub(now_ms()).max(0) as u64)
+    }
+}
+
+impl std::fmt::Display for LeaseHeld {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let minutes = self.remaining().as_millis().div_ceil(60_000).max(1);
+        if self.role == OWNER_ROLE {
+            write!(
+                f,
+                "market database is in use by {}. Nothing is lost. If no other market server is running, \
+                 the last one was stopped without giving the market back; it frees itself in about {minutes} minute(s).",
+                self.role
+            )
+        } else {
+            // Any other holder is the LU update tool (its role is "maintenance").
+            write!(
+                f,
+                "market database is held by the LU update tool ({} lease). Nothing is lost. Let the update finish. \
+                 If no update is running, it was stopped without giving the market back; it frees itself in about {minutes} minute(s).",
+                self.role
+            )
+        }
+    }
+}
+
+impl std::error::Error for LeaseHeld {}
+
+/// Another connection kept the file locked past the busy timeout, so nothing was
+/// claimed. Callers may try again under the same rules as for a held lease.
+#[derive(Debug)]
+pub struct ClaimBusy;
+
+impl std::fmt::Display for ClaimBusy {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("the market file is locked by another program")
+    }
+}
+
+impl std::error::Error for ClaimBusy {}
+
+fn claim_error(error: rusqlite::Error) -> anyhow::Error {
+    let busy = error.sqlite_error_code() == Some(ErrorCode::DatabaseBusy);
+    let error = anyhow::Error::from(error);
+    if busy {
+        error.context(ClaimBusy)
+    } else {
+        error
+    }
+}
+
 #[derive(Debug)]
 pub struct WriterFence {
     path: PathBuf,
@@ -153,28 +214,37 @@ impl WriterFence {
         if let Some(size) = page_size_bytes {
             connection.pragma_update(None, "page_size", size)?;
         }
-        let tx = connection.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let tx = connection
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(claim_error)?;
         refuse_unfinished_operation(&path)?;
-        tx.execute_batch(DDL)?;
+        tx.execute_batch(DDL).map_err(claim_error)?;
         let at = now_ms();
-        let busy: Option<String> = tx
+        let busy: Option<LeaseHeld> = tx
             .query_row(
-                "SELECT owner_role FROM _persistence_owners
-            WHERE active=1 AND lease_expires_at>?1 AND (exclusive=1 OR owner_role=?2) LIMIT 1",
+                "SELECT owner_role,lease_expires_at FROM _persistence_owners
+            WHERE active=1 AND lease_expires_at>?1 AND (exclusive=1 OR owner_role=?2)
+            ORDER BY lease_expires_at DESC LIMIT 1",
                 params![at, OWNER_ROLE],
+                |row| {
+                    Ok(LeaseHeld {
+                        role: row.get(0)?,
+                        expires_at_ms: row.get(1)?,
+                    })
+                },
+            )
+            .optional()
+            .map_err(claim_error)?;
+        if let Some(held) = busy {
+            return Err(held.into());
+        }
+        let epoch: i64 = tx
+            .query_row(
+                "SELECT COALESCE(MAX(epoch),0)+1 FROM _persistence_owners WHERE owner_role=?1",
+                [OWNER_ROLE],
                 |row| row.get(0),
             )
-            .optional()?;
-        if let Some(role) = busy {
-            bail!(
-                "market database is in use by {role}; stop every writer and wait for its lease to end"
-            );
-        }
-        let epoch: i64 = tx.query_row(
-            "SELECT COALESCE(MAX(epoch),0)+1 FROM _persistence_owners WHERE owner_role=?1",
-            [OWNER_ROLE],
-            |row| row.get(0),
-        )?;
+            .map_err(claim_error)?;
         let instance = format!(
             "market:{}:{}:{}",
             std::process::id(),
@@ -185,8 +255,8 @@ impl WriterFence {
             VALUES(?1,?2,?3,1,0,?4,?5,NULL) ON CONFLICT(owner_role) DO UPDATE SET
             epoch=excluded.epoch,instance_id=excluded.instance_id,active=1,exclusive=0,
             lease_expires_at=excluded.lease_expires_at,acquired_at=excluded.acquired_at,released_at=NULL",
-            params![OWNER_ROLE, epoch, instance, at+lease_ms, crate::now_rfc3339()])?;
-        tx.commit()?;
+            params![OWNER_ROLE, epoch, instance, at+lease_ms, crate::now_rfc3339()]).map_err(claim_error)?;
+        tx.commit().map_err(claim_error)?;
         // WAL permits the commit hook to read through its own, separate connection.
         // No business schema/data is touched before acquiring the owner above.
         connection.pragma_update(None, "journal_mode", "WAL")?;
@@ -436,6 +506,72 @@ mod tests {
             )
             .unwrap();
         assert_eq!(live, 1);
+    }
+
+    #[test]
+    fn a_held_lease_is_refused_with_the_minutes_left_and_is_not_taken_over() {
+        let file = Fixture::new();
+        let _owner = file.owner(600_000);
+        let row = || -> (i64, String, i64) {
+            Connection::open(&file.0)
+                .unwrap()
+                .query_row(
+                    "SELECT epoch,instance_id,lease_expires_at FROM _persistence_owners",
+                    [],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .unwrap()
+        };
+        let before = row();
+        let error = WriterFence::acquire(file.0.clone(), 600_000, false).unwrap_err();
+        let held = error.downcast_ref::<LeaseHeld>().expect("typed refusal");
+        assert_eq!(held.expires_at_ms, before.2);
+        let text = error.to_string();
+        assert!(text.contains("in about 10 minute(s)"), "{text}");
+        assert!(text.contains("Nothing is lost"), "{text}");
+        assert_eq!(row(), before, "a refusal changes nothing");
+    }
+
+    #[test]
+    fn a_lease_of_the_update_tool_is_told_in_its_own_words() {
+        let file = Fixture::new();
+        let db = Connection::open(&file.0).unwrap();
+        db.execute_batch(DDL).unwrap();
+        db.execute(
+            "INSERT INTO _persistence_owners VALUES('maintenance',1,'update',1,1,?1,'t',NULL)",
+            [now_ms() + 600_000],
+        )
+        .unwrap();
+        let text = WriterFence::acquire(file.0.clone(), 600_000, false)
+            .unwrap_err()
+            .to_string();
+        assert!(text.contains("held by the LU update tool"), "{text}");
+        assert!(!text.contains("market server"), "{text}");
+    }
+
+    #[test]
+    fn a_locked_file_is_reported_as_busy_and_claims_nothing() {
+        let file = Fixture::new();
+        let other = Connection::open(&file.0).unwrap();
+        other.execute_batch("BEGIN IMMEDIATE").unwrap();
+        // Takes the whole busy timeout (5 s).
+        let error = WriterFence::acquire(file.0.clone(), 600_000, false).unwrap_err();
+        assert!(error.downcast_ref::<ClaimBusy>().is_some(), "{error:#}");
+        other.execute_batch("COMMIT").unwrap();
+        drop(file.owner(600_000));
+    }
+
+    #[test]
+    fn a_left_lease_frees_itself_and_a_clean_stop_frees_it_at_once() {
+        let file = Fixture::new();
+        // No heartbeat and no drop: what a killed server leaves behind.
+        let killed = file.owner(2_000);
+        assert!(WriterFence::acquire(file.0.clone(), 2_000, false).is_err());
+        std::thread::sleep(Duration::from_millis(2_200));
+        let next = file.owner(600_000);
+        drop(killed);
+        drop(next);
+        drop(file.owner(600_000));
     }
 
     #[test]

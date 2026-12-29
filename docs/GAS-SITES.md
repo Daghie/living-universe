@@ -1,5 +1,13 @@
 # Gas site authority and persistence
 
+**Since the port to EveJS 261223.2** EveJS places its own gas sites as scanner signatures, and LU keeps its
+known-space anomalies beside them in `server/src/_secondary/knownSpaceGasSites.js` (own site ids, no save field). EveJS's gas
+sites (`gas_nebula`, `wormhole_gas`) stand in only 1 of 4 systems (`server/src/_secondary/evejsGasShare.js`, settings
+`livingUniverseEvejsGasSystemsPercent` and `livingUniverseEvejsWormholeGasSystemsPercent`, 25 each, 100 = plain EveJS).
+The placement, lifecycle-lane and migration paragraphs below describe 1.0.2: those modules are gone. An old LU gas site of
+a 1.0.2 world is worked until its own time is up, then the group's next LU site opens with no ship needed
+(`knownSpaceGasSites.js`, `keepOldGasSites` in `luBoot.js`; checked in the code, not run).
+
 The [player guide](../packaging/docs/GAS-SITES.md) owns gameplay behavior. The
 catalog and selection apply after installed content packs merge, before dungeon
 indexes and immutable selection descriptors are built. The shipped pack remains

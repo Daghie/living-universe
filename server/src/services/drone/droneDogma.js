@@ -16,19 +16,20 @@ const {
   getEffectTypeRecord,
   getLoadedChargeByFlag,
   getFittedModuleItems,
-  getTypeAttributeValue,
   getTypeEffectRecords,
 } = require(path.join(__dirname, "../fitting/liveFittingState"));
 const {
   getCachedCharacterSkillMap,
-  getSkillMutationVersion,
 } = require(path.join(__dirname, "../skills/skillState"));
 const {
-  getExpertSystemMutationVersion,
-} = require(path.join(__dirname, "../skills/expertSystems/expertSystemState"));
+  getLocationDogmaVersion,
+  checkLocationFingerprint,
+  isCrossCheckEnabled,
+} = require(path.join(__dirname, "../character/locationDogmaVersion"));
 const {
-  getDogmaInvalidationVersion,
-} = require(path.join(__dirname, "../character/dogmaInvalidationVersion"));
+  getSkillMapFingerprint,
+  getBoosterExpiryMarker,
+} = require(path.join(__dirname, "../dogma/pilotInputFingerprints"));
 const {
   findItemById,
   findShipItemById,
@@ -38,7 +39,6 @@ const {
 } = require(path.join(__dirname, "../inventory/itemTypeRegistry"));
 const {
   buildGraphOwnedItemAttributeMap,
-  buildGraphShipAttributeMap,
 } = require(path.join(__dirname, "../../space/combat/weaponDogma"));
 const {
   getLocationModifierSourcesForSystem,
@@ -48,9 +48,7 @@ const {
 ));
 const {
   getActiveImplants,
-  getActiveBoosters,
   getActiveImplantLocationModifierSources,
-  getActiveImplantSourceStates,
   getActiveImplantShipModifierEntries,
 } = require(path.join(__dirname, "../dogma/implants/activeImplantModifiers"));
 
@@ -88,12 +86,6 @@ const ATTRIBUTE_ENTITY_CHASE_MAX_DISTANCE =
 const ATTRIBUTE_ORBIT_RANGE = getAttributeIDByNames("orbitRange") || 157;
 const ATTRIBUTE_WARP_SCRAMBLE_STATUS = getAttributeIDByNames("warpScrambleStatus") || 104;
 const ATTRIBUTE_MINING_AMOUNT = getAttributeIDByNames("miningAmount") || 77;
-const ATTRIBUTE_MAX_ACTIVE_DRONES = getAttributeIDByNames("maxActiveDrones") || 352;
-const ATTRIBUTE_DRONE_BANDWIDTH = getAttributeIDByNames("droneBandwidth") || 1271;
-// Pseudo item IDs for drones an unobserved miner never launches. Offset well
-// clear of the pseudo-module band `miningOffGridCycle` issues, so a snapshot
-// list holding both cannot have two entries claiming one moduleID.
-const OFF_GRID_DRONE_PSEUDO_ITEM_ID_BASE = 100_000;
 // Residue. The name lookup is what resolves these; the numeric fallbacks are the
 // IDs the SDE actually uses (3153/3154), NOT the 2865/2864 pair the mining
 // module path falls back to -- those are stale there and must not be copied.
@@ -330,9 +322,18 @@ function peekCharacterRecord(charId) {
   return cachedPeekCharacterRecord(charId);
 }
 
+// "v4": keyed on the two Dogma versions that already say what moved (the
+// controller ship, and its pilot: implants, boosters including their side
+// effects, jump-clone swaps, booster expiry), the skill map's content (a skill
+// finishing stamps neither), the running modules (module states are not a
+// stamp), the system, the abyssal sources and the incursion multiplier
+// (environment). The fitted list is read on a miss only, never the global item
+// counter (every item write, drone state persistence included, bumps it).
+// No applied-effects stamp: the drone graph reads none of the ship's applied
+// effects; each drone's own e-war stays live after the cache.
 function buildControllerDogmaFingerprint(
   controllerEntity,
-  fittedItems = [],
+  skillMap = null,
   options = {},
 ) {
   const shipID = toInt(controllerEntity && controllerEntity.itemID, 0);
@@ -350,12 +351,6 @@ function buildControllerDogmaFingerprint(
     0,
   );
   const systemID = toInt(controllerEntity && controllerEntity.systemID, 0);
-  // Read-only raw record reference (no clone). Handed as an OBJECT,
-  // getActiveImplants/getActiveBoosters skip the getCharacterRecord clone+
-  // serialize that otherwise ran twice per controller per tick just to build this
-  // identity key — the record's array-shaped implants/boosters yield the same IDs.
-  const controllerCharacterRecord =
-    controllerOwnerID > 0 ? peekCharacterRecord(controllerOwnerID) : null;
   const activeEffectFingerprint =
     listControllerModuleEffectStates(controllerEntity)
       .map((effectState) => (
@@ -365,34 +360,6 @@ function buildControllerDogmaFingerprint(
       ))
       .sort()
       .join("|");
-  const activeImplantFingerprint =
-    controllerOwnerID > 0
-      // Identity only (slot:typeID) — use getActiveImplants, NOT
-      // getActiveImplantSourceStates, which deep-clones attribute maps and runs
-      // an O(n^2) implant dogma resolution just to build this cache key (~15ms).
-      ? getActiveImplants(controllerCharacterRecord)
-        .map((implant) => `${toInt(implant && implant.slot, 0)}:${toInt(implant && implant.typeID, 0)}`)
-        .join(",")
-      : "";
-  // CROSS-TICK fingerprint: key on dogma-scoped + skill/expert version counters
-  // (stable across ticks; bumped only on a real refit/skill/implant/booster
-  // change) instead of the global itemMutationVersion that routine item writes
-  // (drone state persistence!) would thrash. Fitted-item IDENTITIES catch
-  // fit/unfit; activeEffects catch online/charge; implants and boosters are
-  // captured by identity. Known gap: in-place mutaplasmid mutation of a fitted
-  // module (rare).
-  const fittedIdentityFingerprint = fittedItems
-    .map((item) => `${toInt(item && item.itemID, 0)}:${toInt(item && item.flagID, 0)}:${toInt(item && item.typeID, 0)}`)
-    .join("|");
-  // Booster identity (typeID:slot). getActiveBoosters filters wall-clock-expired
-  // boosters, so this changes both on inject AND when a booster expires — closing
-  // the booster gap without a discrete expiry hook.
-  const activeBoosterFingerprint =
-    controllerOwnerID > 0
-      ? getActiveBoosters(controllerCharacterRecord)
-        .map((booster) => `${toInt(booster && booster.typeID, 0)}:${toInt(booster && booster.slot, 0)}`)
-        .join(",")
-      : "";
   const abyssalLocationModifierFingerprint = fingerprintText(
     JSON.stringify(
       Array.isArray(options.abyssalLocationModifierSources)
@@ -401,19 +368,42 @@ function buildControllerDogmaFingerprint(
     ),
   );
   return [
-    "v3",
-    getDogmaInvalidationVersion(),
-    getSkillMutationVersion(),
-    getExpertSystemMutationVersion(),
+    "v4",
+    shipID,
+    getLocationDogmaVersion(shipID),
+    controllerOwnerID,
+    getLocationDogmaVersion(controllerOwnerID),
+    // A booster running out writes nothing.
+    controllerOwnerID > 0 ? getBoosterExpiryMarker(controllerOwnerID) : "-",
+    getSkillMapFingerprint(skillMap),
     systemID,
-    fittedIdentityFingerprint,
     activeEffectFingerprint,
-    activeImplantFingerprint,
-    activeBoosterFingerprint,
     abyssalLocationModifierFingerprint,
     require("../incursion/incursionSystemEffects").damageMultiplier(
       { kind: "drone", ownerID: controllerOwnerID, systemID }, "drone", systemID),
   ].join("#");
+}
+
+// Dev cross-check (EVEJS_LOCATION_DOGMA_CROSSCHECK=1), run on every hit: the
+// same version must mean the same fitted rows, and the same pilot version the
+// same implants. Off, this is one boolean test.
+function crossCheckControllerInputs(controllerShipID, controllerOwnerID) {
+  if (!isCrossCheckEnabled()) return;
+  checkLocationFingerprint(
+    controllerShipID,
+    (controllerOwnerID > 0 ? getFittedModuleItems(controllerOwnerID, controllerShipID) : [])
+      .map((item) => `${toInt(item && item.itemID, 0)}:${toInt(item && item.flagID, 0)}:${toInt(item && item.typeID, 0)}`)
+      .sort()
+      .join("|"),
+  );
+  if (controllerOwnerID > 0) {
+    checkLocationFingerprint(
+      controllerOwnerID,
+      getActiveImplants(peekCharacterRecord(controllerOwnerID))
+        .map((implant) => `${toInt(implant && implant.slot, 0)}:${toInt(implant && implant.typeID, 0)}`)
+        .join(","),
+    );
+  }
 }
 
 // Running effects and overload effects. moduleHeat keeps an overloaded
@@ -504,6 +494,9 @@ function refreshControllerDroneDogma(controllerEntity) {
   }
 }
 
+// LU add-on: a native NPC controller has no hull row, stored fit or character.
+const { npcDroneController } = require("../../_secondary/droneMining/npcDroneController");
+
 function getControllerDogmaContext(controllerEntity, options = {}) {
   const controllerShipID = toInt(controllerEntity && controllerEntity.itemID, 0);
   if (controllerShipID <= 0) {
@@ -533,44 +526,24 @@ function getControllerDogmaContext(controllerEntity, options = {}) {
       ),
     0,
   );
-  const nativeNpcController = Boolean(
-    controllerEntity && controllerEntity.nativeNpc === true,
-  );
-  const storedShipItem =
-    findShipItemById(controllerShipID) ||
-    findItemById(controllerShipID) ||
-    null;
-  const shipItem =
-    storedShipItem ||
-    (nativeNpcController
-      ? {
-          itemID: controllerShipID,
-          typeID: toInt(controllerEntity.typeID, 0),
-          groupID: toInt(controllerEntity.groupID, 0),
-          categoryID: toInt(controllerEntity.categoryID, 6),
-          itemName: String(
-            controllerEntity.itemName || "NPC drone controller",
-          ),
-          ownerID: controllerOwnerID,
-        }
-      : null);
+  const npc = npcDroneController(controllerEntity, controllerShipID, controllerOwnerID);
+  const shipItem = findShipItemById(controllerShipID) || findItemById(controllerShipID) ||
+    (npc && npc.shipItem) || null;
   if (!shipItem) {
     return null;
   }
 
-  const fittedItems =
-    nativeNpcController && Array.isArray(controllerEntity.fittedItems)
-      ? controllerEntity.fittedItems
-      : controllerOwnerID > 0
-      ? getFittedModuleItems(controllerOwnerID, controllerShipID)
-      : [];
   const abyssalLocationModifierSources =
     collectControllerAbyssalLocationModifierSources(controllerEntity);
+  const skillMap = (npc && npc.skillMap) || (
+    controllerOwnerID > 0
+      ? getCachedCharacterSkillMap(controllerOwnerID)
+      : new Map());
   const fingerprint = buildControllerDogmaFingerprint(
     controllerEntity,
-    fittedItems,
+    skillMap,
     { abyssalLocationModifierSources },
-  );
+  ) + (npc ? npc.fitKey : "");
   const cached =
     controllerEntity &&
     controllerEntity.droneDogmaCache &&
@@ -578,16 +551,16 @@ function getControllerDogmaContext(controllerEntity, options = {}) {
       ? controllerEntity.droneDogmaCache
       : null;
   if (cached) {
+    if (!npc) crossCheckControllerInputs(controllerShipID, controllerOwnerID);
     cached.dogmaTickEpoch = dogmaTickEpoch;
     return cached;
   }
 
-  const skillMap =
-    nativeNpcController && controllerEntity.skillMap instanceof Map
-      ? controllerEntity.skillMap
-      : controllerOwnerID > 0
-      ? getCachedCharacterSkillMap(controllerOwnerID)
-      : new Map();
+  // The fitted list is read on a miss only.
+  const fittedItems = (npc && npc.fittedItems) || (
+    controllerOwnerID > 0
+      ? getFittedModuleItems(controllerOwnerID, controllerShipID)
+      : []);
   const activeModuleContexts = buildActiveModuleContexts(
     controllerEntity,
     fittedItems,
@@ -1269,164 +1242,6 @@ function resolveDroneMiningSnapshot(droneEntity, controllerEntity) {
   return snapshot;
 }
 
-// Mining drones for a miner nobody is watching.
-//
-// The observed path above resolves a drone's yield off a live drone entity in a
-// controller's Dogma context. An unobserved miner has neither, so it has a
-// stored fit and a drone bay instead -- the same trick `miningOffGridCycle`
-// plays for modules, one lane over. Everything below the pseudo-item is the
-// same call `resolveDroneMiningSnapshot` makes: the same Dogma-graph attribute
-// map with the owner-required rule for a drone, the same two attributes read off it.
-// That is what makes the two agree rather than merely resemble each other.
-//
-// Bandwidth and the active-drone cap are enforced here for the same reason the
-// launch path enforces them: a bay holding ten mining drones flies as many as
-// the hull and the pilot's Drones level allow, and no more.
-function buildOffGridDroneMiningSnapshots(options = {}) {
-  const shipItem = options.shipItem;
-  const shipTypeID = toInt(shipItem && shipItem.typeID, 0);
-  if (!shipItem || shipTypeID <= 0) {
-    return [];
-  }
-  const resourceFamily = String(options.resourceFamily || "ore")
-    .trim()
-    .toLowerCase() || "ore";
-  const skillMap = options.skillMap instanceof Map ? options.skillMap : new Map();
-  const fittedItems = Array.isArray(options.fittedItems) ? options.fittedItems : [];
-  const droneBay = Array.isArray(options.droneBay) ? options.droneBay : [];
-  if (droneBay.length <= 0) {
-    return [];
-  }
-
-  // Required lazily: miningDogma is a mining-domain module and this is the only
-  // line of drone code that needs it, so a top-level import would put the whole
-  // mining chain on every drone consumer's require path.
-  const {
-    resolveMiningFamily,
-  } = require(path.join(__dirname, "../mining/miningDogma"));
-  const {
-    resolveItemByTypeID,
-  } = require(path.join(__dirname, "../inventory/itemTypeRegistry"));
-
-  // EveJS 261115.2 moved ship and owned-item maths onto the Dogma graph and
-  // deleted collectShipModifierAttributes / buildLocationModifiedAttributeMap;
-  // the same two questions are asked of the graph (hull and skills only here,
-  // as before).
-  const shipModifierAttributes = buildGraphShipAttributeMap({ shipItem, skillMap });
-  // The same two reads the launch path makes, defaults included: five active
-  // drones when the hull declares no `maxActiveDrones` -- which most hulls do
-  // not, because the cap is the pilot's, not the ship's -- and a hard
-  // bandwidth ceiling. Off-grid must not fly a flight the ship could not
-  // launch.
-  const maxActiveDrones = Math.max(
-    0,
-    toInt(shipModifierAttributes[ATTRIBUTE_MAX_ACTIVE_DRONES], 5),
-  );
-  const droneBandwidth = Math.max(
-    0,
-    toFiniteNumber(shipModifierAttributes[ATTRIBUTE_DRONE_BANDWIDTH], 0),
-  );
-
-  const snapshots = [];
-  let usedBandwidth = 0;
-  let droneNumber = 0;
-  for (const entry of droneBay) {
-    const typeID = toInt(entry && entry.typeID, 0);
-    const quantity = Math.max(0, toInt(entry && entry.quantity, 0));
-    if (typeID <= 0 || quantity <= 0) {
-      continue;
-    }
-    const effectRecord = resolveDroneEffectRecord(typeID, MINING_EFFECT_NAMES);
-    if (!effectRecord) {
-      continue;
-    }
-    const droneType = resolveItemByTypeID(typeID) || {};
-    const bandwidthPerDrone = Math.max(
-      0,
-      toFiniteNumber(
-        getTypeAttributeValue(
-          typeID,
-          "droneBandwidthUsed",
-          "droneBandwidthLoad",
-        ),
-        0,
-      ),
-    );
-    for (let index = 0; index < quantity; index += 1) {
-      if (maxActiveDrones <= 0 || snapshots.length >= maxActiveDrones) {
-        return snapshots;
-      }
-      if (bandwidthPerDrone > 0 && usedBandwidth + bandwidthPerDrone > droneBandwidth + 1e-6) {
-        return snapshots;
-      }
-      droneNumber += 1;
-      const droneItem = {
-        // Negative, like the pseudo-modules, so nothing the inventory
-        // projection could issue can collide with it.
-        itemID: -(OFF_GRID_DRONE_PSEUDO_ITEM_ID_BASE + droneNumber),
-        typeID,
-        itemName: String(droneType.name || droneType.typeName || ""),
-        groupID: toInt(droneType.groupID, 0),
-        categoryID: toInt(droneType.categoryID, 0),
-        quantity: 1,
-        stacksize: 1,
-        singleton: 1,
-      };
-      const attributes = buildGraphOwnedItemAttributeMap({
-        shipItem,
-        ownedItem: droneItem,
-        kind: "drone",
-        fittedItems,
-        skillMap,
-        activeModuleContexts: [],
-      });
-      const miningAmountM3 = Math.max(
-        0,
-        round6(toFiniteNumber(attributes[ATTRIBUTE_MINING_AMOUNT], 0)),
-      );
-      if (miningAmountM3 <= 0) {
-        continue;
-      }
-      const family = resolveMiningFamily(droneItem, effectRecord);
-      if (family !== resourceFamily) {
-        continue;
-      }
-      const durationMs = Math.max(
-        1,
-        round6(
-          toFiniteNumber(
-            attributes[ATTRIBUTE_DURATION],
-            toFiniteNumber(attributes[ATTRIBUTE_SPEED], 1000),
-          ),
-        ),
-      );
-      usedBandwidth += bandwidthPerDrone;
-      snapshots.push({
-        family,
-        moduleID: droneItem.itemID,
-        moduleTypeID: typeID,
-        effectID: toInt(effectRecord.effectID, 0),
-        effectName: String(effectRecord.name || ""),
-        durationMs,
-        miningAmountM3,
-        maxRangeMeters: Math.max(
-          0,
-          round6(toFiniteNumber(attributes[ATTRIBUTE_MAX_RANGE], 0)),
-        ),
-        // A drone rolls neither waste nor criticals, which is what the zeroes
-        // say -- the same four the observed drone lane passes into
-        // `computeMiningCycleOutcome`.
-        wasteVolumeMultiplier: 0,
-        wasteProbability: 0,
-        critChance: 0,
-        critQuantityMultiplier: 0,
-        drone: true,
-      });
-    }
-  }
-  return snapshots;
-}
-
 function resolveDroneSalvageSnapshot(droneEntity, controllerEntity) {
   const context = getControllerDogmaContext(controllerEntity);
   const droneItem = resolveDroneDogmaItem(droneEntity);
@@ -1583,6 +1398,12 @@ function resolveDroneRepairSnapshot(droneEntity, controllerEntity) {
 }
 
 module.exports = {
+  // LU: mining drones of a miner nobody is watching.
+  buildOffGridDroneMiningSnapshots:
+    require("../../_secondary/droneMining/offGridDroneSnapshots").createOffGridDroneMiningSnapshots({
+      resolveDroneEffectRecord,
+      miningEffectNames: MINING_EFFECT_NAMES,
+    }),
   beginDogmaTick,
   refreshControllerDroneDogma,
   endDogmaTick,
@@ -1592,7 +1413,6 @@ module.exports = {
   setControllerDogmaCacheRebuiltHandler,
   resolveDroneCombatSnapshot,
   resolveDroneMiningSnapshot,
-  buildOffGridDroneMiningSnapshots,
   resolveDroneSalvageSnapshot,
   resolveDroneRepairSnapshot,
   _testing: {

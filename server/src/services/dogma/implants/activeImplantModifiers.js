@@ -1012,11 +1012,7 @@ function applyActiveImplantAttributeBonuses(attributes, characterOrID) {
   return output;
 }
 
-// options.previousMultiplier: the skillTrainingSpeed the client's learning
-// attributes were last told at. A live speed change gives it, and each change
-// then carries the value the client held (the unscaled value at that
-// multiplier) as its old value; every other caller leaves it out and the old
-// value stays null, as it always was.
+// options.previousMultiplier: given by a live skillTrainingSpeed change (LU).
 function buildImplantAttributeChangePayloads(session, characterID = null, options = {}) {
   const numericCharacterID = toInt(
     characterID ?? session?.characterID ?? session?.charid,
@@ -1056,14 +1052,12 @@ function buildImplantAttributeChangePayloads(session, characterID = null, option
   // Match the godma/GetAttributes paths: scale the learning attributes by
   // skillTrainingSpeed so live attribute-change notifications stay consistent
   // with the accelerated training rate the server accrues at.
-  const unscaledAttributes = applyActiveImplantAttributeBonuses(
-    baseAttributes,
-    record.characterID ? record : numericCharacterID,
+  const attributes = applyClientTrainingSpeedScale(
+    applyActiveImplantAttributeBonuses(
+      baseAttributes,
+      record.characterID ? record : numericCharacterID,
+    ),
   );
-  const attributes = applyClientTrainingSpeedScale({ ...unscaledAttributes });
-  const previousMultiplier = Number(options && options.previousMultiplier);
-  const hasPreviousMultiplier =
-    Number.isFinite(previousMultiplier) && previousMultiplier > 0;
   const changes = [];
   const when =
     session && session._space && typeof session._space.simFileTime === "bigint"
@@ -1072,9 +1066,6 @@ function buildImplantAttributeChangePayloads(session, characterID = null, option
 
   for (const attributeID of CHARACTER_PRIMARY_ATTRIBUTE_IDS) {
     const value = toFiniteNumber(attributes[attributeID], 0);
-    const oldValue = hasPreviousMultiplier
-      ? toFiniteNumber(unscaledAttributes[attributeID], 0) * previousMultiplier
-      : null;
     changes.push([
       // TQ parity: singular inner tuple tag + trailing time.
       "OnModuleAttributeChange",
@@ -1083,11 +1074,13 @@ function buildImplantAttributeChangePayloads(session, characterID = null, option
       attributeID,
       when,
       value,
-      oldValue,
+      null,
       when,
     ]);
   }
-  return changes;
+  return require(path.join(
+    __dirname, "../../../_secondary/skillTrainingSpeed/implantOldValues",
+  )).withPreviousValues(changes, options);
 }
 
 function syncImplantCharacterModifiers(session, characterID = null, options = {}) {
@@ -1117,6 +1110,7 @@ module.exports = {
   applyActiveImplantLocationModifiersToAttributes,
   applyActiveImplantAttributeBonuses,
   applyDogmaModifierGroups,
+  currentFileTime,
   getActiveBoosters,
   getActiveImplantCharacterModifierEntries,
   getActiveImplantDirectModifierEntries,

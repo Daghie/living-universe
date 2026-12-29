@@ -19,6 +19,7 @@ const needsReference = {
     : reference.reason || "dungeonAuthority reference table absent",
 };
 
+const config = require("../src/config");
 const character = require("../src/services/character/characterState");
 const runtime = require("../src/services/agent/agentMissionRuntime");
 const missionState = require("../src/services/agent/missionRuntimeState");
@@ -58,14 +59,14 @@ function newCharacter() {
   return characterID;
 }
 
-function seedKillMission(characterID, { quantity = 1 } = {}) {
+function seedKillMission(characterID, { quantity = 1, contentID = 940202 } = {}) {
   const instance = dungeonRuntime.createInstance({
     templateID: TEMPLATE_ID, solarSystemID: SYSTEM_ID, siteOrigin: "agentMission",
     siteKey: `test-m1:${characterID}`, position: { x: 1, y: 2, z: 3 },
   });
   dungeonRuntime.markInstanceObjectiveSatisfied(instance.instanceID);
   const record = {
-    missionSequence: nextSequence++, agentID: AGENT_ID, contentID: 940202,
+    missionSequence: nextSequence++, agentID: AGENT_ID, contentID,
     missionTemplateID: "test-m1-encounter", missionKind: "encounter",
     missionTypeLabel: "UI/Agents/MissionTypes/Encounter",
     runtimeStatus: "accepted", placeholder: false, objectiveMode: "dungeon",
@@ -244,4 +245,104 @@ test("B1-7: the placed wreck item is a durable row of a durable wreck (survives 
   const [row] = objectiveRows(wreckID);
   assert.equal(row.transient, false, "same persistence as the wreck's rolled loot");
   assert.equal(Number(row.locationID), wreckID);
+});
+
+// --- Port 261223.2: luStockMissionItemInWreckEnabled. On (default) = the rows above. Off = stock's cargo grant.
+// A mission begun in one position is finished in the other, and no order of events gives the item twice.
+function withStockItemInWreck(value, run) {
+  const before = config.luStockMissionItemInWreckEnabled;
+  config.luStockMissionItemInWreckEnabled = value;
+  try { return run(); } finally { config.luStockMissionItemInWreckEnabled = before; }
+}
+
+async function handIn(characterID) {
+  const session = { characterID, stationid: STATION_ID, socket: { destroyed: false }, sendNotification() {} };
+  sessionRegistry.register(session);
+  try {
+    assert.equal(sync(characterID).objectiveCompleted, true);
+    const done = await runtime.completeMission(characterID, AGENT);
+    assert.equal(done.success, true, JSON.stringify(done));
+  } finally {
+    sessionRegistry.unregister(session);
+  }
+  assert.equal(runtime.getMissionRecord(characterID, AGENT_ID), null, "mission closed");
+}
+
+test("switch: ships ON (as LU 1.0.2) until the owner answers", () => {
+  const row = require("../src/config/schema/xeve").find((entry) => entry.key === "luStockMissionItemInWreckEnabled");
+  assert.ok(row, "the key is declared");
+  assert.equal(row.defaultValue, true);
+  assert.equal(config.luStockMissionItemInWreckEnabled, true);
+});
+
+test("switch off: a stock mission's item goes into the cargo hold once, the wreck stays without it", needsReference, () => {
+  const characterID = newCharacter();
+  const wreckID = seedWreck(characterID, seedKillMission(characterID));
+  withStockItemInWreck(false, () => {
+    const record = sync(characterID);
+    sync(characterID);
+    assert.equal(cargoQuantity(characterID), 1, "stock's grant, once");
+    assert.equal(objectiveRows(wreckID).length, 0);
+    assert.equal(record.cargo.granted, true);
+    assert.equal(record.cargo.placedInWreckID || 0, 0);
+  });
+});
+
+test("switch off: an LU mission still puts its item in the wreck", needsReference, () => {
+  const characterID = newCharacter();
+  const wreckID = seedWreck(characterID, seedKillMission(characterID, { contentID: 910000001 }));
+  withStockItemInWreck(false, () => sync(characterID));
+  assert.equal(objectiveRows(wreckID).length, 1);
+  assert.equal(cargoQuantity(characterID), 0);
+});
+
+test("on -> off: the item already in the wreck is looted and handed in, no second one comes", needsReference, async () => {
+  const characterID = newCharacter();
+  const wreckID = seedWreck(characterID, seedKillMission(characterID));
+  sync(characterID);
+  withStockItemInWreck(false, () => {
+    sync(characterID);
+    assert.equal(cargoQuantity(characterID), 0, "turning the switch grants nothing");
+    loot(characterID, wreckID, objectiveRows(wreckID)[0]);
+    sync(characterID);
+    assert.equal(cargoQuantity(characterID), 1);
+  });
+  await handIn(characterID);
+  assert.equal(cargoQuantity(characterID), 0, "consumed, nothing left over");
+});
+
+test("on -> off, wreck gone unlooted: the item still comes once, into the cargo hold", needsReference, () => {
+  const characterID = newCharacter();
+  const wreckID = seedWreck(characterID, seedKillMission(characterID));
+  sync(characterID);
+  assert.equal(wreckStore.removeNativeWreckCascade(wreckID).success, true);
+  withStockItemInWreck(false, () => { sync(characterID); sync(characterID); });
+  assert.equal(cargoQuantity(characterID), 1);
+});
+
+test("off -> on: the item already in the cargo hold is handed in, none is put in the wreck", needsReference, async () => {
+  const characterID = newCharacter();
+  const wreckID = seedWreck(characterID, seedKillMission(characterID));
+  withStockItemInWreck(false, () => sync(characterID));
+  sync(characterID);
+  assert.equal(objectiveRows(wreckID).length, 0, "no wreck item for a mission that was granted to cargo");
+  assert.equal(cargoQuantity(characterID), 1);
+  await handIn(characterID);
+  assert.equal(cargoQuantity(characterID), 0);
+});
+
+test("crash between the two saves, then on -> off: the item in the wreck is adopted, no cargo grant beside it", needsReference, () => {
+  const characterID = newCharacter();
+  const wreckID = seedWreck(characterID, seedKillMission(characterID));
+  sync(characterID);
+  // The wreck row reached the disk, the mission's save did not: the mission comes back as it was before.
+  missionState.mutateCharacterState(characterID, (characterState) => {
+    characterState.missionsByAgentID[String(AGENT_ID)].cargo =
+      { typeID: OBJECTIVE_TYPE, quantity: 1, volume: 0.01, granted: false };
+    return null;
+  });
+  const record = withStockItemInWreck(false, () => sync(characterID));
+  assert.equal(cargoQuantity(characterID), 0, "no second item");
+  assert.equal(objectiveRows(wreckID).length, 1);
+  assert.equal(Number(record.cargo.placedInWreckID), wreckID, "adopted: a later loss of the wreck re-grants it");
 });

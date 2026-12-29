@@ -5,7 +5,7 @@
 // the route's destination and the cargo is the good LU hauls there. Stock pays its usual courier
 // reward; no faction money moves yet.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createEconomyPort } = require("../src/_secondary/luMissions/economyPort");

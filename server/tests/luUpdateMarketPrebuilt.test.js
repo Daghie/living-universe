@@ -173,6 +173,151 @@ test("a broken launcher cache gives the full class and a kept update, not a roll
   assert.match(text, /market program must be rebuilt \(the launcher's market-builds folder holds a build .*no build\.json/);
 });
 
+// A folder the Linux Setup made: the LU installer's record and the helper, no direct-deploy receipts.
+// The fake shape check knows only those receipts, so these rows use the real one.
+function setupMade(t, root, helperText) {
+  fs.rmSync(abs(root, "_local/living-universe-direct-deploy"), { recursive: true });
+  writeFile(root, "_local/lu-install/install.json", JSON.stringify({ schema: "lu.full-install.v1",
+    createdAt: "2026-12-01T00:00:00.000Z", sourceCommit: "a".repeat(40), luRelease: "261110.1", bundle: 22,
+    evejsVersion: "261108.1" }));
+  writeFile(root, ".evejs-linux-tools/evejs-linux-lu-compat.py", helperText);
+  t.after(() => fs.rmSync(marketProgram.linuxRuntimeRoot(root), { recursive: true, force: true }));
+  const deps = realCheckDeps();
+  deps.inventory.detectInstallShape = tool("inventory.js").detectInstallShape;
+  return deps;
+}
+
+const UNKNOWN_HELPER = "# a helper with neither LU name\n";
+const WARNING = /The market may not start until you have run the current Linux Setup \(v1\.24\.2 or newer\) and chosen 'Prepare\/verify runtime compatibility'/;
+const builds = (root) => path.join(marketProgram.linuxRuntimeRoot(root), "market-builds");
+
+// The full class reads the folder again after the confirmation, so both classes have a row.
+for (const [cls, opts] of [["fast", { marketSource: true }], ["full", { marketSource: true, worldDataLevel: 1, steps: STEP }]]) {
+  test(`R2 unknown launcher helper, warning is printed (${cls} update): program installed, record named as before`, { skip }, async (t) => {
+    const { root, pkg } = setup(t, opts);
+    const deps = setupMade(t, root, UNKNOWN_HELPER);
+    // Without a verified program the folder's writer baseline must be adopted, and that is always a full update.
+    if (cls === "fast") putProgram(root, {});
+    assert.equal(verified(root), cls === "fast", "fixture: the installed program");
+    fs.mkdirSync(builds(root), { recursive: true });
+    const dry = await go(root, pkg, deps, { dryRun: true });
+    const why = dry.done.lines.find((line) => line.startsWith("Update class: "));
+    assert.equal(dry.done.ok, true, JSON.stringify(dry.done.refusals));
+    assert.match(dry.done.lines.join("\n"), WARNING);
+    assert.match(dry.done.warnings.join("\n"), WARNING);
+    const { done, steps, text } = await go(root, pkg, deps);
+    assert.equal(done.ok, true, JSON.stringify(done.refusals));
+    assert.equal(done.fast === true, cls === "fast", `fixture: the update class. ${why}`);
+    assert.ok(steps.includes("market-binary"), text);
+    assert.equal(fs.readFileSync(abs(root, NATIVE), "utf8"), PROGRAM);
+    const record = JSON.parse(fs.readFileSync(path.join(builds(root), marketProgram.sourceDigest(pkg).toLowerCase(), "build.json"), "utf8"));
+    assert.deepEqual([record.mode, record.marketProfile], ["stock", "stock-v261108.1-market"]);
+    assert.match(done.warnings.join("\n"), WARNING);
+    assert.match(done.lines.join("\n"), WARNING);
+    assert.match(done.notices.join("\n"), WARNING);
+    assert.doesNotMatch(text, /must be rebuilt|cannot be named|you do not need to build it/);
+    await F.publishFixtureReady(root);
+    const confirmed = await update.confirmUpdate(root, { deps });
+    assert.equal(confirmed.ok, true, JSON.stringify(confirmed.refusals));
+  });
+}
+
+// The real shape check stops an X-Patch folder as such; the row passes it on, to reach the market's own answer.
+test("R12 X-Patch mark, no cache: said in the plan, update kept", { skip }, async (t) => {
+  const { root, pkg } = setup(t, { marketSource: true });
+  fs.rmSync(abs(root, "_local/living-universe-direct-deploy"), { recursive: true });
+  writeFile(root, "_local/x-eve-patch/install.json", "{}");
+  const deps = realCheckDeps();
+  deps.inventory.detectInstallShape = (r) => ({ ...tool("inventory.js").detectInstallShape(r),
+    shape: "full-install", adapter: "full-tree", updateAllowed: true, refusal: null });
+  const before = market(root);
+  const why = /the market program must be rebuilt \(the market build record for this folder cannot be named: the X-Patch/;
+  const dry = await go(root, pkg, deps, { dryRun: true });
+  assert.equal(dry.done.ok, true, JSON.stringify(dry.done.refusals));
+  assert.match(dry.done.lines.join("\n"), why);
+  const { done, steps, text } = await go(root, pkg, deps);
+  assert.equal(done.ok, true, JSON.stringify(done.refusals));
+  assert.match(text, why);
+  assert.ok(!steps.includes("market-binary"));
+  assert.deepEqual(market(root), before);
+  assert.equal(fs.existsSync(builds(root)), false);
+});
+
+test("R13 direct-deploy receipts beside an unknown helper: the direct name, and the warning", { skip }, async (t) => {
+  const { root, pkg } = setup(t, { marketSource: true });
+  writeFile(root, "_local/lu-install/install.json", JSON.stringify({ schema: "lu.full-install.v1" }));
+  writeFile(root, ".evejs-linux-tools/evejs-linux-lu-compat.py", UNKNOWN_HELPER);
+  t.after(() => fs.rmSync(marketProgram.linuxRuntimeRoot(root), { recursive: true, force: true }));
+  fs.mkdirSync(builds(root), { recursive: true });
+  const { done, text } = await go(root, pkg);
+  assert.equal(done.ok, true, JSON.stringify(done.refusals));
+  const record = JSON.parse(fs.readFileSync(path.join(builds(root), marketProgram.sourceDigest(pkg).toLowerCase(), "build.json"), "utf8"));
+  assert.equal(record.marketProfile, "direct-lu-dev-v261108.1-market");
+  assert.match(done.warnings.join("\n"), WARNING);
+  assert.match(text, WARNING);
+});
+
+const NAME_1_24_1 = `        "marketProfile": f"lu-{stamp['luRelease']}-market",\n`; // v1.24.1, classify_lu_full_install
+
+/** The record the Setup's helper wrote for the installed market sources, under `name`. */
+function setupsRecord(root, name) {
+  const digest = marketProgram.sourceDigest(root);
+  const dir = path.join(builds(root), digest.toLowerCase());
+  writeFile(dir, "market-server", PROGRAM);
+  fs.chmodSync(path.join(dir, "market-server"), 0o755);
+  writeFile(dir, "build.json", JSON.stringify({ schema: "evejs-linux-market-runtime/1", repo: root,
+    evejsVersion: "261108.1", mode: "integrated-lu", marketProfile: name, sourceDigest: digest,
+    binary: path.join(dir, "market-server"), binarySha256: sha(path.join(dir, "market-server")).toUpperCase() }));
+  return path.join(dir, "build.json");
+}
+
+test("R9 unchanged market sources on a v1.24.1 folder: the old release's record stays, the plan and the result warn", { skip }, async (t) => {
+  const { root, pkg } = setup(t);
+  const deps = setupMade(t, root, NAME_1_24_1);
+  const file = setupsRecord(root, "lu-261110.1-market");
+  const record = fs.readFileSync(file);
+  const dry = await go(root, pkg, deps, { dryRun: true });
+  assert.equal(dry.done.ok, true, JSON.stringify(dry.done.refusals));
+  assert.match(dry.done.lines.join("\n"), WARNING);
+  assert.match(dry.done.warnings.join("\n"), WARNING);
+  const { done, steps } = await go(root, pkg, deps);
+  assert.equal(done.ok, true, JSON.stringify(done.refusals));
+  assert.ok(!steps.includes("market-binary"), "fixture: no market step runs");
+  assert.match(done.warnings.join("\n"), WARNING);
+  assert.match(done.lines.join("\n"), WARNING);
+  assert.deepEqual(fs.readFileSync(file), record);
+});
+
+test("R10 new market sources on a v1.24.1 folder: the record gets the new release's name, no warning", { skip }, async (t) => {
+  const { root, pkg } = setup(t, { marketSource: true });
+  const deps = setupMade(t, root, NAME_1_24_1);
+  fs.mkdirSync(builds(root), { recursive: true });
+  const { done, text } = await go(root, pkg, deps);
+  assert.equal(done.ok, true, JSON.stringify(done.refusals));
+  const record = JSON.parse(fs.readFileSync(path.join(builds(root), marketProgram.sourceDigest(pkg).toLowerCase(), "build.json"), "utf8"));
+  assert.equal(record.marketProfile, "lu-261114.1-market");
+  assert.doesNotMatch([text, ...done.warnings].join("\n"), WARNING);
+});
+
+// The helper's own record, sources unchanged, no LU record beside the program: under the current
+// name (v1.24.2 on) and under the release name of a v1.24 / v1.24.1 build.
+for (const name of ["lu-full-install-market", "lu-261110.1-market"]) {
+  test(`R3 the Setup's own market record (${name}) is left as it is, and confirm works`, { skip }, async (t) => {
+    const { root, pkg } = setup(t);
+    const deps = setupMade(t, root, `        "marketProfile": "lu-full-install-market",\n`);
+    const file = setupsRecord(root, name);
+    const record = fs.readFileSync(file);
+    const { done, text } = await go(root, pkg, deps);
+    assert.equal(done.ok, true, JSON.stringify(done.refusals));
+    assert.doesNotMatch(text, /mode\/profile differs|must be rebuilt|build-market/);
+    assert.doesNotMatch([text, ...done.warnings].join("\n"), WARNING);
+    assert.deepEqual(fs.readFileSync(file), record);
+    await F.publishFixtureReady(root);
+    const confirmed = await update.confirmUpdate(root, { deps });
+    assert.equal(confirmed.ok, true, JSON.stringify(confirmed.refusals));
+  });
+}
+
 test("Windows: no ready-built program; the text says what happens", async (t) => {
   const { root, pkg } = setup(t);
   putProgram(root, null);

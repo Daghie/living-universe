@@ -6,14 +6,8 @@ const {
 
 const path = require("node:path");
 
+const database = require(path.join(__dirname, "../../gameStore"));
 const log = require(path.join(__dirname, "../../utils/logger"));
-
-const {
-  createDurableRootStore,
-} = require(path.join(__dirname, "../../gameStore/durableRootStore"));
-const {
-  createTableRepository,
-} = require(path.join(__dirname, "../../gameStore/tableRepository"));
 
 const TABLE_NAME = "contractSettlements";
 const ROOT_VERSION = 1;
@@ -31,26 +25,9 @@ function toPositiveInt(value, fallback = 0) {
   return Number.isSafeInteger(numeric) && numeric > 0 ? numeric : fallback;
 }
 
-// LU: keep the store lazy. The read check and the durable root (including
-// rollback) must use the same contract owner.
-let settlementStore;
-function getSettlementStore() {
-  if (!settlementStore) {
-    const database = createTableRepository("service:contracts", { strict: true });
-    const durableRoot = createDurableRootStore({
-      store: database,
-      table: TABLE_NAME,
-      version: ROOT_VERSION,
-      collections: ["byContractID"],
-    });
-    settlementStore = { database, durableRoot };
-  }
-  return settlementStore;
-}
-
-// From stock 261115.2: a read is usable when it returned an object, or when the
-// table is simply empty (ENTRY_NOT_FOUND). Anything else is a failed read: the
-// pending settlements are unknown, so nothing may be written back over them.
+// A read is usable when it returned an object, or when the table is simply
+// empty (ENTRY_NOT_FOUND). Anything else is a failed read: the pending
+// settlements are unknown, so nothing may be written back over them.
 function isUsableRead(result) {
   if (result && result.success === true) {
     return Boolean(result.data) && typeof result.data === "object";
@@ -58,52 +35,48 @@ function isUsableRead(result) {
   return Boolean(result) && result.errorMsg === "ENTRY_NOT_FOUND";
 }
 
-// LU's durable root read (detached copy), plus stock's readFailed flag. The
-// first read only classifies the result; the durable root store does the copy.
-// readFailed is not a declared key, so the durable root never persists it.
 function readRoot() {
-  const { database, durableRoot } = getSettlementStore();
   database.ensureTable(TABLE_NAME);
   const result = database.read(TABLE_NAME, "/");
-  const root = durableRoot.readRoot();
-  // A root built from a failed read must never be written back whole: it
-  // would delete every pending settlement the read could not see.
-  root.readFailed = !isUsableRead(result);
-  return root;
+  const root = result && result.success && result.data &&
+    typeof result.data === "object"
+    ? result.data
+    : {};
+  return {
+    version: ROOT_VERSION,
+    // A root built from a failed read must never be written back whole: it
+    // would delete every pending settlement the read could not see.
+    readFailed: !isUsableRead(result),
+    // Detached: gameStore.read returns the live cache object, and writeRoot's
+    // change detection compares against that same object. Mutating it in place
+    // makes every write look unchanged, so the table stays right in memory and
+    // never reaches disk.
+    byContractID:
+      root.byContractID && typeof root.byContractID === "object"
+        ? cloneValue(root.byContractID)
+        : {},
+  };
 }
 
-// EveJS 261028 restores the previous root in the cache when the flush fails or
-// throws, so a settlement that never reached disk does not stay "written" in
-// memory. The durable root store writes then flushes; the restore goes through
-// it too (its flush may fail again, which leaves the restored root in the cache).
 function writeRoot(root) {
+  database.ensureTable(TABLE_NAME);
   if (root && root.readFailed === true) {
     log.warn("[ContractSettlement] write refused: the settlement table could not be read");
     return { success: false, errorMsg: "CONTRACT_SETTLEMENT_READ_FAILED" };
   }
-  const backup = readRoot();
-  // The backup is what a failed flush restores. Backing up {} after a failed
-  // read would restore an empty table over every pending settlement.
-  if (backup.readFailed === true) {
-    log.warn("[ContractSettlement] write refused: pre-write read failed");
-    return { success: false, errorMsg: "CONTRACT_SETTLEMENT_READ_FAILED" };
-  }
-  const { durableRoot } = getSettlementStore();
-  const restore = () => {
-    try { durableRoot.writeRoot(backup); } catch (_error) { /* the original failure is what is reported */ }
-  };
-  let result;
-  try {
-    result = durableRoot.writeRoot(root);
-  } catch (error) {
-    restore();
-    throw error;
-  }
+  // LU: on disk before the next step, or the rows put back as they were. {} from a failed read is
+  // never put back: it would restore an empty table over every pending settlement.
+  const before = readRoot();
+  if (before.readFailed === true) return { success: false, errorMsg: "CONTRACT_SETTLEMENT_READ_FAILED" };
+  const result = database.write(TABLE_NAME, "/", {
+    version: ROOT_VERSION,
+    byContractID: cloneValue(root.byContractID || {}),
+  });
   if (!result || result.success !== true) {
-    restore();
     return result || { success: false, errorMsg: "WRITE_ERROR" };
   }
-  return result;
+  return require("../../_secondary/tableSaveFence").saved(TABLE_NAME, result, () =>
+    database.write(TABLE_NAME, "/", { version: ROOT_VERSION, byContractID: before.byContractID }));
 }
 
 function readPendingSettlements() {
@@ -294,8 +267,92 @@ async function handleDurableContractSettlement(job = {}) {
   return result;
 }
 
+// A contract in one of these statuses can start no further settlement:
+// acceptance needs OUTSTANDING, the terminal operations need OUTSTANDING,
+// IN_PROGRESS or REJECTED, and an auction claim returns early on FINISHED and
+// refuses the others. Contract IDs are never reused, so the item receipts of
+// such a contract are read again only by a settlement that is still pending.
+const SETTLED_CONTRACT_STATUSES = new Set([
+  4, // FINISHED
+  7, // FAILED
+  8, // DELETED
+]);
+const CONTRACT_RECEIPT_KEY = /^contract:([1-9][0-9]*):/;
+const CONTRACT_RECEIPT_SWEEP_SLICE = 2000;
+
+function sweepSettledContractReceipts() {
+  const itemStore = require(path.join(__dirname, "../inventory/itemStore"));
+  if (
+    typeof itemStore.listIdempotentGrantReceiptStorageKeys !== "function" ||
+    typeof itemStore.pruneIdempotentGrantReceiptsInSlice !== "function"
+  ) {
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  let settled = null;
+  let storageKeys = null;
+  try {
+    const pending = readPendingSettlements();
+    const contracts = database.read("contractRuntime", "/");
+    settled = new Set();
+    for (const [key, record] of Object.entries(
+      (contracts && contracts.success && contracts.data) || {},
+    )) {
+      const contractID = toPositiveInt(record && record.contractID, 0);
+      if (
+        contractID > 0 &&
+        String(contractID) === key &&
+        SETTLED_CONTRACT_STATUSES.has(Number(record.status)) &&
+        !pending[key]
+      ) {
+        settled.add(key);
+      }
+    }
+    storageKeys = itemStore.listIdempotentGrantReceiptStorageKeys();
+  } catch (error) {
+    log.warn(`[ContractSettlement] settled contract receipt sweep skipped: ${error.message}`);
+    return Promise.resolve({ removed: 0, complete: false });
+  }
+  const isSettledContractReceipt = (receipt) => {
+    const custody = receipt && receipt.metadata && receipt.metadata.itemCustody;
+    const key = custody && typeof custody === "object"
+      ? custody.idempotencyKey
+      : receipt && receipt.receiptKey;
+    const match = CONTRACT_RECEIPT_KEY.exec(String(key || ""));
+    return Boolean(match) && settled.has(match[1]);
+  };
+  let cursor = 0;
+  let removed = 0;
+  return new Promise((resolve) => {
+    const step = () => {
+      try {
+        const slice = storageKeys.slice(cursor, cursor + CONTRACT_RECEIPT_SWEEP_SLICE);
+        cursor += slice.length;
+        const result = itemStore.pruneIdempotentGrantReceiptsInSlice(
+          slice,
+          isSettledContractReceipt,
+        );
+        removed += (result && result.removed) || 0;
+      } catch (error) {
+        log.warn(`[ContractSettlement] settled contract receipt sweep stopped: ${error.message}`);
+        resolve({ removed, complete: false });
+        return;
+      }
+      if (cursor < storageKeys.length) {
+        setImmediate(step);
+        return;
+      }
+      if (removed > 0) {
+        log.info(`[ContractSettlement] retired ${removed} item receipts of settled contracts`);
+      }
+      resolve({ removed, complete: true });
+    };
+    setImmediate(step);
+  });
+}
+
 async function reconcileDurableContractSettlements() {
   const pending = listPendingContractSettlements();
+  void sweepSettledContractReceipts();
   if (!durableScheduler) {
     return { scheduled: 0, pending: pending.length };
   }
@@ -320,6 +377,7 @@ module.exports = {
   runSerialized,
   setSettlementExecutor,
   settleContractSettlement,
+  sweepSettledContractReceipts,
   unbindDurableScheduler,
   updateContractSettlement,
 };

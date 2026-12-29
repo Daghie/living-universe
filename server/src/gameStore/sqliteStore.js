@@ -912,6 +912,16 @@ function acquirePersistenceOwner(ownerRole, instanceId, options = {}) {
         )
         .run(acquiredAt, nowMs, role);
     }
+    // LU: a lapsed lease of an owner this one excludes is over for good. Left standing, a tool (or server) that
+    // stood still past its lease would take it back after the new owner had the file.
+    requireDb()
+      .prepare(
+        `UPDATE _persistence_owners
+         SET active = 0, released_at = ?
+         WHERE active = 1 AND lease_expires_at <= ? AND owner_role <> ?
+           AND (? = 1 OR exclusive = 1 OR owner_role = 'maintenance')`,
+      )
+      .run(acquiredAt, nowMs, role, exclusive ? 1 : 0);
     const epoch = sameLiveInstance
       ? existing.epoch
       : existing
@@ -1230,6 +1240,18 @@ function recordSaveDiagnostic(kind, table, elapsedMs, phases) {
   writeDiagnostics?.recordSave(kind, table, elapsedMs, phases);
 }
 
+// A persistence worker opens beside the main thread that owns the file: that very lease is not a foreign one. The
+// fence must still be the active row (same role, epoch and instance), so a taken-over fence is refused. A lapsed
+// lease on that row is still ours: a new owner would have changed the row. Every write checks the lease itself.
+function assertNoForeignExclusiveOwner(connection, ownerFence) {
+  if (!ownerFence) return assertNoExclusiveOwnerAtStartup(connection);
+  const fence = normalizePersistenceOwnerFence(ownerFence);
+  const stored = getPersistenceOwnerStatement(connection).get(fence.ownerRole);
+  const own = stored?.active === 1 && stored.epoch === fence.epoch && stored.instance_id === fence.instanceId;
+  if (!own) assertPersistenceOwner(ownerFence); // throws the typed refusal
+  return assertNoExclusiveOwnerAtStartup(connection, fence.ownerRole);
+}
+
 function init(targetPath, options = {}) {
   const normalizedPath = storeRoot.assertOutsideSourceStore(targetPath);
   const readOnly = options.readOnly === true;
@@ -1268,7 +1290,8 @@ function init(targetPath, options = {}) {
     }
     const admit = diagnosticTransaction("admitPersistenceStartup", {}, () => {
       luWriterStartGuard.assertLuWriterStartAllowed({ dbPath });
-      assertNoExclusiveOwnerAtStartup(db);
+      assertNoForeignExclusiveOwner(db, options.ownerFence);
+      require("../_secondary/luWorldLevelGate").assertWorldLevelBeforeUpgrade(db); // LU hook: before WAL and any upgrade
     });
     admit.immediate();
     luWriterStartGuard.assertLuWriterStartAllowed({ dbPath });
@@ -1313,7 +1336,7 @@ function init(targetPath, options = {}) {
     // momentary peer transaction instead of surfacing SQLITE_BUSY.
     const initializeSchema = diagnosticTransaction("initializePersistenceSchema", {}, () => {
       luWriterStartGuard.assertLuWriterStartAllowed({ dbPath });
-      assertNoExclusiveOwnerAtStartup(db);
+      assertNoForeignExclusiveOwner(db, options.ownerFence);
       db.exec(
         "CREATE TABLE IF NOT EXISTS _migrations (table_name TEXT PRIMARY KEY, migrated_at TEXT NOT NULL)",
       );
@@ -3071,6 +3094,7 @@ function close() {
   deleteStatements.clear();
   directExistsStatements.clear();
   directRowStatements.clear();
+  directPrefixStatements.clear();
   standalonePersistenceOwnerFence = null;
 }
 

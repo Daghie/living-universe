@@ -21,6 +21,17 @@ const {
 
 const ROOT = path.resolve(__dirname, "../..");
 
+// One wreck of a belt rat, with the owner's setting at this multiplier.
+function rollRat(table, multiplier, random) {
+  const config = require("../src/config"), key = "sandboxRatLootChanceMultiplier", old = config[key];
+  const { rollNpcLootEntries } = require("../src/space/npc/npcLoot");
+  const { rollWreckLoot } = require("../src/_secondary/npcWrecks/luNpcLoot");
+  config[key] = multiplier;
+  try {
+    return rollWreckLoot(rollNpcLootEntries, table, { npc: { operatorKind: "asteroidBeltRat" }, entity: {}, random });
+  } finally { config[key] = old; }
+}
+
 function entry(key) {
   const row = schemaDefinitions.find((definition) => definition.key === key);
   assert.ok(row, `${key} is in the schema`);
@@ -83,14 +94,13 @@ test("loot rolls: multiplier 1 matches stock, scaling changes drop rate", (t) =>
     t.skip(reference.reason);
     return;
   }
-  const { rollNpcLootEntries } = require("../src/space/npc/npcLoot");
   const table = { lootTableID: "t", entries: [{ typeID: 34, weight: 1, minQuantity: 1, maxQuantity: 1 }], minEntries: 1, maxEntries: 1 };
   const rate = (multiplier, n = 2000) => {
     let seed = 12345;
     const random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     let drops = 0;
     for (let i = 0; i < n; i += 1) {
-      drops += rollNpcLootEntries(table, { random, source: { lootChanceMultiplier: multiplier } }).length > 0 ? 1 : 0;
+      drops += rollRat(table, multiplier, random).length > 0 ? 1 : 0;
     }
     return drops / n;
   };
@@ -114,7 +124,6 @@ test("rule tables scale emptyChance: 0.8 empty gives ~20% / ~40% / 100% drops at
     return;
   }
   assert.equal(scaleChance(0.5, 2), 1);
-  const { rollNpcLootEntries } = require("../src/space/npc/npcLoot");
   const table = {
     lootTableID: "rule-test", mode: "rule", emptyChance: 0.8, minEntries: 1, maxEntries: 1,
     selectors: [{ kind: "ammo", weight: 1 }],
@@ -122,7 +131,7 @@ test("rule tables scale emptyChance: 0.8 empty gives ~20% / ~40% / 100% drops at
   const rate = (multiplier, n = 3000) => {
     let drops = 0;
     for (let i = 0; i < n; i += 1) {
-      drops += rollNpcLootEntries(table, { source: { lootChanceMultiplier: multiplier } }).length > 0 ? 1 : 0;
+      drops += rollRat(table, multiplier).length > 0 ? 1 : 0;
     }
     return drops / n;
   };

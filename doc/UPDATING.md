@@ -1,5 +1,7 @@
 # Updating EVE.js
 
+**LU worlds: never copy the save or settings by hand; use `move-world`. In the new folder, set up but never started, run `node tools/lu-update.js move-world --from "<old folder>" --dry-run` to look, then the same line without `--dry-run`.**
+
 Open **`SetupEveJSGui.bat` → Update from ZIP** in your existing installation.
 This guide covers in-place upgrades on Native Windows and Docker Desktop, plus
 manual updates and recovery. See [Setup](SETUP.md#setup-wizard) for a fresh
@@ -24,10 +26,16 @@ installation.
    Setup checks dependencies and the save format, refreshes game data when
    needed, and prepares the client. Docker waits for its services to become
    healthy. Existing market data stays in place.
+   A Living Universe world of an older LU: Setup stops at **Game save format** and names `migrate`. Run it, then choose **Resume setup**.
 5. When setup finishes, open the wizard. Choose **Play** for Docker or **Start
    server + Play** for Native Windows. If you use the Native standalone market,
    start it and wait for it to report ready first. Check your characters and
    market before removing any backups.
+
+The setup refresh compiles four Mercenary Tactical Operation layouts from
+the matching installed client. It adds their rooms, scenery and acceleration
+gates to the dungeon data. Wave populations and operation completion still
+need implementation.
 
 Use `UpdateEveJS.bat` directly if the old installation has the updater but no
 wizard. For an older installation with neither, extract **EvEJS-Updater.zip**

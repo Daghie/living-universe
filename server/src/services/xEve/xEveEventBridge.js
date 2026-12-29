@@ -173,6 +173,8 @@ function ensureSourceDurabilityBarrier(runtimeModule, checkpointCallback) {
           "X_EVE_SOURCE_BARRIER_REGISTRATION_FAILED",
         );
       }
+      // The stop writes the journal before the ledger that needs it (a stand-in kernel has no ledger table).
+      if (!runtimeModuleOverride) require("../../gameStore").registerTableFlushOrder?.(["livingEconomyEventJournal", "xEveRuntime"]);
       sourceBarrierRuntime = runtime;
     } catch (error) {
       openCircuit("X_EVE_SOURCE_BARRIER_REGISTRATION_FAILED", { nowMs: Date.now() });

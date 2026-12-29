@@ -84,6 +84,17 @@ const COMBAT_MISSION_ERRORS = Object.freeze({
   PLAYER_CORP_COMBAT_MISSIONS_LEVEL_INVALID: "The top level is a whole number, 1 to 4.",
   PLAYER_CORP_COMBAT_MISSIONS_NOT_SAVED: "The combat mission settings could not be saved.",
 });
+const HAUL_ROUTE_ERRORS = Object.freeze({
+  PLAYER_CORP_NOT_FOUND: "No player corporation.",
+  PLAYER_CORP_NOT_CEO: "Only the CEO can choose the hauler routes.",
+  PLAYER_CORP_HAUL_ROUTES_INVALID: "Hauler routes are Safer or Shorter.",
+  PLAYER_CORP_HAUL_ROUTES_NOT_SAVED: "The hauler routes could not be saved.",
+  PLAYER_CORP_HAUL_ROUTES_OFF: "Hauler routes are not running on this server.",
+});
+const HAUL_ROUTE_TEXT = Object.freeze({
+  safer: "Safer: the high-sec way if there is one, else null-sec last and at most 10 extra jumps per low-sec system left out. Around systems the corp was just attacked in.",
+  shorter: "Shorter: haulers take the fewest jumps, around systems the corp was just attacked in.",
+});
 const EXPLORE_ERRORS = Object.freeze({
   PLAYER_CORP_NOT_FOUND: "No player corporation.",
   PLAYER_CORP_NOT_CEO: "Only the CEO can set the explorer range.",
@@ -552,6 +563,16 @@ function buildCorpDependencies() {
           return { ok: false, message: COMBAT_MISSION_ERRORS[result && result.errorMsg] || "Combat mission settings unchanged." };
         }
         return { ok: true, message: `Combat pilots look for Security agents up to ${result.data.rangeJumps} jump${result.data.rangeJumps === 1 ? "" : "s"} out, at level ${result.data.maxLevel} at most.` };
+      },
+      // payload.style: "safer" or "shorter", how the corp's haulers fly (C97, playerCorpHaulRoutes).
+      SetHaulRoutes: ({ characterID, corporationID, payload }) => {
+        const planning = getActivePlanning();
+        if (!planning || typeof planning.setHaulRoutes !== "function") return { ok: false, message: "Corp planning is not running on this server." };
+        const result = planning.setHaulRoutes({ characterID, corporationID, style: payload && payload.style });
+        if (!result || result.success !== true) {
+          return { ok: false, message: HAUL_ROUTE_ERRORS[result && result.errorMsg] || "Hauler routes unchanged." };
+        }
+        return { ok: true, message: HAUL_ROUTE_TEXT[result.data.style] };
       },
       // payload.stationID (0 = HQ) and any of roles (list), radius, guards,
       // decommissioned: one operation center. The station needs a corp office.

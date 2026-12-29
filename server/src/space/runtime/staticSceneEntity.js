@@ -51,6 +51,9 @@ const {
   pruneExpiredSpaceItems,
 } = require(path.join(runtimeEntryDirname, "../services/inventory/itemStore"));
 const {
+  listContainerItems,
+} = require(path.join(runtimeEntryDirname, "../services/inventory/simulationInventoryProjection"));
+const {
   resolveStargatePhysicalRadius,
 } = require(path.join(runtimeEntryDirname, "./stargateRadius"));
 const {
@@ -82,6 +85,8 @@ const {
   getLoadedChargeByFlag,
   isChargeCompatibleWithModule,
   isModuleOnline,
+  isHiddenModifierItem,
+  isShipFittingFlag,
   isStructureDogmaHost,
   resolveDogmaSkillMapForHost,
   appendDirectModifierEntries,
@@ -127,6 +132,13 @@ const {
 const {
   buildPassiveShipResourceState,
 } = require("./passiveDerivedState");
+const {
+  getLocationDogmaVersion,
+  checkLocationFingerprint,
+  dogmaRowsFingerprint,
+  isCrossCheckEnabled,
+  setBoundedLocationMemo,
+} = require("../../services/character/locationDogmaVersion");
 const {
   DEFAULT_STARGATE_INTERACTION_RADIUS,
 } = require("./stargateJumpRange");
@@ -499,6 +511,83 @@ function buildStructureSlimModuleTuples(structureID) {
     ]);
 }
 
+// A structure's passive (unfitted, unskilled) resource state, built once per
+// change instead of once per runtime tick.
+// Its inputs are the structure's own Dogma version (locationDogmaVersion: a
+// write that can move this structure's Dogma result; the build uses no
+// skills), the structure and type IDs, the type's group and category, and the
+// system's environment modifier entries (compared by value). The structure's
+// name, radius and conditionState are passed to the build but no Dogma step
+// reads them. Each caller gets a copy that isolates the top-level fields and
+// the attributes map: abyssalWeatherRuntime writes those into the entity's
+// passiveDerivedState in place, which must not reach the memo. Nested objects
+// (signatureRadiusCalculation, skillMap, fittedItems,
+// appliedAttributeModifierEntries) are shared; every reader today only reads
+// them.
+// One entry per structureID, overwritten when its key changes; past the cap the
+// oldest entry goes (setBoundedLocationMemo). A structure with no ID
+// is built every time. The key omits structureID: the map is keyed by it.
+const structurePassiveStateCache = new Map(); // structureID -> { key, value }
+
+function copyPassiveResourceState(value) {
+  return value && typeof value === "object"
+    ? { ...value, attributes: { ...value.attributes } }
+    : value;
+}
+
+function resolveStructurePassiveResourceState(structure, typeRecord) {
+  const environmentEntries =
+    wormholeEnvironmentRuntime.collectShipAttributeModifierEntriesForSystem(
+      structure && structure.solarSystemID,
+    );
+  const structureID = toInt(structure && structure.structureID, 0);
+  const key = JSON.stringify([
+    getLocationDogmaVersion(structureID),
+    toInt(structure && structure.typeID, 0),
+    typeRecord && typeRecord.groupID,
+    typeRecord && typeRecord.categoryID,
+    environmentEntries,
+  ]);
+  const cached = structureID > 0 ? structurePassiveStateCache.get(structureID) : null;
+  // Dev cross-check (EVEJS_LOCATION_DOGMA_CROSSCHECK=1); off, one boolean test.
+  if (structureID > 0 && isCrossCheckEnabled()) {
+    checkLocationFingerprint(
+      structureID,
+      dogmaRowsFingerprint(
+        listContainerItems(null, structureID, null).filter(
+          (item) => item && (isShipFittingFlag(item.flagID) || isHiddenModifierItem(item)),
+        ),
+      ),
+    );
+  }
+  if (cached && cached.key === key) {
+    return copyPassiveResourceState(cached.value);
+  }
+  const value = buildPassiveShipResourceState(
+    0,
+    {
+      itemID: structure && structure.structureID,
+      typeID: structure && structure.typeID,
+      groupID: typeRecord && typeRecord.groupID,
+      categoryID: typeRecord && typeRecord.categoryID,
+      itemName: structure && (structure.itemName || structure.name),
+      radius: structure && structure.radius,
+      conditionState: structure && structure.conditionState,
+    },
+    {
+      fittedItems: [],
+      skillMap: new Map(),
+      additionalAttributeModifierEntries: environmentEntries,
+    },
+  );
+  if (structureID > 0) {
+    setBoundedLocationMemo(
+      structurePassiveStateCache, structureID, { key, value: copyPassiveResourceState(value) },
+    );
+  }
+  return value;
+}
+
 function buildStaticStructureEntity(structure) {
   const typeRecord = structureState.getStructureTypeByID(structure && structure.typeID);
   const jumpBridgeCandidates = isAnsiblexStructure(structure)
@@ -530,26 +619,7 @@ function buildStaticStructureEntity(structure) {
       selectionStrategy: "first",
     },
   );
-  const passiveResourceState = buildPassiveShipResourceState(
-    0,
-    {
-      itemID: structure && structure.structureID,
-      typeID: structure && structure.typeID,
-      groupID: typeRecord && typeRecord.groupID,
-      categoryID: typeRecord && typeRecord.categoryID,
-      itemName: structure && (structure.itemName || structure.name),
-      radius: structure && structure.radius,
-      conditionState: structure && structure.conditionState,
-    },
-    {
-      fittedItems: [],
-      skillMap: new Map(),
-      additionalAttributeModifierEntries:
-        wormholeEnvironmentRuntime.collectShipAttributeModifierEntriesForSystem(
-          structure && structure.solarSystemID,
-        ),
-    },
-  );
+  const passiveResourceState = resolveStructurePassiveResourceState(structure, typeRecord);
   return {
     kind: "structure",
     itemID: structure.structureID,

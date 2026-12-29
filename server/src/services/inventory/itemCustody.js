@@ -134,6 +134,7 @@ const CUSTODY_REASON = Object.freeze({
   MISSION_CARGO_STAGE: "mission-cargo-stage",
   MISSION_CARGO_RETURN: "mission-cargo-return",
   MISSION_CARGO_COMMIT: "mission-cargo-commit",
+  MISSION_CARGO_REDEEM: "mission-cargo-redeem",
   MISSION_REWARD_GRANT: "mission-reward-grant",
   NODEGRAPH_REWARD_GRANT: "nodegraph-reward-grant",
   AIR_MINING_GRANT: "air-mining-grant",
@@ -295,6 +296,7 @@ const DURABLE_LOCAL_MOVE_REASONS = new Set([
   CUSTODY_REASON.MISSION_CARGO_STAGE,
   CUSTODY_REASON.MISSION_CARGO_RETURN,
   CUSTODY_REASON.MISSION_CARGO_COMMIT,
+  CUSTODY_REASON.MISSION_CARGO_REDEEM,
   CUSTODY_REASON.MISSION_REWARD_GRANT,
   CUSTODY_REASON.MISSION_REWARD_DELIVER,
   CUSTODY_REASON.MISSION_REWARD_REVOKE,
@@ -781,17 +783,14 @@ function createItemCustody(options = {}) {
       // sufficient because the source itself cannot reappear after recovery.
       return { success: true, durable: false };
     }
-    if (typeof nativeNpcStore.flushNativeWreckItemsSync !== "function") {
-      return { success: true, durable: false };
+    // LU: its own save lane, so the wreck row is on disk before the next step.
+    if (typeof nativeNpcStore.flushNativeWreckItemsSync !== "function") return { success: true, durable: false };
+    const flushed = nativeNpcStore.flushNativeWreckItemsSync();
+    if (!flushed || flushed.success !== true) {
+      return { success: false, durable: false, errorMsg: flushed && flushed.errorMsg || "ITEM_CUSTODY_SOURCE_FLUSH_FAILED" };
     }
-    const result = nativeNpcStore.flushNativeWreckItemsSync();
-    return result && result.success === true
-      ? { success: true, durable: true }
-      : {
-          success: false,
-          durable: false,
-          errorMsg: result && result.errorMsg || "ITEM_CUSTODY_SOURCE_FLUSH_FAILED",
-        };
+    // The source row is staged; the store's next group save writes it with the destination.
+    return { success: true, durable: true };
   }
 
   function invokeLifecycleHook(step, context) {
@@ -1054,6 +1053,7 @@ function createItemCustody(options = {}) {
       reason === CUSTODY_REASON.REPROCESSING_INPUT_COMMIT ||
       reason === CUSTODY_REASON.REPROCESSING_OUTPUT_REVOKE ||
       reason === CUSTODY_REASON.MISSION_CARGO_COMMIT ||
+      reason === CUSTODY_REASON.MISSION_CARGO_REDEEM ||
       reason === CUSTODY_REASON.MISSION_REWARD_REVOKE ||
       reason === CUSTODY_REASON.PLANET_CUSTOMS_IMPORT_COMMIT ||
       reason === CUSTODY_REASON.PLANET_CUSTOMS_EXPORT_REVOKE ||

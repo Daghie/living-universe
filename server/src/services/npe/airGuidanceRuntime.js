@@ -1,7 +1,6 @@
 "use strict";
 
 const characters = require("../character/characterState");
-const inventory = require("../inventory/itemStore");
 const { resolveSessionCharacterID } = require("../_shared/sessionIdentity");
 
 // The native navigation lesson selects a nearby type-12 career agent. A pilot
@@ -14,7 +13,7 @@ function careerStations() {
 function atCareerStation(session) {
   const characterID = resolveSessionCharacterID(session);
   const record = characters.getCharacterRecord(characterID), ship = characters.getActiveShipRecord(characterID);
-  return Boolean(record && ship?.ownerID === characterID && !inventory.isCapsuleTypeID(ship.typeID)
+  return Boolean(record && ship?.ownerID === characterID
     && !session._space && Number(session.stationid || session.stationID) === Number(record.stationID)
     && ship.locationID === record.stationID && careerStations().includes(record.stationID));
 }

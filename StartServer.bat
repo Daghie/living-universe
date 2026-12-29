@@ -207,8 +207,9 @@ set "EVEJS_MARKET_EXIT=!errorlevel!"
 if not "!EVEJS_MARKET_EXIT!"=="0" (
   echo.
   echo   [ERROR] Living Universe market startup failed with code !EVEJS_MARKET_EXIT!.
-  echo       First launch requires Rust and Visual Studio C++ Build Tools.
-  echo       If they are missing, run tools\InstallRustForMarket.bat once.
+  echo       The reason is in the lines above or in the market window.
+  echo       Only if it says that Rust, cargo or the C++ tools are missing:
+  echo       run tools\InstallRustForMarket.bat once, then start again.
   if "%EVEJS_BACKGROUND_SERVER%"=="0" pause
   exit /b !EVEJS_MARKET_EXIT!
 )

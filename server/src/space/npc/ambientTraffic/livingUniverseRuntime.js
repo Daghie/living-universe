@@ -668,6 +668,9 @@ function createLivingUniverseRuntime(options = {}) {
 
   let initialized = false;
   let startupCompletion = null;
+  // Start-up calls that failed in a row (a slice boundary or a wait for the save worker is no failure): getBootStartState.
+  let startupFailedInRow = 0;
+  let startupFailure = null;
   // b28 solo split controller (see getSoloSplit); declared here because configureResponseState uses it.
   let soloSplit = null;
   let initializing = false;
@@ -15540,7 +15543,13 @@ function createLivingUniverseRuntime(options = {}) {
       };
       initialized = true;
       startup = null;
+      startupFailedInRow = 0;
+      startupFailure = null;
     } catch (error) {
+      const waiting = error && (error.waitingForWorker === true ||
+        error.code === NOT_READY_CODE && /^LIVING_UNIVERSE_GENESIS_BUILDING\b/.test(error.message));
+      startupFailedInRow = waiting ? 0 : startupFailedInRow + 1;
+      startupFailure = waiting ? null : String(error && error.message);
       if (error && error.code === NOT_READY_CODE && job && job.slices === 1) {
         log.info(`[LivingUniverse] Start-up spread over passes (up to ${budgetMs} ms each, ` +
           `livingUniverseGenesisSliceMs; about ${job.estimatedPasses} passes for a new world); ` +
@@ -19888,6 +19897,10 @@ function createLivingUniverseRuntime(options = {}) {
       initialize(nowMs, { budgetMs: getGenesisSliceMs() });
       return initialized;
     },
+    // Where the start-up is, for livingBootStart.whenUp after a slow start.
+    getBootStartState() {
+      return { up: initialized, failedInRow: startupFailedInRow, error: startupFailure };
+    },
     getMiningFitSnapshotCacheStats,
     getHolderSizes,
     verifyStatus,
@@ -20323,6 +20336,7 @@ const DELEGATED = Object.freeze([
   "getStartupProgress",
   "getStartupCompletion",
   "startUpSlice",
+  "getBootStartState",
   "getMiningFitSnapshotCacheStats",
   "getBeltIndexMetrics",
   "verifyStatus",

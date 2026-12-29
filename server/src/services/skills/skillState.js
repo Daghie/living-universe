@@ -14,6 +14,7 @@ const {
 } = require(path.join(__dirname, "../../gameStore/tableRepository"));
 const repo = createTableRepository("service:skills", { strict: true });
 const log = require(path.join(__dirname, "../../utils/logger"));
+const { saved: grantSaved } = require("../../_secondary/tableSaveFence"); // LU: a grant and its receipt are on disk before it is answered
 const {
   TABLE,
   clearReferenceCache,
@@ -35,6 +36,12 @@ const SKILL_BOOTSTRAP_SUPPRESSED_FIELD = "suppressSkillBootstrap";
 
 let skillReferenceCache = null;
 let skillMutationVersion = 1;
+// Per-character view of skillMutationVersion: the version of the last write to
+// that character's skills, or of the last write to every character's skills.
+// Per-character caches key on this, so one pilot's skill change does not
+// invalidate (or add a cache entry for) every other pilot.
+let skillMutationEpoch = 1;
+const characterSkillMutationStamps = new Map();
 let skillTypeByIDCache = null;
 const {
   noteCharacterRecordInputChanged,
@@ -67,10 +74,21 @@ function writeSkillData(path, data, characterID) {
   const writeResult = repo.write(SKILLS_TABLE, path, data);
   if (writeResult && writeResult.success) {
     skillMutationVersion += 1;
+    noteCharacterSkillMutation(characterID);
     if (characterID === undefined) noteAllCharacterRecordInputsChanged();
     else noteCharacterRecordInputChanged(characterID);
   }
   return writeResult;
+}
+
+function noteCharacterSkillMutation(characterID) {
+  const numericCharId = characterID === undefined ? 0 : toNumber(characterID, 0);
+  if (numericCharId > 0) {
+    characterSkillMutationStamps.set(numericCharId, skillMutationVersion);
+  } else {
+    skillMutationEpoch = skillMutationVersion;
+    characterSkillMutationStamps.clear();
+  }
 }
 
 // Owner removal API: lets another domain delete a character's skills record
@@ -79,6 +97,7 @@ function removeSkillsRecord(charId) {
   const removeResult = repo.remove(SKILLS_TABLE, `/${String(charId)}`);
   if (removeResult && removeResult.success) {
     skillMutationVersion += 1;
+    noteCharacterSkillMutation(charId);
     noteCharacterRecordInputChanged(charId);
   }
   return removeResult;
@@ -95,6 +114,13 @@ function getSkillMutationVersion() {
   return skillMutationVersion;
 }
 
+function getCharacterSkillMutationVersion(charId) {
+  return Math.max(
+    skillMutationEpoch,
+    characterSkillMutationStamps.get(toNumber(charId, 0)) || 0,
+  );
+}
+
 function applyExpertSystemProjection(charId, skillRecords, options = {}) {
   if (options && options.includeExpertSystems === false) {
     return skillRecords.map((record) => cloneValue(record));
@@ -107,7 +133,7 @@ function applyExpertSystemProjection(charId, skillRecords, options = {}) {
     return projectSkillRecordsForCharacter(charId, skillRecords, {
       ...options,
       getSkillTypeByID,
-      skillMutationVersion,
+      skillMutationVersion: getCharacterSkillMutationVersion(charId),
     });
   } catch (error) {
     log.warn(
@@ -833,8 +859,8 @@ function ensureAllCharacterSkills() {
   return results;
 }
 
-// A player corporation's synthetic member, acting through a stand-in session
-// (services/_shared/syntheticPilotStandIn), is answered for here.
+// LU: a player corporation's synthetic member is answered for by its provider; null = not one of
+// them. Kept in a variable because the skill map is read on every fitting.
 let syntheticPilotStandIn = null;
 function standIn() {
   if (!syntheticPilotStandIn) syntheticPilotStandIn = require("../_shared/syntheticPilotStandIn");
@@ -842,7 +868,6 @@ function standIn() {
 }
 
 function getCharacterBaseSkills(charId, options = {}) {
-  // A served synthetic member's skills come from its provider; nothing is written.
   const synthetic = standIn().skillRecords(charId, getSkillTypeByID, SKILL_FLAG_ID);
   if (synthetic) return synthetic;
   return ensureCharacterSkills(charId, options)
@@ -888,24 +913,23 @@ function getCharacterSkillMap(charId, options = {}) {
 // change the result and must go through getCharacterSkillMap.
 const cachedSkillMaps = new Map(); // charId -> { versionKey, skillMap }
 
-function cachedSkillMapVersionKey() {
+function cachedSkillMapVersionKey(charId) {
   // Lazy require: skillState is widely depended-upon, so importing expertSystemState
   // at module load risks a cycle. require() is cached → this is a Map lookup.
   const {
     getExpertSystemMutationVersion,
   } = require(path.join(__dirname, "./expertSystems/expertSystemState"));
-  return `${skillMutationVersion}:${getExpertSystemMutationVersion()}`;
+  return `${getCharacterSkillMutationVersion(charId)}:${getExpertSystemMutationVersion()}`;
 }
 
 function getCachedCharacterSkillMap(charId) {
-  // A served synthetic member's map is the stand-in's shared cached one.
   const synthetic = standIn().skillMap(charId, getSkillTypeByID, SKILL_FLAG_ID);
   if (synthetic) return synthetic;
   const numericCharId = toNumber(charId, 0);
   if (numericCharId <= 0) {
     return getCharacterSkillMap(numericCharId);
   }
-  const versionKey = cachedSkillMapVersionKey();
+  const versionKey = cachedSkillMapVersionKey(numericCharId);
   const cacheKey = String(numericCharId);
   let entry = cachedSkillMaps.get(cacheKey);
   if (!entry || entry.versionKey !== versionKey) {
@@ -937,7 +961,7 @@ function isCharacterSkillMapCached(charId) {
     return false;
   }
   const entry = cachedSkillMaps.get(String(numericCharId));
-  return Boolean(entry && entry.versionKey === cachedSkillMapVersionKey());
+  return Boolean(entry && entry.versionKey === cachedSkillMapVersionKey(numericCharId));
 }
 
 // Drop a character's cached skill map (logout / character switch). Optional: the
@@ -951,8 +975,6 @@ function clearCachedCharacterSkillMaps() {
 }
 
 function getCharacterSkillPointTotal(charId) {
-  // LU: a served synthetic member's total comes from its provider (stock 261126.2 reads
-  // the stored records directly and no longer passes through getCharacterBaseSkills).
   const skills = standIn().skillRecords(charId, getSkillTypeByID, SKILL_FLAG_ID) || ensureSkillRecords(charId);
   if (skills.length === 0) {
     return null;
@@ -1171,8 +1193,7 @@ function grantCharacterSkillLevelsOnce(charId, skillLevels, actionKey) {
   if (receipt) {
     if (receipt.fingerprint !== fingerprint) return { success: false, errorMsg: "IDEMPOTENCY_KEY_REUSED" };
     ensureCharacterSkills(numericCharId);
-    const flushed = repo.flushTableSync(SKILLS_TABLE);
-    return flushed?.success ? { success: true, duplicate: true } : flushed;
+    return grantSaved(SKILLS_TABLE, { success: true, duplicate: true });
   }
   if (Object.keys(readSkillsTable()._nodeGraphGrantReceipts?.[characterKey] || {}).length >= 8192) return { success: false, errorMsg: "SKILL_LEVEL_RECEIPT_LIMIT" };
   const types = [...levels.keys()].map(typeID => getSkillTypeByID(typeID));
@@ -1197,8 +1218,8 @@ function grantCharacterSkillLevelsOnce(charId, skillLevels, actionKey) {
     } },
   }, numericCharId);
   if (!written?.success) return written;
-  const flushed = repo.flushTableSync(SKILLS_TABLE);
-  if (!flushed?.success) return flushed;
+  const kept = grantSaved(SKILLS_TABLE, written);
+  if (!kept?.success) return kept;
   syncCharacterSkillPoints(numericCharId, Object.values(nextSkills).reduce((sum, skill) => sum + toNumber(skill.skillPoints, 0), 0));
   setCharacterSkillBootstrapSuppressed(numericCharId, false);
   notifyGrantedSkillLevels(
@@ -1253,8 +1274,7 @@ function grantFreeSkillPointsOnce(charId, amount, actionKey) {
   const receipts = record.freeSkillPointGrantReceipts || {};
   if (Object.hasOwn(receipts, actionKey)) {
     if (receipts[actionKey] !== amount) return { success: false, errorMsg: "IDEMPOTENCY_KEY_REUSED" };
-    const flushed = repo.flushTablesSync([CHARACTERS_TABLE]);
-    return flushed?.success ? { success: true, duplicate: true } : flushed;
+    return grantSaved(CHARACTERS_TABLE, { success: true, duplicate: true });
   }
   if (Object.keys(receipts).length >= 8192) return { success: false, errorMsg: "SKILL_POINT_RECEIPT_LIMIT" };
   const result = owner.updateCharacterRecord(charId, (current) => ({
@@ -1263,9 +1283,10 @@ function grantFreeSkillPointsOnce(charId, amount, actionKey) {
     freeSkillPointGrantReceipts: { ...(current.freeSkillPointGrantReceipts || {}), [actionKey]: amount },
   }));
   if (!result.success) return result;
-  const flushed = repo.flushTablesSync([CHARACTERS_TABLE]);
-  if (flushed?.success) require("./training/skillQueueNotifications").notifyFreeSkillPointsChanged(charId, result.data.freeSkillPoints);
-  return flushed && flushed.success ? { success: true, duplicate: false } : flushed;
+  const kept = grantSaved(CHARACTERS_TABLE, result);
+  if (!kept?.success) return kept;
+  require("./training/skillQueueNotifications").notifyFreeSkillPointsChanged(charId, result.data.freeSkillPoints);
+  return { success: true, duplicate: false };
 }
 
 module.exports = {
@@ -1296,6 +1317,7 @@ module.exports = {
   getCharacterSkills,
   getSkillTypeByID,
   getSkillMutationVersion,
+  getCharacterSkillMutationVersion,
   getPublishedSkillTypes,
   getSkillTypes,
   getUnpublishedSkillTypes,

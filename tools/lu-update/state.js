@@ -82,12 +82,30 @@ function writeState(installRoot, state) {
 const TOOL_MODULES = Object.freeze([
   "atomicFile.js", "backup.js", "continuityAudit.js", "firstStart.js", "fullTree.js", "guard.js", "inventory.js",
   "marketProgram.js", "migrationTransaction.js", "moonPack.js", "restore.js", "sharedWorldConversion.js", "stamp.js",
-  "startupReadiness.js", "state.js", "storeFence.js", "update.js", "updateCli.js", "worldContract.js",
+  "startupReadiness.js", "state.js", "storeFence.js", "storeJob.js", "update.js", "updateCli.js", "worldContract.js",
   "worldLevel.js", "worldReadiness.js", "worldUpgrade.js",
 ]);
 
+// The world move (moveWorld.js) a run belongs to: its own journal, or the restore / migration it runs. Else null.
+function moveOf(state) {
+  if (!state) return null;
+  if (state.op === "move-world") return state;
+  if (state.afterRestore && state.afterRestore.op === "move-world") return state.afterRestore;
+  return state.moveWorld || null;
+}
+const moveCommand = (from) => `node tools/lu-update.js move-world --from "${from}"`;
+
+/** What an unfinished run is called in a message, at the start of a sentence. */
+function runName(state) {
+  if (moveOf(state)) return "The move of your LU world into this folder";
+  return state.unreadable ? "An LU restore or update" : `An LU ${state.op || "restore or update"}`;
+}
+
 function recoverHint(installRoot, state = null) {
   const root = path.resolve(installRoot);
+  // A move is finished by the same command again; it recovers its open step itself.
+  const move = moveOf(state);
+  if (move) return `Run '${moveCommand(move.from)}' again in ${root}`;
   const tool = (dir) => path.join(dir, "tools", "lu-update.js");
   // The tool with every module its commands load (an update writes these before anything else).
   const complete = (dir) => fs.existsSync(tool(dir)) &&
@@ -108,4 +126,4 @@ function clearState(installRoot) {
   fs.rmSync(statePath(installRoot), { force: true });
 }
 
-module.exports = { STATE_FILE, STATE_FORMAT, INSTALL_STAGE_PREFIX, listInstallStaging, statePath, readState, writeState, clearState, recoverHint };
+module.exports = { STATE_FILE, STATE_FORMAT, INSTALL_STAGE_PREFIX, listInstallStaging, statePath, readState, writeState, clearState, recoverHint, moveOf, moveCommand, runName };

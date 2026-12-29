@@ -268,6 +268,9 @@ function createResourceIntelligenceService(options = {}) {
           .filter((typeID) => typeID > 0),
       )].sort((left, right) => left - right);
       if (systemID <= 0) continue;
+      // Known space only: stock 261223.2 also lists the shattered wormholes' ice fields, and no LU
+      // miner may be sent there (rankKnownSpaceIceSystem answers WORMHOLE_ICE_EXCLUDED).
+      if (systemID >= 31_000_000 && systemID < 32_000_000) continue;
       authorityTypeIDsBySystemID.set(systemID, authorityTypeIDs);
       let definitions = [];
       try {

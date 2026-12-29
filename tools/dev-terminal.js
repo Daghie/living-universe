@@ -189,11 +189,16 @@ function buildTabCommand(options) {
 
 function buildWindowCommand(options) {
   const { title, command, hold } = options;
-  // `detached` gives this its own console window; `title` names it, since there is no `start` in
-  // the line any more to carry one.
+  // `start`, as EveJS's own StartServer.bat does it, not node's `detached`: that one makes a new
+  // process group in which Windows switches Ctrl+C off, and gives cmd no console at all, so the
+  // title and the `pause` after a crash went nowhere (seen on real Windows 11, 29 Dec 2026). A
+  // server or market in such a window could only be closed with the X. The carets keep `&` and `||`
+  // for the inner cmd; everything else that cmd would act on is already in quotes.
+  const inner = innerCommandLine(command, hold)
+    .replace(`${HOSTED_FLAG}=1&call `, `${HOSTED_FLAG}=1^&call `).replace(/ \|\| pause$/, ' ^|^| pause');
   return {
     file: process.env.ComSpec || 'cmd.exe',
-    line: `/d /c title ${sanitizeTitle(title)}&${innerCommandLine(command, hold)}`,
+    line: `/d /c start "${sanitizeTitle(title)}" cmd.exe /d /c ${inner}`,
   };
 }
 
@@ -460,9 +465,19 @@ function runTab(argv) {
   appendLaunchLog(`${new Date().toISOString()} ${built.mode} ${options.title}\n`
     + `  ${built.file}\n  ${built.line}\n`);
 
+  // A window of its own: `start` returns as soon as the window is open. It is waited for, because
+  // node ends a child that is not detached together with itself.
+  if (built.mode === 'window') {
+    const result = cp.spawnSync(built.file, [built.line], {
+      cwd: built.cwd || undefined,
+      stdio: 'inherit',
+      windowsVerbatimArguments: true,
+    });
+    process.exit(result.status === null ? 1 : result.status);
+  }
+
   // Detached: the launcher that called this has no reason to outlive the tab it opened, and
-  // several of them exit immediately afterwards. On Windows it is also what gives the fallback
-  // console a window of its own.
+  // several of them exit immediately afterwards.
   // `windowsVerbatimArguments` still wants an array; it joins it with spaces and adds no quoting
   // of its own, which is exactly the one-element hand-off this needs.
   const child = cp.spawn(built.file, [built.line], {

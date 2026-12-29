@@ -20,7 +20,6 @@ const {
 } = require(path.join(__dirname, "./npcStationIndustryFilters"));
 const {
   getCachedCharacterSkillMap,
-  getSkillMutationVersion,
 } = require(path.join(__dirname, "../skills/skillState"));
 const standingRuntime = require(path.join(
   __dirname,
@@ -83,7 +82,9 @@ const SUPERCAPITAL_MANUFACTURING_GROUP_NAMES = new Set([
 ]);
 
 let typeDogmaAttributesByTypeID = null;
-const characterSkillLevelsCache = new Map();
+// Keyed by the shared map getCachedCharacterSkillMap returns, which is replaced when
+// that character's skills or expert systems change: old levels go with the old map.
+let characterSkillLevelsCache = new WeakMap();
 let stargateAdjacencyBySolarSystemID = null;
 const stargateDistancesBySourceSystemID = new Map();
 
@@ -124,13 +125,13 @@ function getCachedCharacterSkillLevels(characterID) {
     return {};
   }
 
-  const cacheKey = `${numericCharacterID}:${getSkillMutationVersion()}`;
-  if (characterSkillLevelsCache.has(cacheKey)) {
-    return characterSkillLevelsCache.get(cacheKey);
+  const skillMap = getCachedCharacterSkillMap(numericCharacterID);
+  if (characterSkillLevelsCache.has(skillMap)) {
+    return characterSkillLevelsCache.get(skillMap);
   }
 
   const levels = {};
-  for (const [typeID, skillRecord] of getCachedCharacterSkillMap(numericCharacterID).entries()) {
+  for (const [typeID, skillRecord] of skillMap.entries()) {
     levels[String(toInt(typeID, 0))] = Math.max(
       0,
       toInt(
@@ -143,7 +144,7 @@ function getCachedCharacterSkillLevels(characterID) {
     );
   }
 
-  characterSkillLevelsCache.set(cacheKey, levels);
+  characterSkillLevelsCache.set(skillMap, levels);
   return levels;
 }
 
@@ -513,7 +514,7 @@ function resolveNpcStationRestriction(activityID, productTypeID, station, bluepr
 }
 
 function clearIndustryRestrictionCaches() {
-  characterSkillLevelsCache.clear();
+  characterSkillLevelsCache = new WeakMap();
   stargateDistancesBySourceSystemID.clear();
 }
 

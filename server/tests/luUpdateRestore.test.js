@@ -90,6 +90,18 @@ test("restore by folder name finds the backup", async (t) => {
   assert.equal(result.restored.path, b.path);
 });
 
+test("a read-only file of the player is restored, and is read-only again", async (t) => {
+  const { root } = makeInstall(t), rel = "_local/certs/server.pem", start = snapshot(root);
+  fs.chmodSync(abs(root, rel), 0o444);
+  const b = await takeBackup(root);
+  fs.chmodSync(abs(root, rel), 0o644);
+  play(root);
+  const result = await runRestore(root, b.path);
+  assert.equal(result.ok, true, JSON.stringify(result.refusals));
+  assert.deepEqual(snapshot(root), start);
+  assert.equal(fs.statSync(abs(root, rel)).mode & 0o222, 0);
+});
+
 test("restore and interrupted rollback keep renames within each mounted store", async (t) => {
   const { root } = makeInstall(t);
   const start = snapshot(root);
@@ -531,4 +543,42 @@ test("a restore refuses when the world lives outside the install", async (t) => 
   assert.equal(result.refusals[0].code, "DATA_ROOT_OVERRIDE");
   assert.deepEqual(snapshot(root), before);
   assert.equal(backup.listBackups(root).length, 1);
+});
+
+// Red when restoreBackup verifies the backup first: that writes verify.json with a new time.
+test("a restore refused for the data variables writes nothing into the backup either", async (t) => {
+  const { root } = makeInstall(t);
+  const b = await takeBackup(root), file = path.join(b.path, "verify.json");
+  const read = () => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);
+  const before = read(), old = process.env.EVEJS_DATA_ROOT, away = tempDir(t, "lu-a3-away-");
+  process.env.EVEJS_DATA_ROOT = away;
+  let result;
+  try { result = await restore.restoreBackup(root, b.path, { now: nextNow() }); } finally {
+    if (old === undefined) delete process.env.EVEJS_DATA_ROOT; else process.env.EVEJS_DATA_ROOT = old;
+  }
+  assert.equal(result.ok, false);
+  assert.equal(result.refusals[0].code, "DATA_ROOT_OVERRIDE", JSON.stringify(result.refusals));
+  assert.equal(read(), before);
+});
+
+// Red when restoreBackup asks for the world's place before it looks for the backup: the refusal then
+// gives the move steps, naming a mistyped folder as the new home of the played world.
+test("a mistyped backup or folder is named before a world kept elsewhere", async (t) => {
+  const { root } = makeInstall(t), noInstall = tempDir(t, "lu-a3-noinstall-");
+  const state = (dir) => [snapshot(dir), fs.readdirSync(dir, { recursive: true }).sort()];
+  const before = [state(root), state(noInstall)];
+  const old = process.env.EVEJS_DATA_ROOT, away = tempDir(t, "lu-a3-away-");
+  process.env.EVEJS_DATA_ROOT = away;
+  const results = [];
+  try {
+    for (const dir of [root, noInstall]) results.push(await restore.restoreBackup(dir, "no-such-backup", { now: nextNow() }));
+  } finally {
+    if (old === undefined) delete process.env.EVEJS_DATA_ROOT; else process.env.EVEJS_DATA_ROOT = old;
+  }
+  for (const result of results) {
+    assert.equal(result.ok, false);
+    assert.equal(result.refusals[0].code, "BACKUP_NOT_FOUND", JSON.stringify(result.refusals));
+  }
+  assert.deepEqual([state(root), state(noInstall)], before);
+  assert.deepEqual(fs.readdirSync(away), []);
 });

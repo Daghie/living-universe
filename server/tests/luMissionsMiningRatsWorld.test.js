@@ -3,7 +3,7 @@
 // LU mining rats through the real offer seam, scene, dungeon and NPC services.
 // World lane: needs the generated universe (tests/world.env).
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const reference = require("./helpers/referenceData");
 const world = reference.linkWorldData();
 const skip = world.available

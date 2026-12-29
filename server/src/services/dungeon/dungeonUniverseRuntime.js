@@ -62,22 +62,8 @@ const GENERATED_MINING_DEFAULT_SITE_LIFETIME_MINUTES = 1440;
 const DAILY_DOWNTIME_HOUR_UTC = 11;
 const DEFAULT_CLUSTER_DOWNTIME_STARTS_UTC = "11:00:00";
 const DAY_MS = 24 * 60 * 60 * 1000;
-const gasCatalog = require("../../_secondary/gasSiteCatalog");
-const gasPlacement = require("../../_secondary/gasSitePlacement").createPlacement({
-  systems: () => worldData.getSolarSystems(),
-  band: system => require("../../space/securityBands").classifySystem(system),
-  excluded: system => Number(system.regionID) === 10000004 ||
-    require("../../space/npc/pirateFactionPolicy").isSpecialSpaceSystem(system.solarSystemID, system) ||
-    Number(system.solarSystemID) < 30000000 || Number(system.solarSystemID) > 31999999,
-  instances: systemID => dungeonRuntime.listInstancesBySystem(systemID),
-});
-const gasLifecycle = require("../../_secondary/gasSiteLifecycle").createLifecycle({
-  recover: (id, nowMs) => require("../../_secondary/gasSites").recover(id, nowMs),
-  gridHeld: instance => terminalInstanceStillHoldsItsGrid(instance),
-  replacement: (instance, nowMs) => buildRotationDefinitionFromInstance(instance, nowMs),
-  apply: (actions, nowMs) => dungeonRuntime.applyGasSiteTransitions(actions, nowMs),
-  report: (id, error) => log.warn(`[GasSites] lifecycle ${id}: ${error.message}`),
-});
+const luSeams = require("../../_secondary/dungeonRuntimeSeams");
+const luGas = require("../../_secondary/knownSpaceGasSites");
 const UNIVERSE_SITE_ID_SYSTEM_STRIDE = 1_000;
 const UNIVERSE_SITE_ID_BASES = Object.freeze({
   // Permanent ranges for the 24 Homefront spawn families. Never reorder this
@@ -136,13 +122,6 @@ const UNIVERSE_SITE_ID_BASES = Object.freeze({
   booster_lab: 6_540_000_000_000,
   booster_facility: 6_550_000_000_000,
   ded_rated: 6_560_000_000_000,
-  // 0.12.9 claimed 6_560e9 for its own ded_rated family, which LU's moon_ore had
-  // taken. ded_rated keeps the slot because it is upstream's and its IDs are
-  // referenced by the shipped evejs-ded-rated-sites pack; moon_ore moves up one
-  // band instead. Moon-ore universe site IDs persisted by a pre-0.12.9 world were
-  // generated from the old base and will not match this one -- reseed moon-ore
-  // sites when migrating a played world rather than installing fresh.
-  moon_ore: 6_570_000_000_000,
   gallente_fabricator: 6_610_000_000_000,
   gallente_fw_open: 6_700_000_000_000,
   caldari_fw_open: 6_750_000_000_000,
@@ -650,7 +629,7 @@ function listCompiledSpawnFamilies() {
   const compiled = [];
   for (const family of dungeonAuthority.listUniverseSpawnFamilies()) {
     const profile = dungeonAuthority.getSpawnProfile(family);
-    if (family === "moon_ore" || !profile || profile.enabled === false) {
+    if (!profile || profile.enabled === false || family === "moon_ore") { // LU: retired family, the pack stays for old saves
       continue;
     }
     const count = resolveConfiguredSiteCount(family);
@@ -659,7 +638,7 @@ function listCompiledSpawnFamilies() {
     }
     const selectionAuthority = normalizeLowerText(profile.selectionAuthority, "");
     if (selectionAuthority === STRICT_SECURITY_ORE_SELECTION_AUTHORITY) {
-      oreAnomalySecurityAuthority.assertAuthority({ configuredCount: count, family: normalizeLowerText(family, "") });
+      oreAnomalySecurityAuthority.assertAuthority({ configuredCount: count });
     }
     const bands = new Set(
       normalizeTextArray(profile.bands).map((band) => normalizeSecurityBand(band)),
@@ -698,14 +677,26 @@ function listCompiledSpawnFamilies() {
   return compiled;
 }
 
+// Reserve slot zero for debris in the same shattered systems that receive ice.
+function hasShatteredDebrisSlot(family, systemID) {
+  return family === "wormhole_ore" &&
+    iceSystemAuthority.getSourceDungeonIDForSystem(systemID) === 5633;
+}
+
+function matchesWormholeOreSlot(templateID, systemID, slotIndex) {
+  const debris = templateID === "client-dungeon:5605" ||
+    templateID === "eve-university:Shattered_Debris_Field";
+  return debris === (slotIndex === 0 && hasShatteredDebrisSlot("wormhole_ore", systemID));
+}
+
 /**
  * Answers "what cosmic content belongs in this system?" as a pure function of one
  * systemID.
  *
- * Most families answer from the system record and configured count. Gas uses
- * the shared security authority and a small shared slot: after one static
- * partition build, indexed group occupancy decides its initial allocation.
- * No template geometry or cloud state is read to build this plan.
+ * Reads no runtime state and touches no other system: the security band comes
+ * from the system's own record, and every family contributes a fixed count if its
+ * band eligibility and scope predicate admit this system. Cost is proportional to
+ * the number of configured families, not to the size of the universe.
  *
  * A void system plans nothing: it is private space a feature claims whole, and its
  * security of -0.99 would otherwise read as null-sec.
@@ -718,7 +709,7 @@ function resolveSystemSitePlan(systemID, options = {}) {
   const familyFilter = new Set((Array.isArray(options.families) ? options.families : [])
     .map((entry) => normalizeLowerText(entry, ""))
     .filter(Boolean));
-  const defaultBand = getSecurityBand(numericSystemID);
+  const band = getSecurityBand(numericSystemID);
   const plan = [];
   const { SPAWN_FACTIONS } = require("../faction/fwOpenModel");
   const empireWarzone = require("../faction/fwTerritoryCatalog").getNativeFactionID(numericSystemID) !== null;
@@ -735,14 +726,7 @@ function resolveSystemSitePlan(systemID, options = {}) {
     if (familyFilter.size > 0 && !familyFilter.has(entry.family)) {
       continue;
     }
-    // Curse's ordinary ore anomalies are the Living Universe Curse population (3-12 per
-    // system, _secondary/curseMiningSites.js); the natural slots are replaced, never added to.
-    if (entry.family === "ore" &&
-        getSystemRegionID(numericSystemID) === require("../../_secondary/curseMiningSites").CURSE_REGION_ID) {
-      continue;
-    }
-    const band = entry.selectionAuthority === "living_gas"
-      ? require("../../space/securityBands").getSecurityBand(numericSystemID) : defaultBand;
+    if (require("../../_secondary/oreAnomalyMix").replacesOreIn(entry.family, numericSystemID)) continue; // LU: Curse
     if (!entry.bands.has(band)) {
       continue;
     }
@@ -762,7 +746,6 @@ function resolveSystemSitePlan(systemID, options = {}) {
       entry.selectionAuthority === STRICT_SECURITY_ORE_SELECTION_AUTHORITY &&
       !oreAnomalySecurityAuthority.isEligibleSecurityTier(
         oreAnomalySecurityAuthority.resolveSecurityTierForSystemID(numericSystemID),
-        entry.family,
       )
     ) {
       continue;
@@ -770,11 +753,10 @@ function resolveSystemSitePlan(systemID, options = {}) {
     if (!systemHostsFamily(entry, numericSystemID)) {
       continue;
     }
-    if (entry.selectionAuthority === "living_gas" && !gasPlacement.initial(numericSystemID)) continue;
     const configuredCount = resolveFamilySiteCountForSystem(entry, numericSystemID);
-    const count = entry.selectionAuthority === "living_gas"
-      ? Math.min(1, entry.count)
-      : (placement?.slotID ? Math.min(1, configuredCount) : configuredCount);
+    const count = hasShatteredDebrisSlot(entry.family, numericSystemID)
+      ? configuredCount + 1
+      : placement?.slotID ? Math.min(1, configuredCount) : configuredCount;
     if (count <= 0) {
       continue;
     }
@@ -1162,7 +1144,7 @@ function buildGeneratedMiningDefinitionFromInstance(instance) {
     ),
   );
   const definition = {
-    instanceID: Math.max(0, toInt(instance && instance.instanceID, 0)) || null,
+    instanceID: Math.max(0, toInt(instance && instance.instanceID, 0)) || null, // LU: keepMinedRocks
     solarSystemID: Math.max(0, toInt(instance && instance.solarSystemID, 0)),
     family,
     siteFamily: family,
@@ -1258,15 +1240,13 @@ function listActiveGeneratedMiningDefinitionsFromRuntime(systemIDs = null) {
     .filter(Boolean);
 }
 
-function buildGeneratedMiningPersistedState(member, family, nowMs, definition = {}) {
+function buildGeneratedMiningPersistedState(member, family, nowMs) {
   return {
     version: 1,
-    revision: 0,
     entityID: toInt(member && member.entityID, 0),
     visualTypeID: Math.max(1, toInt(member && member.visualTypeID, 0)),
-    beltID: Math.max(0, toInt(definition && definition.siteID, 0)),
-    fieldStyleID: "universe-generated-mining",
-    siteInstanceID: Math.max(0, toInt(definition && definition.instanceID, 0)),
+    beltID: 0,
+    fieldStyleID: null,
     yieldTypeID: Math.max(0, toInt(member && member.yieldTypeID, 0)),
     yieldKind: normalizeText(
       member && member.yieldKind,
@@ -1299,12 +1279,11 @@ function reconcileGeneratedMiningRuntimeState(definitions, systemIDs, nowMs) {
     for (const member of Array.isArray(spawnState.members) ? spawnState.members : []) {
       const entityID = toInt(member && member.entityID, 0);
       if (entityID > 0) {
-        desiredByEntityID.set(entityID, buildGeneratedMiningPersistedState(
+        desiredByEntityID.set(entityID, luSeams.ofField(buildGeneratedMiningPersistedState( // LU: its field's identity
           member,
           definition && definition.siteFamily,
           nowMs,
-          definition,
-        ));
+        ), definition));
       }
     }
   }
@@ -1331,8 +1310,9 @@ function reconcileGeneratedMiningRuntimeState(definitions, systemIDs, nowMs) {
       }
     }
 
-    for (const [entityID, desiredState] of desiredByEntityID.entries()) {
+    for (const [entityID, authoredState] of desiredByEntityID.entries()) {
       const existingState = existingByEntityID[String(entityID)];
+      const desiredState = luSeams.keepMinedRocks(existingState, authoredState); // LU: mined ice stays mined
       if (!existingState) {
         if (miningRuntimeState.writePersistedSystemEntity(systemID, entityID, desiredState)) {
           createdRows += 1;
@@ -1340,36 +1320,16 @@ function reconcileGeneratedMiningRuntimeState(definitions, systemIDs, nowMs) {
         continue;
       }
 
-      // Reconciliation runs on every system wake. Preserve finite depletion
-      // only for the exact active field generation; a replacement dungeon
-      // instance is the respawn boundary and receives its authored quantity.
-      const sameGeneration =
-        toInt(existingState.beltID, 0) === toInt(desiredState.beltID, 0) &&
-        toInt(existingState.siteInstanceID, 0) > 0 &&
-        toInt(existingState.siteInstanceID, 0) === toInt(desiredState.siteInstanceID, 0) &&
-        toInt(existingState.yieldTypeID, 0) === toInt(desiredState.yieldTypeID, 0);
-      const nextState = sameGeneration
-        ? {
-          ...desiredState,
-          revision: Math.max(0, toInt(existingState.revision, 0)),
-          remainingQuantity: Math.min(
-            Math.max(0, toInt(desiredState.originalQuantity, 0)),
-            Math.max(0, toInt(existingState.remainingQuantity, 0)),
-          ),
-          updatedAtMs: Math.max(0, toInt(existingState.updatedAtMs, nowMs)),
-        }
-        : desiredState;
-
       const existingComparable = {
         ...cloneValue(existingState),
         updatedAtMs: 0,
       };
       const desiredComparable = {
-        ...cloneValue(nextState),
+        ...cloneValue(desiredState),
         updatedAtMs: 0,
       };
       if (JSON.stringify(existingComparable) !== JSON.stringify(desiredComparable)) {
-        if (miningRuntimeState.writePersistedSystemEntity(systemID, entityID, nextState)) {
+        if (miningRuntimeState.writePersistedSystemEntity(systemID, entityID, desiredState)) {
           updatedRows += 1;
         }
       }
@@ -1447,8 +1407,6 @@ function resolveSiteFamilyLabel(family) {
       return "Relic";
     case "ore":
       return "Ore";
-    case "moon_ore":
-      return "Moon Ore";
     case "gas":
       return "Gas";
     case "sov_threat_detection":
@@ -1467,8 +1425,6 @@ function resolveSiteFamilyLabel(family) {
 function resolveUniverseSiteLabel(template, family, slotIndex) {
   const normalizedFamily = normalizeLowerText(family, "unknown");
   const resolvedName = normalizeText(template && template.resolvedName, "");
-  if (template?.gasPolicyVersion === gasCatalog.POLICY_VERSION && resolvedName)
-    return template.populationHints?.safeFromNpc === true ? resolvedName : `${resolvedName} (Defended)`;
   if (
     resolvedName &&
     (
@@ -1697,7 +1653,6 @@ function evaluateTemplateSpawnPolicy(template, family, systemID, band, context, 
 // content pack takes its templates and spawn family with it, and an instance
 // that still points at them would throw on the first warp-in. They are purged
 // here (scene teardown follows through the normal instance-change path).
-const ORPHAN_SWEEP_LOGGED_SITES = 25;
 function resetStartupOrphanedUniverseSites(options = {}) {
   const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
   const origins = new Set(["universe_dungeon", SOV_GUARANTEED_SITE_ORIGIN]);
@@ -1738,11 +1693,8 @@ function resetStartupOrphanedUniverseSites(options = {}) {
         continue;
       }
       byReason[reason] += 1;
-      const orphanSystemID = Math.max(0, toInt(instance.solarSystemID, 0));
-      affectedSystemIDs.add(orphanSystemID);
-      orphans.push({
-        instanceID, templateID: normalizeText(instance.templateID, ""), spawnFamilyKey, reason, solarSystemID: orphanSystemID,
-      });
+      affectedSystemIDs.add(Math.max(0, toInt(instance.solarSystemID, 0)));
+      orphans.push({ instanceID, templateID: normalizeText(instance.templateID, ""), spawnFamilyKey, reason, solarSystemID: toInt(instance.solarSystemID, 0) }); // LU: the system, for the log
     }
   }
   const purge = orphans.length > 0
@@ -1750,19 +1702,7 @@ function resetStartupOrphanedUniverseSites(options = {}) {
       source: "resetStartupOrphanedUniverseSites",
     })
     : { removedCount: 0, removedInstanceIDs: [] };
-  // b28 #520: name each purged site (template and system), capped so a removed content pack stays readable.
-  for (const purged of orphans.slice(0, ORPHAN_SWEEP_LOGGED_SITES)) {
-    const systemRecord = purged.solarSystemID > 0 ? worldData.getSolarSystemByID(purged.solarSystemID) : null;
-    const systemName = systemRecord && systemRecord.solarSystemName ? ` (${systemRecord.solarSystemName})` : "";
-    log.info(
-      `[Startup] Orphaned universe site purged: template=${purged.templateID || "none"} ` +
-        `system=${purged.solarSystemID}${systemName} family=${purged.spawnFamilyKey || "none"} ` +
-        `reason=${purged.reason} instance=${purged.instanceID}`,
-    );
-  }
-  if (orphans.length > ORPHAN_SWEEP_LOGGED_SITES) {
-    log.info(`[Startup] Orphaned universe site purge: ${orphans.length - ORPHAN_SWEEP_LOGGED_SITES} more not listed`);
-  }
+  require(path.join(__dirname, "../../_secondary/orphanSweepLog")).name(orphans, { log, worldData }); // LU: #520
   return {
     nowMs,
     scannedCount,
@@ -2246,13 +2186,10 @@ function listPolicyEligibleTemplateDescriptorsForBand(
     ? oreAnomalySecurityAuthority
       .listAllowedTemplateIDs(
         oreAnomalySecurityAuthority.resolveSecurityTierForSystemID(systemID),
-        normalizeLowerText(family, ""),
       )
       .map((templateID) => dungeonAuthority.getTemplateSelectionDescriptorByID(templateID))
       .filter(Boolean)
-    : selectionAuthority === "living_gas"
-      ? listTemplateCandidatesForSpawnFamily(family)
-      : listFamilyTemplatesForBand(family, band, bandProfile);
+    : listFamilyTemplatesForBand(family, band, bandProfile);
   const allowed = candidates
     .map((descriptor) => ({
       descriptor,
@@ -2270,10 +2207,7 @@ function listPolicyEligibleTemplateDescriptorsForBand(
   // template has no client dungeon ID, so a site built from one cannot be tracked: no
   // OnEnteringDungeonRoom on the way in, keeper.GetCurrentDungeonForCharacter None inside it (a data
   // site in Perimeter, 2026-11-14). Keep them only where no client dungeon qualifies.
-  // LU: the living gas catalog (gasSiteCatalog) is already the curated list for its families; keep it whole.
-  const clientDungeons = selectionAuthority === "living_gas"
-    ? allowed
-    : allowed.filter((entry) => toInt(entry.descriptor && entry.descriptor.sourceDungeonID, 0) > 0);
+  const clientDungeons = allowed.filter((entry) => toInt(entry.descriptor && entry.descriptor.sourceDungeonID, 0) > 0);
   const eligible = Object.freeze(clientDungeons.length > 0 ? clientDungeons : allowed);
   policyEligibleTemplateCandidatesCache.set(cacheKey, eligible);
   return eligible;
@@ -2396,13 +2330,13 @@ function pickUniverseTemplateDescriptorForSlotWithPolicy(
     policyContext,
     policyOptions,
   );
-  if (family === "gas_nebula" && band !== "wormhole") {
-    const roll = hashText(`gas-pool:${systemID}:${rotationIndex}`) / 4294967296;
-    const pool = gasCatalog.poolBand(band, roll);
-    eligible = eligible.filter(row => row.descriptor.gasValueBand === pool);
-  }
   if (eligible.length <= 0) {
     return null;
+  }
+  if (family === "wormhole_ore") {
+    eligible = eligible.filter(({ descriptor }) =>
+      matchesWormholeOreSlot(descriptor.templateID, systemID, slotIndex));
+    if (!eligible.length) return null;
   }
   if (dungeonAuthority.getSpawnProfileReadOnly(family)?.fwPlacement?.size) {
     const state = require("../faction/factionWarfareAuthority").getSystem(systemID)?.adjacencyState;
@@ -2660,7 +2594,6 @@ function buildUniverseSiteDefinition(template, family, systemID, slotIndex, opti
   );
   const metadata = {
     providerID,
-    ...(template.gasPolicyVersion ? { gasPolicyVersion: template.gasPolicyVersion } : {}),
     definitionHash: JSON.stringify({
       family: templateSiteFamily,
       spawnFamilyKey,
@@ -3601,7 +3534,7 @@ function listDesiredUniverseDungeonSiteDefinitions(systemIDs, nowMs = Date.now()
           desiredSiteCount: 0,
           systemsTouched: 0,
           templateCount: selectionAuthority === STRICT_SECURITY_ORE_SELECTION_AUTHORITY
-            ? oreAnomalySecurityAuthority.countEligibleTemplatesForSystem(systemID, family)
+            ? oreAnomalySecurityAuthority.countEligibleTemplatesForSystem(systemID)
             : listTemplateCandidatesForSpawnFamily(family).length,
         };
       }
@@ -3617,7 +3550,6 @@ function listDesiredUniverseDungeonSiteDefinitions(systemIDs, nowMs = Date.now()
         }
         const allocation = allocateOreTemplatesForSystem({
           systemID,
-          family,
           configuredCount: count,
           existingSlots,
         });
@@ -3679,7 +3611,9 @@ function listDesiredUniverseDungeonSiteDefinitions(systemIDs, nowMs = Date.now()
           : null;
         if (
           templateDescriptor &&
-          !templateMatchesSpawnFamily(templateDescriptor, family, bandTuning)
+          (!templateMatchesSpawnFamily(templateDescriptor, family, bandTuning) ||
+            (family === "wormhole_ore" &&
+              !matchesWormholeOreSlot(templateDescriptor.templateID, systemID, slotIndex)))
         ) {
           templateDescriptor = null;
         }
@@ -3979,21 +3913,6 @@ function buildRotationDefinitionFromInstance(instance, nowMs = Date.now(), optio
   ) {
     return null;
   }
-  if (gasCatalog.isAmbientGas(instance)) {
-    const target = gasPlacement.replacement(instance);
-    if (!target) return null;
-    const family = target.band === "wormhole" ? "wormhole_gas" : "gas_nebula";
-    const profile = dungeonAuthority.getSpawnProfile(family);
-    if (!profile || profile.enabled === false || resolveConfiguredSiteCount(family) <= 0) return null;
-    const rotationIndex = getInstanceRotationIndex(instance) + 1;
-    const selection = pickUniverseTemplateDescriptorForSlotWithPolicy(family, target.systemID,
-      0, rotationIndex, target.band, {}, { policyOptions: options.policyOptions });
-    const template = selection?.descriptor && dungeonAuthority.getTemplateByID(selection.descriptor.templateID);
-    return template ? buildUniverseSiteDefinition(template, family, target.systemID, 0, {
-      rotationIndex, startedAtMs: nowMs, lifetimeMs: resolveSiteLifetimeMs(profile.siteLifetimeMinutes),
-      band: target.band, spawnPolicyEvaluation: selection.evaluation,
-    }) : null;
-  }
   if (normalizeLowerText(instance && instance.siteOrigin, "") === "generatedmining") {
     return buildGeneratedMiningRotationDefinitionFromInstance(instance, nowMs);
   }
@@ -4055,7 +3974,6 @@ function buildRotationDefinitionFromInstance(instance, nowMs = Date.now(), optio
     existingSlots.push(instance);
     const allocation = allocateOreTemplatesForSystem({
       systemID,
-      family: spawnFamilyKey,
       configuredCount: count,
       existingSlots,
       rotationIndexes: {
@@ -4180,7 +4098,6 @@ function shouldRotateUniversePersistentTerminalInstance(instance, nowMs) {
   if (!instance) {
     return false;
   }
-  if (gasCatalog.isAmbientGas(instance)) return gasCatalog.respawnAt(instance) <= nowMs;
   if (!hasDelayedUniverseReplacement(instance)) {
     return true;
   }
@@ -4199,7 +4116,7 @@ function getUniversePersistentLifecycleBoundariesBySystem(nowMs = Date.now(), op
   }
   const boundaries = new Map();
   const consider = (instance, boundaryAtMs, phase) => {
-    const numericBoundaryAtMs = Math.max(0, toInt(gasLifecycle.boundary(instance, boundaryAtMs), 0));
+    const numericBoundaryAtMs = require("../../_secondary/gasSites").retryBoundary(instance, Math.max(0, toInt(boundaryAtMs, 0))); // LU: a kept gas site never blocks the rest
     const instanceID = Math.max(0, toInt(instance && instance.instanceID, 0));
     const systemID = Math.max(0, toInt(instance && instance.solarSystemID, 0));
     if (
@@ -4246,10 +4163,6 @@ function getUniversePersistentLifecycleBoundariesBySystem(nowMs = Date.now(), op
     // and advanceUniversePersistentSites skips the same instances. Both reads share one predicate
     // so they cannot disagree. drainPendingSiteTeardowns pokes a reconcile once the grid empties.
     if (terminalInstanceStillHoldsItsGrid(instance)) {
-      continue;
-    }
-    if (gasCatalog.isAmbientGas(instance)) {
-      consider(instance, gasCatalog.respawnAt(instance), "gas-respawn");
       continue;
     }
     if (hasDelayedUniverseReplacement(instance)) {
@@ -4330,11 +4243,8 @@ function listUniversePersistentTerminalSiteKeys(systemIDs, options = {}) {
       .map((entry) => normalizeLowerText(entry, ""))
       .filter(Boolean),
   );
-  // #258 M3: keep active artificial fields until their normal finite lifecycle
-  // ends. Templates remain loaded for old claims; the planner creates none.
-  const retiringMoonFields = listUniverseSeededPersistentSiteInstances(systemIDs)
-    .filter(instance => String(instance.templateID || "").startsWith("living-universe:moon-ore:"));
-  return [...retiringMoonFields, ...listUniversePersistentTerminalSummariesBySystems(systemIDs)]
+  return [...luSeams.runningMoonFields(listUniverseSeededPersistentSiteInstances(systemIDs)), // LU: old ones run out
+    ...listUniversePersistentTerminalSummariesBySystems(systemIDs)]
     .filter((instance) => (
       siteOrigins.size <= 0 ||
       siteOrigins.has(normalizeLowerText(instance && instance.siteOrigin, ""))
@@ -4412,61 +4322,37 @@ function advanceUniversePersistentSites(options = {}) {
     options.emitExpiryEvents !== false &&
     lifecycleReason !== "startup-resume";
   require("../faction/fwOpenRuntime").recoverVacatedSites(scopedSystemIDs, nowMs);
-  const gasInstances = hasSystemFilter
-    ? scopedSystemIDs.flatMap(id => dungeonRuntime.listInstancesBySystem(id)
-      .filter(gasCatalog.isAmbientGas).map(row => dungeonRuntime.getInstance(row.instanceID)))
-    : dungeonRuntime.listInstancesByFamily("gas", { full: true });
-  // LU seam (b35 global-site cap): per-phase timer for the lifecycle run line (globalSiteSchedulerRuntime).
-  const phaseClock = () => Number(process.hrtime.bigint()) / 1e6;
-  const phaseStartedAt = phaseClock();
-  const gasSummary = gasLifecycle.advance(gasInstances, nowMs);
-  const gasMs = phaseClock() - phaseStartedAt;
-  const tickStartedAt = phaseClock();
+  const run = luSeams.lifecycleClock(); // LU: the scheduler's log line
   const expired = dungeonRuntime.tickRuntime({
-    excludeAmbientGas: true,
     nowMs,
     lifecycleReason,
     emitChanges: emitExpiryEvents,
     systemIDs: hasSystemFilter ? scopedSystemIDs : undefined,
     universePersistentOnly: true,
   });
-  // 261108.1 reads per-system terminal summaries; LU's two filters (ambient gas, a site that
-  // still holds its grid) run on the full instance, as they did before the port.
+  run.lap("tickMs"); // LU
   const terminalSummaries = hasSystemFilter
     ? listUniversePersistentTerminalSummariesBySystems(scopedSystemIDs)
     : dungeonRuntime.listUniversePersistentTerminalInstances();
-  const tickMs = phaseClock() - tickStartedAt;
-  const terminalStartedAt = phaseClock();
   const allCandidates = terminalSummaries
     .filter((instance) => shouldRotateUniversePersistentTerminalInstance(instance, nowMs))
-    .map((instance) => dungeonRuntime.getInstance(instance.instanceID))
-    .filter(Boolean)
-    .filter(instance => !gasCatalog.isAmbientGas(instance))
     // Must mirror the boundary's own skip, or the scheduler settles a boundary that still names one
     // of these and throws "remains unsettled".
-    .filter((instance) => !terminalInstanceStillHoldsItsGrid(instance));
-  // LU seam (b35 global-site cap): at most options.maxCandidates sites are rotated per call; the rest stay
-  // terminal and the caller re-queues them (they still name a due boundary). The boundary's own site
-  // (options.firstInstanceID) goes first so the running job's boundary is always among the settled ones.
-  const candidateCap = Math.max(0, toInt(options.maxCandidates, 0));
-  const firstInstanceID = Math.max(0, toInt(options.firstInstanceID, 0));
-  if (candidateCap > 0 && allCandidates.length > candidateCap) {
-    allCandidates.sort((left, right) => (
-      (Number(right.instanceID) === firstInstanceID) - (Number(left.instanceID) === firstInstanceID) ||
-      Number(left.instanceID) - Number(right.instanceID)
-    ));
-  }
-  const candidates = candidateCap > 0 ? allCandidates.slice(0, candidateCap) : allCandidates;
-  const deferredCount = allCandidates.length - candidates.length;
-  const terminalMs = phaseClock() - terminalStartedAt;
-  const rotateStartedAt = phaseClock();
+    .filter((instance) => !terminalInstanceStillHoldsItsGrid(instance))
+    .map((instance) => dungeonRuntime.getInstance(instance.instanceID))
+    .filter(Boolean);
+  const { candidates, deferredCount } = luSeams.capRotations(allCandidates, options); // LU: a few sites per job
+  run.lap("terminalMs"); // LU
 
   if (
     Math.max(0, toInt(expired && expired.expiredCount, 0)) <= 0 &&
     candidates.length <= 0
   ) {
     return {
-      ...gasSummary,
+      expiredCount: 0,
+      rotatedCount: 0,
+      removedCount: 0,
+      retiredWithoutReplacementCount: 0,
     };
   }
 
@@ -4536,21 +4422,17 @@ function advanceUniversePersistentSites(options = {}) {
   }
 
   return {
-    // LU seam (b35 global-site cap): what the run did and where the time went.
-    candidateCount: allCandidates.length,
-    deferredCount,
-    gasCount: gasInstances.length,
-    timing: { gasMs, tickMs, terminalMs, rotateMs: phaseClock() - rotateStartedAt },
+    deferredCount, // LU
+    luRun: run.end("rotateMs", allCandidates, candidates), // LU
     affectedSystemIDs: [...affectedGeneratedMiningSystemIDs]
       .filter((systemID) => systemID > 0)
       .sort((left, right) => left - right),
-    gas: gasSummary,
-    expiredCount: gasSummary.expiredCount + Math.max(0, toInt(expired && expired.expiredCount, 0)),
-    rotatedCount: gasSummary.rotatedCount + Math.max(0, toInt(rotationSummary && rotationSummary.rotatedCount, 0)),
-    removedCount: gasSummary.removedCount +
+    expiredCount: Math.max(0, toInt(expired && expired.expiredCount, 0)),
+    rotatedCount: Math.max(0, toInt(rotationSummary && rotationSummary.rotatedCount, 0)),
+    removedCount:
       Math.max(0, toInt(rotationSummary && rotationSummary.removedCount, 0)) +
       Math.max(0, toInt(retirementSummary && retirementSummary.removedCount, 0)),
-    retiredWithoutReplacementCount: gasSummary.retiredWithoutReplacementCount + Math.max(
+    retiredWithoutReplacementCount: Math.max(
       0,
       toInt(retirementSummary && retirementSummary.removedCount, 0),
     ),
@@ -5187,17 +5069,7 @@ function buildUniverseSpawnCountMap(family, options = {}) {
   const projectionSystemIDs = hasSystemFilter
     ? [...targetedSystemIDs]
     : normalizeSystemIDs();
-  const gasFamily = ["gas", "gas_nebula", "wormhole_gas"].includes(normalizedFamily);
   for (const systemID of projectionSystemIDs) {
-    if (gasFamily) {
-      // A shared slot is occupied after seeding, so its initial plan is empty.
-      // Advertise the current host (including draining legacy surplus) through
-      // indexed summaries, without hydrating clouds or generating definitions.
-      const active = dungeonRuntime.listActiveInstancesBySystem(systemID)
-        .filter(row => gasCatalog.isAmbientGas(row) &&
-          getInstanceSpawnFamilyKey(row) === normalizedFamily);
-      if (active.length) { setCount(systemID, active.length); continue; }
-    }
     const planned = resolveSystemSitePlan(systemID, { families: [normalizedFamily] });
     setCount(systemID, planned.length > 0 ? planned[0].count : 0);
   }
@@ -5404,6 +5276,7 @@ function completeSystemUniverseReconcileJob(job, failure = null) {
     };
   systemUniverseReconcileJobs.delete(job.systemID);
   if (!failed) {
+    luGas.onSystemWake(job.systemID, job.nowMs); // LU: its own gas site of this system
     systemWakeReconcileState.set(job.systemID, {
       checkedAtMs: completedAtMs,
       nowMs: job.nowMs,
@@ -5865,6 +5738,7 @@ function ensureSystemUniversePersistentSites(systemID, options = {}) {
     reason: normalizeText(options.reason, "system-wake"),
     summary,
   };
+  luGas.onSystemWake(numericSystemID, nowMs); // LU: its own gas site of this system
   systemWakeReconcileState.set(numericSystemID, state);
   return {
     success: true,
@@ -5881,17 +5755,14 @@ function stopTicker() {
 }
 
 function clearPolicyCandidateCachesForTests() {
-  gasPlacement.clear();
-  gasLifecycle.clear();
-  compiledSpawnFamiliesCache = null;
   policyEligibleTemplateCandidatesCache.clear();
   prospectingOreTemplatesByTypeIDCache.clear();
   combatAnomalyTemplatesByLabelCache.clear();
 }
 
 module.exports = {
-  // Read-only: LU Monitor's Atlas list of where gas sites are and will appear.
-  listGasPlacementGroups: () => gasPlacement.list(),
+  buildUniverseSitePlacement, // LU: Curse ore sites
+  listGasPlacementGroups: () => luGas.listGroups(), // LU Monitor's Atlas: LU's own known-space gas
   summarizeActiveUniverseSeededCounts,
   buildUniverseSpawnCountMap,
   listSystemJumpDistances,
@@ -5911,7 +5782,6 @@ module.exports = {
   prepareSystemForPlayerEntry,
   ensureSystemUniversePersistentSites,
   scheduleSystemUniversePersistentSitesReconcile,
-  buildUniverseSitePlacement,
   stopTicker,
   _testing: {
     getTemplateContentHash,
@@ -5937,7 +5807,6 @@ module.exports = {
     listPolicyEligibleTemplateDescriptorsForBand,
     listPolicyEligibleTemplatesForBand,
     pickUniverseTemplateForSlotWithPolicy,
-    pickUniverseTemplateDescriptorForSlotWithPolicy,
     pickRandomUniverseTemplateForSlotWithPolicy,
     clearPolicyCandidateCachesForTests,
     listDesiredSovereigntyDungeonSiteDefinitions,

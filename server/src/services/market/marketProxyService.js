@@ -296,141 +296,6 @@ const seedMarketFillSagaPromises = new Map();
 // and two different characters - never wait on each other.
 const sellPlacementItemsInFlight = new Set();
 
-// b23 L5: a multi-sell used to pay the whole single-sell cost once per line: a
-// GetCharOrders round trip that also re-sent every open order's expiry job, a
-// synchronous items-table save for the escrow move, a second synchronous escrow
-// save for the `active` promotion, and an awaited expiry scheduling. With a few
-// dozen lines that was 4-10 s inside one client call. A batch shares those:
-// the character's open orders are fetched once, the escrow moves join one
-// inventory move batch saved once at the end, and the `active` promotions and
-// expiry jobs follow after that one save. The `placing` record is still saved
-// before each move, so every crash point stays one reconciliation resolves:
-// items not yet saved into escrow roll the order back; items saved roll forward.
-function createSellPlacementBatch() {
-  return {
-    openOrders: null,
-    corporationIssuedOrders: [],
-    inventoryMoveBatch: createInventoryMoveBatch(),
-    pendingPromotions: [],
-    expiryJobs: [],
-    // b35: `placing` escrow records written without their own save; one save before the items save.
-    placingUnsaved: false,
-    timing: { lines: 0, matchMs: 0, walletMs: 0, daemonMs: 0, escrowMs: 0, flushMs: 0, moveMs: 0, commitMs: 0 },
-  };
-}
-
-// One INFO line per multi-sell: where the milliseconds of the call went (owner log, b35).
-function logMultiSellTiming(sellBatch, requestedLines, startedAtMs) {
-  const timing = sellBatch.timing;
-  const ms = (value) => Math.round(value);
-  log.info(
-    `[MarketProxy] multi-sell timing lines=${requestedLines} placed=${sellBatch.pendingPromotions.length} ` +
-    `matchMs=${ms(timing.matchMs)} walletMs=${ms(timing.walletMs)} daemonMs=${ms(timing.daemonMs)} ` +
-    `escrowMs=${ms(timing.escrowMs)} flushMs=${ms(timing.flushMs)} moveMs=${ms(timing.moveMs)} ` +
-    `commitMs=${ms(timing.commitMs)} totalMs=${Date.now() - startedAtMs}`,
-  );
-}
-
-// Adds the time of an awaited or sync step to the batch's timing line (no batch: just runs it).
-async function timedStep(sellBatch, key, step) {
-  if (!sellBatch) return step();
-  const started = process.hrtime.bigint();
-  try {
-    return await step();
-  } finally {
-    sellBatch.timing[key] += Number(process.hrtime.bigint() - started) / 1e6;
-  }
-}
-function timedStepSync(sellBatch, key, step) {
-  if (!sellBatch) return step();
-  const started = process.hrtime.bigint();
-  try {
-    return step();
-  } finally {
-    sellBatch.timing[key] += Number(process.hrtime.bigint() - started) / 1e6;
-  }
-}
-
-// Stock 261115.2 also counts corporation orders the character placed
-// (fetchCorporationOrdersIssuedBy); a batch fetches those once with its own orders.
-async function loadSellPlacementOpenOrders(sellBatch, characterID, marketContext, session = null) {
-  if (!sellBatch) {
-    const openOrders = await fetchCharacterOrders(characterID);
-    syncOpenBuyEscrowRecords(openOrders);
-    ensureOpenOrderLimit(marketContext, [
-      ...openOrders,
-      ...await fetchCorporationOrdersIssuedBy(session, characterID),
-    ]);
-    return;
-  }
-  if (!sellBatch.openOrders) {
-    sellBatch.openOrders = await fetchCharacterOrders(characterID);
-    syncOpenBuyEscrowRecords(sellBatch.openOrders);
-    sellBatch.corporationIssuedOrders = await fetchCorporationOrdersIssuedBy(session, characterID);
-  }
-  try {
-    ensureOpenOrderLimit(marketContext, [...sellBatch.openOrders, ...sellBatch.corporationIssuedOrders]);
-  } catch (error) {
-    // The batch's own count only grows; an order that filled meanwhile frees a
-    // slot only the daemon knows about. Ask again before refusing the line.
-    sellBatch.openOrders = await fetchCharacterOrders(characterID);
-    sellBatch.corporationIssuedOrders = await fetchCorporationOrdersIssuedBy(session, characterID);
-    ensureOpenOrderLimit(marketContext, [...sellBatch.openOrders, ...sellBatch.corporationIssuedOrders]);
-  }
-}
-
-// Returns null, or the error to raise when the batch's one inventory save
-// failed. Then the moved stacks are not known to be saved: their records stay
-// `placing`, which startup reconciliation resolves either way.
-async function finishSellPlacementBatch(sellBatch) {
-  // b35 (owner multi-sell took 16.4 s: one durable escrow save per line, a game-thread wait on the
-  // save worker each). The `placing` records of the list were written unsaved; they reach disk in ONE
-  // save here, BEFORE the items save below, so 'a record on disk before its items move' still holds:
-  // in a batch the escrow moves are saved only by that commit. If this save fails nothing is
-  // committed: no item reaches disk in escrow, the lines' daemon orders are rolled back by
-  // reconciliation like any placing record that never reached disk.
-  if (sellBatch.placingUnsaved) {
-    const placingFlush = timedStepSync(sellBatch, "flushMs", () => flushEscrowTableSync());
-    if (!placingFlush || placingFlush.success !== true) {
-      log.error(
-        `[MarketProxy] Multi-sell escrow save failed before the item save; nothing was committed: ${placingFlush && placingFlush.errorMsg}`,
-      );
-      return new Error(`Saving the escrow records failed: ${placingFlush && placingFlush.errorMsg || "persistence error"}`);
-    }
-    sellBatch.placingUnsaved = false;
-  }
-  const commitResult = timedStepSync(sellBatch, "commitMs", () => sellBatch.inventoryMoveBatch.commit());
-  if (!commitResult || commitResult.success !== true) {
-    log.error(
-      `[MarketProxy] Multi-sell inventory save failed; ${sellBatch.pendingPromotions.length} order(s) stay placing for startup reconciliation: ${commitResult && commitResult.errorMsg}`,
-    );
-    return new Error(`Saving the escrowed items failed: ${commitResult && commitResult.errorMsg || "persistence error"}`);
-  }
-  if (sellBatch.pendingPromotions.length > 0) {
-    const updatedAt = new Date().toISOString();
-    for (const orderID of sellBatch.pendingPromotions) {
-      // Re-read: a fill may have changed or removed the record since the move.
-      const record = getEscrowRecord(orderID);
-      if (record && getEscrowState(record) === MARKET_ESCROW_STATE_PLACING) {
-        upsertSellEscrowRecord({
-          ...record,
-          escrowState: MARKET_ESCROW_STATE_ACTIVE,
-          updatedAt,
-        });
-      }
-    }
-    const flushResult = flushEscrowTableSync();
-    if (!flushResult || flushResult.success !== true) {
-      // The items are saved, so a `placing` record left on disk rolls forward.
-      log.warn(
-        `[MarketProxy] Multi-sell escrow promotion save deferred: ${flushResult && flushResult.errorMsg}`,
-      );
-    }
-  }
-  await Promise.all(sellBatch.expiryJobs);
-  return null;
-}
-
 function buildRowDescriptor(columns) {
   return {
     type: "objectex1",
@@ -1870,7 +1735,7 @@ async function debitCharacterWallet(
 
   if (options.isCorp) {
     const accountKey = normalizeCorporationWalletKey(options.accountKey);
-    const result = await adjustCorporationWalletDivisionBalanceAsync(
+    return runMarketWalletCommand(characterID, options.idempotencyKey, description, () => adjustCorporationWalletDivisionBalanceAsync(
       characterID,
       accountKey,
       -normalizedAmount,
@@ -1884,30 +1749,17 @@ async function debitCharacterWallet(
         // personal wallet branch below does.
         idempotencyKey: options.idempotencyKey,
       },
-    );
-    if (!result.success) {
-      throwWrappedUserError("CustomInfo", {
-        info: `${description} failed: ${result.errorMsg || "wallet write error"}.`,
-      });
-    }
-    return result;
+    ));
   }
 
-  const result = await adjustCharacterBalanceAsync(characterID, -normalizedAmount, {
+  return runMarketWalletCommand(characterID, options.idempotencyKey, description, () => adjustCharacterBalanceAsync(characterID, -normalizedAmount, {
     description,
     ownerID1: options.ownerID1 ?? characterID,
     ownerID2: options.ownerID2 ?? ownerID2,
     referenceID: options.referenceID ?? ownerID2,
     entryTypeID: options.entryTypeID ?? JOURNAL_ENTRY_TYPE.ADMIN_ADJUSTMENT,
     idempotencyKey: options.idempotencyKey,
-  });
-  if (!result.success) {
-    throwWrappedUserError("CustomInfo", {
-      info: `${description} failed: ${result.errorMsg || "wallet write error"}.`,
-    });
-  }
-
-  return result;
+  }));
 }
 
 async function creditCharacterWallet(
@@ -1924,7 +1776,7 @@ async function creditCharacterWallet(
 
   if (options.isCorp) {
     const accountKey = normalizeCorporationWalletKey(options.accountKey);
-    const result = await adjustCorporationWalletDivisionBalanceAsync(
+    return runMarketWalletCommand(characterID, options.idempotencyKey, description, () => adjustCorporationWalletDivisionBalanceAsync(
       characterID,
       accountKey,
       normalizedAmount,
@@ -1939,30 +1791,17 @@ async function creditCharacterWallet(
         idempotencyKey: options.idempotencyKey,
       },
       { source: options.walletSource },
-    );
-    if (!result.success) {
-      throwWrappedUserError("CustomInfo", {
-        info: `${description} failed: ${result.errorMsg || "wallet write error"}.`,
-      });
-    }
-    return result;
+    ));
   }
 
-  const result = await adjustCharacterBalanceAsync(characterID, normalizedAmount, {
+  return runMarketWalletCommand(characterID, options.idempotencyKey, description, () => adjustCharacterBalanceAsync(characterID, normalizedAmount, {
     description,
     ownerID1: options.ownerID1 ?? ownerID2,
     ownerID2: options.ownerID2 ?? characterID,
     referenceID: options.referenceID ?? ownerID2,
     entryTypeID: options.entryTypeID ?? JOURNAL_ENTRY_TYPE.ADMIN_ADJUSTMENT,
     idempotencyKey: options.idempotencyKey,
-  });
-  if (!result.success) {
-    throwWrappedUserError("CustomInfo", {
-      info: `${description} failed: ${result.errorMsg || "wallet write error"}.`,
-    });
-  }
-
-  return result;
+  }));
 }
 
 async function applySignedCharacterWalletDelta(
@@ -2305,6 +2144,8 @@ function isDefinitiveMarketDaemonRejection(error) {
 }
 
 function canCompensateRejectedPrimaryFill(saga, error) {
+  // A payment may have moved: go on with the same key, whether or not the daemon was asked.
+  if (error && error.walletOutcomeUnknown === true) return false;
   if (!saga || saga.daemonAttempted !== true) {
     return true;
   }
@@ -2339,21 +2180,6 @@ function isMarketDaemonMissingOrderError(error, orderID) {
   // exact and order-specific before deleting durable local state.
   return String(error && error.message ? error.message : error || "") ===
     `order ${normalizeOrderId(orderID)} not found`;
-}
-
-// b21 market reset: a reset daemon numbers orders from 1 again, so an escrow's
-// id can come back naming somebody else's order. The daemon never changes an
-// order's side, type, station or owner, so any known field that differs means
-// the escrowed order is gone. Unknown fields never count as a difference.
-function isMarketOrderForeignToEscrow(order, escrowRecord) {
-  const row = getOwnerOrderResponseOrder(order);
-  const known = (value) => normalizePositiveInteger(value, 0);
-  const differs = (remote, local) => known(remote) > 0 && known(local) > 0 && known(remote) !== known(local);
-  const remoteOwnerID = known(order && order.owner_id);
-  return (row.bid !== undefined && normalizeBoolean(row.bid) !== (getEscrowType(escrowRecord) === "buy")) ||
-    differs(row.type_id, escrowRecord.typeId) || differs(row.station_id, escrowRecord.stationId) ||
-    (remoteOwnerID > 0 && known(escrowRecord.ownerId) > 0 &&
-      ![known(escrowRecord.ownerId), known(escrowRecord.walletOwnerId)].includes(remoteOwnerID));
 }
 
 async function requestExpirySweepIfDue(force = false, daemonCallOptions = {}) {
@@ -2454,8 +2280,7 @@ async function applyTerminalOrderEvent(event) {
       `Completing ${terminalLabel} market escrow recovery for order ${orderID}`,
     );
   } catch (error) {
-    // Removal changes the live cache before flushing. Preserve the record so
-    // the event poll can persist a retry if the flush failed.
+    // Preserve the record so the event poll can retry if the removal failed.
     putEscrowRecord(escrowRecord);
     throw error;
   }
@@ -2709,7 +2534,8 @@ function buildDurableMarketFillRecoveryJob(anchorRecord, saga = null) {
     anchorRecord && anchorRecord.orderId || pendingFill && pendingFill.anchorOrderID || "",
   ).trim();
   const operationKey = String(pendingFill && pendingFill.operationKey || "").trim();
-  if (!anchorOrderID || !operationKey || !pendingFill.direction) {
+  const direction = isPlacementSaga(pendingFill) ? pendingFill.orderSource : pendingFill && pendingFill.direction;
+  if (!anchorOrderID || !operationKey || !direction) {
     return null;
   }
   return {
@@ -2719,7 +2545,7 @@ function buildDurableMarketFillRecoveryJob(anchorRecord, saga = null) {
     payload: {
       anchorOrderID,
       operationKey,
-      direction: String(pendingFill.direction),
+      direction: String(direction),
       orderID: normalizeOrderId(pendingFill.orderID),
     },
   };
@@ -3122,7 +2948,7 @@ async function reconcileDurableMarketOrders() {
       continue;
     }
     const existingJob = existingJobsByID.get(job.jobID);
-    if (existingJob) {
+    if (existingJob && !(isPlacementSaga(saga) && String(existingJob.state || "") === "dead-letter")) {
       skipped += 1;
       if (String(existingJob.state || "") === "dead-letter") {
         log.error(
@@ -3136,6 +2962,7 @@ async function reconcileDurableMarketOrders() {
     await durableMarketScheduler.schedule(job);
     scheduled += 1;
   }
+  void marketItemCustody.sweepFinishedFillSagaReceipts(listEscrowRecords());
 
   try {
     // b21 market reset: the daemon never deletes order events, so if nothing
@@ -3401,6 +3228,7 @@ async function fetchCorporationOrdersIssuedBy(session, characterID) {
 }
 
 function syncOpenBuyEscrowRecords(ownerOrders = []) {
+  const records = listEscrowRecords();
   for (const ownerOrder of ensureArray(ownerOrders)) {
     const state = String(ownerOrder && ownerOrder.state ? ownerOrder.state : "open").toLowerCase();
     const orderRow = getOwnerOrderResponseOrder(ownerOrder);
@@ -3413,7 +3241,8 @@ function syncOpenBuyEscrowRecords(ownerOrders = []) {
       const existingRecord = getEscrowRecord(
         normalizeOrderId(orderRow.order_id ?? ownerOrder.order_id),
       );
-      if (!(existingRecord && existingRecord.pendingFill)) {
+      const orderID = normalizeOrderId(orderRow.order_id ?? ownerOrder.order_id);
+      if (!(existingRecord && existingRecord.pendingFill) && !isOrderAwaitingPlacement(orderID, ownerOrder, records)) {
         upsertBuyEscrowRecord(ownerOrder);
       }
     }
@@ -3586,7 +3415,9 @@ function requireDurableMarketSagaWrite(result, context) {
 }
 
 function flushCharacterWalletSagaBoundary(context) {
-  requireDurableMarketSagaWrite(
+  // The wallet process saved the balance and its receipt before it answered.
+  if (isWalletAuthorityProcessEnabled()) return;
+  requireDurableWalletStep(
     database.flushTableSync("characters"),
     context,
   );
@@ -3594,7 +3425,7 @@ function flushCharacterWalletSagaBoundary(context) {
 
 function flushMarketWalletSagaBoundary(isCorp, context) {
   if (isWalletAuthorityProcessEnabled()) return;
-  requireDurableMarketSagaWrite(
+  requireDurableWalletStep(
     database.flushTableSync(isCorp ? "corporationRuntime" : "characters"),
     context,
   );
@@ -3968,12 +3799,12 @@ async function executeSeedSellFillSagaUnlocked(
 
     saga.daemonAttempted = true;
     persistSeedMarketFillSaga(anchorRecord, saga);
-    saga.fillResponse = await marketDaemonClient.call("FillOrder", {
+    saga.fillResponse = requireWholeFill(saga, saga.tradedQuantity, await marketDaemonClient.call("FillOrder", {
       order_id: saga.orderID,
       fill_quantity: saga.tradedQuantity,
       idempotency_key: `${saga.operationKey}:daemon-fill`,
       ...factionFillTerms(saga),
-    });
+    }));
     persistSeedMarketFillSaga(anchorRecord, saga);
     assertFactionFillCommitted(saga);
 
@@ -4084,7 +3915,8 @@ async function executeSeedSellFillSagaUnlocked(
     };
   } catch (error) {
     if (canCompensateRejectedPrimaryFill(saga, error)) {
-      await compensateSeedSellFillSaga(anchorRecord, saga, typeLabel);
+      await undoMarketFillOrQueue(anchorRecord, saga, options,
+        () => compensateSeedSellFillSaga(anchorRecord, saga, typeLabel));
     } else if (options.scheduleRecovery !== false) {
       await queueDurableMarketFillRecovery(anchorRecord, saga, error);
     }
@@ -4116,6 +3948,8 @@ async function handleDurableMarketFillRecovery(job) {
       `market fill recovery operation mismatch anchor=${anchorOrderID}`,
     );
   }
+
+  if (isPlacementSaga(saga)) return runMarketPlacementJob(anchorRecord, operationKey, job);
 
   try {
     const typeLabel = getMarketTypeLabel(saga.typeID);
@@ -4350,134 +4184,6 @@ async function compensateSeedBuyFillSaga(anchorRecord, saga, typeLabel) {
   );
 }
 
-// #367: a seller saga resumed after a market-only reset can find its faction bid gone.
-// Before every irreversible step (daemon fill, item consume, seller credit) a living_economy
-// bid must still be tracked and funded. `requireOpen` is for the step before the daemon fill;
-// after it a cancelling bid is still settleable (its fill already ran).
-// Returns null when fine, else the refusal reason.
-async function seedBuyBidRefusal(saga, anchorRecord, requireOpen) {
-  // Already paid (or settled) sagas must finish; refusing after the credit would strand the seller's ISK.
-  if (saga.livingEconomySettled || saga.sellerCredited) return null;
-  if (!saga.orderSource) {
-    const remote = await fetchOrderById(saga.orderID);
-    saga.orderSource = String(remote && remote.source || "");
-    if (!saga.orderSource) throw new Error("MARKET_ORDER_SOURCE_MISSING");
-    persistSeedMarketFillSaga(anchorRecord, saga);
-  }
-  if (saga.orderSource !== "living_economy") return null;
-  const check = getLivingEconomyRuntime().recheckProcurementFill({
-    orderID: saga.orderID,
-    quantity: saga.fillableQuantity,
-    price: saga.orderPrice,
-    requireOpen,
-  });
-  if (!check || check.success !== true) {
-    return String(check && check.errorMsg || "PROCUREMENT_FILL_UNTRACKED");
-  }
-  if (normalizePositiveInteger(check.quantity, 0) !== normalizePositiveInteger(saga.fillableQuantity, 0)) {
-    return "PROCUREMENT_FILL_QUANTITY_CHANGED";
-  }
-  return null;
-}
-
-// Terminal refusal: no seller credit and no tax, ever. Unconsumed items go back out of the
-// reservation, consumed ones are granted back at the original place. A daemon fill that already
-// committed stays (orphan bid; nothing pays for it). Idempotent: every step is flagged.
-async function refuseSeedBuyFillSaga(anchorRecord, saga, reason, typeLabel) {
-  if (saga.status !== "refused") {
-    log.warn(
-      `[MarketProxy] Seller saga ${saga.operationKey} refused (PROCUREMENT_FILL_UNTRACKED: ${reason}); ` +
-      `order ${saga.orderID} pays nobody` +
-      (saga.fillResponse ? "; its daemon fill already committed, the bid is an orphan" : ""),
-    );
-    saga.status = "refused";
-    saga.refusalReason = "PROCUREMENT_FILL_UNTRACKED";
-    saga.refusalDetail = reason;
-    persistSeedMarketFillSaga(anchorRecord, saga);
-  }
-  for (let index = saga.itemLegs.length - 1; index >= 0; index -= 1) {
-    const leg = saga.itemLegs[index];
-    if (!leg.reserved || leg.released || leg.restored || !leg.destinationItem) continue;
-    if (leg.consumed) {
-      const source = leg.sourceItem || {};
-      const typeRecord = resolveItemByTypeID(normalizePositiveInteger(source.typeID, 0));
-      const grant = marketItemCustody.grantSeedItem({
-        ownerID: source.ownerID,
-        locationID: source.locationID,
-        flagID: source.flagID,
-        typeID: source.typeID,
-        quantity: leg.quantity,
-        options: Number(typeRecord && typeRecord.groupID) === 963
-          ? { singleton: 0, individualItems: true }
-          : {},
-        actor: saga.sellerCharacterID,
-        idempotencyKey: `${leg.consumeKey}:refusal-restore`,
-      });
-      if (!grant.success) {
-        throwWrappedUserError("CustomInfo", {
-          info: `Failed to return seeded market sale item ${source.itemID} after a refused fill.`,
-        });
-      }
-      leg.restored = true;
-    } else {
-      const release = marketItemCustody.releaseSeedItem({
-        item: leg.destinationItem,
-        quantity: leg.quantity,
-        sagaID: saga.sagaID,
-        locationID: leg.sourceItem.locationID,
-        flagID: leg.sourceItem.flagID,
-        actor: saga.sellerCharacterID,
-        idempotencyKey: leg.releaseKey,
-      });
-      if (!release.success) {
-        throwWrappedUserError("CustomInfo", {
-          info: `Failed to release seeded market reservation for item ${leg.destinationItem.itemID}.`,
-        });
-      }
-      leg.released = true;
-    }
-    persistSeedMarketFillSaga(anchorRecord, saga);
-  }
-  // Stock 261126.2 charges the initial broker fee / security tax before the LU refusal checks run
-  // (the bid can turn untracked in between): a refused sale gives them back, like the compensation
-  // path does. Idempotency-keyed, so a resumed refused saga refunds once.
-  if (saga.initialOrderBrokerFee) await refundInitialOrderFees(saga, typeLabel);
-  requireDurableMarketSagaWrite(
-    removeEscrowRecordDurable(saga.anchorOrderID),
-    `Clearing refused seeded market fill saga ${saga.operationKey}`,
-  );
-  return { compensated: true, refused: true, reason: "PROCUREMENT_FILL_UNTRACKED", sellerInventoryChanges: [] };
-}
-
-// Paid seller, bid definitively untracked: terminal PROCUREMENT_SETTLED_ORPHAN. One warn line; the
-// journal record is cleared so a further resume is a no-op.
-async function settleSeedBuyOrphanSaga(anchorRecord, saga, sellerWalletResult = null, typeLabel) {
-  if (saga.status !== "settled-orphan") {
-    log.warn(
-      `[MarketProxy] Seller saga ${saga.operationKey} ended PROCUREMENT_SETTLED_ORPHAN: order ${saga.orderID} ` +
-      `is no longer tracked; seller ${saga.sellerCharacterID} was already paid ${saga.grossAmount}`,
-    );
-    saga.status = "settled-orphan";
-    saga.terminalReason = "PROCUREMENT_SETTLED_ORPHAN";
-    persistSeedMarketFillSaga(anchorRecord, saga);
-  }
-  // The trade happened and the player paid the initial broker fee, so a structure market's owner
-  // gets its share on this exit too (idempotency-keyed: a resumed orphan credits once).
-  if (saga.initialOrderBrokerFee) await creditInitialOrderBrokerFeeOwner(saga, typeLabel);
-  requireDurableMarketSagaWrite(
-    removeEscrowRecordDurable(saga.anchorOrderID),
-    `Clearing orphan-settled seeded market fill saga ${saga.operationKey}`,
-  );
-  return {
-    compensated: false,
-    orphan: true,
-    fillResponse: saga.fillResponse,
-    crossingFillResponse: saga.crossingFillResponse,
-    sellerWalletResult,
-    sellerInventoryChanges: [],
-  };
-}
-
 async function executeSeedBuyFillSagaUnlocked(
   anchorRecord,
   saga,
@@ -4492,14 +4198,26 @@ async function executeSeedBuyFillSagaUnlocked(
     return settleSeedBuyOrphanSaga(anchorRecord, saga, null, typeLabel);
   }
   if (saga.status === "refused") {
-    return refuseSeedBuyFillSaga(anchorRecord, saga, saga.refusalDetail || "PROCUREMENT_FILL_UNTRACKED", typeLabel);
+    return refuseSeedBuyFillSaga(anchorRecord, saga, saga.refusalDetail || "PROCUREMENT_FILL_UNTRACKED", typeLabel, options);
   }
+
+  // Not awaited inside the try: a refusal that stops half way has its own job and is never compensated.
+  const refuse = (reason) => undoMarketFillOrQueue(anchorRecord, saga, options,
+    () => refuseSeedBuyFillSaga(anchorRecord, saga, reason, typeLabel, options));
 
   try {
     // (a) before the daemon fill. A resume that already holds the fill reply is past this step.
     if (!saga.fillResponse) {
-      const untracked = await seedBuyBidRefusal(saga, anchorRecord, !saga.daemonAttempted);
-      if (untracked) return refuseSeedBuyFillSaga(anchorRecord, saga, untracked, typeLabel);
+      let untracked = null;
+      try {
+        untracked = await seedBuyBidRefusal(saga, anchorRecord, !saga.daemonAttempted);
+      } catch (error) {
+        // On a resume a payment may be out already: a check that cannot answer is "not known", never an undo.
+        if (options.scheduleRecovery !== false || saga.daemonAttempted) throw error;
+        markWalletOutcomeUnknown(error);
+        throw error;
+      }
+      if (untracked) return refuse(untracked);
     }
     // Stock 261126.2: the initial broker fee / security tax is applied after the
     // refusal check, so a refused bid is never charged.
@@ -4530,11 +4248,11 @@ async function executeSeedBuyFillSagaUnlocked(
 
     saga.daemonAttempted = true;
     persistSeedMarketFillSaga(anchorRecord, saga);
-    saga.fillResponse = await marketDaemonClient.call("FillOrder", {
+    saga.fillResponse = requireWholeFill(saga, saga.fillableQuantity, await marketDaemonClient.call("FillOrder", {
       order_id: saga.orderID,
       fill_quantity: saga.fillableQuantity,
       idempotency_key: `${saga.operationKey}:daemon-fill`,
-    });
+    }));
     persistSeedMarketFillSaga(anchorRecord, saga);
 
     if (saga.crossingOrderID) {
@@ -4549,7 +4267,7 @@ async function executeSeedBuyFillSagaUnlocked(
 
     if (saga.itemLegs.some((leg) => !leg.consumed)) {
       const untracked = await seedBuyBidRefusal(saga, anchorRecord, false);
-      if (untracked) return refuseSeedBuyFillSaga(anchorRecord, saga, untracked, typeLabel);
+      if (untracked) return refuse(untracked);
     }
     for (const leg of saga.itemLegs) {
       if (leg.consumed) {
@@ -4575,21 +4293,8 @@ async function executeSeedBuyFillSagaUnlocked(
     let sellerWalletResult = null;
     if (!saga.sellerCredited) {
       const untracked = await seedBuyBidRefusal(saga, anchorRecord, false);
-      if (untracked) return refuseSeedBuyFillSaga(anchorRecord, saga, untracked, typeLabel);
-      sellerWalletResult = await creditCharacterWallet(
-        saga.sellerWalletID,
-        saga.grossAmount,
-        `Market sale proceeds for ${typeLabel}`,
-        saga.destinationStationID,
-        {
-          ...sellerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_TRANSACTION,
-          ownerID1: saga.stationMarketOwnerID || saga.destinationStationID,
-          ownerID2: saga.sellerCharacterID,
-          referenceID: saga.destinationStationID,
-          idempotencyKey: `${saga.operationKey}:wallet:seller-credit`,
-        },
-      );
+      if (untracked) return refuse(untracked);
+      sellerWalletResult = await creditSeedBuyProceeds(saga, typeLabel);
       flushCharacterWalletSagaBoundary("Persisting seeded market seller proceeds");
       saga.sellerCredited = true;
       persistSeedMarketFillSaga(anchorRecord, saga);
@@ -4704,7 +4409,8 @@ async function executeSeedBuyFillSagaUnlocked(
     };
   } catch (error) {
     if (canCompensateRejectedPrimaryFill(saga, error)) {
-      await compensateSeedBuyFillSaga(anchorRecord, saga, typeLabel);
+      await undoMarketFillOrQueue(anchorRecord, saga, options,
+        () => compensateSeedBuyFillSaga(anchorRecord, saga, typeLabel));
     } else if (options.scheduleRecovery !== false) {
       await queueDurableMarketFillRecovery(anchorRecord, saga, error);
     }
@@ -5189,7 +4895,7 @@ async function executePlayerSellFillSagaUnlocked(
       idempotency_key: `${saga.operationKey}:daemon-fill`,
       ...factionFillTerms(saga),
     });
-    saga.fillResponse = fillResponse;
+    saga.fillResponse = requireWholeFill(saga, saga.tradedQuantity, fillResponse);
     persistPlayerSellFillSaga(escrowRecord, saga);
     assertFactionFillCommitted(saga);
 
@@ -5294,7 +5000,8 @@ async function executePlayerSellFillSagaUnlocked(
     };
   } catch (error) {
     if (canCompensateRejectedPrimaryFill(saga, error)) {
-      await compensatePlayerSellFillSaga(escrowRecord, saga, typeLabel);
+      await undoMarketFillOrQueue(escrowRecord, saga, options,
+        () => compensatePlayerSellFillSaga(escrowRecord, saga, typeLabel));
     } else if (options.scheduleRecovery !== false) {
       await queueDurableMarketFillRecovery(escrowRecord, saga, error);
     }
@@ -6009,7 +5716,7 @@ async function executePlayerBuyFillSagaUnlocked(
       // refuses a repriced bid before any quantity moves, as for faction purchases.
       ...(saga.factionBidTradeID ? { expected_price: saga.orderPrice } : {}),
     });
-    saga.fillResponse = fillResponse;
+    saga.fillResponse = requireWholeFill(saga, saga.fillableQuantity, fillResponse);
     persistPlayerBuyFillSaga(escrowRecord, saga);
     if (saga.factionBidTradeID) {
       // The faction settles the committed numbers, never the requested ones; a mismatch holds.
@@ -6123,7 +5830,8 @@ async function executePlayerBuyFillSagaUnlocked(
     };
   } catch (error) {
     if (canCompensateRejectedPrimaryFill(saga, error)) {
-      await compensatePlayerBuyFillSaga(escrowRecord, saga, typeLabel);
+      await undoMarketFillOrQueue(escrowRecord, saga, options,
+        () => compensatePlayerBuyFillSaga(escrowRecord, saga, typeLabel));
     } else if (options.scheduleRecovery !== false) {
       await queueDurableMarketFillRecovery(escrowRecord, saga, error);
     }
@@ -6182,7 +5890,8 @@ function hasPendingCrossingFillSaga(orderID) {
     const saga = escrowRecord && escrowRecord.pendingFill;
     return Boolean(
       saga &&
-      saga.daemonAttempted &&
+      // Also a fill still waiting for its payment answer: it goes forward unless it is being undone.
+      (saga.daemonAttempted || (saga.status !== "compensating" && saga.status !== "refused")) &&
       normalizeOrderId(saga.crossingOrderID) === normalizedOrderID,
     );
   });
@@ -6214,45 +5923,6 @@ function getLivingEconomyRuntime() {
     ));
   }
   return livingEconomyRuntimeModule;
-}
-
-// #379: a sell into a faction bid the world refuses (untracked old bid, cancelling, escrow short)
-// used to `continue` silently. One info line per order per hour (client retries do not spam the log);
-// the seller gets ONE message, and only when the whole sell ended with nothing sold.
-const REFUSED_FACTION_BID_LOG_WINDOW_MS = 3_600_000;
-const refusedFactionBidLoggedAtMs = new Map();
-// LU b29 perf M5: never pruned; its size goes into runtime-performance.
-require(path.join(__dirname, "../../utils/holderSizes"))
-  .register("market.refusedFactionBidLoggedAtMs", () => refusedFactionBidLoggedAtMs.size);
-function logRefusedFactionBid(orderID, reason, sellerCharacterID, typeID, nowMs = Date.now()) {
-  const last = refusedFactionBidLoggedAtMs.get(orderID);
-  if (last !== undefined && nowMs - last < REFUSED_FACTION_BID_LOG_WINDOW_MS) {
-    return;
-  }
-  refusedFactionBidLoggedAtMs.set(orderID, nowMs);
-  log.info(
-    `[MarketProxy] refused sell into untracked faction bid order=${orderID} reason=${reason} ` +
-    `char=${sellerCharacterID} type=${typeID}`,
-  );
-}
-
-function notifySellRefusedByFactionBid(
-  session,
-  sellerCharacterID,
-  // LU b23 C2: the phantom price-follow guard passes its own text.
-  text = "That NPC buy order is no longer active. Nothing was sold; your items were not moved.",
-) {
-  const sessions = session ? [session] : getCharacterSessions(sellerCharacterID);
-  for (const target of sessions) {
-    try {
-      target.sendNotification("OnRemoteMessage", "clientID", [
-        "CustomNotify",
-        buildDict([["notify", { type: "wstring", value: text }]]),
-      ]);
-    } catch (error) {
-      // The message is advisory; the refusal itself already held.
-    }
-  }
 }
 
 async function matchBuyOrdersForSeller({
@@ -6317,6 +5987,10 @@ async function matchBuyOrdersForSeller({
     }
 
     if (hasPendingMarketFillSagaForOrder(buyOrder && buyOrder.order_id)) {
+      continue;
+    }
+    // LU: a corporation's own sale never goes into a player's bid (sellToNpcBidsOnly).
+    if (skipsBidForSeller(session, buyOrder)) {
       continue;
     }
 
@@ -6736,249 +6410,6 @@ async function matchBuyOrdersForSeller({
   };
 }
 
-function factionSaleCosts(trade) {
-  let context = buildCharacterMarketContext(null, trade.corporationID, trade.stationID);
-  // #255 owner Q10: with faction surplus sales on, factions pay a fully
-  // skilled trader's broker fee and sales tax.
-  if (require(path.join(__dirname, "../../config/subsystemGates"))
-    .isEnabled("livingEconomy.factionSurplusSales", require(path.join(__dirname, "../../config")))) {
-    context = require(path.join(__dirname, "../../_secondary/factionMarkets/fees")).skilledContext(context);
-  }
-  const value = roundIsk(trade.price * trade.quantity);
-  return {
-    broker: roundIsk(computeBrokerFeeInfo(context, null, value).amount + computeSccSurchargeInfo(context, null, value).amount),
-    tax: computeSalesTaxAmount(context, value),
-  };
-}
-
-// #255 Phase 0: a faction purchase commits only at its quoted price. A daemon
-// that knows expected_price rejects a closed or repriced order before any
-// quantity moves, so the saga compensates. Whatever the daemon, the faction
-// settles the committed numbers, never the requested ones; a mismatch holds.
-function factionFillTerms(saga) {
-  if (!saga || !saga.factionTradeID) return {};
-  // Plan C (b24): a seed sell row keeps the players' quarter inside the daemon's own fill.
-  const keep = normalizePositiveInteger(saga.keepRemaining, 0);
-  if (keep > 0) warnSeedReserveFloorMissing();
-  return keep > 0 ? { expected_price: saga.orderPrice, keep_remaining: keep } : { expected_price: saga.orderPrice };
-}
-
-const SEED_RESERVE_FLOOR_CAPABILITY = "seed-reserve-floor-v1";
-let seedReserveFloorWarned = false;
-// An older market program ignores keep_remaining: the faction's JS re-check is then the only guard,
-// as before b24. Say so once so the operator rebuilds the market program.
-function warnSeedReserveFloorMissing() {
-  if (seedReserveFloorWarned || marketDaemonClient.hasCapability(SEED_RESERVE_FLOOR_CAPABILITY) !== false) return;
-  seedReserveFloorWarned = true;
-  log.warn(`[MarketProxy] market program lacks ${SEED_RESERVE_FLOOR_CAPABILITY}: faction purchases keep the ` +
-    "players' quarter by a re-check only; rebuild the market program");
-}
-
-// The daemon's typed refusal for a fill that would cut into the players' quarter.
-function isSeedReserveFloorRejection(error) {
-  return isDefinitiveMarketDaemonRejection(error) &&
-    / reserve floor: /.test(String(error && error.message || ""));
-}
-
-function assertFactionFillCommitted(saga) {
-  if (!saga.factionTradeID) return;
-  const fill = saga.fillResponse;
-  if (!fill || Number(fill.filled_quantity) !== saga.tradedQuantity ||
-      roundIsk(fill.price) !== roundIsk(saga.orderPrice)) {
-    throw new Error("TRADING_FILL_UNCOMMITTED");
-  }
-}
-
-function committedFactionFill(saga) {
-  const fill = saga && saga.fillResponse;
-  return fill ? { quantity: Number(fill.filled_quantity), price: roundIsk(fill.price) } : null;
-}
-
-async function executeFactionPurchase(trade) {
-  if (trade.marketSaga?.factionCompleted) {
-    return committedFactionFill(trade.marketSaga) || { quantity: trade.quantity, price: trade.price };
-  }
-  let saga = trade.marketSaga;
-  if (!saga) {
-    const remote = await fetchOrderById(trade.orderID);
-    const order = getOwnerOrderResponseOrder(remote);
-    if (!remote || remote.state !== "open" || normalizeBoolean(order.bid) ||
-        Number(order.station_id) !== trade.stationID || Number(order.type_id) !== trade.typeID ||
-        roundIsk(order.price) !== trade.price || Number(order.vol_remaining) < trade.quantity) {
-      throw new Error("TRADING_QUOTE_CHANGED");
-    }
-    const source = String(remote.source || order.source || "");
-    const employers = require(path.join(__dirname, "../corporation/empireEmployers"));
-    const buyerFaction = employers.getEmployer(trade.corporationID)?.factionID;
-    if (!buyerFaction || Number(remote.owner_id) === trade.corporationID ||
-        employers.getEmployer(Number(remote.owner_id))?.factionID === buyerFaction) {
-      throw new Error("TRADING_SELF_TRADE");
-    }
-    const common = { sellOrder: { ...order, order_id: trade.orderID },
-      buyerCharacterID: trade.corporationID, buyerWalletID: trade.corporationID,
-      destinationStationID: trade.stationID, typeID: trade.typeID,
-      tradedQuantity: trade.quantity, availableQuantity: Number(order.vol_remaining),
-      orderPrice: trade.price, grossCost: roundIsk(trade.price * trade.quantity),
-      stationMarketOwnerID: getMarketCounterpartyOwnerID(trade.stationID), chargeBuyerWallet: false };
-    if (source === "seed" || source === "living_station") {
-      saga = buildSeedSellFillSaga(common);
-      saga.orderSource = source;
-      saga.factionAnchor = { orderId: saga.anchorOrderID, escrowType: "seed-fill" };
-      // Plan C (b24): persisted with the saga, so a retried fill asks for the same floor.
-      if (source === "seed") {
-        saga.keepRemaining = require(path.join(__dirname, "../../_secondary/factionMarkets/starterVendor")).seedReserve({
-          source, station_id: trade.stationID, type_id: trade.typeID, vol_entered: order.vol_entered });
-      }
-    } else if (source === "player") {
-      const record = getEscrowRecord(trade.orderID);
-      if (!record || record.pendingFill || hasPendingMarketFillSagaForOrder(trade.orderID)) {
-        throw new Error("TRADING_SELLER_BUSY");
-      }
-      const sellerCharacterID = Number(record.ownerId);
-      saga = buildPlayerSellFillSaga({ ...common, escrowRecord: record, sellerCharacterID,
-        sellerWalletID: record.isCorp ? record.walletOwnerId : sellerCharacterID,
-        sellerIsCorp: Boolean(record.isCorp), sellerAccountKey: record.accountKey,
-        salesTax: computeSalesTaxAmount(buildCharacterMarketContext(null, sellerCharacterID, trade.stationID), common.grossCost) });
-      saga.factionAnchor = { ...record, pendingFill: null };
-    } else throw new Error("TRADING_SOURCE_UNSUPPORTED");
-    saga.factionTradeID = trade.tradeID;
-    saga.buyerFactionID = buyerFaction;
-    getLivingEconomyRuntime().getStationExchange().savePurchaseSaga(trade.tradeID, saga);
-  }
-  // W111: the escrow is the saga's durable journal (persistSeedMarketFillSaga writes it first), so a
-  // resume takes the durable state from it when one exists - never the trade row's mirror, which may
-  // be one pending checkpoint behind. Idempotent either way (the daemon replays by key), this just
-  // stops a stale mirror from rewriting the journal back a step.
-  const durableRecord = saga.anchorOrderID ? getEscrowRecord(saga.anchorOrderID) : null;
-  if (durableRecord && durableRecord.pendingFill) saga = durableRecord.pendingFill;
-  const anchor = saga.factionAnchor;
-  const typeLabel = getMarketTypeLabel(trade.typeID);
-  try {
-    if (saga.direction === "buyer-consumes-seed-sell") {
-      persistSeedMarketFillSaga(anchor, saga);
-      const result = await executeSeedSellFillSaga(anchor, saga, typeLabel);
-      if (result.compensated) throw new Error("TRADING_PURCHASE_REJECTED");
-    } else {
-      persistPlayerSellFillSaga(anchor, saga);
-      const result = await executePlayerSellFillSaga(anchor, saga, typeLabel);
-      if (result.compensated) throw new Error("TRADING_PURCHASE_REJECTED");
-    }
-  } catch (error) {
-    // A definitive daemon refusal compensates in place and rethrows the daemon
-    // error; the purchase never committed, so its faction escrow may return.
-    if (saga.status === "compensating" && isSeedReserveFloorRejection(error)) {
-      // Plan C (b24): a player bought first; refund like the re-check's own refusal.
-      log.info(`[MarketProxy] Seed reserve floor refused faction purchase trade=${trade.tradeID} ` +
-        `order=${trade.orderID} quantity=${trade.quantity} keep=${saga.keepRemaining}`);
-      throw Object.assign(new Error("TRADING_QUOTE_CHANGED"), { seedReserveFloor: true });
-    }
-    if (saga.status === "compensating" && error.message !== "TRADING_PURCHASE_REJECTED") {
-      throw new Error("TRADING_PURCHASE_REJECTED");
-    }
-    throw error;
-  }
-  const committed = committedFactionFill(saga);
-  if (!committed) throw new Error("TRADING_FILL_UNCOMMITTED");
-  return committed;
-}
-
-// Owner rule 7 Nov 2026: a faction sells into a player's standing buy order through the same
-// daemon fill saga a player seller uses. The player's escrow pays; the station exchange books the
-// faction's proceeds once the fill is committed (livingStationExchange.sellToBid).
-function buildFactionBidSaleSaga(trade, order, record) {
-  return {
-    schemaVersion: 1,
-    direction: "seller-fills-player-buy",
-    operationKey: `market:faction-bid-sale:${trade.tradeID}`,
-    attempt: normalizePositiveInteger(record.fillAttemptSequence, 0) + 1,
-    status: "forward",
-    orderID: normalizeOrderId(trade.orderID),
-    buyerCharacterID: Number(record.ownerId),
-    // No seller character or wallet: the exchange pays the faction ledger, not a wallet.
-    sellerCharacterID: 0,
-    sellerWalletID: 0,
-    destinationStationID: trade.stationID,
-    typeID: trade.typeID,
-    fillableQuantity: trade.quantity,
-    availableQuantity: Number(order.vol_remaining),
-    orderPrice: trade.price,
-    grossAmount: roundIsk(trade.price * trade.quantity),
-    salesTax: 0,
-    stationMarketOwnerID: getMarketCounterpartyOwnerID(trade.stationID),
-    sourceOrderID: null,
-    crossingOrderID: null,
-    crossingAvailableQuantity: 0,
-    crossingDaemonAttempted: false,
-    crossingFillResponse: null,
-    itemLegs: [],
-    sellerCredited: false,
-    taxDebited: false,
-    daemonAttempted: false,
-    fillResponse: null,
-    factionBidTradeID: trade.tradeID,
-    delivered: false,
-    deliveryChanges: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-}
-
-async function executeFactionBidSale(trade) {
-  if (trade.marketSaga?.factionCompleted) {
-    return committedFactionFill(trade.marketSaga) || { quantity: trade.quantity, price: trade.price };
-  }
-  let saga = trade.marketSaga;
-  const record = getEscrowRecord(trade.orderID);
-  if (!saga) {
-    const remote = await fetchOrderById(trade.orderID);
-    const order = getOwnerOrderResponseOrder(remote);
-    const open = Number(order && order.vol_remaining), minVolume = normalizePositiveInteger(order && order.min_volume, 1);
-    if (!remote || remote.state !== "open" || !normalizeBoolean(order.bid) ||
-        Number(order.station_id) !== trade.stationID || Number(order.type_id) !== trade.typeID ||
-        roundIsk(order.price) !== trade.price || open < trade.quantity ||
-        (trade.quantity < minVolume && !(open < minVolume && trade.quantity >= open))) {
-      throw new Error("TRADING_QUOTE_CHANGED");
-    }
-    if (String(remote.source || order.source || "") !== "player" || !record ||
-        getEscrowType(record) !== "buy" || !normalizePositiveInteger(record.ownerId, 0)) {
-      throw new Error("TRADING_SOURCE_UNSUPPORTED");
-    }
-    if (record.pendingFill || hasPendingMarketFillSagaForOrder(trade.orderID)) throw new Error("TRADING_SELLER_BUSY");
-    saga = buildFactionBidSaleSaga(trade, order, record);
-  } else if (!record) {
-    // The bid left the book after the fill committed: nothing is left to run.
-    if (saga.fillResponse) return committedFactionFill(saga);
-    throw new Error("TRADING_FILL_UNCOMMITTED");
-  }
-  try {
-    persistPlayerBuyFillSaga(record, saga);
-    const result = await executePlayerBuyFillSaga(record, saga, getMarketTypeLabel(trade.typeID));
-    if (result.compensated) throw new Error("TRADING_PURCHASE_REJECTED");
-    const committed = committedFactionFill(saga);
-    if (!committed) throw new Error("TRADING_FILL_UNCOMMITTED");
-    const buyerOwner = record.isCorp
-      ? { isCorp: true, id: normalizePositiveInteger(record.walletOwnerId, 0), accountKey: record.accountKey }
-      : { isCorp: false, id: Number(record.ownerId), accountKey: null };
-    try {
-      notifyBuyerDelivery(saga.buyerCharacterID, result.buyerChanges);
-      await recordTrade(trade.typeID, committed.price, committed.quantity);
-      await recordMarketTransactionForWalletOwner(buyerOwner, { typeID: trade.typeID, quantity: committed.quantity,
-        price: committed.price, stationID: trade.stationID, buyerID: buyerOwner.id, sellerID: trade.corporationID,
-        clientID: trade.corporationID, journalRefID: -1 });
-    } catch (error) {
-      log.warn(`[MarketProxy] Faction bid sale ${saga.operationKey} committed; buyer notice failed: ${error.message}`);
-    }
-    return committed;
-  } catch (error) {
-    // A definitive daemon refusal compensates in place; the sale never committed, so the
-    // reserved goods may return.
-    if (saga.status === "compensating" && error.message !== "TRADING_PURCHASE_REJECTED") {
-      throw new Error("TRADING_PURCHASE_REJECTED");
-    }
-    throw error;
-  }
-}
-
 async function executeBuyRequest({
   session,
   characterID,
@@ -7081,54 +6512,28 @@ async function executeBuyRequest({
       remainingReserve,
     );
     const stationMarketOwnerID = getMarketCounterpartyOwnerID(stationID);
-    await debitCharacterWallet(
-      payerWalletID,
-      remainingReserve,
-      `Market escrow for buy order ${typeLabel}`,
+    const feeOwnerID = stationMarketOwnerID || stationID;
+    const legs = [
+      placementLeg("escrow", remainingReserve, `Market escrow for buy order ${typeLabel}`,
+        `Market escrow refund for failed buy order ${typeLabel}`, JOURNAL_ENTRY_TYPE.MARKET_ESCROW, feeOwnerID, characterID),
+      placementLeg("broker-fee", brokerFeeAmount, `Broker fee for buy order ${typeLabel}`,
+        `Broker fee refund for failed buy order ${typeLabel}`, JOURNAL_ENTRY_TYPE.BROKERS_FEE, feeOwnerID, characterID),
+      placementLeg("scc", sccSurchargeInfo.amount, `SCC surcharge for buy order ${typeLabel}`,
+        `SCC surcharge refund for failed buy order ${typeLabel}`, JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX, feeOwnerID, characterID),
+    ];
+    if (matchResult.boughtQuantity === 0 && securityTaxAmount > 0) {
+      legs.push(placementLeg("tax", securityTaxAmount, `Market safety tax for buy order ${typeLabel}`,
+        `Market safety tax refund for failed buy order ${typeLabel}`, JOURNAL_ENTRY_TYPE.MARKET_SECURITY_TAX,
+        CONCORD_CORPORATION_ID, characterID));
+    }
+    const placement = openMarketPlacement({
+      characterID,
+      walletID: payerWalletID,
+      isCorp: payer.isCorp,
+      accountKey: payer.accountKey,
       stationID,
-      {
-        ...payerWalletOptions,
-        entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_ESCROW,
-        ownerID1: stationMarketOwnerID || stationID,
-        ownerID2: characterID,
-        referenceID: stationID,
-      },
-    );
-    await debitCharacterWallet(
-      payerWalletID,
-      brokerFeeAmount,
-      `Broker fee for buy order ${typeLabel}`,
-      stationID,
-      {
-        ...payerWalletOptions,
-        entryTypeID: JOURNAL_ENTRY_TYPE.BROKERS_FEE,
-        ownerID1: stationMarketOwnerID || stationID,
-        ownerID2: characterID,
-        referenceID: stationID,
-      },
-    );
-    await debitCharacterWallet(
-      payerWalletID,
-      sccSurchargeInfo.amount,
-      `SCC surcharge for buy order ${typeLabel}`,
-      stationID,
-      {
-        ...payerWalletOptions,
-        entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX,
-        ownerID1: stationMarketOwnerID || stationID,
-        ownerID2: characterID,
-        referenceID: stationID,
-      },
-    );
-
-    let securityTaxDebited = false;
-    try {
-      if (matchResult.boughtQuantity === 0 && securityTaxAmount > 0) {
-        await adjustMarketSecurityTax(initialOrderFees, typeLabel);
-        securityTaxDebited = true;
-        flushMarketWalletSagaBoundary(payer.isCorp, "Persisting market security tax for buy order");
-      }
-      const placedOrder = await marketDaemonClient.call("PlaceOrder", {
+      legs,
+      placeOrder: {
         owner_id: payerWalletID,
         is_corp: payer.isCorp,
         station_id: stationID,
@@ -7141,7 +6546,14 @@ async function executeBuyRequest({
         range_value: normalizeInteger(orderRange, RANGE_STATION),
         bid: true,
         source: "player",
-      });
+      },
+    }, { typeID, destinationStationID: stationID });
+    await payMarketPlacement(placement);
+
+    let asked = false;
+    try {
+      asked = true;
+      const placedOrder = await marketDaemonClient.call("PlaceOrder", placement.pendingFill.initialOrderBrokerFee.placeOrder);
 
       createdOrder = {
         order_id: placedOrder.order_id,
@@ -7167,6 +6579,8 @@ async function executeBuyRequest({
           constellation_id: getStationConstellationID(stationID),
         },
       };
+      // One save: the order's own record replaces the placement's.
+      removeEscrowRecordState(placement.orderId);
       requireDurableMarketSagaWrite(
         upsertBuyEscrowRecord(
           { ...createdOrder, owner_id: characterID },
@@ -7180,13 +6594,21 @@ async function executeBuyRequest({
         stationID,
         brokerFeeAmount,
         `Structure broker fee for buy order ${typeLabel}`,
-      );
+        { idempotencyKey: `${placement.pendingFill.operationKey}:wallet:broker-fee-owner` },
+      ).catch(logUnconfirmedStructureShare);
       notifyOwnOrdersChanged(characterID, [createdOrder], ORDER_REASON_CREATED, payer.isCorp);
     } catch (error) {
-      if (!createdOrder && securityTaxDebited && error?.marketDaemonOutcomeUnknown === true) {
-        // The daemon may have accepted the taxed order. Keep its funds reserved.
+      if (!createdOrder && error?.marketDaemonOutcomeUnknown === true && error.marketDaemonRequestSent !== false) {
+        // The daemon may have accepted the order. Keep its funds reserved until it has answered.
+        await queueMarketPlacement(placement, error);
         throw error;
       }
+      // Without an order number the job asks the market again; with one the order is cancelled here.
+      // One save: the undo replaces the order's own record, so nothing else settles the order meanwhile.
+      if (createdOrder) removeEscrowRecordState(createdOrder.order_id);
+      await keepMarketPlacementOrQueue(placement, {
+        asked: Boolean(createdOrder) || (asked && !isClearOrderRefusal(error) && error?.marketDaemonRequestSent !== false),
+      });
       if (createdOrder) {
         await marketDaemonClient.call("CancelOrder", {
           order_id: normalizeOrderId(createdOrder.order_id),
@@ -7194,49 +6616,7 @@ async function executeBuyRequest({
         removeEscrowRecordDurable(createdOrder.order_id);
         createdOrder = null;
       }
-      await creditCharacterWallet(
-        payerWalletID,
-        remainingReserve,
-        `Market escrow refund for failed buy order ${typeLabel}`,
-        stationID,
-        {
-          ...payerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_ESCROW,
-          ownerID1: stationMarketOwnerID || stationID,
-          ownerID2: characterID,
-          referenceID: stationID,
-        },
-      );
-      await creditCharacterWallet(
-        payerWalletID,
-        brokerFeeAmount,
-        `Broker fee refund for failed buy order ${typeLabel}`,
-        stationID,
-        {
-          ...payerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.BROKERS_FEE,
-          ownerID1: stationMarketOwnerID || stationID,
-          ownerID2: characterID,
-          referenceID: stationID,
-        },
-      );
-      await creditCharacterWallet(
-        payerWalletID,
-        sccSurchargeInfo.amount,
-        `SCC surcharge refund for failed buy order ${typeLabel}`,
-        stationID,
-        {
-          ...payerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX,
-          ownerID1: stationMarketOwnerID || stationID,
-          ownerID2: characterID,
-          referenceID: stationID,
-        },
-      );
-      if (securityTaxDebited) {
-        await adjustMarketSecurityTax(initialOrderFees, typeLabel, { refund: true });
-        flushMarketWalletSagaBoundary(payer.isCorp, "Persisting market security tax refund for buy order");
-      }
+      await abandonMarketPlacement(placement);
       throw error;
     }
     try {
@@ -7404,44 +6784,26 @@ async function executeSellEntryUnlocked({
       openOrderValue,
     );
     const stationMarketOwnerID = getMarketCounterpartyOwnerID(stationID);
-    await timedStep(sellBatch, "walletMs", () => debitCharacterWallet(
-      payerWalletID,
-      brokerFeeAmount,
-      `Broker fee for sell order ${typeLabel}`,
+    const feeOwnerID = stationMarketOwnerID || stationID;
+    const legs = [
+      placementLeg("broker-fee", brokerFeeAmount, `Broker fee for sell order ${typeLabel}`,
+        `Broker fee refund for failed sell order ${typeLabel}`, JOURNAL_ENTRY_TYPE.BROKERS_FEE, feeOwnerID, characterID),
+      placementLeg("scc", sccSurchargeInfo.amount, `SCC surcharge for sell order ${typeLabel}`,
+        `SCC surcharge refund for failed sell order ${typeLabel}`, JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX, feeOwnerID, characterID),
+    ];
+    if (sellResult.soldQuantity === 0 && securityTaxAmount > 0) {
+      legs.push(placementLeg("tax", securityTaxAmount, `Market safety tax for sell order ${typeLabel}`,
+        `Market safety tax refund for failed sell order ${typeLabel}`, JOURNAL_ENTRY_TYPE.MARKET_SECURITY_TAX,
+        CONCORD_CORPORATION_ID, characterID));
+    }
+    const placement = timedStepSync(sellBatch, "escrowMs", () => openMarketPlacement({
+      characterID,
+      walletID: payerWalletID,
+      isCorp: payer.isCorp,
+      accountKey: payer.accountKey,
       stationID,
-      {
-        ...payerWalletOptions,
-        entryTypeID: JOURNAL_ENTRY_TYPE.BROKERS_FEE,
-        ownerID1: stationMarketOwnerID || stationID,
-        ownerID2: characterID,
-        referenceID: stationID,
-      },
-    ));
-    await timedStep(sellBatch, "walletMs", () => debitCharacterWallet(
-      payerWalletID,
-      sccSurchargeInfo.amount,
-      `SCC surcharge for sell order ${typeLabel}`,
-      stationID,
-      {
-        ...payerWalletOptions,
-        entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX,
-        ownerID1: stationMarketOwnerID || stationID,
-        ownerID2: characterID,
-        referenceID: stationID,
-      },
-    ));
-
-    let placedOrder = null;
-    let securityTaxDebited = false;
-    let placementAttempted = false;
-    try {
-      if (sellResult.soldQuantity === 0 && securityTaxAmount > 0) {
-        await timedStep(sellBatch, "walletMs", () => adjustMarketSecurityTax(initialOrderFees, typeLabel));
-        securityTaxDebited = true;
-        flushMarketWalletSagaBoundary(payer.isCorp, "Persisting market security tax for sell order");
-      }
-      placementAttempted = true;
-      placedOrder = await timedStep(sellBatch, "daemonMs", () => marketDaemonClient.call("PlaceOrder", {
+      legs,
+      placeOrder: {
         owner_id: payerWalletID,
         is_corp: payer.isCorp,
         station_id: stationID,
@@ -7454,48 +6816,25 @@ async function executeSellEntryUnlocked({
         range_value: RANGE_STATION,
         bid: false,
         source: "player",
-      }));
+      },
+    }, { typeID, destinationStationID: stationID }, { deferSave: Boolean(sellBatch && !sellBatch.saveFirst) }));
+    // A longer list keeps its one save for all lines (b35): the line's record goes with it.
+    if (sellBatch) sellBatch.placingUnsaved = true;
+    await timedStep(sellBatch, "walletMs", () => payMarketPlacement(placement));
+
+    let placedOrder = null;
+    try {
+      placedOrder = await timedStep(sellBatch, "daemonMs", () => marketDaemonClient.call("PlaceOrder", placement.pendingFill.initialOrderBrokerFee.placeOrder));
     } catch (error) {
-      // No remainder has reached escrow yet, so there is no order to cancel,
-      // record to drop or stack to return. Refund the charges this placement
-      // took if the daemon refused the remainder order or was never sent
-      // it. A request it left unanswered may have placed the order, so, as the
-      // fills do (canCompensateRejectedPrimaryFill), nothing is given back for
-      // an outcome that is not known.
+      // No remainder has reached escrow yet, so there is no record to drop or stack to return. A request
+      // the daemon left unanswered may have placed the order: the recovery job asks it, then settles.
       if (
-        !placementAttempted || isDefinitiveMarketDaemonRejection(error) ||
+        isClearOrderRefusal(error) ||
         error && error.marketDaemonRequestSent === false
       ) {
-        await creditCharacterWallet(
-          payerWalletID,
-          brokerFeeAmount,
-          `Broker fee refund for failed sell order ${typeLabel}`,
-          stationID,
-          {
-            ...payerWalletOptions,
-            entryTypeID: JOURNAL_ENTRY_TYPE.BROKERS_FEE,
-            ownerID1: stationMarketOwnerID || stationID,
-            ownerID2: characterID,
-            referenceID: stationID,
-          },
-        );
-        await creditCharacterWallet(
-          payerWalletID,
-          sccSurchargeInfo.amount,
-          `SCC surcharge refund for failed sell order ${typeLabel}`,
-          stationID,
-          {
-            ...payerWalletOptions,
-            entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX,
-            ownerID1: stationMarketOwnerID || stationID,
-            ownerID2: characterID,
-            referenceID: stationID,
-          },
-        );
-        if (securityTaxDebited) {
-          await adjustMarketSecurityTax(initialOrderFees, typeLabel, { refund: true });
-          flushMarketWalletSagaBoundary(payer.isCorp, "Persisting market security tax refund for sell order");
-        }
+        await abandonMarketPlacement(placement, { asked: false });
+      } else {
+        await queueMarketPlacement(placement, error);
       }
       throw error;
     }
@@ -7580,6 +6919,7 @@ async function executeSellEntryUnlocked({
       // In a batch the move is saved only when the batch ends, and `active`
       // must never reach disk before the items it names: the promotion waits
       // for that save (finishSellPlacementBatch).
+      if (!sellBatch) removeEscrowRecordState(placement.orderId);
       const putResult = sellBatch
         ? { success: true }
         : upsertSellEscrowRecord({
@@ -7589,6 +6929,7 @@ async function executeSellEntryUnlocked({
         }, { durable: true });
       if (sellBatch) {
         sellBatch.pendingPromotions.push(normalizeOrderId(placedOrder.order_id));
+        sellBatch.placements.set(normalizeOrderId(placedOrder.order_id), placement.orderId);
       }
       if (!putResult.success) {
         throwWrappedUserError("CustomInfo", {
@@ -7601,7 +6942,8 @@ async function executeSellEntryUnlocked({
         stationID,
         brokerFeeAmount,
         `Structure broker fee for sell order ${typeLabel}`,
-      );
+        { idempotencyKey: `${placement.pendingFill.operationKey}:wallet:broker-fee-owner` },
+      ).catch(logUnconfirmedStructureShare);
 
       createdOrder = {
         order_id: placedOrder.order_id,
@@ -7630,10 +6972,17 @@ async function executeSellEntryUnlocked({
       // Drop the escrow record before the daemon call: CancelOrder can throw
       // when the daemon is unreachable, and a leftover record would otherwise
       // outlive the rollback and claim escrow that is about to be handed back.
+      await keepMarketPlacementOrQueue(placement, { asked: true });
+      if (sellBatch) sellBatch.placements.delete(normalizeOrderId(placedOrder.order_id));
       removeEscrowRecordDurable(placedOrder.order_id);
-      await marketDaemonClient.call("CancelOrder", {
-        order_id: normalizeOrderId(placedOrder.order_id),
-      });
+      try {
+        await marketDaemonClient.call("CancelOrder", {
+          order_id: normalizeOrderId(placedOrder.order_id),
+        });
+      } catch (cancelError) {
+        await queueMarketPlacement(placement, cancelError);
+        throw cancelError;
+      }
       // Roll the goods back to the pin the placement took them from. Listing
       // under the acting character and returning to the station hangar is only
       // right for a personal sale; for a corp hangar sale it would find nothing
@@ -7655,36 +7004,7 @@ async function executeSellEntryUnlocked({
           reason: itemCustody.CUSTODY_REASON.MARKET_ESCROW_RETURN,
         });
       }
-      await creditCharacterWallet(
-        payerWalletID,
-        brokerFeeAmount,
-        `Broker fee refund for failed sell order ${typeLabel}`,
-        stationID,
-        {
-          ...payerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.BROKERS_FEE,
-          ownerID1: stationMarketOwnerID || stationID,
-          ownerID2: characterID,
-          referenceID: stationID,
-        },
-      );
-      await creditCharacterWallet(
-        payerWalletID,
-        sccSurchargeInfo.amount,
-        `SCC surcharge refund for failed sell order ${typeLabel}`,
-        stationID,
-        {
-          ...payerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX,
-          ownerID1: stationMarketOwnerID || stationID,
-          ownerID2: characterID,
-          referenceID: stationID,
-        },
-      );
-      if (securityTaxDebited) {
-        await adjustMarketSecurityTax(initialOrderFees, typeLabel, { refund: true });
-        flushMarketWalletSagaBoundary(payer.isCorp, "Persisting market security tax refund for sell order");
-      }
+      await abandonMarketPlacement(placement);
       throw error;
     }
     if (sellBatch) {
@@ -8545,6 +7865,7 @@ class MarketProxyService extends BaseService {
     try {
       await processPendingExpiryEvents({ forceSweep: true });
       const order = await loadCharacterOrderOrThrow(session, orderID);
+      requireNoWaitingDeal(orderID); // before the cancel reaches the daemon
       const orderRow = getOwnerOrderResponseOrder(order);
       if (String(order && order.state ? order.state : "open").toLowerCase() !== "open") {
         return null;
@@ -8725,6 +8046,8 @@ class MarketProxyService extends BaseService {
       // fails still stops the list there, as before: earlier lines stay placed
       // and are saved by the batch end before the error reaches the client.
       const sellBatch = createSellPlacementBatch();
+      // A list of one line is the client's normal sale: its record is saved before the first payment.
+      sellBatch.saveFirst = itemList.length === 1;
       let lineError = null;
       try {
         for (const rawEntry of itemList) {
@@ -8807,6 +8130,10 @@ class MarketProxyService extends BaseService {
     try {
       await processPendingExpiryEvents({ forceSweep: true });
       const order = await loadCharacterOrderOrThrow(session, orderID);
+      requireNoWaitingDeal(orderID); // before any money moves for the change
+      if (isOrderAwaitingPlacement(orderID, order)) {
+        throwWrappedUserError("CustomInfo", { info: "This order is still being settled. Try again shortly." });
+      }
       const orderRow = getOwnerOrderResponseOrder(order);
       if (String(order && order.state ? order.state : "open").toLowerCase() !== "open") {
         return null;
@@ -8858,59 +8185,59 @@ class MarketProxyService extends BaseService {
         ? roundIsk(newOrderValue - oldOrderValue)
         : 0;
       const stationMarketOwnerID = getMarketCounterpartyOwnerID(stationID);
-      await applySignedCharacterWalletDelta(
-        ownerID,
-        -reserveDelta,
-        reserveDelta > 0
-          ? `Market escrow increase for modified ${typeLabel} order ${orderID}`
-          : `Market escrow refund for modified ${typeLabel} order ${orderID}`,
+      ensureCharacterHasFunds(ownerID, Math.max(0, roundIsk(reserveDelta + brokerFeeInfo.amount + sccSurchargeInfo.amount)), `Changing the price of ${typeLabel} order ${orderID}`, ownerWalletOptions);
+      const feeOwnerID = stationMarketOwnerID || stationID;
+      const placement = openMarketPlacement({
+        kind: "change",
+        characterID: ownerID,
+        walletID: ownerID,
+        isCorp: orderIsCorp,
+        accountKey: modifyEscrowRecord && modifyEscrowRecord.accountKey,
         stationID,
-        {
-          ...ownerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_ESCROW,
-          ownerID1: stationMarketOwnerID || stationID,
-          ownerID2: ownerID,
-          referenceID: stationID,
-        },
-      );
-      await applySignedCharacterWalletDelta(
-        ownerID,
-        -brokerFeeInfo.amount,
-        brokerFeeInfo.amount > 0
-          ? `Broker fee for modified ${typeLabel} order ${orderID}`
-          : `Broker fee refund for modified ${typeLabel} order ${orderID}`,
-        stationID,
-        {
-          ...ownerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.BROKERS_FEE,
-          ownerID1: stationMarketOwnerID || stationID,
-          ownerID2: ownerID,
-          referenceID: stationID,
-        },
-      );
-      await applySignedCharacterWalletDelta(
-        ownerID,
-        -sccSurchargeInfo.amount,
-        sccSurchargeInfo.amount > 0
-          ? `SCC surcharge for modified ${typeLabel} order ${orderID}`
-          : `SCC surcharge refund for modified ${typeLabel} order ${orderID}`,
-        stationID,
-        {
-          ...ownerWalletOptions,
-          entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX,
-          ownerID1: stationMarketOwnerID || stationID,
-          ownerID2: ownerID,
-          referenceID: stationID,
-        },
-      );
+        buy: isBuyOrder,
+        newPrice,
+        brokerFee: brokerFeeInfo.amount,
+        legs: [
+          placementLeg("change-reserve", reserveDelta,
+            reserveDelta > 0
+              ? `Market escrow increase for modified ${typeLabel} order ${orderID}`
+              : `Market escrow refund for modified ${typeLabel} order ${orderID}`,
+            reserveDelta > 0
+              ? `Market escrow refund for failed modified ${typeLabel} order ${orderID}`
+              : `Market escrow reversal for failed modified ${typeLabel} order ${orderID}`,
+            JOURNAL_ENTRY_TYPE.MARKET_ESCROW, feeOwnerID, ownerID),
+          placementLeg("broker-fee", brokerFeeInfo.amount,
+            brokerFeeInfo.amount > 0
+              ? `Broker fee for modified ${typeLabel} order ${orderID}`
+              : `Broker fee refund for modified ${typeLabel} order ${orderID}`,
+            brokerFeeInfo.amount > 0
+              ? `Broker fee refund for failed modified ${typeLabel} order ${orderID}`
+              : `Broker fee reversal for failed modified ${typeLabel} order ${orderID}`,
+            JOURNAL_ENTRY_TYPE.BROKERS_FEE, feeOwnerID, ownerID),
+          placementLeg("scc", sccSurchargeInfo.amount,
+            sccSurchargeInfo.amount > 0
+              ? `SCC surcharge for modified ${typeLabel} order ${orderID}`
+              : `SCC surcharge refund for modified ${typeLabel} order ${orderID}`,
+            sccSurchargeInfo.amount > 0
+              ? `SCC surcharge refund for failed modified ${typeLabel} order ${orderID}`
+              : `SCC surcharge reversal for failed modified ${typeLabel} order ${orderID}`,
+            JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX, feeOwnerID, ownerID),
+        ],
+      }, { orderID, typeID: normalizePositiveInteger(orderRow && orderRow.type_id, 0), destinationStationID: stationID });
+      await payMarketPlacement(placement);
 
       let finalState = String(order && order.state ? order.state : "open");
       let finalRemainingVolume = remainingVolume;
+      let priceChanged = false; // the market has the new price: its reserve and fees stay paid
+      let answered = false;
       try {
         const modifyResponse = await marketDaemonClient.call("ModifyOrder", {
           order_id: orderID,
           new_price: newPrice,
         });
+        answered = true;
+        priceChanged = String((modifyResponse && modifyResponse.state) || "open") === "open"; if (!priceChanged) throwWrappedUserError("CustomInfo", { info: "This order is no longer open." });
+        removeEscrowRecordState(placement.orderId); // the change is made; its payments stay
         finalState = String(modifyResponse && modifyResponse.state ? modifyResponse.state : "open");
         finalRemainingVolume = normalizePositiveInteger(
           modifyResponse && modifyResponse.vol_remaining,
@@ -8933,52 +8260,24 @@ class MarketProxyService extends BaseService {
           );
         }
       } catch (error) {
-        if (!hasPendingCrossingFillSaga(orderID)) {
-          await applySignedCharacterWalletDelta(
-            ownerID,
-            reserveDelta,
-            reserveDelta > 0
-              ? `Market escrow refund for failed modified ${typeLabel} order ${orderID}`
-              : `Market escrow reversal for failed modified ${typeLabel} order ${orderID}`,
-            stationID,
-            {
-              ...ownerWalletOptions,
-              entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_ESCROW,
-              ownerID1: stationMarketOwnerID || stationID,
-              ownerID2: ownerID,
-              referenceID: stationID,
-            },
-          );
-          await applySignedCharacterWalletDelta(
-            ownerID,
-            brokerFeeInfo.amount,
-            brokerFeeInfo.amount > 0
-              ? `Broker fee refund for failed modified ${typeLabel} order ${orderID}`
-              : `Broker fee reversal for failed modified ${typeLabel} order ${orderID}`,
-            stationID,
-            {
-              ...ownerWalletOptions,
-              entryTypeID: JOURNAL_ENTRY_TYPE.BROKERS_FEE,
-              ownerID1: stationMarketOwnerID || stationID,
-              ownerID2: ownerID,
-              referenceID: stationID,
-            },
-          );
-          await applySignedCharacterWalletDelta(
-            ownerID,
-            sccSurchargeInfo.amount,
-            sccSurchargeInfo.amount > 0
-              ? `SCC surcharge refund for failed modified ${typeLabel} order ${orderID}`
-              : `SCC surcharge reversal for failed modified ${typeLabel} order ${orderID}`,
-            stationID,
-            {
-              ...ownerWalletOptions,
-              entryTypeID: JOURNAL_ENTRY_TYPE.MARKET_PROVIDER_TAX,
-              ownerID1: stationMarketOwnerID || stationID,
-              ownerID2: ownerID,
-              referenceID: stationID,
-            },
-          );
+        // The order stays at the new price with its new reserve paid: its record says so now, not
+        // only when the waiting deal ends.
+        const heldRecord = isBuyOrder && priceChanged ? getEscrowRecord(orderID) : null;
+        if (heldRecord) {
+          putEscrowRecord({
+            ...heldRecord,
+            price: newPrice,
+            escrowAmount: computeOrderValue(newPrice, heldRecord.remainingQuantity),
+            updatedAt: new Date().toISOString(),
+          });
+        }
+        if (!priceChanged && !hasPendingCrossingFillSaga(orderID)) {
+          if (answered || isClearOrderRefusal(error) || error?.marketDaemonRequestSent === false) {
+            await abandonMarketPlacement(placement);
+          } else {
+            // The market may have the new price: the job asks it again, with the same keys.
+            await queueMarketPlacement(placement, error);
+          }
         }
         throw error;
       }
@@ -8988,7 +8287,8 @@ class MarketProxyService extends BaseService {
         stationID,
         brokerFeeInfo.amount,
         `Structure broker fee for modified ${typeLabel} order ${orderID}`,
-      );
+        { idempotencyKey: `${placement.pendingFill.operationKey}:wallet:broker-fee-owner` },
+      ).catch(logUnconfirmedStructureShare);
 
       if (isBuyOrder) {
         if (finalState === "filled") {
@@ -9042,6 +8342,116 @@ class MarketProxyService extends BaseService {
   }
 }
 
+// LU's steps on the functions above (_secondary/marketProxyAddOns.js).
+const {
+  skipsBidForSeller,
+  createSellPlacementBatch,
+  logMultiSellTiming,
+  timedStep,
+  timedStepSync,
+  loadSellPlacementOpenOrders,
+  finishSellPlacementBatch,
+  isMarketOrderForeignToEscrow,
+  seedBuyBidRefusal,
+  creditSeedBuyProceeds,
+  refuseSeedBuyFillSaga,
+  settleSeedBuyOrphanSaga,
+  logRefusedFactionBid,
+  notifySellRefusedByFactionBid,
+  factionSaleCosts,
+  factionFillTerms,
+  assertFactionFillCommitted,
+  executeFactionPurchase,
+  executeFactionBidSale,
+  markWalletOutcomeUnknown,
+  runMarketWalletCommand,
+  requireDurableWalletStep,
+  requireWholeFill,
+  requireNoWaitingDeal,
+  undoMarketFillOrQueue,
+  abandonMarketPlacement,
+  isClearOrderRefusal,
+  isOrderAwaitingPlacement,
+  isPlacementSaga,
+  keepMarketPlacementOrQueue,
+  logUnconfirmedStructureShare,
+  openMarketPlacement,
+  payMarketPlacement,
+  placementLeg,
+  queueMarketPlacement,
+  runMarketPlacementJob,
+} = require("../../_secondary/marketProxyAddOns").createMarketAddOns({
+  ITEM_FLAGS,
+  JOURNAL_ENTRY_TYPE,
+  MARKET_ESCROW_STATE_ACTIVE,
+  MARKET_ESCROW_STATE_PLACING,
+  allocateMarketSagaIDDurable,
+  applyInitialOrderFees,
+  applySignedCharacterWalletDelta,
+  buildCharacterMarketContext,
+  buildDict,
+  buildPlayerSellFillSaga,
+  buildSeedSellFillSaga,
+  computeBrokerFeeInfo,
+  computeOrderValue,
+  computeSalesTaxAmount,
+  computeSccSurchargeInfo,
+  createInventoryMoveBatch,
+  creditCharacterWallet,
+  creditInitialOrderBrokerFeeOwner,
+  creditStructureMarketBrokerFeeOwner,
+  debitCharacterWallet,
+  ensureCharacterHasFunds,
+  ensureOpenOrderLimit,
+  executePlayerBuyFillSaga,
+  executePlayerSellFillSaga,
+  executeSeedSellFillSaga,
+  fetchCharacterOrders,
+  fetchCorporationOrdersIssuedBy,
+  fetchOrderById,
+  fillRecoveryPendingLogLimit,
+  flushCharacterWalletSagaBoundary,
+  flushEscrowTableSync,
+  flushMarketWalletSagaBoundary,
+  getCharacterSessions,
+  getEscrowRecord,
+  getEscrowState,
+  getEscrowType,
+  getLivingEconomyRuntime,
+  getMarketCounterpartyOwnerID,
+  getMarketTypeLabel,
+  getOwnerOrderResponseOrder,
+  hasPendingMarketFillSagaForOrder,
+  isDefinitiveMarketDaemonRejection,
+  isMarketDaemonMissingOrderError,
+  listContainerItems,
+  listEscrowRecords,
+  log,
+  marketDaemonClient,
+  marketItemCustody,
+  normalizeBoolean,
+  normalizeOrderId,
+  normalizePositiveInteger,
+  notifyBuyerDelivery,
+  persistPlayerBuyFillSaga,
+  persistPlayerSellFillSaga,
+  persistSeedMarketFillSaga,
+  putEscrowRecordDurable,
+  queueDurableMarketFillRecovery,
+  recordMarketTransactionForWalletOwner,
+  recordTrade,
+  refundInitialOrderFees,
+  removeEscrowRecordDurable,
+  removeEscrowRecordDurableState,
+  removeEscrowRecordState,
+  requireDurableMarketSagaWrite,
+  resolveItemByTypeID,
+  roundIsk,
+  syncOpenBuyEscrowRecords,
+  throwWrappedUserError,
+  upsertSellEscrowRecord,
+});
+
 module.exports = MarketProxyService;
 module.exports.executeFactionPurchase = executeFactionPurchase;
 // Why: the station exchange calls this as its bidSale adapter (livingEconomyRuntime.getStationExchange).
@@ -9075,6 +8485,13 @@ module.exports.__testHooks = {
   deliverSeedItemToCharacter,
   describeMarketFailureForPlayer,
   executeSeedSellFillSaga,
+  openMarketPlacement,
+  payMarketPlacement,
+  placementLeg,
+  executeSeedBuyFillSaga,
+  executePlayerSellFillSaga,
+  executePlayerBuyFillSaga,
+  hasPendingCrossingFillSaga,
   isMarketDaemonUnavailableError,
   matchBuyOrdersForSeller,
   marshalObjectToPlainObject,

@@ -1,14 +1,14 @@
 "use strict";
 require("./helpers/testEnv")();
 const test = require("node:test"), assert = require("node:assert/strict");
-const fs = require("node:fs"), vm = require("node:vm");
-const source = fs.readFileSync(require.resolve("../src/gameStore/persistenceWorker.worker"), "utf8");
+const { runWorker } = require("./helpers/workerSandbox");
 const renewal = require("../src/gameStore/persistenceOwnerRenewal");
 
 function keeper(role, mode = "unreachable") {
   const messages = [], counters = new Int32Array(new SharedArrayBuffer(16));
   const control = new Int32Array(new SharedArrayBuffer(4));
   let now = 100_000, tick, handle, renews = 0, reclaims = 0, stopped = 0;
+  const keeperTimer = { unref() {} };
   const fence = { ownerRole: role, epoch: 7, instanceId: `${role}-same`, leaseExpiresAt: now + 30_000 };
   const busy = () => Object.assign(Error("database is locked"), { code: "SQLITE_BUSY" });
   const sqlite = {
@@ -26,7 +26,7 @@ function keeper(role, mode = "unreachable") {
       return { ...fence, leaseExpiresAt: now + 120_000 };
     },
   };
-  vm.runInNewContext(source, {
+  runWorker({
     require(name) {
       if (name === "worker_threads") return { parentPort: { postMessage: x => messages.push(x), on: (_name, fn) => { handle = fn; }, close() {} },
         workerData: { sharedBuffer: counters.buffer, ownerRenewalBuffer: control.buffer,
@@ -37,10 +37,10 @@ function keeper(role, mode = "unreachable") {
       throw Error(`unexpected dependency ${name}`);
     },
     Int32Array, BigInt64Array, Atomics, Date: { now: () => now },
-    setInterval: fn => { tick = fn; return { unref() {} }; }, clearInterval() { stopped++; },
+    setInterval: fn => { tick = fn; return keeperTimer; },
     // the L1b soon-retry of a busy renewal (W15 sec 19) is armed with setTimeout; this harness drives the keeper by hand, so the retry timer is a no-op here (portLeaseSafety covers it)
-    setTimeout: () => ({ unref() {} }), clearTimeout() {},
-  }, { filename: "persistenceWorker.worker.js" });
+    setTimeout: () => ({ unref() {} }), clearTimeout(timer) { if (timer === keeperTimer) stopped++; }, // stock clears the keeper with clearTimeout
+  });
   return { counters, control, messages, tick: () => tick(), handle: msg => handle(msg),
     recover() { mode = "recovered"; }, counts: () => ({ renews, reclaims, stopped }) };
 }

@@ -31,10 +31,8 @@ function isAgent(agentID) { return has(nativeArc().agents, String(agentID)); }
 function isMission(missionID) { return has(nativeArc().missions, String(missionID)); }
 function missionIDs() { return Object.keys(nativeArc().missions).map(Number); }
 function isAvailable() {
-  // The runtime snapshot holds registry descriptors only (a38ad97f1 bounds
-  // startup memory by never retaining parsed packs), so the pack is named by
-  // its descriptor's validation.id, not by a parsed manifest.
-  return require("../../contentPacks/contentPackManager").isContentPackInstalled(PACK_ID);
+  return require("../../contentPacks/contentPackManager").initializeContentPacks()
+    .some(entry => (entry.pack || entry).manifest?.id === PACK_ID);
 }
 
 function scopedContract(missionID, agentRecord) {

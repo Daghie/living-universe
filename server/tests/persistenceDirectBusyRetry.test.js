@@ -6,8 +6,7 @@
 // The worker file runs in a vm over a fake sqliteStore (as persistenceKeeperStall.test.js).
 require("./helpers/testEnv")();
 const test = require("node:test"), assert = require("node:assert/strict");
-const fs = require("node:fs"), vm = require("node:vm");
-const source = fs.readFileSync(require.resolve("../src/gameStore/persistenceWorker.worker"), "utf8");
+const { runWorker } = require("./helpers/workerSandbox");
 const renewal = require("../src/gameStore/persistenceOwnerRenewal");
 
 function worker(failures, { delays = [1], budget = 10000, error = () => Object.assign(Error("database is locked"), { code: "SQLITE_BUSY" }) } = {}) {
@@ -24,7 +23,7 @@ function worker(failures, { delays = [1], budget = 10000, error = () => Object.a
       applied.push(table);
     },
   };
-  vm.runInNewContext(source, {
+  runWorker({
     require(name) {
       if (name === "worker_threads") return { parentPort: { postMessage: x => messages.push(x), on: (_n, fn) => { handle = fn; }, close() {} },
         workerData: { sharedBuffer: counters.buffer, ownerRenewalBuffer: control.buffer, directBuffer, directBusyRetryDelaysMs: delays, directBusyRetryBudgetMs: budget,
@@ -36,7 +35,7 @@ function worker(failures, { delays = [1], budget = 10000, error = () => Object.a
     },
     Int32Array, BigInt64Array, Atomics, SharedArrayBuffer, performance, Date,
     setInterval: () => ({ unref() {} }), clearInterval() {},
-  }, { filename: "persistenceWorker.worker.js" });
+  });
   const send = (seq, table = "t") => handle({ type: "write-direct", seq, table, upserts: [["k", "{}"]], deletes: [] });
   return { send, messages, directState, timeouts, attempts: () => attempts, applied: () => applied };
 }
@@ -104,7 +103,7 @@ function clocked(lockedForMs, { budget } = {}) {
   const wd = { sharedBuffer: counters.buffer, ownerRenewalBuffer: control.buffer, directBuffer,
     ownerFence: { ownerRole: "world", epoch: 1, instanceId: "i", leaseExpiresAt: now + 600000 } };
   if (budget !== undefined) wd.directBusyRetryBudgetMs = budget;
-  vm.runInNewContext(source, {
+  runWorker({
     require(name) {
       if (name === "worker_threads") return { parentPort: { postMessage: x => messages.push(x), on: (_n, fn) => { handle = fn; }, close() {} }, workerData: wd };
       if (name === "./sqliteStore") return sqlite;
@@ -114,7 +113,7 @@ function clocked(lockedForMs, { budget } = {}) {
     },
     Int32Array, BigInt64Array, Atomics: Object.assign(Object.create(Atomics), { wait: (_a, _i, _v, ms) => { now += ms; return "timed-out"; } }),
     SharedArrayBuffer, performance, Date: FakeDate, setInterval: () => ({ unref() {} }), clearInterval() {},
-  }, { filename: "persistenceWorker.worker.js" });
+  });
   return { send: seq => handle({ type: "write-direct", seq, table: "scheduledJobs", upserts: [["k", "{}"]], deletes: [] }), messages, directState };
 }
 

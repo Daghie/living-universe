@@ -10,7 +10,7 @@
 //   recover killing the commander arms the item container (stock container_on_trigger_kill) -> objective
 //           done; with the item at the agent's station the mission completes.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const reference = require("./helpers/referenceData");
 const world = reference.linkWorldData();
 const skip = world.available

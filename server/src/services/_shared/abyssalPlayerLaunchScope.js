@@ -127,6 +127,29 @@ function inspectAbyssalSceneIdentity(source, addRunCandidate, errors, label) {
   return true;
 }
 
+const NON_ADMITTED_PARTICIPANT_STATUSES = new Set([
+  "admission_failed",
+  "destroyed",
+  "exited",
+]);
+
+function isAdmittedRosterParticipant(pocketState, controllerID, characterID) {
+  if (!controllerID || !characterID) {
+    return false;
+  }
+  const roster = Array.isArray(pocketState && pocketState.participantRoster)
+    ? pocketState.participantRoster
+    : [];
+  return roster.some((participant) =>
+    participant &&
+    toPositiveInt(participant.characterID) === characterID &&
+    toPositiveInt(participant.shipID) === controllerID &&
+    !NON_ADMITTED_PARTICIPANT_STATUSES.has(
+      String(participant.status || "").trim().toLowerCase(),
+    )
+  );
+}
+
 function getProductionPocketCandidates(session, controllerEntity) {
   const service = require("../../abyssal").scenePolicy;
   const candidates = [];
@@ -313,8 +336,16 @@ function resolveAbyssalPlayerLaunchScope(
       pocketState.roomState && pocketState.roomState.currentRoomIndex,
     );
 
+    // pocketState.shipID/characterID name the run owner. A fleet member is
+    // in the run through its own participantRoster entry instead.
+    const isAdmittedMember = isAdmittedRosterParticipant(
+      pocketState,
+      expectedControllerID,
+      expectedCharacterID,
+    );
     const pocketShipID = toPositiveInt(pocketState.shipID);
     if (
+      !isAdmittedMember &&
       pocketShipID &&
       expectedControllerID &&
       pocketShipID !== expectedControllerID
@@ -323,6 +354,7 @@ function resolveAbyssalPlayerLaunchScope(
     }
     const pocketCharacterID = toPositiveInt(pocketState.characterID);
     if (
+      !isAdmittedMember &&
       pocketCharacterID &&
       expectedCharacterID &&
       pocketCharacterID !== expectedCharacterID

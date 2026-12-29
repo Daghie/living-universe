@@ -63,6 +63,11 @@ const PRIVATE_CONTRACT_BROKER_FEE = 10000;
 const CONTRACT_ESCROW_LOCATION_BASE = 9_300_000_000;
 const CONTRACT_ESCROW_OWNER_ID = 1;
 const PLASTIC_WRAP_TYPE_ID = 3468;
+// Every item a contract moves, contents of containers included, is one leg of
+// its pending settlement row, and that row is saved in one SQLite transaction.
+// At 3,400 items the row reached 5.1 MB and its save held the writer lock for
+// 25 s, longer than any persistence lease can wait, and the server exited.
+const MAX_CONTRACT_ITEMS = 500;
 // Pinned client contractscommon.const_conCourierMaxVolume.
 const COURIER_MAX_VOLUME = 1_200_000;
 const DAY_FILETIME_TICKS = 24n * 60n * 60n * 10_000_000n;
@@ -1246,6 +1251,9 @@ function ensureSupportedCreateInfo(info) {
   if (info.contractType === CONTRACT_TYPE.COURIER && info.itemList.length === 0) {
     throwContractError("Choose at least one item for the courier contract.");
   }
+  if (info.itemList.length > MAX_CONTRACT_ITEMS) {
+    throwContractUserError("ConTooManyItems", { max: MAX_CONTRACT_ITEMS });
+  }
   if (info.contractType === CONTRACT_TYPE.AUCTION) {
     if (!info.itemList.length) throwContractUserError("ConNoItemsSelected");
     if (info.itemList.length > 500) throwContractUserError("ConTooManyItems", { max: 500 });
@@ -1423,24 +1431,15 @@ function createPlasticWrap(contractID, ownerID) {
 }
 
 function putContractRecordDurably(record) {
-  const contractID = toPositiveInteger(record && record.contractID, 0);
-  const previous = getContractRecord(contractID);
+  const previous = getContractRecord(record && record.contractID); // LU: put back if the save fails
   const result = putContractRecord(record);
   if (!result || result.success !== true) {
     return result || { success: false, errorMsg: "CONTRACT_WRITE_FAILED" };
   }
-  const restoreCache = () => previous
+  // LU: the contract is on disk before the next step of its settlement runs.
+  return require("../../_secondary/tableSaveFence").saved(TABLE, result, () => (previous
     ? putContractRecord(previous)
-    : repo.remove(TABLE, `/${String(contractID)}`);
-  try {
-    const flushResult = repo.flushTableSync(TABLE);
-    if (flushResult && flushResult.success) return result;
-    restoreCache();
-    return flushResult || { success: false, errorMsg: "CONTRACT_FLUSH_FAILED" };
-  } catch (error) {
-    restoreCache();
-    throw error;
-  }
+    : repo.remove(TABLE, `/${String(toPositiveInteger(record.contractID, 0))}`)));
 }
 
 function getCustodyResultItem(result, destinationLocationID, sourceItem, typeID) {
@@ -1496,13 +1495,10 @@ function prepareContractCreationSettlement(
     return { success: true, duplicate: true, data: existing };
   }
 
-  const allocation = allocateContractID();
+  // LU: the contract number is on disk before anything is filed under it.
+  const allocation = require("../../_secondary/tableSaveFence").saved(TABLE, allocateContractID());
   if (!allocation.success) return allocation;
   const { contractID } = allocation;
-  const metaFlush = repo.flushTableSync(TABLE);
-  if (!metaFlush || metaFlush.success !== true) {
-    return metaFlush || { success: false, errorMsg: "CONTRACT_ID_FLUSH_FAILED" };
-  }
   const baseRecord = buildBaseContractRecord(
     info,
     session,
@@ -1519,6 +1515,13 @@ function prepareContractCreationSettlement(
     if (baseRecord.auctionEscrowContents.some(item => Number(item.ownerID) !== ownerID)) {
       throwContractError("Every item inside an auction container must belong to the issuer.");
     }
+  }
+  const containedItemCount = info.itemList.reduce(
+    (count, [itemID]) => count + collectContainedItems(itemID).length,
+    0,
+  );
+  if (info.itemList.length + containedItemCount > MAX_CONTRACT_ITEMS) {
+    throwContractUserError("ConTooManyItems", { max: MAX_CONTRACT_ITEMS });
   }
   const itemLegs = info.itemList.map(([itemID, requestedQuantity], index) => {
     const item = validateSelectedItem(

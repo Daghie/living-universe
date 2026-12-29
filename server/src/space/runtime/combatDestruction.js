@@ -94,70 +94,10 @@ const {
 const {
   breakStructureTethersForStructure,
 } = require("./structureTether");
-const {
-  getDroneRuntimeService,
-} = require("./squadronRuntimeBridge");
-const {
-  resolveItemByTypeID,
-} = require(path.join(runtimeEntryDirname, "../services/inventory/itemTypeRegistry"));
-const fightLossRecord = require(path.join(runtimeEntryDirname, "./combat/fightLossRecord"));
-const extensions = require(path.join(runtimeEntryDirname, "../extensions"));
+
+const luDeaths = require("../../_secondary/combatDeaths"); // Living Universe add-on
 
 const DESTRUCTION_EFFECT_EXPLOSION = 3;
-
-// One combatant as the fight-loss record wants it: an ID, something readable to
-// call it, and a side to tally it under.
-//
-// The side is what makes the record answer "who won". A player is their own side,
-// because two pilots on one grid are not a fleet as far as this record is
-// concerned. An NPC's side is its controller's `combatTeamID` -- the same
-// discriminator `isFriendlyCombatTarget` (npc/npcBehaviorLoop.js) reads, so
-// the record groups hulls exactly as the engine's own friend/foe test does. That
-// field is opt-in and the alliance AI is what sets it, so a hull without one
-// falls back to its behaviour profile: still a stable grouping, still readable,
-// and honest that no team claimed it.
-function describeFightCombatant(entity) {
-  if (!entity) {
-    return null;
-  }
-  const itemID = toInt(entity.itemID, 0);
-  if (itemID <= 0) {
-    return null;
-  }
-  const session = entity.session || null;
-  if (session) {
-    return {
-      id: itemID,
-      name: String(session.characterName || session.characterID || "pilot"),
-      side: `char:${toInt(session.characterID, 0)}`,
-    };
-  }
-  let controller = null;
-  try {
-    const npcService = lazyRequire("./npc");
-    controller = npcService && typeof npcService.getControllerByEntityID === "function"
-      ? npcService.getControllerByEntityID(itemID)
-      : null;
-  } catch (_error) {
-    controller = null;
-  }
-  const typeRecord = toInt(entity.typeID, 0) > 0
-    ? resolveItemByTypeID(toInt(entity.typeID, 0))
-    : null;
-  const combatTeamID = String(controller && controller.combatTeamID || "").trim();
-  const profileID = String(controller && controller.profileID || "").trim();
-  return {
-    id: itemID,
-    name: String(
-      entity.itemName ||
-      (typeRecord && typeRecord.name) ||
-      entity.typeID ||
-      "unknown",
-    ),
-    side: combatTeamID ||
-      (profileID ? `profile:${profileID}` : fightLossRecord.UNKNOWN_SIDE),
-  };
-}
 
 function buildCombatDestructionOwnerContext(attackerEntity = null) {
   const ownerCharacterID = getShipEntityInventoryCharacterID(attackerEntity, 0);
@@ -382,39 +322,18 @@ function notifyDungeonEntityDestroyedSafe(scene, entity, reason = "dungeon_entit
   }
 }
 
-function notifyFamilyEstatePrologueEntityDestroyedSafe(scene, entity, options = {}) {
-  if (!scene || !entity || entity.familyEstatePrologue !== true) {
-    return;
-  }
-  try {
-    const familyEstatePrologueRuntime = lazyRequire(
-      "../services/estate/familyEstatePrologueRuntime",
-    );
-    if (
-      familyEstatePrologueRuntime &&
-      typeof familyEstatePrologueRuntime.handleCombatEntityDestroyed === "function"
-    ) {
-      familyEstatePrologueRuntime.handleCombatEntityDestroyed(scene, entity, {
-        nowMs: Math.max(0, toFiniteNumber(options.nowMs, Date.now())),
-        attackerEntity: options.attackerEntity || null,
-      });
-    }
-  } catch (error) {
-    log.warn(
-      `[SpaceRuntime] Family estate prologue destruction hook failed: ${error.message}`,
-    );
-  }
+// Function declarations, because a module of the same require cycle reads the exports early.
+function describeFightCombatant(entity) {
+  return luDeaths.describeFightCombatant(entity);
 }
 
 function destroyCombatEntity(scene, entity, options = {}) {
-  const result = destroyCombatEntityOwned(scene, entity, options);
-  if (result && result.success === true) {
-    extensions.host.notify(extensions.POINTS.SPACE_ENTITY_DESTROYED, scene, entity, options);
-  }
+  const result = destroyCombatEntityStock(scene, entity, options);
+  if (result && result.success === true) luDeaths.noteDestroyed(scene, entity, options, result);
   return result;
 }
 
-function destroyCombatEntityOwned(scene, entity, options = {}) {
+function destroyCombatEntityStock(scene, entity, options = {}) {
   if (!scene || !entity) {
     return {
       success: false,
@@ -663,7 +582,7 @@ function destroyCombatEntityOwned(scene, entity, options = {}) {
       sceneDescriptor: scene.sceneDescriptor || undefined,
       suppressWreck: abyssalNpcRuntimePolicy.suppressWreck === true || scriptedNoWreck,
       terminalDestructionEffectID: DESTRUCTION_EFFECT_EXPLOSION,
-      issuedVictory: options.issuedVictory,
+      issuedVictory: options.issuedVictory, // LU: the corp hull that made the kill
       detachedIssuedSource: options.detachedIssuedSource,
       destructionReason: options.destructionReason || "combat",
       skipInsurance: options.skipInsurance === true,
@@ -695,15 +614,6 @@ function destroyCombatEntityOwned(scene, entity, options = {}) {
       shipRecord: findShipItemById(entity.itemID) || null,
     });
     if (destroyResult && destroyResult.success === true) {
-      // A sentry leaves no wreck. Carry proof on this exact runtime body so
-      // the fleet cannot confuse an ordinary despawn with a combat kill.
-      // (The 261130.2 port removed the careerCombatSources module, so #715's
-      // careerAttackHull line is not carried here.)
-      const sentryAttackerID = options.attackerEntity?.itemID;
-      if (Number.isSafeInteger(sentryAttackerID) && sentryAttackerID > 0 &&
-          destroyResult.data?.sentry === true && destroyResult.data.wreckSuppressed === true) {
-        entity.sentryCombatAttackerID = sentryAttackerID;
-      }
       require("./scriptedTimelines").notifyScriptedDeath(scene, entity, options.attackerEntity || null);
       recordNpcBountyForCombatDestruction(
         scene,
@@ -727,10 +637,6 @@ function destroyCombatEntityOwned(scene, entity, options = {}) {
           destroyResult.data.objectiveNotified = objectiveNotifyResult.objectiveNotified === true;
         }
       }
-      notifyFamilyEstatePrologueEntityDestroyedSafe(scene, entity, {
-        nowMs: options.destructionNowMs,
-        attackerEntity: options.attackerEntity || null,
-      });
       return destroyResult;
     }
 
@@ -749,10 +655,6 @@ function destroyCombatEntityOwned(scene, entity, options = {}) {
         terminalDestructionEffectID: DESTRUCTION_EFFECT_EXPLOSION,
       });
       if (fallbackResult && fallbackResult.success === true) {
-        notifyFamilyEstatePrologueEntityDestroyedSafe(scene, entity, {
-          nowMs: options.destructionNowMs,
-          attackerEntity: options.attackerEntity || null,
-        });
         log.warn(
           `[SpaceRuntime] Falling back to transient ship destruction without wreck for ship=${entity.itemID} type=${entity.typeID} error=${destroyResult && destroyResult.errorMsg ? destroyResult.errorMsg : "UNKNOWN"}`,
         );
@@ -782,26 +684,8 @@ function destroyCombatEntityOwned(scene, entity, options = {}) {
     return destroyResult;
   }
 
-  if (
-    entity.kind === "drone" &&
-    entity.managedTransientNpcDrone === true
-  ) {
-    const droneRuntime = getDroneRuntimeService();
-    if (
-      droneRuntime &&
-      typeof droneRuntime.destroyManagedTransientNpcDrone === "function"
-    ) {
-      return droneRuntime.destroyManagedTransientNpcDrone(
-        scene,
-        entity,
-        {
-          reason: "combat-destroyed",
-          nowMs: options.destructionNowMs,
-          terminalDestructionEffectID: DESTRUCTION_EFFECT_EXPLOSION,
-        },
-      );
-    }
-  }
+  const luDrone = luDeaths.destroyManagedDrone(scene, entity, options);
+  if (luDrone) return luDrone;
 
   // Orbitals are checked ahead of the inventory-backed branch: that branch keys
   // off entity.kind alone, and a default Customs Office is a STATIC entity, so it
@@ -830,6 +714,18 @@ function destroyCombatEntityOwned(scene, entity, options = {}) {
       });
     }
     return removeResult;
+  }
+
+  // An NPC wreck lives in the native wreck store, not the item store, so the
+  // inventory-backed branch below leaves it out. nativeNpcWreckService removes
+  // the wreck and its loot together.
+  if (entity.nativeNpcWreck === true) {
+    return lazyRequire("./npc/nativeNpcWreckService").destroyNativeWreck(entity.itemID, {
+      scene,
+      broadcast: true,
+      nowMs: options.destructionNowMs,
+      terminalDestructionEffectID: DESTRUCTION_EFFECT_EXPLOSION,
+    });
   }
 
   // A Mercenary Den leaves its own wreck and, half the time, its infomorphs.
@@ -1007,7 +903,7 @@ Object.assign(module.exports, {
   DESTRUCTION_EFFECT_EXPLOSION,
 });
 
-// Disabled wrappers return their input function: no clock or allocation on a kill.
+// LU kill profiler: with its switch off these are the same functions.
 const killProfile = require("../../_secondary/killProfile");
 recordNpcBountyForCombatDestruction = killProfile.wrapPhase("bountySecurity", recordNpcBountyForCombatDestruction);
 notifyDungeonEntityDestroyedSafe = killProfile.wrapPhase("dungeon", notifyDungeonEntityDestroyedSafe);

@@ -56,6 +56,25 @@ function admitsFactionPlayerTarget(posture, systemID, characterID, factionID,
   });
 }
 
+const DRIFTER_FACTION_ID = 500024;
+
+// Who may target an escape pod. Owner #295: NPCs never do. Two exceptions:
+// - Owner 23 Dec 2026: enemies in Abyssal sites and Drifters, exactly where stock EveJS lets them
+//   (options.allowPodKill, and stock's limit to one pilot's pod). Everybody else's opt-in is ignored:
+//   rats, mission NPCs, LU pilots, CONCORD, Triglavians outside the Abyss.
+// - SP (livingGank): a pirate hull on a null-sec gank, once its unlock time has passed; the gank runtime
+//   sets gankPodUnlockSimMs on the wing's hulls (scene clock) after the player's ship dies.
+// Player locks and weapons have their ordinary, separate admission path.
+function mayTargetCapsule(entity, target, options, nowMs) {
+  if (entity?.gankPodUnlockSimMs > 0 && nowMs >= entity.gankPodUnlockSimMs) return true;
+  if (options.allowPodKill !== true) return false;
+  // A live hull carries its profile's faction as warFactionID only (npcPresentation.js, nativeNpcService.js).
+  const drifter = toPositiveInt(entity?.warFactionID) === DRIFTER_FACTION_ID && !entity.livingUniverseFlightID;
+  if (!drifter && !toPositiveInt(entity?.evejsAbyssalInstanceID)) return false;
+  const onlyOwnerID = toPositiveInt(options.allowedCapsuleOwnerID);
+  return !onlyOwnerID || toPositiveInt(target.ownerID) === onlyOwnerID;
+}
+
 // Dependencies are queries only. Importing admission never constructs a scene.
 // The C1 start check lives in the living runtime; with no runtime up (unit tests) every predator starts, as before.
 function defaultPredatorMayStart(entity, nowMs, target) {
@@ -289,12 +308,7 @@ function createCombatTargetAdmission({
     if (entity?.livingUniversePirate &&
         !allowsHuntOrder(entity, target, pirateHuntOrders.get(entity, nowMs),
           nowMs, getControllerByEntityID(entity.itemID), pirateHuntOrders.isScout?.(entity))) return false;
-    const isCapsuleTarget = isCapsuleEntity(target);
-    // Owner #295: NPC pilots never target capsules, including manual NPC orders.
-    // Player locks and weapons have their ordinary, separate admission path.
-    // SP (livingGank): a pirate hull on a null-sec gank may take the capsule once its unlock time has passed;
-    // the gank runtime sets gankPodUnlockSimMs on the wing's hulls (scene clock) after the player's ship dies.
-    if (isCapsuleTarget && !(entity?.gankPodUnlockSimMs > 0 && nowMs >= entity.gankPodUnlockSimMs)) return false;
+    if (isCapsuleEntity(target) && !mayTargetCapsule(entity, target, options, nowMs)) return false;
     const targetClass = resolveCombatActorClass(target);
     if (targetClass === "drone") {
       if (config.npcPlayerDronesTargetable === false) {

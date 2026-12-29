@@ -100,13 +100,13 @@ const salvagerRuntime = require(path.join(
 const {
   hasDamageableHealth,
 } = require(path.join(__dirname, "../../space/combat/damage"));
-// Living Universe (b20): stock "in warp" (left on it, not aligning); drones let go of such a target.
+// LU: stock "in warp" (left on it, not aligning); drones let go of such a target.
 const {
   isEntityInActiveWarp,
 } = require(path.join(__dirname, "../../space/destiny/simulation/warpPhase"));
 const {
-  computeMiningCycleOutcome,
-} = require(path.join(__dirname, "../mining/miningCycleArithmetic"));
+  computeMiningResult,
+} = require(path.join(__dirname, "../mining/miningMath"));
 const {
   MINING_HOLD_FLAGS,
   getPreferredMiningHoldFlagForType,
@@ -217,6 +217,12 @@ const droneMiningLoads = new WeakMap();
 // Same container and two-hour life as a pilot's own jetcan (jettisonRuntime).
 const DRONE_SALVAGE_JETTISON_CONTAINER_NAME = "Cargo Container";
 const DRONE_SALVAGE_JETTISON_LIFETIME_MS = 2 * 60 * 60 * 1000;
+// A salvage jettison that fails is tried again after this pause, not on every
+// tick the drone spends at its ship.
+const DRONE_SALVAGE_JETTISON_RETRY_DELAY_MS = 10 * 1000;
+// Per drone, after a failed salvage jettison: the container it left rows in
+// (0 when none), and when the next attempt may run.
+const droneSalvageJettisonRetries = new WeakMap();
 const DRONE_BAY_RETURN_APPROACH_DISTANCE_METERS = 0;
 const DEFAULT_DRONE_LAUNCH_OFFSET_METERS = 75;
 const MIN_ORBIT_DISTANCE_METERS = 500;
@@ -2632,12 +2638,7 @@ function isDroneMiningCompatibleWithTarget(droneEntity, mineableState) {
 }
 
 function resolveDroneMiningDestination(controllerEntity, yieldTypeID, yieldKind = "", requiredVolume = 0) {
-  if (controllerEntity?.nativeNpc === true) {
-    const ops = lazyRequire("../mining/miningNpcOperations");
-    const full = ops.getNpcMiningCargoFullState(controllerEntity);
-    return { npc: true, availableVolume: full.freeVolumeM3,
-      storageSnapshot: { characterID: 0, shipID: controllerEntity.itemID } };
-  }
+  if (controllerEntity?.nativeNpc === true) return resolveNpcMiningDestination(controllerEntity); // LU
   const storageSnapshot = resolveShipStorageSnapshotForDrone(controllerEntity);
   if (!storageSnapshot) {
     return null;
@@ -3827,7 +3828,7 @@ function persistDroneEntityState(entity, {
   abandoned = false,
   skipIfOutOfSpace = false,
 } = {}) {
-  // Living Universe: a transient NPC drone has no inventory row to write back to.
+  // LU: a transient NPC drone has no inventory row to write back to.
   if (entity?.transientNpcDrone === true) {
     return skipIfOutOfSpace ? null : { success: true };
   }
@@ -4291,208 +4292,10 @@ function selectAggressiveTargetIDs(scene, controllerEntity, preferredTargetID, o
   return recentTargets.slice(0, Math.min(desiredCount, recentTargets.length));
 }
 
-function isGovernedTransientNpcCombatAssignment(
-  droneEntity,
-  controllerEntity,
-  targetEntity,
-) {
-  return Boolean(
-    droneEntity &&
-    droneEntity.transientNpcDrone === true &&
-    controllerEntity &&
-    controllerEntity.nativeNpc === true &&
-    targetEntity &&
-    targetEntity.nativeNpc === true,
-  );
-}
-
-// Living Universe (b19): an LU hull's own drones at a player-piloted ship. The player-companion
-// check refuses every ship controller without a session, so these drones were spawned and
-// refused at every player. For this pair the hull's own target admission (the answer its guns
-// get) replaces that check, as the NPC mining-drone path already does for scope. Other native
-// NPC drone owners are unchanged.
-function isLivingDronePlayerTargetPair(droneEntity, controllerEntity, targetEntity) {
-  return Boolean(
-    droneEntity &&
-    droneEntity.transientNpcDrone === true &&
-    controllerEntity &&
-    controllerEntity.nativeNpc === true &&
-    controllerEntity.livingUniverseFlightID &&
-    targetEntity &&
-    String(targetEntity.kind || "") === "ship" &&
-    targetEntity.nativeNpc !== true &&
-    resolveShipPilotCharacterID(targetEntity) > 0,
-  );
-}
-
-// One memory-only admission slot per controller hull, shared by its drones and replaced when the
-// target changes: the full admission costs too much to ask for every drone on every tick (LU
-// Perf, 03 Nov 2026). A drop up to 1 s late after a warp, cloak or hostility end is accepted.
-const LIVING_DRONE_PLAYER_ADMISSION_TTL_MS = 1000;
-const livingDronePlayerAdmissionByController = new WeakMap();
-
-function livingDroneAdmissionVersion(controller) {
-  const timing = lazyRequire("../../_secondary/livingCombatPilots/engagementTiming").engagementTiming;
-  const order = controller && controller.manualOrder;
-  // Include current order semantics before episode selection. A fresh mode or
-  // followed client cannot borrow an allow cached under the previous order.
-  return timing.version(controller) + "|" + String(order && order.type || "auto") + ":" +
-    Number(order && order.targetID || 0) + ":" + String(order && order.allowWeapons) + ":" +
-    String(order && order.keepLock);
-}
-
-function admitsLivingDronePlayerTarget(scene, droneEntity, controllerEntity, targetEntity, nowMs) {
-  if (toInt(targetEntity.groupID, 0) === GROUP_CAPSULE_ID) {
-    return false;
-  }
-  const interactionScope = lazyRequire("../../space/destiny/identity/interactionScope");
-  if (
-    !interactionScope.canEntitiesInteractLocally(controllerEntity, targetEntity) ||
-    !interactionScope.canEntitiesInteractLocally(droneEntity, targetEntity)
-  ) {
-    return false;
-  }
-  const now = Number.isFinite(nowMs)
-    ? nowMs
-    : (scene && typeof scene.getCurrentSimTimeMs === "function"
-      ? toNumber(scene.getCurrentSimTimeMs(), Date.now())
-      : Date.now());
-  const targetID = toInt(targetEntity.itemID, 0);
-  const timingController = lazyRequire("../../space/npc/npcRegistry")
-    .getControllerByEntityID(controllerEntity.itemID);
-  const timingGeneration = livingDroneAdmissionVersion(timingController);
-  const cached = livingDronePlayerAdmissionByController.get(controllerEntity);
-  if (
-    cached &&
-    cached.targetID === targetID &&
-    cached.timingGeneration === timingGeneration &&
-    now >= cached.atMs &&
-    now - cached.atMs < LIVING_DRONE_PLAYER_ADMISSION_TTL_MS
-  ) {
-    return cached.allow;
-  }
-  const allow = lazyRequire("../../space/npc/npcBehaviorLoop")
-    .admitsCombatTarget(controllerEntity, targetEntity) === true;
-  livingDronePlayerAdmissionByController.set(controllerEntity, { targetID, atMs: now, allow, timingGeneration });
-  return allow;
-}
-
-// LU opening gates share the actual materialized controller's one episode.
-// Dependencies stay lazy: the drone module is also loaded by stock/player paths.
-function readLivingDroneOpening(scene, entity, target, now, options = {}) {
-  const timing = lazyRequire("../../_secondary/livingCombatPilots/engagementTiming");
-  const registry = lazyRequire("../../space/npc/npcRegistry");
-  const controller = registry.getControllerByEntityID(entity && entity.itemID);
-  if (!timing.applies(entity, controller)) return { ready: true, timed: false };
-  // A retired physical entity cannot invalidate the replacement controller.
-  if (!scene || scene.getEntityByID(entity.itemID) !== entity) return { ready: false, timed: true };
-  const record = timing.engagementTiming.read(controller, entity, {
-    sceneKey: String(scene && scene.sceneKey || ""), nowMs: now,
-    current: Boolean(controller && scene && scene.getEntityByID(entity.itemID) === entity &&
-      !entity.destroyed && !entity.destroying),
-  });
-  const policy = lazyRequire("../../space/npc/npcEngagementPolicy");
-  const scope = lazyRequire("../../space/destiny/identity/interactionScope");
-  // H queues own warps on the scene before WARP mode begins its align.
-  if (!record || String(entity.mode || "").toUpperCase() === "WARP" || scene.hasQueuedWarpOrder?.(entity) ||
-      policy.RUN_WITHOUT_RETURNING_FIRE.has(String(entity.npcRole || "")) ||
-      lazyRequire("../../space/npc/npcBehaviorLoop").escapeDropsTarget(entity, now)) {
-    timing.engagementTiming.cancel(controller);
-    return { ready: false, timed: true, record: null };
-  }
-  if (!target || !scope.canEntitiesInteractLocally(entity, target)) {
-    timing.engagementTiming.cancel(controller, Number(target && target.itemID));
-    return { ready: false, timed: true, record: null };
-  }
-  const intent = lazyRequire("../../space/npc/npcOrders").resolveOrderIntent(controller.manualOrder);
-  const authority = lazyRequire("../../space/npc/npcCombatExecution").readLivingDefenseAuthority(
-    scene, entity, controller, record, intent, target, now);
-  const employerID = timing.defenseClientID(authority);
-  if (employerID < 0 || (record.nativeStayStage >= 2 && record.nativeCommandID ===
-      String(controller.manualOrder && controller.manualOrder.orderID || "")))
-    return { ready: false, timed: true, record: null };
-  if (timing.isDefenseContinuation(authority)) {
-    // Only a real, already-fighting child can continue this paid opening. A
-    // caller flag, completed bit or current receipt alone cannot launch or
-    // retask a cold wing after the voluntary budget is spent.
-    const drone = options.currentDrone;
-    if (!options.alreadyOut || !drone || drone.kind !== "drone" || drone.destroyed || drone.destroying ||
-        scene.getEntityByID(drone.itemID) !== drone ||
-        Number(drone.controllerID) !== Number(entity.itemID) ||
-        drone.droneCommand !== DRONE_COMMAND_ENGAGE || !drone.droneCombat ||
-        Number(drone.droneCombat.targetID || drone.targetID) !== Number(target.itemID) ||
-        !timing.engagementTiming.completed(record, "drone"))
-      return { ready: false, timed: true, record: null };
-  }
-  const followDefense = employerID > 0;
-  const selectedID = Number(controller.currentTargetID || controller.preferredTargetID || 0);
-  if ((!followDefense && selectedID !== Number(target.itemID)) ||
-      (followDefense && options.alreadyOut && record.targetID && record.targetID !== target.itemID)) {
-    return { ready: false, timed: true, record: null };
-  }
-  const admissionVersionBefore = livingDroneAdmissionVersion(controller);
-  const clientID = employerID;
-  const commandID = String(controller.manualOrder && controller.manualOrder.orderID || "");
-  timing.engagementTiming.select(record, target.itemID, followDefense, clientID, commandID);
-  return { ready: false, timed: true, record, controller, nowMs: now, followDefense, admissionVersionBefore };
-}
-
-function prepareLivingDroneOpening(scene, entity, target, now, options = {}) {
-  // Native callbacks may carry an earlier boundary; use the actual scene clock
-  // shared by the parent executor and module owners, never mixed callback time.
-  if (scene && typeof scene.getCurrentSimTimeMs === "function") now = scene.getCurrentSimTimeMs();
-  const opening = readLivingDroneOpening(scene, entity, target, now, options);
-  if (!opening.timed || !opening.record) return opening;
-  const timing = lazyRequire("../../_secondary/livingCombatPilots/engagementTiming").engagementTiming;
-  const controller = opening.controller;
-  const profile = controller.behaviorOverrides || {};
-  const intent = lazyRequire("../../space/npc/npcOrders").resolveOrderIntent(controller.manualOrder, profile);
-  if ((!opening.followDefense && (!intent.lanes.weapons || !intent.lanes.lock)) ||
-      !lazyRequire("../../space/npc/pirateHuntOrders").allows(entity, target, now, controller)) {
-    timing.cancel(controller);
-    return { ready: false, timed: true, record: null };
-  }
-  if (timing.completed(opening.record, "drone")) return { ...opening, ready: true };
-  // No fitting/control-range work, reservation or stock mutation while waiting.
-  if ((!opening.followDefense && !scene.getTargetsForEntity(entity).includes(target.itemID)) ||
-      !timing.available(opening.record, "drone", now)) return opening;
-  const flying = lazyRequire("../../space/npc/npcFightFlying");
-  const tackle = lazyRequire("../../space/npc/npcTackle");
-  if ((!opening.followDefense && (flying.holdsFire(scene, entity, target, now) ||
-      (tackle.isActiveTackler(entity) && tackle.hasPoint(entity) &&
-        !tackle.isPointHeld(entity, target.itemID, (e, id) =>
-          lazyRequire("../../space/npc/npcScenePort").getNpcCombatPort(scene).effect(e, id))))) ||
-      isEntityInActiveWarp(target) || !hasDamageableHealth(target) ||
-      (!options.alreadyOut && isTargetBeyondDroneControlRange(scene, entity, target, now))) return opening;
-  // Assignment/attack already passed the hull-shared full admission above.
-  // Retag that same answer for the newly selected episode without extending its
-  // TTL or doing another expensive admission for the first drone of a wing.
-  const cached = livingDronePlayerAdmissionByController.get(entity);
-  const admissionChecked = options.admissionChecked && cached && cached.allow &&
-    cached.timingGeneration === opening.admissionVersionBefore &&
-    cached.targetID === target.itemID && now >= cached.atMs &&
-    now - cached.atMs < LIVING_DRONE_PLAYER_ADMISSION_TTL_MS;
-  if (admissionChecked) cached.timingGeneration = livingDroneAdmissionVersion(controller);
-  if (target.nativeNpc !== true && !admissionChecked &&
-      !admitsLivingDronePlayerTarget(scene, entity, entity, target, now)) {
-    return { ready: false, timed: true, record: null };
-  }
-  return { ...opening, ready: timing.ready(opening.record, "drone", now) };
-}
-
 function assignDroneCombatTask(scene, droneEntity, controllerEntity, targetEntity, options = {}) {
   const usesManualEngagePlan =
     options.preflightToken === MANUAL_ENGAGE_PREFLIGHT;
-  const governedTransientNpcAssignment =
-    isGovernedTransientNpcCombatAssignment(
-      droneEntity,
-      controllerEntity,
-      targetEntity,
-    );
   if (
-    // 0.12.6 skips this whole validity check for a manual engage plan; Living Universe exempts a
-    // governed transient NPC assignment from the player-companion check. The two nest: the
-    // manual-plan gate stays outermost, the governed-assignment gate wraps only the companion call.
     !usesManualEngagePlan &&
     (
       !scene ||
@@ -4500,23 +4303,14 @@ function assignDroneCombatTask(scene, droneEntity, controllerEntity, targetEntit
       !controllerEntity ||
       !targetEntity ||
       !hasDamageableHealth(targetEntity) ||
-      (
-        !governedTransientNpcAssignment &&
-        !(isLivingDronePlayerTargetPair(droneEntity, controllerEntity, targetEntity)
-          ? admitsLivingDronePlayerTarget(
-            scene,
-            droneEntity,
-            controllerEntity,
-            targetEntity,
-            options.nowMs,
-          )
-          : canPlayerCompanionActOnTarget(
-            scene,
-            options.session || null,
-            droneEntity,
-            controllerEntity,
-            targetEntity,
-          ))
+      // LU: governed NPC pairs and LU hulls at players, else stock's companion check.
+      !canDroneActOnTarget(
+        scene,
+        options.session || null,
+        droneEntity,
+        controllerEntity,
+        targetEntity,
+        options.nowMs,
       )
     )
   ) {
@@ -4526,11 +4320,12 @@ function assignDroneCombatTask(scene, droneEntity, controllerEntity, targetEntit
     };
   }
 
-  const openingNow = Number.isFinite(options.nowMs) ? options.nowMs : scene.getCurrentSimTimeMs();
-  const opening = prepareLivingDroneOpening(scene, controllerEntity, targetEntity, openingNow, {
-    admissionChecked: !usesManualEngagePlan &&
-      isLivingDronePlayerTargetPair(droneEntity, controllerEntity, targetEntity),
-  });
+  // LU: an NPC hull's drones open fire on its engagement timing.
+  const opening = prepareLivingDroneOpening(scene, controllerEntity, targetEntity,
+    Number.isFinite(options.nowMs) ? options.nowMs : scene.getCurrentSimTimeMs(), {
+      admissionChecked: !usesManualEngagePlan &&
+        isLivingDronePlayerTargetPair(droneEntity, controllerEntity, targetEntity),
+    });
   if (!opening.ready) return { success: false, errorMsg: "LU_DRONE_OPENING_PENDING" };
 
   const snapshot = usesManualEngagePlan
@@ -4557,7 +4352,7 @@ function assignDroneCombatTask(scene, droneEntity, controllerEntity, targetEntit
   // crimewatch commit); this guards the assist and auto-aggression paths, so
   // idle drones only ever pick up targets within range. Once tasked, a drone
   // keeps chasing its target past control range, as on TQ.
-  // Living Universe (b20): no assign path re-tasks a target in warp that the combat tick dropped.
+  // LU: no assign path re-tasks a target in warp that the combat tick dropped.
   if (!usesManualEngagePlan && isEntityInActiveWarp(targetEntity)) {
     return {
       success: false,
@@ -4596,8 +4391,7 @@ function assignDroneCombatTask(scene, droneEntity, controllerEntity, targetEntit
   droneEntity.droneMining = null;
   droneEntity.droneRepair = null;
   droneEntity.targetID = toInt(targetEntity.itemID, 0);
-  if (opening.timed) lazyRequire("../../_secondary/livingCombatPilots/engagementTiming")
-    .engagementTiming.commit(opening.record, "drone", opening.nowMs);
+  commitDroneOpening(opening); // LU
 
   const distanceToTarget = getEntitySurfaceDistance(
     droneEntity,
@@ -4844,873 +4638,6 @@ function clearRecalledDroneEntityState(droneEntity) {
   droneEntity.activity = null;
 }
 
-// Living Universe adds spawnTransientNpcDroneWing here. 0.12.6 refactored the function that
-// used to follow it (recallDronesToBay -> buildDroneRecoveryItemPatch/recallDronesToShipBay),
-// so diff3 aligned the two as if they conflicted; they do not. LU leaves recallDronesToBay
-// byte-identical to the 0.12.3.1 baseline - verified - so only the new function is taken here.
-// One transient NPC drone, spawned and put on a target. Both NPC drone paths go through here:
-// the escort wing above and the managed crew-defence flights below, which differ only in
-// whether the drone is drawn from a ledger. Keeping the spawn in one function is what stops
-// the two drifting into two subtly different kinds of NPC drone.
-function assignNpcDroneMiningTask(scene, drone, controller, target, options = {}) {
-  const state = getMineableState(scene, target?.itemID);
-  const snapshot = resolveDroneMiningSnapshot(drone, controller);
-  if (!state || state.remainingQuantity <= 0 || !snapshot || !isDroneMiningCompatibleWithTarget(drone, state)) {
-    return { success: false, errorMsg: "NPC_DRONE_MINING_TARGET_INVALID" };
-  }
-  if (drone.droneCommand === DRONE_COMMAND_MINE && drone.droneMining?.targetID === target.itemID) return { success: true };
-  const before = captureDroneClientState(drone);
-  drone.targetID = target.itemID;
-  drone.droneCommand = DRONE_COMMAND_MINE;
-  drone.droneCombat = null;
-  drone.droneMining = { targetID: target.itemID, cycleStartedAtMs: null, nextCycleAtMs: null, fxCycleKey: null, snapshot };
-  drone.activityState = STATE_APPROACHING;
-  syncDronePursuitBehavior(scene, drone, target, Math.max(MIN_ORBIT_DISTANCE_METERS, snapshot.orbitDistanceMeters || 0));
-  persistAndNotifyDroneState(drone, before);
-  return { success: true };
-}
-
-function spawnTransientNpcDroneEntity(
-  scene,
-  controllerEntity,
-  targetEntity,
-  typeID,
-  launchIndex,
-  options = {},
-) {
-  const typeRecord = resolveItemByTypeID(typeID);
-  if (
-    !typeRecord ||
-    toInt(typeRecord.categoryID, 0) !== DRONE_CATEGORY_ID
-  ) {
-    return { success: false, errorMsg: `INVALID_DRONE_TYPE:${typeID}` };
-  }
-
-  const spaceState = buildDroneLaunchSpaceState(controllerEntity, launchIndex);
-  const spawnResult = getRuntime().spawnDynamicShip(
-    scene.systemID,
-    {
-      itemID: 0,
-      typeID,
-      groupID: toInt(typeRecord.groupID, 0),
-      categoryID: DRONE_CATEGORY_ID,
-      itemName: String(typeRecord.name || "Escort Drone"),
-      ownerID: toInt(controllerEntity.ownerID, 0),
-      characterID: 0,
-      pilotCharacterID: toInt(
-        controllerEntity.npcPilotCharacterID ??
-          controllerEntity.pilotCharacterID,
-        0,
-      ),
-      corporationID: toInt(controllerEntity.corporationID, 0),
-      allianceID: toInt(controllerEntity.allianceID, 0),
-      warFactionID: toInt(controllerEntity.warFactionID, 0),
-      radius: Math.max(1, toNumber(typeRecord.radius, 15)),
-      spaceState,
-      conditionState: {
-        shieldCharge: 1,
-        armorDamage: 0,
-        damage: 0,
-        charge: 1,
-      },
-      skillMap:
-        controllerEntity.skillMap instanceof Map
-          ? controllerEntity.skillMap
-          : undefined,
-    },
-    {
-      broadcast: false,
-      persistSpaceState: false,
-    },
-  );
-  const droneEntity =
-    spawnResult && spawnResult.success && spawnResult.data
-      ? spawnResult.data.entity
-      : null;
-  if (!droneEntity) {
-    return {
-      success: false,
-      errorMsg:
-        (spawnResult && spawnResult.errorMsg) || `DRONE_SPAWN_FAILED:${typeID}`,
-    };
-  }
-
-  droneEntity.kind = "drone";
-  droneEntity.categoryID = DRONE_CATEGORY_ID;
-  hydrateDroneEntityFromItem(droneEntity, {
-    itemID: droneEntity.itemID,
-    typeID,
-    groupID: toInt(typeRecord.groupID, 0),
-    categoryID: DRONE_CATEGORY_ID,
-    itemName: String(typeRecord.name || "Escort Drone"),
-    ownerID: toInt(controllerEntity.ownerID, 0),
-    launcherID: toInt(controllerEntity.itemID, 0),
-    customInfo: String(options.customInfo || "transientNpcEscortDrone"),
-  });
-  droneEntity.transientNpcDrone = true;
-  droneEntity.persistSpaceState = false;
-  droneEntity.launcherID = toInt(controllerEntity.itemID, 0);
-  droneEntity.controllerID = toInt(controllerEntity.itemID, 0);
-  copyControllerIdentity(droneEntity, controllerEntity);
-  droneEntity.droneStateVisible = true;
-  if (scene.droneEntityIDs instanceof Set) {
-    scene.droneEntityIDs.add(droneEntity.itemID);
-  }
-  scene.broadcastAddBalls([droneEntity], null, {
-    freshAcquire: true,
-    minimumLeadFromCurrentHistory: 2,
-  });
-
-  const assignment = (options.task === "mining" ? assignNpcDroneMiningTask : assignDroneCombatTask)(
-    scene,
-    droneEntity,
-    controllerEntity,
-    targetEntity,
-    {
-      nowMs: options.nowMs,
-      autoAssigned: true,
-    },
-  );
-  if (!assignment.success) {
-    scene.removeDynamicEntity(droneEntity.itemID, {
-      broadcast: true,
-      persistSpaceState: false,
-    });
-    return {
-      success: false,
-      errorMsg: assignment.errorMsg || `DRONE_ASSIGNMENT_FAILED:${typeID}`,
-    };
-  }
-  return { success: true, droneEntity };
-}
-
-function spawnTransientNpcDroneWing(
-  scene,
-  controllerEntity,
-  targetEntity,
-  entries = [],
-  options = {},
-) {
-  if (!scene || !controllerEntity || !targetEntity) {
-    return {
-      success: false,
-      errorMsg: "NPC_DRONE_INVALID_CONTEXT",
-      droneEntityIDs: [],
-    };
-  }
-
-  // Narrow LU boundary, including the existing mining/follow-defense issuer.
-  // Stub/stock/player/hired non-LU spawns pass through unchanged. Refusal comes
-  // before any child entity, inventory, reservation or reconciliation work.
-  if (Array.isArray(entries) && entries.some(entry => Number(entry.quantity) > 0 && Number(entry.typeID) > 0)) {
-    const now = scene.getCurrentSimTimeMs ? scene.getCurrentSimTimeMs() : options.nowMs;
-    const opening = prepareLivingDroneOpening(scene, controllerEntity, targetEntity, now);
-    if (!opening.ready) return { success: false, errorMsg: "LU_DRONE_OPENING_PENDING", droneEntityIDs: [] };
-  }
-
-  const authored = (Array.isArray(entries) ? entries : [])
-    .flatMap((entry) =>
-      Array.from(
-        {
-          length: Math.max(
-            0,
-            Math.min(5, toInt(entry && entry.quantity, 0)),
-          ),
-        },
-        () => toInt(entry && entry.typeID, 0),
-      ),
-    )
-    .filter((typeID) => typeID > 0)
-    .slice(0, 5);
-  const spawnedIDs = [];
-  const errors = [];
-
-  for (let index = 0; index < authored.length; index += 1) {
-    const spawned = spawnTransientNpcDroneEntity(
-      scene,
-      controllerEntity,
-      targetEntity,
-      authored[index],
-      index,
-      { nowMs: options.nowMs },
-    );
-    if (!spawned.success) {
-      errors.push(spawned.errorMsg);
-      continue;
-    }
-    spawnedIDs.push(spawned.droneEntity.itemID);
-  }
-
-  return {
-    success: spawnedIDs.length > 0 || authored.length === 0,
-    droneEntityIDs: spawnedIDs,
-    ...(errors.length > 0
-      ? {
-          errorMsg: errors.join(","),
-          errors,
-        }
-      : {}),
-  };
-}
-
-// -- Managed NPC drone flights and their stock ledger -------------------------------------
-//
-// Living Universe's second NPC drone lane. The escort wing above spawns a flight from authored
-// doctrine and throws it away; a hired industrial crew's drones are the employer's property, so
-// they are counted. A unit that dies is gone until the contract is re-crewed, and a crew that
-// goes off-grid and comes back brings its bay with it.
-//
-// The ledger's shape is not invented here. `setManagedDroneStock`
-// (services/industrialHirelings/industrialHirelingContracts.js) persists it, `recordHullLoss`
-// writes every unit to "lost" when the hull dies, and verifyIndustrialHirelingContracts.js
-// exercises the whole materialise/lose/stand-down/restart cycle against a fake of these
-// functions. That fake is the specification these three match.
-//
-// The ledger lives in memory, keyed by controller entity ID. Durability is the contract's job:
-// the hireling runtime exports before a crew dematerialises and imports when it comes back.
-
-const MANAGED_NPC_DRONE_STOCK_SCHEMA_VERSION = 1;
-const MANAGED_NPC_DRONE_UNIT_AVAILABLE = "available";
-const MANAGED_NPC_DRONE_UNIT_DEPLOYED = "deployed";
-const MANAGED_NPC_DRONE_UNIT_LOST = "lost";
-const managedNpcDroneLedgersByControllerID = new Map();
-const managedNpcDroneFlightsByFlightID = new Map();
-let managedNpcDroneFlightSequence = 0;
-
-function resolveManagedControllerID(controllerEntityOrID) {
-  if (controllerEntityOrID && typeof controllerEntityOrID === "object") {
-    return toInt(controllerEntityOrID.itemID, 0);
-  }
-  return toInt(controllerEntityOrID, 0);
-}
-
-function resolveManagedDroneBayEntries(controllerEntity, overrideEntries = null) {
-  const candidates = [
-    overrideEntries,
-    controllerEntity && controllerEntity.governedDroneBay,
-    controllerEntity && controllerEntity.droneBay,
-    controllerEntity && controllerEntity.npcDroneBay,
-  ];
-  const entries =
-    candidates.find((entry) => Array.isArray(entry) && entry.length > 0) || [];
-  return entries
-    .map((entry) => ({
-      typeID: toInt(entry && (entry.typeID ?? entry.droneTypeID), 0),
-      quantity: Math.max(0, toInt(entry && (entry.quantity ?? entry.launchCount), 0)),
-    }))
-    .filter((entry) => entry.typeID > 0 && entry.quantity > 0);
-}
-
-function buildManagedDefinitionSignature(units) {
-  return units
-    .map((unit) => `${unit.unitID}=${unit.typeID}`)
-    .join("|");
-}
-
-function recountManagedDroneStock(ledger) {
-  const counts = { available: 0, deployed: 0, lost: 0 };
-  for (const unit of ledger.units) {
-    if (Object.prototype.hasOwnProperty.call(counts, unit.status)) {
-      counts[unit.status] += 1;
-    }
-  }
-  ledger.countByStatus = counts;
-  return ledger;
-}
-
-function buildManagedDroneStockSnapshot(ledger) {
-  return {
-    schemaVersion: ledger.schemaVersion,
-    stockID: ledger.stockID,
-    systemID: ledger.systemID,
-    controllerID: ledger.controllerID,
-    controllerTypeID: ledger.controllerTypeID,
-    definitionSignature: ledger.definitionSignature,
-    createdAtMs: ledger.createdAtMs,
-    updatedAtMs: ledger.updatedAtMs,
-    countByStatus: { ...ledger.countByStatus },
-    units: ledger.units.map((unit) => ({ ...unit })),
-  };
-}
-
-function normalizeManagedDroneUnit(rawUnit, unitIndex) {
-  const typeID = toInt(rawUnit && (rawUnit.typeID ?? rawUnit.droneTypeID), 0);
-  const status = [
-    MANAGED_NPC_DRONE_UNIT_AVAILABLE,
-    MANAGED_NPC_DRONE_UNIT_DEPLOYED,
-    MANAGED_NPC_DRONE_UNIT_LOST,
-  ].includes(String(rawUnit && rawUnit.status || ""))
-    ? String(rawUnit.status)
-    : MANAGED_NPC_DRONE_UNIT_AVAILABLE;
-  return {
-    unitIndex,
-    unitID: String(
-      rawUnit && rawUnit.unitID || `${typeID}:${unitIndex + 1}`,
-    ),
-    typeID,
-    status,
-    deployedFlightID: String(rawUnit && rawUnit.deployedFlightID || ""),
-    deployedAtMs: Math.max(0, toInt(rawUnit && rawUnit.deployedAtMs, 0)),
-    lostAtMs: Math.max(0, toInt(rawUnit && rawUnit.lostAtMs, 0)),
-    lossReason: String(rawUnit && rawUnit.lossReason || ""),
-  };
-}
-
-function createManagedDroneLedger(controllerEntity, bayEntries, options = {}) {
-  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
-  const units = [];
-  for (const entry of bayEntries) {
-    for (let copy = 0; copy < entry.quantity; copy += 1) {
-      units.push(normalizeManagedDroneUnit(
-        {
-          typeID: entry.typeID,
-          unitID: `${entry.typeID}:${units.length + 1}`,
-          status: MANAGED_NPC_DRONE_UNIT_AVAILABLE,
-        },
-        units.length,
-      ));
-    }
-  }
-  const ledger = {
-    schemaVersion: MANAGED_NPC_DRONE_STOCK_SCHEMA_VERSION,
-    stockID: String(
-      options.stockID || `npc-drone-stock:${resolveManagedControllerID(controllerEntity)}`,
-    ),
-    systemID: toInt(options.systemID, 0),
-    controllerID: resolveManagedControllerID(controllerEntity),
-    controllerTypeID: toInt(controllerEntity && controllerEntity.typeID, 0),
-    definitionSignature: buildManagedDefinitionSignature(units),
-    createdAtMs: nowMs,
-    updatedAtMs: nowMs,
-    countByStatus: { available: 0, deployed: 0, lost: 0 },
-    units,
-  };
-  return recountManagedDroneStock(ledger);
-}
-
-function getManagedDroneLedger(controllerEntityOrID) {
-  const controllerID = resolveManagedControllerID(controllerEntityOrID);
-  return controllerID > 0
-    ? managedNpcDroneLedgersByControllerID.get(controllerID) || null
-    : null;
-}
-
-function touchManagedDroneLedger(ledger, nowMs) {
-  ledger.updatedAtMs = Math.max(0, toInt(nowMs, Date.now()));
-  return recountManagedDroneStock(ledger);
-}
-
-function listManagedFlightsForController(controllerEntityOrID) {
-  const controllerID = resolveManagedControllerID(controllerEntityOrID);
-  if (controllerID <= 0) {
-    return [];
-  }
-  return [...managedNpcDroneFlightsByFlightID.values()]
-    .filter((flight) => flight.controllerID === controllerID);
-}
-
-function notifyManagedFlightStock(flight, ledger, event = {}) {
-  if (!flight || typeof flight.onStockChanged !== "function" || !ledger) {
-    return;
-  }
-  try {
-    flight.onStockChanged({
-      ...event,
-      flightID: flight.flightID,
-      stock: buildManagedDroneStockSnapshot(ledger),
-    });
-  } catch (error) {
-    log.error(
-      `[NpcDrones] managed stock callback failed flight=${flight.flightID}: ` +
-      String(error && error.message || error),
-    );
-  }
-}
-
-// A drone that is no longer on the grid was destroyed: transient NPC drones are never scooped
-// and never persist, so absence is the only loss signal there is. handleDroneDestroyed is not
-// usable for this -- it returns early when no player session is watching, which for an NPC
-// crew's drones is always.
-function reapLostManagedDrones(scene, flight, ledger, nowMs) {
-  const survivors = [];
-  let lostCount = 0;
-  for (const droneEntityID of flight.droneEntityIDs) {
-    const droneEntity = scene && typeof scene.getEntityByID === "function"
-      ? scene.getEntityByID(droneEntityID)
-      : null;
-    if (droneEntity) {
-      survivors.push(droneEntityID);
-      continue;
-    }
-    const unitID = flight.unitIDsByDroneEntityID.get(droneEntityID) || "";
-    const unit = ledger
-      ? ledger.units.find((candidate) => candidate.unitID === unitID)
-      : null;
-    if (unit && unit.status !== MANAGED_NPC_DRONE_UNIT_LOST) {
-      unit.status = MANAGED_NPC_DRONE_UNIT_LOST;
-      unit.deployedFlightID = "";
-      unit.deployedAtMs = 0;
-      unit.lostAtMs = Math.max(0, toInt(nowMs, Date.now()));
-      unit.lossReason = "destroyed";
-      lostCount += 1;
-    }
-    flight.unitIDsByDroneEntityID.delete(droneEntityID);
-  }
-  flight.droneEntityIDs = survivors;
-  if (lostCount > 0) {
-    if (ledger) {
-      touchManagedDroneLedger(ledger, nowMs);
-    }
-    if (typeof flight.onDroneLost === "function") {
-      try {
-        flight.onDroneLost({ flightID: flight.flightID, lostCount });
-      } catch (error) {
-        log.error(
-          `[NpcDrones] managed loss callback failed flight=${flight.flightID}: ` +
-          String(error && error.message || error),
-        );
-      }
-    }
-    notifyManagedFlightStock(flight, ledger, {
-      eventKind: "stock_transition",
-      outcome: "lost",
-      lostCount,
-      atMs: nowMs,
-    });
-  }
-  return lostCount;
-}
-
-// Ends a flight: every drone still in space comes off the grid and its unit goes back in the
-// bay. Units already reaped as lost stay lost -- a recall does not resurrect a dead drone.
-function closeManagedDroneFlight(scene, flight, options = {}) {
-  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
-  const ledger = managedNpcDroneLedgersByControllerID.get(flight.controllerID) || null;
-  const broadcast = options.broadcast !== false;
-  let recalledCount = 0;
-  if (options.reapLosses !== false) {
-    reapLostManagedDrones(scene, flight, ledger, nowMs);
-  }
-  for (const droneEntityID of flight.droneEntityIDs) {
-    const droneEntity = scene && typeof scene.getEntityByID === "function"
-      ? scene.getEntityByID(droneEntityID)
-      : null;
-    if (droneEntity && typeof scene.removeDynamicEntity === "function") {
-      clearRecalledDroneEntityState(droneEntity);
-      scene.removeDynamicEntity(droneEntityID, {
-        broadcast,
-        persistSpaceState: false,
-      });
-      recalledCount += 1;
-    }
-    const unitID = flight.unitIDsByDroneEntityID.get(droneEntityID) || "";
-    const unit = ledger
-      ? ledger.units.find((candidate) => candidate.unitID === unitID)
-      : null;
-    if (unit && unit.status === MANAGED_NPC_DRONE_UNIT_DEPLOYED) {
-      unit.status = MANAGED_NPC_DRONE_UNIT_AVAILABLE;
-      unit.deployedFlightID = "";
-      unit.deployedAtMs = 0;
-    }
-  }
-  flight.droneEntityIDs = [];
-  flight.unitIDsByDroneEntityID.clear();
-  managedNpcDroneFlightsByFlightID.delete(flight.flightID);
-  if (ledger) {
-    touchManagedDroneLedger(ledger, nowMs);
-  }
-  if (scene) {
-    markSceneControlledCombatDroneIndexDirty(scene);
-  }
-  notifyManagedFlightStock(flight, ledger, {
-    eventKind: "flight_closed",
-    outcome: String(options.outcome || "recalled"),
-    reason: String(options.reason || ""),
-    recalledCount,
-    atMs: nowMs,
-  });
-  if (typeof flight.onFlightClosed === "function") {
-    try {
-      flight.onFlightClosed({
-        flightID: flight.flightID,
-        reason: String(options.reason || ""),
-        recalledCount,
-      });
-    } catch (error) {
-      log.error(
-        `[NpcDrones] managed close callback failed flight=${flight.flightID}: ` +
-        String(error && error.message || error),
-      );
-    }
-  }
-  return { recalledCount, stock: ledger ? buildManagedDroneStockSnapshot(ledger) : null };
-}
-
-function launchManagedTransientNpcDroneFlight(
-  scene,
-  controllerEntity,
-  selectedFlight,
-  options = {},
-) {
-  const controllerID = resolveManagedControllerID(controllerEntity);
-  if (!scene || !controllerEntity || controllerID <= 0) {
-    return { success: false, errorMsg: "NPC_DRONE_INVALID_CONTEXT" };
-  }
-  const targetEntity = options.targetEntity || null;
-  if (!targetEntity || (options.task !== "mining" && !hasDamageableHealth(targetEntity))) {
-    return { success: false, errorMsg: "NPC_DRONE_LAUNCH_TARGET_INVALID" };
-  }
-  const droneTypeID = toInt(
-    selectedFlight && (selectedFlight.droneTypeID ?? selectedFlight.typeID),
-    0,
-  );
-  const launchCount = Math.max(
-    0,
-    toInt(selectedFlight && (selectedFlight.launchCount ?? selectedFlight.quantity), 0),
-  );
-  if (droneTypeID <= 0 || launchCount <= 0) {
-    return { success: false, errorMsg: "NPC_DRONE_FLIGHT_NOT_AUTHORED" };
-  }
-  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
-
-  let ledger = managedNpcDroneLedgersByControllerID.get(controllerID) || null;
-  if (!ledger) {
-    const bayEntries = resolveManagedDroneBayEntries(
-      controllerEntity,
-      options.bayEntries,
-    );
-    if (bayEntries.length <= 0) {
-      return { success: false, errorMsg: "NPC_DRONE_STOCK_NOT_FOUND" };
-    }
-    ledger = createManagedDroneLedger(controllerEntity, bayEntries, {
-      nowMs,
-      systemID: scene.systemID,
-      stockID: options.stockID,
-    });
-    managedNpcDroneLedgersByControllerID.set(controllerID, ledger);
-  }
-  ledger.systemID = toInt(scene.systemID, ledger.systemID);
-
-  const available = ledger.units.filter((unit) =>
-    unit.status === MANAGED_NPC_DRONE_UNIT_AVAILABLE &&
-    unit.typeID === droneTypeID,
-  ).slice(0, launchCount);
-  if (available.length <= 0) {
-    return { success: false, errorMsg: "NPC_DRONE_STOCK_EXHAUSTED" };
-  }
-
-  managedNpcDroneFlightSequence += 1;
-  const flight = {
-    flightID: `npc-drone-flight:${controllerID}:${managedNpcDroneFlightSequence}`,
-    controllerID,
-    ownerKind: String(options.ownerKind || ""),
-    ownerID: options.ownerID ?? null,
-    provenance: options.provenance || null,
-    droneEntityIDs: [],
-    unitIDsByDroneEntityID: new Map(),
-    targetEntityID: toInt(targetEntity.itemID, 0),
-    launchedAtMs: nowMs,
-    onStockChanged: typeof options.onStockChanged === "function"
-      ? options.onStockChanged
-      : null,
-    onDroneLost: typeof options.onDroneLost === "function"
-      ? options.onDroneLost
-      : null,
-    onFlightClosed: typeof options.onFlightClosed === "function"
-      ? options.onFlightClosed
-      : null,
-  };
-
-  const errors = [];
-  for (const [index, unit] of available.entries()) {
-    const spawned = spawnTransientNpcDroneEntity(
-      scene,
-      controllerEntity,
-      targetEntity,
-      droneTypeID,
-      index,
-      { nowMs, customInfo: "managedNpcDrone", task: options.task },
-    );
-    if (!spawned.success) {
-      errors.push(spawned.errorMsg);
-      continue;
-    }
-    const droneEntityID = toInt(spawned.droneEntity.itemID, 0);
-    spawned.droneEntity.managedNpcDroneFlightID = flight.flightID;
-    flight.droneEntityIDs.push(droneEntityID);
-    flight.unitIDsByDroneEntityID.set(droneEntityID, unit.unitID);
-    unit.status = MANAGED_NPC_DRONE_UNIT_DEPLOYED;
-    unit.deployedFlightID = flight.flightID;
-    unit.deployedAtMs = nowMs;
-  }
-
-  if (flight.droneEntityIDs.length <= 0) {
-    return {
-      success: false,
-      errorMsg: errors.length > 0
-        ? errors.join(",")
-        : "NPC_DRONE_LAUNCH_FAILED",
-    };
-  }
-
-  managedNpcDroneFlightsByFlightID.set(flight.flightID, flight);
-  touchManagedDroneLedger(ledger, nowMs);
-  markSceneControlledCombatDroneIndexDirty(scene);
-  return {
-    success: true,
-    flightID: flight.flightID,
-    launchedCount: flight.droneEntityIDs.length,
-    droneEntityIDs: [...flight.droneEntityIDs],
-    stock: buildManagedDroneStockSnapshot(ledger),
-    ...(errors.length > 0 ? { errors } : {}),
-  };
-}
-
-function engageManagedTransientNpcDroneFlight(
-  scene,
-  controllerEntity,
-  targetEntity,
-  options = {},
-) {
-  const controllerID = resolveManagedControllerID(controllerEntity);
-  const flightID = String(options.flightID || "").trim();
-  const flight = managedNpcDroneFlightsByFlightID.get(flightID) || null;
-  if (!scene || !flight || flight.controllerID !== controllerID) {
-    return { success: false, errorMsg: "NPC_DRONE_FLIGHT_NOT_FOUND" };
-  }
-  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
-  const ledger = managedNpcDroneLedgersByControllerID.get(controllerID) || null;
-  reapLostManagedDrones(scene, flight, ledger, nowMs);
-  if (flight.droneEntityIDs.length <= 0) {
-    closeManagedDroneFlight(scene, flight, {
-      nowMs,
-      reason: "flight_empty",
-      outcome: "lost",
-      reapLosses: false,
-    });
-    return { success: false, errorMsg: "NPC_DRONE_FLIGHT_EMPTY" };
-  }
-  if (!targetEntity || !hasDamageableHealth(targetEntity)) {
-    return { success: false, errorMsg: "NPC_DRONE_ENGAGE_TARGET_INVALID" };
-  }
-
-  const targetEntityID = toInt(targetEntity.itemID, 0);
-  let engagedCount = 0;
-  for (const droneEntityID of flight.droneEntityIDs) {
-    const droneEntity = scene.getEntityByID(droneEntityID);
-    if (!droneEntity) {
-      continue;
-    }
-    // Already shooting the right thing: leave it alone. Re-assigning every tick restarts the
-    // approach and the drone never closes to its orbit.
-    if (
-      toInt(droneEntity.targetID, 0) === targetEntityID &&
-      droneEntity.activityState !== STATE_IDLE
-    ) {
-      engagedCount += 1;
-      continue;
-    }
-    const assignment = assignDroneCombatTask(
-      scene,
-      droneEntity,
-      controllerEntity,
-      targetEntity,
-      { nowMs, autoAssigned: true },
-    );
-    if (assignment && assignment.success === true) {
-      engagedCount += 1;
-    }
-  }
-  if (engagedCount <= 0) {
-    return { success: false, errorMsg: "NPC_DRONE_ENGAGE_FAILED" };
-  }
-  flight.targetEntityID = targetEntityID;
-  markSceneControlledCombatDroneIndexDirty(scene);
-  return {
-    success: true,
-    flightID: flight.flightID,
-    engagedCount,
-    data: {
-      flightID: flight.flightID,
-      engagedCount,
-      stock: ledger ? buildManagedDroneStockSnapshot(ledger) : null,
-    },
-  };
-}
-
-function recallManagedTransientNpcDroneFlight(
-  scene,
-  controllerEntity,
-  options = {},
-) {
-  const controllerID = resolveManagedControllerID(controllerEntity);
-  const flightID = String(options.flightID || "").trim();
-  const flight = managedNpcDroneFlightsByFlightID.get(flightID) || null;
-  if (!flight || flight.controllerID !== controllerID) {
-    return { success: false, errorMsg: "NPC_DRONE_FLIGHT_NOT_FOUND" };
-  }
-  const closed = closeManagedDroneFlight(scene, flight, {
-    nowMs: options.nowMs,
-    reason: String(options.reason || "recall"),
-    outcome: "recalled",
-    broadcast: options.broadcast,
-  });
-  return { success: true, flightID, data: closed };
-}
-
-function cleanupManagedTransientNpcDroneFlightsForController(
-  scene,
-  controllerEntityOrID,
-  options = {},
-) {
-  const controllerID = resolveManagedControllerID(controllerEntityOrID);
-  if (controllerID <= 0) {
-    return { success: false, errorMsg: "NPC_DRONE_INVALID_CONTEXT" };
-  }
-  let closedCount = 0;
-  for (const flight of listManagedFlightsForController(controllerID)) {
-    closeManagedDroneFlight(scene, flight, {
-      nowMs: options.nowMs,
-      reason: String(options.reason || "cleanup"),
-      outcome: String(options.outcome || "recalled"),
-      broadcast: options.broadcast,
-    });
-    closedCount += 1;
-  }
-  if (options.forgetStock === true) {
-    managedNpcDroneLedgersByControllerID.delete(controllerID);
-  }
-  return { success: true, data: { closedCount } };
-}
-
-function exportManagedNpcDroneStock(scene, controllerEntity, options = {}) {
-  const controllerID = resolveManagedControllerID(controllerEntity);
-  if (controllerID <= 0) {
-    return { success: false, errorMsg: "NPC_DRONE_STOCK_INVALID_CONTEXT" };
-  }
-  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
-  let ledger = managedNpcDroneLedgersByControllerID.get(controllerID) || null;
-  if (!ledger) {
-    if (options.initialize !== true) {
-      return { success: false, errorMsg: "NPC_DRONE_STOCK_NOT_FOUND" };
-    }
-    const bayEntries = resolveManagedDroneBayEntries(
-      controllerEntity,
-      options.bayEntries,
-    );
-    if (bayEntries.length <= 0) {
-      return { success: false, errorMsg: "NPC_DRONE_STOCK_NOT_FOUND" };
-    }
-    ledger = createManagedDroneLedger(controllerEntity, bayEntries, {
-      nowMs,
-      systemID: scene && scene.systemID,
-      stockID: options.stockID,
-    });
-    managedNpcDroneLedgersByControllerID.set(controllerID, ledger);
-  }
-  if (options.stockID) {
-    ledger.stockID = String(options.stockID);
-  }
-  ledger.controllerID = controllerID;
-  ledger.controllerTypeID = toInt(
-    controllerEntity && controllerEntity.typeID,
-    ledger.controllerTypeID,
-  );
-  if (scene) {
-    ledger.systemID = toInt(scene.systemID, ledger.systemID);
-  }
-  return {
-    success: true,
-    data: { stock: buildManagedDroneStockSnapshot(touchManagedDroneLedger(ledger, nowMs)) },
-  };
-}
-
-function importManagedNpcDroneStock(scene, controllerEntity, snapshot, options = {}) {
-  const controllerID = resolveManagedControllerID(controllerEntity);
-  if (controllerID <= 0) {
-    return { success: false, errorMsg: "NPC_DRONE_STOCK_INVALID_CONTEXT" };
-  }
-  if (
-    !snapshot ||
-    typeof snapshot !== "object" ||
-    !Array.isArray(snapshot.units)
-  ) {
-    return { success: false, errorMsg: "NPC_DRONE_STOCK_INVALID_SNAPSHOT" };
-  }
-  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
-  // A crew that dematerialised with drones in space gets them back in the bay, not written off:
-  // the flight they were on cannot have survived the hull leaving the grid, and the drones were
-  // never destroyed. Only units already recorded lost stay lost.
-  const units = snapshot.units.map((rawUnit, unitIndex) => {
-    const unit = normalizeManagedDroneUnit(rawUnit, unitIndex);
-    if (unit.status !== MANAGED_NPC_DRONE_UNIT_LOST) {
-      unit.status = MANAGED_NPC_DRONE_UNIT_AVAILABLE;
-      unit.deployedFlightID = "";
-      unit.deployedAtMs = 0;
-    }
-    return unit;
-  });
-  const ledger = {
-    schemaVersion: MANAGED_NPC_DRONE_STOCK_SCHEMA_VERSION,
-    stockID: String(
-      options.stockID || snapshot.stockID || `npc-drone-stock:${controllerID}`,
-    ),
-    systemID: toInt(scene && scene.systemID, toInt(snapshot.systemID, 0)),
-    controllerID,
-    controllerTypeID: toInt(controllerEntity && controllerEntity.typeID, 0),
-    definitionSignature: String(
-      snapshot.definitionSignature || buildManagedDefinitionSignature(units),
-    ),
-    createdAtMs: Math.max(0, toInt(snapshot.createdAtMs, nowMs)),
-    updatedAtMs: nowMs,
-    countByStatus: { available: 0, deployed: 0, lost: 0 },
-    units,
-  };
-  recountManagedDroneStock(ledger);
-  managedNpcDroneLedgersByControllerID.set(controllerID, ledger);
-  return { success: true, data: { stock: buildManagedDroneStockSnapshot(ledger) } };
-}
-
-function forgetManagedNpcDroneStock(scene, controllerEntity, options = {}) {
-  const controllerID = resolveManagedControllerID(controllerEntity);
-  const ledger = controllerID > 0
-    ? managedNpcDroneLedgersByControllerID.get(controllerID) || null
-    : null;
-  if (!ledger) {
-    return { success: false, errorMsg: "NPC_DRONE_STOCK_NOT_FOUND" };
-  }
-  const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
-  for (const flight of listManagedFlightsForController(controllerID)) {
-    closeManagedDroneFlight(scene, flight, {
-      nowMs,
-      reason: String(options.reason || "forget"),
-      outcome: String(options.outcome || "recalled"),
-      broadcast: options.broadcast,
-    });
-  }
-  // Belt and braces: a unit still reading "deployed" here had no flight to close, which means
-  // its flight record was lost rather than its drone. It goes back in the bay either way.
-  for (const unit of ledger.units) {
-    if (unit.status === MANAGED_NPC_DRONE_UNIT_DEPLOYED) {
-      unit.status = MANAGED_NPC_DRONE_UNIT_AVAILABLE;
-      unit.deployedFlightID = "";
-      unit.deployedAtMs = 0;
-    }
-  }
-  touchManagedDroneLedger(ledger, nowMs);
-  const stock = buildManagedDroneStockSnapshot(ledger);
-  managedNpcDroneLedgersByControllerID.delete(controllerID);
-  return { success: true, data: { stock } };
-}
-
-// Tests only. The ledgers are module state, so one case's controller IDs would otherwise leak
-// into the next.
-function clearManagedNpcDroneState() {
-  managedNpcDroneLedgersByControllerID.clear();
-  managedNpcDroneFlightsByFlightID.clear();
-  managedNpcDroneFlightSequence = 0;
-}
-
 function buildDroneRecoveryItemPatch(
   item,
   customInfo = item && item.customInfo,
@@ -5828,6 +4755,12 @@ function restoreDroneRecallScene(scene, entries) {
       continue;
     }
     hydrateDroneEntityFromItem(spawnResult.data.entity, item);
+    // A mining load is held per entity, and the drone is back as a new one.
+    // Hand the load over, or the ore it still carries would vanish.
+    const load = droneMiningLoads.get(entry.droneEntity);
+    if (load) {
+      droneMiningLoads.set(spawnResult.data.entity, load);
+    }
   }
   markSceneControlledCombatDroneIndexDirty(scene);
   return {
@@ -5900,6 +4833,7 @@ function recallDronesToShipBay(
   shipRecord,
   droneEntities,
   destinationFlagID = ITEM_FLAGS.DRONE_BAY,
+  options = {},
 ) {
   const shipID = toInt(shipRecord && shipRecord.itemID, 0);
   const shipOwnerID = toInt(shipRecord && shipRecord.ownerID, 0);
@@ -5969,10 +4903,12 @@ function recallDronesToShipBay(
     Date.now(),
   );
   const shipEntity = scene.getEntityByID(shipID) || null;
-  const unloaded = prepared.filter((entry) =>
-    depositDroneMiningLoad(scene, entry.droneEntity, shipEntity, unloadNowMs) &&
-    unloadDroneSalvageBeforeRecall(scene, entry.droneEntity, shipEntity, shipOwnerID, unloadNowMs)
-  );
+  const unloaded = prepared.filter((entry) => {
+    const mining = unloadDroneMiningLoadBeforeRecall(scene, entry.droneEntity, shipEntity, unloadNowMs);
+    entry.lostMiningLoad = mining ? mining.lostLoad : null;
+    return Boolean(mining) &&
+      unloadDroneSalvageBeforeRecall(scene, entry.droneEntity, shipEntity, shipOwnerID, unloadNowMs, options);
+  });
   if (unloaded.length <= 0) {
     return {
       success: false,
@@ -6066,6 +5002,14 @@ function recallDronesToShipBay(
       ...entry,
       changes: bayUpdateResult.data && bayUpdateResult.data.changes || [],
     });
+  }
+
+  // Only now is every drone surely in the bay, so only now may ore that does
+  // not fit be lost. A refusal above kept the drone, and its load, in space.
+  for (const entry of recalled) {
+    if (entry.lostMiningLoad) {
+      loseDroneMiningLoad(scene, entry.droneEntity, entry.lostMiningLoad);
+    }
   }
 
   for (const entry of recalled) {
@@ -6677,7 +5621,7 @@ function commandEngage(session, rawDroneIDs, rawTargetID) {
       continue;
     }
 
-    // Living Universe (b20): a ship in warp cannot be engaged; refused before any crimewatch write.
+    // LU: a ship in warp cannot be engaged; refused before any crimewatch write.
     if (isEntityInActiveWarp(targetEntity)) {
       appendDroneError(response, droneID, "That target is warping.");
       continue;
@@ -7088,6 +6032,11 @@ function resolveAutomaticSalvageTarget(
             ? [...scene.dynamicEntities.values()]
             : []),
         ];
+  // The scene holds every wreck in the solar system. A drone picks only wrecks
+  // within its ship's drone control range, as idle combat drones do
+  // (assignDroneCombatTask). With none left, the caller idles it and it orbits
+  // its ship, instead of flying off to a wreck at another site.
+  const controlRangeMeters = resolveDroneControlRangeMeters(shipEntity);
   let bestTarget = null;
   let bestDistance = Infinity;
   for (const targetEntity of entities) {
@@ -7114,6 +6063,9 @@ function resolveAutomaticSalvageTarget(
       scene.simTimeMs,
       "drone-auto-salvage-ship",
     );
+    if (distanceToShip > controlRangeMeters) {
+      continue;
+    }
     const distanceToDrone = getEntitySurfaceDistance(
       droneEntity,
       targetEntity,
@@ -7437,9 +6389,7 @@ function handleControllerLost(scene, controllerEntity, options = {}) {
     };
   }
 
-  // Living Universe: a managed NPC crew hull that dies takes its flights and its ledger with
-  // it. Nothing else drops them -- the hireling runtime only exports on an orderly stand-down,
-  // and the contract's own recordHullLoss writes the units off on its side.
+  // LU: a managed NPC hull that dies takes its flights and their ledger with it.
   cleanupManagedTransientNpcDroneFlightsForController(scene, controllerID, {
     reason: String(options.lifecycleReason || "controller_lost"),
     nowMs: options.nowMs,
@@ -7474,7 +6424,15 @@ function handleControllerLost(scene, controllerEntity, options = {}) {
         "drone-controller-loss-recovery",
       ) <= DRONE_BAY_SCOOP_DISTANCE_METERS
     ) {
-      const recallResult = recallDroneToBay(scene, shipRecord, droneEntity);
+      // The only attempt before the drone is abandoned, so a recent failed
+      // salvage jettison does not make it wait for a retry that never comes.
+      const recallResult = recallDronesToShipBay(
+        scene,
+        shipRecord,
+        [droneEntity],
+        ITEM_FLAGS.DRONE_BAY,
+        { ignoreSalvageJettisonRetryDelay: true },
+      );
       if (recallResult && recallResult.success === true) {
         releasedCount += 1;
         recoveredCount += 1;
@@ -8414,38 +7372,16 @@ function tickDroneCombat(scene, droneEntity, controllerEntity, now) {
     toInt(droneEntity && droneEntity.targetID, 0),
   );
   const targetEntity = targetID > 0 ? scene.getEntityByID(targetID) : null;
-  const governedTransientNpcAssignment =
-    isGovernedTransientNpcCombatAssignment(
-      droneEntity,
-      controllerEntity,
-      targetEntity,
-    );
   if (
     !combatState ||
     !controllerEntity ||
     !targetEntity ||
     !hasDamageableHealth(targetEntity) ||
-    // Living Universe (b20): a target that left on its warp is dropped like a gone one (idle, orbit).
+    // LU: a target that left on its warp is dropped like a gone one (idle, orbit).
     isEntityInActiveWarp(targetEntity) ||
-    (
-      !governedTransientNpcAssignment &&
-      // An LU hull's drones let go of a player as soon as its own admission says no (b19).
-      !(isLivingDronePlayerTargetPair(droneEntity, controllerEntity, targetEntity)
-        ? admitsLivingDronePlayerTarget(scene, droneEntity, controllerEntity, targetEntity, now)
-        : canPlayerCompanionActOnTarget(
-          scene,
-          null,
-          droneEntity,
-          controllerEntity,
-          targetEntity,
-        ))
-    )
+    !canDroneActOnTarget(scene, null, droneEntity, controllerEntity, targetEntity, now)
   ) {
-    if (controllerEntity && controllerEntity.livingUniverseActorID && controllerEntity.livingUniverseFlightID) {
-      lazyRequire("../../_secondary/livingCombatPilots/engagementTiming").engagementTiming.cancel(
-        lazyRequire("../../space/npc/npcRegistry").getControllerByEntityID(controllerEntity.itemID),
-        Number(targetEntity && targetEntity.itemID || droneEntity.targetID || 0));
-    }
+    cancelDroneOpening(droneEntity, controllerEntity, targetEntity); // LU
     resetDroneToIdle(droneEntity, controllerEntity, {
       scene,
       stopMovement: Boolean(controllerEntity),
@@ -8453,12 +7389,14 @@ function tickDroneCombat(scene, droneEntity, controllerEntity, now) {
     return;
   }
 
-  const opening = prepareLivingDroneOpening(scene, controllerEntity, targetEntity, now, { alreadyOut: true,
+  // LU: hold fire until the opening; the wing keeps its assignment.
+  const opening = prepareLivingDroneOpening(scene, controllerEntity, targetEntity, now, {
+    alreadyOut: true,
     currentDrone: droneEntity,
-    admissionChecked: isLivingDronePlayerTargetPair(droneEntity, controllerEntity, targetEntity) });
-  if (!opening.ready) return; // Safely retain the wing/assignment; no scoop/relaunch churn.
-  if (opening.timed) lazyRequire("../../_secondary/livingCombatPilots/engagementTiming")
-    .engagementTiming.commit(opening.record, "drone", opening.nowMs);
+    admissionChecked: isLivingDronePlayerTargetPair(droneEntity, controllerEntity, targetEntity),
+  });
+  if (!opening.ready) return;
+  commitDroneOpening(opening);
 
   const snapshot =
     resolveDroneCombatSnapshot(droneEntity, controllerEntity) ||
@@ -8729,10 +7667,7 @@ function tickDroneMining(scene, droneEntity, controllerEntity, now) {
     !targetEntity ||
     !mineableState ||
     toInt(mineableState.remainingQuantity, 0) <= 0 ||
-    !(droneEntity.transientNpcDrone === true && controllerEntity.nativeNpc === true
-      ? lazyRequire("../../space/destiny/identity/interactionScope").canEntitiesInteractLocally(controllerEntity, targetEntity) &&
-        lazyRequire("../../space/destiny/identity/interactionScope").canEntitiesInteractLocally(droneEntity, targetEntity)
-      : canPlayerCompanionActOnTarget(scene, null, droneEntity, controllerEntity, targetEntity))
+    !canDroneMineTarget(scene, droneEntity, controllerEntity, targetEntity) // LU
   ) {
     resetDroneToIdle(droneEntity, controllerEntity, {
       scene,
@@ -8828,48 +7763,46 @@ function tickDroneMining(scene, droneEntity, controllerEntity, now) {
     return;
   }
 
-  // The clamp, the waste roll and the critical cap are one function now
-  // (services/mining/miningCycleArithmetic), shared with the ship-side laser
-  // and with the off-grid path a miner with no scene under it runs.
-  //
-  // EveJS 0.12.9 gives mining drones residue, so the waste half now comes from
-  // the drone's own snapshot rather than the zeroes this call used to pass.
-  // Criticals stay at zero: mining drones carry no miningCritChance or
-  // miningCritBonusYield rows in the SDE, so there is nothing to read, and the
-  // cargo clamp below assumes criticalHitQuantity is out of the transferred total.
-  //
-  // The yielded ore, rather than the asteroid's visual shell, owns residue
-  // immunity (stock 261126.2).
-  const ignoreMiningWaste =
-    getTypeAttributeValue(mineableState.yieldTypeID, "ignoreMiningWaste") > 0;
-  const cycleOutcome = computeMiningCycleOutcome({
-    snapshot: {
-      miningAmountM3,
-      wasteVolumeMultiplier: toNumber(snapshot.wasteVolumeMultiplier, 0),
-      wasteProbability: ignoreMiningWaste ? 0 : toNumber(snapshot.wasteProbability, 0),
-      critQuantityMultiplier: 0,
-      critChance: 0,
-    },
-    mineableState,
-    availableVolume: destination.availableVolume,
-    efficiency: 1,
-  });
-  if (!cycleOutcome.success) {
-    // Every reason but an empty cycle means the drone has nothing to do here.
-    // An empty one restarts, as it always did, rather than idling the drone on
-    // a roid it can still work.
-    if (cycleOutcome.stopReason === "cargo") {
-      beginDroneMiningCycle(miningState, snapshot, now);
-      return;
-    }
+  const quantityVolumeAvailable =
+    Math.max(0, toInt(mineableState.remainingQuantity, 0)) * unitVolume;
+  const availableTransferVolume = maximumTransferredQuantity * unitVolume;
+  const clampFactor = Math.min(
+    1,
+    quantityVolumeAvailable / miningAmountM3,
+    availableTransferVolume / miningAmountM3,
+  );
+  if (clampFactor <= 0) {
     resetDroneToIdle(droneEntity, controllerEntity, {
       scene,
       stopMovement: true,
     });
     return;
   }
-  const miningResult = cycleOutcome.miningResult;
-  const transferredQuantity = cycleOutcome.transferredQuantity;
+
+  // The yielded ore, rather than the asteroid's visual shell, owns residue immunity.
+  const ignoreMiningWaste =
+    getTypeAttributeValue(mineableState.yieldTypeID, "ignoreMiningWaste") > 0;
+  const miningResult = computeMiningResult({
+    clampFactor,
+    volume: miningAmountM3,
+    unitVolume,
+    asteroidQuantity: mineableState.remainingQuantity,
+    wasteVolumeMultiplier: toNumber(snapshot.wasteVolumeMultiplier, 0),
+    wasteProbability: ignoreMiningWaste ? 0 : toNumber(snapshot.wasteProbability, 0),
+    // Mining drones carry no miningCritChance / miningCritBonusYield rows in the
+    // SDE, so there is nothing to read for the critical half; leaving it at zero
+    // keeps `criticalHitQuantity` out of the transferred total, which the cargo
+    // clamp below assumes.
+    critQuantityMultiplier: 0,
+    critProbability: 0,
+    efficiency: 1,
+  });
+  // Whole-unit rounding must stay within the capacity seen at extraction.
+  miningResult.normalQuantity = Math.min(
+    miningResult.normalQuantity,
+    maximumTransferredQuantity,
+  );
+  const transferredQuantity = miningResult.getTotalTransferredQuantity();
   const yieldTypeRecord = resolveItemByTypeID(toInt(mineableState.yieldTypeID, 0)) || null;
   // Yield and residue round independently, so a small cycle can waste a unit
   // even when no whole unit is transferred. Settle that residue normally.
@@ -8879,16 +7812,6 @@ function tickDroneMining(scene, droneEntity, controllerEntity, now) {
   }
 
   const controllerSession = resolveDroneControllerSession(droneEntity, controllerEntity);
-  // LU: an unobserved NPC miner has no character hangar; its hold is a counter
-  // miningNpcOperations owns, so it keeps the immediate plain append (no
-  // return trip and no mission/receipt settlement for it).
-  if (destination.npc && transferredQuantity > 0) {
-    lazyRequire("../mining/miningNpcOperations").appendNpcMiningCargo(
-      controllerEntity,
-      mineableState.yieldTypeID,
-      transferredQuantity,
-    );
-  }
   let missionIntent = null;
   if (!destination.npc && missionRock && transferredQuantity > 0) {
     const prepared = missionSettlement.extract(scene, controllerEntity, targetEntity, mineableState, {
@@ -8897,6 +7820,7 @@ function tickDroneMining(scene, droneEntity, controllerEntity, now) {
       wastedQuantity: miningResult.wastedQuantity,
       criticalHitQuantity: 0,
       moduleID: droneEntity.itemID,
+      // extract names the cycle by this boundary to the nearest millisecond.
       cycleBoundaryMs: Number(miningState.nextCycleAtMs),
       flagID: destination.flagID,
       carry: true,
@@ -8937,6 +7861,11 @@ function tickDroneMining(scene, droneEntity, controllerEntity, now) {
       stopMovement: true,
     });
     return;
+  }
+  // LU: an NPC miner has no hangar and no trip: once the rock is reduced the ore
+  // is in its hold at once.
+  if (destination.npc && transferredQuantity > 0) {
+    appendNpcDroneOre(controllerEntity, mineableState.yieldTypeID, transferredQuantity);
   }
 
   const ledgerCharacterID = toInt(
@@ -9011,30 +7940,45 @@ function tickDroneMining(scene, droneEntity, controllerEntity, now) {
   }
 }
 
+// The mining ledger lists ore that reached the pilot: in the ship, or in a
+// container a recalled drone left in space. A load that is lost, or that an
+// ended mission site would not take, is not listed.
 function recordDroneMiningLedgerEvent(event) {
   if (event) {
     lazyRequire("../mining/miningLedgerState").recordMiningLedgerEvent(event);
   }
 }
 
-function depositDroneMiningLoad(scene, droneEntity, controllerEntity, now) {
-  const load = droneMiningLoads.get(droneEntity);
-  if (!load) return true;
+// Where a carried load would go if the drone handed it over now: null while
+// the ship cannot take a delivery at all (wrong ship, warping, tethered, out of
+// reach, or none of the pilot's holds takes this ore), otherwise the hold it
+// picks and whether the load fits there.
+function resolveDroneMiningDelivery(scene, droneEntity, controllerEntity, load, now) {
   if (!controllerEntity || !entityIDsEqual(controllerEntity.itemID, load.shipID) ||
       isWarping(controllerEntity) ||
       lazyRequire("../../space/structureTethering").isEntityStructureTethered(controllerEntity) ||
       !(getEntitySurfaceDistance(droneEntity, controllerEntity, scene, now,
         "drone-mining-delivery") <= DRONE_BAY_SCOOP_DISTANCE_METERS)) {
-    return false;
+    return null;
   }
 
   const typeID = load.yieldTypeRecord.typeID;
   const requiredVolume = load.quantity * getInventoryItemUnitVolume({ typeID, singleton: 0 });
   const destination = resolveDroneMiningDestination(controllerEntity, typeID, load.yieldKind, requiredVolume);
-  if (!destination || !entityIDsEqual(destination.storageSnapshot.characterID, load.characterID) ||
-      destination.availableVolume + 1e-7 < requiredVolume) {
+  if (!destination || !entityIDsEqual(destination.storageSnapshot.characterID, load.characterID)) {
+    return null;
+  }
+  return { destination, fits: destination.availableVolume + 1e-7 >= requiredVolume };
+}
+
+function depositDroneMiningLoad(scene, droneEntity, controllerEntity, now) {
+  const load = droneMiningLoads.get(droneEntity);
+  if (!load) return true;
+  const delivery = resolveDroneMiningDelivery(scene, droneEntity, controllerEntity, load, now);
+  if (!delivery || !delivery.fits) {
     return false;
   }
+  const { destination } = delivery;
   let result;
   try {
     result = load.missionIntent
@@ -9045,24 +7989,171 @@ function depositDroneMiningLoad(scene, droneEntity, controllerEntity, now) {
     log.warn(`[DroneRuntime] Mining drone ${droneEntity.itemID} could not unload: ${error.message}`);
     return false;
   }
-  if (!result?.success) return false;
+  if (!result?.success) {
+    if (result?.errorMsg !== "MISSION_MINING_CANCELLED") return false;
+    // The extraction can never be granted: its site has ended, the ship is no
+    // longer the pilot's, or the jettison container it names is gone. Drop the
+    // load as the jettison does, and the drone carries on, or docks, without it.
+    dropDroneMiningLoad(scene, droneEntity, load);
+    return true;
+  }
 
-  droneMiningLoads.delete(droneEntity);
+  dropDroneMiningLoad(scene, droneEntity, load);
   const session = resolveDroneControllerSession(droneEntity, controllerEntity);
   syncDroneInventoryChangesToSession(session, result.data?.changes);
   recordDroneMiningLedgerEvent(load.ledgerEvent);
+  // A journal that already sent this load to a jettison container settles it
+  // there, even when the hold now has room.
+  const containerID = toInt(load.missionIntent && result.data?.intent?.containerID, 0);
+  if (containerID > 0) {
+    notifyDroneOreInContainer(droneEntity, load, containerID, now);
+  }
   return true;
+}
+
+// A recalled drone's ore that did not fit is gone. No message the client's
+// code names fits this, so the pilot is told in plain words.
+function loseDroneMiningLoad(scene, droneEntity, load) {
+  dropDroneMiningLoad(scene, droneEntity, load);
+  notifyDroneMiningPilot(droneEntity, load, (droneName, oreName) =>
+    `${droneName} returned with ${load.quantity} units of ${oreName}, but your ship had ` +
+    "no room for them, so the ore was lost.");
+}
+
+// The container is easy to miss, and it expires. A container reused from an
+// earlier attempt has less time left than a new one.
+function notifyDroneOreInContainer(droneEntity, load, containerID, now) {
+  const expiresAtMs = toNumber(findItemById(containerID)?.expiresAtMs, 0);
+  const minutesLeft = Math.ceil((expiresAtMs - toNumber(now, Date.now())) / 60000);
+  let expiry = ".";
+  if (expiresAtMs > 0) {
+    expiry = minutesLeft >= 1
+      ? `. The container expires in ${minutesLeft} minute${minutesLeft === 1 ? "" : "s"}.`
+      : ". The container is about to expire.";
+  }
+  notifyDroneMiningPilot(droneEntity, load, (droneName, oreName) =>
+    `${droneName} returned with ${load.quantity} units of ${oreName}, but your ship had ` +
+    `no room for them, so the ore was left in a container in space${expiry}`);
+}
+
+// Tells the pilot what happened to a load that did not reach the ship.
+function notifyDroneMiningPilot(droneEntity, load, buildMessage) {
+  const session = findSessionByCharacterID(load.characterID);
+  if (!session || typeof session.sendNotification !== "function") {
+    return;
+  }
+  const droneType = resolveItemByTypeID(toInt(droneEntity && droneEntity.typeID, 0));
+  const droneName = droneType && droneType.name || "Your mining drone";
+  const oreName = load.yieldTypeRecord.name || "ore";
+  session.sendNotification("OnRemoteMessage", "clientID",
+    buildDroneErrorTuple(buildMessage(droneName, oreName)));
+}
+
+// The drone no longer carries the load. A container kept from a failed
+// jettison goes too, unless the load went into it.
+function dropDroneMiningLoad(scene, droneEntity, load) {
+  droneMiningLoads.delete(droneEntity);
+  if (load.jettisonContainerID) {
+    removeEmptyDroneJettisonContainer(scene, load.jettisonContainerID);
+  }
+}
+
+// A drone going into a bay hands its load over first. When the ship is there
+// but its holds have no room for the load, mission ore goes into a container
+// in space and ordinary ore is lost, so the drone can still dock. Returns null
+// when the drone must stay in space with its load, otherwise { lostLoad }: the
+// ordinary load to drop once the drone is in the bay, or null. Ore is lost only
+// then, because a later step of the recall may still keep the drone outside.
+function unloadDroneMiningLoadBeforeRecall(scene, droneEntity, shipEntity, now) {
+  if (depositDroneMiningLoad(scene, droneEntity, shipEntity, now)) {
+    return { lostLoad: null };
+  }
+  const load = droneMiningLoads.get(droneEntity);
+  const delivery = resolveDroneMiningDelivery(scene, droneEntity, shipEntity, load, now);
+  if (!delivery || delivery.fits) {
+    return null;
+  }
+  if (!load.missionIntent) {
+    return { lostLoad: load };
+  }
+  if (!jettisonDroneMissionOre(scene, droneEntity, shipEntity, load, now)) {
+    return null;
+  }
+  // The ore is in its container, or the extraction can never be granted, so
+  // nothing more is lost if a later step keeps the drone outside after all.
+  dropDroneMiningLoad(scene, droneEntity, load);
+  return { lostLoad: null };
+}
+
+// Mission ore settles through the mission's journal, which also keeps the
+// rock depleted. A load the mission can no longer grant (its site has ended,
+// or the extraction was cancelled) has nothing to jettison, and the drone may
+// dock without it.
+function jettisonDroneMissionOre(scene, droneEntity, shipEntity, load, now) {
+  const settlement = lazyRequire("../dungeon/missionMiningSettlement");
+  // Checked before any container appears, so pilots do not see one come and go.
+  if (!settlement.canSettleDroneOre(load.missionIntent)) {
+    return true;
+  }
+  const containerID = findDroneJettisonContainer(scene, load) || spawnDroneJettisonContainer(
+    scene, droneEntity, load.characterID, now, toInt(shipEntity && shipEntity.itemID, 0));
+  if (containerID <= 0) {
+    return false;
+  }
+  load.jettisonContainerID = containerID;
+  let result = null;
+  try {
+    result = settlement.jettisonDroneOre(load.missionIntent, containerID, now);
+  } catch (error) {
+    log.warn(`[DroneRuntime] Mining drone ${droneEntity.itemID} could not jettison its load: ${error.message}`);
+  }
+  if (result?.success) {
+    recordDroneMiningLedgerEvent(load.ledgerEvent);
+    notifyDroneOreInContainer(droneEntity, load, containerID, now);
+    return true;
+  }
+  if (result?.errorMsg === "MISSION_MINING_CANCELLED") {
+    return true;
+  }
+  // Keep the container: the mission's journal may already name it, and a
+  // later attempt settles into it, so it must still be there. Reusing it also
+  // spares pilots a container that appears and vanishes on every attempt.
+  return false;
+}
+
+// The container an earlier attempt made for this load, while it is still in
+// space and the pilot's.
+function findDroneJettisonContainer(scene, load) {
+  const containerID = toInt(load.jettisonContainerID, 0);
+  const container = containerID > 0 ? findItemById(containerID) : null;
+  if (!container || !entityIDsEqual(container.ownerID, load.characterID) ||
+      !scene.getEntityByID(containerID)) {
+    return 0;
+  }
+  return containerID;
+}
+
+function removeEmptyDroneJettisonContainer(scene, containerID) {
+  if (!findItemById(containerID) || listContainerItems(null, containerID, null).length > 0) {
+    return;
+  }
+  scene.removeDynamicEntity(containerID, { broadcast: true, persistSpaceState: false });
+  removeInventoryItem(containerID);
 }
 
 function getCarriedDroneSalvage(droneEntity) {
   return listContainerItems(null, droneEntity.itemID, ITEM_FLAGS.CARGO_HOLD);
 }
 
+function isDroneBeyondSalvageDeliveryReach(scene, droneEntity, controllerEntity, now) {
+  return getEntitySurfaceDistance(droneEntity, controllerEntity, scene, now,
+    "drone-salvage-delivery") > DRONE_BAY_SCOOP_DISTANCE_METERS;
+}
+
 function depositDroneSalvage(scene, droneEntity, controllerEntity, now) {
   const cargo = getCarriedDroneSalvage(droneEntity);
   if (cargo.length === 0) return true;
-  if (getEntitySurfaceDistance(droneEntity, controllerEntity, scene, now,
-    "drone-salvage-delivery") > DRONE_BAY_SCOOP_DISTANCE_METERS) return false;
+  if (isDroneBeyondSalvageDeliveryReach(scene, droneEntity, controllerEntity, now)) return false;
   const storage = resolveShipStorageSnapshotForDrone(controllerEntity);
   const volume = cargo.reduce((sum, item) => sum +
     toNumber(item.volume, 0) * Math.max(1, toInt(item.stacksize ?? item.quantity, 1)), 0);
@@ -9095,43 +8186,25 @@ function depositDroneSalvage(scene, droneEntity, controllerEntity, now) {
 
 // Salvage a drone cannot hand over goes into a cargo container where the drone
 // is. The container belongs to whoever owns the salvage, which is not the ship's
-// owner when another pilot scoops an abandoned drone.
-function jettisonDroneSalvage(scene, droneEntity, now, launcherID = 0) {
+// owner when another pilot scoops an abandoned drone. After a failure the drone
+// waits DRONE_SALVAGE_JETTISON_RETRY_DELAY_MS before trying again, and the next
+// attempt puts the rest into the container the failed one left rows in. A
+// one-shot caller with no later tick to retry from passes ignoreRetryDelay.
+function jettisonDroneSalvage(scene, droneEntity, now, launcherID = 0, options = {}) {
   const cargo = getCarriedDroneSalvage(droneEntity);
-  if (cargo.length === 0) return true;
-  const characterID = toInt(cargo[0].ownerID, 0) || toInt(droneEntity.ownerID, 0);
-  const systemID = toInt(scene && scene.systemID, 0);
-  const containerLookup = resolveItemByName(DRONE_SALVAGE_JETTISON_CONTAINER_NAME);
-  if (characterID <= 0 || systemID <= 0 ||
-      !containerLookup || !containerLookup.success || !containerLookup.match) {
-    return false;
+  if (cargo.length === 0) {
+    droneSalvageJettisonRetries.delete(droneEntity);
+    return true;
   }
   const nowMs = toNumber(now, Date.now());
-  const createResult = createSpaceItemForCharacter(characterID, systemID, containerLookup.match, {
-    ...buildChildEntityScopeMetadata(droneEntity),
-    position: { ...droneEntity.position },
-    velocity: { x: 0, y: 0, z: 0 },
-    direction: { ...(droneEntity.direction || { x: 1, y: 0, z: 0 }) },
-    mode: "STOP",
-    speedFraction: 0,
-    createdAtMs: nowMs,
-    expiresAtMs: nowMs + DRONE_SALVAGE_JETTISON_LIFETIME_MS,
-    launcherID: toInt(launcherID, 0) || null,
-  });
-  if (!createResult.success || !createResult.data) return false;
-  const containerID = toInt(createResult.data.itemID, 0);
-  const spawnResult = getRuntime().spawnDynamicInventoryEntity(
-    scene.sceneDescriptor || scene.systemID,
-    containerID,
-    {
-      broadcast: true,
-      broadcastOptions: { freshAcquire: true },
-      sceneDescriptor: scene.sceneDescriptor || undefined,
-    },
-  );
-  if (!spawnResult || spawnResult.success !== true) {
-    // A container nobody can see would hide the salvage. Keep it on the drone.
-    removeInventoryItem(containerID, { removeContents: true });
+  const retry = droneSalvageJettisonRetries.get(droneEntity);
+  if (retry && nowMs < retry.retryAtMs && options.ignoreRetryDelay !== true) return false;
+  const characterID = toInt(cargo[0].ownerID, 0) || toInt(droneEntity.ownerID, 0);
+  const containerID =
+    findDroneSalvageJettisonContainer(scene, droneEntity, retry, characterID, nowMs) ||
+    spawnDroneJettisonContainer(scene, droneEntity, characterID, nowMs, launcherID);
+  if (containerID <= 0) {
+    deferDroneSalvageJettison(droneEntity, 0, nowMs);
     return false;
   }
   for (const item of cargo) {
@@ -9145,9 +8218,76 @@ function jettisonDroneSalvage(scene, droneEntity, now, launcherID = 0) {
       idempotencyKey: `drone-salvage-jettison:${containerID}:${item.itemID}`,
     });
     // Rows that fail to move stay on the drone, and the caller keeps it out.
-    if (!result.success) return false;
+    // A container left empty goes, so failures do not litter space with them.
+    if (!result.success) {
+      removeEmptyDroneJettisonContainer(scene, containerID);
+      deferDroneSalvageJettison(droneEntity, findItemById(containerID) ? containerID : 0, nowMs);
+      return false;
+    }
   }
+  droneSalvageJettisonRetries.delete(droneEntity);
   return true;
+}
+
+function deferDroneSalvageJettison(droneEntity, containerID, nowMs) {
+  droneSalvageJettisonRetries.set(droneEntity, {
+    containerID,
+    retryAtMs: nowMs + DRONE_SALVAGE_JETTISON_RETRY_DELAY_MS,
+  });
+}
+
+// The container a failed attempt left rows in, while it is still in space, the
+// salvage owner's and beside the drone.
+function findDroneSalvageJettisonContainer(scene, droneEntity, retry, characterID, nowMs) {
+  const containerID = toInt(retry && retry.containerID, 0);
+  const container = containerID > 0 ? findItemById(containerID) : null;
+  const containerEntity = container ? scene.getEntityByID(containerID) : null;
+  if (!containerEntity || !entityIDsEqual(container.ownerID, characterID) ||
+      getEntitySurfaceDistance(droneEntity, containerEntity, scene, nowMs,
+        "drone-salvage-jettison") > DRONE_BAY_SCOOP_DISTANCE_METERS) {
+    return 0;
+  }
+  return containerID;
+}
+
+// Spawns a cargo container owned by characterID where the drone is, visible to
+// pilots there. Returns its itemID, or 0 when it could not be made or shown.
+function spawnDroneJettisonContainer(scene, droneEntity, characterID, now, launcherID = 0) {
+  const systemID = toInt(scene && scene.systemID, 0);
+  const containerLookup = resolveItemByName(DRONE_SALVAGE_JETTISON_CONTAINER_NAME);
+  if (characterID <= 0 || systemID <= 0 ||
+      !containerLookup || !containerLookup.success || !containerLookup.match) {
+    return 0;
+  }
+  const nowMs = toNumber(now, Date.now());
+  const createResult = createSpaceItemForCharacter(characterID, systemID, containerLookup.match, {
+    ...buildChildEntityScopeMetadata(droneEntity),
+    position: { ...droneEntity.position },
+    velocity: { x: 0, y: 0, z: 0 },
+    direction: { ...(droneEntity.direction || { x: 1, y: 0, z: 0 }) },
+    mode: "STOP",
+    speedFraction: 0,
+    createdAtMs: nowMs,
+    expiresAtMs: nowMs + DRONE_SALVAGE_JETTISON_LIFETIME_MS,
+    launcherID: toInt(launcherID, 0) || null,
+  });
+  if (!createResult.success || !createResult.data) return 0;
+  const containerID = toInt(createResult.data.itemID, 0);
+  const spawnResult = getRuntime().spawnDynamicInventoryEntity(
+    scene.sceneDescriptor || scene.systemID,
+    containerID,
+    {
+      broadcast: true,
+      broadcastOptions: { freshAcquire: true },
+      sceneDescriptor: scene.sceneDescriptor || undefined,
+    },
+  );
+  if (!spawnResult || spawnResult.success !== true) {
+    // A container nobody can see would hide its contents. Keep them on the drone.
+    removeInventoryItem(containerID, { removeContents: true });
+    return 0;
+  }
+  return containerID;
 }
 
 // Every way into a bay ends in recallDronesToShipBay: a recall order, the
@@ -9155,7 +8295,7 @@ function jettisonDroneSalvage(scene, droneEntity, now, launcherID = 0) {
 // the drone still holds is unloaded there first, into the ship's hold when the
 // salvage is the ship owner's and it fits, otherwise into a container in space.
 // A drone must never go into a bay with salvage rows still inside it.
-function unloadDroneSalvageBeforeRecall(scene, droneEntity, shipEntity, shipOwnerID, now) {
+function unloadDroneSalvageBeforeRecall(scene, droneEntity, shipEntity, shipOwnerID, now, options = {}) {
   const cargo = getCarriedDroneSalvage(droneEntity);
   if (cargo.length === 0) return true;
   const ownSalvage = cargo.every((item) => toInt(item.ownerID, 0) === toInt(shipOwnerID, 0));
@@ -9163,7 +8303,24 @@ function unloadDroneSalvageBeforeRecall(scene, droneEntity, shipEntity, shipOwne
       depositDroneSalvage(scene, droneEntity, shipEntity, now)) {
     return true;
   }
-  return jettisonDroneSalvage(scene, droneEntity, now, toInt(shipEntity && shipEntity.itemID, 0));
+  return jettisonDroneSalvage(scene, droneEntity, now, toInt(shipEntity && shipEntity.itemID, 0), {
+    ignoreRetryDelay: options.ignoreSalvageJettisonRetryDelay === true,
+  });
+}
+
+// A drone in space hands its salvage over once it reaches its ship: into the
+// cargo hold when it fits, otherwise into a container beside the ship, so a
+// full hold never keeps the drone from its task or its orbit. Returns true once
+// the drone holds no salvage, false while it is out of reach or the salvage
+// could not be moved.
+function handOverDroneSalvageAtShip(scene, droneEntity, controllerEntity, now) {
+  if (depositDroneSalvage(scene, droneEntity, controllerEntity, now)) {
+    return true;
+  }
+  if (isDroneBeyondSalvageDeliveryReach(scene, droneEntity, controllerEntity, now)) {
+    return false;
+  }
+  return jettisonDroneSalvage(scene, droneEntity, now, toInt(controllerEntity.itemID, 0));
 }
 
 function returnDroneToControllerForDelivery(scene, droneEntity, controllerEntity, now, reason) {
@@ -9197,7 +8354,7 @@ function selectNextDroneSalvageTarget(scene, droneEntity, controllerEntity) {
 
 function tickDroneSalvage(scene, droneEntity, controllerEntity, now) {
   if (controllerEntity && getCarriedDroneSalvage(droneEntity).length > 0) {
-    if (!depositDroneSalvage(scene, droneEntity, controllerEntity, now)) {
+    if (!handOverDroneSalvageAtShip(scene, droneEntity, controllerEntity, now)) {
       returnDroneToControllerForDelivery(scene, droneEntity, controllerEntity, now, "drone-salvage-return");
       return;
     }
@@ -9716,19 +8873,25 @@ function tickScene(scene, now) {
       continue;
     }
 
+    // A drone hands its load over as soon as it reaches the ship. One that
+    // cannot, but is ordered into the bay, carries on to the scoop below,
+    // where recallDronesToShipBay settles the load, so a full hold cannot keep
+    // it outside. The hand-over here still matters to it: a recall refused for
+    // want of bay space never reaches that settlement.
     if (controllerEntity && droneMiningLoads.has(droneEntity) &&
-        !depositDroneMiningLoad(scene, droneEntity, controllerEntity, now)) {
+        !depositDroneMiningLoad(scene, droneEntity, controllerEntity, now) &&
+        droneEntity.droneCommand !== DRONE_COMMAND_RETURN_BAY) {
       returnDroneToControllerForDelivery(scene, droneEntity, controllerEntity, now, "drone-mining-return");
       continue;
     }
 
     // A recall or new order must not discard salvage already in the drone's
-    // inventory. Deposit at the ship even if the original task was replaced.
+    // inventory. Hand it over at the ship even if the original task was replaced.
     if (controllerEntity && droneEntity.droneCommand !== DRONE_COMMAND_SALVAGE &&
         getCarriedDroneSalvage(droneEntity).length > 0) {
-      // Out of reach or no room: carry on with the order. A drone that ends up
-      // going into a bay unloads what it still holds in recallDronesToShipBay.
-      depositDroneSalvage(scene, droneEntity, controllerEntity, now);
+      // Out of reach: carry on with the order. A drone that ends up going into
+      // a bay unloads what it still holds in recallDronesToShipBay.
+      handOverDroneSalvageAtShip(scene, droneEntity, controllerEntity, now);
     }
 
     const pilotAssignment = getDronePilotAssignment(droneEntity);
@@ -9853,6 +9016,44 @@ function tickScene(scene, now) {
     endDogmaTick();
   }
 }
+
+// Living Universe add-ons beside stock drones (NPC hulls' own drones).
+const {
+  isLivingDronePlayerTargetPair,
+  prepareLivingDroneOpening,
+  canDroneActOnTarget,
+  canDroneMineTarget,
+  commitDroneOpening,
+  cancelDroneOpening,
+} = require("./luDroneCombat").createLuDroneCombat({
+  resolveShipPilotCharacterID, lazyRequire, toInt, toNumber, GROUP_CAPSULE_ID,
+  DRONE_COMMAND_ENGAGE, isEntityInActiveWarp, hasDamageableHealth,
+  isTargetBeyondDroneControlRange, canPlayerCompanionActOnTarget,
+});
+const {
+  assignNpcDroneMiningTask,
+  spawnTransientNpcDroneWing,
+  launchManagedTransientNpcDroneFlight,
+  engageManagedTransientNpcDroneFlight,
+  recallManagedTransientNpcDroneFlight,
+  cleanupManagedTransientNpcDroneFlightsForController,
+  exportManagedNpcDroneStock,
+  importManagedNpcDroneStock,
+  forgetManagedNpcDroneStock,
+  getManagedDroneLedger,
+  listManagedFlightsForController,
+  clearManagedNpcDroneState,
+  resolveNpcMiningDestination,
+  appendNpcDroneOre,
+} = require("./luNpcDroneFlights").createLuNpcDroneFlights({
+  getMineableState, resolveDroneMiningSnapshot, isDroneMiningCompatibleWithTarget,
+  DRONE_COMMAND_MINE, captureDroneClientState, STATE_APPROACHING, syncDronePursuitBehavior,
+  MIN_ORBIT_DISTANCE_METERS, persistAndNotifyDroneState, resolveItemByTypeID, toInt,
+  DRONE_CATEGORY_ID, buildDroneLaunchSpaceState, getRuntime, toNumber,
+  hydrateDroneEntityFromItem, copyControllerIdentity, assignDroneCombatTask,
+  prepareLivingDroneOpening, log, clearRecalledDroneEntityState,
+  markSceneControlledCombatDroneIndexDirty, hasDamageableHealth, STATE_IDLE, lazyRequire,
+});
 
 module.exports = {
   prepareLivingDroneOpening,

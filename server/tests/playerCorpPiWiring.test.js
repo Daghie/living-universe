@@ -192,6 +192,20 @@ test("buildPi and buildCorpWork: a PI pilot's setup trip and two-day pickup run 
     assert.equal(wallet.calls.filter((call) => call.options.entryTypeID === 97).length, 1, "the export tax, once");
     assert.equal(work.piPickups.recent(CORP).length, 2);
     assert.equal(consumed.length, 0, "an extraction colony takes no inputs");
+
+    // C97: the next pickup's clock counts the jumps of the corp's own way (5 here, 2 the shortest), out and back.
+    const { TRIP_BASE_MS, TRIP_PER_JUMP_MS } = require("../src/_secondary/playerCorporations/jobs/couriers");
+    const asked = [];
+    for (const [planTrip, jumps] of [[null, 2], [(...request) => { asked.push(request.map(Number)); return { jumps: 5, detoured: true }; }, 5], [() => null, 2]]) {
+      const ownRepo = fakes.memoryRepo();
+      clock.now += 2 * DAY;
+      await buildCorpWork({ ...workArgs, planningRepo: ownRepo, planTrip }).piPickups.tick(CORP);
+      const [trip] = Object.values(ownRepo.read(PLANNING_TABLE, `/piPickups/${CORP}`).data || {});
+      assert.ok(trip, `a trip left (${jumps} jumps)`);
+      assert.equal(trip.arriveAtMs - trip.createdAtMs, TRIP_BASE_MS + jumps * TRIP_PER_JUMP_MS, `out, ${jumps} jumps`);
+      assert.equal(trip.backMs, TRIP_BASE_MS + jumps * TRIP_PER_JUMP_MS, `back, ${jumps} jumps`);
+    }
+    assert.deepEqual(asked[0], [CORP, BASE_SYSTEM, PLANET_SYSTEM]);
   });
 });
 

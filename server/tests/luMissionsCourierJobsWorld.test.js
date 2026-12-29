@@ -5,7 +5,7 @@
 //   - every ambush hull spawns passive, with no bounty and no loot, and the guns it really carries stay within
 //     the escape limits.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const referenceData = require("./helpers/referenceData");

@@ -53,6 +53,18 @@ function setLevel(db, value = 1) {
   db.prepare("INSERT OR REPLACE INTO _lu_world_steps VALUES ('0001-start-fixture',1,'now',?)")
     .run(crypto.createHash("sha256").update(STEP_SOURCE).digest("hex"));
 }
+// The start hook takes the code level from this repo's own steps and the registry from the install; in a real install
+// both are one folder. This gives the made-up install the shipped steps, and its world their receipts.
+function withShippedSteps(f) {
+  const dir = path.join(f.root, "tools/lu-update/migrations"), steps = level.loadSteps();
+  fs.rmSync(dir, { recursive: true });
+  fs.symlinkSync(level.MIGRATIONS_DIR, dir, "junction");
+  edit(f.file, (db) => {
+    setLevel(db, level.codeWorldDataLevel(steps));
+    db.exec("DELETE FROM _lu_world_steps");
+    for (const step of steps) db.prepare("INSERT INTO _lu_world_steps VALUES (?,?,'now',?)").run(step.id, step.level, step.contentHash);
+  });
+}
 function saved(t, { current = true, revision = 21, worldLevel = 1 } = {}) {
   const f = install(t);
   edit(f.file, (db) => {
@@ -232,8 +244,8 @@ test("the startup hook accepts an existing typed sovereignty claim and leaves it
   const key = "systems\x1f30000142";
   const claim = { solarSystemID: 30000142, allianceID: 99000001, corporationID: 98000001,
     claimStructureID: 1900000001 };
+  withShippedSteps(f);
   edit(f.file, (db) => {
-    setLevel(db);
     db.prepare("INSERT INTO sovereignty (key,json) VALUES (?,?)").run(key, JSON.stringify(claim));
     db.prepare("INSERT INTO npcRuntimeState (key,json) VALUES ('livingUniverse',?)").run(JSON.stringify(state()));
     population.writePopulationSnapshot({ db, state: population.readPopulationSnapshot({ db }).state });

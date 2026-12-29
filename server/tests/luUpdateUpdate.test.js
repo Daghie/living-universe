@@ -738,6 +738,24 @@ test("undo-update without confirmation or with servers running changes nothing",
   assert.deepEqual(snapshot(root), mid);
 });
 
+test("confirm-update says that it is checking before it reads the backup, and not when there is nothing to check", async (t) => {
+  const root = makeInstall(t);
+  const deps = fakeDeps();
+  const done = await run(root, makePackage(t, { deps: { x: "2.0.0" } }), deps);
+  assert.equal(done.ok, true, JSON.stringify(done.refusals));
+  await F.publishFixtureReady(root);
+  const { lines, io } = cliIo();
+  const backup = deps.backup;
+  deps.backup = { ...backup, verifyBackup: (...args) => { lines.push("<the backup is read>"); return backup.verifyBackup(...args); } };
+  const said = "Checking the backup before confirming: this can take a few minutes. Please wait.";
+  assert.equal(await updateCli.run(["confirm-update", "--install", root], { deps, io }), 0, lines.join("\n"));
+  assert.ok(lines.indexOf("<the backup is read>") > 0, lines.join("\n"));
+  assert.ok(lines.indexOf(said) >= 0 && lines.indexOf(said) < lines.indexOf("<the backup is read>"), lines.join("\n"));
+  lines.length = 0;
+  assert.equal(await updateCli.run(["confirm-update", "--install", root], { deps, io }), 2, "nothing left to confirm");
+  assert.ok(!lines.includes(said), lines.join("\n"));
+});
+
 test("the pinned pre-update backup survives pruning; confirm-update unpins it, drops old modules and names what the 2+2 rule removes", async (t) => {
   const root = makeInstall(t);
   const deps = fakeDeps();

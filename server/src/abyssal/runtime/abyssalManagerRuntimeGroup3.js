@@ -329,7 +329,7 @@ function initializeManagerGroup3Binding5(scope) {
   get ABYSSAL_ROOM_ENTITY_ROLES() { return scope.ABYSSAL_ROOM_ENTITY_ROLES; },
   listAbyssalParticipantCharacterIDs: (...args) => (0, scope.listAbyssalParticipantCharacterIDs)(...args),
   getCacheRewardQuantityMultiplier: (...args) => (0, scope.getCacheRewardQuantityMultiplier)(...args),
-  rehydratePersistedAbyssalContentProfile: (...args) => (0, scope.rehydratePersistedAbyssalContentProfile)(...args),
+  recoverPersistedAbyssalContentProfile: (...args) => (0, scope.recoverPersistedAbyssalContentProfile)(...args),
   resolveAbyssalTraceProfile: (...args) => (0, scope.resolveAbyssalTraceProfile)(...args),
   get ABYSSAL_TRACE_LIFECYCLE_PHASE() { return scope.ABYSSAL_TRACE_LIFECYCLE_PHASE; },
   getAbyssalTracePhaseDefinition: (...args) => (0, scope.getAbyssalTracePhaseDefinition)(...args),

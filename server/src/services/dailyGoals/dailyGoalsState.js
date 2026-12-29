@@ -6,12 +6,8 @@ const {
 
 const path = require("path");
 
-// Ownership repository (strict): mutations are limited to the tables
-// tableOwnership.js assigns to "service:dailyGoals"; reads pass through unrestricted.
-const {
-  createTableRepository,
-} = require(path.join(__dirname, "../../gameStore/tableRepository"));
-const database = createTableRepository("service:dailyGoals", { strict: true });
+const database = require(path.join(__dirname, "../../gameStore"));
+const { saved } = require(path.join(__dirname, "../../_secondary/tableSaveFence")); // LU
 const log = require(path.join(__dirname, "../../utils/logger"));
 const {
   createUuidString,
@@ -35,7 +31,9 @@ const {
   MONTHLY_MILESTONES,
   MONTHLY_MILESTONE_BY_KEY,
   grantableRewardForMilestone,
+  itemRewardForMilestone,
 } = require("./dailyGoalsCatalog");
+const { deliverMonthlyItem } = require("./dailyGoalItemRewards");
 
 const MONTHLY_AUTO_CLAIM_AFTER_MS = 30 * 24 * 60 * 60 * 1000; // auto-claim after 30 days
 
@@ -197,13 +195,9 @@ function writeRoot(root, options = {}) {
     return result;
   }
   const pendingIDs = Object.keys(root.rewardSettlements || {});
-  if (options.flush === true || pendingIDs.length > 0) {
-    const flushResult = database.flushTableSync(TABLE_NAME);
-    if (!flushResult || !flushResult.success) {
-      return flushResult || { success: false, errorMsg: "FLUSH_ERROR" };
-    }
-  }
   if (options.queueRewards !== false && pendingIDs.length > 0) {
+    const onDisk = saved(TABLE_NAME, result); // LU: the claim before its rewards
+    if (!onDisk.success) return onDisk;
     for (const settlementID of pendingIDs) {
       queueRewardSettlement(settlementID);
     }
@@ -362,13 +356,7 @@ function grantEvermarks(characterID, amount, idempotencyKey) {
       idempotencyKey,
     },
   );
-  if (result && result.success) {
-    const flushResult = database.flushTableSync("lpWallets");
-    if (!flushResult || !flushResult.success) {
-      return flushResult || { success: false, errorMsg: "FLUSH_ERROR" };
-    }
-  }
-  return result;
+  return saved("lpWallets", result); // LU: the reward before its settlement is closed
 }
 
 // Spends Evermarks; returns true only if the debit succeeded.
@@ -452,12 +440,8 @@ function grantSkillPoints(characterID, amount, idempotencyKey) {
   if (keyConflict) {
     return { success: false, errorMsg: "IDEMPOTENCY_KEY_REUSED" };
   }
-  const flushResult = database.flushTableSync(
-    characterState.CHARACTERS_TABLE || "characters",
-  );
-  if (!flushResult || !flushResult.success) {
-    return flushResult || { success: false, errorMsg: "FLUSH_ERROR" };
-  }
+  const onDisk = saved(characterState.CHARACTERS_TABLE || "characters", result); // LU: as above
+  if (!onDisk.success) return onDisk;
   if (!duplicate) {
     const newTotal = Math.max(
       0,
@@ -541,11 +525,17 @@ function prepareMonthlyMilestoneReward(
   milestone,
   milestoneState,
   nowMs,
+  redeemAtCurrentLocation = false,
 ) {
   if (!milestone || !milestoneState || milestoneState.claimed) {
     return null;
   }
-  const grant = grantableRewardForMilestone(milestone);
+  const item = itemRewardForMilestone(milestone);
+  if (item) {
+    const delivery = deliverMonthlyItem(characterID, milestoneState.uuid, item, redeemAtCurrentLocation);
+    if (!delivery.success) return delivery;
+  }
+  const grant = item ? {} : grantableRewardForMilestone(milestone);
   const prepared = prepareRewardSettlement(root, {
     kind: "monthly",
     characterID,
@@ -602,7 +592,7 @@ function checkpointRewardSettlement(settlementID, patch) {
     ...current,
     ...patch,
   };
-  const writeResult = writeRoot(root, { flush: true, queueRewards: false });
+  const writeResult = writeRoot(root, { queueRewards: false });
   return Boolean(writeResult && writeResult.success);
 }
 
@@ -612,7 +602,7 @@ function completeRewardSettlement(settlement) {
     return false;
   }
   delete root.rewardSettlements[settlement.settlementID];
-  const writeResult = writeRoot(root, { flush: true, queueRewards: false });
+  const writeResult = writeRoot(root, { queueRewards: false });
   if (!writeResult || !writeResult.success) {
     return false;
   }
@@ -899,13 +889,14 @@ function autoClaimDueMilestones(root, characterID, state, nowMs, force = false) 
     if (milestone.omega && !hasOmega) {
       continue;
     }
-    changed = Boolean(prepareMonthlyMilestoneReward(
+    const prepared = prepareMonthlyMilestoneReward(
       root,
       characterID,
       milestone,
       milestoneState,
       nowMs,
-    )) || changed;
+    );
+    changed = Boolean(prepared?.settlement) || changed;
   }
   return changed;
 }
@@ -1129,7 +1120,7 @@ function redeemGoal(characterID, uuid, nowMs = getNowMs()) {
   }
   const prepared = prepareDailyGoalReward(root, numericCharacterID, goal);
   if (prepared) {
-    const writeResult = writeRoot(root, { flush: true });
+    const writeResult = writeRoot(root);
     if (!writeResult || !writeResult.success) {
       return { success: false, errorMsg: "REWARD_INTENT_WRITE_FAILED" };
     }
@@ -1153,7 +1144,7 @@ function redeemAll(characterID, nowMs = getNowMs()) {
     }
   }
   if (granted > 0) {
-    const writeResult = writeRoot(root, { flush: true });
+    const writeResult = writeRoot(root);
     if (!writeResult || !writeResult.success) {
       return { success: false, errorMsg: "REWARD_INTENT_WRITE_FAILED" };
     }
@@ -1244,7 +1235,7 @@ function getMonthlyMilestone(characterID, uuid, nowMs = getNowMs()) {
 
 // Claims a single earned monthly milestone reward. Omega milestones require an
 // Omega license. Idempotent for already-claimed milestones.
-function claimMonthlyMilestone(characterID, uuid, nowMs = getNowMs()) {
+function claimMonthlyMilestone(characterID, uuid, nowMs = getNowMs(), redeemAtCurrentLocation = false) {
   const numericCharacterID = toInt(characterID);
   const root = readRoot();
   const { state, changed } = ensureMonthlyState(
@@ -1284,8 +1275,13 @@ function claimMonthlyMilestone(characterID, uuid, nowMs = getNowMs()) {
     milestone,
     milestoneState,
     nowMs,
+    redeemAtCurrentLocation,
   );
-  const writeResult = writeRoot(root, { flush: true });
+  if (prepared?.success === false) {
+    if (changed) writeRoot(root);
+    return prepared;
+  }
+  const writeResult = writeRoot(root);
   if (!prepared || !writeResult || !writeResult.success) {
     return { success: false, errorMsg: "REWARD_INTENT_WRITE_FAILED" };
   }
@@ -1311,18 +1307,19 @@ function claimAllMonthlyMilestones(characterID, nowMs = getNowMs()) {
     if (milestone.omega && !hasOmega) {
       continue;
     }
-    if (prepareMonthlyMilestoneReward(
+    const prepared = prepareMonthlyMilestoneReward(
       root,
       numericCharacterID,
       milestone,
       milestoneState,
       nowMs,
-    )) {
+    );
+    if (prepared?.settlement) {
       granted += 1;
     }
   }
   if (granted > 0 || changed) {
-    const writeResult = writeRoot(root, { flush: true });
+    const writeResult = writeRoot(root);
     if (!writeResult || !writeResult.success) {
       return { success: false, errorMsg: "REWARD_INTENT_WRITE_FAILED" };
     }

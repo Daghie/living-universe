@@ -2,10 +2,12 @@
 
 // go1q 40 (LOGREV A1): an Accept whose missionRuntimeState save fence answered pending was
 // dropped to the idle conversation with no message ("mission accept not registering"). The
-// three accept fences (offered identity, courier cargo receipt, accepted row) are resumable,
-// so they wait on the bounded #430a shared budget and name their caller; a pending accept
+// accept fences (offered identity, accepted row) are resumable, so they wait on the bounded #430a shared budget and name their caller; a pending accept
 // keeps the offer on screen with a plain "click Accept again" line, and the retried accept
 // stays idempotent (the courier cargo is granted exactly once).
+// Port 261223.2: the third fence of 1.0.2 (mission.accept.cargo, between the cargo grant and the accepted row) is gone.
+// Stock now writes the grant with a durable receipt under the offer's number, which the identity fence has saved before;
+// the last row here is the crash that fence was for.
 
 require("./helpers/testEnv")();
 const test = require("node:test");
@@ -23,6 +25,7 @@ const character = require("../src/services/character/characterState");
 const agentAuthority = require("../src/services/agent/agentAuthority");
 const missionAuthority = require("../src/services/agent/missionAuthority");
 const runtime = require("../src/services/agent/agentMissionRuntime");
+const missionState = require("../src/services/agent/missionRuntimeState");
 const { listContainerItems } = require("../src/services/inventory/itemStore");
 const registry = require("../src/_secondary/luMissionSample/luMissionSampleRegistry");
 
@@ -151,11 +154,36 @@ test("R1: every accept fence waits from the bounded #430a budget and names its c
   assert.equal(runtime.getMissionRecord(characterID, COURIER_AGENT_ID).runtimeStatus, "accepted");
   assert.deepEqual(calls.map((options) => options && options.caller), [
     "mission.accept.identity",
-    "mission.accept.cargo",
     "mission.accept.commit",
   ]);
   for (const options of calls) {
     assert.ok(Number.isFinite(options.syncWaitMs), "bounded wait, not the ordinary 5 s fence");
     assert.ok(options.syncWaitMs >= 50 && options.syncWaitMs <= 1000, "the #430a budget clamps the wait");
   }
+});
+
+test("R1: a crash after the cargo grant, before the mission row was saved: Accept again grants nothing twice", needsReference, () => {
+  const characterID = newCharacter();
+  runtime.doAgentAction(characterID, COURIER_AGENT_ID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_REQUEST);
+  // The row the identity fence puts on disk: offered, no cargo granted yet.
+  let onDisk = null;
+  missionState.mutateCharacterState(characterID, (state) => {
+    onDisk = structuredClone(state.missionsByAgentID[String(COURIER_AGENT_ID)]);
+    return true;
+  });
+  assert.equal(onDisk.runtimeStatus, "offered");
+  assert.notEqual(onDisk.cargo.granted, true);
+  runtime.doAgentAction(characterID, COURIER_AGENT_ID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_ACCEPT);
+  assert.equal(hangarQuantity(characterID, DISPATCH_TYPE_ID), 5, "the first accept grants the cargo");
+  missionState.mutateCharacterState(characterID, (state) => { // the restart reads the old row, the cargo is on disk
+    state.missionsByAgentID[String(COURIER_AGENT_ID)] = structuredClone(onDisk);
+    return true;
+  });
+  assert.equal(runtime.getMissionRecord(characterID, COURIER_AGENT_ID).runtimeStatus, "offered");
+  const again = runtime.doAgentAction(characterID, COURIER_AGENT_ID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_ACCEPT);
+  assert.equal(again.success, true);
+  const record = runtime.getMissionRecord(characterID, COURIER_AGENT_ID);
+  assert.equal(record.runtimeStatus, "accepted");
+  assert.equal(record.cargo.granted, true);
+  assert.equal(hangarQuantity(characterID, DISPATCH_TYPE_ID), 5, "no second cargo");
 });

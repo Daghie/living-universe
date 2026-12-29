@@ -1660,6 +1660,15 @@ function executeHostileModuleCycle({
         );
       }
     }
+    if (callbacks.notifyEnergyWarfareMessages) {
+      callbacks.notifyEnergyWarfareMessages(
+        effectState.hostileFamily,
+        entity,
+        targetEntity,
+        effectState.typeID,
+        appliedAmount,
+      );
+    }
     if (targetEntity.homefrontRole === "array")
       require("../../services/homefront/homefrontHooks").runtime.noteContribution(
         scene,
@@ -1687,6 +1696,15 @@ function executeHostileModuleCycle({
       refreshResult.data.multiplier,
     );
     if (!resolveNosTransferAllowed(entity, targetEntity, effectState, callbacks)) {
+      if (callbacks.notifyEnergyWarfareMessages) {
+        callbacks.notifyEnergyWarfareMessages(
+          effectState.hostileFamily,
+          entity,
+          targetEntity,
+          effectState.typeID,
+          0,
+        );
+      }
       return {
         success: true,
         data: {
@@ -1768,6 +1786,16 @@ function executeHostileModuleCycle({
           );
         }
       }
+    }
+
+    if (callbacks.notifyEnergyWarfareMessages) {
+      callbacks.notifyEnergyWarfareMessages(
+        effectState.hostileFamily,
+        entity,
+        targetEntity,
+        effectState.typeID,
+        transferableAmount,
+      );
     }
 
     return {

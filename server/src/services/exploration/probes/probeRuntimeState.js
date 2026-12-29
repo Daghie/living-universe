@@ -535,37 +535,6 @@ function setCharacterProbeActivity(characterID, probeIDs, active, options = {}) 
   return updatedProbeIDs;
 }
 
-/**
- * Drop a deleted character's whole probe state, probes and all.
- *
- * removeCharacterProbes takes named probes off a character who is still flying
- * and leaves the character's record behind for the next launch. A deleted
- * character wants the record gone too, and this is character deletion's purge,
- * owned here rather than executed against the `probeRuntimeState` table from
- * the character service. Idempotent.
- */
-function purgeCharacterProbeState(characterID) {
-  const numericCharacterID = Math.max(0, toInt(characterID, 0));
-  if (numericCharacterID <= 0) {
-    return { success: false, errorMsg: "INVALID_CHARACTER_ID", removed: false };
-  }
-
-  const key = String(numericCharacterID);
-  if (!loadState().charactersByID[key]) {
-    return { success: true, removed: false };
-  }
-
-  const result = mutateState((table) => {
-    delete table.charactersByID[key];
-    return table;
-  });
-  return {
-    success: Boolean(result && result.success),
-    errorMsg: result && result.success ? undefined : "WRITE_FAILED",
-    removed: Boolean(result && result.success),
-  };
-}
-
 function removeCharacterProbes(characterID, probeIDs, options = {}) {
   const numericCharacterID = Math.max(0, toInt(characterID, 0));
   const nowMs = Math.max(0, toInt(options.nowMs, Date.now()));
@@ -983,7 +952,6 @@ module.exports = {
   resolveProbeRangeContract,
   isValidPersistedProbeRecord,
   overrideCharacterProbeExpiry,
-  purgeCharacterProbeState,
   removeInvalidCharacterProbes,
   removeCharacterProbes,
   setCharacterProbeActivity,

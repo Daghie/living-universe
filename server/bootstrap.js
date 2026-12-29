@@ -21,6 +21,7 @@
  * gameStore transitively.
  */
 
+const fs = require("fs");
 const path = require("path");
 const { resolveDataRootPath } = require(path.join(__dirname, "./src/config/dataRoot"));
 const config = require(path.join(__dirname, "./src/config"));
@@ -77,12 +78,10 @@ const {
 const {
   loadSecondaryServices,
 } = require(path.join(__dirname, "./src/secondaryServiceLoader"));
-const {
-  loadCoreServices,
-} = require(path.join(__dirname, "./src/coreServiceLoader"));
 
 // network
 const startTCPServer = require(path.join(__dirname, "./src/network/tcp"));
+const BaseService = require(path.join(__dirname, "./src/services/baseService"));
 
 // database
 const database = require(path.join(__dirname, "./src/gameStore"));
@@ -120,9 +119,8 @@ const PRODUCTION_STAGES = {
   startSecondaryServices: true,
   installOverviewMotd: true,
   startPresenceReconciler: true,
-  // Living Universe's own runtimes: the live-event scheduler and the X-Eve
-  // economic kernel. Both run outside the 100 ms tick and are gated so a
-  // harness can boot a world without starting the economy.
+  // LU: the live-event scheduler and the X-Eve economic kernel. Both run outside the 100 ms tick
+  // and are gated so a harness can boot a world without starting the economy.
   startLiveEvents: true,
   startXEve: true,
   // Repeats the startup log archive cleanup every hour, so a long-running
@@ -214,16 +212,49 @@ function startLogArchivePruning() {
 function registerServices(serviceManager) {
   const servicesDir = path.join(__dirname, "./src/services");
 
-  // The loader reports its own counts and raises one critical alert if a game
-  // service did not register, so there is no `registered N services` line here
-  // any more: N with nothing to compare it against was how a boot missing a
-  // feature came to look like a healthy one.
-  loadCoreServices(servicesDir, serviceManager);
+  function loadServices(dir) {
+    const files = fs.readdirSync(dir, { withFileTypes: true });
+    for (const file of files) {
+      const fullPath = path.join(dir, file.name);
+      if (file.isDirectory()) {
+        loadServices(fullPath);
+      } else if (
+        file.isFile() &&
+        file.name.endsWith("Service.js") &&
+        file.name !== "baseService.js" &&
+        file.name !== "serviceManager.js"
+      ) {
+        try {
+          const exported = require(fullPath);
+          // Only service classes are registered; a *Service.js module may
+          // also export helpers (dungeonLevelEditorService exports three).
+          const isServiceClass = (candidate) =>
+            typeof candidate === "function" && candidate.prototype instanceof BaseService;
+          if (typeof exported === "function") {
+            if (isServiceClass(exported)) serviceManager.register(new exported());
+          } else if (typeof exported === "object" && exported !== null) {
+            for (const key in exported) {
+              if (isServiceClass(exported[key])) {
+                serviceManager.register(new exported[key]());
+              }
+            }
+          }
+        } catch (err) {
+          log.err(`failed to load service from ${fullPath}: ${err.message}`);
+        }
+      }
+    }
+  }
+
+  loadServices(servicesDir);
+  // LU: one loud alert, naming them, when a game service found on disk did not register.
+  require("./src/coreServiceLoader").reportUnregistered(servicesDir, serviceManager);
 
   if (serviceManager.lookup("trademgr") && !serviceManager.lookup("tradeMgr")) {
     serviceManager.registerAlias("tradeMgr", "trademgr");
   }
 
+  log.success(`registered ${serviceManager.count} services`);
   log.line();
 }
 
@@ -240,6 +271,9 @@ async function bootWorld(options = {}) {
   if (stages.startDurableOwners) {
     require("./src/services/account/walletCommandAuthority").expectWalletAuthorityProcess();
   }
+  // LU's own start steps (src/_secondary/luBoot.js), called by one line each below.
+  const luBoot = require("./src/_secondary/luBoot");
+  const luContext = { config, log, load: (file) => require(path.join(__dirname, file)) };
 
   if (stages.installLifecycleLogging) {
     installProcessLifecycleLogging({ appName: options.appName || "eve.js server" });
@@ -364,39 +398,15 @@ async function bootWorld(options = {}) {
         "./src/services/mining/miningRuntimeState",
       ));
       const beltResetStartedAtMs = Date.now();
-      // LU (port W8, M-B): which saved belt rocks the reset may keep instead of drop-and-reseed.
-      // asteroidBeltBootKeep: off = stock drop, duty = only the LU start-up duty belts, all = every
-      // saved rock equal to what the generator would write again (see resetPersistedBeltAsteroidState).
-      const beltKeepMode = miningRuntimeState.normalizeBeltBootKeepMode(config.asteroidBeltBootKeep);
-      if (!miningRuntimeState.BELT_BOOT_KEEP_MODES.includes(String(config.asteroidBeltBootKeep).trim().toLowerCase())) {
-        log.warn(`[BeltKeep] unknown asteroidBeltBootKeep ${JSON.stringify(config.asteroidBeltBootKeep)}; using off (stock drop).`);
-      }
-      const beltReset = miningRuntimeState.resetPersistedBeltAsteroidState({
-        keepMode: beltKeepMode,
-        dutyBeltIDs: () => {
-          if (config.livingUniverseEnabled !== true) return [];
-          return require(path.join(__dirname, "./src/space/npc/ambientTraffic/livingUniverseRuntime"))
-            .plan.ALL_DUTY_ROUTE_SPECS
-            .filter((route) => route && !route.generatedResourceSite)
-            .map((route) => route.dutyAnchorID);
-        },
-      });
-      const beltResetTookMs = Date.now() - beltResetStartedAtMs;
-      if (beltReset.rerollDeferred) {
-        log.info("[BeltKeep] Saved mining work is still pending. The one-time belt redraw will retry on a later startup.");
-      }
-      log.info(
-        `[BeltKeep] mode=${beltReset.keepMode}: kept ${beltReset.rocksKept || 0} saved belt rock(s), ` +
-          `dropped ${beltReset.entitiesCleared} in ${beltResetTookMs}ms.`,
+      const beltReset = miningRuntimeState.resetPersistedBeltAsteroidState(
+        luBoot.beltKeepOptions({ ...luContext, miningRuntimeState }),
       );
-      // LU #608: the reset keeps saved belt generations (ore types); say how many, so their
-      // growth can be read from the server log, and when the one-time drop ran.
-      if (beltReset.entitiesCleared > 0 || beltReset.generationsDropped > 0 || beltReset.generationsKept > 0) {
+      const beltResetTookMs = Date.now() - beltResetStartedAtMs;
+      luBoot.reportBeltKeep({ log, beltReset, tookMs: beltResetTookMs });
+      if (beltReset.entitiesCleared > 0) {
         log.info(
           `[BeltReset] Repopulated ${beltReset.entitiesCleared} mined belt asteroid(s) across ` +
-            `${beltReset.systemsTouched} system(s) in ${beltResetTookMs}ms; kept ` +
-            `${beltReset.generationsKept || 0} saved belt generation(s)` +
-            (beltReset.generationsDropped > 0 ? `, dropped ${beltReset.generationsDropped} once (#608).` : "."),
+            `${beltReset.systemsTouched} system(s) in ${beltResetTookMs}ms.`,
         );
       }
       log.line();
@@ -412,7 +422,7 @@ async function bootWorld(options = {}) {
   const runtimeContext = createRuntimeContext({
     serviceManager,
     gatewayRuntime,
-    extensions: require(path.join(__dirname, "./src/extensions")).host,
+    extensions: require("./src/extensions").host,
   });
 
   if (stages.registerServices) {
@@ -449,85 +459,8 @@ async function bootWorld(options = {}) {
     }
   }
 
-  if (stages.startLiveEvents) {
-    // Live events use their own bounded, deadline-driven scheduler. They are not
-    // registered in the 100 ms space tick; observed content receives the shared
-    // space-runtime reference only when the feature is enabled.
-    try {
-      const liveEventRuntime = require(path.join(
-        __dirname,
-        "./src/space/liveEvents/liveEventRuntime",
-      ));
-      const liveEventStartOptions = config.liveEventsEnabled === true
-        ? { spaceRuntime: require(path.join(__dirname, "./src/space/runtime")) }
-        : {};
-      const startResult = liveEventRuntime.start(liveEventStartOptions);
-      if (
-        startResult &&
-        startResult.success === true &&
-        startResult.data &&
-        startResult.data.enabled === true
-      ) {
-        log.info(
-          `[LiveEvents] Scheduler ready: queued=${Number(startResult.data.queueSize) || 0}.`,
-        );
-        log.spacer();
-      }
-    } catch (err) {
-      log.err(`[LiveEvents] Failed startup: ${err.message}`);
-      log.spacer();
-    }
-  }
-
-  if (stages.startXEve) {
-    // X-Eve runs outside the 100 ms space tick. Its admission governor reads
-    // recent tick summaries and preserves queued economic work whenever gameplay
-    // latency is under pressure.
-    try {
-      const xEveRuntime = require(path.join(
-        __dirname,
-        "./src/services/xEve/xEveRuntime",
-      ));
-      const startResult = xEveRuntime.start({
-        spaceRuntime: require(path.join(__dirname, "./src/space/runtime")),
-      });
-      if (
-        !startResult ||
-        startResult.success !== true ||
-        !startResult.data ||
-        startResult.data.started !== true
-      ) {
-        throw new Error(startResult && startResult.errorMsg || "X_EVE_RUNTIME_NOT_READY");
-      }
-      if (
-        startResult &&
-        startResult.success === true &&
-        startResult.data &&
-        startResult.data.enabled === true
-      ) {
-        const reconcileResult = require(path.join(
-          __dirname,
-          "./src/services/xEve/xEveEventBridge",
-        )).reconcileRecentLivingEconomyEvents();
-        if (!reconcileResult || reconcileResult.success !== true) {
-          xEveRuntime.stop();
-          throw new Error(
-            `Living Economy journal reconciliation failed: ` +
-            `${reconcileResult && reconcileResult.errorMsg || "UNKNOWN"}` +
-            `${reconcileResult && reconcileResult.cause ? ` (${reconcileResult.cause})` : ""}`,
-          );
-        }
-        log.info(
-          `[X-Eve] Economic kernel ready: queued=${Number(startResult.data.scheduler.backlogTotal) || 0}.`,
-        );
-        log.spacer();
-      }
-    } catch (err) {
-      log.err(`[X-Eve] Failed startup: ${err.message}`);
-      log.spacer();
-      throw err;
-    }
-  }
+  if (stages.startLiveEvents) luBoot.startLiveEvents(luContext);
+  if (stages.startXEve) luBoot.startXEve(luContext);
 
   if (stages.startLogArchivePruning) {
     startLogArchivePruning();
@@ -607,6 +540,29 @@ async function bootWorld(options = {}) {
           ".",
       );
     }
+    // Repair saved mission state once, before anything reads it: the settlement
+    // recovery inside the scheduler start mutates missions, and the content-pack
+    // mission reconcile below reads them. A failure here is logged, not fatal.
+    try {
+      const missionStateReconcile = require(path.join(
+        __dirname,
+        "./src/services/agent/missionRuntimeState",
+      )).reconcileSavedMissionState();
+      log.info(
+        `[MissionState] Reconciled saved mission state: ` +
+          `${missionStateReconcile.charactersChecked} character(s) checked, ` +
+          `${missionStateReconcile.charactersRepaired} repaired, ` +
+          `${missionStateReconcile.retiredRecordsRemoved} retired record(s) removed.`,
+      );
+      for (const failure of missionStateReconcile.failedCharacters) {
+        log.err(
+          `[MissionState] Skipped character ${failure.characterID}: ${failure.error}`,
+        );
+      }
+    } catch (err) {
+      log.err(`[MissionState] Failed startup mission state reconcile: ${err.message}`);
+    }
+    luBoot.keepOldGasSites(luContext);
     const result = await productionSchedulerRuntime.start();
     log.info(
       `[DurableScheduler] Owners ready; reconciled bills=${result.billJobs} bounty=${result.bountyJobs} assetSafety=${result.assetSafetyJobs} industry=${result.industryJobs} marketExpiry=${result.marketExpiryJobs} skillQueue=${result.skillQueueJobs} expertSystems=${result.expertSystemJobs} raffles=${result.raffleJobs} calendar=${result.calendarJobs} globalSites=${result.globalSiteJobs} starbaseFuelTowers=${result.starbaseFuelTowers} starbaseFuelCycles=${result.starbaseFuelCyclesConsumed} starbaseFuelExhausted=${result.starbaseFuelExhaustedTowers} starbaseFuelFailures=${result.starbaseFuelReconciliationFailures} starbaseFuelOfflineCatchup=${result.starbaseFuelOfflineCatchupEnabled}.`,

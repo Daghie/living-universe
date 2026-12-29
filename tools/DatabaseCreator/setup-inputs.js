@@ -8,7 +8,7 @@ const OVERRIDE_PREFIX = `${ROOT}/overrides/`;
 const OVERRIDE_FILES = [...TABLE_OVERRIDES, "expertSystems", "missionPreferences", "exploration", "capitalNpcs", "npcStandings", "npcEncounters", "gasSiteEncounters", "miningMissionAuthoring", "airCapturedAuthoring", "trigDrifterSpawns", "storeDefaults", "skinrEconomy", "wormholes"].map((name) => OVERRIDE_PREFIX + name + ".json");
 const PROFILE_FILE = "tools/DatabaseCreator/client-static-profile.json";
 const EXTRACTION_PROFILE = "expanded";
-const SETUP_SCHEMA_VERSION = 34;
+const SETUP_SCHEMA_VERSION = 36;
 const GENERATED = new Set([
   "academyShipAuthority", "agentAuthority", "asteroidTypesBySolarSystemID", "characterCreationSchools",
   "capitalNpcAuthority", "clientEntityStandings", "clientJumpBridgeComponents", "clientMicroJumpComponents", "clientPvpFilaments",

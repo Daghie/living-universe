@@ -13,7 +13,7 @@ const PATCHES = P.PATCHES;
 // hold the release's raw endings, and the port merges the normalised tree, so the right
 // baseline is that release's upstream-eol-normalised commit. 303d71d3 = EveJS 261115.2 with
 // the 261108.1 endings (port 261115.2); it was the 0.12.6 copy 17a6c99 until then.
-const BASELINE_REV = '303d71d3';
+const BASELINE_REV = '7e3a71a6';
 
 let pass = 0, fail = 0;
 function check(label, cond, detail) {

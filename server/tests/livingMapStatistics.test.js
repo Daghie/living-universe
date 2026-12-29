@@ -219,6 +219,13 @@ function luFixture(actorCount = 1) {
   return { runtime, flight, actors, jump };
 }
 
+// GetHistory's rows as a client gets them at time `at`: the service reads the clock itself.
+function historyRowsAt(statID, hours, at) {
+  const clock = Date.now;
+  Date.now = () => at;
+  try { return MapService._testing.buildHistoryRows(statID, hours); } finally { Date.now = clock; }
+}
+
 test("J1: a LU gate jump counts once per hull at the system it arrives in", () => {
   activity._testing.setClock(() => T0);
   const f = luFixture(2);
@@ -242,7 +249,7 @@ test("J1 control: GetHistory jumps still carry the persisted player jumps and ad
   t.mock.method(mapTelemetryState, "listJumpHistoryRows", () => [[S1, 2, 0, 0], [S2, 1, 0, 0]]);
   activity.recordJump(S2, 3, T0);
   activity.recordJump(S3, 1, T0);
-  const rows = MapService._testing.buildHistoryRows(1, 1, T0);
+  const rows = historyRowsAt(1, 1, T0);
   assert.deepEqual(rows.map((row) => row.slice(0, 2)), [[S1, 2], [S2, 4], [S3, 1]]);
 });
 
@@ -268,7 +275,7 @@ test("K1: GetHistory kills add the LU losses as ship kills (not faction, not pod
   activity._testing.setClock(() => T0);
   activity.recordKill(S1, T0);
   activity.recordKill(S1, T0);
-  const rows = MapService._testing.buildHistoryRows(3, 1, T0);
+  const rows = historyRowsAt(3, 1, T0);
   assert.deepEqual(rows.find((row) => row[0] === S1), [S1, 2, 0, 0]);
 });
 
@@ -482,7 +489,7 @@ test("M4: GetHistory visits each requested bucket entry at most once, and none i
   const now = T0 + 23 * HOUR;
   const read = (hours, at, maxVisits) => {
     const before = visited, calls = persisted.mock.callCount();
-    const rows = MapService._testing.buildHistoryRows(1, hours, at);
+    const rows = historyRowsAt(1, hours, at);
     assert.deepEqual(rows, Array.from({ length: systems }, (_, i) => [KEY + i, hours, 0, 0]), "every system has the requested hours of jumps");
     assert.equal(persisted.mock.callCount() - calls, 1, "one persisted player-history read per request");
     if (maxVisits > 0) assert.ok(visited > before, "the cold-read spy observed bucket entries");

@@ -211,7 +211,7 @@ What the client cannot tell you:
   flight. A "there is a Guristas camp two jumps out" readout is derivable from data already on disk.
 
 The only readout that exists today is `/population status`, which prints one global aggregate to
-chat (`chatCommands.js:542`). There is no system-scoped view anywhere in the stack.
+chat (`chatCommands.js:519`). There is no system-scoped view anywhere in the stack.
 
 ## Bolting it onto LU-Monitor
 

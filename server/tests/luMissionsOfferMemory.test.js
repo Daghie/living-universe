@@ -5,7 +5,7 @@
 // rows (newest first), the last offered mission ID per agent and the mission sequence. Offers go through the real
 // framework provider, so the third argument of the stock seam is part of what is tested.
 
-require("./helpers/testEnv")();
+require("./helpers/testEnv")({ missionsOfferSharePercent: 100 }); // LU offers every time here; the mix: luMissionsOfferMix.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

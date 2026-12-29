@@ -22,10 +22,17 @@ test("every audited pair has a frozen, explicit policy", () => {
   // with the browser chat gateway, 718 since EveJS 261018.1 added
   // invbroker.ImportExportWithPlanet, 730 since EveJS 261126.2 added 12 pairs,
   // 731 since EveJS 261130.2 added skillHandler.RespecCharacter
-  // (calendar edits, store/fast-checkout reads, PLEX vault, FW/insurgency reads);
+  // (calendar edits, store/fast-checkout reads, PLEX vault, FW/insurgency reads),
+  // 733 since EveJS 261223.2 added config.GetOldStationData and
+  // RWManager.solarsystem_contains_rw_instances (two reads, checked below);
   // the contract file carries the same count.
-  assert.equal(WEB_CALL_POLICIES.length, 731);
-  assert.equal(new Set(WEB_CALL_POLICIES.map(p => `${p.service} ${p.method}`)).size, 731);
+  assert.equal(WEB_CALL_POLICIES.length, 733);
+  assert.equal(new Set(WEB_CALL_POLICIES.map(p => `${p.service} ${p.method}`)).size, 733);
+  for (const pair of ["config.GetOldStationData", "RWManager.solarsystem_contains_rw_instances"]) {
+    const policy = WEB_CALL_POLICIES.find(p => `${p.service}.${p.method}` === pair);
+    assert.ok(policy, `${pair} has a policy`);
+    assert.deepEqual([policy.kind, policy.scope, [...policy.paths]], ["read", "character", ["call"]], pair);
+  }
   for (const policy of WEB_CALL_POLICIES) {
     assert.ok(Object.isFrozen(policy));
     assert.ok(Object.isFrozen(policy.paths));
@@ -37,7 +44,7 @@ test("every audited pair has a frozen, explicit policy", () => {
   }
 });
 
-// Everything above holds the table against itself: 731 entries, unique keys,
+// Everything above holds the table against itself: 733 entries, unique keys,
 // legal kinds. None of it ever opens a service class, so a listed pair whose
 // handler was renamed or deleted was a green suite and a runtime 404 -- and the
 // table is the security surface for every call the browser makes.

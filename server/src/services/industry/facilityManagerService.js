@@ -30,7 +30,9 @@ const {
 } = require(path.join(__dirname, "./industryRuntimeState"));
 const {
   INDUSTRY_ACTIVITY,
+  ITEM_FLAG_CORP_DELIVERIES,
 } = require(path.join(__dirname, "./industryConstants"));
+const structureState = require(path.join(__dirname, "../structure/structureState"));
 const {
   notifyFacilitiesUpdated,
 } = require(path.join(__dirname, "./industryNotifications"));
@@ -119,16 +121,22 @@ class FacilityManagerService extends BaseService {
   }
 
   Handle_GetFacilityLocations(args, session) {
-    const facilityID = args && args.length > 0 ? args[0] : null;
+    const facilityID = toInt(args && args.length > 0 ? args[0] : null, 0);
     const ownerID = args && args.length > 1 ? args[1] : null;
     const blueprint = args && args.length > 2 ? getBlueprintByItemID(args[2]) : null;
+    const omitStructureCorpDeliveries = !session?.isWebGatewaySession &&
+      Boolean(structureState.getStructureByID(facilityID, { refresh: false }));
     return buildList(
       resolveFacilityLocations(
-        toInt(facilityID, 0),
+        facilityID,
         toInt(ownerID, 0),
         blueprint,
         session,
-      ).map((location) => buildLocationPayload(location)),
+      )
+        .filter((location) => (
+          !omitStructureCorpDeliveries || location.flagID !== ITEM_FLAG_CORP_DELIVERIES
+        ))
+        .map((location) => buildLocationPayload(location)),
     );
   }
 }

@@ -18,38 +18,182 @@
           "key": "perimeter_sleepers",
           "label": "Perimeter Sleepers",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
+          "spawnQuery": "sleepers_deadspace",
           "amount": 5,
           "deadspace": false,
-          "trigger": "on_load",
+          "trigger": "timer",
           "countdownSeconds": null,
           "lootProfile": "sleeper_blue_loot",
           "lootTags": [
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+            "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+          ],
           "waveIndex": 1,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 5,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3555:perimeter_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3555:perimeter_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3555:perimeter_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3555:perimeter_sleepers:4",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Watchman",
+              "profileID": "parity_sleeper_30210_emergent_watchman",
+              "typeID": 30210,
+              "name": "Emergent Watchman",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3555:perimeter_sleepers:5",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Watchman",
+              "profileID": "parity_sleeper_30210_emergent_watchman",
+              "typeID": 30210,
+              "name": "Emergent Watchman",
+              "exactShipProfile": true
+            }
+          ],
+          "delaySeconds": 900
         }
       ],
       "encounter": {
         "key": "perimeter_sleepers",
         "label": "Perimeter Sleepers",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
+        "spawnQuery": "sleepers_deadspace",
         "amount": 5,
         "deadspace": false,
-        "trigger": "on_load",
+        "trigger": "timer",
         "countdownSeconds": null,
         "lootProfile": "sleeper_blue_loot",
         "lootTags": [
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+          "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 5,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3555:perimeter_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3555:perimeter_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3555:perimeter_sleepers:3",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3555:perimeter_sleepers:4",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Watchman",
+            "profileID": "parity_sleeper_30210_emergent_watchman",
+            "typeID": 30210,
+            "name": "Emergent Watchman",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3555:perimeter_sleepers:5",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Watchman",
+            "profileID": "parity_sleeper_30210_emergent_watchman",
+            "typeID": 30210,
+            "name": "Emergent Watchman",
+            "exactShipProfile": true
+          }
+        ],
+        "delaySeconds": 900
       },
       "lootProfiles": [
         {
@@ -85,38 +229,130 @@
           "key": "perimeter_sleepers",
           "label": "Perimeter Sleepers",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
+          "spawnQuery": "sleepers_deadspace",
           "amount": 3,
           "deadspace": false,
-          "trigger": "on_load",
+          "trigger": "timer",
           "countdownSeconds": null,
           "lootProfile": "sleeper_blue_loot",
           "lootTags": [
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+            "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+          ],
           "waveIndex": 1,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 3,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3556:perimeter_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Escort",
+              "profileID": "parity_sleeper_30211_emergent_escort",
+              "typeID": 30211,
+              "name": "Emergent Escort",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3556:perimeter_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Escort",
+              "profileID": "parity_sleeper_30211_emergent_escort",
+              "typeID": 30211,
+              "name": "Emergent Escort",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3556:perimeter_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Watchman",
+              "profileID": "parity_sleeper_30201_awakened_watchman",
+              "typeID": 30201,
+              "name": "Awakened Watchman",
+              "exactShipProfile": true
+            }
+          ],
+          "delaySeconds": 900
         }
       ],
       "encounter": {
         "key": "perimeter_sleepers",
         "label": "Perimeter Sleepers",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
+        "spawnQuery": "sleepers_deadspace",
         "amount": 3,
         "deadspace": false,
-        "trigger": "on_load",
+        "trigger": "timer",
         "countdownSeconds": null,
         "lootProfile": "sleeper_blue_loot",
         "lootTags": [
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+          "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 3,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3556:perimeter_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Escort",
+            "profileID": "parity_sleeper_30211_emergent_escort",
+            "typeID": 30211,
+            "name": "Emergent Escort",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3556:perimeter_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Escort",
+            "profileID": "parity_sleeper_30211_emergent_escort",
+            "typeID": 30211,
+            "name": "Emergent Escort",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3556:perimeter_sleepers:3",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Watchman",
+            "profileID": "parity_sleeper_30201_awakened_watchman",
+            "typeID": 30201,
+            "name": "Awakened Watchman",
+            "exactShipProfile": true
+          }
+        ],
+        "delaySeconds": 900
       },
       "lootProfiles": [
         {
@@ -152,38 +388,104 @@
           "key": "perimeter_sleepers",
           "label": "Perimeter Sleepers",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
+          "spawnQuery": "sleepers_deadspace",
           "amount": 2,
           "deadspace": false,
-          "trigger": "on_load",
+          "trigger": "timer",
           "countdownSeconds": null,
           "lootProfile": "sleeper_blue_loot",
           "lootTags": [
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+            "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+          ],
           "waveIndex": 1,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 2,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3557:perimeter_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Patroller",
+              "profileID": "parity_sleeper_30200_awakened_patroller",
+              "typeID": 30200,
+              "name": "Awakened Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3557:perimeter_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Patroller",
+              "profileID": "parity_sleeper_30200_awakened_patroller",
+              "typeID": 30200,
+              "name": "Awakened Patroller",
+              "exactShipProfile": true
+            }
+          ],
+          "delaySeconds": 900
         }
       ],
       "encounter": {
         "key": "perimeter_sleepers",
         "label": "Perimeter Sleepers",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
+        "spawnQuery": "sleepers_deadspace",
         "amount": 2,
         "deadspace": false,
-        "trigger": "on_load",
+        "trigger": "timer",
         "countdownSeconds": null,
         "lootProfile": "sleeper_blue_loot",
         "lootTags": [
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+          "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 2,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3557:perimeter_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Patroller",
+            "profileID": "parity_sleeper_30200_awakened_patroller",
+            "typeID": 30200,
+            "name": "Awakened Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3557:perimeter_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Patroller",
+            "profileID": "parity_sleeper_30200_awakened_patroller",
+            "typeID": 30200,
+            "name": "Awakened Patroller",
+            "exactShipProfile": true
+          }
+        ],
+        "delaySeconds": 900
       },
       "lootProfiles": [
         {
@@ -219,38 +521,208 @@
           "key": "perimeter_sleepers",
           "label": "Perimeter Sleepers",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
-          "amount": 4,
+          "spawnQuery": "sleepers_deadspace",
+          "amount": 6,
           "deadspace": false,
-          "trigger": "on_load",
+          "trigger": "timer",
           "countdownSeconds": null,
           "lootProfile": "sleeper_blue_loot",
           "lootTags": [
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+            "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+          ],
           "waveIndex": 1,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 6,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3558:perimeter_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3558:perimeter_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3558:perimeter_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3558:perimeter_sleepers:4",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Watchman",
+              "profileID": "parity_sleeper_30210_emergent_watchman",
+              "typeID": 30210,
+              "name": "Emergent Watchman",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3558:perimeter_sleepers:5",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Watchman",
+              "profileID": "parity_sleeper_30210_emergent_watchman",
+              "typeID": 30210,
+              "name": "Emergent Watchman",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3558:perimeter_sleepers:6",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Watchman",
+              "profileID": "parity_sleeper_30210_emergent_watchman",
+              "typeID": 30210,
+              "name": "Emergent Watchman",
+              "exactShipProfile": true
+            }
+          ],
+          "delaySeconds": 900
         }
       ],
       "encounter": {
         "key": "perimeter_sleepers",
         "label": "Perimeter Sleepers",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
-        "amount": 4,
+        "spawnQuery": "sleepers_deadspace",
+        "amount": 6,
         "deadspace": false,
-        "trigger": "on_load",
+        "trigger": "timer",
         "countdownSeconds": null,
         "lootProfile": "sleeper_blue_loot",
         "lootTags": [
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+          "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 6,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3558:perimeter_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3558:perimeter_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3558:perimeter_sleepers:3",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3558:perimeter_sleepers:4",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Watchman",
+            "profileID": "parity_sleeper_30210_emergent_watchman",
+            "typeID": 30210,
+            "name": "Emergent Watchman",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3558:perimeter_sleepers:5",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Watchman",
+            "profileID": "parity_sleeper_30210_emergent_watchman",
+            "typeID": 30210,
+            "name": "Emergent Watchman",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3558:perimeter_sleepers:6",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Watchman",
+            "profileID": "parity_sleeper_30210_emergent_watchman",
+            "typeID": 30210,
+            "name": "Emergent Watchman",
+            "exactShipProfile": true
+          }
+        ],
+        "delaySeconds": 900
       },
       "lootProfiles": [
         {
@@ -286,38 +758,208 @@
           "key": "perimeter_sleepers",
           "label": "Perimeter Sleepers",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
-          "amount": 3,
+          "spawnQuery": "sleepers_deadspace",
+          "amount": 6,
           "deadspace": false,
-          "trigger": "on_load",
+          "trigger": "timer",
           "countdownSeconds": null,
           "lootProfile": "sleeper_blue_loot",
           "lootTags": [
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+            "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+          ],
           "waveIndex": 1,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 6,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3559:perimeter_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3559:perimeter_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3559:perimeter_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Patroller",
+              "profileID": "parity_sleeper_30209_emergent_patroller",
+              "typeID": 30209,
+              "name": "Emergent Patroller",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3559:perimeter_sleepers:4",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Watchman",
+              "profileID": "parity_sleeper_30210_emergent_watchman",
+              "typeID": 30210,
+              "name": "Emergent Watchman",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3559:perimeter_sleepers:5",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Watchman",
+              "profileID": "parity_sleeper_30210_emergent_watchman",
+              "typeID": 30210,
+              "name": "Emergent Watchman",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3559:perimeter_sleepers:6",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Watchman",
+              "profileID": "parity_sleeper_30210_emergent_watchman",
+              "typeID": 30210,
+              "name": "Emergent Watchman",
+              "exactShipProfile": true
+            }
+          ],
+          "delaySeconds": 900
         }
       ],
       "encounter": {
         "key": "perimeter_sleepers",
         "label": "Perimeter Sleepers",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
-        "amount": 3,
+        "spawnQuery": "sleepers_deadspace",
+        "amount": 6,
         "deadspace": false,
-        "trigger": "on_load",
+        "trigger": "timer",
         "countdownSeconds": null,
         "lootProfile": "sleeper_blue_loot",
         "lootTags": [
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+          "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 6,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3559:perimeter_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3559:perimeter_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3559:perimeter_sleepers:3",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Patroller",
+            "profileID": "parity_sleeper_30209_emergent_patroller",
+            "typeID": 30209,
+            "name": "Emergent Patroller",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3559:perimeter_sleepers:4",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Watchman",
+            "profileID": "parity_sleeper_30210_emergent_watchman",
+            "typeID": 30210,
+            "name": "Emergent Watchman",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3559:perimeter_sleepers:5",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Watchman",
+            "profileID": "parity_sleeper_30210_emergent_watchman",
+            "typeID": 30210,
+            "name": "Emergent Watchman",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3559:perimeter_sleepers:6",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Watchman",
+            "profileID": "parity_sleeper_30210_emergent_watchman",
+            "typeID": 30210,
+            "name": "Emergent Watchman",
+            "exactShipProfile": true
+          }
+        ],
+        "delaySeconds": 900
       },
       "lootProfiles": [
         {
@@ -353,25 +995,97 @@
           "key": "frontier_initial_sleepers",
           "label": "Initial Sleepers",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
+          "spawnQuery": "sleepers_deadspace",
           "amount": 5,
           "deadspace": false,
-          "trigger": "on_load",
+          "trigger": "timer",
           "countdownSeconds": null,
           "lootProfile": "sleeper_blue_loot",
           "lootTags": [
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+            "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+          ],
           "waveIndex": 1,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 5,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3560:frontier_initial_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Defender",
+              "profileID": "parity_sleeper_30212_emergent_defender",
+              "typeID": 30212,
+              "name": "Emergent Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3560:frontier_initial_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Defender",
+              "profileID": "parity_sleeper_30212_emergent_defender",
+              "typeID": 30212,
+              "name": "Emergent Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3560:frontier_initial_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Defender",
+              "profileID": "parity_sleeper_30212_emergent_defender",
+              "typeID": 30212,
+              "name": "Emergent Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3560:frontier_initial_sleepers:4",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Defender",
+              "profileID": "parity_sleeper_30203_awakened_defender",
+              "typeID": 30203,
+              "name": "Awakened Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3560:frontier_initial_sleepers:5",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Defender",
+              "profileID": "parity_sleeper_30203_awakened_defender",
+              "typeID": 30203,
+              "name": "Awakened Defender",
+              "exactShipProfile": true
+            }
+          ],
+          "delaySeconds": 900
         },
         {
           "key": "frontier_second_sleepers",
           "label": "Second Wave",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
+          "spawnQuery": "sleepers_deadspace",
           "amount": 5,
           "deadspace": false,
           "trigger": "wave_cleared",
@@ -381,28 +1095,170 @@
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab"
+          ],
           "waveIndex": 2,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 5,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3560:frontier_second_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Defender",
+              "profileID": "parity_sleeper_30212_emergent_defender",
+              "typeID": 30212,
+              "name": "Emergent Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3560:frontier_second_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Defender",
+              "profileID": "parity_sleeper_30212_emergent_defender",
+              "typeID": 30212,
+              "name": "Emergent Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3560:frontier_second_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Defender",
+              "profileID": "parity_sleeper_30212_emergent_defender",
+              "typeID": 30212,
+              "name": "Emergent Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3560:frontier_second_sleepers:4",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Defender",
+              "profileID": "parity_sleeper_30203_awakened_defender",
+              "typeID": 30203,
+              "name": "Awakened Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3560:frontier_second_sleepers:5",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Defender",
+              "profileID": "parity_sleeper_30203_awakened_defender",
+              "typeID": 30203,
+              "name": "Awakened Defender",
+              "exactShipProfile": true
+            }
+          ]
         }
       ],
       "encounter": {
         "key": "frontier_initial_sleepers",
         "label": "Initial Sleepers",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
+        "spawnQuery": "sleepers_deadspace",
         "amount": 5,
         "deadspace": false,
-        "trigger": "on_load",
+        "trigger": "timer",
         "countdownSeconds": null,
         "lootProfile": "sleeper_blue_loot",
         "lootTags": [
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+          "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 5,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3560:frontier_initial_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Defender",
+            "profileID": "parity_sleeper_30212_emergent_defender",
+            "typeID": 30212,
+            "name": "Emergent Defender",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3560:frontier_initial_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Defender",
+            "profileID": "parity_sleeper_30212_emergent_defender",
+            "typeID": 30212,
+            "name": "Emergent Defender",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3560:frontier_initial_sleepers:3",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Defender",
+            "profileID": "parity_sleeper_30212_emergent_defender",
+            "typeID": 30212,
+            "name": "Emergent Defender",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3560:frontier_initial_sleepers:4",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Defender",
+            "profileID": "parity_sleeper_30203_awakened_defender",
+            "typeID": 30203,
+            "name": "Awakened Defender",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3560:frontier_initial_sleepers:5",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Defender",
+            "profileID": "parity_sleeper_30203_awakened_defender",
+            "typeID": 30203,
+            "name": "Awakened Defender",
+            "exactShipProfile": true
+          }
+        ],
+        "delaySeconds": 900
       },
       "lootProfiles": [
         {
@@ -438,56 +1294,260 @@
           "key": "frontier_initial_sleepers",
           "label": "Initial Sleepers",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
-          "amount": 5,
+          "spawnQuery": "sleepers_deadspace",
+          "amount": 8,
           "deadspace": false,
-          "trigger": "on_load",
+          "trigger": "timer",
           "countdownSeconds": null,
           "lootProfile": "sleeper_blue_loot",
           "lootTags": [
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+            "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+          ],
           "waveIndex": 1,
-          "roomKey": null
-        },
-        {
-          "key": "frontier_second_sleepers",
-          "label": "Second Wave",
-          "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
-          "amount": 5,
-          "deadspace": false,
-          "trigger": "wave_cleared",
-          "countdownSeconds": null,
-          "lootProfile": "sleeper_blue_loot",
-          "lootTags": [
-            "blue_loot",
-            "salvage"
+          "roomKey": null,
+          "maxSpawnEntries": 8,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3561:frontier_initial_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Defender",
+              "profileID": "parity_sleeper_30203_awakened_defender",
+              "typeID": 30203,
+              "name": "Awakened Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3561:frontier_initial_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Defender",
+              "profileID": "parity_sleeper_30203_awakened_defender",
+              "typeID": 30203,
+              "name": "Awakened Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3561:frontier_initial_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Defender",
+              "profileID": "parity_sleeper_30203_awakened_defender",
+              "typeID": 30203,
+              "name": "Awakened Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3561:frontier_initial_sleepers:4",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Defender",
+              "profileID": "parity_sleeper_30203_awakened_defender",
+              "typeID": 30203,
+              "name": "Awakened Defender",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3561:frontier_initial_sleepers:5",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Upholder",
+              "profileID": "parity_sleeper_30204_awakened_upholder",
+              "typeID": 30204,
+              "name": "Awakened Upholder",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3561:frontier_initial_sleepers:6",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Upholder",
+              "profileID": "parity_sleeper_30204_awakened_upholder",
+              "typeID": 30204,
+              "name": "Awakened Upholder",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3561:frontier_initial_sleepers:7",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Upholder",
+              "profileID": "parity_sleeper_30204_awakened_upholder",
+              "typeID": 30204,
+              "name": "Awakened Upholder",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3561:frontier_initial_sleepers:8",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "cruiser",
+              "commander": false,
+              "label": "Awakened Upholder",
+              "profileID": "parity_sleeper_30204_awakened_upholder",
+              "typeID": 30204,
+              "name": "Awakened Upholder",
+              "exactShipProfile": true
+            }
           ],
-          "notes": [],
-          "waveIndex": 2,
-          "roomKey": null
+          "delaySeconds": 900
         }
       ],
       "encounter": {
         "key": "frontier_initial_sleepers",
         "label": "Initial Sleepers",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
-        "amount": 5,
+        "spawnQuery": "sleepers_deadspace",
+        "amount": 8,
         "deadspace": false,
-        "trigger": "on_load",
+        "trigger": "timer",
         "countdownSeconds": null,
         "lootProfile": "sleeper_blue_loot",
         "lootTags": [
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+          "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 8,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3561:frontier_initial_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Defender",
+            "profileID": "parity_sleeper_30203_awakened_defender",
+            "typeID": 30203,
+            "name": "Awakened Defender",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3561:frontier_initial_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Defender",
+            "profileID": "parity_sleeper_30203_awakened_defender",
+            "typeID": 30203,
+            "name": "Awakened Defender",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3561:frontier_initial_sleepers:3",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Defender",
+            "profileID": "parity_sleeper_30203_awakened_defender",
+            "typeID": 30203,
+            "name": "Awakened Defender",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3561:frontier_initial_sleepers:4",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Defender",
+            "profileID": "parity_sleeper_30203_awakened_defender",
+            "typeID": 30203,
+            "name": "Awakened Defender",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3561:frontier_initial_sleepers:5",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Upholder",
+            "profileID": "parity_sleeper_30204_awakened_upholder",
+            "typeID": 30204,
+            "name": "Awakened Upholder",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3561:frontier_initial_sleepers:6",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Upholder",
+            "profileID": "parity_sleeper_30204_awakened_upholder",
+            "typeID": 30204,
+            "name": "Awakened Upholder",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3561:frontier_initial_sleepers:7",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Upholder",
+            "profileID": "parity_sleeper_30204_awakened_upholder",
+            "typeID": 30204,
+            "name": "Awakened Upholder",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3561:frontier_initial_sleepers:8",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "cruiser",
+            "commander": false,
+            "label": "Awakened Upholder",
+            "profileID": "parity_sleeper_30204_awakened_upholder",
+            "typeID": 30204,
+            "name": "Awakened Upholder",
+            "exactShipProfile": true
+          }
+        ],
+        "delaySeconds": 900
       },
       "lootProfiles": [
         {
@@ -523,38 +1583,156 @@
           "key": "instrumental_core_sleepers",
           "label": "Sleeper Guardians",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
+          "spawnQuery": "sleepers_deadspace",
           "amount": 4,
           "deadspace": false,
-          "trigger": "on_load",
+          "trigger": "timer",
           "countdownSeconds": null,
           "lootProfile": "sleeper_blue_loot",
           "lootTags": [
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+            "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+          ],
           "waveIndex": 1,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 4,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3562:instrumental_core_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "battleship",
+              "commander": false,
+              "label": "Sleepless Sentinel",
+              "profileID": "parity_sleeper_30196_sleepless_sentinel",
+              "typeID": 30196,
+              "name": "Sleepless Sentinel",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3562:instrumental_core_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "battleship",
+              "commander": false,
+              "label": "Sleepless Sentinel",
+              "profileID": "parity_sleeper_30196_sleepless_sentinel",
+              "typeID": 30196,
+              "name": "Sleepless Sentinel",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3562:instrumental_core_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "battleship",
+              "commander": false,
+              "label": "Sleepless Sentinel",
+              "profileID": "parity_sleeper_30196_sleepless_sentinel",
+              "typeID": 30196,
+              "name": "Sleepless Sentinel",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3562:instrumental_core_sleepers:4",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "battleship",
+              "commander": false,
+              "label": "Sleepless Sentinel",
+              "profileID": "parity_sleeper_30196_sleepless_sentinel",
+              "typeID": 30196,
+              "name": "Sleepless Sentinel",
+              "exactShipProfile": true
+            }
+          ],
+          "delaySeconds": 900
         }
       ],
       "encounter": {
         "key": "instrumental_core_sleepers",
         "label": "Sleeper Guardians",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
+        "spawnQuery": "sleepers_deadspace",
         "amount": 4,
         "deadspace": false,
-        "trigger": "on_load",
+        "trigger": "timer",
         "countdownSeconds": null,
         "lootProfile": "sleeper_blue_loot",
         "lootTags": [
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab",
+          "TQ: undefended on warp-in, Sleepers arrive about 15-20 minutes later (EVE University, Gas cloud harvesting)"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 4,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3562:instrumental_core_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "battleship",
+            "commander": false,
+            "label": "Sleepless Sentinel",
+            "profileID": "parity_sleeper_30196_sleepless_sentinel",
+            "typeID": 30196,
+            "name": "Sleepless Sentinel",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3562:instrumental_core_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "battleship",
+            "commander": false,
+            "label": "Sleepless Sentinel",
+            "profileID": "parity_sleeper_30196_sleepless_sentinel",
+            "typeID": 30196,
+            "name": "Sleepless Sentinel",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3562:instrumental_core_sleepers:3",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "battleship",
+            "commander": false,
+            "label": "Sleepless Sentinel",
+            "profileID": "parity_sleeper_30196_sleepless_sentinel",
+            "typeID": 30196,
+            "name": "Sleepless Sentinel",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3562:instrumental_core_sleepers:4",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "battleship",
+            "commander": false,
+            "label": "Sleepless Sentinel",
+            "profileID": "parity_sleeper_30196_sleepless_sentinel",
+            "typeID": 30196,
+            "name": "Sleepless Sentinel",
+            "exactShipProfile": true
+          }
+        ],
+        "delaySeconds": 900
       },
       "lootProfiles": [
         {
@@ -590,7 +1768,7 @@
           "key": "vital_core_delayed_sleepers",
           "label": "Delayed Sleeper Response",
           "supported": true,
-          "spawnQuery": "npc_deadspace_hostiles",
+          "spawnQuery": "sleepers_deadspace",
           "amount": 8,
           "deadspace": false,
           "trigger": "visible_countdown",
@@ -600,16 +1778,125 @@
             "blue_loot",
             "salvage"
           ],
-          "notes": [],
+          "notes": [
+            "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab"
+          ],
           "waveIndex": 1,
-          "roomKey": null
+          "roomKey": null,
+          "maxSpawnEntries": 8,
+          "spawnEntries": [
+            {
+              "key": "tq-gas:3563:vital_core_delayed_sleepers:1",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Keeper",
+              "profileID": "parity_sleeper_30216_emergent_keeper",
+              "typeID": 30216,
+              "name": "Emergent Keeper",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3563:vital_core_delayed_sleepers:2",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Keeper",
+              "profileID": "parity_sleeper_30216_emergent_keeper",
+              "typeID": 30216,
+              "name": "Emergent Keeper",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3563:vital_core_delayed_sleepers:3",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Keeper",
+              "profileID": "parity_sleeper_30216_emergent_keeper",
+              "typeID": 30216,
+              "name": "Emergent Keeper",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3563:vital_core_delayed_sleepers:4",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "frigate",
+              "commander": false,
+              "label": "Emergent Keeper",
+              "profileID": "parity_sleeper_30216_emergent_keeper",
+              "typeID": 30216,
+              "name": "Emergent Keeper",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3563:vital_core_delayed_sleepers:5",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "battleship",
+              "commander": false,
+              "label": "Sleepless Keeper",
+              "profileID": "parity_sleeper_30197_sleepless_keeper",
+              "typeID": 30197,
+              "name": "Sleepless Keeper",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3563:vital_core_delayed_sleepers:6",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "battleship",
+              "commander": false,
+              "label": "Sleepless Keeper",
+              "profileID": "parity_sleeper_30197_sleepless_keeper",
+              "typeID": 30197,
+              "name": "Sleepless Keeper",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3563:vital_core_delayed_sleepers:7",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "battleship",
+              "commander": false,
+              "label": "Sleepless Keeper",
+              "profileID": "parity_sleeper_30197_sleepless_keeper",
+              "typeID": 30197,
+              "name": "Sleepless Keeper",
+              "exactShipProfile": true
+            },
+            {
+              "key": "tq-gas:3563:vital_core_delayed_sleepers:8",
+              "entityKind": "npc",
+              "role": "pirate_ship",
+              "factionKey": "sleepers",
+              "hullClass": "battleship",
+              "commander": false,
+              "label": "Sleepless Keeper",
+              "profileID": "parity_sleeper_30197_sleepless_keeper",
+              "typeID": 30197,
+              "name": "Sleepless Keeper",
+              "exactShipProfile": true
+            }
+          ]
         }
       ],
       "encounter": {
         "key": "vital_core_delayed_sleepers",
         "label": "Delayed Sleeper Response",
         "supported": true,
-        "spawnQuery": "npc_deadspace_hostiles",
+        "spawnQuery": "sleepers_deadspace",
         "amount": 8,
         "deadspace": false,
         "trigger": "visible_countdown",
@@ -619,9 +1906,118 @@
           "blue_loot",
           "salvage"
         ],
-        "notes": [],
+        "notes": [
+          "TQ roster: EVE University wormhole site page and the wormhole PvE guide 1.5 Gas tab"
+        ],
         "waveIndex": 1,
-        "roomKey": null
+        "roomKey": null,
+        "maxSpawnEntries": 8,
+        "spawnEntries": [
+          {
+            "key": "tq-gas:3563:vital_core_delayed_sleepers:1",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Keeper",
+            "profileID": "parity_sleeper_30216_emergent_keeper",
+            "typeID": 30216,
+            "name": "Emergent Keeper",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3563:vital_core_delayed_sleepers:2",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Keeper",
+            "profileID": "parity_sleeper_30216_emergent_keeper",
+            "typeID": 30216,
+            "name": "Emergent Keeper",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3563:vital_core_delayed_sleepers:3",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Keeper",
+            "profileID": "parity_sleeper_30216_emergent_keeper",
+            "typeID": 30216,
+            "name": "Emergent Keeper",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3563:vital_core_delayed_sleepers:4",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "frigate",
+            "commander": false,
+            "label": "Emergent Keeper",
+            "profileID": "parity_sleeper_30216_emergent_keeper",
+            "typeID": 30216,
+            "name": "Emergent Keeper",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3563:vital_core_delayed_sleepers:5",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "battleship",
+            "commander": false,
+            "label": "Sleepless Keeper",
+            "profileID": "parity_sleeper_30197_sleepless_keeper",
+            "typeID": 30197,
+            "name": "Sleepless Keeper",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3563:vital_core_delayed_sleepers:6",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "battleship",
+            "commander": false,
+            "label": "Sleepless Keeper",
+            "profileID": "parity_sleeper_30197_sleepless_keeper",
+            "typeID": 30197,
+            "name": "Sleepless Keeper",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3563:vital_core_delayed_sleepers:7",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "battleship",
+            "commander": false,
+            "label": "Sleepless Keeper",
+            "profileID": "parity_sleeper_30197_sleepless_keeper",
+            "typeID": 30197,
+            "name": "Sleepless Keeper",
+            "exactShipProfile": true
+          },
+          {
+            "key": "tq-gas:3563:vital_core_delayed_sleepers:8",
+            "entityKind": "npc",
+            "role": "pirate_ship",
+            "factionKey": "sleepers",
+            "hullClass": "battleship",
+            "commander": false,
+            "label": "Sleepless Keeper",
+            "profileID": "parity_sleeper_30197_sleepless_keeper",
+            "typeID": 30197,
+            "name": "Sleepless Keeper",
+            "exactShipProfile": true
+          }
+        ]
       },
       "hazards": [
         {

@@ -143,22 +143,24 @@ test("X5 premium cap: 10% of doctrine slots plus one spare; replacements always 
   assert.equal(exoticIndustry.premiumGate({ good: { typeID: 2185 }, station: {} }, 0).allowed, true);
 });
 
-test("X9: wreck salvage can now yield Tangled Power Conduit and Defective Current Pump", () => {
-  const pools = salvager._testing.SALVAGE_POOLS_BY_FACTION;
-  const has = (faction, typeID) => pools[faction].some(entry => entry.typeID === typeID && !entry.minSize);
-  assert.ok(has("blood", 25592) && has("sansha", 25592), "Defective Current Pump from Blood Raider and Sansha wrecks");
-  assert.ok(has("guristas", 25594) && has("serpentis", 25594), "Tangled Power Conduit from Guristas and Serpentis wrecks");
-  // Drive the real reward roll until both appear for a small wreck of each faction.
-  const seen = new Set();
-  for (const [name, faction] of [["Guristas Pithi Wreck", "guristas"], ["Corpii Wreck", "blood"]]) {
+test("X9: both rig salvage parts can be had: Blood Raider and Sansha wrecks yield them (stock's table)", () => {
+  const drops = (itemName) => {
     let state = 1;
     const random = () => { state = (state * 48271) % 2147483647; return state / 2147483647; };
+    const seen = new Set();
     for (let roll = 0; roll < 400; roll += 1) {
-      for (const entry of salvager._testing.buildSalvageRewardEntries({ kind: "wreck", itemID: 1, itemName: name },
-        { itemRecord: { itemName: name }, callbacks: { random } })) seen.add(entry.itemType);
+      for (const entry of salvager._testing.buildSalvageRewardEntries({ kind: "wreck", itemID: 1, itemName },
+        { itemRecord: { itemName }, callbacks: { random } })) seen.add(entry.itemType);
     }
+    return seen;
+  };
+  for (const [name, faction] of [["Blood Small Wreck", "blood"], ["Sansha Small Wreck", "sansha"]]) {
     assert.equal(salvager._testing.classifyWreckFaction({ itemName: name }, { itemName: name }), faction);
+    const seen = drops(name);
+    assert.ok(seen.has(25592), `${name}: Defective Current Pump`);
+    assert.ok(seen.has(25594), `${name}: Tangled Power Conduit`);
   }
-  assert.ok(seen.has(25594), "Tangled Power Conduit dropped");
-  assert.ok(seen.has(25592), "Defective Current Pump dropped");
+  // Owner rule 23 Dec: salvage is stock's. LU 1.0.2's extra parts from Guristas wrecks are gone.
+  const guristas = drops("Guristas Small Wreck");
+  assert.ok(guristas.size > 0 && !guristas.has(25592) && !guristas.has(25594));
 });

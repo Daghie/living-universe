@@ -273,6 +273,7 @@ module.exports = {
   validateStamp,
   missingStamp,
   readStamp,
+  readEvejsVersion,
   buildStamp,
   writeStamp,
   checkUpdateCompatibility,

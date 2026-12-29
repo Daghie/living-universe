@@ -90,7 +90,9 @@ console.log('\nSeparate-window command lines');
     command: ['market-server.exe', 'serve'], hold: true,
   });
   check('falls back to a window', built.mode === 'window', built.mode);
-  contains('titles the window', built.line, 'title LU Market&');
+  contains('titles the window', built.line, '/d /c start "LU Market" cmd.exe /d /c ');
+  check('the whole line: cmd operators reach the inner cmd, not the one that runs start',
+    built.line === '/d /c start "LU Market" cmd.exe /d /c set LU_DEV_TAB=1^&call market-server.exe serve ^|^| pause', built.line);
   check('carries the working directory as a spawn option', built.cwd === 'C:\\LU\\dev', built.cwd);
   contains('holds on failure', built.line, 'pause');
   // cmd's rule for the outer quotes of `/c "..."` depends on what is inside them, and a command
@@ -105,6 +107,25 @@ console.log('\nSeparate-window command lines');
   });
   check('leaves a quoted inner command intact',
     built.line.endsWith('call cmd /c "echo hi> out.txt"'), built.line);
+}
+{
+  // A folder name may hold what cmd acts on: it stays inside its quotes for both cmds, and only the
+  // three operators of our own are left for the inner one.
+  const program = 'C:\\LU (Test) & co; old\\market-server.exe';
+  const built = plan({ terminal: null, title: 'LU & Market', cwd: '', command: [program, '--config', 'a b.toml'], hold: true });
+  check('a path with a space, &, ( ) and ; stays one quoted word',
+    built.line === `/d /c start "LU - Market" cmd.exe /d /c set LU_DEV_TAB=1^&call "${program}" --config "a b.toml" ^|^| pause`, built.line);
+  check('no bare cmd operator is left for the cmd that runs start',
+    !/(^|[^^])[&|<>]/.test(built.line.replace(/"[^"]*"/g, '')), built.line);
+}
+{
+  // node's `detached` switches Ctrl+C off in the window (a new process group), so a server or market
+  // there could only be cut off with the X. Only the hand-over to Windows Terminal may use it.
+  const source = require('fs').readFileSync(CLI, 'utf8').replace(/\r\n/g, '\n');
+  const run = source.slice(source.indexOf('\nfunction runTab('), source.indexOf('\nfunction main('));
+  const own = run.indexOf("if (built.mode === 'window') {");
+  check('a window of its own is not opened detached',
+    own > 0 && own < run.indexOf('detached: true') && run.slice(own).split('\n  }\n')[0].includes('process.exit('), 'runTab');
 }
 {
   // cmd's outer-quote rule fires only when the remainder after /c begins with a quote, and it

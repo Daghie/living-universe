@@ -3,6 +3,10 @@
 const ABYSSAL_RUNTIME_STATE_SCHEMA_VERSION = 1;
 const ABYSSAL_CONTENT_PROFILE_REFERENCE_SCHEMA_VERSION = 2;
 
+// Only this error means "the installed data cannot resolve the saved reference".
+// Recovery may continue without content for it, and for no other error.
+class AbyssalContentReferenceError extends Error {}
+
 function toInt(value, fallback = 0) {
   const numeric = Number(value);
   return Number.isFinite(numeric) ? Math.trunc(numeric) : fallback;
@@ -21,7 +25,13 @@ function getContentProfile({}, source) {
 
 function buildPersistedAbyssalContentProfile({
   cloneValue,
+  isPersistedAbyssalContentProfileReference,
 }, contentProfile) {
+  // A recovered run can still hold its saved reference. Write it back as it was
+  // saved; never give it the version or the fingerprint of the installed data.
+  if (isPersistedAbyssalContentProfileReference(contentProfile)) {
+    return cloneValue(contentProfile);
+  }
   if (
     !contentProfile ||
     typeof contentProfile !== "object" ||
@@ -77,11 +87,11 @@ function rehydratePersistedAbyssalContentProfile({
   }
   const schema = Number(reference.abyssalContentProfileReferenceSchemaVersion);
   if (schema !== 1 && schema !== ABYSSAL_CONTENT_PROFILE_REFERENCE_SCHEMA_VERSION) {
-    throw new Error("ABYSSAL_CONTENT_REFERENCE_VERSION_UNSUPPORTED");
+    throw new AbyssalContentReferenceError("ABYSSAL_CONTENT_REFERENCE_VERSION_UNSUPPORTED");
   }
   if (toInt(reference.filamentTypeID, 0) <= 0 ||
       !normalizeText(reference.definitionID) || !normalizeText(reference.hullMode)) {
-    throw new Error("ABYSSAL_PERSISTED_CONTENT_PROFILE_REFERENCE_UNRESOLVED");
+    throw new AbyssalContentReferenceError("ABYSSAL_PERSISTED_CONTENT_PROFILE_REFERENCE_UNRESOLVED");
   }
   if (
     schema === 1 &&
@@ -114,7 +124,7 @@ function rehydratePersistedAbyssalContentProfile({
     ...(schema === 2 ? { contentGeneration: cloneValue(reference.contentGeneration) } : {}),
   });
   if (resolution && resolution.success !== true && resolution.errorCode) {
-    throw new Error(resolution.errorCode);
+    throw new AbyssalContentReferenceError(resolution.errorCode);
   }
   const definition = resolution && resolution.success === true
     ? resolution.definition
@@ -126,9 +136,26 @@ function rehydratePersistedAbyssalContentProfile({
     normalizeText(definition.definitionID, "") !==
       normalizeText(reference.definitionID, "")
   ) {
-    throw new Error("ABYSSAL_PERSISTED_CONTENT_PROFILE_REFERENCE_UNRESOLVED");
+    throw new AbyssalContentReferenceError("ABYSSAL_PERSISTED_CONTENT_PROFILE_REFERENCE_UNRESOLVED");
   }
   return definition;
+}
+
+// For closing a saved run, never for play. An unresolved reference stays the
+// saved reference: it names the filament but holds no rooms, NPCs or loot.
+function recoverPersistedAbyssalContentProfile({
+  rehydratePersistedAbyssalContentProfile,
+  cloneValue,
+},
+  reference,
+  fallbackProfile = null,
+) {
+  try {
+    return rehydratePersistedAbyssalContentProfile(reference, fallbackProfile);
+  } catch (error) {
+    if (!(error instanceof AbyssalContentReferenceError)) throw error;
+    return cloneValue(reference);
+  }
 }
 
 function buildPersistedAbyssalRuntimeState({
@@ -182,7 +209,8 @@ function readPersistedAbyssalPocketStateFromInstance({
   cloneValue,
   isPersistedAbyssalContentProfileReference,
   rehydratePersistedAbyssalContentProfile,
-}, instance) {
+  recoverPersistedAbyssalContentProfile,
+}, instance, options = {}) {
   const runtimeState =
     instance &&
     instance.environmentState &&
@@ -202,11 +230,13 @@ function readPersistedAbyssalPocketStateFromInstance({
       clonedPocketState.contentProfile,
     )
   ) {
-    clonedPocketState.contentProfile =
-      rehydratePersistedAbyssalContentProfile(
-        clonedPocketState.contentProfile,
-        instance && instance.metadata && instance.metadata.contentProfile,
-      );
+    const readContentProfile = options.allowUnresolvedContent === true
+      ? recoverPersistedAbyssalContentProfile
+      : rehydratePersistedAbyssalContentProfile;
+    clonedPocketState.contentProfile = readContentProfile(
+      clonedPocketState.contentProfile,
+      instance && instance.metadata && instance.metadata.contentProfile,
+    );
   }
   return clonedPocketState;
 }
@@ -219,8 +249,12 @@ function verifyPersistedAbyssalPocketState({
   expectedPocketState,
   persistedInstance,
 ) {
-  const persistedPocketState =
-    readPersistedAbyssalPocketStateFromInstance(persistedInstance);
+  // This proves that the stored state is the written state. The signature below
+  // also covers the content reference, so the reference need not resolve here.
+  const persistedPocketState = readPersistedAbyssalPocketStateFromInstance(
+    persistedInstance,
+    { allowUnresolvedContent: true },
+  );
   if (!persistedPocketState) {
     return {
       success: false,
@@ -286,6 +320,7 @@ function createAbyssalRuntimeStateCodec({
   ports.buildPersistedAbyssalContentProfile = buildPersistedAbyssalContentProfile.bind(null, ports);
   ports.isPersistedAbyssalContentProfileReference = isPersistedAbyssalContentProfileReference.bind(null, ports);
   ports.rehydratePersistedAbyssalContentProfile = rehydratePersistedAbyssalContentProfile.bind(null, ports);
+  ports.recoverPersistedAbyssalContentProfile = recoverPersistedAbyssalContentProfile.bind(null, ports);
   ports.buildPersistedAbyssalRuntimeState = buildPersistedAbyssalRuntimeState.bind(null, ports);
   ports.getAbyssalPocketPersistenceVersion = getAbyssalPocketPersistenceVersion.bind(null, ports);
   ports.buildAbyssalPocketMutationSignature = buildAbyssalPocketMutationSignature.bind(null, ports);
@@ -300,6 +335,7 @@ function createAbyssalRuntimeStateCodec({
     isPersistedAbyssalContentProfileReference: ports.isPersistedAbyssalContentProfileReference,
     readPersistedAbyssalPocketStateFromInstance: ports.readPersistedAbyssalPocketStateFromInstance,
     rehydratePersistedAbyssalContentProfile: ports.rehydratePersistedAbyssalContentProfile,
+    recoverPersistedAbyssalContentProfile: ports.recoverPersistedAbyssalContentProfile,
     verifyPersistedAbyssalPocketState: ports.verifyPersistedAbyssalPocketState,
   };
 }

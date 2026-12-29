@@ -20,7 +20,11 @@ search by function or constant name first, use the number as a hint. Short names
    (V `tools/standard-market/README.md`; I that no JS module opens the file: no sqlite open on the market path was found).
 2. Only one daemon may write a market file: it takes a writer lease before any schema work (V `DM/src/state.rs:276`,
    `DM/crates/market-common/src/store_fence.rs:268` `acquire_writer`, `LEASE_MS` 600000 at :13). A second daemon on the
-   same file is refused; a lost lease makes the fence check fail with "stop and restart after maintenance" (V :132; I that the
+   same file is refused (`serve` counts down and retries, and gives up if the lease is being renewed; it never takes a
+   lease over; `shutdown.rs` `when_free`. A locked file is tried again the same way. Promised for the normal
+   Windows start and Docker (an own launcher with a shorter limit may give up first:
+   if it has stopped waiting, start again after the minutes the message gives); a clean stop is promised for
+   window close and Ctrl+Break, not for sign-out or shutdown); a lost lease makes the fence check fail with "stop and restart after maintenance" (V :132; I that the
    daemon then exits).
 3. Every money or stock move needs a stable idempotency key, saved before the side effect. Examples: phantom sale caps are
    counted and saved before the item moves (V `PB/budgets.js:100-111`), NPC restock writes carry
@@ -37,7 +41,7 @@ search by function or constant name first, use the number as a hint. Short names
 7. A switch default lives in TWO places that must agree: `XEVE` (the schema default) and `GATES` (`defaultValue`, "THE DEFAULT
    IS THE SCHEMA'S", V `GATES:52`, :112). The shipped `config/xeve.json` lists most section-6 keys with the same values; the 12 it omits
    (sell points, the 8 trade-war lane switches, trade-war notices, combat sample, `phantomBidsConcentrated`) take the schema
-   default (V `git grep` in `config/`; defaults built from every schema `defaultValue` in `server/src/config/manager.js:797`;
+   default (V `git grep` in `config/`; defaults built from every schema `defaultValue` in `server/src/config/manager.js:799`;
    I that the merged config is what the pulse port reads). Many file-header comments still say "default off" for switches that ship ON: trust `XEVE`, not comments.
 8. Trade-war campaigns store their modes at open, so flipping a lane switch changes only new campaigns
    (V `ST/21-marketCampaigns.js` mode build; I from the comment "rules stay stable for its life").
@@ -180,7 +184,7 @@ transaction (lower ask wins), deletes phantom rows at the old station and never 
 2. A player sells into a phantom bid: `saleHook.beginSale` refuses with `service_off` when the service is down and
    `PHANTOM_PRICE_UPDATING` while a follow update is pending (V `PB/saleHook.js:41`, :47); else `budgets.reserve` limits the
    quantity by world, station and player caps and SAVES the counters (V `budgets.js:100-111`), then the fill saga pays the
-   seller. Throw = `phantomSale.failed`, success = `finish` (V `marketProxyService.js:6656-6672`).
+   seller. Throw = `phantomSale.failed`, success = `finish` (V `marketProxyService.js:6339-6355`).
 3. Price follow keeps a phantom bid near the best real bid/ask (V `phantomBidsPriceFollowEnabled` true, `XEVE:3628`).
 4. Caps: world 1e10/day, player 4e8/day (I: reader list of `XEVE:3455-3764`, not re-read one by one); daemon row value cap
    1.5e9 ISK (V `state.rs:314` `set_max_row_value`).
@@ -217,7 +221,7 @@ gate on resumes them (fixed in 1.0.2; V `pause`/`resume` `FM/campaigns.js:111-12
 Notices go to Local through a faction speaker pilot (V `ST/21-tradeWarNotices.js:80-90`); with no pilot to speak it, the notice is logged once and sent when one exists (V :115-127).
 
 ### 4.8 Salvage and pirate ore (economy side)
-- `livingEconomySalvage.process` hands off to the fleet path when `adapters.fleets` is set (V `livingEconomySalvage.js:247`); the
+- `livingEconomySalvage.process` hands off to the fleet path when `adapters.fleets` is set (V `livingEconomySalvage.js:258`); the
   Living Universe runtime always sets it (V `AT/livingUniverseRuntime.js:18183`), so the legacy timer runs only with the null
   world port of tests and tools (V `R:412`).
 - Pirate ore never becomes ISK in this module (V comment `pirateEconomy.js:145-147`). A new arrival keeps ALL ore (V :82) and
@@ -303,7 +307,9 @@ a run (I: reader note `XEVE:3457`). The delta keys have two env names each: sinc
 - Seed tool: `tools/standard-market/add-seed-lines.test.js`.
 - Never test against a played market file; use fixtures (the packaging test makes its own file, V README).
 
-## 9. Seams (stock files LU changed; V a diff of stock EveJS 261130.2, the newest stock merged, against LU 1.0.1)
+## 9. Seams (stock files LU changed; V a diff of stock EveJS 261130.2, the newest stock merged, against LU 1.0.1 when this list was checked)
+
+Since the port this tree is on `stock-261223.2`; the list below was last checked against 261130.2.
 
 - Server: `MS/marketProxyService.js` (+1207 / -94 lines vs stock), `marketDaemonClient.js`, `marketService.js`, `marketState.js`,
   `marketTopology.js`, `marketRules.js`; `server/src/gameStore/sqliteStore.js`.

@@ -8,7 +8,9 @@
 // captureDatabase(fileOrDb, {
 //   jsonColumns?: { table: [names] }, // defaults: json and *_json columns
 //   maintenanceLease?: { ownerRole: "maintenance", instanceId },
-//   logicalProjections?: [{ id, table, ownsRow(rawSqlRow), records(db) }]
+//   logicalProjections?: [{ id, table, ownsRow(rawSqlRow), records(db) }],
+//   exactRows?: true,            // see below
+//   onRead?(rowsSoFar)           // called often while rows are read: renew locks, tell progress; a throw stops the read
 // }) -> schema/data digests and bounded traversal statistics, no world rows.
 // Projection records are sorted, unique { key: string, value } records from an
 // INDEPENDENT semantic decoder. The adapter must include every owned business
@@ -28,8 +30,14 @@
 // copying the actual post-migration fingerprint into its allowance proves
 // nothing. Added/dropped tables and control-table schema transitions are refused.
 //
+// exactRows is the fast form, for a run in which no step may rewrite a protected row. It is stricter, never looser:
+// every value is hashed as it is stored (type, every digit, every byte), in the table's own order, so a lost, added,
+// doubled, swapped or changed row changes the digest. Two things the slow form accepts are refused here: the same JSON
+// written another way, and the same rows stored in another order. Unreadable JSON is refused as before. Rows of a
+// projection's table and the owner rows are always read in the slow form.
+//
 // JS memory is bounded to a current row/projection record, schema descriptors
-// and at most 4096 SMALL migration receipts. SQLite sorts row digests, allowing
+// and at most 4096 SMALL migration receipts. SQLite sorts row digests (sortedLines), allowing
 // equivalent JSON in no-PK tables without materializing their rows in JS.
 // Filename captures configure SQLite's temporary sort storage as FILE. For an
 // open handle the caller can do so before BEGIN; its settings are not changed.
@@ -127,10 +135,12 @@ function optionsPolicy(options) {
   const normalized = {
     jsonColumns: Object.fromEntries(Object.keys(jsonColumns).sort().map((table) => [table, [...jsonColumns[table]].sort()])),
     maintenanceLease: lease && { ownerRole: lease.ownerRole, instanceId: lease.instanceId },
+    ...(options.exactRows ? { exactRows: true } : {}),
     projections: projections.map((entry) => ({ id: entry.id, table: entry.table,
       ownership: String(entry.ownsRow), decoder: String(entry.records) })).sort((a, b) => a.id.localeCompare(b.id)),
   };
-  return { jsonColumns, lease, projections, digest: sha(canonical(normalized)) };
+  return { jsonColumns, lease, projections, exactRows: options.exactRows === true, onRead: options.onRead || (() => {}),
+    digest: sha(canonical(normalized)) };
 }
 
 function controlSummary(name, sql, columns, objects, foreignKeys) {
@@ -199,15 +209,24 @@ function addControlRow(control, table, row, digest) {
   control.count += 1;
 }
 
-function tableSchema(db, name, sql) {
+function tableSchema(db, name, sql, objects) {
   const columns = db.prepare(`PRAGMA table_xinfo(${quote(name)})`).all().map((column) => ({
     name: column.name, type: column.type, notnull: column.notnull,
     dflt_value: column.dflt_value, pk: column.pk, hidden: column.hidden,
   }));
-  const objects = db.prepare("SELECT type,name,sql FROM sqlite_master WHERE tbl_name=? AND type IN ('index','trigger') ORDER BY type,name").all(name)
-    .map((entry) => ({ ...entry }));
   const foreignKeys = db.prepare(`PRAGMA foreign_key_list(${quote(name)})`).all().map((entry) => ({ ...entry }));
   return { columns, objects, foreignKeys, digest: sha(canonical({ sql, columns, objects, foreignKeys })) };
+}
+
+function readControl(db, table, control) {
+  if (!control) return;
+  const controls = db.prepare(`SELECT * FROM ${quote(table)}`);
+  controls.setReadBigInts(true);
+  for (const row of controls.iterate()) {
+    const common = { ...row };
+    delete common.content_hash;
+    addControlRow(control, table, row, sha(canonical(common)));
+  }
 }
 
 function captureProjection(db, adapter) {
@@ -232,6 +251,74 @@ function captureProjection(db, adapter) {
   return { table: adapter.table, records, digest: hash.digest("hex"), largestRecordBytes };
 }
 
+// Every value with its SQL type, so 1, 1.0 and '1' differ, and with its length, so no two rows read the same.
+function exactValue(value) {
+  if (value === null) return "n";
+  if (typeof value === "string") return `t${value.length}:${value}`;
+  if (typeof value === "bigint") return `i${value},`;
+  if (typeof value === "number") return Object.is(value, -0) ? "r-0," : `r${value},`;
+  return `b${Buffer.from(value.buffer, value.byteOffset, value.byteLength).toString("hex")},`;
+}
+
+// The digests of a table in sorted order. Not with ORDER BY on the statement itself: SQLite then calls our function for
+// every row inside one step, and node frees nothing before that step ends (a table of 7.6 million rows ended the tool
+// with "out of memory"). The digests are plain ASCII, so both ways of sorting give the same order.
+const LINES_IN_MEMORY = 50000;
+function* sortedLines(statement) {
+  const lines = [];
+  let sorter = null, insert = null;
+  try {
+    for (const { digest } of statement.iterate()) {
+      if (lines.length < LINES_IN_MEMORY) { lines.push(digest); continue; }
+      if (!sorter) {
+        sorter = new DatabaseSync(""); // SQLite's own temporary file: gone with this connection
+        sorter.exec("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; CREATE TABLE lines(line TEXT); BEGIN");
+        insert = sorter.prepare("INSERT INTO lines VALUES(?)");
+        for (const line of lines) insert.run(line);
+      }
+      insert.run(digest);
+    }
+    if (!sorter) { yield* lines.sort(); return; }
+    lines.length = 0;
+    for (const { line } of sorter.prepare("SELECT line FROM lines ORDER BY line COLLATE BINARY").iterate()) yield line;
+  } finally { sorter?.close(); }
+}
+
+function exactRows(db, table, columns, expressions, json, rowsBefore, onRead) {
+  const badJson = expressions.filter((_, index) => json.has(columns[index]))
+    .map((expression) => `(${expression} IS NOT NULL AND NOT (typeof(${expression})='text' AND json_valid(${expression})))`);
+  const statement = db.prepare(`SELECT ${[...expressions, badJson.join(" OR ") || "0"].join(",")} FROM ${quote(table)} NOT INDEXED`);
+  statement.setReturnArrays(true);
+  statement.setReadBigInts(true);
+  const hash = crypto.createHash("sha256");
+  const width = expressions.length;
+  let rows = 0, largest = 0, text = "";
+  for (const row of statement.iterate()) {
+    if (row[width]) checkJson(db, table, columns, expressions, json);
+    const from = text.length;
+    for (let index = 0; index < width; index += 1) text += exactValue(row[index]);
+    text += "\n";
+    largest = Math.max(largest, text.length - from);
+    if (text.length > 65536) { hash.update(text); text = ""; }
+    rows += 1;
+    if ((rows & 255) === 0) onRead(rowsBefore + rows);
+  }
+  hash.update(text);
+  onRead(rowsBefore + rows);
+  return { rows, largest, digest: hash.digest("hex") };
+}
+
+// SQLite refused a JSON text of this table. JSON.parse decides, as always: SQLite also refuses very deep nesting.
+function checkJson(db, table, columns, expressions, json) {
+  for (const [index, column] of columns.entries()) if (json.has(column)) {
+    const query = db.prepare(`SELECT ${expressions[index]} AS value FROM ${quote(table)} NOT INDEXED WHERE ${expressions[index]} IS NOT NULL`);
+    for (const { value } of query.iterate()) {
+      if (typeof value !== "string") throw failure("LU_CONTINUITY_JSON", "A JSON column must contain TEXT or NULL.");
+      jsonValue(value);
+    }
+  }
+}
+
 function captureDatabase(fileOrDb, options = {}) {
   const policy = optionsPolicy(options);
   const owned = typeof fileOrDb === "string";
@@ -241,6 +328,7 @@ function captureDatabase(fileOrDb, options = {}) {
   }
   const tables = map();
   const projections = map();
+  let seen = 0;
   const stats = { tables: 0, rows: 0, largestRowBytes: 0, largestProjectionRecordBytes: 0 };
   try {
     if (owned) {
@@ -270,6 +358,7 @@ function captureDatabase(fileOrDb, options = {}) {
     });
     db.function("__lu_audit_row", { deterministic: true, varargs: true }, (...chunks) => {
       let bytes = 0;
+      if ((++seen & 255) === 0) policy.onRead(seen);
       const digests = chunks.map((chunk) => { const [digest, size] = chunk.split(":"); bytes += Number(size); return digest; });
       stats.largestRowBytes = Math.max(stats.largestRowBytes, bytes);
       let digest = sha(digests.join(""));
@@ -293,8 +382,13 @@ function captureDatabase(fileOrDb, options = {}) {
       }
       return JSON.stringify([scope, digest]);
     });
+    // Read once: asked per table, SQLite walks the whole list of a store with thousands of tables each time.
+    const objects = map();
+    for (const { tbl_name: table, ...entry } of db.prepare("SELECT tbl_name,type,name,sql FROM sqlite_master WHERE type IN ('index','trigger') ORDER BY type,name").iterate()) {
+      (objects[table] ||= []).push(entry);
+    }
     for (const entry of discovered) {
-      const schema = tableSchema(db, entry.name, entry.sql);
+      const schema = tableSchema(db, entry.name, entry.sql, objects[entry.name] || []);
       const columns = schema.columns.filter((column) => column.hidden !== 1).map((column) => column.name);
       if (!columns.length) throw failure("LU_CONTINUITY_SCHEMA", `Cannot audit a table without readable columns: ${entry.name}`);
       const expressions = columns.map(quote);
@@ -313,11 +407,23 @@ function captureDatabase(fileOrDb, options = {}) {
       if ([...json].some((column) => !columns.includes(column))) throw failure("LU_CONTINUITY_OPTIONS", `Unknown JSON column in ${entry.name}.`);
       const control = controlSummary(entry.name, entry.sql, schema.columns, schema.objects, schema.foreignKeys);
       context = { name: entry.name, columns, json, control, adapters: policy.projections.filter((adapter) => adapter.table === entry.name) };
+      if (policy.exactRows && !context.adapters.length && entry.name !== "_persistence_owners") {
+        const read = exactRows(db, entry.name, columns, expressions, json, seen, policy.onRead);
+        seen += read.rows;
+        readControl(db, entry.name, control);
+        // Nothing here belongs to a projection: every row is protected.
+        tables[entry.name] = { schemaDigest: schema.digest, columns: schema.columns, rows: read.rows, dataDigest: read.digest,
+          unownedRows: read.rows, unownedDigest: read.digest, partitions: map(), control };
+        stats.largestRowBytes = Math.max(stats.largestRowBytes, read.largest);
+        stats.tables += 1;
+        stats.rows += read.rows;
+        continue;
+      }
       const chunks = [];
       for (let offset = 0; offset < columns.length; offset += CHUNK_COLUMNS) {
         chunks.push(`__lu_audit_chunk(${offset},${expressions.slice(offset, offset + CHUNK_COLUMNS).join(",")})`);
       }
-      const statement = db.prepare(`SELECT __lu_audit_row(${chunks.join(",")}) AS digest FROM ${quote(entry.name)} ORDER BY digest COLLATE BINARY`);
+      const statement = db.prepare(`SELECT __lu_audit_row(${chunks.join(",")}) AS digest FROM ${quote(entry.name)}`);
       statement.setReadBigInts(true);
       const hash = crypto.createHash("sha256");
       const unowned = crypto.createHash("sha256");
@@ -329,23 +435,16 @@ function captureDatabase(fileOrDb, options = {}) {
       }
       let rows = 0;
       let unownedRows = 0;
-      for (const row of statement.iterate()) {
-        const [scope, digest] = JSON.parse(row.digest);
-        hash.update(row.digest + "\n");
+      for (const line of sortedLines(statement)) {
+        const [scope, digest] = JSON.parse(line);
+        hash.update(line + "\n");
         if (!scope) { unowned.update(digest + "\n"); unownedRows += 1; }
         else { partitionHashes[scope].update(digest + "\n"); partitions[scope].rows += 1; }
         rows += 1;
+        if ((rows & 4095) === 0) policy.onRead(seen);
       }
       for (const id of Object.keys(partitions)) partitions[id].digest = partitionHashes[id].digest("hex");
-      if (control) {
-        const controls = db.prepare(`SELECT * FROM ${quote(entry.name)}`);
-        controls.setReadBigInts(true);
-        for (const row of controls.iterate()) {
-          const common = { ...row };
-          delete common.content_hash;
-          addControlRow(control, entry.name, row, sha(canonical(common)));
-        }
-      }
+      readControl(db, entry.name, control);
       tables[entry.name] = { schemaDigest: schema.digest, columns: schema.columns,
         rows, dataDigest: hash.digest("hex"), unownedRows, unownedDigest: unowned.digest("hex"), partitions, control };
       stats.tables += 1;

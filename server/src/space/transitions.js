@@ -5,6 +5,7 @@ const {
 } = require("../common/numbers");
 
 const path = require("path");
+// LU add-on: pilots react to a player's dock and undock (memory-only listeners).
 const livingPilotEvents = require("./liveEvents/livingPilotEvents");
 let transitionIDProvider = require("node:crypto").randomUUID;
 
@@ -1404,53 +1405,9 @@ function buildSolarSystemSpawnState(solarSystemID) {
   };
 }
 
-/**
- * The same spawn state, aimed at one named anchor in the system rather than at
- * whatever `buildSolarSystemSpawnState` reaches first.
- *
- * `/solar` alone always lands on `stargates[0]`. That is the right answer for
- * "put me in that system" and the wrong one for "put me where that fleet is
- * working": an asteroid belt is routinely hundreds of thousands of kilometres
- * from the first gate, so the two are indistinguishable from a fixed starting
- * point. Any static scene entity is accepted, because a duty anchor is a belt
- * today and the generated ice and moon sites are celestials.
- *
- * Returns null when the anchor is not in that system, so a caller can fall back
- * to the system spawn rather than teleporting somebody to a guess.
- */
-function buildSolarSystemAnchorSpawnState(solarSystemID, anchorID) {
-  const numericAnchorID = toFiniteNumber(anchorID, 0);
-  if (numericAnchorID <= 0) {
-    return null;
-  }
-
-  const system = worldData.getSolarSystemByID(solarSystemID);
-  if (!system) {
-    return null;
-  }
-
-  const anchor = worldData
-    .getStaticSceneForSystem(solarSystemID)
-    .find((entry) => (
-      entry &&
-      toFiniteNumber(entry.itemID || entry.stationID, 0) === numericAnchorID
-    ));
-  if (!anchor || !anchor.position) {
-    return null;
-  }
-
-  const radius = Math.max(toFiniteNumber(anchor.radius, 0), 0);
-  return {
-    anchorType: anchor.kind || (anchor.stationID ? "station" : "anchor"),
-    anchorID: numericAnchorID,
-    anchorName:
-      anchor.itemName || anchor.stationName || `Anchor ${numericAnchorID}`,
-    ...buildOffsetSpawnState(anchor, {
-      minOffset: Math.max(radius * 0.4, 5000),
-      clearance: 5000,
-    }),
-  };
-}
+// LU: /solar aimed at a named anchor.
+const buildSolarSystemAnchorSpawnState = require("../_secondary/transitionAddOns/anchorSpawn")
+  .createSolarSystemAnchorSpawnState({ buildOffsetSpawnState });
 
 function broadcastOnCharNowInStation(session, stationID) {
   broadcastStationGuestJoined(session, stationID);
@@ -1931,7 +1888,7 @@ function completeStargateJump(
     beyonceBound: false,
     pendingUndockMovement: false,
     stargateJumpCloak: true,
-    arrivalGateID: destinationGate.itemID,
+    arrivalGateID: destinationGate.itemID, // LU
     broadcast: true,
     emitSimClockRebase: false,
     previousSimTimeMs: sourceSimTimeMs,
@@ -2462,6 +2419,10 @@ function undockSession(session, options = {}) {
       return moveResult;
     }
 
+    // Asked while the session is still docked: the exterior view it leaves.
+    const watchedStructureScene = dockable.kind === "structure"
+      ? spaceRuntime.getWatchedStructureViewScene(session)
+      : null;
     const itemChangeData = dockable.kind === "structure"
       ? {
           ...moveResult.data,
@@ -2535,7 +2496,11 @@ function undockSession(session, options = {}) {
     const scene = spaceRuntime.getSceneForSession(session);
     // TQ: the undocking pilot joins its Grid bubble now, ahead of its SetState.
     if (scene && typeof scene.beginUndockEntry === "function") {
-      scene.beginUndockEntry(session, { fromStructure: dockable.kind === "structure" });
+      const keepsClientPark = watchedStructureScene !== null && watchedStructureScene === scene;
+      scene.beginUndockEntry(session, { fromStructure: dockable.kind === "structure", keepsClientPark });
+      if (keepsClientPark) {
+        spaceRuntime.clearDockedStructureView(session);
+      }
     }
     if (dockable.kind === "structure" && scene) {
       if (session._space) {
@@ -2563,7 +2528,6 @@ function undockSession(session, options = {}) {
       delayMs: options.undockInvulnerabilityDelayMs,
     });
 
-    // Living Universe pilots react to a player undocking (memory-only listeners).
     livingPilotEvents.emitPlayerEvent(
       "playerUndocked", { itemID: moveResult.data.itemID, session }, dockedLocationID,
       dockable.solarSystemID, getCrimewatchReferenceMs(session));
@@ -2735,7 +2699,6 @@ function dockSession(session, stationID) {
       broadcastOnCharacterEnteredStructure(session, dockable.locationID);
     }
 
-    // Living Universe pilots react to a player docking (memory-only listeners).
     livingPilotEvents.emitPlayerEvent(
       "playerDocked", { itemID: activeShip.itemID, session }, dockable.locationID,
       dockable.solarSystemID, getCrimewatchReferenceMs(session));
@@ -2744,19 +2707,8 @@ function dockSession(session, stationID) {
       `[SpaceTransition] Docked ${session.characterName || session.characterID} ship=${activeShip.itemID} location=${dockable.locationID} kind=${dockable.kind}`,
     );
 
-    try {
-      const familyEstatePrologueRuntime = require(path.join(
-        __dirname,
-        "../services/estate/familyEstatePrologueRuntime",
-      ));
-      familyEstatePrologueRuntime.handleSessionDocked(session, dockable, {
-        nowMs: Date.now(),
-      });
-    } catch (error) {
-      log.warn(
-        `[SpaceTransition] Family estate prologue docking hook failed: ${error.message}`,
-      );
-    }
+    require("../services/estate/familyEstateDockingHook")
+      .handleFamilyEstateDocked(session, dockable);
 
     return {
       success: true,
@@ -4233,8 +4185,8 @@ function rebuildDockedSessionAtStation(session, stationID, options = {}) {
   }
 
   const capsuleShip = capsuleResult.data;
-  // Recovery must persist a newly provisioned capsule before the character
-  // points at it. A restart can then reuse the same destination capsule.
+  // LU: recovery persists a new capsule before the character points at it, so
+  // a restart reuses the same one.
   if (options.durableRecovery === true) {
     const flush = require("../gameStore").flushTableSync("items");
     if (!flush.success) return flush;
@@ -4297,7 +4249,7 @@ function rebuildDockedSessionAtStation(session, stationID, options = {}) {
     return updateResult;
   }
 
-  if (options.airDeathKey || options.durablePodDeathKey) {
+  if (options.airDeathKey || options.durablePodDeathKey) { // LU
     const flushed = require("../gameStore").flushTableSync("characters");
     if (!flushed.success) {
       const rolledBack = updateCharacterRecord(session.characterID, () => currentRecord);
@@ -5114,7 +5066,7 @@ function jumpSessionToSolarSystem(session, solarSystemID, options = {}) {
       spawnStopped: true,
       stargateJumpCloak: options.stargateJumpCloak === true,
       stargateJumpCloakDurationMs: options.stargateJumpCloakDurationMs,
-      arrivalGateID: options.gateArrivalID || null,
+      arrivalGateID: options.gateArrivalID || null, // LU
       broadcast: true,
       emitSimClockRebase: false,
       previousSimTimeMs: sourceSimTimeMs,
@@ -5125,6 +5077,7 @@ function jumpSessionToSolarSystem(session, solarSystemID, options = {}) {
       deferUniverseSiteReconcile: true,
       universeSiteReconcileReason: "solar-jump",
     });
+    // LU: a replayed transfer also needs the character on disk.
     if (replayTransfer && (!attachedShip || !require("../gameStore").flushTableSync("characters").success)) {
       return { success: false, errorMsg: "VOID_REPLAY_TRANSFER_PENDING" };
     }
@@ -5518,7 +5471,7 @@ module.exports = {
   jumpSessionToShipCloneBay,
   jumpSessionToCynosuralBeacon,
   jumpSessionToSolarSystem,
-  // Public for _secondary/livingGateTravel: LU hulls jump in with the player geometry.
+  // LU: _secondary/livingGateTravel jumps LU hulls in with the player geometry.
   buildGateSpawnState,
   repairSameSceneSessionViewState,
   sendMachoObjectDisconnects,

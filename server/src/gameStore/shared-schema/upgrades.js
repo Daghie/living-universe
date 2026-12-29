@@ -4,34 +4,27 @@
 
 // In-place additions to a shared save that keep the schema version. Each
 // upgrade checks for itself, so running them on every open is cheap and safe.
-// The additions below were made to schema 35. A schema 36 save is built from
-// the current schema (a new store or the offline save upgrade), so it already
-// has every one of them.
+// Most additions below were made to schema 35. A schema 36 save is built from
+// the schema of its day (a new store or the offline save upgrade), so it lacks
+// only what was added after that: the pending medal award tables.
 
+const { corporationRuntimeSchema } = require("./corporationRuntimeSchema");
 const { corporationGovernanceSchemas, voteCaseResultFields } = require("./corporationGovernanceSchemas");
 const { missionSettlementSchema, finalizationResultAddedFields } = require("./missionSettlementSchema");
 const { bountySchemas, npcSecurityRecoveryOwnerField } = require("./bountySchemas");
 const { dungeonSchema } = require("./dungeonSchema");
-const { missionRuntimeSchema } = require("./missionRuntimeSchema");
 const {
   DOCKED_CAPACITOR_COLUMN,
   STRUCTURE_DAMAGE_BASIS_COLUMN,
   NULLIFIER_COOLDOWNS_COLUMN,
-  ISSUED_COMBAT_AMMO_COLUMN,
-  ISSUED_REARM_COLUMN,
   inventorySchema,
 } = require("./inventorySchema");
-const { PAID_MINING_OPERATION_TABLE, miningSchemas } = require("./miningSchemas");
-const { CORPORATION_MAIN_RESERVE_COLUMN, walletSchema } = require("./walletSchema");
-const {
-  CORP_MINING_HOLD_COLUMN, ISSUED_VICTORY_COLUMN, ISSUED_IMPACT_HISTORY_COLUMN,
-  CORP_ENCOUNTER_WRECK_REF_COLUMN, npcCargoSchemas,
-} = require("./npcCargoSchemas");
-const { ASSIGNED_REPAIR_TABLE, repairOperationSchema } = require("./repairSchema");
+const { miningSchemas } = require("./miningSchemas");
 const { DIGEST_COLUMN, digestColumnDefinition, elementJson } = require("./nestedRecordSql");
 const { eventProgressSchemas } = require("./eventProgressSchemas");
-const { typedStateDocumentSchema } = require("./typedStateDocumentSql");
 const { sovereigntySchema, devIndexActivityFields } = require("./sovereigntySchema");
+// LU hook: the Living Universe additions to a shared save (own file, own steps).
+const luUpgrades = require("./luUpgrades");
 
 // Adds columns a table gained after schema 35 shipped. The table gets the
 // columns, and its domain's views and triggers are rebuilt from the current
@@ -41,21 +34,13 @@ function addColumns(db, Database, table, definitions, schemaSql) {
   return addColumnsByTable(db, Database, [[table, definitions]], schemaSql);
 }
 
-function jsonColumn(column) {
-  return [column, `${column} TEXT CHECK (${column} IS NULL OR json_valid(${column}))`];
-}
-
-function missingColumnDefinitions(db, tables) {
-  return tables.flatMap(([table, definitions]) => {
+function addColumnsByTable(db, Database, tables, schemaSql) {
+  const missingDefinitions = () => tables.flatMap(([table, definitions]) => {
     const columns = tableColumns(db, table);
     return columns.size > 0
       ? definitions.filter(([column]) => !columns.has(column)).map(([, definition]) => [table, definition])
       : [];
   });
-}
-
-function addColumnsByTable(db, Database, tables, schemaSql) {
-  const missingDefinitions = () => missingColumnDefinitions(db, tables);
   if (missingDefinitions().length === 0) return false;
 
   const reference = new Database(":memory:");
@@ -79,15 +64,14 @@ function addColumnsByTable(db, Database, tables, schemaSql) {
   }).immediate();
 }
 
-// Adds tables and optional columns a domain gained after schema 35 shipped, then rebuilds that
-// domain's views and triggers from the current schema. Existing rows are kept.
-// `existingTable` is any table the domain already had, so a store without the
-// domain is left alone.
-function addTables(db, Database, existingTable, schemaSql, { columnAdditions = [], addedTable } = {}) {
-  const readNames = () => new Set(db.prepare("SELECT name FROM sqlite_schema").all().map(({ name }) => name));
-  const names = readNames();
-  if (!names.has(existingTable)) return false;
-  if (addedTable && names.has(addedTable) && missingColumnDefinitions(db, columnAdditions).length === 0) return false;
+// Adds tables a domain gained after its schema version shipped, then rebuilds
+// that domain's views and triggers from the current schema. Existing rows are
+// kept. `existingTable` is any table the domain already had, so a store without
+// the domain is left alone. `alterExisting` changes the domain's older tables in
+// the same transaction, while the views and triggers are away.
+function addTables(db, Database, existingTable, schemaSql, alterExisting = () => {}) {
+  const savedNames = () => new Set(db.prepare("SELECT name FROM sqlite_schema").all().map(({ name }) => name));
+  if (!savedNames().has(existingTable)) return false;
 
   const reference = new Database(":memory:");
   let objects;
@@ -97,23 +81,34 @@ function addTables(db, Database, existingTable, schemaSql, { columnAdditions = [
   } finally {
     reference.close();
   }
-  const missingObjects = current => objects.filter(({ type, name }) =>
-    (type === "table" || type === "index") && !current.has(name));
-  if (missingObjects(names).length === 0 && missingColumnDefinitions(db, columnAdditions).length === 0) return false;
+  const missingObjects = () => {
+    const names = savedNames();
+    return objects.filter(({ type, name }) => (type === "table" || type === "index") && !names.has(name));
+  };
+  if (missingObjects().length === 0) return false;
   const rebuilt = objects.filter(({ type }) => type === "view" || type === "trigger");
 
   return db.transaction(() => {
-    // Another opener may have installed this layout while we compiled the SQL.
-    const current = readNames();
-    const missing = missingObjects(current);
-    const missingColumns = missingColumnDefinitions(db, columnAdditions);
-    if (!current.has(existingTable) || (missing.length === 0 && missingColumns.length === 0)) return false;
+    const missing = missingObjects();
+    if (missing.length === 0) return false;
     for (const { type, name } of [...rebuilt].reverse()) db.exec(`DROP ${type.toUpperCase()} IF EXISTS "${name}"`);
+    alterExisting();
     for (const { sql } of missing) db.exec(sql);
-    for (const [table, definition] of missingColumns) db.exec("ALTER TABLE " + table + " ADD COLUMN " + definition);
     for (const { sql } of rebuilt) db.exec(sql);
     return true;
   }).immediate();
+}
+
+// The pending awards are the first property of a medal book, and property_mask
+// has one bit for each property in order. The saved bits of the medals and
+// their recipients therefore move up by one. Without that, a saved book would
+// lose its recipients.
+function addPendingMedalAwards(db, Database) {
+  return addTables(db, Database, "corp_runtime_medal_books", corporationRuntimeSchema, () => {
+    db.exec(`ALTER TABLE corp_runtime_medal_books ADD COLUMN corp_runtime_pending_medal_awards_kind TEXT
+      CHECK (corp_runtime_pending_medal_awards_kind IN ('object', 'null'));
+      UPDATE corp_runtime_medal_books SET property_mask = property_mask << 1;`);
+  });
 }
 
 function upgradeMiningSystemsWrite(db, Database) {
@@ -184,74 +179,6 @@ function upgradeFwLayout(db) {
     for (const sql of getMissingFwColumns(db)) db.exec(sql);
     db.exec(eventProgressSchemas.fwOpenReplay({ existingRoots: 3 }));
     return true;
-  }).immediate();
-}
-
-// LU stock seam (port 261126.2, boot load): a save made before the one-pass document restore keeps the stock view of
-// every typed state document, which copies the whole document once per node on each read (minutes for a 10k world's
-// npc and mining state). Swaps each such view for the current one; the tables and rows are not touched.
-function stateDocumentNames(sql) {
-  return { table: /FROM (\w+) AS documents\s*$/.exec(sql)?.[1],
-    values: (/FROM restored CROSS JOIN (\w+) AS v/.exec(sql) || /FROM (\w+) AS v WHERE v\.document_id = documents\.row_id AND v\.parent_node_id IS NULL/.exec(sql))?.[1] };
-}
-
-function currentStateDocumentView(table, values, view) {
-  return /CREATE VIEW [\s\S]*?(?=;\nCREATE TRIGGER)/.exec(typedStateDocumentSchema({ table, values, view }))[0];
-}
-
-function upgradeStateDocumentViews(db) {
-  // The stock restore, or an earlier form of the one-pass restore: anything but the current text is swapped.
-  const stock = () => db.prepare(`SELECT name, sql FROM sqlite_schema WHERE type = 'view'
-    AND (sql LIKE '%WITH RECURSIVE restored(ordinal, document)%' OR sql LIKE '%LU stock seam (port 261126.2, boot load)%')`)
-    .all().filter(({ name, sql }) => {
-      const { table, values } = stateDocumentNames(sql);
-      return table && values && sql !== currentStateDocumentView(table, values, name);
-    });
-  if (stock().length === 0) return false;
-  return db.transaction(() => {
-    const views = stock();
-    for (const { name, sql } of views) {
-      const { table, values } = stateDocumentNames(sql);
-      if (!table || !values) throw new Error(`State document view ${name} is not in the expected layout`);
-      const current = currentStateDocumentView(table, values, name);
-      // Dropping a view drops the triggers on it (the INSTEAD OF write trigger); keep them as they are.
-      const triggers = db.prepare("SELECT sql FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = ?").all(name);
-      db.exec(`DROP VIEW "${name}"`);
-      db.exec(current);
-      for (const { sql: trigger } of triggers) db.exec(trigger);
-    }
-    return views.length > 0;
-  }).immediate();
-}
-
-// LU stock seam (port 261126.2, npc in-place values): the write triggers of an opted-in fragment (npc) and of its parent are swapped to the text
-// the generator produces now: the in-place form, or the stock form while EVEJS_NPC_TYPED_INPLACE=0 (the no-code way back).
-// Tables, views and rows are untouched; one immediate transaction; a second call finds nothing to do.
-function upgradeStateDocumentWriteTriggers(db) {
-  const { npcExtension, npcRuntimeSchema } = require("./npcRuntimeSchemas");
-  // r89 FIX-1: the parent trigger of the npc runtime scopes keeps the scope link (and so the fragment document) when the scope is still an
-  // object, so the fragment trigger above reaches its in-place path. Same swap: generated text now, DROP + CREATE when it differs.
-  const parentName = "npc_runtime_scopes_write";
-  const parentSchema = npcRuntimeSchema();
-  const parentStart = parentSchema.indexOf(`CREATE TRIGGER ${parentName} `);
-  const parentEnd = parentSchema.indexOf("\n    END;", parentStart);
-  if (parentStart < 0 || parentEnd < 0) throw new Error(`Generated ${parentName} trigger not found`);
-  const targets = [
-    [`${npcExtension.table}_write`, /CREATE TRIGGER [\s\S]*END;/.exec(typedStateDocumentSchema(npcExtension))[0].replace(/;$/, "")],
-    [parentName, parentSchema.slice(parentStart, parentEnd + "\n    END".length)],
-  ];
-  const saved = name => db.prepare("SELECT sql FROM sqlite_schema WHERE type = 'trigger' AND name = ?").get(name);
-  const differs = ([name, desired]) => { const row = saved(name); return Boolean(row) && row.sql !== desired; };
-  if (!targets.some(differs)) return false;
-  return db.transaction(() => {
-    let swapped = false;
-    for (const target of targets) {
-      if (!differs(target)) continue;
-      db.exec(`DROP TRIGGER "${target[0]}"`);
-      db.exec(target[1]);
-      swapped = true;
-    }
-    return swapped;
   }).immediate();
 }
 
@@ -331,7 +258,6 @@ function applySharedSchemaUpgrades(db, Database) {
     [NULLIFIER_COOLDOWNS_COLUMN,
       `${NULLIFIER_COOLDOWNS_COLUMN} TEXT CHECK (${NULLIFIER_COOLDOWNS_COLUMN} IS NULL OR json_valid(${NULLIFIER_COOLDOWNS_COLUMN}))`],
   ];
-  const miningHoldColumn = [[CORP_MINING_HOLD_COLUMN, CORP_MINING_HOLD_COLUMN + " TEXT"]];
   return {
     // Corporation vote cases gained three result columns (PR 480).
     voteCaseResultColumns: addIntegerColumns(db, Database, "corporation_vote_cases",
@@ -348,26 +274,8 @@ function applySharedSchemaUpgrades(db, Database) {
       [[DIGEST_COLUMN, digestColumnDefinition]], dungeonSchema),
     // The mining ledger keeps one row per extraction and a header per observer.
     miningLedgerEventTables: addTables(db, Database, "mining_ledger_metadata", miningSchemas.miningLedger),
-    // +510 global missions P2: the connected-chain progress root (two tables) joins the mission runtime
-    // document. In-place addition at schema 35 like the ledger's; existing rows are kept.
-    luMissionChainProgressTables: addTables(db, Database, "mission_characters", missionRuntimeSchema),
     miningSystemsWrite: upgradeMiningSystemsWrite(db, Database),
-    // PR #696 (kept before the port's #715 steps): saved LU extraction receipts predate their typed
-    // columns. A world made by the current release line has no custody fields, so this step ADDS
-    // the six columns on its first boot; a world converted by the older LU installer gets the same
-    // add here, before paidMiningCommitStorage rebuilds the table from the schema.
-    miningCargoCustodyColumns: addColumns(db, Database, "mining_cargo_commits", [
-      ["custody_version", "custody_version INTEGER CHECK (custody_version BETWEEN -9007199254740991 AND 9007199254740991)"],
-      ["producer_key", "producer_key TEXT"],
-      ["custody_owner_json", "custody_owner_json TEXT CHECK (custody_owner_json IS NULL OR json_valid(custody_owner_json))"],
-      ["native_owner_instance_id", "native_owner_instance_id TEXT"],
-      ["extraction_fingerprint", "extraction_fingerprint TEXT"],
-      ["custody_acknowledged", "custody_acknowledged INTEGER CHECK (custody_acknowledged IN (0, 1))"],
-    ], miningSchemas.miningCargoCommits),
     fwLayout: upgradeFwLayout(db),
-    stateDocumentViews: upgradeStateDocumentViews(db),
-    // W5 B-1: the npc fragment's write trigger is the value-in-place form (or the stock form again under EVEJS_NPC_TYPED_INPLACE=0).
-    stateDocumentWriteTriggers: upgradeStateDocumentWriteTriggers(db),
     // Both projections carry an item snapshot and must be rebuilt together.
     shipItemColumns: addColumnsByTable(db, Database, [
       ["inventory_items", shipItemColumns],
@@ -384,45 +292,14 @@ function applySharedSchemaUpgrades(db, Database) {
     // gained since it (sovIndexActivity.js).
     sovIndexActivityColumns: addIntegerColumns(db, Database, "sov_development_indices",
       devIndexActivityFields, sovereigntySchema),
-    // #715 Advanced Ops: paid-mining storage and the corp npc-hold columns, after
-    // every port step and before childJoinOrder/elementReads, which rebuild
-    // triggers from the current schema and must run last.
-    paidMiningCommitStorage: addTables(db, Database, "mining_cargo_commits", miningSchemas.miningCargoCommits, {
-      addedTable: PAID_MINING_OPERATION_TABLE,
-      columnAdditions: [
-        ["mining_cargo_prior_npc_manifest", miningHoldColumn],
-        ["mining_cargo_next_npc_manifest", miningHoldColumn],
-      ],
-    }),
-    nativeMiningHoldStorage: addColumnsByTable(db, Database, [
-      ["npc_cargo", miningHoldColumn],
-      ["npc_mining_transfer_cargo", miningHoldColumn],
-    ], npcCargoSchemas.npcCargo),
-    // #715 Advanced Ops additions, after the port's steps. Each one checks for itself.
-    corporationMainReserve: addColumns(db, Database, "corporation_wallets",
-      [jsonColumn(CORPORATION_MAIN_RESERVE_COLUMN)], walletSchema),
-    corpWreckReceipts: addColumns(db, Database, "npc_wrecks",
-      [ISSUED_VICTORY_COLUMN, ISSUED_IMPACT_HISTORY_COLUMN, CORP_ENCOUNTER_WRECK_REF_COLUMN].map(jsonColumn),
-      npcCargoSchemas.npcWrecks),
-    corpWreckItemReceipts: addColumns(db, Database, "npc_wreck_items",
-      [jsonColumn(CORP_ENCOUNTER_WRECK_REF_COLUMN)], npcCargoSchemas.npcWreckItems),
-    assignedHomeRepairStorage: addTables(db, Database, "repair_operations", repairOperationSchema, {
-      addedTable: ASSIGNED_REPAIR_TABLE,
-    }),
-    // #715 Advanced Ops: the ammo/rearm columns on both inventory projections,
-    // rebuilt with the same schema callback as shipItemColumns and after every
-    // port step, so the incursion column exists before the table is rebuilt.
-    advancedOpsShipItemColumns: addColumnsByTable(db, Database, [
-      ["inventory_items", [jsonColumn(ISSUED_COMBAT_AMMO_COLUMN), jsonColumn(ISSUED_REARM_COLUMN)]],
-      ["inventory_snapshots", [jsonColumn(ISSUED_COMBAT_AMMO_COLUMN), jsonColumn(ISSUED_REARM_COLUMN)]],
-    ], () => inventorySchema({
-      includeIncursionAssistance: tableColumns(db, "inventory_incursion_combat_receipts")
-        .has("assistance_consequence_json"),
-    })),
+    // A paid medal award is saved before the wallet pays for it.
+    pendingMedalAwardTables: addPendingMedalAwards(db, Database),
+    // LU hook: before the two trigger rewrites below, which must stay last.
+    ...luUpgrades.applyLuUpgrades(db, Database, { addColumns, addColumnsByTable, addTables, tableColumns }),
     // Runs last: the upgrades above rebuild triggers from the current schema.
     childJoinOrder: upgradeChildJoinOrder(db),
     elementReads: upgradeElementReads(db),
   };
 }
 
-module.exports = { applySharedSchemaUpgrades, upgradeStateDocumentViews, upgradeStateDocumentWriteTriggers };
+module.exports = { applySharedSchemaUpgrades, ...luUpgrades.exportsForTests };

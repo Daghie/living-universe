@@ -214,6 +214,19 @@ function createMercenaryDenGatewayService({ publishGatewayNotice }) {
           },
           target,
         );
+      } else if (kind === "completed") {
+        publishNotice(
+          "eve_public.sovereignty.mercenaryden.activity.api.CompletedNotice",
+          types.mercenaryActivityCompletedNotice,
+          {
+            id,
+            mercenary_den: buildSequentialIdentifier(activity.mercenaryDenID),
+            development_impact: activity.developmentImpact,
+            anarchy_impact: activity.anarchyImpact,
+            infomorph_bonus: activity.infomorphBonus,
+          },
+          target,
+        );
       } else {
         publishNotice(
           "eve_public.sovereignty.mercenaryden.activity.api.RemovedNotice",

@@ -33,7 +33,14 @@ const log = require(path.join(__dirname, "../../utils/logger"));
 const {
   bumpDogmaInvalidationVersion,
 } = require(path.join(__dirname, "../character/dogmaInvalidationVersion"));
+const {
+  noteLocationDogmaChanged,
+  noteAllLocationDogmaChanged,
+} = require(path.join(__dirname, "../character/locationDogmaVersion"));
 const { noteCommittedItemChanges: noteGmDogmaItemChanges } = require("../dogma/gmDogmaOverrides");
+// LU add-ons on this store.
+const { indexIssuedRecipients, issuedRecipientKey, unindexIssuedRecipients } = require("../../_secondary/issuedRecipientIndex");
+const persistedReceipts = require("../../_secondary/persistedItemReceipts");
 const worldData = require(path.join(__dirname, "../../space/worldData"));
 const { resolveItemByTypeID } = require(path.join(
   __dirname,
@@ -520,9 +527,10 @@ let itemIndexKeys = new Map();
 let reservedItemIDBatch = [];
 let itemIndexFullRebuildCount = 0;
 let itemIndexIntegrityValidationCount = 0;
-// A write/flush failure can leave the in-memory item snapshot ahead of durable
-// SQLite state. Never treat that process-local receipt as proof until the
-// corresponding persistence boundary is reconciled (or the process restarts).
+// A write failure can leave a receipt in the in-memory item snapshot without
+// its mutation. Never treat that process-local receipt as proof until the
+// caller reconciles it (or the process restarts).
+// LU: so can a failed flush ("flush"): LU saves the items table on its own lane, at once.
 const uncertainIdempotentGrantReceipts = new Map();
 // A move joins a group only by carrying its exact token. Other custody routes,
 // especially grants that retire a source in another table, keep their fences.
@@ -563,8 +571,8 @@ function enlistInventoryMoveBatch(token, receiptKey = null) {
   pendingInventoryMoveBatches.add(state);
 }
 
-// Every successful fence commits the whole items table, including moves from
-// another explicit scope. Release their deferred hooks only after that fence.
+// A settled boundary covers the whole items table, including moves from another
+// explicit scope. Release their deferred hooks only after that boundary.
 function settleInventoryMoveBatches() {
   const hooks = [];
   for (const state of pendingInventoryMoveBatches) {
@@ -833,7 +841,13 @@ function inventoryCompensationPostState(item) {
 }
 
 function writeItems(data, options = {}) {
-  const { indexDelta, knownChangedPaths, characterRecordInputChanges, ...dbOptions } = options;
+  const {
+    indexDelta,
+    knownChangedPaths,
+    characterRecordInputChanges,
+    locationDogmaUnchanged,
+    ...dbOptions
+  } = options;
   const localizedPaths = buildKnownChangedItemPaths(indexDelta, knownChangedPaths);
   if (localizedPaths.length > 0) {
     dbOptions.knownChangedPaths = localizedPaths;
@@ -865,6 +879,15 @@ function writeItems(data, options = {}) {
       recordInputs.noteCommittedItemRows(characterRecordInputChanges.originals, data);
     } else {
       recordInputs.noteAllCharacterRecordInputsChanged();
+    }
+    // A write that cannot say what changed (no preimage: an in-place edit; or
+    // no change report at all) may have changed any fitted row, so every
+    // location's Dogma version moves, and so does the global one. Only a write
+    // that touched no row but the receipt ledger says so and is left out.
+    if (!locationDogmaUnchanged
+      && !(characterRecordInputChanges && !characterRecordInputChanges.unknownPreimage)) {
+      noteAllLocationDogmaChanged();
+      bumpDogmaInvalidationVersion();
     }
     publishSimulationInventoryMutation(data, indexDelta);
     require("./itemMutationEvents").publish(indexDelta
@@ -1004,9 +1027,12 @@ function isDogmaAffectingRow(row) {
   return isFittingFlag(flagID) || flagID === ITEM_FLAGS.HIDDEN_MODIFIERS;
 }
 
+// The owner is part of it: a module works for the ship's pilot only while the
+// pilot owns it (getFittedModuleItems reads the rows by owner).
 function dogmaAffectingRowKey(row) {
   return [
     row.typeID,
+    toNumber(row.ownerID, 0),
     row.locationID,
     row.flagID,
     row.moduleState && row.moduleState.online,
@@ -1014,20 +1040,34 @@ function dogmaAffectingRowKey(row) {
 }
 
 // Moves the Dogma invalidation version once when a committed write added,
-// removed or changed (type, place or online state) a row in a fitting slot or
+// removed or changed (type, owner, place or online state) a row in a fitting slot or
 // among the hidden modifiers. A charge's quantity is not part of it.
+// Per row that changed, it also stamps the row's own ID, its old location if it
+// was a Dogma row there and its new location if it is one there
+// (locationDogmaVersion): a module fitted from a structure's hangar stamps the
+// ship and the module, not the structure. A row whose type changed (a ship
+// retyped) stamps its own ID even outside the fitting slots.
 function noteDogmaAffectingRowChanges(originals, stagedRows, removedRows) {
+  let dogmaChanged = false;
   for (const [key, original] of originals) {
     const before = original.existed ? original.value : null;
     const after = removedRows.has(key) ? null : stagedRows.get(key);
+    if (before && after && before.typeID !== after.typeID) {
+      noteLocationDogmaChanged(key);
+    }
     if (!isDogmaAffectingRow(before) && !isDogmaAffectingRow(after)) {
       continue;
     }
     if (before && after && dogmaAffectingRowKey(before) === dogmaAffectingRowKey(after)) {
       continue;
     }
+    dogmaChanged = true;
+    if (isDogmaAffectingRow(before)) noteLocationDogmaChanged(before.locationID);
+    if (isDogmaAffectingRow(after)) noteLocationDogmaChanged(after.locationID);
+    noteLocationDogmaChanged(key);
+  }
+  if (dogmaChanged) {
     bumpDogmaInvalidationVersion();
-    return;
   }
 }
 
@@ -1266,6 +1306,9 @@ function createItemRowMutationPlan() {
       throw error;
     }
     if (committed) {
+      // These stamps run after writeItems has published the commit. Listeners of
+      // itemMutationEvents.publish run in a microtask, after the stamps, so they
+      // read the new version. Same order as the global bump upstream.
       noteGmDogmaItemChanges(originals, stampedRows, removedRows);
       noteDogmaAffectingRowChanges(originals, stampedRows, removedRows);
       return true;
@@ -1482,44 +1525,6 @@ function insertIntoIndexBucket(indexMap, key, item) {
   bucket.splice(lo, 0, item);
 }
 
-// A wreck can be the last witness for paid shots from several different
-// operations. This cache routes the exact recipient to its current hulls.
-// It does not attest payment, damage, or durability.
-function issuedRecipientKey(scope) {
-  const { systemID, sceneKey, siteInstanceID, siteContentKey, targetID, targetTypeID, nativeBirth } = scope || {};
-  if (![systemID, siteInstanceID, targetID, targetTypeID, nativeBirth]
-    .every(value => Number.isSafeInteger(value) && value > 0) ||
-    typeof sceneKey !== "string" || !sceneKey || typeof siteContentKey !== "string" || !siteContentKey) return null;
-  return JSON.stringify([systemID, sceneKey, siteInstanceID, siteContentKey, targetID, targetTypeID, nativeBirth]);
-}
-
-function indexIssuedRecipients(indexes, item, rawItem, filing) {
-  // Item type data can fall back independently of the owned items table.
-  // Route an already-written receipt even if normalization cannot expose it.
-  if (!rawItem?.issuedCombatAmmo ||
-      (rawItem.categoryID !== SHIP_CATEGORY_ID && item.categoryID !== SHIP_CATEGORY_ID) ||
-      (rawItem.singleton !== 1 && item.singleton !== 1)) return;
-  for (let marker = rawItem.issuedCombatAmmo; marker?.schema === 1; marker = marker.pending?.previous) {
-    for (const dispatch of [marker.dispatch, ...Object.values(marker.unresolvedFlights || {})]) {
-      if (!dispatch?.scope?.retainedActor || !(dispatch.flight || dispatch.shot?.hit)) continue;
-      const key = issuedRecipientKey(dispatch.scope);
-      if (!key) continue;
-      (filing.issuedRecipients ||= new Set()).add(key);
-      if (!indexes.byIssuedRecipient.has(key)) indexes.byIssuedRecipient.set(key, new Set());
-      indexes.byIssuedRecipient.get(key).add(item.itemID);
-    }
-  }
-}
-
-function unindexIssuedRecipients(indexes, itemID, filing) {
-  if (!filing?.issuedRecipients) return;
-  for (const key of filing.issuedRecipients) {
-    const hulls = indexes.byIssuedRecipient.get(key);
-    hulls?.delete(itemID);
-    if (hulls?.size === 0) indexes.byIssuedRecipient.delete(key);
-  }
-}
-
 function applyIndexUpsert(indexes, item, rawItem) {
   const itemID = item.itemID;
   // Remove the prior filing before inserting the new one. byID holds the
@@ -1544,10 +1549,9 @@ function applyIndexUpsert(indexes, item, rawItem) {
   indexes.starbase.upsert(item);
   insertIntoIndexBucket(indexes.byLocation, item.locationID, item);
   insertIntoIndexBucket(indexes.byOwner, item.ownerID, item);
-  unindexIssuedRecipients(indexes, itemID, filed);
-  const filing = { locationID: item.locationID, ownerID: item.ownerID };
-  indexIssuedRecipients(indexes, item, rawItem, filing);
-  itemIndexKeys.set(itemID, filing);
+  itemIndexKeys.set(itemID, { locationID: item.locationID, ownerID: item.ownerID });
+  unindexIssuedRecipients(indexes, itemID, filed); // LU
+  indexIssuedRecipients(indexes, item, rawItem, itemIndexKeys.get(itemID)); // LU
 }
 
 function applyIndexRemoval(indexes, itemID) {
@@ -1689,9 +1693,8 @@ function buildItemIndexes() {
     indexes.starbase.upsert(item);
     appendIndexedItem(indexes.byLocation, item.locationID, item);
     appendIndexedItem(indexes.byOwner, item.ownerID, item);
-    const filing = { locationID: item.locationID, ownerID: item.ownerID };
-    indexIssuedRecipients(indexes, item, rawItem, filing);
-    keys.set(item.itemID, filing);
+    keys.set(item.itemID, { locationID: item.locationID, ownerID: item.ownerID });
+    indexIssuedRecipients(indexes, item, rawItem, keys.get(item.itemID)); // LU
   }
 
   for (const indexMap of [indexes.byLocation, indexes.byOwner]) {
@@ -5011,8 +5014,8 @@ function updateInventoryItem(itemId, updater, resultMode = null) {
   };
 }
 
-// Persist the encoded wrap volume before a contract settlement checkpoints it.
-// Retrying after an uncertain flush writes the same value and fences it again.
+// Stage the encoded wrap volume before a contract settlement checkpoints it.
+// A retry writes the same value (LU: and fences it again).
 function setPlasticWrapVolumeDurably(itemID, volume) {
   const numericVolume = Number(volume);
   const centiVolume = Math.max(1, Math.round(numericVolume * 100));
@@ -6573,26 +6576,10 @@ function flushIdempotentGrantReceiptBoundary(receiptKey, fenceOptions) {
 }
 
 function getIdempotentGrantReceipt(receiptKey, options = {}) {
-  // Read-only evidence: no migration, cache walk or implicit durability fence.
-  if (options && options.persistedOnly === true) {
-    const key = normalizeIdempotentGrantReceiptKey(receiptKey);
-    const storageKey = buildIdempotentGrantReceiptStorageKey(key);
-    if (!key || !storageKey || options.inventoryMoveBatch) {
-      return { success: false, durable: false, ambiguous: true, errorMsg: "INVALID_PERSISTED_RECEIPT_LOOKUP", data: null };
-    }
-    const selected = repo.readPersisted(ITEMS_TABLE, "/" + IDEMPOTENT_GRANT_RECEIPTS_KEY + "/" + storageKey);
-    if (!selected || selected.success !== true) {
-      if (selected && selected.errorMsg === "ENTRY_NOT_FOUND") return { success: true, found: false, durable: false, ambiguous: false, data: null };
-      return { success: false, durable: false, ambiguous: true, errorMsg: selected && selected.errorMsg || "READ_ERROR", data: null };
-    }
-    const value = selected.data;
-    if (!value || typeof value !== "object" || Array.isArray(value) || value.receiptKey !== key) {
-      return { success: false, found: true, durable: false, ambiguous: true, errorMsg: "INVALID_PERSISTED_RECEIPT", data: null };
-    }
-    // readPersisted already returns a detached selected SQL value.
-    return { success: true, found: true, durable: true, ambiguous: false, data: value };
+  if (options && options.persistedOnly === true) { // LU
+    return persistedReceipts.readPersistedReceipt(repo, options.inventoryMoveBatch ? null : normalizeIdempotentGrantReceiptKey(receiptKey),
+      buildIdempotentGrantReceiptStorageKey(receiptKey));
   }
-
   const inventoryMoveBatch = options && options.inventoryMoveBatch;
   const batchError = inventoryMoveBatchError(inventoryMoveBatch);
   if (batchError) return { ...batchError, data: null };
@@ -6776,8 +6763,7 @@ function retireIdempotentGrantReceipts(receiptKeys) {
   return deleteIdempotentGrantReceipts(doomedStorageKeys, removedReceiptKeys);
 }
 
-// LU port 261108.1: `durable` is the caller's optional requireDurable flush
-// (pruneIdempotentGrantReceipts); retirement passes none.
+// LU: `durable` = the optional requireDurable flush of pruneIdempotentGrantReceipts.
 function deleteIdempotentGrantReceipts(doomedStorageKeys, removedReceiptKeys, durable = summary => summary) {
   if (doomedStorageKeys.length === 0) {
     return durable({ success: true, removed: 0, removedReceiptKeys: [] });
@@ -6788,6 +6774,10 @@ function deleteIdempotentGrantReceipts(doomedStorageKeys, removedReceiptKeys, du
   for (const storageKey of doomedStorageKeys) {
     delete stagedLedger[storageKey];
   }
+  // No item row changes. Without an explicit empty delta, writeItems treats
+  // the commit as a change to every item: it republishes the whole inventory
+  // projection, drops the item indexes and notifies every item. That cost
+  // about 100 ms per prune on a live-sized table, however few receipts it held.
   if (!mutationPlan.commit({
     indexDelta: { upsertedIDs: [], removedIDs: [] },
     knownChangedPaths: doomedStorageKeys.map(
@@ -6933,7 +6923,7 @@ function grantItemToOwnerLocationIdempotent(
       if (matching.length) {
         receipt.resultData = { itemIDs: matching.map((item) => item.itemID), skippedExisting: true };
         const attached = attachIdempotentInventoryReceipt(items, receipt);
-        if (!writeItems(items, { knownChangedPaths: [attached.path] })) return { success: false, errorMsg: "WRITE_ERROR" };
+        if (!writeItems(items, { knownChangedPaths: [attached.path], locationDogmaUnchanged: true })) return { success: false, errorMsg: "WRITE_ERROR" };
         const flushed = flushIdempotentGrantReceiptBoundary(receiptKey);
         if (!flushed.success) return flushed;
         return { success: true, durable: true, receipt, data: { items: matching.map(cloneValue), quantity: 0, changes: [] } };
@@ -8662,30 +8652,12 @@ function moveShipToSpaceIdempotent(shipID, destinationSystemID, spaceState, iden
     ? { ...result, previousData: result.data.previousData, data: result.data.item } : result;
 }
 
-// Historical proof remains readable after docking, another scene transfer or
-// destruction. Only the inventory owner interprets its permanent receipt rows.
+// LU: proof of a past gate jump, readable after docking, another transfer or destruction.
 function getShipSpaceMoveReceipt(identity) {
   const expected = normalizeShipSpaceMoveIdentity(identity);
   if (!expected) return { success: false, errorMsg: "SHIP_SPACE_MOVE_IDENTITY_INVALID" };
-  const key = shipSpaceMoveReceiptKey(expected), stored = database.readPersisted(ITEMS_TABLE,
-    `/${IDEMPOTENT_GRANT_RECEIPTS_KEY}/${buildIdempotentGrantReceiptStorageKey(key)}`);
-  if (stored?.errorMsg === "ENTRY_NOT_FOUND") return { success: true, found: false, data: null };
-  if (!stored?.success) return stored || { success: false, errorMsg: "SHIP_SPACE_MOVE_RECEIPT_READ_FAILED" };
-  const receipt = stored.data;
-  if (!receipt) return { success: true, found: false, data: null };
-  const item = receipt.resultData?.item, previous = receipt.resultData?.previousData;
-  if (receipt.schemaVersion !== 3 || receipt.state !== "completed" || receipt.receiptKey !== key ||
-      !Number.isSafeInteger(receipt.completedAtMs) || receipt.completedAtMs <= 0 ||
-      receipt.operation !== "move-ship-to-space" || !isDeepStrictEqual(receipt.fingerprint, expected) ||
-      receipt.metadata?.shipSpaceMove?.version !== 1 || receipt.metadata.shipSpaceMove.kind !== "stargate-jump" ||
-      Number(item?.itemID) !== expected.shipID || Number(item?.ownerID) !== expected.characterID ||
-      Number(item?.categoryID) !== SHIP_CATEGORY_ID || Number(item?.flagID) !== 0 ||
-      Number(item?.locationID) !== expected.destinationSystemID || Number(item?.spaceState?.systemID) !== expected.destinationSystemID ||
-      Number(previous?.itemID) !== expected.shipID || Number(previous?.ownerID) !== expected.characterID ||
-      Number(previous?.flagID) !== 0 || Number(previous?.locationID) !== expected.sourceSystemID ||
-      Number(previous?.spaceState?.systemID) !== expected.sourceSystemID)
-    return { success: false, errorMsg: "SHIP_SPACE_MOVE_RECEIPT_CONFLICT" };
-  return { success: true, found: true, durable: true, data: cloneValue(receipt) };
+  const key = shipSpaceMoveReceiptKey(expected);
+  return persistedReceipts.readShipSpaceMoveReceipt(repo, expected, key, buildIdempotentGrantReceiptStorageKey(key));
 }
 
 function dockShipToStation(shipId, stationId) {
@@ -9034,6 +9006,8 @@ function resetInventoryStoreForTests() {
   pendingInventoryMoveBatches.clear();
   itemMutationVersion += 1;
   require("../character/characterRecordInputs").noteAllCharacterRecordInputsChanged();
+  noteAllLocationDogmaChanged();
+  bumpDogmaInvalidationVersion();
   try {
     require(path.join(
       __dirname,
@@ -9059,6 +9033,17 @@ function _invalidateItemIndexesForTest() {
 
 function _writeItemsForTest(data, options) {
   return writeItems(data, options);
+}
+
+// Test-only: commit a row edited IN PLACE (the staged row is the stored
+// object), the one way a commit has no preimage. mutate(row) edits the live row.
+function _commitInPlaceForTest(itemID, mutate) {
+  const plan = createItemRowMutationPlan();
+  const row = plan.items[String(itemID)];
+  if (!row) return false;
+  mutate(row);
+  plan.items[String(itemID)] = row;
+  return plan.commit();
 }
 
 function _itemIndexStatsForTest() {
@@ -9250,6 +9235,7 @@ module.exports = {
   _itemIndexSnapshotForTest,
   _invalidateItemIndexesForTest,
   _writeItemsForTest,
+  _commitInPlaceForTest,
   _itemIndexStatsForTest,
   _resetItemIndexStatsForTest,
   ITEMS_TABLE,

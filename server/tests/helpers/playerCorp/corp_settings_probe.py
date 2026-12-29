@@ -73,13 +73,14 @@ def main(argv=None):
 
     member = copy.deepcopy(corp)
     member['isCEO'] = False
-    # The stock sample has no PI, reserve, stance, fund-reserve or buyable-ship settings, so
+    # The stock sample has no PI, reserve, stance, fund-reserve, buyable-ship or hauler-route settings, so
     # its editor rows do not exist; a rich copy carries them, one editor state each.
     rich = copy.deepcopy(corp)
     rich['plans'].setdefault('pi', {})['weeks'] = 2
     rich['plans'].setdefault('funding', {})['reservePercent'] = 25
     rich['plans']['funding']['stance'] = 'steady'
     rich['plans']['shipBuying'] = {'enabled': False, 'available': True}
+    rich['plans']['haulRoutes'] = {'style': 'shorter'}
     rich['treasury']['automaticSpendingReserve'] = 600000000
     topics = scope['CORP_SETTINGS_TOPICS']
     states = []
@@ -99,6 +100,9 @@ def main(argv=None):
     for entry in scope['corp_settings_rows'](rich, 'ships'):
         if entry['key'] == 'buying':
             states.append(('edit:rich:ships:buying', 'ships', entry['key'], rich))
+        if entry['key'] == 'haulRoutes':
+            states.append(('rich:ships', 'ships', None, rich))
+            states.append(('edit:rich:ships:haulRoutes', 'ships', entry['key'], rich))
     # The wallet topic's surplus-sales card, when the server sends blocked lines and a sale.
     selling = copy.deepcopy(corp)
     selling['plans']['funding']['blocked'] = [{'text': '15 unclaimed sale jobs'}]

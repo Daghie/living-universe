@@ -18,7 +18,7 @@ search by function name first, use the number only as a hint. Short names:
    leave it as a delivery or a write-off. The identity `mined + external == delivered + writtenOff + outstanding` is the check
    (V comment `MS/miningOreCustody.js:33-34`). Anything that removes a hull, a hold row or a jetcan must write its ore off FIRST,
    like `removeMiningJetcan` does (V `NPCOPS:4488-4505`). Corp op hulls are not site content: an ore-site cleanup skips them
-   (V `server/src/services/dungeon/dungeonUniverseSiteService.js:11958`, :12267, :12297), and any other removal with ore still in
+   (V `server/src/_secondary/dungeonSiteSeams.js:15`, `server/src/services/dungeon/dungeonUniverseSiteService.js:12411`), and any other removal with ore still in
    the hold writes it off in the same step (V `server/src/space/npc/nativeNpcStore.js:987-1004`, :1036).
 2. Rock debit and cargo grant go through the intent journal `MS/miningCargoCommits.js` (V header :3; `commit` :612, `settle` :293):
    intent flushed, rock debited once, cargo granted once, completion flushed. Never debit a rock or add mined cargo beside it.
@@ -279,7 +279,9 @@ moon presence 0.3, Curse 3-12 sites, remembered deliveries 2,048, cargo-commit c
 
 ## 9. Seams
 
-With stock EveJS (files that exist in `stock-261130.2` = `f3db40bf9`, the newest stock merged, V `git ls-tree`; size of LU change by `git diff --stat`):
+Since the port this tree is on `stock-261223.2`; the list below was last checked against 261130.2.
+
+With stock EveJS (files that exist in `stock-261130.2` = `f3db40bf9`, the newest stock merged when this list was checked, V `git ls-tree`; size of LU change by `git diff --stat`):
 - Partial list, largest LU changes first: `NPCOPS` (about 14k changed lines), `miningLedgerState.js`, `oreAnomalySecurityAuthority.js`,
   `miningRuntimeState.js`, `miningCargoCommits.js`, `miningResourceSiteService.js`, `miningRuntime.js`, `miningInventory.js`,
   `miningStartupSummary.js`. Also stock: `iceSystemAuthority.js`, `npcMiningCargo.js`, `miningConstants.js`, `miningDogma.js`, `miningMath.js`
@@ -287,7 +289,7 @@ With stock EveJS (files that exist in `stock-261130.2` = `f3db40bf9`, the newest
 - LU-only in `MS/`: `miningOreCustody.js`, `miningCustodyStore.js`, `miningOffGridCycle.js`, `miningResourceIntelligence.js`,
   `virtualMiningTransactions.js`, `lowsecResourcePolicy.js`, `crewOreCompression.js`, `miningSaveGuard.js` and smaller files.
 - Agent missions plug into the stock mission offer path (V `SEC/luMissions/miningMissions.js:62-66`: no LU mission = stock pick).
-- Pirate home deposit templates enter through the dungeon authority (I from reader trace `server/src/services/dungeon/dungeonAuthority.js:535`).
+- Pirate home deposit templates enter through the dungeon authority (I from reader trace `server/src/_secondary/dungeonRuntimeSeams.js:11-19`).
 With the rest of LU: corp ops (custody handoff, corp guide), hired crews (spawn options, deliveries) (hired crews: out of use, code kept), living economy (deposits,
 demands, reserves), pilots (flights, refits, escape episodes), capsuleer recovery (safe returns of mining holds).
 

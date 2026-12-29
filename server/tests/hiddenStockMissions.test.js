@@ -3,8 +3,10 @@
 // Port 261126.2, owner M1: stock missions that do not work are not offered to agents; held and accepted missions are
 // untouched (the filter sits at offer time only: listSelectableMissionIDsForAgent and, after RV1, the captured-arc
 // branch of offerMission and offerSpecificMission). The list is the 28 Nov diagnosis's 471 BROKEN rows, minus 14117
-// (owner FINAL 1 Dec: catalog false positive, stock BSS 1.4.0 completes it by approach) plus the first missions of
-// epic arcs 40 and 53 (owner FINAL 1 Dec: those arcs break at 14492/14852); see hiddenStockMissions.js.
+// (catalog false positive, stock BSS 1.4.0 completes it by approach) plus the first missions of
+// epic arcs 40 and 53 (those arcs break at 14492/14852). Port 261223.2 (LU decision, 23 Dec): the
+// 4 Explorer career starts come off and every step of the 18 epic arcs that cannot be finished is hidden; see
+// hiddenStockMissions.js.
 
 require("./helpers/testEnv")();
 const test = require("node:test");
@@ -19,11 +21,12 @@ const needsReference = {
 
 const hidden = require("../src/config/hiddenStockMissions");
 
-test("the hidden list is pinned: 472 unique stock mission IDs, none in the LU range", () => {
+test("the hidden list is pinned: 532 unique stock mission IDs, none in the LU range", () => {
   // Owner FINAL 1 Dec: 471 - 14117 (BSS catalog false positive, stock pack 1.4.0 completes it by a 2500 m
   // approach) + 14490 and 14851 (the heads of epic arcs 40 and 53, whose second missions are broken). 472.
-  assert.equal(hidden.HIDDEN_STOCK_MISSION_IDS.length, 472);
-  assert.equal(new Set(hidden.HIDDEN_STOCK_MISSION_IDS).size, 472);
+  // LU decision, 23 Dec: - 4 Explorer career starts + 64 visible steps of the 18 broken epic arcs. 532.
+  assert.equal(hidden.HIDDEN_STOCK_MISSION_IDS.length, 532);
+  assert.equal(new Set(hidden.HIDDEN_STOCK_MISSION_IDS).size, 532);
   assert.ok(hidden.HIDDEN_STOCK_MISSION_IDS.every((id) => Number.isInteger(id) && id > 0 && id < 910000000));
   assert.equal(hidden.isHiddenStockMission(hidden.HIDDEN_STOCK_MISSION_IDS[0]), true);
   assert.equal(hidden.isHiddenStockMission(875), false);
@@ -33,15 +36,14 @@ test("the hidden list is pinned: 472 unique stock mission IDs, none in the LU ra
 
 // Owner FINAL 1 Dec (audit AUDIT-epic-arcs-hidden-missions-20261201.md/.csv): Penumbra (40) and Wildfire (53)
 // break at their second mission (14492 / 14852), so their first missions are hidden too - a visible head would
-// start an arc that can never finish (coord rule 28 Nov: hide the chain head instead). Arcs 48/52/55/56 and the
-// certification courses 64-77 keep their hidden sets.
-test("Q2 pin: the first missions of epic arcs 40 and 53 are hidden; the other arcs' sets are unchanged", () => {
+// start an arc that can never finish (hide the chain head instead). LU decision, 23 Dec: every step
+// of a broken arc is hidden, so arc 55's head 15015, visible until then, is hidden now.
+test("Q2 pin: the first missions of the broken epic arcs are hidden", () => {
   assert.equal(hidden.isHiddenStockMission(14490), true, "arc 40 (Penumbra) head 14490 must be hidden");
   assert.equal(hidden.isHiddenStockMission(14851), true, "arc 53 (Wildfire) head 14851 must be hidden");
-  // Unchanged by this decision: 48 and 52 heads hidden, 55 head visible, 56 head hidden.
   assert.equal(hidden.isHiddenStockMission(14623), true, "arc 48 head stays hidden");
   assert.equal(hidden.isHiddenStockMission(14746), true, "arc 52 head stays hidden");
-  assert.equal(hidden.isHiddenStockMission(15015), false, "arc 55 head 15015 stays visible");
+  assert.equal(hidden.isHiddenStockMission(15015), true, "arc 55 head 15015 is hidden (LU decision, 23 Dec)");
   assert.equal(hidden.isHiddenStockMission(15028), true, "arc 56 head stays hidden");
   for (const head of [15565, 15622, 15626, 15630, 15634, 15638, 15642, 15646, 15650, 15654, 15658, 15662]) {
     assert.equal(hidden.isHiddenStockMission(head), true, `certification arc head ${head} stays hidden`);
@@ -145,7 +147,10 @@ let capturedArcOffer = null;
 // The runtime destructures missionAuthority.getMissionByID at require time, so the injected lookup must be in place
 // before the module is loaded. Kept on the shared export for this file's process: every module loaded after this
 // point sees the same catalog the runtime does. Other IDs still go to the real lookup.
-const INJECTED_MISSION_IDS = [14117, HIDDEN_ARC_MISSION];
+// 17188.. and 17130.. are all of Visions of Greatness and Fractured Legacy: both arcs offer only with their whole
+// catalog present.
+const INJECTED_MISSION_IDS = [14117, HIDDEN_ARC_MISSION, 17188, 17184, 17190, 17186, 17187, 17183, 17189, 17185,
+  17130, 17131, 17132];
 function capturedArcOfferRuntime() {
   if (capturedArcOffer) return capturedArcOffer;
   const missionAuthority = require("../src/services/agent/missionAuthority");
@@ -224,9 +229,15 @@ test("arc chain guard: a hidden later part never sits behind a visible arc head 
 test("unit: the un-hidden BSS head 14117 is offered through the captured-arc branch", needsReference, () => {
   // Owner FINAL 1 Dec: 14117 is a catalog false positive (stock BSS pack 1.4.0 completes it by a 2500 m approach).
   // This pin fails if 14117 is hidden again: the arc's first mission must reach the pilot, or BSS cannot start.
+  // LU decision, 23 Dec (the three working epic arcs): it also turns red when ANY of the arc's 64 steps is put on the
+  // hidden list, or when the arc table no longer holds exactly 64.
   const agentAuthority = require("../src/services/agent/agentAuthority");
   const bloodStainedStars = require("../src/services/agent/bloodStainedStars");
   const { runtime, lookup } = capturedArcOfferRuntime();
+  const steps = bloodStainedStars.missionIDs();
+  assert.equal(new Set(steps).size, 64, "steps of The Blood-Stained Stars");
+  const listed = new Set(hidden.HIDDEN_STOCK_MISSION_IDS);
+  assert.deepEqual(steps.filter((id) => listed.has(id)), [], "no step of The Blood-Stained Stars is hidden");
   const agentRecord = agentAuthority.getAgentByID(3019356);
   assert.ok(agentRecord, "BSS agent 3019356 (Sister Alitura) must be in the agent catalog");
   assert.equal(bloodStainedStars.isAgent(3019356), true);
@@ -283,4 +294,189 @@ test("unit: offerSpecificMission refuses the hidden mission named by a conversat
   assert.equal(result.success, true);
   assert.equal(result.data && result.data.kind, "unavailable", "a hidden mission is not offered through a continuation");
   assert.equal(runtime.getMissionRecord(characterID, agentRecord.agentID), null);
+});
+
+// --- Port 261223.2: luHideBrokenStockMissionsEnabled. On (default) = the rows above. Off = stock's offers.
+test("switch: ships ON", () => {
+  const row = require("../src/config/schema/xeve").find((entry) => entry.key === "luHideBrokenStockMissionsEnabled");
+  assert.ok(row, "the key is declared");
+  assert.equal(row.defaultValue, true);
+});
+
+test("switch off: agents offer the listed missions again, as stock; read live, both directions", needsReference, () => {
+  const config = require("../src/config");
+  const agentAuthority = require("../src/services/agent/agentAuthority");
+  const missionAuthority = require("../src/services/agent/missionAuthority");
+  const hiddenSet = new Set(hidden.HIDDEN_STOCK_MISSION_IDS);
+  const agent = agentAuthority.listAgents().find((entry) => !missionAuthority.isOrdinarySecurityAgent(entry) &&
+    missionAuthority.listMissionIDsForAgent(entry).some((id) => hiddenSet.has(Number(id))));
+  assert.ok(agent, "an agent with a listed mission exists (else this row proves nothing)");
+  const offeredHidden = () => missionAuthority.listSelectableMissionIDsForAgent(agent)
+    .filter((id) => hiddenSet.has(Number(id))).length;
+  const before = config.luHideBrokenStockMissionsEnabled;
+  try {
+    config.luHideBrokenStockMissionsEnabled = false;
+    assert.equal(hidden.isHiddenStockMission(hidden.HIDDEN_STOCK_MISSION_IDS[0]), false);
+    assert.deepEqual(missionAuthority.listSelectableMissionIDsForAgent(agent).map(Number),
+      missionAuthority.listMissionIDsForAgent(agent).map(Number), "stock's list, untouched");
+    assert.ok(offeredHidden() > 0);
+    config.luHideBrokenStockMissionsEnabled = true;
+    assert.equal(offeredHidden(), 0);
+  } finally { config.luHideBrokenStockMissionsEnabled = before; }
+});
+
+test("a listed mission a pilot already accepted stays, in both positions of the switch", needsReference, () => {
+  const config = require("../src/config");
+  const missionState = require("../src/services/agent/missionRuntimeState");
+  const agentAuthority = require("../src/services/agent/agentAuthority");
+  const { runtime, lookup } = capturedArcOfferRuntime();
+  const clientMissionRecord = lookup(HIDDEN_ARC_MISSION);
+  const agentRecord = agentAuthority.getAgentByID(Number(clientMissionRecord.sourceAgentID));
+  const characterID = writeCharacter(140000704, "M1 held mission", agentRecord);
+  missionState.mutateCharacterState(characterID, (characterState) => {
+    characterState.missionsByAgentID[String(agentRecord.agentID)] = {
+      missionSequence: 1, agentID: agentRecord.agentID, contentID: HIDDEN_ARC_MISSION,
+      missionTemplateID: `client-mission:${HIDDEN_ARC_MISSION}`, missionKind: "encounter",
+      runtimeStatus: "accepted", placeholder: false, objectiveMode: "dungeon", lastUpdatedAtMs: Date.now(),
+      offeredAtFileTime: missionState.currentFileTimeString(), acceptedAtFileTime: missionState.currentFileTimeString(),
+      expiresAtFileTime: missionState.futureFileTimeString(24 * 60 * 60 * 1000),
+      rewards: { isk: 1000, bonusIsk: 0, loyaltyPoints: 0, itemRewards: [], bonusItemRewards: [] },
+    };
+    return null;
+  });
+  const before = config.luHideBrokenStockMissionsEnabled;
+  try {
+    for (const value of [true, false, true]) {
+      config.luHideBrokenStockMissionsEnabled = value;
+      const result = runtime.offerSpecificMission(characterID, agentRecord, clientMissionRecord);
+      assert.equal(result.data && result.data.kind, "existing", `held mission found with the switch ${value}`);
+      const held = runtime.getMissionRecord(characterID, agentRecord.agentID);
+      assert.equal(Number(held && held.contentID), HIDDEN_ARC_MISSION);
+      assert.equal(held.runtimeStatus, "accepted");
+    }
+  } finally { config.luHideBrokenStockMissionsEnabled = before; }
+});
+
+// --- Port 261223.2 (LU decision, 23 Dec): whole arcs, and the Explorer career starts.
+const BROKEN_ARC_IDS = new Set([40, 48, 52, 53, 55, 56, 64, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77]);
+const EXPLORER_STARTS = [14990, 14997, 14998, 14999];
+
+test("the 4 Explorer career starts are offered again by their career agents", needsReference, () => {
+  // Red when one of the four is back on the list.
+  const agentAuthority = require("../src/services/agent/agentAuthority");
+  const missionAuthority = require("../src/services/agent/missionAuthority");
+  const agents = agentAuthority.listAgents().filter((agent) => Number(agent.agentTypeID) === 12);
+  for (const missionID of EXPLORER_STARTS) {
+    assert.equal(hidden.isHiddenStockMission(missionID), false, `${missionID} must be off the list`);
+    const holders = agents.filter((agent) => missionAuthority.listMissionIDsForAgent(agent).map(Number).includes(missionID));
+    assert.ok(holders.length > 0, `a career agent holds ${missionID} (else this row proves nothing)`);
+    for (const agent of holders) {
+      assert.ok(missionAuthority.listSelectableMissionIDsForAgent(agent).map(Number).includes(missionID),
+        `${missionID} must be offered by ${agent.agentID}`);
+    }
+  }
+});
+
+test("broken epic arcs: none of their 41 agents offers a step, each answers normally, no LU offer", needsReference, () => {
+  // Red when any visible step of a broken arc is off the list (its agent selects and offers it). The LU spy turns red
+  // only when both of stockSeam.js's guards go (agent types 10/11 are not regular, and these agents have own lists).
+  const config = require("../src/config");
+  const agentAuthority = require("../src/services/agent/agentAuthority");
+  const missionAuthority = require("../src/services/agent/missionAuthority");
+  const { runtime } = capturedArcOfferRuntime();
+  const inBrokenArc = (id) => BROKEN_ARC_IDS.has(Number(missionAuthority.getMissionByID(id)?.epicArcID));
+  const agents = agentAuthority.listAgents()
+    .filter((agent) => missionAuthority.listMissionIDsForAgent(agent).some(inBrokenArc));
+  const steps = new Set(agents.flatMap((agent) => missionAuthority.listMissionIDsForAgent(agent)
+    .filter(inBrokenArc).map(Number)));
+  assert.equal(agents.length, 41, "agents holding a step of a broken arc");
+  assert.equal(steps.size, 200, "steps of broken arcs that an agent holds");
+  const share = config.luMissionsOfferSharePercent;
+  let luAsked = 0;
+  try {
+    config.luMissionsOfferSharePercent = 100;
+    runtime.setExternalMissionHooks({ offerProvider: () => { luAsked += 1; return null; } });
+    let characterID = 140000710;
+    for (const agent of agents) {
+      assert.deepEqual(missionAuthority.listSelectableMissionIDsForAgent(agent), [], `agent ${agent.agentID} offers nothing`);
+      writeCharacter(characterID, `M1 broken arc ${characterID}`, agent);
+      const dialogue = runtime.doAgentAction(characterID, agent.agentID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_REQUEST);
+      assert.equal(dialogue.success, true, `agent ${agent.agentID} answers`);
+      assert.ok(Array.isArray(dialogue.data && dialogue.data.agentSays), `agent ${agent.agentID} says something`);
+      assert.equal(runtime.getMissionRecord(characterID, agent.agentID), null, `agent ${agent.agentID} offered a mission`);
+      characterID += 1;
+    }
+    assert.equal(luAsked, 0, "no LU offer at an epic arc agent");
+  } finally {
+    config.luMissionsOfferSharePercent = share;
+    runtime.setExternalMissionHooks({});
+  }
+});
+
+test("unit: Visions of Greatness and Fractured Legacy still offer their first mission", needsReference, () => {
+  // Red when 17188 or 17130 is not offered, when ANY step of Visions (8) or Fractured Legacy (3) is put on the hidden
+  // list, or when an arc table holds another count. Blood-Stained Stars: the 14117 row above.
+  const listed = new Set(hidden.HIDDEN_STOCK_MISSION_IDS);
+  for (const [name, data, count] of [
+    ["Visions of Greatness", require("../src/services/agent/visionsOfGreatness.data.json"), 8],
+    ["Fractured Legacy", require("../src/services/agent/fracturedLegacy.data.json"), 3],
+  ]) {
+    const steps = data.arc.missionIDs.map(Number);
+    assert.equal(new Set(steps).size, count, `steps of ${name}`);
+    assert.deepEqual(steps.filter((id) => listed.has(id)), [], `no step of ${name} is hidden`);
+  }
+  const agentAuthority = require("../src/services/agent/agentAuthority");
+  const { runtime } = capturedArcOfferRuntime();
+  let characterID = 140000760;
+  for (const [agentID, head] of [[3020233, 17188], [3020089, 17130]]) {
+    const agentRecord = agentAuthority.getAgentByID(agentID);
+    assert.ok(agentRecord, `arc agent ${agentID} must be in the agent catalog`);
+    writeCharacter(characterID, `M1 working arc ${head}`, agentRecord);
+    const dialogue = runtime.doAgentAction(characterID, agentID, runtime.AGENT_DIALOGUE_ACTION_TOKEN_REQUEST);
+    assert.equal(dialogue.success, true);
+    const record = runtime.getMissionRecord(characterID, agentID);
+    assert.equal(Number(record && record.contentID), head, `${head} must be offered`);
+    characterID += 1;
+  }
+});
+
+test("unit: handing in a held arc step whose next step is hidden pays once, completes and offers nothing after it", needsReference, async (t) => {
+  // Arc 40: 14511 (held, accepted) -> 14601 (hidden, its own agent). The hand-in names the next step, as
+  // advanceConversationMission does. Red when the "continuation not offered" way fails the turn-in or throws.
+  const character = require("../src/services/character/characterState");
+  const missionState = require("../src/services/agent/missionRuntimeState");
+  const agentAuthority = require("../src/services/agent/agentAuthority");
+  const log = require("../src/utils/logger");
+  const { runtime, lookup } = capturedArcOfferRuntime();
+  const held = lookup(14511);
+  assert.deepEqual((held && held.nextMissionIDs || []).map(Number), [14601], "14511 leads to 14601");
+  assert.equal(hidden.isHiddenStockMission(14601), true, "the next step must be hidden");
+  const agentRecord = agentAuthority.getAgentByID(Number(held.sourceAgentID));
+  const nextAgentID = Number(lookup(14601).sourceAgentID);
+  const characterID = writeCharacter(140000705, "M1 hand in before hidden step", agentRecord);
+  missionState.mutateCharacterState(characterID, (characterState) => {
+    characterState.missionsByAgentID[String(agentRecord.agentID)] = {
+      missionSequence: 1, agentID: agentRecord.agentID, contentID: 14511, missionTemplateID: "client-mission:14511",
+      missionKind: "talkToAgent", runtimeStatus: "accepted", placeholder: false, objectiveMode: "agent",
+      objectiveCompleted: true, gmCompleted: true, lastUpdatedAtMs: Date.now(),
+      offeredAtFileTime: missionState.currentFileTimeString(), acceptedAtFileTime: missionState.currentFileTimeString(),
+      expiresAtFileTime: missionState.futureFileTimeString(24 * 60 * 60 * 1000),
+      rewards: { isk: 1000, bonusIsk: 0, loyaltyPoints: 0, itemRewards: [], bonusItemRewards: [] },
+    };
+    return null;
+  });
+  const balance = () => Number(character.getCharacterRecord(characterID).balance || 0);
+  const warned = t.mock.method(log, "warn");
+  const done = await runtime.completeMission(characterID, agentRecord, { continuationMissionID: 14601 });
+  assert.equal(done.success, true, JSON.stringify(done));
+  assert.ok(warned.mock.calls.some((call) => /continuation not offered .*mission=14601/.test(String(call.arguments[0]))),
+    "control: the turn-in went the 'continuation not offered' way");
+  const paid = balance();
+  assert.ok(paid > 0, "reward paid");
+  assert.equal(runtime.getMissionRecord(characterID, agentRecord.agentID), null, "mission closed");
+  assert.equal(runtime.getMissionRecord(characterID, nextAgentID), null, "nothing offered after it");
+  assert.ok(missionState.getCharacterStateSnapshot(characterID).history.some(
+    (row) => Number(row.contentID) === 14511 && row.runtimeStatus === "completed"), "completed");
+  await runtime.completeMission(characterID, agentRecord, { continuationMissionID: 14601 });
+  assert.equal(balance(), paid, "paid once");
 });

@@ -480,8 +480,9 @@ function runCases() {
       "a replaced skill map is a miss with its own answer");
   });
 
-  // PR #739 (V0nCleef): training changes the pilot's skill map IN PLACE (skillMap.set), so the
-  // engagement band cached on the hull must follow it on the same fit and the same map object.
+  // PR #739 (V0nCleef): the engagement band cached on the hull must follow training on the same fit.
+  // Stock 261223.2 caches weapon results per skill map (liveFittingState.js getSkillLevelDigest) and
+  // relies on a changed pilot getting a NEW map, which is what LU gives it (memberFlightSkills.js).
   test("the cached engagement band follows trained range on the same fit", () => {
     const SHARPSHOOTER = typeIDForName("Sharpshooter");
     const sharp = (level) => buildSkillMap([{ typeID: SHARPSHOOTER, level }]).get(SHARPSHOOTER);
@@ -490,7 +491,7 @@ function runCases() {
     const pilot = makePilot(skills);
     const band = engagementRange.resolveNpcEngagementRange(pilot);
     assert.equal(engagementRange.resolveNpcEngagementRange(pilot), band, "unchanged skills stay cached");
-    pilot.skillMap.set(SHARPSHOOTER, sharp(5));
+    pilot.skillMap = new Map(skills).set(SHARPSHOOTER, sharp(5));
 
     const trainedBand = engagementRange.resolveNpcEngagementRange(pilot);
     const trainedShot = snapshotFor(pilot);

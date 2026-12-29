@@ -156,6 +156,7 @@ const operationSiteRuntime = require(path.join(
   __dirname,
   "../dungeon/operationSiteRuntime",
 ));
+const mercenaryOperationSites = require("../dungeon/mercenaryOperationSites");
 function getAbyssalMgrService() {
   return require("../../abyssal").beyonceIntegration;
 }
@@ -171,10 +172,6 @@ const ABYSSAL_JUMP_BRIDGE_BLOCKED_MESSAGE =
 const ABYSSAL_BOOKMARK_BLOCKED_MESSAGE =
   "You cannot create or use bookmarks inside Abyssal Deadspace.";
 const SHARED_BOOKMARK_DELAY_MS = 2 * 60 * 1000;
-const DUNGEON_INSTANCE_WARP_SUBJECTS = Object.freeze(new Set([
-  "epinstance",
-  "externalDungeon",
-]));
 const WARP_SUBJECT_OPERATION_DUNGEON = "operationDungeon";
 const WARP_SUBJECT_MOON_MINING_POINT = "moonMiningPoint";
 const LIGHT_YEAR_METERS = 9460730472580800;
@@ -1890,7 +1887,9 @@ function isActiveUniverseSiteInstance(instance) {
     instance.runtimeFlags &&
     instance.runtimeFlags.universeSeeded === true &&
     instance.runtimeFlags.generatedMining !== true &&
-    (siteKind === "anomaly" || siteKind === "signature") &&
+    (siteKind === "anomaly" || siteKind === "signature" ||
+      (siteKind === "escalation" && instance.siteOrigin === "expedition_award" &&
+        instance.timers.expiresAtMs > Date.now())) &&
     (lifecycleState === "seeded" || lifecycleState === "active" || lifecycleState === "paused"),
   );
 }
@@ -1907,7 +1906,7 @@ function maybeMaterializeUniverseSiteInstanceTarget(session, instanceID) {
   }
 
   const instance = dungeonRuntime.getInstance(numericInstanceID);
-  if (!isActiveUniverseSiteInstance(instance)) {
+  if (!isActiveUniverseSiteInstance(instance) || mercenaryOperationSites.isMercenaryOperationSite(instance)) {
     return null;
   }
 
@@ -1949,6 +1948,36 @@ function maybeMaterializeUniverseSiteInstanceTarget(session, instanceID) {
     instanceID: numericInstanceID,
     materialized,
   };
+}
+
+// Scan bookmarks store only the precise position, including those already shared.
+// Resolve public signatures only. Omitting characterID excludes private missions.
+function materializeSignatureBookmark(session, bookmark) {
+  const systemID = getSessionSolarSystemID(session);
+  if (!(systemID > 0) || Number(bookmark.locationID) !== systemID ||
+      Number(bookmark.itemID) > 0 || Number(bookmark.typeID) !== 5 ||
+      ![bookmark.x, bookmark.y, bookmark.z].every(Number.isFinite) ||
+      !(bookmark.x || bookmark.y || bookmark.z)) return {};
+
+  const scene = spaceRuntime.getSceneForSession(session);
+  if (!scene || Number(scene.systemID) !== systemID) return {};
+  const site = signatureRuntime.listSystemSignatureSites(systemID, { loadScene: true })
+    .find(candidate => {
+      const point = candidate.actualPosition;
+      return candidate.siteKind === "signature" && candidate.instanceID > 0 &&
+        point && point.x === bookmark.x && point.y === bookmark.y && point.z === bookmark.z;
+    });
+  if (!site) return {};
+
+  // Use the arriving pilot's visibility checks and retain the bookmark's warp range.
+  const result = ensureUniverseSiteContentsMaterialized(scene, site, {
+    spawnEncounters: true,
+    broadcast: true,
+    session,
+  });
+  return result?.success && result.data?.instanceID > 0
+    ? { destinationStaticInstanceID: result.data.instanceID }
+    : {};
 }
 
 function resolveScanWarpTarget(session, targetID) {
@@ -3659,18 +3688,22 @@ class BeyonceService extends BaseService {
           errorMsg: "OPERATION_SITE_NOT_FOUND",
         };
       }
-    } else if (DUNGEON_INSTANCE_WARP_SUBJECTS.has(warpType)) {
-      const dungeonInstanceID = extractDungeonInstanceID(rawTarget);
-      const materializedInstanceTarget = maybeMaterializeUniverseSiteInstanceTarget(
-        session,
-        dungeonInstanceID,
-      );
+    } else if (warpType === "epinstance" || warpType === "externalDungeon") {
+      let materializedInstanceTarget = null;
+      if (warpType === "epinstance") {
+        materializedInstanceTarget = maybeMaterializeUniverseSiteInstanceTarget(session, extractDungeonInstanceID(rawTarget));
+      } else if (args.length === 2 && !fleetWarpRequested &&
+          extractDictEntries(kwargs).every(([key]) => unwrapMarshalValue(key) === "machoVersion")) {
+        materializedInstanceTarget = mercenaryOperationSites.resolveWarpTarget(
+          session, rawTarget, getSessionCharacterID(session), getSessionSolarSystemID(session),
+        );
+      }
       if (materializedInstanceTarget) {
         result = spaceRuntime.warpToEntity(
           session,
           materializedInstanceTarget.entityID,
           {
-            minimumRange,
+            minimumRange: warpType === "externalDungeon" ? 0 : minimumRange,
             destinationStaticInstanceID:
               materializedInstanceTarget.instanceID,
           },
@@ -3842,7 +3875,7 @@ class BeyonceService extends BaseService {
       );
       const destinationDungeonOptions = missionInstanceID > 0
         ? { destinationStaticInstanceID: missionInstanceID }
-        : {};
+        : materializeSignatureBookmark(session, bookmark);
       const materializedSiteID = normalizeNumber(
         missionMaterialization &&
           missionMaterialization.data &&
@@ -4234,6 +4267,14 @@ class BeyonceService extends BaseService {
     const response = buildBoundObjectResponse(this, args, session, kwargs);
     const responseBuiltMs = Date.now() - startedAtMs;
     const dockedStructureObserverSession = isDockedStructureObserverSession(session);
+    // A new ballpark binds with no call; a kept one that lost its object binds
+    // again with the call it was making (client moniker.MonikeredCall).
+    if (session && session._space && !(args && args[1])) {
+      const scene = spaceRuntime.getSceneForSession(session);
+      if (scene && typeof scene.forgetKeptClientPark === "function") {
+        scene.forgetKeptClientPark(session);
+      }
+    }
     // Space login is race-sensitive: if the bind reply reaches the client
     // before the first AddBalls2/SetState bootstrap, the inflight HUD can open
     // against an empty ego-ball state and only recover later via Michelle's

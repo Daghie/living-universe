@@ -5,36 +5,13 @@
 const PREPARING_ROLE = "required_actor_preparing";
 const ACTIVE_ROLE = "required_actor";
 
-function readCorpCombatRoster(instance, template, populationHints) {
-  const roster = instance.spawnState.corpCombatRoster;
-  if (roster.version !== 1 || roster.templateID !== instance.templateID || template?.templateID !== roster.templateID ||
-      instance.siteFamily !== "combat" || instance.siteKind !== "anomaly" || !Array.isArray(roster.actors)) {
-    throw new Error("CORP_COMBAT_ROSTER_INVALID");
-  }
-  const actors = new Map(roster.actors.map(actor => [actor?.key, actor]));
-  if (!actors.size || actors.size !== roster.actors.length) throw new Error("CORP_COMBAT_ROSTER_INVALID");
-  const plans = populationHints?.encounters || [];
-  for (const plan of plans) {
-    for (const entry of plan.spawnEntries || []) {
-      const actor = actors.get(entry.key);
-      if (!actor || actor.planKey !== plan.key || actor.roomKey !== (plan.roomKey || null) ||
-          typeof actor.profileID !== "string" || !actor.profileID || !Number.isSafeInteger(actor.typeID) ||
-          actor.typeID <= 0 || !Number.isSafeInteger(actor.ownerID) || actor.ownerID < 0 ||
-          actor.recoverMembership !== true || typeof actor.blocksEncounterProgress !== "boolean") {
-        throw new Error("CORP_COMBAT_ROSTER_INVALID");
-      }
-      actors.delete(entry.key);
-    }
-  }
-  if (actors.size) throw new Error("CORP_COMBAT_ROSTER_INVALID");
-  return roster.actors;
-}
-
 // populationHints may be a function returning them: resolving hints copies them, and only
 // the incursion and epic-arc branches below read them.
 function declarations(instance, template, populationHintsOrResolver) {
   const hints = () => typeof populationHintsOrResolver === "function" ? populationHintsOrResolver() : populationHintsOrResolver;
-  if (instance?.spawnState?.corpCombatRoster) return readCorpCombatRoster(instance, template, hints());
+  if (instance?.spawnState?.corpCombatRoster) { // LU: a kept corporation roster
+    return require("../../_secondary/dungeonRuntimeSeams").readCorpCombatRoster(instance, template, hints());
+  }
   const incursion = require("../incursion/incursionAdmission");
   const incursionPolicy = incursion.admittedPolicy(instance);
   if (incursionPolicy && incursion.isTemplate(template)) {

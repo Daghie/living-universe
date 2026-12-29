@@ -5,7 +5,8 @@
 // event remains in the dungeon outbox until every durable consequence settles.
 const { createHash } = require("node:crypto");
 const inventory = require("../../services/inventory/itemStore");
-const database = require("../../gameStore");
+// LU add-on: saves a death and receipt retiring before the next step.
+const luDurability = require("../../_secondary/siteHazard/siteHazardDurability");
 const { toFileTimeFromMs } = require("./runtimeClock");
 const { serializeRuntimeEntityScopeMetadata } = require("./entityScopeTags");
 const { applyDamageToEntity, getEntityMaxHealthLayers, hasDamageableHealth, normalizeDamageVector,
@@ -146,7 +147,7 @@ function settleDeath(intent, plan, scene, target) {
     if (plan.capsule) check(death.finishDurablePodDeath(plan, target?.session));
     else check(death.finishDurableShipDeathHandoff(plan));
     const settled = check(death.settleDurableShipDeath(plan));
-    check(database.flushTablesSync(["characters", "items", "insuranceContracts", "notifications", "shipKillCounters"]));
+    check(luDurability.flushDeath());
     if (scene && target && scene.dynamicEntities?.get(intent.target.shipID) === target) scene.removeDynamicEntity?.(target.itemID, { broadcast: true });
     if (scene && settled.debrisID && !scene.getEntityByID?.(settled.debrisID)) {
       const debris = inventory.findItemById(settled.debrisID);
@@ -191,13 +192,22 @@ function deliver(intent, options = {}) {
   }
 }
 
-function retireEvents(eventIDs) {
-  const ids = new Set(eventIDs);
-  const result = inventory.pruneIdempotentGrantReceipts(receipt =>
+// deliver() writes a hit's receipts only under receiptKey(event) and, for a
+// death, that key + ":settled", so a recorded target names them exactly. A scan
+// of the whole receipt ledger held the main thread for seconds on each purge.
+function retireEvents(events) {
+  const keyed = events.filter(event => Number.isSafeInteger(event?.target?.shipID) && event.target.shipID > 0);
+  const result = inventory.retireIdempotentGrantReceipts(keyed
+    .flatMap(event => [receiptKey(event), receiptKey(event) + ":settled"]));
+  if (!result?.success || keyed.length === events.length) return result;
+  // A record without its target cannot name its receipts: scan for those alone.
+  const ids = new Set(events.filter(event => !keyed.includes(event))
+    .map(event => typeof event === "string" ? event : event?.eventID));
+  const scanned = inventory.pruneIdempotentGrantReceipts(receipt =>
     ["site-hazard-damage", "site-hazard-death-settled"].includes(receipt.operation) && ids.has(receipt.fingerprint?.eventID));
-  if (result.success) check(database.flushTableSync("items"));
-  return result;
+  return scanned?.success ? { ...scanned, removed: result.removed + scanned.removed } : scanned;
 }
 
-module.exports = { prepareTarget, receiptKey, deliver, retireEvents,
+module.exports = { prepareTarget, receiptKey, deliver,
+  retireEvents: luDurability.flushRetired(retireEvents, check),
   hasUnpublishedHealth: entity => Boolean(entity && unpublishedHealth.has(entity)) };

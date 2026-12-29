@@ -102,6 +102,7 @@ and one `next` step:
 | `SERVER_PORT_OPEN` | a game port from `config/server.json` (server, gateway, image server) answers on loopback |
 | `MARKET_PORT_OPEN` | a market port from `externalservices/market-server/config/market-server.local.toml` answers; this is the market's only guard |
 | `LEASE_ACTIVE` | the world's `_persistence_owners` holds an active, unexpired lease; the message says how long to wait (server lease up to 2 minutes, maintenance tools up to 10) |
+| `LEASE_LOST` | "The LU tool lost its lock on the saved world or market, so it stopped (...)": the computer slept or stood still for over ten minutes, or another program took the file. Nothing is half done; run the command again. |
 | `WORLD_UNREADABLE` | the world file cannot be opened read-only to check the lease |
 | `LOW_DISK_BACKUP`, `LOW_DISK_INSTALL` | free space is below the estimate x 1.1 (both needs add up when backup and install share a drive) |
 | `UNKNOWN_SHAPE`, `NO_LU_INSTALLED`, `GIT_CHECKOUT_NO_UPDATE` | install shape (below) |

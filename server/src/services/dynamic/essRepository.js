@@ -13,27 +13,32 @@ function read() {
   repository.ensureTable(TABLE_NAME);
   return { version: 1, systems: {}, funding: {}, settlements: {}, unlocks: {}, losses: {}, ...structuredClone(check(repository.read(TABLE_NAME, "/")) || {}) };
 }
-// X1-c2 (port 261126.2, bounded game-thread fences): write(next, { bounded: true, caller }) takes the shared #430 bounded fence for ONE derived-state caller (the dynamic-bounty
-// maintain, whose value is the bank's projection recomputed from killmails + time by the next maintain). A fence still PENDING keeps memory as written (no restore: the
-// restore would split memory from the batch that still commits), does not throw, and answers { pending: true }; the next full fence lands it. Any other failure is today's
-// restore + throw. Settlement intents and every other writer keep the full fence (no options).
+// Reads one subtree and clones only that subtree, not the whole root with its
+// funding rows. Each segment is coerced with String(), so an undefined id reads
+// the key "undefined" and misses, as indexing the cloned root does. An empty
+// segment or one holding a slash would collapse to the parent collection in the
+// store's path parser, so it answers undefined instead. So does a segment that
+// only exists as an inherited key ("constructor", "__proto__"), which the store
+// would resolve to a function or Object.prototype. A missing leaf is undefined;
+// a missing top-level collection is {}. With no segments it clones the whole
+// root, so a caller wanting one subtree must pass segments.
+function readPath(...segments) {
+  repository.ensureTable(TABLE_NAME);
+  const keys = segments.map(String);
+  if (keys.some((key) => key === "" || key.includes("/") || key in Object.prototype)) return undefined;
+  const result = repository.read(TABLE_NAME, `/${keys.join("/")}`);
+  if (!result?.success && result?.errorMsg === "ENTRY_NOT_FOUND") {
+    return keys.length === 1 ? {} : undefined;
+  }
+  const found = check(result);
+  return found === undefined || typeof found === "function" ? undefined : structuredClone(found);
+}
+// LU: options = its bounded save wait; see _secondary/essSaveFence.js.
 function write(next, options = {}) {
   const previous = read();
   check(repository.write(TABLE_NAME, "/", next));
-  let flush;
-  try {
-    if (options.bounded === true) {
-      flush = repository.flushTableSync(TABLE_NAME, { syncWaitMs: require("../../_secondary/persistenceSyncBudget").getSyncWaitMs(), caller: options.caller || "dynamic.ess" });
-      if (flush && flush.pending === true) return { pending: true };
-    } else flush = repository.flushTableSync(TABLE_NAME);
-    check(flush);
-  } catch (error) {
-    const restored = repository.write(TABLE_NAME, "/", previous, { force: true });
-    if (restored?.success && flush?.errorMsg === "FLUSH_ERROR") {
-      error.code = "DYNAMIC_RESOURCE_FLUSH_ERROR";
-    }
-    throw error;
-  }
+  return require("../../_secondary/essSaveFence")
+    .saveOrRestore({ repository, table: TABLE_NAME, check, previous, options });
 }
 function mutate(callback, options = {}) {
   const next = read();
@@ -41,4 +46,4 @@ function mutate(callback, options = {}) {
   write(next, options);
   return result;
 }
-module.exports = { TABLE_NAME, read, write, mutate, check };
+module.exports = { TABLE_NAME, read, readPath, write, mutate, check };

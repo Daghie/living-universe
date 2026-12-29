@@ -703,7 +703,8 @@ updateGridBubbles(frame = null) {
       } else {
         transitions = this.buildGridBubbleTransitions(removedIDs, addedIDs, stamp, {
           packageRemovals: shared,
-          addOnly: undockEntry,
+          // No SetState follows into a kept park: the add brings its prime.
+          addOnly: undockEntry && observer.session._space.keepsClientPark !== true,
         });
         if (shared) {
           sharedTransitions.set(own.bubble, transitions);

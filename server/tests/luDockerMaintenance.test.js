@@ -51,6 +51,33 @@ test("Docker packages every LU backend module/step and the policy/stock marker",
   assert.ok(fs.existsSync(path.join(root, "tools/lu-update/migrations/0001-world-continuity-baseline.js")));
 });
 
+test("the market build stage copies every file its build step requires", () => {
+  const stage = dockerfile.slice(dockerfile.indexOf("AS rust-builder"), dockerfile.indexOf("AS node-dependencies"));
+  const run = stage.indexOf("\nRUN ");
+  const copied = [];
+  for (const line of stage.slice(0, run).split("\n")) {
+    if (!line.startsWith("COPY ") || line.includes("--from=")) continue;
+    const sources = line.slice(5).trim().split(/\s+/), target = sources.pop();
+    for (const source of sources) {
+      copied.push(path.posix.normalize(target.endsWith("/") ? target + path.posix.basename(source) : target));
+    }
+  }
+  const queue = [...stage.slice(run).matchAll(/require\('(\.\/[^']+)'\)/g)].map(match => require.resolve(path.join(root, match[1])));
+  assert.ok(queue.length, "the build step loads a repository file");
+  const seen = new Set();
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const rel = path.relative(root, file).split(path.sep).join("/");
+    assert.ok(copied.some(entry => rel === entry || rel.startsWith(`${entry}/`)), `no COPY line before the build step brings ${rel}`);
+    // Every relative require in the text, the lazy ones inside functions too.
+    for (const [, spec] of fs.readFileSync(file, "utf8").matchAll(/\brequire\(\s*["'`](\.{1,2}\/[^"'`]+)["'`]\s*\)/g)) {
+      queue.push(require.resolve(path.resolve(path.dirname(file), spec)));
+    }
+  }
+});
+
 test("real build API is invoked without test seams at /app, then reverified after final copies as node", async () => {
   const programs = [...dockerfile.matchAll(/node -e "([^"]+)"/g)].map(match => match[1]);
   assert.equal(programs.length, 2);

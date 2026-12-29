@@ -59,6 +59,9 @@ function resolveDeps(given = {}) {
   }
   // P4. null = not installed: the level check is skipped.
   if (out.checkWorldLevel === undefined) out.checkWorldLevel = lazy("./worldLevel.js", "checkWorldLevel");
+  // The variables as the real inventory reads them; a caller with its own inventory says what is set there.
+  const real = require("./inventory.js");
+  if (out.buildInventory === real.buildInventory) out.dataRootOverride ||= real.dataRootOverride;
   return out;
 }
 
@@ -82,6 +85,31 @@ function renameRetry(from, to) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100 * (attempt + 1));
     }
   }
+}
+
+function flushFile(file) {
+  let fd; // Windows flushes only a handle that may write
+  try { fd = fs.openSync(file, "r+"); } catch (error) {
+    if (!["EACCES", "EPERM"].includes(error.code)) throw error;
+    fs.chmodSync(file, 0o600); // a read-only file of the player; the staged copy gets its own mode back right after
+    fd = fs.openSync(file, "r+");
+  }
+  try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+}
+
+// A stop inside a write of the run's own lease leaves the store that is still in place with an unresolved -journal. The
+// read-only check of `recover` cannot open that. One open that may write lets SQLite undo the cut-off write.
+function settleHotJournal(state) {
+  const item = state.phase !== "committed" && state.items.find((i) => toAbs(state.installRoot, i.path) === state.worldFile);
+  if (!item) return;
+  const { target, old } = itemPaths(state, item);
+  if (lstatOrNull(old) || !lstatOrNull(target) || !(lstatOrNull(`${target}-journal`)?.size > 0)) return;
+  const { DatabaseSync } = require("node:sqlite");
+  let db = null;
+  try {
+    db = new DatabaseSync(target);
+    db.exec("BEGIN IMMEDIATE; ROLLBACK");
+  } catch { /* in use or damaged: the check that follows says it */ } finally { db?.close(); }
 }
 
 function moveInto(from, to) {
@@ -197,6 +225,12 @@ function swapItem(state, item) {
 
 function undoItem(state, item) {
   const { target, staged, old } = itemPaths(state, item);
+  // The staged store was moved in, and an open since then (the check before `recover`) may have made sidecars beside it.
+  // They are its own: the replaced store's moved out first. SQLite would read a -wal into whatever store lies beside it,
+  // so they go before the old store comes back.
+  if (item.kind === "put" && !lstatOrNull(staged) && (item.hadOld ? lstatOrNull(old) : lstatOrNull(target))) {
+    for (const suffix of item.sidecars) if (!lstatOrNull(old + suffix)) removeFile(target + suffix);
+  }
   if (item.hadOld) {
     // The old file was moved aside: whatever is at the target now is ours.
     if (lstatOrNull(old)) {
@@ -282,6 +316,13 @@ function releaseLeftoverLease(state, warnings) {
 
 function afterRestoreState(value, root, verified) {
   if (!value) return null;
+  // A world move goes on after its restore (moveWorld.js): its own journal takes over in one atomic write.
+  if (value.op === "move-world") {
+    if (value.phase !== "placed" || typeof value.from !== "string" || path.resolve(value.installRoot || "") !== root) {
+      throw new Error("Invalid world-move continuation for this verified restore");
+    }
+    return { ...value, installRoot: root };
+  }
   if (value.op !== "undo-update" || !["program", "applying"].includes(value.phase) ||
       path.resolve(value.installRoot || "") !== root || path.resolve(value.backupPath || "") !== path.resolve(verified.path) ||
       value.backup !== verified.name || !Array.isArray(value.created) || value.created.some(rel => !backup.isSafeRelative(rel)) ||
@@ -325,7 +366,9 @@ function finishJournal(root, state) {
  *   safetyBackup          false = skip the "pre-restore" backup (caller took its own)
  *   secondFolder          passed to the safety backup (undefined = from settings)
  *   runLock, lease, leases already held by the caller; otherwise every SQLite store is fenced here
- *   afterRestore          typed undo-update continuation, atomically replacing the committed journal
+ *   afterRestore          typed undo-update or move-world continuation, atomically replacing the committed journal
+ *   continues             "move-world": the caller's own open journal of that kind may be replaced by this run's
+ *   putOnly               true = put the backup's files in and leave every other data file alone (a world move)
  *   deps                  { detectInstallShape, buildInventory, checkServersStopped,
  *                           checkDiskSpace, checkWorldLevel (null = skip) }
  *   now                   Date for the safety backup's name
@@ -365,20 +408,28 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
 
   let lease = options.lease || null;
   let held = null;
+  let keeper = null;
   let state = null;
   let crashed = false;
   try {
     const unfinished = runState.readState(root);
-    if (unfinished) {
+    if (unfinished && !(options.continues === "move-world" && unfinished.op === "move-world" && unfinished.phase === "copying")) {
       throw new RefusedRun(refusal("RUN_UNFINISHED",
         `An earlier ${unfinished.op || "restore or update"} on this install did not finish.`,
         `${runState.recoverHint(root, unfinished)} to finish it, then try again.`, { state: unfinished }));
     }
 
+    const deps = resolveDeps(options.deps);
     const dir = backup.resolveBackup(root, backupRef);
     if (!dir) {
       throw new RefusedRun(refusal("BACKUP_NOT_FOUND", "No backup was named.", "Run 'node tools/lu-update.js list' and name one."));
     }
+    const read = backup.readManifest(dir);
+    if (!read.ok) throw new RefusedRun(read.refusals[0]);
+    // Before verifyBackup, which writes its result into the backup: a refusal for a world kept elsewhere writes nothing.
+    // Asked again below, with the inventory.
+    const elsewhere = backup.dataRootOverrideRefusal({ dataRootOverride: deps.dataRootOverride?.() || null }, root);
+    if (elsewhere) throw new RefusedRun(elsewhere);
     const verified = await backup.verifyBackup(dir);
     if (verified.refusals && verified.refusals.length) throw new RefusedRun(verified.refusals[0]);
     if (!verified.ok) {
@@ -430,7 +481,6 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
       }
     }
 
-    const deps = resolveDeps(options.deps);
     const shape = deps.detectInstallShape(root);
     if (!shape.backupAllowed) {
       throw new RefusedRun(shape.refusal || refusal("UNKNOWN_SHAPE", "This folder is not a recognised EveJS install.", "Run the command from the install folder."));
@@ -452,7 +502,7 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
     // The plan: every file of the backup goes in; every data file the install has now that the
     // backup does not is moved out, so the result equals the backup.
     const inventory = deps.buildInventory(root, { withLogs: Boolean(manifest.withLogs) });
-    const override = backup.dataRootOverrideRefusal(inventory);
+    const override = backup.dataRootOverrideRefusal(inventory, root);
     if (override) throw new RefusedRun(override);
     const { isSetupLockPath } = require("../../server/src/gameStore/sharedSaveSwap");
     const files = manifest.entries.filter((e) => e.type === "file" && !isSetupLockPath(e.path));
@@ -471,7 +521,7 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
       items.push({ path: entry.path, kind: "put", sha256: entry.sha256, sidecars: mains.has(entry.path) ? SIDECARS : [],
         putSidecars: entryPutSidecars(entry) });
     }
-    for (const entry of currentEntries) {
+    for (const entry of options.putOnly ? [] : currentEntries) {
       if (entry.type !== "file" || inBackup.has(entry.path) || entry.copyMethod === "skip-sidecar") continue;
       if (!backup.isSafeRelative(entry.path)) continue;
       items.push({ path: entry.path, kind: "remove", sha256: null, sidecars: mains.has(entry.path) ? SIDECARS : [], putSidecars: [] });
@@ -522,6 +572,8 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
     }
     held = backup.acquireStoreLeases(root, { ...inventory, entries: fenceEntries }, options);
     if (!held.ok) throw new RefusedRun(held.refusals[0]);
+    // Safety backup and staging of a big world take longer than a lease lasts.
+    keeper = require("./storeFence.js").keepFences(held.leases);
     lease = held.forFile(worldFile);
     for (const item of items) item.hadOld = Boolean(lstatOrNull(toAbs(root, item.path)));
     let leaseIno;
@@ -546,6 +598,8 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
         runLock: lock,
         lease,
         leases: held.leases,
+        keeper,
+        teller: options.teller,
         ignoreState: true, // Only our own durable prepare journal is active.
         skipChecks: true,
         prune: false,
@@ -567,7 +621,7 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
     // Stage each replacement on its own destination mount and verify the copy. A byte entry's
     // sidecar copies stage beside the staged main, exactly where the swap looks for them.
     for (const item of items.filter((i) => i.kind === "put")) {
-      held.renew();
+      keeper.assert();
       const { staged } = itemPaths(state, item);
       fs.mkdirSync(path.dirname(staged), { recursive: true });
       await fs.promises.copyFile(toAbs(path.join(dir, "data"), item.path), staged, fs.constants.COPYFILE_EXCL);
@@ -579,8 +633,14 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
           throw new Error(`the staged copy of ${item.path}${record.suffix} does not match the backup`);
         }
       }
-      held.assertHeld();
+      keeper.assert();
     }
+    // On the disk before the journal says so: after a power cut a renamed but unwritten file would be empty.
+    for (const item of items.filter((i) => i.kind === "put")) {
+      const { staged } = itemPaths(state, item);
+      for (const suffix of ["", ...item.putSidecars.map((record) => record.suffix)]) flushFile(staged + suffix);
+    }
+    keeper.renewExcept();
     for (const entry of files) {
       if (entry.mode === undefined) continue;
       try {
@@ -605,7 +665,8 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
     at("level-checked", {});
 
     state = runState.writeState(root, { ...state, phase: "swapping" });
-    held.assertHeld();
+    keeper.assert();
+    keeper.stop(); // these leases end with the old files
     // The journal now protects every path. These tokens name the OLD DB files
     // and cannot be renewed after a replacement; supplied fences remain owned
     // by their caller. Release only ours before moving those files aside.
@@ -652,6 +713,7 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
           rollBack(state);
         }
         removeWork(state);
+        keeper?.stop();
         if (held?.ok) warnings.push(...held.releaseOwned());
         runState.clearState(root);
       } catch (rollbackError) {
@@ -676,6 +738,7 @@ async function restoreBackup(installRoot, backupRef, options = {}) {
         "Check free space and file permissions, then run the restore again.", { error: error.message })],
     };
   } finally {
+    keeper?.stop();
     if (!crashed && held?.ok) warnings.push(...held.releaseOwned());
     if (ownLock) lock.release();
   }
@@ -732,7 +795,7 @@ function getStatus(installRoot) {
       running = error.code === "EPERM";
     }
   }
-  const what = state.unreadable ? "An LU restore or update" : `An LU ${state.op}`;
+  const what = runState.runName(state);
   return {
     unfinished: true,
     op: state.op || null,
@@ -773,6 +836,7 @@ async function recoverInterruptedRun(installRoot, options = {}) {
       };
     }
     const deps = resolveDeps(options.deps);
+    settleHotJournal(state);
     const servers = await deps.checkServersStopped(root, {});
     // The cut-off run's own maintenance lease is still live for up to 10 minutes; it is not a
     // reason to wait.

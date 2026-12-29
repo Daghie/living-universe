@@ -164,6 +164,19 @@ test("the stock and integrated modes cannot borrow each other's profile", t => {
   }
 });
 
+test("R4 the helper's full-install receipt is accepted only where the LU install record is", t => {
+  for (const marketProfile of ["lu-full-install-market", "lu-261218.2-market"]) {
+    const f = fixture(t), cache = cached(f, { mode: "integrated-lu", marketProfile }), seen = [];
+    f.write("_local/lu-install/install.json", '{"schema":"lu.full-install.v1"}');
+    const result = market.checkWriterFenceBaseline(f.root, { platform: "linux", runBinary: probe(seen) });
+    assert.equal(result.ok, true, `${marketProfile}: ${result.detail}`);
+    assert.deepEqual(seen, [cache.binary]);
+    fs.rmSync(path.join(f.root, "_local/lu-install/install.json"));
+    assert.equal(market.checkWriterFenceBaseline(f.root, { platform: "linux", runBinary: probe(seen) }).ok, false, marketProfile);
+    assert.deepEqual(seen, [cache.binary], "refused before any process is probed");
+  }
+});
+
 test("a stale digest directory cannot supply a current cache build", t => {
   const f = fixture(t), cache = cached(f);
   fs.renameSync(path.dirname(cache.receiptPath), path.join(path.dirname(path.dirname(cache.receiptPath)), "0".repeat(64)));

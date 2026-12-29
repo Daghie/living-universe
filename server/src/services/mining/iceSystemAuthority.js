@@ -7,7 +7,6 @@ const {
 const path = require("path");
 
 const worldData = require(path.join(__dirname, "../../space/worldData"));
-const securityBands = require(path.join(__dirname, "../../space/securityBands"));
 const {
   resolveItemByName,
 } = require(path.join(__dirname, "../inventory/itemTypeRegistry"));
@@ -25,6 +24,10 @@ const SOURCE = Object.freeze({
 });
 
 const ICE_TYPE_NAMES_BY_DUNGEON_ID = Object.freeze({
+  5633: Object.freeze([
+    "Glare Crust", "Dark Glitter", "Gelidus", "Krystallos",
+    "Blue Ice IV-Grade", "White Glaze IV-Grade", "Glacial Mass IV-Grade", "Clear Icicle IV-Grade",
+  ]),
   5496: Object.freeze(["Blue Ice"]),
   5497: Object.freeze(["White Glaze"]),
   5498: Object.freeze(["Glacial Mass"]),
@@ -275,11 +278,45 @@ const PENDING_COMPOSITION_SYSTEM_IDS = Object.freeze(new Set(
   PENDING_COMPOSITION_SYSTEMS.map((row) => row.solarSystemID),
 ));
 
-const SHATTERED_WORMHOLE_ICE_TODO = Object.freeze({
-  scope: "shattered_wormholes",
-  status: "deferred",
-  reason: "Needs a directed pass for shattered-system eligibility, slot counts, and template policy.",
-});
+// Standard shattered systems plus small-ship shattered space (C13).
+// Thera has its own rules. Use the same system lists as exploration.
+function appendShatteredIceRows(rows, seenSystemIDs) {
+  const space = require("../exploration/wormholes/wormholeSpaceAuthority");
+  const wormholes = require("../exploration/wormholes/wormholeAuthority");
+  const ids = new Set([
+    ...space.listShatteredSystemIDs(),
+    ...wormholes.listCandidateSystemIDsForClass(space.SMALL_SHIP_SHATTERED_CLASS_ID),
+  ]);
+  const sourceURL = "https://wiki.eveuniversity.org/Shattered_wormhole_systems";
+  const iceTypeIDs = Object.freeze(resolveIceTypeIDs(5633));
+  for (const solarSystemID of ids) {
+    const system = worldData.getSolarSystemByID(solarSystemID);
+    if (!system || seenSystemIDs.has(solarSystemID)) continue;
+    seenSystemIDs.add(solarSystemID);
+    rows.push(Object.freeze({
+      authorityKey: "ice:shattered:" + solarSystemID,
+      authorityScope: "shattered_wormholes",
+      source: "eve_university_shattered_wormhole_systems",
+      sourceURL,
+      solarSystemID,
+      solarSystemName: system.solarSystemName,
+      regionID: system.regionID,
+      constellationID: system.constellationID,
+      securityBand: "wormhole",
+      slotCount: 1,
+      slotCountSourceURL: sourceURL,
+      respawnDelayMinutes: RESPAWN_DELAY_MINUTES,
+      sourceDungeonID: 5633,
+      templateID: "client-dungeon:5633",
+      siteFamily: "ice",
+      siteKind: "anomaly",
+      siteOrigin: "generatedmining",
+      label: "Shattered Ice Field",
+      iceTypeNames: ICE_TYPE_NAMES_BY_DUNGEON_ID[5633],
+      iceTypeIDs,
+    }));
+  }
+}
 
 const DOTLAN_SLOT_COUNT_BY_SYSTEM_ID = Object.freeze({
   30000180: Object.freeze({ slotCount: 3, sourceURL: "https://evemaps.dotlan.net/region/The_Forge" }),
@@ -425,10 +462,22 @@ function normalizeLowerText(value, fallback = "") {
   return normalizeText(value, fallback).toLowerCase();
 }
 
-// Four bands, one 0.45 line, one derivation: space/securityBands. A record with no usable
-// security keeps the long-standing lowsec default rather than seeding no ice at all.
 function getSecurityBandForSystem(system) {
-  return securityBands.classifySystem(system) || "lowsec";
+  const systemID = toInt(system && system.solarSystemID, 0);
+  if (systemID >= 31_000_000 && systemID <= 31_999_999) {
+    return "wormhole";
+  }
+  const security = toFiniteNumber(
+    system && (system.securityStatus != null ? system.securityStatus : system.security),
+    0,
+  );
+  if (security >= 0.45) {
+    return "highsec";
+  }
+  if (security >= 0) {
+    return "lowsec";
+  }
+  return "nullsec";
 }
 
 function getSystemsByName() {
@@ -688,6 +737,7 @@ function buildRows() {
     rows.push(buildSyntheticNullsecAuthorityRow(synthetic));
   }
 
+  appendShatteredIceRows(rows, seenSystemIDs);
   return rows.sort((left, right) => left.solarSystemID - right.solarSystemID);
 }
 
@@ -759,7 +809,6 @@ module.exports = {
   QUARTERS,
   DOTLAN_SLOT_COUNT_BY_SYSTEM_ID,
   DOTLAN_SUPPLEMENTAL_HIGH_LOW_SYSTEMS,
-  SHATTERED_WORMHOLE_ICE_TODO,
   PENDING_COMPOSITION_SYSTEMS,
   PENDING_COMPOSITION_SYSTEM_IDS,
   getSecurityBandForSystem,

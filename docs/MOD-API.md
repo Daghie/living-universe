@@ -5,6 +5,8 @@ The alliance AI, LU-Monitor and mining missions use this boundary. Existing stoc
 secondary imports are recorded by the fast-lane guard; a new direct engine import
 fails that guard.
 
+Port 261223.2: LU's add-ons beside stock files import engine modules directly, also where modApi has the name; they are on the guard's list, to be moved to modApi in LU 1.0.4.
+
 Hold the API module and read its named domains inside a function or explicit
 bootstrap. Its import loads no engine domains, starts no world, and starts no
 workers. A domain loads on first access and retains its existing singleton.
